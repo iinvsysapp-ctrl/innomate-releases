@@ -45,7 +45,6 @@ const DimmerSlider = ({
 
 	// ── Thermostat step data ──────────────────────────────────────────────────
 	const { thermostatLabels, thermostatValues } = useMemo(() => {
-		console.warn("therrrrrrrrrrrrrrrrrrr", JSON.stringify(dimmerData));
 		if (!dimmerData || dimmerData.length === 0) {
 			return { thermostatLabels: ["Off", "On", "Auto"], thermostatValues: [0, 1, 2] };
 		}
@@ -66,9 +65,6 @@ const DimmerSlider = ({
 	const stepCount = isThermostatStepped ? thermoSteps : FAN_STEPS;
 	const STEP_WIDTH = SLIDER_WIDTH / (stepCount - 1);
 
-	// sliderValue is React state used ONLY for the initial render and the final
-	// render after a drag completes. During an active drag, nothing here is
-	// re-rendered — everything updates imperatively via refs.
 	const [sliderValue, setSliderValue] = useState(initialValue);
 	const [tooltipVisible, setTooltipVisible] = useState(false);
 
@@ -151,7 +147,7 @@ const DimmerSlider = ({
 
 	const mapThermoValueToIndex = useCallback(
 		(value) => {
-			const i = thermostatValues.indexOf(value);
+			const i = thermostatValues.findIndex((v) => String(v) === String(value));
 			return i === -1 ? 0 : i;
 		},
 		[thermostatValues],
@@ -181,7 +177,6 @@ const DimmerSlider = ({
 	const resolveValue = useCallback(
 		(px, anchorIndex = null) => {
 			const clamped = Math.max(0, Math.min(SLIDER_WIDTH, px));
-
 			if (isSwitch || isThermostatStepped) {
 				const totalSteps = isSwitch ? FAN_STEPS : thermoSteps;
 				let index;
@@ -434,14 +429,9 @@ const DimmerSlider = ({
 						previousValue.current = value;
 						if (index !== null) currentStepIndex.current = index;
 
-						// ── Zero React re-render ──────────────────────────────────
-						// Update tooltip text and tick label colors imperatively.
-						// React state (sliderValue) does NOT change during drag.
 						setTooltipTextImperative(value);
 						if (index !== null) setTickHighlightImperative(index);
 
-						// Parent callback is deferred to next frame so heavy parent
-						// work can't block this move event. Coalesced to 1/frame.
 						scheduleEmit(value);
 					}
 				},
@@ -455,15 +445,12 @@ const DimmerSlider = ({
 					if (index !== null) currentStepIndex.current = index;
 					previousValue.current = value;
 
-					// Cancel any pending emit and fire the final value now
 					if (emitRafId.current !== null) {
 						cancelAnimationFrame(emitRafId.current);
 						emitRafId.current = null;
 						pendingEmitValue.current = null;
 					}
 
-					// Single React render with the final value — re-syncs the JSX
-					// with whatever was changed imperatively during drag.
 					setSliderValue(value);
 					onValueChangeRef.current?.(value);
 
@@ -495,11 +482,9 @@ const DimmerSlider = ({
 					tooltipTimer.current = setTimeout(() => setTooltipVisible(false), 1500);
 				},
 			}),
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[connectivity, snapTo, setTooltipTextImperative, setTickHighlightImperative, scheduleEmit],
 	);
 
-	// ── Render-time tooltip label (used between drags only) ──────────────────
 	const tooltipText = labelForValue(sliderValue);
 
 	// ── Tick labels ───────────────────────────────────────────────────────────
