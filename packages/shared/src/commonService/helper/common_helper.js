@@ -395,7 +395,7 @@ const PanelInfoUpdate = async (panelDetails) => {
 
 						switch_name: item?.switch_name?.trim()
 							? switchesState.switches[index].switch_name
-							: `Switch_${index + 1}`,
+							: `Switch ${index + 1}`,
 
 						switch_type: item?.switch_type?.trim()
 							? switchesState.switches[index].switch_type
@@ -608,7 +608,7 @@ const instantonoffstatusFunc = async (data) => {
 							store.dispatch(updateDeviceSettings(floatSettings));
 							data?.relay_status.includes(Number(key))
 								? toastShow(
-										`${associative_devices[index].name}-${relay_name} ${Globalstrings.motorTurnedOn}`,
+										`${associative_devices[index].name}-${relay_name} Motor started: low water level detected.`,
 										"success",
 									)
 								: toastShow(
@@ -634,48 +634,28 @@ const instantonoffstatusFunc = async (data) => {
 									"success",
 								)
 							: toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonOFF}`,
+									`${associative_devices[index].name}-${relay_name} turned OFF via App button`,
 									"success",
 								);
 					} else if (data?.state == 2) {
 						data?.relay_status === 1
 							? toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonON}`,
+									`${associative_devices[index].name}-${relay_name} turned ON via physical button`,
 									"success",
 								)
 							: toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonOFF}`,
+									`${associative_devices[index].name}-${relay_name} turned OFF via physical button`,
 									"success",
 								);
 						// isAutoTemp_Check_Disabled(associative_devices, index, deviceStateUpdate);
 					} else if (data?.state == 3) {
 						data?.relay_status === 1
 							? toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleON}`,
+									`${associative_devices[index].name}-${relay_name} turned ON as per schedule`,
 									"success",
 								)
 							: toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`,
-									"success",
-								);
-					} else if (data?.state == 8) {
-						data?.relay_status === 1
-							? toastShow(
-									`${associative_devices[index].name}-${relay_name} turned ON due to high voltage`,
-									"success",
-								)
-							: toastShow(
-									`${associative_devices[index].name}-${relay_name} turned OFF due to high voltage`,
-									"success",
-								);
-					} else if (data?.state == 9) {
-						data?.relay_status === 1
-							? toastShow(
-									`${associative_devices[index].name}-${relay_name} turned ON due to low voltage`,
-									"success",
-								)
-							: toastShow(
-									`${associative_devices[index].name}-${relay_name} turned OFF due to low voltage`,
+									`${associative_devices[index].name}-${relay_name} turned OFF as per schedule`,
 									"success",
 								);
 					} else {

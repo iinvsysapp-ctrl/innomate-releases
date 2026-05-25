@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { elementProps } from "@packages/shared";
 import SettingsSidebar from "../../components/layout/Settingssidebar";
 import Profile from "../../components/settingsComponent/Profile";
@@ -7,12 +7,11 @@ import Activesessions from "../../components/settingsComponent/Activesessions";
 import Changespass from "../../components/settingsComponent/Changespass";
 import Helpsupport from "../../components/settingsComponent/Helpsupport";
 import ProfilePage from "./MobileSettings";
-import { useNavigate } from "react-router-dom";
-import { ROUTE_PATHS } from "../../routes/routePaths";
+import { useNavigate, useSearchParams } from "react-router-dom";
+
 import { apiService, storage } from "@packages/shared";
 import { AUTH_SUB_URL } from "@repo/auth";
-import ConfirmationModal from "../../components/common/ConformationModel";
-import { createPortal } from "react-dom";
+
 import { useTheme } from "@innomate/theme";
 
 /* ─── Main Page ──────────────────────────────────────────── */
@@ -46,22 +45,22 @@ export function ProfileGlyph({ size = 20, color = "currentColor", ...props }) {
 }
 
 /** Envelope with @ symbol implied — email/contact */
-export function ContactGlyph({ size = 20, color = "currentColor", ...props }) {
-	return (
-		<svg {...glyphProps} width={size} height={size} {...props}>
-			{/* Envelope body */}
-			<rect x="2.5" y="5" width="15" height="11" rx="1.5" stroke={color} strokeWidth="1.5" />
-			{/* Chevron flap */}
-			<path
-				d="M2.5 6.5L10 12l7.5-5.5"
-				stroke={color}
-				strokeWidth="1.5"
-				strokeLinecap="round"
-				strokeLinejoin="round"
-			/>
-		</svg>
-	);
-}
+// export function ContactGlyph({ size = 20, color = "currentColor", ...props }) {
+// 	return (
+// 		<svg {...glyphProps} width={size} height={size} {...props}>
+// 			{/* Envelope body */}
+// 			<rect x="2.5" y="5" width="15" height="11" rx="1.5" stroke={color} strokeWidth="1.5" />
+// 			{/* Chevron flap */}
+// 			<path
+// 				d="M2.5 6.5L10 12l7.5-5.5"
+// 				stroke={color}
+// 				strokeWidth="1.5"
+// 				strokeLinecap="round"
+// 				strokeLinejoin="round"
+// 			/>
+// 		</svg>
+// 	);
+// }
 
 /** Monitor with a pulse / wifi dot — active session */
 export function SessionGlyph({ size = 20, color = "currentColor", ...props }) {
@@ -140,12 +139,7 @@ export function LogoutGlyph({ size = 20, color = "currentColor", ...props }) {
 				strokeLinecap="round"
 				strokeLinejoin="round"
 			/>
-			<path
-				d="M10 10h7"
-				stroke={color}
-				strokeWidth="1.5"
-				strokeLinecap="round"
-			/>
+			<path d="M10 10h7" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
 			<path
 				d="M14 7l3 3-3 3"
 				stroke={color}
@@ -159,23 +153,21 @@ export function LogoutGlyph({ size = 20, color = "currentColor", ...props }) {
 const navBlueprint = [
 	{
 		id: "profile",
-		label: "Profile",
+		label: "Profile & Contact",
 		description: "Personal information & visibility",
 		icon: <ProfileGlyph />,
-		badge: "Live",
 	},
-	{
-		id: "contact",
-		label: "Contact Information",
-		description: "Email, phone & addresses",
-		icon: <ContactGlyph />,
-	},
+	// {
+	// 	id: "contact",
+	// 	label: "Contact Information",
+	// 	description: "Email, phone & addresses",
+	// 	icon: <ContactGlyph />,
+	// },
 	{
 		id: "sessions",
 		label: "Active Sessions",
 		description: "Current device logins",
 		icon: <SessionGlyph />,
-		badge: "2",
 	},
 	{
 		id: "password",
@@ -189,18 +181,12 @@ const navBlueprint = [
 		description: "Guides & support desk",
 		icon: <HelpGlyph />,
 	},
-	{
-	id: "logout",
-	label: "Logout",
-	description: "Sign out from your account",
-	icon: <LogoutGlyph />,
-}
 ];
 
 /* ---------------- PANEL MAPPING ---------------- */
 const panelComponentById = {
 	profile: Profile,
-	contact: Contactinformation,
+	// contact: Contactinformation,
 	sessions: Activesessions,
 	password: Changespass,
 	help: Helpsupport,
@@ -215,10 +201,10 @@ const ComingSoonPanel = ({ activeLabel = "This section" }) => (
 
 /* ---------------- MAIN COMPONENT ---------------- */
 const Settings = () => {
+	const [searchParams] = useSearchParams();
 	const [activeTab, setActiveTab] = useState(navBlueprint[0].id);
-	const [showLogoutConfirmation, setShowLogoutConfirmation] = useState(false);
-	const { theme } = useTheme();
 
+	const { theme } = useTheme();
 
 	const activeMeta = useMemo(
 		() => navBlueprint.find((item) => item.id === activeTab),
@@ -226,72 +212,32 @@ const Settings = () => {
 	);
 
 	const ActivePanel = panelComponentById[activeTab] ?? ComingSoonPanel;
-	const navigate = useNavigate();
-	const handleLogout = async () => {
-	const sessionId = await storage.getItem("session_id");
 
-	const payload = {
-		url: AUTH_SUB_URL.LOGOUT_SESSION(sessionId),
-		method: "get",
-	};
-
-	const response = await apiService(payload);
-
-	if (response?.status >= 200 && response?.status < 300) {
-		await storage.multiRemove([
-			"userToken",
-			"session_id",
-			"user_id",
-			"socket_id",
-			"app",
-		]);
-
-		navigate(ROUTE_PATHS.LOGIN);
-		window.location.reload();
-	}
-};
+	useEffect(() => {
+		const tab = searchParams.get("tab");
+		if (tab) setActiveTab(tab);
+	}, [searchParams]);
 
 	return (
-		<div {...elementProps("Settings_Container")} className="">
-			<div className="hidden md:block ">
-				<div className="relative grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+		<div {...elementProps("Settings_Container")} className="h-full">
+			<div className="hidden md:block h-full">
+				<div className="relative flex flex-col h-full">
 					<SettingsSidebar
 						items={navBlueprint}
 						activeItem={activeTab}
 						onSelect={(id) => {
-							if (id === "logout") {
-								setShowLogoutConfirmation(true);
-								return;
-							}
-
 							setActiveTab(id);
 						}}
 					/>
-					<section className="pb-6 border-l-2 border-[#ede8df] h-screen pl-4 overflow-y-scroll ">
+					<section className="pb-6 h-full overflow-y-auto pt-4 px-4">
 						<ActivePanel activeLabel={activeMeta?.label} />
 					</section>
 				</div>
+				{/* </div> */}
 			</div>
 			<div className="md:hidden">
 				<ProfilePage navItems={navBlueprint} panels={panelComponentById} />
 			</div>
-
-			{createPortal(
-				<ConfirmationModal
-					visible={showLogoutConfirmation}
-					title="Confirm Logout"
-					message="Are you sure you want to logout?"
-					onConfirm={() => {
-						setShowLogoutConfirmation(false);
-						handleLogout();
-					}}
-					onCancel={() => setShowLogoutConfirmation(false)}
-					button1="Yes, Logout"
-					button2="Cancel"
-					theme={theme}
-				/>,
-				document.body,
-			)}
 		</div>
 	);
 };

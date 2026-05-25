@@ -4234,7 +4234,7 @@ const PanelInfoUpdate = async (panelDetails) => {
 
 						switch_name: item?.switch_name?.trim()
 							? switchesState.switches[index].switch_name
-							: `Switch_${index + 1}`,
+							: `Switch ${index + 1}`,
 
 						switch_type: item?.switch_type?.trim()
 							? switchesState.switches[index].switch_type

@@ -1250,7 +1250,9 @@ export default function SwitchInfoScreen() {
 	const sliderTitle = isDimmer ? "Brightness" : isThermostat ? "Fan Speed" : "Fan Speed";
 
 	const SliderComponent =
-		isDimmer || isFan || isThermostat ? (
+		selectedSwitch?.is_dimmer_supported == "1" ||
+		selectedSwitch?.is_dimmer_supported == true ||
+		isThermostat ? (
 			<DimmerSlider
 				// ── card ────────────────────────────────────────────────────
 				title={sliderTitle}

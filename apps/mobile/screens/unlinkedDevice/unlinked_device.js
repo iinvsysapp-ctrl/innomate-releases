@@ -120,7 +120,7 @@ const Unlinked_Device = (props) => {
 			alignItems: "center",
 			justifyContent: "space-between",
 			width: "100%",
-			height: 74,
+			// height: 74,
 			borderRadius: BORDER_RADIUS.md,
 			paddingVertical: hpFromPx(isTablet ? 24 : 19),
 			paddingHorizontal: wpFromPx(16),
@@ -623,7 +623,7 @@ const Unlinked_Device = (props) => {
 							/>
 						</View>
 
-						<View style={{ gap: 12 }}>
+						<View style={{ gap: 12, marginBottom: 12 }}>
 							<ButtonComponent
 								{...elementProps("UnlinkedDevice_Button3")}
 								disabled={selectedDevice.length == 0}
