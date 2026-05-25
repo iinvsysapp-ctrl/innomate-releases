@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { FaCheckCircle, FaMobileAlt, FaEnvelope } from "react-icons/fa";
+import { FiCheckCircle } from "react-icons/fi";
+import { HiOutlineDeviceMobile } from "react-icons/hi";
+import { MdOutlineEmail } from "react-icons/md";
 import { useDispatch, useSelector } from "react-redux";
 import { useTheme } from "@innomate/theme";
 import { apiService, getUserInfo, setProfileInfo, elementProps } from "@packages/shared";
@@ -28,9 +30,9 @@ const ContactCard = ({
 	theme,
 }) => (
 	<motion.div
-		whileHover={{ scale: 1.01 }}
+		// whileHover={{ scale: 1.01 }}
 		style={{ backgroundColor: theme.colors.card1 }}
-		className="rounded-3xl p-6 flex items-center justify-between shadow-sm"
+		className="rounded-[36px] p-6 flex items-center justify-between shadow-sm"
 	>
 		<div className="flex items-start gap-4 w-full">
 			<div style={{ color: theme.colors.primaryBrand }} className="bg-[#f3e8d7] p-3 rounded-xl">
@@ -54,14 +56,15 @@ const ContactCard = ({
 		<div className="flex flex-col items-end gap-3 ml-4">
 			{isVerified ? (
 				<div className="flex items-center gap-1 text-green-600 text-sm">
-					<FaCheckCircle /> Verified
+					<FiCheckCircle /> Verified
 				</div>
 			) : (
 				canVerify && (
 					<button
 						{...elementProps("Contactinformation_Verify_Button")}
 						onClick={onVerify}
-						className="text-blue-600 text-sm"
+						className=" text-sm cursor-pointer"
+						style={{ color: theme.colors.primaryBrand, fontWeight: 600 }}
 					>
 						Verify
 					</button>
@@ -69,9 +72,14 @@ const ContactCard = ({
 			)}
 
 			<motion.button
-				whileTap={{ scale: 0.95 }}
+				whileTap={{ scale: 1.01 }}
+				whileHover={{ scale: 1.05 }}
 				onClick={onPrimaryAction}
-				className="border border-[#c6a15b] text-[#c6a15b] px-5 py-1.5 rounded-full text-sm hover:bg-[#c6a15b] hover:text-white"
+				className="border px-5 py-1.5 rounded-full text-sm hover:bg-[#c6a15b] hover:text-white! cursor-pointer "
+				style={{
+					border: `1px solid ${theme.colors.primaryBrand}`,
+					color: theme.colors.primaryBrand,
+				}}
 			>
 				{primaryActionLabel}
 			</motion.button>
@@ -286,88 +294,89 @@ const ContactInformation = () => {
 	const emailActionLabel = isEditingEmail ? "Save" : hasEmail ? "Change" : "Add";
 
 	return (
-		<div {...elementProps("Contactinformation_Container")} className="space-y-6">
+		<div {...elementProps("Contactinformation_Container")} className="space-y-4">
 			<div>
-				<h2 style={{ color: theme.colors.textPrimary }} className="text-xl font-semibold">
+				<h2 style={{ color: theme.colors.textPrimary }} className="text-xl font-semibold ">
 					Contact Information
 				</h2>
-				<p className="text-sm text-gray-500">Manage your verified communication channels</p>
+				{/* <p className="text-sm text-gray-500">Manage your verified communication channels</p> */}
 			</div>
+			<div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+				<ContactCard
+					icon={<HiOutlineDeviceMobile />}
+					title="Mobile Number"
+					description="Primary contact for SMS alerts"
+					error={phoneError}
+					isVerified={Boolean(profileInfo?.is_mobile_verified)}
+					canVerify={hasPhone}
+					onVerify={() => handleSendPhoneOTP(false)}
+					onPrimaryAction={handleChangePhone}
+					primaryActionLabel={phoneActionLabel}
+					theme={theme}
+				>
+					{isEditingPhone ? (
+						<div className="mt-2 flex items-center gap-3">
+							<span style={{ color: theme.colors.textSecondary }} className="text-sm font-medium">
+								+{selectedCountry.dialCode}
+							</span>
+							<input
+								{...elementProps("Contactinformation_EnterPhoneNumber_Input")}
+								value={tempPhone}
+								onChange={(e) => {
+									setTempPhone(e.target.value.replace(/\D/g, ""));
+									setPhoneError("");
+								}}
+								maxLength={10}
+								className="border rounded-2xl px-3 py-2 w-full"
+								placeholder="Enter phone number"
+								inputMode="numeric"
+								style={{ color: theme.colors.textPrimary }}
+							/>
+						</div>
+					) : (
+						<p style={{ color: theme.colors.textPrimary }} className="mt-2 font-medium">
+							{hasPhone
+								? `+${selectedCountry.dialCode} ${profileInfo?.mobile_no?.slice(-10)}`
+								: "Not added"}
+						</p>
+					)}
+				</ContactCard>
 
-			<ContactCard
-				icon={<FaMobileAlt />}
-				title="Mobile Number"
-				description="Primary contact for SMS alerts"
-				error={phoneError}
-				isVerified={Boolean(profileInfo?.is_mobile_verified)}
-				canVerify={hasPhone}
-				onVerify={() => handleSendPhoneOTP(false)}
-				onPrimaryAction={handleChangePhone}
-				primaryActionLabel={phoneActionLabel}
-				theme={theme}
-			>
-				{isEditingPhone ? (
-					<div className="mt-2 flex items-center gap-3">
-						<span style={{ color: theme.colors.textSecondary }} className="text-sm font-medium">
-							+{selectedCountry.dialCode}
-						</span>
+				<ContactCard
+					icon={<MdOutlineEmail />}
+					title="Email Address"
+					description="For account updates and password resets"
+					error={emailError}
+					isVerified={Boolean(profileInfo?.is_email_verified)}
+					canVerify={hasEmail}
+					onVerify={() => handleSendEmailOTP(false)}
+					onPrimaryAction={handleChangeEmail}
+					primaryActionLabel={emailActionLabel}
+					theme={theme}
+				>
+					{isEditingEmail ? (
 						<input
-							{...elementProps("Contactinformation_EnterPhoneNumber_Input")}
-							value={tempPhone}
+							{...elementProps("Contactinformation_EnterEmailAddress_Input")}
+							value={tempEmail}
 							onChange={(e) => {
-								setTempPhone(e.target.value.replace(/\D/g, ""));
-								setPhoneError("");
+								setTempEmail(e.target.value);
+								setEmailError("");
 							}}
-							maxLength={10}
-							className="border rounded px-3 py-2 w-full"
-							placeholder="Enter phone number"
-							inputMode="numeric"
+							className="mt-2 border rounded-2xl px-3 py-2 w-full"
+							placeholder="Enter email address"
+							type="email"
 							style={{ color: theme.colors.textPrimary }}
 						/>
-					</div>
-				) : (
-					<p style={{ color: theme.colors.textPrimary }} className="mt-2 font-medium">
-						{hasPhone
-							? `+${selectedCountry.dialCode} ${profileInfo?.mobile_no?.slice(-10)}`
-							: "Not added"}
-					</p>
-				)}
-			</ContactCard>
-
-			<ContactCard
-				icon={<FaEnvelope />}
-				title="Email Address"
-				description="For account updates and password resets"
-				error={emailError}
-				isVerified={Boolean(profileInfo?.is_email_verified)}
-				canVerify={hasEmail}
-				onVerify={() => handleSendEmailOTP(false)}
-				onPrimaryAction={handleChangeEmail}
-				primaryActionLabel={emailActionLabel}
-				theme={theme}
-			>
-				{isEditingEmail ? (
-					<input
-						{...elementProps("Contactinformation_EnterEmailAddress_Input")}
-						value={tempEmail}
-						onChange={(e) => {
-							setTempEmail(e.target.value);
-							setEmailError("");
-						}}
-						className="mt-2 border rounded px-3 py-2 w-full"
-						placeholder="Enter email address"
-						type="email"
-						style={{ color: theme.colors.textPrimary }}
-					/>
-				) : (
-					<p
-						style={{ color: theme.colors.textPrimary }}
-						className="mt-2 font-medium overflow-hidden text-ellipsis"
-					>
-						{profileInfo?.email || "Not added"}
-					</p>
-				)}
-			</ContactCard>
+					) : (
+						<p
+							style={{ color: theme.colors.textPrimary }}
+							className="mt-2 font-medium overflow-hidden text-ellipsis"
+						>
+							{profileInfo?.email || "Not added"}
+						</p>
+					)}
+				</ContactCard>
+			</div>
 			<OTPVerificationModal
 				open={otpOpen}
 				onClose={handleOtpClose}

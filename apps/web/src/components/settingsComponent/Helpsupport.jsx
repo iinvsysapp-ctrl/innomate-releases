@@ -140,8 +140,7 @@ export default function HelpSupport({ onReportClick }) {
 	const toggle = (i) => setOpenIndex(i === openIndex ? null : i);
 	if (showReport) {
 		return (
-			<div
-          {...elementProps("Helpsupport_Container")} className="min-h-screen w-full">
+			<div {...elementProps("Helpsupport_Container")} className="min-h-screen w-full">
 				<Report onBack={() => setShowReport(false)} />
 			</div>
 		);
@@ -163,24 +162,12 @@ export default function HelpSupport({ onReportClick }) {
 				style={{ marginBottom: 36 }}
 			>
 				<h1
-					style={{
-						fontSize: 26,
-						fontWeight: 700,
-						letterSpacing: "-0.02em",
-						margin: 0,
-						color: theme.colors.textPrimary,
-					}}
+					className=" font-semibold text-md"
+					style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
 				>
 					Help & Support
 				</h1>
-				<p
-					style={{
-						fontSize: 13.5,
-						color: theme.colors.textSecondary,
-						marginTop: 6,
-						letterSpacing: "0.01em",
-					}}
-				>
+				<p style={{ color: theme.colors.textSecondary }} className=" text-xs mt-0.5">
 					Find answers and get support for your devices and settings
 				</p>
 			</motion.div>
@@ -194,14 +181,8 @@ export default function HelpSupport({ onReportClick }) {
 				{/* FAQ */}
 				<motion.section variants={fadeUp}>
 					<h2
-						style={{
-							fontSize: 13,
-							fontWeight: 600,
-							letterSpacing: "0.1em",
-							textTransform: "uppercase",
-							color: "#7a7672",
-							marginBottom: 14,
-						}}
+						style={{ color: theme.colors.textSecondary, fontSize: FONT.SMALL }}
+						className="block  font-semibold tracking-widest uppercase mb-4 "
 					>
 						Frequently Asked Questions
 					</h2>
@@ -209,7 +190,7 @@ export default function HelpSupport({ onReportClick }) {
 					<div
 						style={{
 							background: theme.colors.card1,
-							borderRadius: 16,
+							borderRadius: 24,
 							// border: "1px solid #2a2a2e",
 							overflow: "hidden",
 						}}
@@ -334,31 +315,24 @@ export default function HelpSupport({ onReportClick }) {
 				{/* Contact + Warranty row */}
 				<motion.div
 					variants={fadeUp}
-					style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}
+					style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginTop: 8 }}
 				>
 					{/* Contact Support */}
 					<div
 						style={{
 							background: theme.colors.card1,
 							// border: "1px solid #2a2a2e",
-							borderRadius: 16,
+							borderRadius: 24,
 							padding: "20px 18px",
 						}}
 					>
-						<p
-							style={{
-								fontSize: 11,
-								fontWeight: 600,
-								letterSpacing: "0.1em",
-								textTransform: "uppercase",
-								color: "#7a7672",
-								margin: "0 0 10px",
-							}}
-						>
+						<p style={{ color: theme.colors.textPrimary }} className="font-semibold mb-1">
 							Contact Support
 						</p>
-						<p style={{ fontSize: 12, color: "#7a7672", margin: "0 0 16px" }}>Email Us</p>
-						<p style={{ fontSize: 13, fontWeight: 600, color: "#c9a84c", margin: "0 0 16px" }}>
+						<p style={{ fontSize: 12, color: theme.colors.textSecondary, margin: "0 0 2px" }}>
+							Email Us
+						</p>
+						<p style={{ fontSize: 13, fontWeight: 600, color: "#c9a84c", margin: "0 0 8px" }}>
 							support@iinvsys.com
 						</p>
 						<motion.button
@@ -392,23 +366,21 @@ export default function HelpSupport({ onReportClick }) {
 						style={{
 							background: theme.colors.card1,
 							// border: "1px solid #2a2a2e",
-							borderRadius: 16,
+							borderRadius: 24,
 							padding: "20px 18px",
 						}}
 					>
-						<p
-							style={{
-								fontSize: 11,
-								fontWeight: 600,
-								letterSpacing: "0.1em",
-								textTransform: "uppercase",
-								color: theme.colors.textSecondary,
-								margin: "0 0 20px",
-							}}
-						>
+						<p style={{ color: theme.colors.textPrimary }} className="font-semibold mb-1">
 							Warranty Information
 						</p>
-						<p style={{ fontSize: 12.5, color: "#908d88", lineHeight: 1.6, margin: "0 0 16px" }}>
+						<p
+							style={{
+								fontSize: 12.5,
+								color: theme.colors.textSecondary,
+								lineHeight: 1.6,
+								margin: "0 0 16px",
+							}}
+						>
 							All Sanctuary IoT devices are covered by our 24-month premium hardware guarantee.
 						</p>
 						<motion.button

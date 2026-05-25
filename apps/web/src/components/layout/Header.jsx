@@ -1,11 +1,19 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { useSelector } from "react-redux";
-import { apiService, APP_CONFIG, appEventEmitter, getNotificationCountAPI, useTheme, elementProps } from "@packages/shared";
-import { useEffect, useState } from "react";
+import {
+	apiService,
+	APP_CONFIG,
+	appEventEmitter,
+	getNotificationCountAPI,
+	useTheme,
+	elementProps,
+} from "@packages/shared";
+import { useEffect, useState, useRef } from "react";
 import NotificationSidebar from "../common/notification/NotificationSidebar";
 import { Bell } from "lucide-react";
 import { FiMoon, FiSun } from "react-icons/fi";
+import ProfileDropdown from "./ProfileDropdown";
 
 const Header = ({ onMenuClick }) => {
 	const location = useLocation();
@@ -15,6 +23,8 @@ const Header = ({ onMenuClick }) => {
 	const [notificationCount, setNotificationCount] = useState(0);
 	const ProfileInfo = useSelector((state) => state?.user_state?.profileInfo);
 	const userState = useSelector((state) => state.user_state);
+	const [profileOpen, setProfileOpen] = useState(false);
+	const profileButtonRef = useRef(null);
 	const profileImgUrl =
 		APP_CONFIG.BASEURL + `users/download-image?file_name=` + ProfileInfo?.profile_img;
 	const initials =
@@ -93,10 +103,14 @@ const Header = ({ onMenuClick }) => {
 		setOpen(false);
 	};
 
-return (
+	return (
 		<header
 			className="flex z-50 items-center justify-between px-6 py-3 shrink-0"
-			style={{ background: theme.colors.card1, borderBottom: `1px solid ${theme.colors.divider1}`, height: 60 }}
+			style={{
+				background: theme.colors.card1,
+				borderBottom: `1px solid ${theme.colors.divider1}`,
+				height: 60,
+			}}
 		>
 			{/* LEFT SECTION */}
 			<div {...elementProps("Header_Container")} className="flex items-center gap-4">
@@ -108,24 +122,25 @@ return (
 				>
 					☰
 				</button>
-
 			</div>
 
 			{/* RIGHT SECTION */}
 			<div className="flex items-center gap-4">
-
 				{/* NOTIFICATION BELL */}
 				<div className="relative group">
 					<div
 						className="w-9 h-9 rounded-full flex items-center justify-center font-semibold relative cursor-pointer transition-all duration-200 hover:brightness-75"
-						style={{ backgroundColor: theme.colors.avatarInactive, color: theme.colors.textSecondary }}
+						style={{
+							backgroundColor: theme.colors.avatarInactive,
+							color: theme.colors.textSecondary,
+						}}
 					>
 						<button
 							{...elementProps("Header_Button2")}
 							onClick={() => setOpen(true)}
 							className="cursor-pointer"
 						>
-							<Bell size={20}/>
+							<Bell size={20} />
 						</button>
 						{notificationCount > 0 && (
 							<div
@@ -140,7 +155,6 @@ return (
 							</div>
 						)}
 					</div>
-	
 				</div>
 
 				{/* NOTIFICATION SIDEBAR */}
@@ -153,7 +167,10 @@ return (
 						type="button"
 						onClick={handleThemeToggle}
 						className="w-9 h-9 rounded-full flex items-center justify-center font-semibold cursor-pointer transition-all duration-200 hover:brightness-75"
-						style={{ backgroundColor: theme.colors.avatarInactive, color: theme.colors.textSecondary }}
+						style={{
+							backgroundColor: theme.colors.avatarInactive,
+							color: theme.colors.textSecondary,
+						}}
 					>
 						{isDarkMode ? <FiMoon size={20} /> : <FiSun size={20} />}
 					</button>
@@ -174,12 +191,7 @@ return (
 								fill="none"
 								xmlns="http://www.w3.org/2000/svg"
 							>
-								<circle
-									cx="18"
-									cy="18"
-									r="18"
-									fill={theme.colors.avatarInactive}
-								/>
+								<circle cx="18" cy="18" r="18" fill={theme.colors.avatarInactive} />
 								<g clipPath="url(#clip0_93_6773)">
 									<path
 										d="M22.845 18.1771L24.0633 16.9658H24.0491C24.7012 16.2901 25.0586 15.3832 25.0426 14.4443C25.0267 13.5054 24.6388 12.6111 23.9641 11.9579C23.3032 11.3206 22.4208 10.9644 21.5027 10.9644C20.5845 10.9644 19.7021 11.3206 19.0412 11.9579L17.8229 13.1692"
@@ -247,7 +259,6 @@ return (
 								</defs>
 							</svg>
 						</button>
-		
 					</div>
 				)}
 
@@ -255,12 +266,13 @@ return (
 				<div className="relative group">
 					<button
 						{...elementProps("Header_Button5")}
-						onClick={() => navigate(ROUTE_PATHS.SETTINGS)}
+						ref={profileButtonRef}
+						onClick={() => setProfileOpen((prev) => !prev)}
 						className="cursor-pointer flex items-center justify-center transition-all duration-200 hover:brightness-75"
 					>
 						<div
 							className="w-9 h-9 rounded-full flex items-center justify-center font-semibold"
-							style={{ backgroundColor: theme.colors.primaryBrand, color: theme.colors.textButton}}
+							style={{ backgroundColor: theme.colors.primaryBrand, color: theme.colors.textButton }}
 						>
 							{ProfileInfo?.profile_img && (
 								<img
@@ -272,12 +284,16 @@ return (
 							{!ProfileInfo?.profile_img && <span>{initials}</span>}
 						</div>
 					</button>
+					<ProfileDropdown
+						isOpen={profileOpen}
+						onClose={() => setProfileOpen(false)}
+						profileInfo={ProfileInfo}
+						triggerRef={profileButtonRef}
+					/>
 				</div>
-
 			</div>
 		</header>
 	);
 };
-
 
 export default Header;

@@ -225,6 +225,10 @@ const SwitchScheduleComponent = (props) => {
 			.test("no-special-char", "Special characters are not allowed", (value) => {
 				if (!value) return true;
 				return !hasSpecialChar(value);
+			})
+			.test("no-emoji", "Emojis are not allowed", (value) => {
+				if (!value) return true;
+				return !/[\p{Extended_Pictographic}]/u.test(value);
 			}),
 		switch_type: Yup.string().required("Switch type is required"),
 	});
