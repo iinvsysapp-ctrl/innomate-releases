@@ -104,7 +104,7 @@ const DeviceHealth = ({ data, stretch = false }) => {
 			style={{ backgroundColor: theme.colors.card1 }}
 			{...elementProps("DeviceHealth_Container")}
 		>
-			<div className="flex items-start justify-between mb-4">
+			<div className="flex items-start justify-between mb-6">
 				<div>
 					<h2
 						className="font-bold"
@@ -117,9 +117,8 @@ const DeviceHealth = ({ data, stretch = false }) => {
 					</p>
 				</div>
 			</div>
-
 			<div
-				className={`grid grid-cols-2 lg:grid-cols-1 md:grid-cols-4 xl:grid-cols-2 gap-4 ${stretch ? "flex-1" : ""}`}
+				className="grid grid-cols-2 lg:grid-cols-2 md:grid-cols-4 xl:grid-cols-2 gap-4"
 				style={{ overflow: "visible" }}
 			>
 				{healthItems.map((item) => (

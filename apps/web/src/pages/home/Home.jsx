@@ -5,6 +5,7 @@ import DashboardOverview from "../../components/dashboard/DashboardOverview";
 import DashboardSections from "./../../components/dashboard/DashboardSections";
 import UsersSection from "./../../components/dashboard/UsersSection";
 import HeaderSection from "./../../components/dashboard/HeaderSection";
+import { useCallback, useState } from "react";
 
 const Home = () => {
 	const { theme } = useTheme();
@@ -29,7 +30,24 @@ const Home = () => {
 			filter: "all",
 		},
 	});
+	const [acknowledging, setAcknowledging] = useState(null);
 
+	const handleAcknowledge = useCallback(
+		async (alertId) => {
+			if (!alertId || acknowledging) return;
+			setAcknowledging(alertId);
+			try {
+				await acknowledgeAlertAPI(alertId);
+				await refresh();
+			} catch (err) {
+				console.error("Failed to acknowledge alert:", err);
+				// optional: toast / error UI here
+			} finally {
+				setAcknowledging(null);
+			}
+		},
+		[acknowledging, refresh],
+	);
 	console.log("Dashboard data:", data);
 	return (
 		<div className="min-h-screen" style={{ backgroundColor: theme.colors.background }}>
@@ -47,6 +65,8 @@ const Home = () => {
 				loading={loading}
 				error={sectionErrors}
 				onRefresh={refresh}
+				onAcknowledge={handleAcknowledge}
+				acknowledging={acknowledging}
 			/>
 		</div>
 	);

@@ -45,7 +45,9 @@ const EmptyState = ({ theme, message }) => (
 	<div
 		style={{
 			position: "relative",
-			height: 330,
+			flex: 1,
+			minHeight: 280,
+			width: "100%",
 			display: "flex",
 			flexDirection: "column",
 			alignItems: "center",
@@ -203,6 +205,7 @@ const chartStyle = `
 const EnergyComparisonChart = ({
 	data,
 	isLoading = false,
+	stretch = false,
 	title = "Energy Consumption Comparison",
 	subtitle = "Location-wise energy usage",
 }) => {
@@ -227,7 +230,9 @@ const EnergyComparisonChart = ({
 
 	return (
 		<div
-			className="energy-comparison-chart rounded-2xl p-4 sm:p-5 mb-4"
+			className={`energy-comparison-chart rounded-2xl p-4 sm:p-5 mb-4 ${
+				stretch ? "flex-1 flex flex-col" : ""
+			}`}
 			style={{ backgroundColor: theme.colors.card1 }}
 			{...elementProps("EnergyComparisonChart_Container")}
 		>
@@ -270,7 +275,12 @@ const EnergyComparisonChart = ({
 
 			{/* ── Empty state ── */}
 			{!isLoading && (!hasLocations || !hasData) && (
-				<EmptyState theme={theme} message={emptyMessage} />
+				<div
+					className={stretch ? "flex-1 flex" : ""}
+					style={stretch ? { minHeight: 0 } : undefined}
+				>
+					<EmptyState theme={theme} message={emptyMessage} />
+				</div>
 			)}
 
 			{/* ── Chart ── */}
@@ -291,7 +301,7 @@ const EnergyComparisonChart = ({
 						</div>
 					)}
 
-					<ResponsiveContainer width="100%" height={280}>
+					<ResponsiveContainer width="100%" height={330}>
 						<BarChart
 							data={chartData}
 							margin={{ top: 16, right: 8, bottom: 0 }}

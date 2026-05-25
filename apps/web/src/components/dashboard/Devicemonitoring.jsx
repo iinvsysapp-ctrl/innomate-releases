@@ -61,8 +61,8 @@ const DeviceMonitoring = ({ stretch = false, data = [] }) => {
 
 	return (
 		<div
-			className={`rounded-2xl p-4 sm:p-5 ${stretch ? "flex-1 flex flex-col" : "mb-4"}`}
-			style={{ backgroundColor: theme.colors.card1 }}
+			className={`rounded-2xl p-4 sm:p-5 ${stretch ? "flex-1 flex flex-col mb-4" : "mb-4"}`}
+			style={{ backgroundColor: theme.colors.card1, minHeight: 360 }}
 			{...elementProps("DeviceMonitoring_Container")}
 		>
 			<div className="flex items-start justify-between mb-4">
@@ -95,7 +95,10 @@ const DeviceMonitoring = ({ stretch = false, data = [] }) => {
 						display: "flex",
 						flexDirection: "column",
 						alignItems: "center",
-						padding: "12px 0 36px",
+						justifyContent: "center",
+						flex: stretch ? 1 : "none",
+						minHeight: 240,
+						padding: "12px 0 24px",
 						position: "relative",
 						overflow: "hidden",
 					}}

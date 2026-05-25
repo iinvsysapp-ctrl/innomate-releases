@@ -2,15 +2,16 @@
 
 import { useTheme } from "@innomate/theme";
 import { useEffect, useState, useCallback } from "react";
+import { useSelector } from "react-redux";
 import ScreenHeader from "../../components/common/ScreenHeader";
-import { elementProps, updateAlert } from "@packages/shared";
+import { elementProps, updateAlert, getAlertsAPI } from "@packages/shared";
 import DetailPanel from "../../components/recentAlertsScreen/DetailPanel";
 import AlertsPanel from "../../components/recentAlertsScreen/AlertPanel";
 import FilterDropdown from "../../components/recentAlertsScreen/FilterDropdown";
-import { getAlertsAPI } from "@packages/shared"; // adjust import to your path
-import { useSelector } from "react-redux";
 
-// ─── Label → type/subtype ─────────────────────────────────────────────────────
+// ─── Constants ────────────────────────────────────────────────────────────────
+
+const LIMIT = 10;
 
 const LABEL_CONFIG = {
 	device_downtime: { type: "critical", subtype: "Device Downtime" },
@@ -19,6 +20,56 @@ const LABEL_CONFIG = {
 	high_current: { type: "warning", subtype: "High Current" },
 	low_current: { type: "warning", subtype: "Low Current" },
 };
+
+const WHY_ACTIONS = {
+	device_downtime: {
+		why: ["Power or hardware failure", "Network interruption", "Device not responding"],
+		actions: ["Check device power supply", "Verify network connectivity", "Reset device"],
+	},
+	low_voltage: {
+		why: ["Voltage fluctuation in circuit", "Temporary sensor issue", "Load variation on phase"],
+		actions: [
+			"Monitor the voltage levels",
+			"Check wiring and connections",
+			"Ensure stable power supply",
+		],
+	},
+	high_voltage: {
+		why: ["Grid surge from utility", "Faulty voltage regulator", "Load imbalance in circuit"],
+		actions: [
+			"Isolate affected circuit",
+			"Inspect voltage regulator",
+			"Contact utility provider if sustained",
+		],
+	},
+	high_current: {
+		why: [
+			"Overcurrent condition detected",
+			"Short circuit possible",
+			"Load exceeded rated capacity",
+		],
+		actions: [
+			"Check connected load",
+			"Inspect breaker and wiring",
+			"Reduce circuit load immediately",
+		],
+	},
+	low_current: {
+		why: ["Load disconnected", "Wiring or sensor fault", "Reduced demand on circuit"],
+		actions: [
+			"Verify load is connected",
+			"Inspect wiring continuity",
+			"Confirm sensor reading is accurate",
+		],
+	},
+};
+
+const FALLBACK_WHY_ACTIONS = {
+	why: ["Unknown cause"],
+	actions: ["Inspect device and report"],
+};
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const resolveLabel = (label = "", acknowledged = false) => {
 	const cfg = LABEL_CONFIG[label] ?? {
@@ -30,8 +81,6 @@ const resolveLabel = (label = "", acknowledged = false) => {
 		subtype: cfg.subtype,
 	};
 };
-
-// ─── Timestamp formatter ──────────────────────────────────────────────────────
 
 const formatTime = (ts) => {
 	if (!ts) return { time: "—", ago: "" };
@@ -62,26 +111,21 @@ const formatTime = (ts) => {
 	return { time, ago };
 };
 
-// ─── API normalizer → screen shape ───────────────────────────────────────────
-//   Converts the raw API alert object into the shape AlertsPanel + DetailPanel expect.
-
 const normalizeAlert = (a) => {
 	const { type, subtype } = resolveLabel(a.label, a.acknowledged);
 	const { time, ago } = formatTime(a.timestamp ?? a.created_at);
 
-	// Build a human-readable info block from available electrical data
 	const info = {
 		voltage: a.last_voltage != null ? `${a.last_voltage}V` : "N/A",
 		current: a.last_current != null ? `${a.last_current}A` : "N/A",
-		threshold: "N/A", // not in API — show N/A or derive from label later
+		threshold: "N/A",
 		duration: a.discon_time
-			? formatTime(a.discon_time).ago // how long since disconnect
+			? formatTime(a.discon_time).ago
 			: a.acknowledged
 				? "Resolved"
 				: "N/A",
 	};
 
-	// Build a minimal device row for the devices table in DetailPanel
 	const deviceRow = a.device?.name
 		? [
 				{
@@ -97,47 +141,7 @@ const normalizeAlert = (a) => {
 			]
 		: [];
 
-	// Generic why / actions derived from label — DetailPanel shows these
-	const WHY_ACTIONS = {
-		device_downtime: {
-			why: ["Power or hardware failure", "Network interruption", "Device not responding"],
-			actions: ["Check device power supply", "Verify network connectivity", "Reset device"],
-		},
-		low_voltage: {
-			why: [
-				"Voltage fluctuation in circuit",
-				"Temporary sensor issue",
-				"Load variation on phase",
-			],
-			actions: [
-				"Monitor the voltage levels",
-				"Check wiring and connections",
-				"Ensure stable power supply",
-			],
-		},
-		high_voltage: {
-			why: ["Grid surge from utility", "Faulty voltage regulator", "Load imbalance in circuit"],
-			actions: [
-				"Isolate affected circuit",
-				"Inspect voltage regulator",
-				"Contact utility provider if sustained",
-			],
-		},
-		high_current: {
-			why: [
-				"Overcurrent condition detected",
-				"Short circuit possible",
-				"Load exceeded rated capacity",
-			],
-			actions: [
-				"Check connected load",
-				"Inspect breaker and wiring",
-				"Reduce circuit load immediately",
-			],
-		},
-	};
-	const fallbackWhyActions = { why: ["Unknown cause"], actions: ["Inspect device and report"] };
-	const { why, actions } = WHY_ACTIONS[a.label] ?? fallbackWhyActions;
+	const { why, actions } = WHY_ACTIONS[a.label] ?? FALLBACK_WHY_ACTIONS;
 
 	return {
 		id: a.id ?? a._id,
@@ -156,7 +160,6 @@ const normalizeAlert = (a) => {
 			: actions,
 		info,
 		devices: deviceRow,
-		// raw fields forwarded in case child panels need them
 		_raw: a,
 	};
 };
@@ -164,7 +167,7 @@ const normalizeAlert = (a) => {
 // ─── Loading skeleton ─────────────────────────────────────────────────────────
 
 const LoadingSkeleton = ({ t }) => (
-	<div style={{ padding: "16px", display: "flex", flexDirection: "column", gap: 10, flex: 1 }}>
+	<div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 10, flex: 1 }}>
 		<style>{`@keyframes raPulse { 0%,100%{opacity:.4} 50%{opacity:.9} }`}</style>
 		{[1, 2, 3, 4].map((i) => (
 			<div
@@ -183,7 +186,7 @@ const LoadingSkeleton = ({ t }) => (
 
 // ─── Error banner ─────────────────────────────────────────────────────────────
 
-const ErrorBanner = ({ message, onRetry, t }) => (
+const ErrorBanner = ({ message, onRetry }) => (
 	<div
 		style={{
 			margin: 16,
@@ -195,24 +198,28 @@ const ErrorBanner = ({ message, onRetry, t }) => (
 			alignItems: "center",
 			justifyContent: "space-between",
 			gap: 10,
+			flex: 1,
+			alignSelf: "flex-start",
 		}}
 	>
 		<span style={{ fontSize: 12, color: "#D92D20" }}>{message}</span>
-		<button
-			onClick={onRetry}
-			style={{
-				fontSize: 11,
-				fontWeight: 700,
-				color: "#D92D20",
-				background: "none",
-				border: "1px solid rgba(217,45,32,0.3)",
-				borderRadius: 8,
-				padding: "4px 10px",
-				cursor: "pointer",
-			}}
-		>
-			Retry
-		</button>
+		{onRetry && (
+			<button
+				onClick={onRetry}
+				style={{
+					fontSize: 11,
+					fontWeight: 700,
+					color: "#D92D20",
+					background: "none",
+					border: "1px solid rgba(217,45,32,0.3)",
+					borderRadius: 8,
+					padding: "4px 10px",
+					cursor: "pointer",
+				}}
+			>
+				Retry
+			</button>
+		)}
 	</div>
 );
 
@@ -222,7 +229,7 @@ export default function RecentAlertsScreen() {
 	const { theme } = useTheme();
 	const t = theme.colors;
 	const isDark = theme.mode === "dark";
-	const userId = useSelector((s) => s.user_state.user_id);
+	const userId = useSelector((s) => s.user_state.profileInfo?._id);
 
 	const [alerts, setAlerts] = useState([]);
 	const [total, setTotal] = useState(0);
@@ -233,19 +240,19 @@ export default function RecentAlertsScreen() {
 	const [selectedId, setSelectedId] = useState(null);
 	const [filter, setFilter] = useState("all");
 	const [width, setWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 1024);
-	const [acknowledging, setAcknowledging] = useState(null); // stores alertId being processed
+	const [acknowledging, setAcknowledging] = useState(null);
+	const [ackError, setAckError] = useState(null);
 
 	const isDesktop = width >= 1024;
-	const LIMIT = 10;
 
 	// ── Fetch ─────────────────────────────────────────────────────────────────
 	const fetchAlerts = useCallback(
 		async (pageNum = 1) => {
+			if (!userId) return;
 			setLoading(true);
 			setError(null);
 			try {
-				const res = await getAlertsAPI(LIMIT, undefined, userId);
-				// getAlertsAPI already wraps in apiService — check status
+				const res = await getAlertsAPI(LIMIT, pageNum, userId);
 				if (res?.status >= 200 && res?.status <= 299) {
 					const raw = res.data?.data ?? res.data ?? {};
 					const rawList = Array.isArray(raw) ? raw : (raw.alerts ?? []);
@@ -253,13 +260,14 @@ export default function RecentAlertsScreen() {
 
 					setAlerts(normalized);
 					setTotal(raw.total ?? normalized.length);
-					setPage(raw.page ?? 1);
+					setPage(raw.page ?? pageNum);
 					setTotalPages(raw.totalPages ?? 1);
 
-					// Auto-select first alert on initial load
-					if (pageNum === 1 && normalized.length > 0) {
-						setSelectedId(normalized[0].id);
-					}
+					// Preserve selection if still in the list, else fall back to first
+					setSelectedId((prev) => {
+						if (prev && normalized.some((a) => a.id === prev)) return prev;
+						return normalized[0]?.id ?? null;
+					});
 				} else {
 					setError(res?.data?.message ?? "Failed to load alerts.");
 				}
@@ -271,39 +279,46 @@ export default function RecentAlertsScreen() {
 		},
 		[userId],
 	);
+
+	// ── Acknowledge ───────────────────────────────────────────────────────────
 	const handleAcknowledge = useCallback(
 		async (alertId) => {
-			if (acknowledging) return; // prevent double-tap
+			if (!alertId || acknowledging) return;
 			setAcknowledging(alertId);
+			setAckError(null);
+
 			try {
 				const res = await updateAlert(alertId);
-				if (res.success) {
-					// Optimistically flip the alert to acknowledged in local state
+				if (res?.success) {
+					// Optimistically flip alert in local state
 					setAlerts((prev) =>
 						prev.map((a) =>
 							a.id === alertId
 								? {
 										...a,
 										type: "acknowledged",
+										why: ["Issue has been reviewed and resolved", "Equipment tested and cleared"],
+										actions: ["Device restarted", "Connection restored", "System functioning normal"],
 										_raw: { ...a._raw, acknowledged: true },
 									}
 								: a,
 						),
 					);
 				} else {
-					// surface error briefly — or wire into a toast if you have one
-					setError(res.message ?? "Failed to acknowledge alert.");
-					setTimeout(() => setError(null), 4000);
+					setAckError(res?.message ?? "Failed to acknowledge alert.");
+					setTimeout(() => setAckError(null), 4000);
 				}
 			} catch {
-				setError("Network error while acknowledging.");
-				setTimeout(() => setError(null), 4000);
+				setAckError("Network error while acknowledging.");
+				setTimeout(() => setAckError(null), 4000);
 			} finally {
 				setAcknowledging(null);
 			}
 		},
 		[acknowledging],
 	);
+
+	// ── Effects ───────────────────────────────────────────────────────────────
 	useEffect(() => {
 		fetchAlerts(1);
 	}, [fetchAlerts]);
@@ -329,6 +344,7 @@ export default function RecentAlertsScreen() {
 	const selectedAlert =
 		filteredAlerts.find((a) => a.id === selectedId) ?? filteredAlerts[0] ?? null;
 
+	// ── Render ────────────────────────────────────────────────────────────────
 	return (
 		<div
 			style={{
@@ -343,6 +359,7 @@ export default function RecentAlertsScreen() {
 				fontSize: 13,
 				transition: "background 0.2s, color 0.2s",
 			}}
+			{...elementProps("RecentAlertsScreen_Container")}
 		>
 			<ScreenHeader
 				title="Alerts"
@@ -352,11 +369,28 @@ export default function RecentAlertsScreen() {
 				rightSlot={<FilterDropdown filter={filter} onFilter={setFilter} t={t} isDark={isDark} />}
 			/>
 
+			{/* Inline acknowledge error — non-blocking */}
+			{ackError && (
+				<div
+					style={{
+						margin: "8px 16px 0",
+						padding: "8px 12px",
+						borderRadius: 10,
+						background: "rgba(217,45,32,0.07)",
+						border: "1px solid rgba(217,45,32,0.22)",
+						fontSize: 12,
+						color: "#D92D20",
+					}}
+				>
+					{ackError}
+				</div>
+			)}
+
 			<div style={{ flex: 1, display: "flex", minHeight: 0, overflow: "hidden" }}>
 				{loading ? (
 					<LoadingSkeleton t={t} />
 				) : error ? (
-					<ErrorBanner message={error} onRetry={() => fetchAlerts(1)} t={t} />
+					<ErrorBanner message={error} onRetry={() => fetchAlerts(page)} />
 				) : (
 					<>
 						<AlertsPanel
@@ -366,15 +400,18 @@ export default function RecentAlertsScreen() {
 							filter={filter}
 							t={t}
 							isDark={isDark}
-							onAcknowledge={handleAcknowledge} // ← add
-							acknowledging={acknowledging} // ← add
+							onAcknowledge={handleAcknowledge}
+							acknowledging={acknowledging}
+							page={page}
+							totalPages={totalPages}
+							onPageChange={fetchAlerts}
 						/>
 						<DetailPanel
 							alert={selectedAlert}
 							t={t}
 							isDark={isDark}
-							onAcknowledge={handleAcknowledge} // ← add
-							acknowledging={acknowledging} // ← add
+							onAcknowledge={handleAcknowledge}
+							acknowledging={acknowledging}
 						/>
 					</>
 				)}

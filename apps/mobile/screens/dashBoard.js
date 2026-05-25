@@ -1,5 +1,5 @@
 // screens/DashboardScreen.js
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
 	SafeAreaView,
 	ScrollView,
@@ -11,14 +11,7 @@ import {
 	RefreshControl,
 } from "react-native";
 import Header from "../components/dashBoard/Header";
-import UsersSection from "../components/dashBoard/UserSection";
-import SharedHierarchy from "../components/dashBoard/SharedHierarchy";
 import DashboardOverview from "../components/dashBoard/DashboardOverview";
-import AnnualEnergyChart from "../components/dashBoard/AnualEnergyCharts";
-import EnergyComparisonChart from "../components/dashBoard/EnergyComparison";
-import ApplianceStatus from "../components/dashBoard/ApplianceStatus";
-import CostSavings from "../components/dashBoard/CostSavings";
-import DeviceMonitoring from "../components/dashBoard/DeviceMonitoring";
 import AIInsights from "../components/dashBoard/Aiinsights";
 import {
 	appEventEmitter,
@@ -30,6 +23,7 @@ import {
 	toastShow,
 	useTheme,
 	elementProps,
+	updateAlert,
 } from "@packages/shared";
 import TopCardsSection from "../components/TopCardsSection";
 import EnableScreenSharing from "../components/EnableScreenSharing";
@@ -59,6 +53,13 @@ import { MOBILE_SCREEN_PADDING } from "../utils/Utils";
 // import DeviceHealthCard from "../components/dashBoard/new/DeviceHealthCard";
 import useDashboardData from "@packages/shared/src/dashboard/src/hooks/useDashboardData";
 import RecentAlerts from "../components/dashBoard/RecentAlerts";
+import CostSavings from "../components/dashBoard/CostSavings";
+import BottomPopup from "../components/BottomPopup";
+import CostConfigSheet from "../components/costSavings/CostConfigSheet";
+import EnergyComparisonChart from "../components/dashBoard/EnergyComparison";
+import OverallEnergyChart from "../components/dashBoard/OverallEnergyChart";
+import VoltageMonitoring from "../components/dashBoard/voltageMonitoring/VoltageMonitoring";
+import DeviceMonitoring from "../components/dashBoard/DeviceMonitoring";
 
 export default function DashboardScreen({ navigation }) {
 	const { theme } = useTheme();
@@ -70,6 +71,8 @@ export default function DashboardScreen({ navigation }) {
 	const { signOut } = React.useContext(AuthContext);
 	const reducerDispatch = useDispatch();
 	const userState = useSelector((state) => state.user_state);
+	const [acknowledging, setAcknowledging] = useState(null);
+	const [costSheetOpen, setCostSheetOpen] = useState(false);
 
 	// ── New dashboard data ──────────────────────────────────────────────────────
 	const profile = useSelector((s) => s.user_state.profileInfo);
@@ -171,7 +174,25 @@ export default function DashboardScreen({ navigation }) {
 		}
 		return true;
 	};
-
+	const handleAcknowledge = useCallback(
+		async (alertId) => {
+			if (!alertId || acknowledging) return;
+			setAcknowledging(alertId);
+			try {
+				const res = await updateAlert(alertId);
+				if (res?.success) {
+					await refresh();
+				} else {
+					toastShow(res?.message ?? "Failed to acknowledge alert");
+				}
+			} catch {
+				toastShow("Network error while acknowledging");
+			} finally {
+				setAcknowledging(null);
+			}
+		},
+		[acknowledging, refresh],
+	);
 	return (
 		<SafeAreaView
 			{...elementProps("dashBoard_Container")}
@@ -197,32 +218,58 @@ export default function DashboardScreen({ navigation }) {
 				{/* ── Existing sections (unchanged) ── */}
 				<TopCardsSection userShared={{}} navigation={navigation} />
 				<EnableScreenSharing usersShared={{}} />
-
 				{/* ── New: Overview stat cards ── */}
 				<DashboardOverview data={data} loading={loading} refreshing={refreshing} />
-				<RecentAlerts onViewMore={() => navigation.navigate("RecentAlerts")} />
+				<RecentAlerts
+					alertsData={data?.alerts}
+					onAcknowledge={handleAcknowledge}
+					acknowledging={acknowledging}
+					onViewMore={() => navigation.navigate("RecentAlerts")}
+				/>
+				<OverallEnergyChart
+					data={data?.energy}
+					loading={loading}
+					error={sectionErrors?.energy}
+					onRetry={refresh}
+				/>
+				<CostSavings data={data?.costSavings} onConfigure={() => setCostSheetOpen(true)} />
+				<VoltageMonitoring data={data?.powerChart} />
+				<DeviceMonitoring
+					data={data?.deviceMonitoring}
+					onViewMore={() => navigation.navigate("DeviceMonitoring")}
+				/>
+				<EnergyComparisonChart data={data?.energyComparison} loading={loading} />
+
 				{/* ── New: Energy 12-month chart ── */}
 				{/* <EnergyCard energy={data?.energy} loading={loading} /> */}
-
 				{/* ── New: Voltage & current monitoring ── */}
 				{/* <PowerChartCard powerChart={data?.powerChart} loading={loading} /> */}
-
 				{/* ── New: Device monitoring table ── */}
 				{/* <DeviceMonitoringCard deviceMonitoring={data?.deviceMonitoring} loading={loading} /> */}
-
 				{/* ── New: Cost savings ── */}
 				{/* <CostSavingsCard costSavings={data?.costSavings} loading={loading} /> */}
-
 				{/* ── New: Energy comparison by location ── */}
 				{/* <EnergyComparisonCard energyComparison={data?.energyComparison} loading={loading} /> */}
-
 				{/* ── New: Device health summary ── */}
 				{/* <DeviceHealthCard data={data} loading={loading} /> */}
-
 				{/* ── Existing: AI Insights (kept at bottom) ── */}
 				<AIInsights />
 			</AppScrollView>
-
+			{costSheetOpen && (
+				<BottomPopup
+					theme={theme}
+					onClose={() => setCostSheetOpen(false)}
+					Component={() => (
+						<CostConfigSheet
+							onClose={() => setCostSheetOpen(false)}
+							onSaved={() => {
+								setCostSheetOpen(false);
+								refresh();
+							}}
+						/>
+					)}
+				/>
+			)}
 			{/* FAB — unchanged */}
 			{!userState?.shareScreen?.role && (
 				<TouchableOpacity

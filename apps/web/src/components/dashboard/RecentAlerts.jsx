@@ -47,7 +47,6 @@ export const DeviceOfflineIcon = ({ color, size = 16 }) => (
 );
 
 // ─── Label → display config ───────────────────────────────────────────────────
-//   Maps the API `label` field to type + subtype shown in the badge
 
 const LABEL_CONFIG = {
 	device_downtime: { type: "CRITICAL", subtype: "Device Downtime" },
@@ -59,7 +58,6 @@ const LABEL_CONFIG = {
 
 const resolveLabel = (label = "", acknowledged = false) => {
 	const cfg = LABEL_CONFIG[label] ?? { type: "WARNING", subtype: label.replace(/_/g, " ") };
-	// acknowledged overrides display type to RESOLVED
 	return { ...cfg, styleKey: acknowledged ? "RESOLVED" : cfg.type };
 };
 
@@ -157,11 +155,10 @@ const AlertIcon = ({ styleKey, iconColor, iconBg, size = 14 }) => (
 export const AlertActionBadge = ({
 	alertId,
 	action, // "acknowledge" | "take-action" | "acknowledged"
-	typeColor,
 	primaryBrand,
 	greenLight,
-	onAcknowledge, // ← new
-	acknowledging, // ← new (alertId currently in-flight, or null)
+	onAcknowledge,
+	acknowledging,
 }) => {
 	const isLoading = acknowledging === alertId;
 
@@ -213,9 +210,10 @@ export const AlertActionBadge = ({
 
 	return null;
 };
+
 // ─── Alert Card ───────────────────────────────────────────────────────────────
 
-const AlertCard = ({ alert }) => {
+const AlertCard = ({ alert, onAcknowledge, acknowledging }) => {
 	const { theme } = useTheme();
 
 	const { type, subtype, styleKey } = resolveLabel(alert.label, alert.acknowledged);
@@ -289,7 +287,6 @@ const AlertCard = ({ alert }) => {
 			{/* Bottom: device dot + voltage/current chips + action */}
 			<div className="flex items-center justify-between mt-1.5 gap-2 flex-wrap">
 				<div className="flex items-center gap-2 flex-wrap">
-					{/* Device dot + name */}
 					<div className="flex items-center gap-1.5">
 						<span
 							className="w-2 h-2 rounded-full flex-shrink-0"
@@ -303,7 +300,6 @@ const AlertCard = ({ alert }) => {
 						</span>
 					</div>
 
-					{/* Voltage chip — only when present */}
 					{alert.lastVoltage != null && (
 						<span
 							className="text-[9px] font-medium px-1.5 py-0.5 rounded-md"
@@ -313,7 +309,6 @@ const AlertCard = ({ alert }) => {
 						</span>
 					)}
 
-					{/* Current chip — only when present */}
 					{alert.lastCurrent != null && (
 						<span
 							className="text-[9px] font-medium px-1.5 py-0.5 rounded-md"
@@ -325,7 +320,10 @@ const AlertCard = ({ alert }) => {
 				</div>
 
 				<AlertActionBadge
-					acknowledged={alert.acknowledged}
+					alertId={alert.id}
+					action={alert.acknowledged ? "acknowledged" : "acknowledge"}
+					onAcknowledge={onAcknowledge}
+					acknowledging={acknowledging}
 					primaryBrand={theme.colors.primaryBrand}
 					greenLight={theme.colors.greenLight}
 				/>
@@ -336,7 +334,7 @@ const AlertCard = ({ alert }) => {
 
 // ─── RecentAlerts ─────────────────────────────────────────────────────────────
 
-const RecentAlerts = ({ alertsData }) => {
+const RecentAlerts = ({ alertsData, onAcknowledge, acknowledging }) => {
 	const { theme } = useTheme();
 	const navigate = useNavigate();
 
@@ -369,14 +367,16 @@ const RecentAlerts = ({ alertsData }) => {
 							+{hiddenCount} more alerts
 						</span>
 					)}
-					<button
-						className="flex items-center gap-1 text-[12px] cursor-pointer font-medium hover:opacity-80"
-						style={{ color: theme.colors.primaryBrand }}
-						onClick={() => navigate(ROUTE_PATHS.RECENT_ALERTS)}
-						{...elementProps("RecentAlerts_ViewMoreButton")}
-					>
-						View More <ArrowIcon direction="right" color={theme.colors.primaryBrand} />
-					</button>
+					{visibleList.length > 0 && (
+						<button
+							className="flex items-center gap-1 text-[12px] cursor-pointer font-medium hover:opacity-80"
+							style={{ color: theme.colors.primaryBrand }}
+							onClick={() => navigate(ROUTE_PATHS.RECENT_ALERTS)}
+							{...elementProps("RecentAlerts_ViewMoreButton")}
+						>
+							View More <ArrowIcon direction="right" color={theme.colors.primaryBrand} />
+						</button>
+					)}
 				</div>
 			</div>
 
@@ -516,7 +516,12 @@ const RecentAlerts = ({ alertsData }) => {
 			) : (
 				<div className="flex flex-col xl:flex-row gap-3">
 					{visibleList.map((alert) => (
-						<AlertCard key={alert.id} alert={alert} />
+						<AlertCard
+							key={alert.id}
+							alert={alert}
+							onAcknowledge={onAcknowledge}
+							acknowledging={acknowledging}
+						/>
 					))}
 				</div>
 			)}

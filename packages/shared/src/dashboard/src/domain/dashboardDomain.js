@@ -63,7 +63,7 @@ const SECTION_REGISTRY = {
 		normalize: normalizePowerChart,
 	},
 	[DASHBOARD_SECTIONS.ALERTS]: {
-		api: (signal, ctx) => getAlertsAPI(10, signal, ctx.userId),
+		api: (signal, ctx) => getAlertsAPI(signal),
 		normalize: normalizeAlerts,
 	},
 	[DASHBOARD_SECTIONS.COST_SAVINGS]: {

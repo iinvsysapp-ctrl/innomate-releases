@@ -146,7 +146,7 @@ export default function CostSavings({ data, onConfigSaved }) {
 				{isLoading ? null : noConfig ? (
 					<NoConfigState isDark={isDark} onConfigure={openConfig} theme={theme} />
 				) : (
-					<div className="p-3.5 flex flex-col gap-2.5">
+					<div className="p-3.5 flex flex-col gap-2.5 h-[330px]">
 						{data.map((item, i) => (
 							<SavingsRow key={i} item={item} theme={theme} />
 						))}

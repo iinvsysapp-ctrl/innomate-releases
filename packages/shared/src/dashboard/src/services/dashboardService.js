@@ -83,7 +83,7 @@ export const getPowerChartAPI = (filter = "all", signal) => {
 		skipToast: true,
 	});
 };
-export const getAlertsAPI = (limit = 10, signal) =>
+export const getAlertsAPI = (signal) =>
 	apiService({
 		method: "get",
 		url: DASHBOARD_SUB_URL.ALERTS,

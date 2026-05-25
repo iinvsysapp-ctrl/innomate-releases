@@ -120,7 +120,7 @@ const EmptyState = ({ theme }) => {
 		<div
 			style={{
 				position: "relative",
-				height: 260,
+				height: 230,
 				display: "flex",
 				flexDirection: "column",
 				alignItems: "center",
@@ -267,7 +267,7 @@ export default function VoltageChart({ theme, activeTab, data }) {
 	if (isEmpty) return <EmptyState theme={theme} />;
 
 	return (
-		<ResponsiveContainer width="100%" height={260}>
+		<ResponsiveContainer width="100%" height={230}>
 			<ComposedChart data={chartData} margin={{ top: 8, right: 16, left: -4, bottom: 0 }}>
 				<CartesianGrid vertical={false} stroke={theme.colors.divider1} />
 				<XAxis
