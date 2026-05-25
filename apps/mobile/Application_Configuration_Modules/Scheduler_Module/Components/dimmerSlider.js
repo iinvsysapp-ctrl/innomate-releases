@@ -147,7 +147,7 @@ const DimmerSlider = ({
 
 	const mapThermoValueToIndex = useCallback(
 		(value) => {
-			const i = thermostatValues.indexOf(value);
+			const i = thermostatValues.findIndex((v) => String(v) === String(value));
 			return i === -1 ? 0 : i;
 		},
 		[thermostatValues],
