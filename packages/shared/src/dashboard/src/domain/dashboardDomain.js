@@ -33,39 +33,36 @@ const errorMessage = (e, fallback = "Something went wrong") =>
 const isAborted = (e) => e?.name === "CanceledError" || e?.code === "ERR_CANCELED";
 
 const SECTION_REGISTRY = {
-	// [DASHBOARD_SECTIONS.OVERVIEW]: {
-	// 	api: (signal, ctx) => getUserDeviceSummaryAPI(ctx.userId, signal),
-	// 	normalize: normalizeOverview,
-	// },
-	// [DASHBOARD_SECTIONS.DEVICE_HEALTH]: {
-	// 	api: (signal, ctx) => getDeviceHealthAPI(ctx.userId, signal), // fixed
-	// 	normalize: normalizeDeviceHealth,
-	// },
-	// [DASHBOARD_SECTIONS.ENERGY]: {
-	// 	api: (signal, ctx) =>
-	// 		getMonthlyEnergyChartAPI(
-	// 			{
-	// 				userId: ctx.userId,
-	// 				timezone: ctx.timezone,
-	// 				startEpoch: ctx.energy?.startEpoch,
-	// 				endEpoch: ctx.energy?.endEpoch,
-	// 				usageType: ctx.energy?.usageType ?? "energy",
-	// 				sharedInfo: ctx.sharedInfo,
-	// 			},
-	// 			signal,
-	// 		),
-	// 	normalize: normalizeEnergy,
-	// },
-	// [DASHBOARD_SECTIONS.POWER_CHART]: {
-	// 	api: (signal, ctx) => {
-	// 		return getPowerChartAPI(ctx.powerChart?.filter ?? "all", signal);
-	// 	},
-	// 	normalize: normalizePowerChart,
-	// },
-	// [DASHBOARD_SECTIONS.ALERTS]: {
-	// 	api: (signal, ctx) => getAlertsAPI(signal),
-	// 	normalize: normalizeAlerts,
-	// },
+	[DASHBOARD_SECTIONS.OVERVIEW]: {
+		api: (signal, ctx) => getUserDeviceSummaryAPI(ctx.userId, signal),
+		normalize: normalizeOverview,
+	},
+
+	[DASHBOARD_SECTIONS.ENERGY]: {
+		api: (signal, ctx) =>
+			getMonthlyEnergyChartAPI(
+				{
+					userId: ctx.userId,
+					timezone: ctx.timezone,
+					startEpoch: ctx.energy?.startEpoch,
+					endEpoch: ctx.energy?.endEpoch,
+					usageType: ctx.energy?.usageType ?? "energy",
+					sharedInfo: ctx.sharedInfo,
+				},
+				signal,
+			),
+		normalize: normalizeEnergy,
+	},
+	[DASHBOARD_SECTIONS.POWER_CHART]: {
+		api: (signal, ctx) => {
+			return getPowerChartAPI(ctx.powerChart?.filter ?? "all", signal);
+		},
+		normalize: normalizePowerChart,
+	},
+	[DASHBOARD_SECTIONS.ALERTS]: {
+		api: (signal, ctx) => getAlertsAPI(signal),
+		normalize: normalizeAlerts,
+	},
 	[DASHBOARD_SECTIONS.COST_SAVINGS]: {
 		api: (signal, ctx) => getCostSavingsAPI(ctx.userId, ctx.startMonth, ctx.endMonth, signal),
 		normalize: normalizeCostSavings,
@@ -74,39 +71,39 @@ const SECTION_REGISTRY = {
 	// 	api: (signal, ctx) => getEnergyCostAPI(ctx.userId, signal),
 	// 	normalize: normalizeCostSavings,
 	// },
-	// [DASHBOARD_SECTIONS.ENERGY_COMPARISON]: {
-	// 	api: (signal, ctx) =>
-	// 		getEnergyComparisonAPI(
-	// 			{
-	// 				user_id: ctx.userId,
-	// 				start_epoch: ctx.energy?.startEpoch,
-	// 				end_epoch: ctx.energy?.endEpoch,
-	// 				timezone: ctx.timezone,
-	// 				sharedInfo: ctx.sharedInfo,
-	// 			},
-	// 			signal,
-	// 		),
-	// 	normalize: normalizeEnergyComparison,
-	// },
-	// [DASHBOARD_SECTIONS.DEVICE_MONITORING]: {
-	// 	api: (signal, ctx) =>
-	// 		getDeviceMonitoringAPI(
-	// 			{
-	// 				user_id: ctx.userId,
-	// 				month: ctx.deviceMonitoring?.month ?? new Date().getMonth() + 1,
-	// 				year: ctx.deviceMonitoring?.year ?? new Date().getFullYear(),
-	// 				timezone: ctx.timezone,
-	// 				sort_by: ctx.deviceMonitoring?.sortBy ?? "energy_consume",
-	// 				sort_order: ctx.deviceMonitoring?.sortOrder ?? "desc",
-	// 				page: ctx.deviceMonitoring?.page ?? 1,
-	// 				limit: ctx.deviceMonitoring?.limit ?? 20,
-	// 				shared: !!ctx.sharedInfo?.isShared,
-	// 				overtime_threshold_hours: ctx.deviceMonitoring?.overtimeThresholdHours ?? 150,
-	// 			},
-	// 			signal,
-	// 		),
-	// 	normalize: normalizeDeviceMonitoring,
-	// },
+	[DASHBOARD_SECTIONS.ENERGY_COMPARISON]: {
+		api: (signal, ctx) =>
+			getEnergyComparisonAPI(
+				{
+					user_id: ctx.userId,
+					start_epoch: ctx.energy?.startEpoch,
+					end_epoch: ctx.energy?.endEpoch,
+					timezone: ctx.timezone,
+					sharedInfo: ctx.sharedInfo,
+				},
+				signal,
+			),
+		normalize: normalizeEnergyComparison,
+	},
+	[DASHBOARD_SECTIONS.DEVICE_MONITORING]: {
+		api: (signal, ctx) =>
+			getDeviceMonitoringAPI(
+				{
+					user_id: ctx.userId,
+					month: ctx.deviceMonitoring?.month ?? new Date().getMonth() + 1,
+					year: ctx.deviceMonitoring?.year ?? new Date().getFullYear(),
+					timezone: ctx.timezone,
+					sort_by: ctx.deviceMonitoring?.sortBy ?? "energy_consume",
+					sort_order: ctx.deviceMonitoring?.sortOrder ?? "desc",
+					page: ctx.deviceMonitoring?.page ?? 1,
+					limit: ctx.deviceMonitoring?.limit ?? 20,
+					shared: !!ctx.sharedInfo?.isShared,
+					overtime_threshold_hours: ctx.deviceMonitoring?.overtimeThresholdHours ?? 150,
+				},
+				signal,
+			),
+		normalize: normalizeDeviceMonitoring,
+	},
 };
 // Run one section: returns { success, data?, message?, aborted? }
 const runSection = async (key, signal, ctx = {}) => {
