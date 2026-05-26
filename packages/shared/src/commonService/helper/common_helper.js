@@ -575,26 +575,6 @@ const instantonoffstatusFunc = async (data) => {
 										`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`,
 										"success",
 									);
-						} else if (stateValue === 8 && connectivity) {
-							data?.relay_status.includes(Number(key))
-								? toastShow(
-										`${associative_devices[index].name}-${relay_name} turned ON due to high voltage`,
-										"success",
-									)
-								: toastShow(
-										`${associative_devices[index].name}-${relay_name} turned OFF due to high voltage`,
-										"success",
-									);
-						} else if (stateValue === 9 && connectivity) {
-							data?.relay_status.includes(Number(key))
-								? toastShow(
-										`${associative_devices[index].name}-${relay_name} turned ON due to low voltage`,
-										"success",
-									)
-								: toastShow(
-										`${associative_devices[index].name}-${relay_name} turned OFF due to low voltage`,
-										"success",
-									);
 						} else if (stateValue === 18 && connectivity) {
 							const floatSettings = {
 								serial_no: serial_no,
@@ -612,7 +592,7 @@ const instantonoffstatusFunc = async (data) => {
 										"success",
 									)
 								: toastShow(
-										`${associative_devices[index].name}-${relay_name} ${Globalstrings.motorTurnedOff}`,
+										`${associative_devices[index].name}-${relay_name} Tank is full. Motor turned off.`,
 										"success",
 									);
 						} else {
@@ -978,12 +958,15 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 
 			store.dispatch(updateDeviceSettings(updateData));
 
-			console.log("Final API Payload for 84:", JSON.stringify(apiPayload));
 			let payload = {
 				url: "devices/update-batch-thermo-info",
 				data: apiPayload,
 			};
-			setThermoSettingsPayload(payload);
+			if (!getScreenInitalize()) {
+				await apiService(payload);
+			} else {
+				setThermoSettingsPayload(payload);
+			}
 		} catch (e) {
 			console.error("🔥 error in query 84:", e);
 			console.error("stack:", e?.stack);
