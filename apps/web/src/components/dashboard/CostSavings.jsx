@@ -111,7 +111,7 @@ const NoConfigState = ({ isDark, onConfigure, theme }) => (
 
 // ─── No-data empty state ──────────────────────────────────────────────────────
 
-const NoDataState = ({ isDark }) => (
+const NoDataState = ({ isDark, onViewConfig }) => (
 	<div
 		className="flex flex-col items-center justify-center gap-3 py-7 px-5"
 		style={{ minHeight: 330 }}
@@ -144,6 +144,37 @@ const NoDataState = ({ isDark }) => (
 				No energy consumption recorded for any month. Data will appear here once devices start reporting usage.
 			</p>
 		</div>
+
+		<button
+			onClick={onViewConfig}
+			style={{
+				marginTop: 2,
+				display: "inline-flex",
+				alignItems: "center",
+				gap: 6,
+				padding: "7px 18px",
+				borderRadius: 999,
+				border: "1.5px solid rgba(201,163,95,0.6)",
+				background: isDark ? "rgba(201,163,95,0.12)" : "rgba(201,163,95,0.15)",
+				color: isDark ? "rgba(255,220,130,0.9)" : "#7a500a",
+				fontSize: 11,
+				fontWeight: 600,
+				cursor: "pointer",
+				transition: "all 0.18s ease",
+				letterSpacing: "0.01em",
+			}}
+			onMouseEnter={(e) => {
+				e.currentTarget.style.background = isDark ? "rgba(201,163,95,0.22)" : "rgba(201,163,95,0.28)";
+				e.currentTarget.style.borderColor = "rgba(201,163,95,0.9)";
+			}}
+			onMouseLeave={(e) => {
+				e.currentTarget.style.background = isDark ? "rgba(201,163,95,0.12)" : "rgba(201,163,95,0.15)";
+				e.currentTarget.style.borderColor = "rgba(201,163,95,0.6)";
+			}}
+		>
+			<SettingsIcon color={isDark ? "rgba(255,220,130,0.9)" : "#7a500a"} height={13} />
+			View Config
+		</button>
 	</div>
 );
 
@@ -185,7 +216,7 @@ export default function CostSavings({ data, onConfigSaved }) {
 				{isLoading ? null : noConfig ? (
 					<NoConfigState isDark={isDark} onConfigure={openConfig} theme={theme} />
 				) : noData ? (
-					<NoDataState isDark={isDark} />
+					<NoDataState isDark={isDark} onViewConfig={openConfig} />
 				) : (
 					<div className="p-3.5 flex flex-col gap-2.5 h-[330px]">
 						{Array.isArray(data) && data.map((item, i) => (
