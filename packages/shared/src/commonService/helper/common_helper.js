@@ -931,7 +931,6 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 
 			store.dispatch(updateDeviceSettings(updateData));
 
-			saveConsole("Final API Payload for 84:", JSON.stringify(apiPayload));
 			let payload = {
 				url: "devices/update-batch-thermo-info",
 				data: apiPayload,
