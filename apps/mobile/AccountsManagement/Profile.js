@@ -54,6 +54,8 @@ import Entypo from "react-native-vector-icons/Entypo";
 import Ionicons from "react-native-vector-icons/Ionicons";
 
 import { useTheme } from "@innomate/theme";
+import HeaderComponent from "../components/header_component";
+import { MOBILE_SCREEN_PADDING } from "../utils/Utils";
 
 const ProfileScreen = ({ navigation }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
@@ -230,8 +232,9 @@ const ProfileScreen = ({ navigation }) => {
 	const styles = StyleSheet.create({
 		container: {
 			flex: 1,
-			width: "90%",
+			width: "100%",
 			alignSelf: "center",
+			padding: MOBILE_SCREEN_PADDING,
 			// backgroundColor: "red",
 			// paddingHorizontal: wpFromPx(20),
 		},
@@ -354,7 +357,7 @@ const ProfileScreen = ({ navigation }) => {
 				backgroundColor: theme.colors.background,
 			}}
 		>
-			<BackIcon_Component
+			{/* <BackIcon_Component
 				title={"Profile"}
 				onPressFunc={() => {
 					if (showFullImage) {
@@ -367,8 +370,21 @@ const ProfileScreen = ({ navigation }) => {
 				}}
 				theme={theme}
 				{...elementProps("Profile_BackButton")}
+			/> */}
+			<HeaderComponent
+				onBackPress={() => {
+					if (showFullImage) {
+						setShowFullImage(false);
+					} else if (profileEdit) {
+						setProfileEdit(false);
+					} else {
+						navigation.pop();
+					}
+				}}
+				title={"Profile"}
+				theme={theme}
+				{...elementProps("Profile_Header")}
 			/>
-
 			{profileEdit ? (
 				<EditableProfile
 					profileUpdateFunc={profileUpdateFunc}

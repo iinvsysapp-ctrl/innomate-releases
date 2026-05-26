@@ -11,11 +11,19 @@ import {
 	UIManager,
 } from "react-native";
 
-import { useFilterTree, safeStr, safeGetCountLabel, toBadgeText, elementProps } from "@packages/shared";
+import {
+	useFilterTree,
+	safeStr,
+	safeGetCountLabel,
+	toBadgeText,
+	elementProps,
+} from "@packages/shared";
 import InfoIcon_SVG from "../SvgIcon/infoIcon_Svg";
 import BackIcon_SVG from "../SvgIcon/BackIcon";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
-import { rfFromPx } from "../../config/responsiveConvert";
+import { hpFromPx, rfFromPx } from "../../config/responsiveConvert";
+import HeaderComponent from "../../components/header_component";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
 	UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -459,15 +467,28 @@ export default function FilterScreen({
 	const breadcrumbParents = breadcrumbParts.slice(0, -1).join(" > ");
 
 	return (
-		<View {...elementProps("Filter_Container")} style={[styles.screen, { backgroundColor: theme.colors.background }]}>
+		<View
+			{...elementProps("Filter_Container")}
+			style={[styles.screen, { backgroundColor: theme.colors.background }]}
+		>
 			{/* Header */}
-			<View style={styles.headerBar}>
-				<TouchableOpacity {...elementProps("Filter_CloseButton")} onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+			{/* <View style={styles.headerBar}>
+				<TouchableOpacity
+					{...elementProps("Filter_CloseButton")}
+					onPress={onClose}
+					hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+				>
 					<BackIcon_SVG color={theme.colors.textPrimary} />
 				</TouchableOpacity>
 				<Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>Filter</Text>
 				<View />
-			</View>
+			</View> */}
+			<HeaderComponent
+				onBackPress={onClose}
+				title={"Filter"}
+				theme={theme}
+				{...elementProps("Filter_CloseButton")}
+			/>
 
 			{/* Hint */}
 			<View style={styles.hintRow}>
@@ -531,7 +552,8 @@ export default function FilterScreen({
 					</View>
 
 					<View style={styles.bottomActions}>
-						<View style={[styles.barWrapper, { borderRadius: 12 }]}>
+						<View style={[styles.barWrapper, { borderRadius: 24 }]}>
+							{/* Reset row revealed on swipe */}
 							<View style={styles.resetRow}>
 								<TouchableOpacity
 									{...elementProps("Filter_Button4")}
@@ -550,13 +572,21 @@ export default function FilterScreen({
 								style={[
 									styles.bar,
 									{
-										backgroundColor: "#FFFFFF",
-										borderRadius: 12,
+										backgroundColor: "#FCF4E4", // ← matches Viewdevices, no white
+										borderRadius: BORDER_RADIUS.md,
 										transform: [{ translateX: swipeAnim }],
 									},
 								]}
 							>
-								{/* Next button */}
+								{/* Labels on the left — mirrors Viewdevices barLabels */}
+								<View style={styles.barLabels}>
+									<Text numberOfLines={1} style={styles.selectionLabel}>
+										{/* reuse your existing label or breadcrumb here */}
+										{breadcrumbStr || "Filter Applied"}
+									</Text>
+								</View>
+
+								{/* Apply button */}
 								<TouchableOpacity
 									{...elementProps("Filter_Button5")}
 									onPress={() => {
@@ -567,9 +597,9 @@ export default function FilterScreen({
 									activeOpacity={0.8}
 								>
 									<Text style={[styles.nextBtnText, { color: textButton }]}>Apply</Text>
-									<Text style={[styles.nextArrow, { color: textButton }]}>»</Text>
 								</TouchableOpacity>
 
+								{/* ✕ toggles swipe-reveal (same as Viewdevices) */}
 								<TouchableOpacity
 									{...elementProps("Filter_Button6")}
 									onPress={() => setShowResetConfirm((prev) => !prev)}
@@ -592,6 +622,7 @@ const styles = StyleSheet.create({
 	screen: {
 		flex: 1,
 		backgroundColor: T.bg,
+		marginBottom: Platform.OS === "ios" ? hpFromPx(120) : hpFromPx(110),
 	},
 
 	headerBar: {
@@ -618,6 +649,7 @@ const styles = StyleSheet.create({
 	hintRow: {
 		alignItems: "center",
 		marginBottom: 12,
+		marginTop: 12,
 	},
 	hintPill: {
 		flexDirection: "row",
@@ -635,7 +667,7 @@ const styles = StyleSheet.create({
 		flex: 1,
 		marginHorizontal: 12,
 		backgroundColor: T.card,
-		borderRadius: 24,
+		borderRadius: BORDER_RADIUS.md,
 		overflow: "hidden",
 		shadowColor: "#F1EBE6",
 		shadowOffset: { width: 0, height: 2 },
@@ -859,10 +891,10 @@ const styles = StyleSheet.create({
 		width: "90%",
 
 		backgroundColor: "#FFF5E3",
-		borderRadius: 48,
+		borderRadius: BORDER_RADIUS.lg,
 		paddingHorizontal: 20,
-		paddingTop: 14,
-		paddingBottom: Platform.OS === "ios" ? 36 : 20,
+		paddingTop: 2,
+		paddingBottom: Platform.OS === "ios" ? 10 : 2,
 
 		flexDirection: "row",
 		alignItems: "center",
@@ -886,7 +918,6 @@ const styles = StyleSheet.create({
 		fontWeight: "700",
 		// textTransform: "uppercase",
 		letterSpacing: 0.6,
-		marginBottom: 2,
 	},
 	bottomBreadcrumb: {
 		fontSize: 12,
@@ -944,7 +975,7 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		paddingHorizontal: 16,
 		paddingVertical: 10,
-		gap: 12,
+		gap: 8,
 	},
 
 	// ── Labels ────────────────────────────────────────────────────────────
@@ -986,7 +1017,7 @@ const styles = StyleSheet.create({
 	closeBarBtn: {
 		width: 32,
 		height: 32,
-		borderRadius: 16,
+		borderRadius: BORDER_RADIUS.md,
 		alignItems: "center",
 		justifyContent: "center",
 		flexShrink: 0,

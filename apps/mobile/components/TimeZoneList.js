@@ -19,7 +19,16 @@ import TimeZonePopUp from "./TimeZonePopup";
 import { AuthContext } from "../Store/context";
 import { TimeSyncStatus } from "../Application_Configuration_Modules/commonFunctions/Listeners";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { getDeviceTimeZone, saveConsole, setDeviceTimeZone, elementProps, apiService, updateDeviceSettings } from "@packages/shared";
+import {
+	getDeviceTimeZone,
+	saveConsole,
+	setDeviceTimeZone,
+	elementProps,
+	apiService,
+	updateDeviceSettings,
+	useTheme,
+} from "@packages/shared";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const TimezoneList = ({ navigation, route }) => {
 	const { data, region, deviceIndex, serial_no, access, initialTimeZone } = route.params;
@@ -27,6 +36,7 @@ const TimezoneList = ({ navigation, route }) => {
 	const { loginState, deviceStateUpdate } = React.useContext(AuthContext);
 	const [timezoneData, setTimeZoneData] = React.useState(data || []);
 	const dispatch = useDispatch();
+	const { theme } = useTheme();
 
 	const { associative_devices } = loginState;
 
@@ -58,7 +68,9 @@ const TimezoneList = ({ navigation, route }) => {
 
 	return (
 		<SafeAreaView
-          {...elementProps("TimeZoneList_Container")} style={[styles.container, { backgroundColor: app_theme.background }]}>
+			{...elementProps("TimeZoneList_Container")}
+			style={[styles.container, { backgroundColor: theme.colors.background }]}
+		>
 			<HeaderComponent navigation={navigation} showMenu={true} title="TimeZone" />
 
 			<KeyboardAvoidingView
@@ -83,7 +95,6 @@ const TimezoneList = ({ navigation, route }) => {
 					)}
 					contentContainerStyle={{ paddingBottom: 20 }}
 					renderItem={({ item, index }) => {
-						console.warn("item.............", JSON.stringify(item));
 						const isFirst = index === 0;
 						const isLast = index === timezoneData.length - 1;
 						const parts = (item.zoneName || "").split("/");
@@ -96,18 +107,13 @@ const TimezoneList = ({ navigation, route }) => {
 									styles.listouter,
 									{
 										backgroundColor: app_theme.alertButtonTextColor,
-										borderTopEndRadius: isFirst ? 10 : 3,
-										borderTopStartRadius: isFirst ? 10 : 3,
-										borderBottomEndRadius: isLast ? 10 : 3,
-										borderBottomStartRadius: isLast ? 10 : 3,
+										borderTopEndRadius: isFirst ? BORDER_RADIUS.sm : 3,
+										borderTopStartRadius: isFirst ? BORDER_RADIUS.sm : 3,
+										borderBottomEndRadius: isLast ? BORDER_RADIUS.sm : 3,
+										borderBottomStartRadius: isLast ? BORDER_RADIUS.sm : 3,
 									},
 								]}
 								onPress={() => {
-									console.error(
-										"11111111111111",
-										JSON.stringify(item.zoneName),
-										JSON.stringify(initialTimeZone),
-									);
 									if (item.zoneName != initialTimeZone) {
 										DialogService.show({
 											model: 7,
@@ -193,9 +199,8 @@ const styles = StyleSheet.create({
 		flex: 1,
 	},
 	listouter: {
-		height: height * 0.09,
+		height: 66,
 		paddingHorizontal: hpFromPx(25),
-
 		marginBottom: hpFromPx(3),
 		alignItems: "flex-start",
 		justifyContent: "center",

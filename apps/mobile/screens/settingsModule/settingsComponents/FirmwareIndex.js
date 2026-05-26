@@ -6,18 +6,22 @@ import { ProgressBar } from "../../../components/progressBar";
 import { SUB_URL } from "../../../constants";
 import { sendFirmwareScheduledTimeToDevice } from "./FirmwareUpdatehelper";
 import { FONT_FAMILY_BOLD } from "../../../Application_Configuration_Modules/common_constants";
-import { toastShow } from "../../../Application_Configuration_Modules/screenComponents/All_toast";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import BackIcon_Component from "../../../UserControl_Management/components/back_icon";
 import { useResponsive } from "../../../config/responsiveConvert";
 import ButtonComponent from "../../../components/btn_Component";
 import EventEmitter from "react-native-eventemitter";
 import { allowToListenFunc, room_Join } from "../../../InstantSocket/InstantSocketIntialize";
 import {
-	apiService, useTheme,
-	elementProps
+	apiService,
+	useTheme,
+	elementProps,
+	getAllDeviceList,
+	setAllDevicesList,
 } from "@packages/shared";
 import FirmwareUptoDateSVG from "../settingsAssets/FirmwareUptoDateSVG";
+import HeaderComponent from "../../../components/header_component";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../../utils/Utils";
 
 const FirmwareIndex = (props) => {
 	const { theme } = useTheme();
@@ -44,9 +48,20 @@ const FirmwareIndex = (props) => {
 		};
 	}, []);
 
-	const UpdateBuildNumber = (index, state, build_number) => {
-		buildNoUpdate(index, state, build_number);
+	const UpdateBuildNumber = async (index, state, build_number, serial_no) => {
+		if (state !== "Updated") {
+			return;
+		}
+		const allDevices = (await getAllDeviceList()) || [];
+		let updated_list = allDevices;
+		if (serial_no) {
+			updated_list = allDevices.map((device) =>
+				device?.serial_no === serial_no ? { ...device, build_number } : device,
+			);
+		}
+		setAllDevicesList(updated_list);
 		setDevicesToUpdate((prevDevices) => prevDevices.filter((_, i) => i !== index));
+		checkFirmwareAPI(updated_list);
 	};
 
 	const checkFirmwareAPI = async (allDevice) => {
@@ -72,7 +87,7 @@ const FirmwareIndex = (props) => {
 		if (Array.isArray(deviceArray) && deviceArray.length !== 0) {
 			const updatedDeviceArray = deviceArray.map((device) => {
 				const matchedDevice = associative_devices_Array.find(
-					(assoc) => assoc.serial_no === device?.deviceId
+					(assoc) => assoc.serial_no === device?.deviceId,
 				);
 				if (matchedDevice?.cur_firm_vrs) {
 					setCurr_firm_ver((prev) => [...prev, matchedDevice.cur_firm_vrs]);
@@ -114,7 +129,7 @@ const FirmwareIndex = (props) => {
 				time == "Now" ? 0 : 1,
 				url,
 				url_length,
-				bin_file_size
+				bin_file_size,
 			);
 		});
 		// } else {
@@ -134,7 +149,7 @@ const FirmwareIndex = (props) => {
 			const subscription = BackHandler.addEventListener("hardwareBackPress", onBackPress);
 
 			return () => subscription.remove();
-		}, [navigation])
+		}, [navigation]),
 	);
 
 	const styles = StyleSheet.create({
@@ -170,20 +185,26 @@ const FirmwareIndex = (props) => {
 
 	return (
 		<SafeAreaView
-			style={[styles.container, { backgroundColor: app_theme.background }]}
+			style={[styles.container, { backgroundColor: theme.colors.background }]}
 			{...elementProps("FirmwareScreen_Container")}
 		>
-			<BackIcon_Component
-				{...elementProps("Firmware_BackIcon")}
+			<HeaderComponent
+				{...elementProps("Firmware_Header")}
 				navigation={navigation}
 				title={title}
 			/>
 			<View
-				style={{ width: "90%", alignSelf: "center", flex: 1 }}
+				style={{ width: "100%", alignSelf: "center", flex: 1 }}
 				{...elementProps("FirmwareScreen_MainView")}
 			>
 				<View
-					style={{ width: "100%", paddingHorizontal: 0, marginBottom: 8 }}
+					style={{
+						width: "100%",
+						paddingHorizontal: isTablet
+							? wpFromPx(TAB_SCREEN_PADDING)
+							: wpFromPx(MOBILE_SCREEN_PADDING),
+						marginBottom: 8,
+					}}
 					{...elementProps("FirmwareScreen_LoadingView")}
 				>
 					{loading && (
@@ -220,7 +241,15 @@ const FirmwareIndex = (props) => {
 				>
 					{!loading &&
 						(devicesToUpdate.length > 0 ? (
-							<View style={{ width: "90%" }} {...elementProps("Firmware_DevicesListContainer")}>
+							<View
+								style={{
+									width: "100%",
+									paddingHorizontal: isTablet
+										? wpFromPx(TAB_SCREEN_PADDING)
+										: wpFromPx(MOBILE_SCREEN_PADDING),
+								}}
+								{...elementProps("Firmware_DevicesListContainer")}
+							>
 								<Text
 									style={{
 										fontFamily: FONT_FAMILY_REGULAR,
@@ -243,28 +272,28 @@ const FirmwareIndex = (props) => {
 										marginVertical: hpFromPx(isTablet ? 20 : 10),
 									}}
 								>
-									<Text style={{ color: "rgba(201, 163, 95, 1)" }}>Note:</Text> Firmware update will be
-									triggered only for devices with active connectivity. Devices without connectivity will
-									not be updated.
+									<Text style={{ color: theme.colors.primaryBrand }}>Note:</Text> Firmware update will
+									be triggered only for devices with active connectivity. Devices without connectivity
+									will not be updated.
 								</Text>
 								{devicesToUpdate?.map((device, idx) => (
 									<View
 										key={device?.deviceId || idx}
 										style={{
-											paddingVertical: hpFromPx(24),
-											paddingHorizontal: wpFromPx(28),
+											padding: 13,
 											backgroundColor: theme.colors.secondary,
-											borderRadius: 10,
+											borderRadius: BORDER_RADIUS.md,
 											marginBottom: hpFromPx(8),
 											borderWidth: 1,
 											borderColor: theme.colors.background,
+											width: "100%",
 										}}
 										{...elementProps(`Firmware_DeviceCard_${device?.deviceId || idx}`)}
 									>
 										<Text
 											style={{
 												fontFamily: FONT_FAMILY_REGULAR,
-												color: theme.colors.textPrimary,
+												color: theme.colors.textSecondary,
 												fontSize: rfFromPx(isTablet ? 18 : 14),
 											}}
 											{...elementProps(`Firmware_DeviceName_${device?.deviceId || idx}`)}
@@ -274,7 +303,7 @@ const FirmwareIndex = (props) => {
 										<Text
 											style={{
 												fontFamily: FONT_FAMILY_REGULAR,
-												color: theme.colors.textPrimary,
+												color: theme.colors.textSecondary,
 												fontSize: rfFromPx(isTablet ? 18 : 14),
 												paddingTop: hpFromPx(isTablet ? 10 : 5),
 											}}
@@ -323,7 +352,7 @@ const FirmwareIndex = (props) => {
 							left: 0,
 							right: 0,
 							bottom: 0,
-							backgroundColor: app_theme.background,
+							backgroundColor: theme.colors.background,
 							paddingBottom: 30,
 						},
 					]}
@@ -332,7 +361,10 @@ const FirmwareIndex = (props) => {
 					{devicesToUpdate.length > 0 && (
 						<>
 							<Text
-								style={[styles.subtitle, { marginBottom: 0, paddingVertical: "2%" }]}
+								style={[
+									styles.subtitle,
+									{ marginBottom: 0, paddingVertical: "2%", paddingHorizontal: 16 },
+								]}
 								{...elementProps("Firmware_OrText")}
 							>
 								Note: The firmware update is scheduled to run automatically at 2:00 AM. You may also

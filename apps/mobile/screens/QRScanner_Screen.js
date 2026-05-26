@@ -13,15 +13,13 @@ import {
 } from "../Application_Configuration_Modules/Pairing_Communication_Module/helper/permission";
 import { APP_IDENTIFIER } from "../constants";
 import { MODE } from "../Application_Configuration_Modules/Pairing_Communication_Module/config/pairingConfig";
-import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import { FONT_FAMILY_REGULAR } from "../Application_Configuration_Modules/common_constants";
 import { useResponsive } from "../config/responsiveConvert";
 
 import { pingInternet } from "../routerManagement/utlis/helper";
-import {
-	socketioEmit_Events, toastShow,
-	elementProps
-} from "@packages/shared";
+import { socketioEmit_Events, toastShow, elementProps } from "@packages/shared";
+import { useTheme } from "@packages/shared/theme";
+import HeaderComponent from "../components/header_component";
 
 const QRScanner_Screen = ({ navigation }) => {
 	const translateY = useRef(new Animated.Value(0)).current;
@@ -34,6 +32,7 @@ const QRScanner_Screen = ({ navigation }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const userName = useSelector((state) => state.user_state.profileInfo?.username);
+	const { theme } = useTheme();
 
 	const codeScanner = useCodeScanner({
 		codeTypes: ["qr", "ean-13"],
@@ -235,10 +234,10 @@ const QRScanner_Screen = ({ navigation }) => {
 	return (
 		<SafeAreaView
 			{...elementProps("QRScanner_SafeAreaView")}
-			style={{ flex: 1, backgroundColor: app_theme.background }}
+			style={{ flex: 1, backgroundColor: theme.colors.background }}
 		>
-			<BackIcon_Component
-				{...elementProps("QRScanner_BackButton")}
+			<HeaderComponent
+				{...elementProps("QRScanner_Header")}
 				navigation={navigation}
 				title={"QR Code Pairing"}
 			/>

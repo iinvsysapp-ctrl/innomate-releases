@@ -25,7 +25,6 @@ import SettingIconSVG from "../../assets/Svg/SettingsIconSVG";
 import SwitchToggle from "react-native-switch-toggle";
 
 import {
-	API_SUB_URL,
 	appEventEmitter,
 	CircleEnergyIcon,
 	getAllDeviceList,
@@ -40,19 +39,13 @@ import {
 	reset_periodic_electrical_data1_ProductType_five,
 	setAllDevicesList,
 	setLocation_Id,
-	setPanelInfo,
 	setRouterdetails,
-	setSwitchesDetails_Temp,
 	settingsUpdateFromDevice,
-	socketio_allowToListenFunc,
-	socketio_room_Join,
 	TemperatureIcon,
-	updateMultipleDeviceSettings,
 	WaterTank_SVG,
 	elementProps,
 	queryPeriodic,
 	store,
-	apiService,
 	removeDeviceLoader,
 	removeOnOff,
 	resetConnection,
@@ -69,7 +62,6 @@ import {
 import { findIndexConfig } from "../../Application_Configuration_Modules/Logic_Layer/logicMethod";
 import handler from "../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
 import DisconnectedSVG from "../../Application_Configuration_Modules/commonAssets/svg/DisconnectedSVG";
-import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import InverterIcon from "../../assets/Svg/Inverter";
 import ButtonComponent from "../../components/btn_Component";
@@ -83,29 +75,13 @@ import {
 } from "../../Application_Configuration_Modules/commonConfiguration/commonConstants";
 import { router_credentials_update1 } from "../../Application_Configuration_Modules/Utility_Layer/Settings_Helper";
 import EventEmitter from "react-native-eventemitter";
-import {
-	energy_id_Param,
-	SUB_URL,
-	threePhase_energy_id_Param,
-	LIGHT_DIMMER,
-} from "../../constants";
+import { energy_id_Param, threePhase_energy_id_Param, LIGHT_DIMMER } from "../../constants";
 import ControlIcon_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/controlSvg";
 import FanControl_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/fan_ControlSvg";
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
-import theme, { useTheme } from "@packages/shared/theme";
-// const MenuObj = [
-// 	{
-// 		text_name: "Settings",
-// 		icon_svg: <SettingIconSVG {...elementProps("Menu_SettingsIcon")} />,
-// 	},
-// ];
-
-// const MenuObj1 = [
-// 	{
-// 		text_name: "Add and Edit Switchboard",
-// 		icon_svg: <EditIconSVG />,
-// 	},
-// ];
+import { useTheme } from "@packages/shared/theme";
+import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const Switches_Screen = (props) => {
 	const navigation = useNavigation();
@@ -209,6 +185,7 @@ const Switches_Screen = (props) => {
 				deviceInstallation: timeZoneInfo,
 				deviceName: deviceName,
 				deviceData: listOfSwitch[0],
+				app_id: alldevice[selectedDeviceIndex]?.app_id || 0,
 			});
 		} else {
 			toastShow("To proceed, make sure your device is connected for the first time.");
@@ -474,7 +451,7 @@ const Switches_Screen = (props) => {
 		card: {
 			height: hpFromPx(isTablet ? 215 : 200),
 			backgroundColor: "#FFFF",
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.sm,
 			borderColor: PRIMARY_COLOR,
 			borderWidth: 1,
 		},
@@ -1005,41 +982,11 @@ const Switches_Screen = (props) => {
 								marginTop: hpFromPx(20),
 							}}
 						>
-							{/* {connectivityLoader && (
-								<View
-									style={{
-										flex: 1,
-										position: "absolute",
-										right: "47%",
-										top: "5%",
-										zIndex: 99,
-										justifyContent: "center",
-										alignItems: "center",
-									}}
-									{...elementProps("ConnectivityLoader")}
-								>
-									<ActivityIndicator size={30} color={app_theme.mode == "dark" ? "#ffff" : "#000"} />
-								</View>
-							)} */}
-							{/* <Text
-								{...elementProps("DevicesHeading")}
-								style={{
-									fontFamily: FONT_FAMILY_BOLD,
-									fontSize: rfFromPx(isTablet ? 22 : 16),
-									color: app_theme.mode == "dark" ? "#F2F2F2" : "#323232",
-									textAlign: "center",
-									textDecorationLine: "underline",
-									textDecorationColor: "#797979",
-									paddingBottom: hpFromPx(20),
-								}}
-							>
-								Devices
-							</Text> */}
 							<ScrollView
 								contentContainerStyle={{
 									flexGrow: 1,
 									flexDirection: "row",
-									paddingHorizontal: wpFromPx(20),
+									paddingHorizontal: wpFromPx(MOBILE_SCREEN_PADDING),
 									paddingBottom: hpFromPx(50),
 									// paddingTop: hpFromPx(30),
 								}}

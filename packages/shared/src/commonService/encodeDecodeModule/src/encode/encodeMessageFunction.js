@@ -1208,10 +1208,10 @@ export const thermostat_settings_encode = async (data) => {
 				data.eco_mode,
 				data.sleep_mode,
 				data.low_temp_protect,
-				data.fan_onoff_control,
-				data.auto_fan,
 				data.display_temp_sel,
 				data.button_lock,
+				0,
+				0,
 			);
 			let room_temp_setpoint = await splitBit(data.room_temp_setpoint, 8);
 			let low_temp_setpoint = await splitBit(data.low_temp_setpoint, 8);

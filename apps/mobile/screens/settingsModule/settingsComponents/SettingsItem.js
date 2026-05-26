@@ -1,15 +1,15 @@
 // components/SettingsItem.js
-import React, { useEffect, useState } from "react";
-import { Text, TouchableOpacity, Image, Switch, StyleSheet, View } from "react-native";
+import React from "react";
+import { Text, TouchableOpacity, StyleSheet, View } from "react-native";
 import { FONT_FAMILY_REGULAR } from "../../../config/theme";
 import { useSelector } from "react-redux";
-import Icon from "react-native-vector-icons/Ionicons";
 import BackIcon from "../../../assets/Svg/BackIcon";
 import AddIcon from "../../../assets/Svg/AddIcon";
 import { useResponsive } from "../../../config/responsiveConvert";
 import { elementProps } from "@packages/shared";
 import ToggleSwitch from "toggle-switch-react-native";
 import { PRIMARY } from "../../../Application_Configuration_Modules/common_constants";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const SettingsItem = ({
 	item,
@@ -30,14 +30,14 @@ const SettingsItem = ({
 
 	const dynamicRowStyle = {
 		...(isFirst && {
-			borderTopLeftRadius: 15,
-			borderTopRightRadius: 15,
+			borderTopLeftRadius: BORDER_RADIUS.sm,
+			borderTopRightRadius: BORDER_RADIUS.sm,
 			borderBottomLeftRadius: 5,
 			borderBottomRightRadius: 5,
 		}),
 		...(isLast && {
-			borderBottomLeftRadius: 15,
-			borderBottomRightRadius: 15,
+			borderBottomLeftRadius: BORDER_RADIUS.sm,
+			borderBottomRightRadius: BORDER_RADIUS.sm,
 			borderTopLeftRadius: 5,
 			borderTopRightRadius: 5,
 		}),
