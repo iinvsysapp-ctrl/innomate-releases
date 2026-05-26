@@ -1254,7 +1254,7 @@ const AddDevices = ({ route, navigation }) => {
 		auth_res_not_received();
 		EventEmitter.on("Un_registered_serial_number", Un_registered_serial_number_fun);
 		BackHandler.addEventListener("hardwareBackPress", forceBackOff);
-		EventEmitter.on("panel_info", updateSwitches);
+		appEventEmitter.on("panel_info", updateSwitches);
 		return () => {
 			if (authTimeoutRef.current) {
 				clearTimeout(authTimeoutRef.current);
@@ -1262,7 +1262,7 @@ const AddDevices = ({ route, navigation }) => {
 			}
 			BackHandler.removeEventListener("hardwareBackPress", forceBackOff);
 			EventEmitter.off("Un_registered_serial_number", Un_registered_serial_number_fun);
-			EventEmitter.off("panel_info", updateSwitches);
+			appEventEmitter.off("panel_info", updateSwitches);
 		};
 	}, []);
 

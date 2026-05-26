@@ -738,3 +738,52 @@ export const sendTestMessage1 = async (data, serialNumber) => {
 		);
 	}
 };
+
+export const updateDeviceIPFromDevice1 = async (payload, serial_no) => {
+	let associative_devices = getAllDeviceList();
+	associative_devices = associative_devices ? associative_devices : [];
+	let index = associative_devices?.findIndex(function (element) {
+		return element.serial_no == serial_no;
+	});
+	saveConsole(
+		"infoLog",
+		"JSFile",
+		"The application has received the Device_IP from the device",
+		index,
+		payload,
+		serial_no,
+	);
+	if (index != -1) {
+		saveConsole(
+			"infoLog",
+			"JSFile",
+			"Verifying the previous Device_IP in the application state." +
+				associative_devices[index].IP_add,
+			payload.data.device_ip_address,
+		);
+		if (
+			associative_devices[index].IP_add != payload.data.device_ip_address &&
+			payload.data.device_ip_address != "0.0.0.0"
+		) {
+			let source = {
+				serial_no: serial_no,
+				IP_add: payload.data.device_ip_address,
+			};
+			associative_devices[index].IP_add = payload?.data?.device_ip_address;
+			saveConsole(
+				"JSFile",
+				"New device_IP update into application state",
+				source,
+				associative_devices,
+			);
+			// await updateCommuniation(associative_devices);
+			appEventEmitter.emit("updateCommunication", serial_no, associative_devices, true);
+		} else {
+			saveConsole(
+				"infoLog",
+				"JSFile",
+				"The application recieved the same Device_IP from device, So application skipped to update.",
+			);
+		}
+	}
+};

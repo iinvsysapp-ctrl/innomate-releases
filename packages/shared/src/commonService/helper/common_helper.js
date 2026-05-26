@@ -141,7 +141,23 @@ class Notification_ReAckowledge {
 
 	async notification_reAck(params, serial_no) {
 		const { frame, data, trancact } = await set_current_device_status(params);
-		sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 46, trancact, data);
+		const isReactNative =
+			typeof navigator !== "undefined" && navigator.product === "ReactNative";
+		if (isReactNative) {
+			appEventEmitter.emit(
+				"SendBLEMessage",
+				frame,
+				serial_no,
+				undefined,
+				undefined,
+				undefined,
+				46,
+				trancact,
+				data,
+			);
+		} else {
+			sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 46, trancact, data);
+		}
 	}
 }
 
@@ -316,26 +332,41 @@ const getEnrgId = (panelInfo, item, index) => {
 };
 
 const PanelInfoUpdate = async (panelDetails) => {
-	console.log("PanelInfoUpdate called with panelDetails:", panelDetails);
 	let pairedSerialNo = getFactoryDefault();
 	if (pairedSerialNo?.serial_no == panelDetails?.serialNo) {
-		setTempPanel_Info(panelDetails);
 		appEventEmitter.emit("panel_info", panelDetails);
+		setTempPanel_Info(panelDetails);
+
 		if (pairedSerialNo?.hardware_type == "9") {
 			const { frame, data, trancact } = await queryThermoSettings();
-			sendSocketIOMessage(
-				frame,
-				panelDetails?.serialNo,
-				undefined,
-				undefined,
-				undefined,
-				84,
-				trancact,
-				data,
-			);
-			// await panelSetMsg(1);
+			const isReactNative =
+				typeof navigator !== "undefined" && navigator.product === "ReactNative";
+			if (isReactNative) {
+				appEventEmitter.emit(
+					"SendBLEMessage",
+					frame,
+					panelDetails?.serialNo,
+					undefined,
+					undefined,
+					undefined,
+					84,
+					trancact,
+					data,
+				);
+			} else {
+				sendSocketIOMessage(
+					frame,
+					panelDetails?.serialNo,
+					undefined,
+					undefined,
+					undefined,
+					84,
+					trancact,
+					data,
+				);
+			}
 		}
-		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, pairedSerialNo?.product_Id);
+		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, pairedSerialNo?.hardware_type);
 	}
 
 	if (!getScreenInitalize()) {
@@ -368,26 +399,14 @@ const PanelInfoUpdate = async (panelDetails) => {
 									? true
 									: false
 								: true,
-
 						// is_dimmer_supported: index,
 						...(switchesState.switches
 							? switchesState.switches[index]
 								? switchesState.switches[index]
 								: {}
 							: {}),
-						// ...(pairedSerialNo?.hardware_type == "9"
-						// 	? { tempSetPoint: panelInfo?.therm_feature[0] }
-						// 	: {}),
-						// ...(pairedSerialNo?.hardware_type == "9"
-						// 	? { controlSupport: panelInfo?.therm_feature[1] }
-						// 	: {}),
-						// ...(pairedSerialNo?.hardware_type == "9"
-						// 	? { heatMode: panelInfo?.therm_feature[2] }
-						// 	: {}),
-						// ...(pairedSerialNo?.hardware_type == "9"
-						// 	? { heatMode: panelInfo?.therm_feature[2] }
-						// 	: {}),
 					}));
+
 					const enrichedDevices = Switchdata?.map((item, index) => ({
 						...item,
 						timer_dur: item?.timer_dur ? item?.timer_dur : 0,
@@ -737,7 +756,6 @@ const createNotify = async (data) => {
 			settings: { float_status: data.sens_err_status == 3 ? true : false },
 		};
 		store.dispatch(updateDeviceSettings(floatSettings));
-		console.error(data, "createNotify===============>", floatSettings);
 	}
 	const [
 		allDevices,

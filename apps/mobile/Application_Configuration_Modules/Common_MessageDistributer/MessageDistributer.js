@@ -395,7 +395,6 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					// EventEmitter.emit("energy_drive_config", energy_drive);
 					// energy_drive_config_update1(energy_drive);
 					panelSettingsUpdate(energy_drive);
-
 					break;
 				case 72:
 					let panel_info = {

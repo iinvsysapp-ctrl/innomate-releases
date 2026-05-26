@@ -4263,8 +4263,6 @@ const PanelInfoUpdate = async (panelDetails) => {
 					};
 					//console.error("panel info update", panelInfoUpdate);
 					store.dispatch(updatePanelInfo(panelInfoUpdate));
-
-					console.warn("paneleeeeeeeeeeeeee", JSON.stringify(panelInfoUpdate));
 					switchDetailsApiFunc({
 						...switchesInfo,
 						device_id: associative_devices[index].device_Id,

@@ -11,13 +11,6 @@ import {
 	Schedule_update_from_device,
 	setRouterConnectionStatus,
 } from "@packages/shared";
-// import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
-// import { device_info_update } from "../AI_Analytics/Compute_analytics";
-// import {
-// 	dimerControlUpdateFromDevice,
-// 	dimmerControlSetResponse,
-// 	PanelInfoUpdate,
-// } from "../Utility_Layer/home_helper";
 import appEventEmitter from "../appEventEmitter";
 import { saveConsole } from "../applicationLog";
 import {
@@ -31,6 +24,7 @@ import {
 	App_ID_Full_Status_Check1,
 	authCallBack1,
 	sendTestMessage1,
+	updateDeviceIPFromDevice1,
 	updateDeviceVersionOnConnect,
 } from "../communicationModule";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
@@ -254,7 +248,6 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					// payload[i].data.serial_no = serialNO;
 					// admin_config_update(payload[i].data, serialNO);
 					break;
-				//completed upto this
 				case 37:
 					let bin_Data_Download_Info = {};
 					bin_Data_Download_Info.next_seg_num_req = payload[i].data?.next_seg_num_req;
@@ -332,9 +325,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						notification_state.device_malfunc_err = true;
 					}
 					await createNotify(notification_state);
-					// appEventEmitter.emit("currentDeviceStatus", notification_state);
 					break;
-
 				case 47:
 					var configJSON = {
 						serial_no: serialNO,
@@ -349,10 +340,11 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					};
 					// appEventEmitter.emit("user_control_params_update", configJSON);
 					user_control_params_update2(configJSON);
-
+					//completed upto this
 					break;
 				case 68:
 					// updateDeviceIPFromDevice(payload[i], serialNO);
+					updateDeviceIPFromDevice1(payload[i], serialNO);
 					break;
 				case 69:
 					payload[i].data.transactionBit = payload[i].transactionbit;
@@ -402,6 +394,41 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.response_sts = payload[i].data.response_sts;
 					}
 					break;
+
+				case 81:
+					var datas = {};
+
+					if (payload[i].set_query == 0) {
+						datas.serial_no = serialNO;
+						datas.user_index = payload[i].data.user_index;
+						datas.mobile_no_1 = payload[i].data.mobile_no_1;
+						datas.mobile_no_2 = payload[i].data.mobile_no_2;
+						datas.mobile_no_3 = payload[i].data.mobile_no_3;
+						datas.mobile_no_4 = payload[i].data.mobile_no_4;
+						datas.mobile_no_5 = payload[i].data.mobile_no_5;
+						datas.app_id = payload[i].data.app_id;
+					} else {
+						datas.serial_no = serialNO;
+						datas.user_index = payload[i].data.user_index;
+						datas.setorQuery = payload[i].set_query;
+						datas.status = payload[i].data.status;
+						datas.app_id = payload[i].data.app_id;
+					}
+
+					break;
+
+				case 82:
+					var datas = {};
+
+					if (payload[i].set_query == 0) {
+					} else {
+						datas.serial_no = serialNO;
+						datas.setorQuery = payload[i].set_query;
+						datas.auth_response = payload[i].data.auth_response;
+						datas.app_id = payload[i].data.app_id;
+					}
+
+					break;
 				case 84:
 					var datas = {};
 					if (payload[i].set_query == 1) {
@@ -417,7 +444,6 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.auto_fan_sts = payload[i].data.auto_fan_sts;
 						datas.display_temp_sel_sts = payload[i].data.display_temp_sel_sts;
 						datas.button_lock_sts = payload[i].data.button_lock_sts;
-						console.warn("84 set response msg", JSON.stringify(datas));
 					} else {
 						datas.serial_no = serialNO;
 						datas.hvac_mode_sts = payload[i].data.hvac_mode_sts;
