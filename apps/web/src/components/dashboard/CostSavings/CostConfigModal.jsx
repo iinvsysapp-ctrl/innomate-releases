@@ -1276,6 +1276,14 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 	const { theme } = useTheme();
 	const { getHierarchyLevels } = useHierarchy();
 
+	const [width, setWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 1280);
+	useEffect(() => {
+		const handler = () => setWidth(window.innerWidth);
+		window.addEventListener("resize", handler);
+		return () => window.removeEventListener("resize", handler);
+	}, []);
+	const isDesktop = width >= 1024;
+
 	// step 0 = review list, 1 = level, 2 = location, 3 = tariff editor
 	const [step, setStep] = useState(0);
 	const [refreshKey, setRefreshKey] = useState(0);
@@ -1399,27 +1407,36 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 				inset: 0,
 				background: "rgba(0,0,0,0.55)",
 				display: "flex",
-				alignItems: "center",
+				alignItems: isDesktop ? "center" : "flex-end",
 				justifyContent: "center",
-				padding: 16,
+				padding: isDesktop ? 16 : 0,
 				zIndex: 1000,
 			}}
 			{...elementProps("CostConfigModal")}
 		>
+			<style>{`@keyframes ccmSlideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }`}</style>
 			<div
 				onClick={(e) => e.stopPropagation()}
 				style={{
 					width: "100%",
-					maxWidth: 480,
-					maxHeight: "92vh",
+					maxWidth: isDesktop ? 480 : "100%",
+					maxHeight: isDesktop ? "92vh" : "90vh",
 					background: theme.colors.card1,
-					borderRadius: 18,
+					borderRadius: isDesktop ? 18 : "20px 20px 0 0",
 					display: "flex",
 					flexDirection: "column",
 					boxShadow: "0 24px 60px rgba(0,0,0,0.25)",
 					overflow: "hidden",
+					animation: isDesktop ? undefined : "ccmSlideUp 0.3s cubic-bezier(0.4,0,0.2,1)",
 				}}
 			>
+				{/* ── Drag handle (mobile / tablet only) ── */}
+				{!isDesktop && (
+					<div style={{ display: "flex", justifyContent: "center", padding: "12px 0 0", flexShrink: 0 }}>
+						<div style={{ width: 40, height: 4, borderRadius: 2, background: theme.colors.divider1 }} />
+					</div>
+				)}
+
 				{/* ── Header ── */}
 				<div
 					style={{
