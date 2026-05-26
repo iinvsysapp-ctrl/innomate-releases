@@ -35,6 +35,7 @@ import { toastShow } from "../../toast";
 import { store_app_id } from "./communicationAppIdHelper";
 import { SERVER } from "./communicationConfig";
 import Siri_Shortcuts from "../../../virtualAssistance_module/SIRI-Shortcuts/SiriHelper";
+import { DialogService } from "../../commonDialogService";
 
 let eventQueue = [];
 let isProcessing = false;
@@ -677,22 +678,22 @@ export const authCallBack1 = async (data, serial_no) => {
 				)} ${serial_no} `,
 			);
 			setAuthStatus(serial_no, 0);
-			toastShow(Globalstrings.AuthenticationFailedByTheDeviceRemoveAndRepairTheDevice);
+			// toastShow(Globalstrings.AuthenticationFailedByTheDeviceRemoveAndRepairTheDevice);
 			//NEED TO DO
-			// DialogService.show({
-			// 	model: 3,
-			// 	title: Globalstrings.alert,
-			// 	desc: Globalstrings.AuthenticationFailedByTheDeviceRemoveAndRepairTheDevice,
+			DialogService.show({
+				model: 3,
+				title: Globalstrings.alert,
+				desc: Globalstrings.AuthenticationFailedByTheDeviceRemoveAndRepairTheDevice,
 
-			// 	but2Text: Globalstrings.ok,
-			// 	but2Func: async () => {
-			// 		appEventEmitter.emit("removeDevice_redirection", {
-			// 			device_redirected: true,
-			// 			serial_no: serial_no,
-			// 			alertType: 3,
-			// 		});
-			// 	},
-			// });
+				but2Text: Globalstrings.ok,
+				but2Func: async () => {
+					appEventEmitter.emit("removeDevice_redirection", {
+						device_redirected: true,
+						serial_no: serial_no,
+						alertType: 3,
+					});
+				},
+			});
 		}
 	} catch (e) {
 		saveConsole(
