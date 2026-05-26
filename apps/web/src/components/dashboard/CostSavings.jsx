@@ -109,6 +109,44 @@ const NoConfigState = ({ isDark, onConfigure, theme }) => (
 	</div>
 );
 
+// ─── No-data empty state ──────────────────────────────────────────────────────
+
+const NoDataState = ({ isDark }) => (
+	<div
+		className="flex flex-col items-center justify-center gap-3 py-7 px-5"
+		style={{ minHeight: 330 }}
+	>
+		<svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+			<circle cx="16" cy="16" r="12" stroke={isDark ? "rgba(255,255,255,0.18)" : "rgba(146,98,10,0.25)"} strokeWidth="1.5" strokeDasharray="4 3" />
+			<path d="M12 16h8M16 12v8" stroke={isDark ? "rgba(255,255,255,0.22)" : "rgba(146,98,10,0.35)"} strokeWidth="1.5" strokeLinecap="round" />
+		</svg>
+
+		<div className="text-center" style={{ maxWidth: 210 }}>
+			<p
+				style={{
+					fontSize: 13,
+					fontWeight: 700,
+					color: isDark ? "rgba(255,255,255,0.6)" : "#92620a",
+					margin: "0 0 4px",
+					letterSpacing: "-0.2px",
+				}}
+			>
+				No Energy Data Yet
+			</p>
+			<p
+				style={{
+					fontSize: 11,
+					color: isDark ? "rgba(255,255,255,0.35)" : "rgba(146,98,10,0.55)",
+					margin: 0,
+					lineHeight: 1.55,
+				}}
+			>
+				No energy consumption recorded for any month. Data will appear here once devices start reporting usage.
+			</p>
+		</div>
+	</div>
+);
+
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 export default function CostSavings({ data, onConfigSaved }) {
@@ -123,6 +161,7 @@ export default function CostSavings({ data, onConfigSaved }) {
 	}); // ← hook
 
 	const noConfig = data === null;
+	const noData = data?.noData === true;
 	const isLoading = data === undefined;
 
 	return (
@@ -139,15 +178,17 @@ export default function CostSavings({ data, onConfigSaved }) {
 					totalSaved="—"
 					avgPerMonth="—"
 					bestMonth="—"
-					showViewMore={!noConfig && !isLoading}
+					showViewMore={!noConfig && !noData && !isLoading}
 					onViewMore={() => navigate(ROUTE_PATHS.COST_SAVINGS)}
 				/>
 
 				{isLoading ? null : noConfig ? (
 					<NoConfigState isDark={isDark} onConfigure={openConfig} theme={theme} />
+				) : noData ? (
+					<NoDataState isDark={isDark} />
 				) : (
 					<div className="p-3.5 flex flex-col gap-2.5 h-[330px]">
-						{data.map((item, i) => (
+						{Array.isArray(data) && data.map((item, i) => (
 							<SavingsRow key={i} item={item} theme={theme} />
 						))}
 					</div>

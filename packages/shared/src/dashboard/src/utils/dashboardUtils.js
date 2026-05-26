@@ -280,7 +280,11 @@ export const normalizeAlerts = (raw = {}) => {
 	};
 };
 export const normalizeCostSavings = (c = {}) => {
-	if (Array.isArray(c)) return null;
+	if (Array.isArray(c)) {
+		if (c.length === 0) return null;
+		const hasConsumption = c.some((m) => (m.total_kwh ?? 0) > 0 || (m.amount ?? 0) > 0);
+		return hasConsumption ? c : { noData: true };
+	}
 
 	return {
 		thisMonth: num(c.this_month ?? c.thisMonth),
