@@ -166,14 +166,14 @@ const AddSwitchScreen = ({
 
 	const thermostatInitialValues = React.useMemo(
 		() => ({
-			switch_name: panelName || "",
+			switch_name: "",
 			switch_type: thermostatSwitchTypeLabel,
 			switch_image: thermostatimage, // ✅ already set
 			thermostat_id: thermostatModels[0]?.thermostat_id
 				? String(thermostatModels[0].thermostat_id) // ← string
 				: "",
 		}),
-		[panelName, thermostatSwitchTypeLabel, thermostatModels],
+		[thermostatSwitchTypeLabel, thermostatModels], // panelName removed — switch_name always starts empty
 	);
 
 	const ProcessStep2 = () => {
@@ -236,12 +236,16 @@ const AddSwitchScreen = ({
 												{ backgroundColor: theme.colors.card1, opacity: 0.8 },
 											]}
 										>
-											{/* Device Name — left portion, read-only */}
-											<View style={styles.readOnlyField}>
-												<Text style={[styles.readOnlyText, { color: theme.colors.textSecondary }]}>
-													{values.switch_name || "—"}
-												</Text>
-											</View>
+											{/* Device Name — editable */}
+											<TextInput
+												style={[styles.thermostatNameInput, { color: theme.colors.textPrimary }]}
+												editable={true}
+												value={values.switch_name}
+												onChangeText={(text) => setFieldValue("switch_name", text)}
+												placeholder="Enter switch name"
+												placeholderTextColor={theme.colors.textSecondary}
+												maxLength={25}
+											/>
 
 											<View
 												style={[
