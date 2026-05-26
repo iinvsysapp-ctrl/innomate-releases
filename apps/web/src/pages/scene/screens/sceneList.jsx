@@ -16,7 +16,7 @@ import {
 	getSceneNameError,
 	elementProps,
 } from "@packages/shared";
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { SCENE_LIMIT } from "../../../constant";
 import DimmerSlider from "../../switches/DimmerSlider";
 import { useSelector } from "react-redux";

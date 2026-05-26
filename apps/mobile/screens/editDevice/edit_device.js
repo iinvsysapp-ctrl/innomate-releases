@@ -21,6 +21,7 @@ import {
 	updateDeviceData,
 	useTheme,
 	elementProps,
+	MARGIN,
 } from "@packages/shared";
 import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
 import EditIconSVG from "../../assets/Svg/edit_svg";
@@ -28,6 +29,8 @@ import DeviceSVG from "../../assets/Svg/DeviceSVG";
 import HeaderComponent from "../../components/header_component";
 import Feather from "react-native-vector-icons/Feather";
 import Octicons from "react-native-vector-icons/Octicons";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 
 const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 	const [draftName, setDraftName] = useState(item.name || "");
@@ -221,8 +224,6 @@ const EditDevice = (props) => {
 	};
 
 	return (
-		// ── Replace KeyboardAvoidingView + ScrollView block ──────────────────────────
-
 		<SafeAreaView
 			{...elementProps("edit_device_Container")}
 			style={[styles.safeArea, { backgroundColor: theme.colors.background }]}
@@ -303,17 +304,18 @@ const styles = StyleSheet.create({
 		flex: 1,
 	},
 	listContent: {
-		paddingHorizontal: wpFromPx(16),
-		paddingTop: hpFromPx(16),
+		// paddingHorizontal: wpFromPx(16),
+		// paddingTop: hpFromPx(16),
+		marginTop: MARGIN,
 		paddingBottom: hpFromPx(40),
-		gap: hpFromPx(12),
+		gap: hpFromPx(6),
 	},
 
 	row: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "space-between",
-		borderRadius: 16,
+		borderRadius: BORDER_RADIUS.md,
 		paddingHorizontal: wpFromPx(14),
 		paddingVertical: hpFromPx(14),
 		marginBottom: hpFromPx(4),

@@ -34,7 +34,7 @@ import {
 	elementProps,
 	KebabMenuIcon,
 } from "@packages/shared";
-import { rfFromPx } from "../config/responsiveConvert";
+import { hpFromPx, rfFromPx, wpFromPx } from "../config/responsiveConvert";
 import FilterScreen from "./Components/Filter";
 import NoDeviceComponent from "./Components/noDeviceComponent";
 import BarChart from "./Components/BarChart";
@@ -50,6 +50,8 @@ import ChartTabs from "./Components/ChartTabs";
 import BreadcrumbWithFilter from "./Components/BreadcrumbWithFilter";
 import AppScrollView from "../utils/AppScrollview";
 import HeaderComponent from "../components/header_component";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../utils/Utils";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 // ─── Theme ────────────────────────────────────────────────────────────────────
 const COLORS = {
@@ -392,17 +394,6 @@ const AnalyticsMain = ({ navigation }) => {
 				setShowExport(true);
 			},
 		},
-		...(filterState.breadcrumb.length > 0
-			? [
-					{
-						label: "Reset Filter",
-						icon: NewFilterIcon_SVG,
-						onPress: () => {
-							handleResetFilter();
-						},
-					},
-			  ]
-			: []),
 	];
 	// ── Render ───────────────────────────────────────────────────────────────
 	if (loader) {
@@ -453,7 +444,7 @@ const AnalyticsMain = ({ navigation }) => {
 			{showExport && (
 				<View style={styles.filterOverlay}>
 					{/* Header */}
-					<View style={[styles.header, { backgroundColor: theme.colors.background }]}>
+					{/* <View style={[styles.header, { backgroundColor: theme.colors.background }]}>
 						<TouchableOpacity
 							{...elementProps("AnalyticsMain_Button1")}
 							onPress={() => setShowExport(false)}
@@ -465,7 +456,13 @@ const AnalyticsMain = ({ navigation }) => {
 							Download Report
 						</Text>
 						<View />
-					</View>
+					</View> */}
+					<HeaderComponent
+						onBackPress={() => setShowExport(false)}
+						title={"Download Report"}
+						theme={theme}
+						{...elementProps("AnalyticsMain_Button1")}
+					/>
 					<View style={styles.hintRow}>
 						<View style={[styles.hintPill, { backgroundColor: theme.colors.card1 }]}>
 							<InfoIcon_SVG isTablet={isTablet} color={theme.colors.textSecondary} />
@@ -480,6 +477,7 @@ const AnalyticsMain = ({ navigation }) => {
 						onCancel={() => {}}
 						onSubmit={() => setShowExport(false)}
 						deviceTimeZone={oldestDeviceTime}
+						treePanelMarginBottom={Platform.OS === "ios" ? hpFromPx(120) : hpFromPx(110)}
 					/>
 				</View>
 			)}
@@ -490,6 +488,7 @@ const AnalyticsMain = ({ navigation }) => {
 					{/* ── Header ── */}
 					<View style={styles.header}>
 						<HeaderComponent
+							{...elementProps("Statistics_Header")}
 							navigation={navigation}
 							title={"Statistics"}
 							menuIcon={KebabMenuIcon}
@@ -666,6 +665,7 @@ const styles = StyleSheet.create({
 	hintRow: {
 		alignItems: "center",
 		marginBottom: 12,
+		marginTop: 8,
 	},
 	hintPill: {
 		flexDirection: "row",
@@ -759,9 +759,9 @@ const styles = StyleSheet.create({
 
 	// Section wrapper
 	section: {
-		paddingHorizontal: 16,
+		paddingHorizontal: MOBILE_SCREEN_PADDING,
 		// marginBottom: 16,
-		marginTop: -10,
+		marginTop: -8,
 	},
 
 	// Usage tab toggle
@@ -901,7 +901,7 @@ const styles = StyleSheet.create({
 	// Chart card
 	chartCard: {
 		backgroundColor: COLORS.card,
-		borderRadius: 16,
+		borderRadius: BORDER_RADIUS.md,
 		paddingTop: 20,
 		paddingHorizontal: 16,
 		paddingBottom: 12,

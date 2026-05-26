@@ -1,5 +1,5 @@
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
 	FlatList,
 	ImageBackground,
@@ -16,7 +16,6 @@ import { useDispatch, useSelector } from "react-redux";
 import HeaderComponent from "../../components/header_component";
 import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
 import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
-// import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import Firmware_Svg from "../../assets/Svg/Firmware_Svg";
 import ReLocateSVG from "../../assets/Svg/ReLocateSVG";
 import DialogService from "../../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
@@ -38,15 +37,12 @@ import {
 	elementProps,
 	setAllDevicesList,
 	setSwitchesDetails_Temp,
-	getSharedToMe,
 	setShareScreen,
 	storage,
 	Globalstrings,
-	appEventEmitter,
 	getHierarchyLevelAPI,
 } from "@packages/shared";
-import { setAllDevicesList, setSwitchesDetails_Temp, elementProps } from "@packages/shared";
-import { useTheme } from "@packages/shared/theme";
+import { MARGIN, useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
 import { toPascalCase } from "../../UserControl_Management/helper";
 import EditIconSVG from "../../assets/Svg/edit_svg";
@@ -57,16 +53,7 @@ import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 const DeviceHierarchyScreen = (props) => {
 	const dispatch = useDispatch();
 	const { theme } = useTheme();
-	// const MenuObj = [
-	// 	{
-	// 		text_name: "Manage device",
-	// 		icon_svg: <ReLocateSVG {...elementProps("Menu_ReLocateIcon")} />,
-	// 	},
-	// 	{
-	// 		text_name: "Firmware Update",
-	// 		icon_svg: <Firmware_Svg {...elementProps("Menu_FirmwareIcon")} />,
-	// 	},
-	// ];
+
 	const navigation = useNavigation();
 	const searchTimeout = useRef(null);
 	const firstFocus = useRef(true);
@@ -77,7 +64,6 @@ const DeviceHierarchyScreen = (props) => {
 	const panelInfo = useSelector((state) => state.PanelInformation?.panelInfo);
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const userState = useSelector((state) => state.user_state);
-	// const [showMenu, setShowMenu] = useState(false);
 	const [hierarchyLevel, setHierarchyLevel] = useState([]);
 	const [hierarchyStage, setHierarchyStage] = useState(0);
 	const [childHierarchyList, setChildHierarchyList] = useState([]);
@@ -87,6 +73,8 @@ const DeviceHierarchyScreen = (props) => {
 		deviceData: false,
 	});
 	const [skeleton, setSkeleton] = useState(true);
+	const [isSearching, setIsSearching] = useState(false);
+
 	const shareUserRemove = async () => {
 		console.error("shareUserRemove");
 		let nextUserData = {
@@ -153,6 +141,7 @@ const DeviceHierarchyScreen = (props) => {
 			const deviceList = response.data.data;
 			const device = deviceList.flatMap((item) => item.devices);
 			setAllDevicesList(device);
+			console.error(deviceList, "deviceList");
 			setlistOfDevices(deviceList);
 			await switchenablerFunc(device);
 			setSkeleton(false);
@@ -237,24 +226,6 @@ const DeviceHierarchyScreen = (props) => {
 			retry();
 		}, [retry, userState?.shareScreen]),
 	);
-
-	const dialogServiceAlert = (data) => {
-		DialogService.show({
-			model: 3,
-			title: Globalstrings.alert,
-			desc: Globalstrings.YourDeviceResetSuccessfully,
-
-			but2Text: Globalstrings.ok,
-			but2Func: async () => {},
-		});
-	};
-
-	useEffect(() => {
-		appEventEmitter.on("dialogServiceAlert", dialogServiceAlert);
-		return () => {
-			appEventEmitter.off("dialogServiceAlert", dialogServiceAlert);
-		};
-	}, []);
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);
 
@@ -369,9 +340,9 @@ const DeviceHierarchyScreen = (props) => {
 								item?.catagory_image
 									? {
 											padding: 10,
-											borderRadius: 20,
+											width: "100%",
 									  }
-									: { borderRadius: 50, height: hpFromPx(isTablet ? 90 : 70) },
+									: { borderRadius: 24, height: 50 },
 							]}
 						>
 							{item?.catagory_image && (
@@ -388,7 +359,7 @@ const DeviceHierarchyScreen = (props) => {
 								/>
 							)}
 							<View style={{ alignSelf: "center" }}>
-								<Text style={[styles.popUpTitle, { fontSize: 16, color: theme.colors.textSecondary }]}>
+								<Text style={{ fontSize: 16, padding: 10, color: theme.colors.textSecondary }}>
 									{item?.name}
 								</Text>
 								{/* <Text style={styles.popUpSubTitle}>
@@ -449,6 +420,12 @@ const DeviceHierarchyScreen = (props) => {
 				allDevices: device,
 				// buildNoUpdate: buildNoUpdate,
 			});
+			// navigation.navigate("OnTheAir", {
+			// 	title: "Firmware Update",
+			// 	// access: Access,
+			// 	allDevices: device,
+			// 	// buildNoUpdate: buildNoUpdate,
+			// });
 		}
 		// setShowMenu(false);
 	};
@@ -489,6 +466,7 @@ const DeviceHierarchyScreen = (props) => {
 	};
 
 	const searchDevice = (text) => {
+		setIsSearching(text.trim().length > 0);
 		clearTimeout(searchTimeout.current);
 		searchTimeout.current = setTimeout(() => {
 			searchPanel(text);
@@ -569,7 +547,7 @@ const DeviceHierarchyScreen = (props) => {
 			alignItems: "center",
 			justifyContent: "center",
 			flexDirection: "row",
-			marginTop: 5,
+			marginTop: MARGIN,
 			height: hpFromPx(isTablet ? 50 : 50),
 			width: "100%",
 			alignSelf: "center",
@@ -642,10 +620,11 @@ const DeviceHierarchyScreen = (props) => {
 			color: theme.colors.textSecondary,
 		},
 		popUpView: {
-			width: "85%",
+			width: "100%",
 			alignSelf: "center",
 			marginTop: 5,
 			height: hpFromPx(isTablet ? 500 : 500),
+			paddingHorizontal: 20,
 		},
 		popUpTitleView: {
 			marginTop: 10,
@@ -666,7 +645,7 @@ const DeviceHierarchyScreen = (props) => {
 		},
 		hierarchyView: {
 			flexDirection: "row",
-			gap: 20,
+			gap: 0,
 
 			paddingLeft: 15,
 			marginBottom: 10,

@@ -21,7 +21,6 @@ import { useState, useRef, useCallback } from "react";
 import { toPascalCase } from "../../UserControl_Management/helper";
 import { DEFAULT_LIGHT_DIMMER, SCENE_LIMIT } from "../../constants";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
-import BackIconSvg from "../../Analytics/SvgIcon/BackIcon";
 import { sceneCreationSchema } from "../../config/validator";
 import Alert from "../../AccountsManagement/Components/Alert";
 import Icon from "react-native-vector-icons/Feather";
@@ -35,7 +34,10 @@ import {
 	NetworkErrorScreen,
 	useNetworkFetch,
 	elementProps,
+	MARGIN,
 } from "@packages/shared";
+import HeaderComponent from "../../components/header_component";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -742,35 +744,21 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 	return (
 		<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
 			{/* Header */}
-			<View {...elementProps("create_Scene_Header")} style={styles.header}>
-				<TouchableOpacity
-					{...elementProps("create_Scene_BackButton")}
-					onPress={() => navigation.goBack()}
-					style={{
-						padding: wpFromPx(22),
-						position: "absolute",
-						left: 0,
-						zIndex: 999,
-					}}
-				>
-					<BackIconSvg
-						{...elementProps("create_Scene_BackIcon")}
-						color={theme.colors.textPrimary}
-					/>
-				</TouchableOpacity>
-				<Text
-					{...elementProps("create_Scene_HeaderTitle")}
-					style={[styles.title, { color: theme.colors.text }]}
-				>
-					{mode === "create" ? "Smart Scene Creation" : "Update Scene"}
-				</Text>
-			</View>
+
+			<HeaderComponent
+				navigation={navigation}
+				title={mode === "create" ? "Smart Scene Creation" : "Update Scene"}
+			/>
 
 			<View
 				{...elementProps("create_Scene_Body")}
 				style={[
 					styles.body,
-					{ width: isTablet ? "" : "90%", paddingHorizontal: wpFromPx(isTablet ? 20 : 0) },
+					{
+						width: isTablet ? "" : "100%",
+						paddingHorizontal: wpFromPx(isTablet ? TAB_SCREEN_PADDING : MOBILE_SCREEN_PADDING),
+						marginTop: MARGIN,
+					},
 				]}
 			>
 				<Text {...elementProps("create_Scene_Description")} style={styles.description}>

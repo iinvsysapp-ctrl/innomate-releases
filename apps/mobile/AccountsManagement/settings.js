@@ -41,11 +41,12 @@ import Router_SVG from "./Router_Svg";
 import { removeAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
 
 import { useFocusEffect } from "@react-navigation/native";
-import { useTheme } from "@innomate/theme";
+import { MARGIN, useTheme } from "@innomate/theme";
 import { ScrollView } from "react-native-gesture-handler";
 import { USERID } from "@repo/auth";
 import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_constants";
 import HeaderComponent from "../components/header_component";
+import { MARGIN_TOP, MOBILE_SCREEN_PADDING } from "../utils/Utils";
 
 const capitalizeFirstLetter = (str) => {
 	if (!str) return "";
@@ -363,11 +364,12 @@ const Setting_Screen = ({ navigation }) => {
 	const styles = StyleSheet.create({
 		container: {
 			flex: 1,
-			width: "90%",
+			width: "100%",
 			alignSelf: "center",
+			paddingHorizontal: MOBILE_SCREEN_PADDING,
 		},
 		menuSection: {
-			marginTop: hpFromPx(30),
+			marginTop: hpFromPx(15),
 			flex: 1,
 			borderRadius: 10,
 		},
@@ -438,7 +440,7 @@ const Setting_Screen = ({ navigation }) => {
 				navigation={navigation}
 				title={"Settings"}
 				theme={theme}
-				{...elementProps("SettingScreen_BackIcon")}
+				{...elementProps("Settings_Header")}
 			/>
 
 			<NetworkErrorScreen

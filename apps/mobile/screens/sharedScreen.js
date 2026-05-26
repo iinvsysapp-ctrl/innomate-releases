@@ -12,7 +12,7 @@ import SharedListComponent from "../components/SharedListComponent";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
-import { useResponsive } from "../config/responsiveConvert";
+import { useResponsive, wp, wpFromPx } from "../config/responsiveConvert";
 import NoUser_SVG from "../UserControl_Management/svg/no_user";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import {
@@ -28,8 +28,12 @@ import {
 	USER_SHARE_API,
 	getHierarchyDetails,
 	getSharedToMe,
+	MARGIN,
 } from "@packages/shared";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import HeaderComponent from "../components/header_component";
+import { MOBILE_SCREEN_PADDING } from "../utils/Utils";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 const SharedScreen = ({ route }) => {
 	const { sharedData, isSharedScreen } = route.params || {};
 	console.error("SharedScreen route params:", route.params);
@@ -169,7 +173,7 @@ const SharedScreen = ({ route }) => {
       <SkeletonLoader type="skeletonlist" />
     ) : (
       <> */}
-			<BackIcon_Component
+			<HeaderComponent
 				{...elementProps("SharedScreen_BackButton")}
 				navigation={navigation}
 				title={"Shared With Me"}
@@ -187,7 +191,13 @@ const SharedScreen = ({ route }) => {
 				) : (
 					<ScrollView
 						{...elementProps("SharedScreen_ScrollView")}
-						contentContainerStyle={{ flexGrow: 1, width: "90%", alignSelf: "center" }}
+						contentContainerStyle={{
+							flexGrow: 1,
+							width: "100%",
+							alignSelf: "center",
+							paddingHorizontal: MOBILE_SCREEN_PADDING,
+							marginTop: MARGIN,
+						}}
 						style={{ flex: 1 }}
 					>
 						{sharedList.length === 0 || !sharedList ? (
@@ -201,7 +211,10 @@ const SharedScreen = ({ route }) => {
 								</Text>
 							</View>
 						) : (
-							<View {...elementProps("SharedScreen_ListWrapper")} style={{ flex: 1 }}>
+							<View
+								{...elementProps("SharedScreen_ListWrapper")}
+								style={{ flex: 1, marginBottom: 20 }}
+							>
 								{/* <View style={{ paddingVertical: "7%" }}> */}
 								<TouchableOpacity
 									{...elementProps(`SharedScreen_MainUser`)}
@@ -225,7 +238,7 @@ const SharedScreen = ({ route }) => {
 											Object.entries(shareScreenInfo).length === 0 ||
 											shareScreenInfo?.user_id == userData.user_id
 										}
-										style={{ borderRadius: 10 }}
+										style={{ borderRadius: BORDER_RADIUS.sm }}
 										userData={userData}
 									/>
 								</TouchableOpacity>

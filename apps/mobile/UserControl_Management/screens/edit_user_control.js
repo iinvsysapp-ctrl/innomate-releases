@@ -24,7 +24,19 @@ import { useFocusEffect } from "@react-navigation/native";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import DeleteIcon from "../../AccountsManagement/ProfileSvg/DeleteIconSvg";
 import Alert from "../../AccountsManagement/Components/Alert";
-import { buildGroupsFromSharedByMe, getSharedUsers, getUser, normalizeGroups, removeSpecificAccess, shareLocation, useTheme, elementProps } from "@packages/shared";
+import {
+	buildGroupsFromSharedByMe,
+	getSharedUsers,
+	getUser,
+	normalizeGroups,
+	removeSpecificAccess,
+	shareLocation,
+	useTheme,
+	elementProps,
+	MARGIN,
+} from "@packages/shared";
+import HeaderComponent from "../../components/header_component";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 // const SCREEN_WIDTH = Dimensions.get("window").width;
 // const CARD_MARGIN = wpFromPx(12);
@@ -304,7 +316,7 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 			// marginBottom: hpFromPx(12),
 		},
 		popupMenu: {
-			borderRadius: wpFromPx(14),
+			borderRadius: wpFromPx(BORDER_RADIUS.md),
 			width: wpFromPx(270),
 			// padding: wpFromPx(16),
 			paddingTop: hpFromPx(10),
@@ -330,7 +342,7 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 			width: CARD_WIDTH,
 			height: CARD_WIDTH,
 			backgroundColor: "#FFFFFF",
-			borderRadius: wpFromPx(10),
+			borderRadius: wpFromPx(BORDER_RADIUS.sm),
 			overflow: "hidden",
 			marginBottom: hpFromPx(16),
 			// marginRight: wpFromPx(6),
@@ -406,8 +418,7 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 			paddingBottom: hpFromPx(12),
 			paddingLeft: hpFromPx(12),
 			paddingRight: hpFromPx(12),
-			borderRadius: 10,
-			// backgroundColor: "red",
+			borderRadius: BORDER_RADIUS.sm,
 		},
 
 		radioOuter: {
@@ -659,7 +670,7 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 			{...elementProps("SafeAreaView_EditUserControl")}
 			style={{ flex: 1, backgroundColor: theme.colors.background }}
 		>
-			<BackIcon_Component
+			<HeaderComponent
 				{...elementProps("BackIcon_UserControl")}
 				navigation={navigation}
 				title={"User Control"}
@@ -671,10 +682,10 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 						styles.topView,
 						{
 							backgroundColor: theme.colors.card1,
-							borderRadius: wpFromPx(10),
+							borderRadius: wpFromPx(16),
 							paddingHorizontal: wpFromPx(14),
-							marginBottom: hpFromPx(20),
-							marginTop: hpFromPx(10),
+							marginBottom: hpFromPx(15),
+							marginTop: hpFromPx(MARGIN),
 							justifyContent: "space-between",
 						},
 					]}

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Dimensions, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useTheme } from "@innomate/theme";
+import { MARGIN, useTheme } from "@innomate/theme";
 import {
 	collectSelectedDevicesBfs,
 	getBreadcrumb,
@@ -35,6 +35,8 @@ import Viewdevices from "./Viewdevices";
 import { SUB_URL } from "../../constants";
 import ExportStatisticsPanel from "../../Analytics/Components/exportStatisticsPanel";
 import { useSelector } from "react-redux";
+import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const BREAKPOINT_XL = 1280;
 
@@ -116,6 +118,7 @@ export default function ShareUserWorkspace({
 	onSubmit,
 	username,
 	deviceTimeZone,
+	treePanelMarginBottom = 0,
 }) {
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 
@@ -1263,7 +1266,7 @@ export default function ShareUserWorkspace({
 const styles = StyleSheet.create({
 	outerContainer: {
 		flex: 1,
-		paddingHorizontal: 6,
+		paddingHorizontal: MOBILE_SCREEN_PADDING,
 		paddingBottom: 2,
 	},
 	animatedWrapper: {
@@ -1274,12 +1277,13 @@ const styles = StyleSheet.create({
 	columnLayout: { flexDirection: "column" },
 	treePanel: {
 		flex: 1,
-		borderRadius: 24,
+		borderRadius: BORDER_RADIUS.md,
 		borderWidth: 1,
 		// borderColor: "#E7E5E4",
 		// backgroundColor: "#FFFFFF",
 		padding: 16,
 		minHeight: "68%",
+		marginTop: MARGIN,
 	},
 	treePanelXl: { flex: 1 },
 	treeHeader: {
@@ -1307,10 +1311,13 @@ const styles = StyleSheet.create({
 	},
 	dividerLine: { flex: 1, height: 1 },
 	sectionBadge: {
+		flexDirection: "row",
+		alignItems: "center",
 		paddingHorizontal: 12,
 		paddingVertical: 4,
 		borderRadius: 999,
 	},
+
 	sectionBadgeText: {
 		fontSize: 11,
 		fontWeight: "600",
@@ -1320,4 +1327,14 @@ const styles = StyleSheet.create({
 	loadingText: { fontSize: 14, color: "#78716C" },
 	nodeWrapper: { marginTop: 8 },
 	sidePanelXl: { width: 420 },
+	dotContainer: {
+		width: 14,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	dotCircle: {
+		width: 3,
+		height: 3,
+		borderRadius: 2,
+	},
 });

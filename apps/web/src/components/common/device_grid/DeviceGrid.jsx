@@ -1,5 +1,17 @@
 // DeviceGrid.jsx
-import { PanelIcon, ArrowIcon, PaginationArrowIcon, setAllDevicesList, setLocation_Id, useTheme, apiService, toastShow, hasEmoji, hasSpecialChar, elementProps } from "@packages/shared";
+import {
+	PanelIcon,
+	ArrowIcon,
+	PaginationArrowIcon,
+	setAllDevicesList,
+	setLocation_Id,
+	useTheme,
+	apiService,
+	toastShow,
+	hasEmoji,
+	hasSpecialChar,
+	elementProps,
+} from "@packages/shared";
 import { useNavigate } from "react-router-dom";
 import CryptoJS from "crypto-js";
 import { DEVICEID_SECRET_KEY } from "../../../constant";
@@ -107,10 +119,7 @@ function EditDeviceNameModal({ device, onClose, onSuccess, theme }) {
 							>
 								Edit Device Name
 							</h2>
-							<p
-								className="text-[12px] mt-0.5"
-								style={{ color: theme.colors.textSecondary }}
-							>
+							<p className="text-[12px] mt-0.5" style={{ color: theme.colors.textSecondary }}>
 								Update the display name for this device
 							</p>
 						</div>
@@ -192,7 +201,9 @@ function EditDeviceNameModal({ device, onClose, onSuccess, theme }) {
 							onClick={handleSave}
 							disabled={!canSave || saving}
 							className={`flex-1 h-12 flex items-center justify-center rounded-full text-[14px] font-semibold border-none transition-all text-white ${
-								!canSave || saving ? "cursor-not-allowed opacity-45" : "cursor-pointer hover:opacity-90"
+								!canSave || saving
+									? "cursor-not-allowed opacity-45"
+									: "cursor-pointer hover:opacity-90"
 							}`}
 							style={{ backgroundColor: theme.colors.primaryBrand }}
 						>
@@ -258,7 +269,7 @@ function DeviceThreeDotMenu({ deviceItem, onEditName }) {
 						exit={{ opacity: 0, scale: 0.88, y: -6 }}
 						transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
 						className="absolute right-0 top-9 z-50 bg-white rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.13)]  overflow-hidden w-40"
-						 style={{
+						style={{
 							backgroundColor: theme.colors.card2,
 							border: `1px solid ${theme.colors.divider1}`,
 						}}
@@ -404,8 +415,10 @@ const DeviceGrid = ({
 				{/* Card body */}
 				<div className="flex flex-col flex-1 p-[18px] pb-[14px] min-h-0 overflow-hidden">
 					{/* Header */}
-					<div className="flex items-start gap-2.5 pb-3 mb-3 flex-shrink-0"
-						style={{ borderBottom: `1px solid ${theme.colors.divider1}` }}>
+					<div
+						className="flex items-start gap-2.5 pb-3 mb-3 flex-shrink-0"
+						style={{ borderBottom: `1px solid ${theme.colors.divider1}` }}
+					>
 						<div
 							className="w-[34px] h-[34px] rounded-[10px] flex items-center justify-center flex-shrink-0"
 							style={{ backgroundColor: theme.colors.primaryActive }}
@@ -420,12 +433,18 @@ const DeviceGrid = ({
 								{flat ? deviceItem?.nick_name : deviceItem?.name}
 							</h2>
 							{hierarchyPath?.length > 0 && (
-								<p
-									className="text-[11px] mt-0.5 truncate max-w-[140px]"
-									style={{ color: theme.colors.textSecondary }}
-								>
-									{hierarchyPath?.join(" > ")}
-								</p>
+								<div className="relative group max-w-[140px]">
+									<p
+										className="text-[11px] mt-0.5 truncate"
+										style={{ color: theme.colors.textSecondary }}
+									>
+										{hierarchyPath.join(" > ")}
+									</p>
+
+									<div className="absolute left-0 top-full mt-1 hidden group-hover:block z-50 bg-black text-white text-[11px] px-2 py-1 rounded whitespace-nowrap shadow-lg">
+										{hierarchyPath.join(" > ")}
+									</div>
+								</div>
 							)}
 							<p
 								className="text-[11px] font-semibold mt-0.5"
@@ -443,10 +462,10 @@ const DeviceGrid = ({
 									onToggleSelect?.(deviceItem, hierarchyPath);
 								}}
 								className="w-5 h-5 rounded-[5px] border-2 flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors"
-									style={{
-										backgroundColor: selected ? theme.colors.primaryBrand : "transparent",
-										borderColor: selected ? theme.colors.primaryBrand : theme.colors.textSecondary,
-									}}
+								style={{
+									backgroundColor: selected ? theme.colors.primaryBrand : "transparent",
+									borderColor: selected ? theme.colors.primaryBrand : theme.colors.textSecondary,
+								}}
 							>
 								{selected && (
 									<svg width="11" height="9" viewBox="0 0 11 9" fill="none">
@@ -484,11 +503,14 @@ const DeviceGrid = ({
 
 				{/* Card footer */}
 				{!flat && (
-					<div className="flex justify-center items-center gap-1.5 py-3 rounded-b-[1.25rem] flex-shrink-0"
-						style={{  backgroundColor: theme.colors.card2, }}
+					<div
+						className="flex justify-center items-center gap-1.5 py-3 rounded-b-[1.25rem] flex-shrink-0"
+						style={{ backgroundColor: theme.colors.card2 }}
 						onClick={() => viewSwitch(deviceItem, hierarchyPath)}
 					>
-						<p className="text-[13.5px] font-semibold" style={{ color: theme.colors.primaryBrand }}>View Switches</p>
+						<p className="text-[13.5px] font-semibold" style={{ color: theme.colors.primaryBrand }}>
+							View Switches
+						</p>
 						<ArrowIcon direction="right" color={theme.colors.primaryBrand} />
 					</div>
 				)}
@@ -511,21 +533,25 @@ const DeviceGrid = ({
 			</AnimatePresence>
 
 			{/* Device Cards Grid */}
-			<div className="flex-1 grid gap-3 grid-cols-[repeat(auto-fill,minmax(210px,1fr))] overflow-y-auto overflow-x-hidden mt-2 p-2" 	>
+			<div className="flex-1 grid gap-3 grid-cols-[repeat(auto-fill,minmax(210px,1fr))] overflow-y-auto overflow-x-hidden mt-2 p-2">
 				{normalizedDevices.map((item, idx) => renderCard(item, idx))}
 			</div>
 
 			{/* Pagination */}
 			{showPagination && (
-				<div className="flex items-center justify-center pt-3 mt-1 flex-wrap gap-2"
+				<div
+					className="flex items-center justify-center pt-3 mt-1 flex-wrap gap-2"
 					style={{ borderTop: `1px solid ${theme.colors.divider1}` }}
-					>
+				>
 					<div className="flex items-center gap-1.5">
 						<div
 							className={`w-[34px] h-[34px] flex items-center justify-center rounded-[9px] bg-white border border-[rgba(216,210,202,0.6)] cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors ${
 								page === 1 ? "opacity-40 pointer-events-none" : ""
 							}`}
-                            style={{ backgroundColor: theme.colors.primaryActive, border: `1px solid ${theme.colors.divider1}` }}
+							style={{
+								backgroundColor: theme.colors.primaryActive,
+								border: `1px solid ${theme.colors.divider1}`,
+							}}
 							onClick={() => onPageChange?.(page - 1)}
 						>
 							<PaginationArrowIcon direction="left" />

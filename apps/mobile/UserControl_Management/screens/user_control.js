@@ -31,7 +31,11 @@ import {
 	elementProps,
 	NetworkErrorScreen,
 	useNetworkFetch,
+	MARGIN,
 } from "@packages/shared";
+import HeaderComponent from "../../components/header_component";
+import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const UserControl_Screen = ({ navigation }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -98,7 +102,7 @@ const UserControl_Screen = ({ navigation }) => {
 	const styles = StyleSheet.create({
 		popupMenu: {
 			backgroundColor: "#F2F2F2",
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.sm,
 			paddingLeft: wpFromPx(16),
 		},
 		optionText: {
@@ -125,23 +129,23 @@ const UserControl_Screen = ({ navigation }) => {
 		userList: {
 			// padding: 10,
 			height: "80%",
+			paddingHorizontal: wpFromPx(MOBILE_SCREEN_PADDING),
+			marginTop: MARGIN,
 		},
 		card: {
 			flexDirection: "row",
 			alignItems: "center",
 			// backgroundColor: "#FFFFFF",
-			paddingTop: hpFromPx(10),
-			paddingBottom: hpFromPx(10),
-			paddingLeft: hpFromPx(20),
-			paddingRight: hpFromPx(20),
-			marginBottom: hpFromPx(isTablet ? 5 : 2),
-			borderRadius: 10,
+			paddingVertical: hpFromPx(10),
+			paddingHorizontal: wpFromPx(10),
+			marginBottom: hpFromPx(isTablet ? 10 : 6),
+			borderRadius: BORDER_RADIUS.sm,
 			elevation: 1,
 			shadowColor: "#000",
 			shadowOpacity: 0.05,
 			shadowOffset: { width: 0, height: 2 },
 			shadowRadius: 4,
-			width: "90%",
+			width: "100%",
 			alignSelf: "center",
 		},
 
@@ -170,7 +174,7 @@ const UserControl_Screen = ({ navigation }) => {
 			backgroundColor: PRIMARY_COLOR,
 			height: hpFromPx(isTablet ? 62 : 56),
 			width: wpFromPx(isTablet ? 165 : 115),
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.lg,
 			flexDirection: "row",
 			alignItems: "center",
 			justifyContent: "center",
@@ -284,7 +288,7 @@ const UserControl_Screen = ({ navigation }) => {
 		>
 			{/* {loader && <SkeletonLoader type="skeletonlist" />} */}
 
-			<BackIcon_Component
+			<HeaderComponent
 				{...elementProps("UserControl_BackButton")}
 				navigation={navigation}
 				title={"Users"}

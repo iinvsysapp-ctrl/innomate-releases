@@ -121,7 +121,7 @@ export const user_config_encode = async (data) => {
 			0,
 			0,
 			0,
-			0
+			0,
 		);
 		var payload = [data.flow_session_dur, data.max_volume_usg, extended_duration, 0];
 	} else {
@@ -203,7 +203,7 @@ export const socket_periodic_status_parameter_encode = async (data) => {
 			0,
 			0,
 			0,
-			0
+			0,
 		);
 		var payload = [
 			l[1],
@@ -465,7 +465,7 @@ export const scheduleconfig = async (data) => {
 				// relay_id[0],
 				relay_id_split[1],
 				relay_id_split[0],
-				0
+				0,
 			);
 		}
 	} else {
@@ -516,7 +516,7 @@ export const app_id_status = async (data) => {
 		data.force_remove,
 		0,
 		0,
-		0
+		0,
 	);
 	var l = await splitBit(data.token, 16);
 	var m = await splitBit(l[1], 8);
@@ -580,7 +580,7 @@ export const unpair_device = async (data) => {
 		0,
 		0,
 		0,
-		0
+		0,
 	);
 	var l = await splitBit(data.token, 16);
 	var m = await splitBit(l[1], 8);
@@ -647,16 +647,16 @@ export const frimwareUpdateInfo = async (data) => {
 		let build_num_split = await splitBit(data.build_number, 8);
 		var bit0, bit1;
 		if (data.modeOfdata == 0) {
-			(bit0 = 0), (bit1 = 0);
+			((bit0 = 0), (bit1 = 0));
 		} else if (data.modeOfdata == 1) {
-			(bit0 = 1), (bit1 = 0);
+			((bit0 = 1), (bit1 = 0));
 		} else if (data.modeOfdata == 2) {
-			(bit0 = 0), (bit1 = 1);
+			((bit0 = 0), (bit1 = 1));
 		} else if (data.modeOfdata == 3) {
-			(bit0 = 1), (bit1 = 1);
+			((bit0 = 1), (bit1 = 1));
 		} else {
 			//error case
-			(bit0 = 0), (bit1 = 0);
+			((bit0 = 0), (bit1 = 0));
 		}
 		var internet_mode = await mergeBit8(
 			bit0,
@@ -666,7 +666,7 @@ export const frimwareUpdateInfo = async (data) => {
 			0,
 			0,
 			0,
-			0
+			0,
 		);
 
 		payload = [
@@ -882,7 +882,7 @@ export const auto_OnOff_Temperature_Function = async (data) => {
 			0,
 			0,
 			0,
-			0
+			0,
 		);
 		payload = [auto_onoff_byte, data.high_temp_threshold, data.low_temp_threshold, 0];
 	}
@@ -901,7 +901,7 @@ export const Energy_driver_Config_parameter_function = async (data) => {
 			0,
 			0,
 			0,
-			0
+			0,
 		);
 		payload = [data.low_volt_thrs, l[1], l[0], low_high_enable_disable, data.energy_id, 0, 0, 0];
 	}
@@ -1007,7 +1007,7 @@ export const user_control_parameter_func = async (data) => {
 					0,
 					0,
 					0,
-					0
+					0,
 				);
 				payload = [data.parameterID, auto_onoff_byte, data.high_temp_thrs, data.low_temp_thrs];
 				break;
@@ -1157,10 +1157,10 @@ export const thermostat_settings_encode = async (data) => {
 				data.eco_mode,
 				data.sleep_mode,
 				data.low_temp_protect,
-				data.fan_onoff_control,
-				data.auto_fan,
 				data.display_temp_sel,
-				data.button_lock
+				data.button_lock,
+				0,
+				0,
 			);
 			let room_temp_setpoint = await splitBit(data.room_temp_setpoint, 8);
 			let low_temp_setpoint = await splitBit(data.low_temp_setpoint, 8);

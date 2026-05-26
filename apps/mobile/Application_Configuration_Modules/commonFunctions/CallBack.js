@@ -1023,49 +1023,48 @@ export const deviceAuthSuccess = async (serial_no, inter_face) => {
 export const serialNumberUnauthorisedByServer = async (serial_no, buffer, i) => {
 	saveConsole(infoLog, JSFile, "No matching serial number found on the server.", serial_no);
 	setAuthStatus(serial_no, 0);
-	var all_device_data = getAllDeviceList() || [];
-	let filteredData = all_device_data?.filter((ele) => ele.serial_no != serial_no);
-	setAllDevicesList(filteredData);
-	var index = all_device_data?.findIndex((ele) => ele.serial_no == serial_no);
-	if (index != -1) {
-		DialogService.show({
-			model: 3,
-			title: Globalstrings.serialNumberUnauthorisedByServerTitle,
-			desc: Globalstrings.serialNumberUnauthorisedByServermessage,
+	// var all_device_data = getAllDeviceList();
+	// setAllDevicesList([]);
+	// var index = all_device_data?.findIndex((ele) => ele.serial_no == serial_no);
+	// if (index != -1) {
+	DialogService.show({
+		model: 3,
+		title: Globalstrings.serialNumberUnauthorisedByServerTitle,
+		desc: Globalstrings.serialNumberUnauthorisedByServermessage,
 
-			but2Text: Globalstrings.ok,
-			but2Func: async () => {
-				EventEmitter.emit("removeDevice_redirection", {
-					device_redirected: true,
-					serial_no: serial_no,
-					alertType: 4,
-				});
-				EventEmitter.emit("Un_registered_serial_number");
-				if (buffer) {
-					await remove_API_Buffer(buffer, i);
-					remove_api_buffer(0);
-				}
-			},
-		});
+		but2Text: Globalstrings.ok,
+		but2Func: async () => {
+			EventEmitter.emit("removeDevice_redirection", {
+				device_redirected: true,
+				serial_no: serial_no,
+				alertType: 4,
+			});
+			EventEmitter.emit("Un_registered_serial_number");
+			if (buffer) {
+				await remove_API_Buffer(buffer, i);
+				remove_api_buffer(0);
+			}
+		},
+	});
 
-		// Alert.alert(
-		//  Globalstrings.serialNumberUnauthorisedByServerTitle,
-		//  Globalstrings.serialNumberUnauthorisedByServermessage,
-		//  [
-		//   {
-		//    text: Globalstrings.ok,
-		//    onPress: async () => {
-		//     EventEmitter.emit("removeDevice_redirection", {
-		//      device_redirected: true,
-		//      serial_no: serial_no,
-		//      alertType: 4,
-		//     });
-		//     EventEmitter.emit("Un_registered_serial_number");
-		//    },
-		//   },
-		//  ]
-		// );
-	}
+	// Alert.alert(
+	//  Globalstrings.serialNumberUnauthorisedByServerTitle,
+	//  Globalstrings.serialNumberUnauthorisedByServermessage,
+	//  [
+	//   {
+	//    text: Globalstrings.ok,
+	//    onPress: async () => {
+	//     EventEmitter.emit("removeDevice_redirection", {
+	//      device_redirected: true,
+	//      serial_no: serial_no,
+	//      alertType: 4,
+	//     });
+	//     EventEmitter.emit("Un_registered_serial_number");
+	//    },
+	//   },
+	//  ]
+	// );
+	// }
 };
 
 export const updateDeviceIPFromDevice = async (payload, serial_no) => {

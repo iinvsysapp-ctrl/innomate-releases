@@ -20,7 +20,6 @@ import * as Yup from "yup";
 import { Formik } from "formik";
 import { DropdownField } from "../dropDownComp/drop_down_comp";
 import { apiService, BASEURL_COMMON, useTheme, elementProps } from "@packages/shared";
-import { Picker } from "@react-native-picker/picker";
 
 const AddSwitchScreen = ({
 	panelName,
@@ -33,24 +32,28 @@ const AddSwitchScreen = ({
 }) => {
 	const [thermostatModels, setThermostatModels] = useState([]);
 	const [mappedThermostatModels, setMappedThermostatModels] = useState([]);
-	// ── Resolve the thermostat entry from filterList (case-insensitive) ────────
 	const thermostatFilterItem = filterList?.find(
-		(item) => item?.switch_type?.toLowerCase() === "thermostat"
+		(item) => item?.switch_type?.toLowerCase() === "thermostat",
 	);
+	const [openDropdown, setOpenDropdown] = useState(null);
 
-	console.warn("therrrrrrrrrrrrrr", JSON.stringify(thermostatFilterItem));
-	// _id to submit, label to display
 	const thermostatimage = thermostatFilterItem?.switch_image ?? "";
 	const thermostatSwitchTypeLabel = thermostatFilterItem?.switch_type ?? "Thermostat";
 	useEffect(() => {
 		setMappedThermostatModels(
 			thermostatModels.map((item) => ({
-				_id: item.thermostat_id, // ✅ use thermostat_id as _id
-				name: item.model_name, // ✅ use model_name as name
-				switch_image: item.switch_image, // ✅ add this
-			}))
+				_id: String(item.thermostat_id),
+				name: item.model_name,
+				switch_image: item.switch_image,
+			})),
 		);
 	}, [thermostatModels]);
+	console.warn(
+		"thermossssssssssssss",
+		JSON.stringify(thermostatModels),
+		JSON.stringify(mappedThermostatModels),
+	);
+
 	const ProductOneAndTwoSchema = Yup.object().shape({
 		brand_name: Yup.string().required("Brand is required"),
 		model_name: Yup.string().trim().required("Model name is required"),
@@ -86,7 +89,6 @@ const AddSwitchScreen = ({
 				};
 				const response = await apiService(payload);
 				setThermostatModels(response?.data?.data);
-				console.warn("getThermostat response", JSON.stringify(response));
 			};
 			getThermostatModels();
 		}
@@ -167,12 +169,12 @@ const AddSwitchScreen = ({
 			switch_name: panelName || "",
 			switch_type: thermostatSwitchTypeLabel,
 			switch_image: thermostatimage, // ✅ already set
-			thermostat_id: thermostatModels[0]?.thermostat_id ?? "",
+			thermostat_id: thermostatModels[0]?.thermostat_id
+				? String(thermostatModels[0].thermostat_id) // ← string
+				: "",
 		}),
-		[panelName, thermostatSwitchTypeLabel, thermostatModels]
+		[panelName, thermostatSwitchTypeLabel, thermostatModels],
 	);
-	console.warn("thermostat initialValues", JSON.stringify(thermostatInitialValues));
-	console.warn("thermostat filterItem", JSON.stringify(thermostatFilterItem));
 
 	const ProcessStep2 = () => {
 		return (
@@ -210,8 +212,7 @@ const AddSwitchScreen = ({
 				behavior={Platform.OS === "ios" ? "padding" : undefined}
 			>
 				<TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-					<SafeAreaView
-          {...elementProps("add_switch_comp_Container")} style={styles.container}>
+					<SafeAreaView {...elementProps("add_switch_comp_Container")} style={styles.container}>
 						<Formik
 							enableReinitialize={true}
 							initialValues={thermostatInitialValues}
@@ -262,16 +263,23 @@ const AddSwitchScreen = ({
 											<Text style={styles.error}>{errors.switch_type}</Text>
 										) : null}
 
-										<View style={{ marginTop: 10 }}>
+										<View
+											style={{
+												marginTop: 10,
+												zIndex: 1000,
+												minHeight: openDropdown === "Model Name" ? 280 : 70,
+											}}
+										>
 											<DropdownField
 												label={"Model Name"}
 												enabled={true}
 												selectedValue={values.thermostat_id}
 												placeholder={"Select Model Name"}
 												items={mappedThermostatModels}
+												isOpen={openDropdown === "Model Name"}
+												onOpen={(label) => setOpenDropdown(label)} // ← add this
 												onValueChange={(value) => {
-													console.warn("mappedThermostatModels", JSON.stringify(thermostatimage));
-													setFieldValue("thermostat_id", value);
+													setFieldValue("thermostat_id", String(value)); // ← string
 													setFieldValue("switch_image", thermostatimage);
 												}}
 											/>
@@ -280,7 +288,11 @@ const AddSwitchScreen = ({
 
 									{/* ── Footer buttons ── */}
 									<View style={styles.thermostatFooter}>
-										<TouchableOpacity {...elementProps("AddSwitchComp_Submit_Button")} onPress={handleSubmit} style={styles.primaryBtn}>
+										<TouchableOpacity
+											{...elementProps("AddSwitchComp_Submit_Button")}
+											onPress={handleSubmit}
+											style={styles.primaryBtn}
+										>
 											<Text style={styles.primaryText}>Save</Text>
 										</TouchableOpacity>
 
@@ -426,8 +438,15 @@ const AddSwitchScreen = ({
 													enabled={true}
 													selectedValue={values.brand_name}
 													placeholder={`Select Brand Name`}
+													isOpen={openDropdown === `${PRODUCT_TYPE == 1 ? "Heater" : "AC"} Brand Name`}
+													onOpen={(label) => {
+														setOpenDropdown(label);
+													}}
 													items={PRODUCT_TYPE == 1 ? Heaterbrands : Acbrands}
-													onValueChange={(value) => setFieldValue("brand_name", value)}
+													onValueChange={(value) => {
+														setFieldValue("brand_name", value);
+														setOpenDropdown(null);
+													}}
 												/>
 											</View>
 											{touched.brand_name && errors.brand_name && (
@@ -474,9 +493,14 @@ const AddSwitchScreen = ({
 															label={"Room Size"}
 															enabled={true}
 															selectedValue={values.roomSize}
+															isOpen={openDropdown === "Room Size"}
+															onOpen={(label) => setOpenDropdown(label)}
 															placeholder={"Select room size"}
 															items={RoomSize}
-															onValueChange={(value) => setFieldValue("roomSize", value)}
+															onValueChange={(value) => {
+																setFieldValue("roomSize", value);
+																setOpenDropdown(null);
+															}}
 														/>
 													</View>
 													{/* </View> */}
@@ -504,7 +528,11 @@ const AddSwitchScreen = ({
 
 								{/* ── Save always pinned at bottom, never moves ── */}
 								<View style={styles.footer}>
-									<TouchableOpacity {...elementProps("AddSwitchComp_Submit_Button")} onPress={handleSubmit} style={styles.primaryBtn}>
+									<TouchableOpacity
+										{...elementProps("AddSwitchComp_Submit_Button")}
+										onPress={handleSubmit}
+										style={styles.primaryBtn}
+									>
 										<Text style={styles.primaryText}>Save</Text>
 									</TouchableOpacity>
 								</View>

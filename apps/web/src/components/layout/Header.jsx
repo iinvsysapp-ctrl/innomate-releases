@@ -9,10 +9,11 @@ import {
 	useTheme,
 	elementProps,
 } from "@packages/shared";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import NotificationSidebar from "../common/notification/NotificationSidebar";
 import { Bell } from "lucide-react";
 import { FiMoon, FiSun } from "react-icons/fi";
+import ProfileDropdown from "./ProfileDropdown";
 
 const Header = ({ onMenuClick }) => {
 	const location = useLocation();
@@ -22,6 +23,8 @@ const Header = ({ onMenuClick }) => {
 	const [notificationCount, setNotificationCount] = useState(0);
 	const ProfileInfo = useSelector((state) => state?.user_state?.profileInfo);
 	const userState = useSelector((state) => state.user_state);
+	const [profileOpen, setProfileOpen] = useState(false);
+	const profileButtonRef = useRef(null);
 	const profileImgUrl =
 		APP_CONFIG.BASEURL + `users/download-image?file_name=` + ProfileInfo?.profile_img;
 	const initials =
@@ -263,7 +266,8 @@ const Header = ({ onMenuClick }) => {
 				<div className="relative group">
 					<button
 						{...elementProps("Header_Button5")}
-						onClick={() => navigate(ROUTE_PATHS.SETTINGS)}
+						ref={profileButtonRef}
+						onClick={() => setProfileOpen((prev) => !prev)}
 						className="cursor-pointer flex items-center justify-center transition-all duration-200 hover:brightness-75"
 					>
 						<div
@@ -280,6 +284,12 @@ const Header = ({ onMenuClick }) => {
 							{!ProfileInfo?.profile_img && <span>{initials}</span>}
 						</div>
 					</button>
+					<ProfileDropdown
+						isOpen={profileOpen}
+						onClose={() => setProfileOpen(false)}
+						profileInfo={ProfileInfo}
+						triggerRef={profileButtonRef}
+					/>
 				</div>
 			</div>
 		</header>
