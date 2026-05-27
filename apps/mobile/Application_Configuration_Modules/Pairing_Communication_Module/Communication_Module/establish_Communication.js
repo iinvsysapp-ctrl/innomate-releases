@@ -72,8 +72,9 @@ import {
 	messageStore,
 	refreshMessgeStore,
 	DialogService,
+	messageDistributer,
 } from "@packages/shared";
-import { messageDistributer } from "../../Common_MessageDistributer/MessageDistributer";
+// import { messageDistributer } from "../../Common_MessageDistributer/MessageDistributer";
 import {
 	clearSocketTimeout,
 	createSocket,

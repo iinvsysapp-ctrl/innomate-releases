@@ -12,3 +12,4 @@ export * from "./customHooks";
 export * from "./applicationLog";
 export * from "./languageConfig";
 export * from "./commonDialogService";
+export * from "./messageTransfer";
