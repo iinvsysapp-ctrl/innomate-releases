@@ -272,7 +272,7 @@ export const DropdownField = ({
 						{items?.map((item, index) => (
 							<Picker.Item
 								key={index}
-								label={pageName == "UnlinkedDevice" ? item.name : item.label}
+								label={pageName == "UnlinkedDevice" ? item.name : item.name || item.label}
 								value={item._id ?? item.value}
 								color={theme.colors.textPrimary}
 							/>
