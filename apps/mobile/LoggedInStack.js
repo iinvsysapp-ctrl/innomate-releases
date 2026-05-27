@@ -83,7 +83,6 @@ import AlertsScreen from "./screens/AlertScreen.js";
 import DeviceMonitoringScreen from "./screens/DeviceMonitoringScreen.js";
 import Scene_Home from "./sceneManagement/screens/Scene_Home.js";
 import SceneSVG from "./assets/Svg/SceneSVG.js";
-import DeviceConfigurationScreen from "./screens/DeviceConfigurationScreen.js";
 import { useTheme } from "@packages/shared";
 import OnTheAir from "./screens/onTheAir/onTheAir.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
@@ -350,7 +349,6 @@ export function LoggedInStack() {
 			<Stack.Screen name="otpScreen" component={OTP_Screen} />
 			<Stack.Screen name="Verification" component={Verification_Screen} />
 			<Stack.Screen name="activeDuration" component={Active_Duration_Screen} />
-			<Stack.Screen name="DeviceConfigurationScreen" component={DeviceConfigurationScreen} />
 
 			{/* <Stack.Screen name="Verification" component={Verification_Screen} /> */}
 
