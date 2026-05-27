@@ -30,7 +30,6 @@ import { sendSocketIOMessage } from "../../messageTransfer/sendSocketIOMessage";
 import { setConnection, setLoader, setPeriodicData, store } from "../../redux";
 import { appid_availability } from "./communicationAppIdHelper";
 import {
-	initial_ServerConnection_Data,
 	initial_ServerConnection_Data1,
 } from "./communicationCallback";
 import { SERVER } from "./communicationConfig";

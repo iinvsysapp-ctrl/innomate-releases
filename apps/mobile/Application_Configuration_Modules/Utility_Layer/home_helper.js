@@ -95,8 +95,7 @@ import RNExitApp from "react-native-exit-app";
 import { onoff_recommend } from "../Analytics_Application_Config/Analytics_Helper";
 import RetryMsg_Timer from "../Pairing_Communication_Module/Communication_Module/retry_Message.js";
 import {
-	initial_LocalConnection_Data1,
-	initial_ServerConnection_Data,
+	initial_ServerConnection_Data1,
 	maxuser_reached,
 	remove_device_callback,
 } from "../commonFunctions/CallBack.js";
@@ -2831,7 +2830,7 @@ const setconnectionFunc1 = async (
 									saveConsole("setconnectionFunc ALLDEVICE LIST", associative_devices_latest, "", "");
 								}
 
-								initial_ServerConnection_Data(
+								initial_ServerConnection_Data1(
 									data.serial_no,
 									associative_devices[index].token_key,
 									associative_devices[index].app_id,
