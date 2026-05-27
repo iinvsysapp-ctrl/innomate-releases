@@ -902,11 +902,9 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 					};
 					store.dispatch(updateDeviceSettings(updateData));
 					if (settingsInfo.paramId == 2) {
-						toastShow("Temperature updated successfully");
+						toastShow("Temperature updated successfully", "success");
 					}
 				}
-			} else {
-				toastShow("Failed to update! Try again");
 			}
 		} catch (err) {
 			console.error("Update failed:", JSON.stringify(err));

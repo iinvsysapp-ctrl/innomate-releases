@@ -314,7 +314,6 @@ const AddDevices = ({ route, navigation }) => {
 	}
 
 	let productTypeinString = serial.hardware_type;
-	console.warn("productTypeinString", JSON.stringify(productTypeinString));
 	productTypeinString = String(productTypeinString);
 	var data = {
 		id: _id,
@@ -620,10 +619,11 @@ const AddDevices = ({ route, navigation }) => {
 
 		ConnectionHandler.demolishConnection();
 		SuccessNavigation();
+		setFactoryDefault({});
 	};
 
 	const onSubmit = async (values) => {
-		console.warn("valuesssssssssssss", JSON.stringify(values));
+		// console.warn("valuesssssssssssss", JSON.stringify(values));
 		setIsapicall(true);
 		let panelInfo = getTempPanel_Info();
 		var All_Device = [...associative_devices];
@@ -679,22 +679,16 @@ const AddDevices = ({ route, navigation }) => {
 					let thermosettingsPayload = getThermoSettingsPayload();
 					await apiService(thermosettingsPayload);
 				}
-				const relaySettings = Object.fromEntries(
-					switchesWithAppLock.map((sw) => [
-						sw.switch_id,
-						{
-							app_switch_lock: sw.app_switch_lock,
-						},
-					]),
-				);
 
+				const relaySettings = Object.fromEntries(
+					switchesWithAppLock.map((sw) => [sw.switch_id, { app_switch_lock: sw.app_switch_lock }]),
+				);
 				dispatch(
 					updateAllRelaysSettings({
 						serial_no: serial.serial_no,
 						settings: relaySettings,
 					}),
 				);
-				setFactoryDefault({});
 				setThermoSettingsPayload({});
 			});
 		}
@@ -779,7 +773,6 @@ const AddDevices = ({ route, navigation }) => {
 						settings: relaySettings,
 					}),
 				);
-				setFactoryDefault({});
 			});
 		}
 	};

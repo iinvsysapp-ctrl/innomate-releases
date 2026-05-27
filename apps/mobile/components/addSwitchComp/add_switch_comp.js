@@ -168,12 +168,12 @@ const AddSwitchScreen = ({
 		() => ({
 			switch_name: "",
 			switch_type: thermostatSwitchTypeLabel,
-			switch_image: thermostatimage, // ✅ already set
+			switch_image: thermostatimage,
 			thermostat_id: thermostatModels[0]?.thermostat_id
 				? String(thermostatModels[0].thermostat_id) // ← string
 				: "",
 		}),
-		[panelName, thermostatSwitchTypeLabel, thermostatModels],
+		[thermostatSwitchTypeLabel, thermostatModels],
 	);
 
 	const ProcessStep2 = () => {
@@ -239,6 +239,7 @@ const AddSwitchScreen = ({
 											{/* Device Name — editable */}
 											<TextInput
 												style={[styles.thermostatNameInput, { color: theme.colors.textPrimary }]}
+												editable={true}
 												value={values.switch_name}
 												onChangeText={(text) => setFieldValue("switch_name", text)}
 												placeholder="Enter switch name"
@@ -446,6 +447,7 @@ const AddSwitchScreen = ({
 														setOpenDropdown(label);
 													}}
 													items={PRODUCT_TYPE == 1 ? Heaterbrands : Acbrands}
+													dropdownBgColor="card1"
 													onValueChange={(value) => {
 														setFieldValue("brand_name", value);
 														setOpenDropdown(null);
@@ -500,6 +502,7 @@ const AddSwitchScreen = ({
 															onOpen={(label) => setOpenDropdown(label)}
 															placeholder={"Select room size"}
 															items={RoomSize}
+															dropdownBgColor="card1"
 															onValueChange={(value) => {
 																setFieldValue("roomSize", value);
 																setOpenDropdown(null);
