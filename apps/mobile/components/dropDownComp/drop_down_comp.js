@@ -17,8 +17,12 @@ export const DropdownField = ({
 	placeholder,
 	isOpen = false,
 	onOpen,
+	dropdownBgColor,
 }) => {
 	const { theme } = useTheme();
+	const dropdownBackground = dropdownBgColor
+		? theme.colors[dropdownBgColor]
+		: theme.colors.card2;
 	const styles = StyleSheet.create({
 		ModalDropDownView: {
 			alignSelf: "center",
@@ -35,7 +39,7 @@ export const DropdownField = ({
 		},
 		DropDownSelectValue: {
 			color: theme.colors.textSecondary,
-			backgroundColor: theme.colors.card2,
+			backgroundColor: dropdownBackground,
 			borderRadius: 20,
 			fontSize: 14,
 		},
@@ -106,6 +110,7 @@ export const DropdownField = ({
 
 				{/* Trigger button */}
 				<TouchableOpacity
+					{...elementProps("DropdownField_Trigger_Button")}
 					disabled={!enabled}
 					onPress={() => setIsOpen(!isOpen)}
 					activeOpacity={0.8}
@@ -115,7 +120,7 @@ export const DropdownField = ({
 						justifyContent: "space-between",
 						height: 44,
 						borderRadius: 20,
-						backgroundColor: theme.colors.card2,
+						backgroundColor: dropdownBackground,
 						paddingHorizontal: 14,
 					}}
 				>
@@ -143,13 +148,14 @@ export const DropdownField = ({
 				{/* Inline dropdown list */}
 				{isOpen && (
 					<View
+						{...elementProps("DropdownField_List_Container")}
 						style={{
 							position: "absolute",
 							top: 72,
 							left: 0,
 							right: 0,
 							zIndex: 999,
-							backgroundColor: theme.colors.card2,
+							backgroundColor: dropdownBackground,
 							borderRadius: 24,
 							paddingVertical: 8,
 							maxHeight: 220,
@@ -161,6 +167,7 @@ export const DropdownField = ({
 						}}
 					>
 						<ScrollView
+							{...elementProps("DropdownField_ScrollView")}
 							showsVerticalScrollIndicator={true}
 							persistentScrollbar={true}
 							nestedScrollEnabled={true}
@@ -174,6 +181,7 @@ export const DropdownField = ({
 								return (
 									<View key={index}>
 										<TouchableOpacity
+											{...elementProps("DropdownField_Item_Button")}
 											onPress={() => {
 												onValueChange(value);
 												setIsOpen(false);
@@ -206,6 +214,7 @@ export const DropdownField = ({
 	// iOS
 	return (
 		<View
+			{...elementProps("DropdownField_Container")}
 			style={[styles.ModalDropDownView, { width: pageName == "UnlinkedDevice" ? "90%" : "100%" }]}
 		>
 			<Text style={styles.ModalHierarchyTitle}>{label}</Text>
