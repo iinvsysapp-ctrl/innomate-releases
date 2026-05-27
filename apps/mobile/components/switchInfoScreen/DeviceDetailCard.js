@@ -310,11 +310,20 @@ const DeviceDetailCard = ({
 							paddingHorizontal: wpFromPx(18),
 							paddingTop: hpFromPx(10),
 							paddingBottom: hpFromPx(isThermostat ? 10 : 25),
+							columnGap: isTablet ? 0 : wpFromPx(20),
 						},
 					]}
 				>
 					{/* Left: device image */}
-					<View style={{ position: "relative", width: "50%" }}>
+					<View
+						style={{
+							position: "relative",
+							width: "50%",
+							alignItems: "center",
+							justifyContent: "center",
+							paddingLeft: isTablet ? 0 : wpFromPx(20),
+						}}
+					>
 						{loadingStatus && (
 							<LottieView
 								style={{
