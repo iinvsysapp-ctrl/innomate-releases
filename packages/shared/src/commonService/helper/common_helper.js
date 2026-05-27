@@ -13,6 +13,7 @@ import {
 	getAllDeviceList,
 	getFactoryDefault,
 	getScreenInitalize,
+	getSettingsInfo,
 	getSwitchesDetails_Temp,
 	setAllDevicesList,
 	setQueryDimmerControlValue,
@@ -867,17 +868,49 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 		const activeKeys = Object.keys(incommingData).filter(
 			(key) => incommingData[key] == "1" || incommingData[key] === true,
 		);
-		activeKeys.forEach((key) => {
-			const paramId = PARAM_ID_MAP[key];
-			if (paramId !== undefined) {
-				store.dispatch(
-					updatePendingSetting({
-						paramId,
-						status: "success",
-					}),
-				);
+
+		try {
+			if (activeKeys.length > 0) {
+				const settingsInfo = getSettingsInfo();
+				const hasValue = settingsInfo.value !== undefined;
+				const hasToggle = settingsInfo?.toggle !== undefined;
+				const setting_value =
+					hasValue && hasToggle
+						? { value: settingsInfo.value, status: settingsInfo.toggle }
+						: hasValue
+							? settingsInfo.value
+							: settingsInfo.toggle;
+
+				let payload = {
+					device_id: settingsInfo?.deviceId,
+					setting_key: settingsInfo.key,
+					switch_id: 1,
+					setting_value: setting_value,
+				};
+
+				const response = await apiService({
+					url: "devices/update-thermo-info",
+					data: payload,
+				});
+				if (response?.status >= 200 && response?.status <= 299) {
+					let updateData = {
+						serial_no: incommingData?.serial_no,
+						relayId: 1,
+						settings: {
+							[settingsInfo.key]: setting_value,
+						},
+					};
+					store.dispatch(updateDeviceSettings(updateData));
+					if (settingsInfo.paramId == 2) {
+						toastShow("Temperature updated successfully");
+					}
+				}
+			} else {
+				toastShow("Failed to update! Try again");
 			}
-		});
+		} catch (err) {
+			console.error("Update failed:", JSON.stringify(err));
+		}
 	} else {
 		try {
 			let apiPayload = {
@@ -935,13 +968,9 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 				url: "devices/update-batch-thermo-info",
 				data: apiPayload,
 			};
-			if (!getScreenInitalize()) {
-				await apiService(payload);
-			} else {
-				setThermoSettingsPayload(payload);
-			}
+			setThermoSettingsPayload(payload);
 		} catch (e) {
-			console.error("🔥 error in query 84:", e);
+			console.error("error in query 84:", e);
 			console.error("stack:", e?.stack);
 		}
 	}
