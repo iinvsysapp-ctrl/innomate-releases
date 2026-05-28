@@ -266,7 +266,6 @@ const DeviceList = ({ devices, selected, onSelect }) => {
 			setPage(1);
 		}
 	};
-
 	return (
 		<div
 			className="flex flex-col overflow-hidden"
@@ -359,7 +358,7 @@ const DeviceList = ({ devices, selected, onSelect }) => {
 					{pageDevices.length > 0 ? (
 						pageDevices.map((device, localIdx) => (
 							<DeviceRow
-								key={`${device.id}-${localIdx}`}
+								key={`${device.id}`}
 								device={device}
 								selected={selected === globalIndex(localIdx)}
 								onClick={() => onSelect(globalIndex(localIdx))}

@@ -36,8 +36,9 @@ const DeviceTable = ({ devices }) => {
 			</div>
 			{/* Rows */}
 			{devices.map((device, i) => {
-				const { id, type, status, alert, energy, runtime, location } = device;
-				const locStr = `${location.apt} › ${location.floor} › ${location.home}`;
+				const { id, name, device_name, status, alert, energy, runtime, location } = device;
+				const locStr = location.join(" > ");
+
 				const badgeStatus = status === "OFF" ? "OFF" : alert ? "WARN" : "ON";
 
 				return (
@@ -71,7 +72,7 @@ const DeviceTable = ({ devices }) => {
 										color: theme.colors.text,
 									}}
 								>
-									{type}
+									{name}
 								</div>
 								<div
 									style={{
@@ -79,7 +80,7 @@ const DeviceTable = ({ devices }) => {
 										color: theme.colors.textSecondary,
 									}}
 								>
-									{id}
+									{device_name}
 								</div>
 							</div>
 						</div>

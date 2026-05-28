@@ -117,8 +117,20 @@ const NoDataState = ({ isDark, onViewConfig }) => (
 		style={{ minHeight: 330 }}
 	>
 		<svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-			<circle cx="16" cy="16" r="12" stroke={isDark ? "rgba(255,255,255,0.18)" : "rgba(146,98,10,0.25)"} strokeWidth="1.5" strokeDasharray="4 3" />
-			<path d="M12 16h8M16 12v8" stroke={isDark ? "rgba(255,255,255,0.22)" : "rgba(146,98,10,0.35)"} strokeWidth="1.5" strokeLinecap="round" />
+			<circle
+				cx="16"
+				cy="16"
+				r="12"
+				stroke={isDark ? "rgba(255,255,255,0.18)" : "rgba(146,98,10,0.25)"}
+				strokeWidth="1.5"
+				strokeDasharray="4 3"
+			/>
+			<path
+				d="M12 16h8M16 12v8"
+				stroke={isDark ? "rgba(255,255,255,0.22)" : "rgba(146,98,10,0.35)"}
+				strokeWidth="1.5"
+				strokeLinecap="round"
+			/>
 		</svg>
 
 		<div className="text-center" style={{ maxWidth: 210 }}>
@@ -141,7 +153,8 @@ const NoDataState = ({ isDark, onViewConfig }) => (
 					lineHeight: 1.55,
 				}}
 			>
-				No energy consumption recorded for any month. Data will appear here once devices start reporting usage.
+				No energy consumption recorded for any month. Data will appear here once devices start
+				reporting usage.
 			</p>
 		</div>
 
@@ -164,11 +177,15 @@ const NoDataState = ({ isDark, onViewConfig }) => (
 				letterSpacing: "0.01em",
 			}}
 			onMouseEnter={(e) => {
-				e.currentTarget.style.background = isDark ? "rgba(201,163,95,0.22)" : "rgba(201,163,95,0.28)";
+				e.currentTarget.style.background = isDark
+					? "rgba(201,163,95,0.22)"
+					: "rgba(201,163,95,0.28)";
 				e.currentTarget.style.borderColor = "rgba(201,163,95,0.9)";
 			}}
 			onMouseLeave={(e) => {
-				e.currentTarget.style.background = isDark ? "rgba(201,163,95,0.12)" : "rgba(201,163,95,0.15)";
+				e.currentTarget.style.background = isDark
+					? "rgba(201,163,95,0.12)"
+					: "rgba(201,163,95,0.15)";
 				e.currentTarget.style.borderColor = "rgba(201,163,95,0.6)";
 			}}
 		>
@@ -218,10 +235,9 @@ export default function CostSavings({ data, onConfigSaved }) {
 				) : noData ? (
 					<NoDataState isDark={isDark} onViewConfig={openConfig} />
 				) : (
-					<div className="p-3.5 flex flex-col gap-2.5 h-[330px]">
-						{Array.isArray(data) && data.map((item, i) => (
-							<SavingsRow key={i} item={item} theme={theme} />
-						))}
+					<div className="p-3.5 flex flex-col gap-2.5 h-82.5">
+						{Array.isArray(data) &&
+							data.map((item, i) => <SavingsRow key={i} item={item} theme={theme} />)}
 					</div>
 				)}
 			</div>

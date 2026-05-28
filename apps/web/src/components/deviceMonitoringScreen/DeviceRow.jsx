@@ -3,8 +3,8 @@ import StatusBadge from "./StatusBadge";
 import { useTheme, WaveIcon } from "@packages/shared";
 
 const DeviceRow = ({ device, selected, onClick }) => {
-	const { id, type, status, alert, energy, runtime, location } = device;
-	const locStr = `${location.apt} › ${location.floor} › ${location.home}`;
+	const { id, name, device_name, type, status, alert, energy, runtime, location } = device;
+	const locStr = location.join(" > ");
 
 	const isHighEnergy = energy !== null && energy >= 100;
 	const badgeStatus = status === "OFF" ? "OFF" : alert ? "WARN" : "ON";
@@ -42,8 +42,8 @@ const DeviceRow = ({ device, selected, onClick }) => {
 					<WaveIcon color={theme.colors.green} />
 				</div>
 				<div>
-					<div style={{ fontSize: 12, fontWeight: 600, color: theme.colors.text }}>{type}</div>
-					<div style={{ fontSize: 10, color: theme.colors.textSecondary }}>{id}</div>
+					<div style={{ fontSize: 12, fontWeight: 600, color: theme.colors.text }}>{name}</div>
+					<div style={{ fontSize: 10, color: theme.colors.textSecondary }}>{device_name}</div>
 				</div>
 			</div>
 

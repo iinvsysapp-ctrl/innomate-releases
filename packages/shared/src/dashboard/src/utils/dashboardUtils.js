@@ -312,21 +312,18 @@ const formatEnergy = (en) => {
 
 export const normalizeDeviceMonitoring = (raw) =>
 	raw.map((d) => ({
-		id: d.swtId ? `${d.deviceId}-${d.swtId}` : d.deviceId,
-		type: d.applianceName || "Device",
-		model: d.applianceName || "—",
+		id: d.device_id,
+		switch_id: d.swt_id,
+		name: d.appliance_name,
+		device_name: d.device_name ?? "Device",
+		type: d.switch_type || "—",
 		status: d.status === 1 || d.status === "ON" ? "ON" : "OFF",
-		alert: d.overtimeWarn ? "Sustained Usage" : null,
-		energy: formatEnergy(d.energy),
+		alert: d.is_over_time ? "Sustained Usage" : null,
+		energy: formatEnergy(d.energy_consume),
 		runtime: formatRuntime(d.runtime),
-		location:
-			Array.isArray(d.location) && d.location.length
-				? {
-						apt: d.location[0] || "",
-						floor: d.location[1] || "",
-						home: d.location[2] || "",
-					}
-				: { apt: "—", floor: "", home: "" },
+		hardware_version: d.hardware_version,
+		firmware_version: d.firmware_version,
+		location: d.location,
 	}));
 export const normalizeEnergyComparison = (raw = {}) => {
 	// handles both envelope and bare array

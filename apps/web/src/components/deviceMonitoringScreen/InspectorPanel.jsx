@@ -21,7 +21,7 @@ const StatGrid = ({ device, theme }) => {
 		{
 			label: "Energy",
 			value: energy !== null ? `${energy} kWh` : "—",
-			sub: energy !== null && energy >= 100 ? "above avg by 45%" : "within target",
+			sub: energy !== null && energy >= 100 ? "above avg by 45%" : "this month",
 			color: theme.colors.green,
 		},
 		{
@@ -187,8 +187,19 @@ const InsightCard = ({ insight, theme }) => {
 const InspectorPanel = ({ device, allDevices = [] }) => {
 	if (!device) return null;
 
-	const { id, type, model, status, alert, energy, location, installed } = device;
-	const locStr = `${location.apt} › ${location.floor} › ${location.home}`;
+	const {
+		id,
+		name,
+		type,
+		device_name,
+		status,
+		alert,
+		energy,
+		location,
+		firmware_version,
+		hardware_version,
+	} = device;
+	const locStr = location.join(" > ");
 	const badgeStatus = status === "OFF" ? "OFF" : "ON";
 
 	const { theme } = useTheme();
@@ -218,21 +229,21 @@ const InspectorPanel = ({ device, allDevices = [] }) => {
 
 				<div className="flex-1 min-w-0">
 					<div className="text-sm font-bold" style={{ color: theme.colors.text }}>
-						{id}
+						{name}
 					</div>
 					<div
 						className="text-[10px] whitespace-nowrap overflow-hidden text-ellipsis"
 						style={{ color: theme.colors.textSecondary }}
 					>
-						{locStr}
+						{device_name}
 					</div>
 				</div>
 
-				<StatusBadge
+				{/* <StatusBadge
 					status={badgeStatus}
 					label={status}
 					style={{ fontSize: 11, padding: "4px 10px", flexShrink: 0 }}
-				/>
+				/> */}
 			</div>
 
 			{/* ── Scrollable Body ── */}
@@ -251,25 +262,6 @@ const InspectorPanel = ({ device, allDevices = [] }) => {
 					Detail Inspector
 				</div>
 
-				{/* Hero Card */}
-				<div
-					className="px-4.5 pt-4 pb-3.5 rounded-[14px] relative overflow-hidden"
-					style={{ backgroundColor: theme.colors.background }}
-				>
-					<div
-						className="text-[9px] font-bold  uppercase mb-1.5"
-						style={{ color: theme.colors.textSecondary }}
-					>
-						Energy Consumed
-					</div>
-					<div
-						className="text-[32px] font-black tracking-[-1px] leading-none"
-						style={{ color: theme.colors.text }}
-					>
-						{energy !== null ? `${energy} kWh` : "—"}
-					</div>
-				</div>
-
 				<StatGrid device={device} theme={theme} />
 
 				{/* ── Device Info ── */}
@@ -286,9 +278,9 @@ const InspectorPanel = ({ device, allDevices = [] }) => {
 				>
 					{[
 						["Type", type],
-						["Model", model],
 						["Location", locStr],
-						["Installed", installed],
+						["Firmware Version", firmware_version],
+						["Hardware Version", hardware_version],
 					].map(([label, val], i, arr) => (
 						<div
 							key={label}

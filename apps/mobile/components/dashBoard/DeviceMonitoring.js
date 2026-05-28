@@ -15,7 +15,7 @@ function DeviceCard({ device }) {
 			</View>
 			<View style={styles.deviceInfo}>
 				<View style={styles.deviceTopRow}>
-					<Text style={[styles.switch, { color: theme.colors.text }]}>{device.switch}</Text>
+					<Text style={[styles.switch, { color: theme.colors.text }]}>{device?.name}</Text>
 					<View
 						style={[
 							styles.statusBadge,

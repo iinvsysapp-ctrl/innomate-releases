@@ -296,7 +296,7 @@ const AlertCard = ({ alert, onAcknowledge, acknowledging }) => {
 							className="text-[11px] font-semibold"
 							style={{ color: theme.colors.textSecondary }}
 						>
-							{alert.device?.name ?? "—"}
+							{(typeof alert.device?.name === "object" ? alert.device?.name?.name : alert.device?.name) ?? "—"}
 						</span>
 					</div>
 
