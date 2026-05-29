@@ -17,6 +17,7 @@ import {
 	getDeviceDataAPI,
 	getLocation_Id,
 	pingInternet,
+	setFactoryParams,
 	setPanelInfo,
 	setSwitchesDetails_Temp,
 	toastShow,
@@ -364,12 +365,18 @@ const DeviceSettings = () => {
 		}
 	};
 
+	const callback = () => {
+		console.log("Factory reset callback executed");
+		setShowFactoryResetModal(false);
+		setFactoryParams({});
+		// setTransaction_info({});
+	};
 	const handleFactoryReset = async () => {
 		try {
 			setLoading(true);
-			setShowFactoryResetModal(false);
+
 			console.log(serial_no, connectivity, "handleFactoryReset");
-			await sendFactoryResetData(serial_no, connectivity);
+			await sendFactoryResetData(serial_no, connectivity, callback);
 		} catch (err) {
 			setLoading(false);
 			console.error("Factory reset failed", err);

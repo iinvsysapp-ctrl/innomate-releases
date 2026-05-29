@@ -21,6 +21,8 @@ import {
 	setRouter_status,
 	elementProps,
 	saveConsole,
+	setTransaction_info,
+	setFactoryParams,
 } from "@packages/shared";
 
 import { FONT_FAMILY_BOLD, height, SECONDARY } from "../../config/theme";
@@ -549,6 +551,8 @@ const SettingsIndex = (props) => {
 
 	const hideResetDialog = () => {
 		setShowResetAlert(false);
+		setTransaction_info({});
+		setFactoryParams({});
 	};
 
 	const handleRemoveItem = () => {

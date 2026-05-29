@@ -101,6 +101,7 @@ import { toastShowONOFF } from "../../../commonService/toast/All_Toast";
 // } from "../../../commonService/commonConfiguration/commonConstants";
 import { apiService, appEventEmitter, setAsyncStorage, store } from "../../../commonService";
 import { useDispatch, useSelector } from "react-redux";
+import RetrySocketMsg_Timer from "../../../commonService/communicationModule/helper/communicationRetryHelper";
 // import DialogService from "../../../../../../apps/mobile/Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 // import { EventEmitter } from "node:stream";
 
@@ -1178,7 +1179,16 @@ const sendFactoryResetData = async (
 			// removeDeviceData: removeDeviceData,
 			// navigation: navigation,
 		};
-		await sendSocketIOMessage(frame, deviceIDLocal, undefined, 11, undefined, true, callback);
+		await RetrySocketMsg_Timer.retries_Message_Function(
+			frame,
+			deviceIDLocal,
+			transactionID,
+			11,
+			undefined,
+			true,
+			callback,
+		);
+		// await sendSocketIOMessage(frame, deviceIDLocal, undefined, 11, undefined, true, callback);
 	} else {
 		// toastShow(Globalstrings.ConnectWithYourDeviceAndTryAgain);
 	}
