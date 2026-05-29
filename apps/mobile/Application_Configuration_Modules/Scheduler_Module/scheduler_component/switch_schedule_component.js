@@ -1,11 +1,3 @@
-// ─── ONLY CHANGES from original SwitchScheduleComponent ──────────────────────
-// 1. Import IRRemoteModal
-// 2. Add [irModalVisible, setIrModalVisible] state
-// 3. IR button renders only when irsupport == 1 (replaces old static IR_ControlSvg view)
-// 4. <IRRemoteModal> added at the bottom of the main return, above FAB
-// Everything else is UNTOUCHED.
-// ─────────────────────────────────────────────────────────────────────────────
-
 import {
 	SafeAreaView,
 	View,
@@ -18,7 +10,6 @@ import {
 	Platform,
 	Animated,
 	Vibration,
-	DialogService,
 	StyleSheet,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
@@ -79,6 +70,7 @@ import {
 	hasSpecialChar,
 	setSettingsInfo,
 	SETTINGS_KEY,
+	DialogService,
 } from "@packages/shared";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
 import ActiveTodayCard from "../../../components/switchInfoScreen/ActiveTodayCard.js";
@@ -1027,6 +1019,33 @@ const SwitchScheduleComponent = (props) => {
 										hpFromPx={hpFromPx}
 										rfFromPx={rfFromPx}
 										isTablet={isTablet}
+										onPress={async () => {
+											if (item.appid == props.appid) {
+												await props?.setOnCreate(false);
+												await props?.schedule_edit(item, true);
+												await props?.setScheduleType(item.endAction ? "OFF" : "ON");
+												setSchedulePopUp(true);
+											} else toastShow(Globalstrings.CanModifyOtherUserSchedule);
+										}}
+										onToggle={async () => {
+											if (item.appid == props.appid)
+												handleToggleSwitch(item.hh, item.mm, index, item.toggle, item);
+											else toastShow(Globalstrings.CanModifyOtherUserSchedule);
+										}}
+										onDelete={async () => {
+											if (props?.devRole == null && item.appid != null) {
+												DialogService.show({
+													model: 3,
+													title: "Delete Schedule",
+													desc: "Are you sure you want to delete this schedule?",
+													but1Text: "Cancel",
+													but2Text: "Delete",
+													but1Func: () => {},
+													but2Func: () => handleDelete(item.index, item.id),
+												});
+											} else toastShow(Globalstrings.CanModifyOtherUserSchedule);
+										}}
+										access={props?.devRole}
 									/>
 
 									{filteredSchedule.length === 0 ? (
