@@ -226,7 +226,6 @@ const AlertCard = ({ alert, onAcknowledge, acknowledging }) => {
 			style={{
 				backgroundColor: styles.cardBg,
 				border: `1px solid ${styles.border}`,
-				flex: "1 1 0",
 				minWidth: 0,
 			}}
 			{...elementProps(`RecentAlert_${alert.id}`)}
@@ -514,7 +513,7 @@ const RecentAlerts = ({ alertsData, onAcknowledge, acknowledging }) => {
 					</div>
 				</div>
 			) : (
-				<div className="flex flex-col xl:flex-row gap-3">
+				<div className="grid gap-3" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
 					{visibleList.map((alert) => (
 						<AlertCard
 							key={alert.id}
