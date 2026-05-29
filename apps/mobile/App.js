@@ -23,6 +23,7 @@ import {
 	apiService,
 	setProfileInfo,
 	setSettingsData,
+	removeDeviceSettings,
 	setUserId,
 	socketioIntialize_Func,
 	saveConsole,
@@ -428,7 +429,7 @@ const App = () => {
 				// console.log("RemoveDevice=====>",data,alldevice);
 
 				store.dispatch(removeConnection(data.serial_no));
-				store.dispatch(setSettingsData({}));
+				store.dispatch(removeDeviceSettings(data.serial_no));
 
 				try {
 					setAllDevicesList([...associative_devices], "app2");

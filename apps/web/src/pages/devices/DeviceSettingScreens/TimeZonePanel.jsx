@@ -1,8 +1,18 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-import { apiService, getAllDeviceList, getDeviceTimeZone, setDeviceTimeZone, toastShow, updateDeviceSettings, useTheme, elementProps } from "@packages/shared";
+import {
+	apiService,
+	getAllDeviceList,
+	getDeviceTimeZone,
+	setDeviceTimeZone,
+	toastShow,
+	updateDeviceSettings,
+	useTheme,
+	elementProps,
+} from "@packages/shared";
 import { TimeSyncStatus } from "@packages/shared/src/device_settings/src/helper/devicesettingsHelper";
+import { FONT } from "../../../config/fontConfig";
 
 const TIMEZONEDB_URL =
 	"https://api.timezonedb.com/v2.1/list-time-zone?key=U82VVOG7KO06&format=json";
@@ -291,10 +301,12 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 		: currentTimezone || "Select Time Zone";
 
 	return (
-		<div
-          {...elementProps("TimeZonePanel_Container")} className="space-y-5">
+		<div {...elementProps("TimeZonePanel_Container")} className="space-y-5">
 			<div>
-				<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold">
+				<h2
+					style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+					className="text-md font-semibold "
+				>
 					Time Zone Configuration
 				</h2>
 				<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
@@ -305,9 +317,8 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 			<div
 				style={{
 					backgroundColor: theme.colors.secondary,
-					borderColor: theme.colors.border,
 				}}
-				className="rounded-3xl p-6 space-y-8 shadow-sm border"
+				className="rounded-3xl p-6 space-y-8 shadow-sm "
 			>
 				{/* ── REGION DROPDOWN ─────────────────────────────────────────── */}
 				<div ref={regionRef}>
@@ -322,7 +333,7 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 							backgroundColor: theme.colors.card2,
 							color: currentRegion ? theme.colors.textSecondary : theme.colors.textSecondary,
 						}}
-						className="w-full flex items-center justify-between rounded-xl px-4 py-3.5 text-sm transition-colors text-left"
+						className="w-full flex items-center justify-between rounded-xl px-4 py-3.5 text-sm transition-colors text-left cursor-pointer"
 					>
 						<span>{currentRegion || "Select Region"}</span>
 						<ChevronIcon open={openDropdown === "region"} />
@@ -391,7 +402,7 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 							backgroundColor: theme.colors.card2,
 							color: theme.colors.textSecondary,
 						}}
-						className="w-full flex items-center justify-between rounded-xl px-4 py-3.5 text-sm transition-colors text-left"
+						className="w-full flex items-center justify-between rounded-xl px-4 py-3.5 text-sm transition-colors text-left cursor-pointer"
 					>
 						<span>{savedZoneLabel}</span>
 						<ChevronIcon open={openDropdown === "timezone"} />

@@ -10,6 +10,7 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../commonConfiguration/commonConstants";
+import { DialogService } from "../commonDialogService";
 import {
 	getAllDeviceList,
 	getFactoryDefault,
@@ -454,6 +455,39 @@ const PanelInfoUpdate = async (panelDetails) => {
 				saveConsole("ERROR IN SWITCHES LENGTH", sourceLength, "", "");
 			}
 		}
+	}
+};
+
+export const SimStatusHandler = (simStatus) => {
+	// EventEmitter.off("SIM_Status_Update", SimStatusHandler);
+	safeResolve(true); // Clear timeout before showing dialog
+
+	DialogService.hide(); // Hide the loading spinner
+
+	if (simStatus?.sim_exists) {
+		// SIM present and authenticated
+		DialogService.show({
+			model: 3,
+			title: "SIM Authentication Successful",
+			desc: "Your device SIM has been verified. Proceeding with configuration.",
+			but2Text: "OK",
+			but2Func: () => {
+				DialogService.hide();
+				navigateToDeviceConfiguration(receiveddata);
+			},
+		});
+	} else {
+		// No SIM detected — user can add later
+		DialogService.show({
+			model: 3,
+			title: "SIM Not Detected",
+			desc: "No SIM was found in your device. You can configure it later from device settings.",
+			but2Text: "Continue",
+			but2Func: () => {
+				DialogService.hide();
+				navigateToDeviceConfiguration(receiveddata);
+			},
+		});
 	}
 };
 

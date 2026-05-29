@@ -28,6 +28,10 @@ const SettingsSidebar = ({ items = [], activeItem, onSelect, firmwareVersion }) 
 				borderBottom: `1.5px solid ${theme.colors.divider1}`,
 				display: "flex",
 				overflowX: "auto",
+				overflowY: "hidden",
+				scrollbarWidth: "none",
+				msOverflowStyle: "none",
+				position: "relative",
 			}}
 		>
 			{mainItems.map((item) => {
@@ -51,7 +55,7 @@ const SettingsSidebar = ({ items = [], activeItem, onSelect, firmwareVersion }) 
 							background: "transparent",
 							border: "none",
 							borderBottom: isActive
-								? `2px solid ${theme.colors.primaryBrand}`
+								? `3px solid ${theme.colors.primaryBrand}`
 								: "2px solid transparent",
 							marginBottom: -1.5,
 							color: isActive ? theme.colors.primaryBrand : theme.colors.textSecondary,

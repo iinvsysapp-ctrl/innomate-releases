@@ -18,6 +18,7 @@ import {
 	Platform,
 	Animated,
 	Vibration,
+	DialogService,
 	StyleSheet,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
@@ -76,7 +77,6 @@ import {
 	updatePanelInfo,
 	apiService,
 	hasSpecialChar,
-	DialogService,
 	setSettingsInfo,
 	SETTINGS_KEY,
 } from "@packages/shared";
