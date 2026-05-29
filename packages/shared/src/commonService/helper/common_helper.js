@@ -240,24 +240,24 @@ const deviceLoadingControl_Panel = async (
 const Periodic_SetMsg = async (panel_info, serial_no, productId) => {
 	try {
 		const relay_rating = panel_info?.relay_current_rating_relay_1;
-
-		if (relay_rating) {
-			if (productId == "9") {
-				let { frame, data, trancact } = await volPowCurSetMsg(relay_rating);
-				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
-			}
-			let { frame, data, trancact } = await PeriodicSetMsg(relay_rating, productId);
+		if (productId == "9") {
+			let { frame, data, trancact } = await volPowCurSetMsg(relay_rating);
 			sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
 		} else {
-			saveConsole(
-				`Skipping sendMessage: Missing threshold values for relay_rating ${relay_rating}`,
-				data,
-				"",
-				"",
-			);
+			if (relay_rating) {
+				let { frame, data, trancact } = await PeriodicSetMsg(relay_rating, productId);
+				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
+			} else {
+				saveConsole(
+					`Skipping sendMessage: Missing threshold values for relay_rating ${relay_rating}`,
+					"",
+					"",
+					"",
+				);
+			}
 		}
 	} catch (e) {
-		saveConsole("ERROR IN SENDING MSG 49", e, "", "");
+		saveConsole("ERROR IN SENDING MSG 49", JSON.stringify(e), "", "");
 	}
 };
 const dimerControlUpdateFromDevice = (data) => {
@@ -947,11 +947,9 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 					};
 					store.dispatch(updateDeviceSettings(updateData));
 					if (settingsInfo.paramId == 2) {
-						toastShow("Temperature updated successfully");
+						toastShow("Temperature updated successfully", "success");
 					}
 				}
-			} else {
-				toastShow("Failed to update! Try again");
 			}
 		} catch (err) {
 			console.error("Update failed:", JSON.stringify(err));
@@ -1013,7 +1011,11 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 				url: "devices/update-batch-thermo-info",
 				data: apiPayload,
 			};
-			setThermoSettingsPayload(payload);
+			if (getScreenInitalize()) {
+				setThermoSettingsPayload(payload);
+			} else {
+				apiService(payload);
+			}
 		} catch (e) {
 			console.error("error in query 84:", e);
 			console.error("stack:", e?.stack);

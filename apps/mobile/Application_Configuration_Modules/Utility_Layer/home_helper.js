@@ -2225,7 +2225,7 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 			case 13:
 				PeriodicData = {
 					...PeriodicData,
-					1: {
+					0: {
 						room_temp: isFinite(data.data.room_temp)
 							? parseFloat((parseFloat(data.data.room_temp) / 1000).toFixed(2))
 							: 0,
@@ -4151,7 +4151,7 @@ const Periodic_SetMsg = async (panel_info, serial_no, productId) => {
 		} else {
 			saveConsole(
 				`Skipping sendMessage: Missing threshold values for relay_rating ${relay_rating}`,
-				data,
+				"",
 				"",
 				"",
 			);
