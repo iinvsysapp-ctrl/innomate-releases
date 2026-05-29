@@ -5,14 +5,20 @@
 
 import { Suspense, useEffect, useState } from "react";
 import CONFIG from "./constant";
-import { storage, socketioIntialize_Func, saveConsole, appEventEmitter, elementProps } from "@packages/shared";
+import {
+	storage,
+	socketioIntialize_Func,
+	saveConsole,
+	appEventEmitter,
+	elementProps,
+	GlobalCustomDialog,
+} from "@packages/shared";
 import RouterStack from "./routes/RouterStack";
 import EventEmitter from "./InstantSocket/eventEmitterStore";
-import GlobalCustomDialog from "./components/PopUpComponent/popupComponent.jsx";
 import { ErrorBoundary } from "react-error-boundary";
 import ConfirmationModal from "./components/common/ConformationModel.jsx";
 import { useTheme } from "@innomate/theme";
-// LoadingFallback.jsx
+
 export function LoadingFallback() {
 	return (
 		<div

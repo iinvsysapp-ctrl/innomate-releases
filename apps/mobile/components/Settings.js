@@ -38,7 +38,7 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { elementProps, saveConsole } from "@packages/shared";
+import { appEventEmitter, elementProps, saveConsole } from "@packages/shared";
 import {
 	DeviceConfigurationButtons,
 	DeviceFactoryResetButton,
@@ -123,10 +123,10 @@ const Settings = ({ route, navigation }) => {
 
 	useEffect(() => {
 		EventEmitter.on("routerDetails", routerDetailsData_handler);
-		EventEmitter.on("routerDetailsUpdate", router_credentials_update);
+		appEventEmitter.on("routerDetailsUpdate", router_credentials_update);
 		return () => {
 			EventEmitter.off("routerDetails", routerDetailsData_handler);
-			EventEmitter.off("routerDetailsUpdate", router_credentials_update);
+			appEventEmitter.off("routerDetailsUpdate", router_credentials_update);
 		};
 	}, []);
 

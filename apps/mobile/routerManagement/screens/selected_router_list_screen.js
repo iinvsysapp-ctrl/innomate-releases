@@ -14,7 +14,6 @@ import { AuthContext } from "../../Store/context";
 import { useContext, useState, useEffect, useRef } from "react";
 import { paringLocation_enable } from "../../Application_Configuration_Modules/Pairing_Communication_Module/helper/permission";
 import { router_connection_details_new } from "../../Application_Configuration_Modules/Pairing_Communication_Module/Worker_module/Wifi_manager";
-import DialogService from "../../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import Entypo from "react-native-vector-icons/Entypo";
@@ -31,6 +30,7 @@ import {
 	wifi_config_encode,
 	elementProps,
 	saveConsole,
+	DialogService,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import { hasEmoji } from "../../Application_Configuration_Modules/Utility_Layer/helperFunction";

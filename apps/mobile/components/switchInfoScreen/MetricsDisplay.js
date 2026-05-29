@@ -12,6 +12,7 @@ import {
 	CoilTempIcon,
 	HumidityIcon,
 	elementProps,
+	appEventEmitter,
 } from "@packages/shared";
 
 import { useResponsive } from "../../config/responsiveConvert";
@@ -115,9 +116,9 @@ const MetricsCard = ({
 				);
 			}
 		};
-		EventEmitter.on("panel_info", handlePanelInfo);
+		appEventEmitter.on("panel_info", handlePanelInfo);
 		return () => {
-			EventEmitter.off("panel_info", handlePanelInfo);
+			appEventEmitter.off("panel_info", handlePanelInfo);
 		};
 	}, [serial_no]);
 
