@@ -46,6 +46,9 @@ import { useDispatch, useSelector } from "react-redux";
 import ToggleSwitch from "../../components/common/on_off/on_off_toggle";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { ROLE_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
+import ScreenHeader from "../../components/common/ScreenHeader";
+import useBreakpoint from "../../hooks/useBreakpoint";
+import ContextMenu from "../../components/common/ContextMenu";
 
 // ── SWITCH CARD ──────────────────────────────────────────────────────────────
 const SwitchCard = ({ switchItem, deviceItem, theme }) => {
@@ -259,6 +262,8 @@ const Switches = () => {
 	const location = useLocation();
 	const userState = useSelector((state) => state.user_state);
 	const dispatch = useDispatch();
+	const breakPoint = useBreakpoint();
+	const isDesktop = breakPoint >= 1024;
 
 	const [switches, setSwitches] = useState([]);
 	const [switchData, setSwitchData] = useState(null);
@@ -360,67 +365,51 @@ const Switches = () => {
 			: switchData?.location_name || "";
 
 	return (
-		<div {...elementProps("Switches_Container")} className="h-full flex flex-col">
+		<div {...elementProps("Switches_Container")} className="h-full flex flex-col  ">
 			{/* ── HEADER ── */}
-			<div className="flex items-start gap-3 mb-5">
-				<button
-					{...elementProps("Switches_BackButton")}
-					onClick={() => {
-						clearRedux();
-						window.history.back();
-					}}
-					style={{ backgroundColor: theme.colors.card1, color: theme.colors.textPrimary }}
-					className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)]  hover:bg-[rgba(201,163,95,0.08)] transition-colors flex-shrink-0"
-				>
-					<svg
-						width="14"
-						height="14"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="2.5"
-						strokeLinecap="round"
-					>
-						<polyline points="15 18 9 12 15 6" />
-					</svg>
-				</button>
-				<div>
-					<h2
-						style={{ color: theme.colors.textPrimary }}
-						className="text-[22px] font-bold leading-tight"
-					>
-						{switchData?.name || "Hall Devices"}
-					</h2>
-					<p style={{ color: theme.colors.textSecondary }} className="text-[13px]  mt-0.5">
-						Manage and control all smart devices in this room.
-					</p>
-				</div>
-				{/* <button
-					{...elementProps("Switches_Button")}
-					onClick={() =>
-						navigate(ROUTE_PATHS.DEVICE_SETTINGS, {
-							state: { serial_no: switchData?.serial_no, product_id: switchData?.product_id },
-						})
-					}
-				>
-					<h1 className="text-lg font-semibold text-[#2a2318]">Device Settings</h1>
-				</button> */}
-				<button
-					{...elementProps("Switches_DeviceSettingsButton")}
-					onClick={() =>
-						navigate(ROUTE_PATHS.DEVICE_SETTINGS, {
-							state: {
-								serial_no: switchData?.serial_no,
-								product_id: switchData?.product_id,
-								access: switchData?.dev_role || null,
-							},
-						})
-					}
-					className="ml-auto flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
-				>
-					Device Settings
-				</button>
-			</div>
+			<ScreenHeader
+				title={switchData?.name || "Hall Devices"}
+				subtitle={isDesktop ? "Manage and control all smart devices in this room." : null}
+				onBack={() => {
+					clearRedux();
+					window.history.back();
+				}}
+				rightSlot={
+					isDesktop ? (
+						<button
+							{...elementProps("Switches_DeviceSettingsButton")}
+							onClick={() =>
+								navigate(ROUTE_PATHS.DEVICE_SETTINGS, {
+									state: {
+										serial_no: switchData?.serial_no,
+										product_id: switchData?.product_id,
+										access: switchData?.dev_role || null,
+									},
+								})
+							}
+							className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
+						>
+							Device Settings
+						</button>
+					) : (
+						<ContextMenu
+							items={[
+								{
+									label: "Device Settings",
+									onClick: () =>
+										navigate(ROUTE_PATHS.DEVICE_SETTINGS, {
+											state: {
+												serial_no: switchData?.serial_no,
+												product_id: switchData?.product_id,
+												access: switchData?.dev_role || null,
+											},
+										}),
+								},
+							]}
+						/>
+					)
+				}
+			/>
 
 			{/* ── ROOM INFO CARD ── */}
 			<div

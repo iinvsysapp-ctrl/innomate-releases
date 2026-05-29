@@ -23,6 +23,7 @@ import {
 	getDeviceTimeZone,
 	getlastSchedule_Synced,
 	setlastSchedule_Synced,
+	DialogService,
 } from "@packages/shared";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import { toastShow } from "../screenComponents/All_toast";
@@ -35,7 +36,6 @@ import ScheduleList from "./Schedule_list";
 import ScheduleNav from "./Schedule_Navbar";
 import YourSchedules from "./YourSchedules";
 import SyncDevice from "./SyncDevice";
-import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import { useSelector } from "react-redux";
 import { PRODUCT_TYPE } from "../../constants";
 import SwitchScheduleComponent from "./scheduler_component/switch_schedule_component";

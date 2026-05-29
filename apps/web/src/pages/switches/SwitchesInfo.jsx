@@ -52,9 +52,9 @@ import {
 	queryTemperature,
 	elementProps,
 	getMenuConfig,
+	DialogService,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
-import DialogService from "../../components/PopUpComponent/popUpClass";
 import {
 	CONSOLE_MODE,
 	DEFAULT_LIGHT_DIMMER,

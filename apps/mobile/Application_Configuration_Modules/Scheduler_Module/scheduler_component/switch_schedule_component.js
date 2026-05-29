@@ -18,13 +18,13 @@ import {
 	Platform,
 	Animated,
 	Vibration,
+	DialogService,
 	StyleSheet,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import SchedulePopUpComponent from "./schedule_pop_up_component";
 import Globalstrings from "../../Localisation/Localisation";
-import { useDispatch, useSelector, shallowEqual } from "react-redux";
-import DialogService from "../../Component_Layer/DialogBox/popUpClass";
+import { useDispatch, useSelector } from "react-redux";
 import EditIconSVG from "../../commonAssets/svg/edit_svg";
 import MenuBarComponent from "../../Component_Layer/Menu/menu_component";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, height } from "../../common_constants";
@@ -86,7 +86,7 @@ import MetricsCard from "../../../components/switchInfoScreen/MetricsDisplay.js"
 import ScheduleCard from "../../../components/switchInfoScreen/ScheduleCard.js";
 import ScheduleHeader from "../../../components/switchInfoScreen/SchedulerHeader.js";
 import HeaderComponent from "../../../components/header_component.js";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 // ─── Variant helper ───────────────────────────────────────────────────────────
 const getSwitchVariant = (switchData) => {
@@ -149,11 +149,10 @@ const SwitchScheduleComponent = (props) => {
 	const relayId = props?.switchData?.switch_id;
 
 	// ── Selectors ─────────────────────────────────────────────────────────────
-	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info[props?.serial_no], shallowEqual);
+	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info[props?.serial_no]);
 
-	const currentSwitch = useMemo(
-		() => panelInfo?.switches?.find((sw) => sw.switch_id === String(props?.switchData?.switch_id)),
-		[panelInfo?.switches, props?.switchData?.switch_id],
+	const currentSwitch = panelInfo?.switches?.find(
+		(sw) => sw.switch_id === String(props?.switchData?.switch_id),
 	);
 	const DeviceName = panelInfo?.name ?? props.deviceName;
 	const switchType = currentSwitch?.switch_type ?? props?.switchData?.switch_type;
@@ -164,7 +163,6 @@ const SwitchScheduleComponent = (props) => {
 	const periodicStatus = useSelector(
 		(state) =>
 			state.deviceStatus_state?.periodic_data?.[props?.serial_no]?.[props?.switchData?.switch_id],
-		shallowEqual,
 	);
 	const tempStatus = periodicStatus?.temperQueryStatus ? periodicStatus?.temp : null;
 	const tempAvailable = tempStatus !== null && tempStatus != 255;
@@ -172,7 +170,7 @@ const SwitchScheduleComponent = (props) => {
 	const onOffStatus = useSelector(
 		(s) => s.deviceStatus_state.onOffState?.[props?.serial_no]?.[props?.switchData?.switch_id],
 	);
-	const settingsDetails = useSelector((s) => s.settings_state?.settings_data?.[props?.serial_no], shallowEqual);
+	const settingsDetails = useSelector((s) => s.settings_state?.settings_data[props?.serial_no]);
 	const switchSetting = settingsDetails?.[props?.switchData?.switch_id || 1] || false;
 	const switch_index = panelInfo?.switches?.findIndex(
 		(i) => i.switch_id === props?.switchData?.switch_id,
@@ -515,7 +513,7 @@ const SwitchScheduleComponent = (props) => {
 		}
 	};
 
-	const headerMenuItems = useMemo(() => menuConfig
+	const headerMenuItems = menuConfig
 		.map((item) => {
 			if (!item?.label) return null;
 			if (item.label === "Edit") {
@@ -634,7 +632,7 @@ const SwitchScheduleComponent = (props) => {
 				};
 			}
 		})
-		.filter(Boolean), [menuConfig, props?.devRole, props.serial_no, props?.switchData?.switch_id, navigation]);
+		.filter(Boolean);
 
 	const getSwitchTypes = async () => {
 		setDeviceNameEditView(true);
@@ -711,15 +709,12 @@ const SwitchScheduleComponent = (props) => {
 		}
 	};
 
-	const filteredSchedule = useMemo(
-		() =>
-			props?.SchedulerData?.filter((item) =>
-				isMySchedule
-					? item?.relay_id == props?.switchData?.switch_id && item?.appid == props.appid
-					: item?.relay_id == props?.switchData?.switch_id && item?.appid != props.appid,
-			) || [],
-		[props?.SchedulerData, isMySchedule, props?.switchData?.switch_id, props.appid],
-	);
+	const filteredSchedule =
+		props?.SchedulerData?.filter((item) =>
+			isMySchedule
+				? item?.relay_id == props?.switchData?.switch_id && item?.appid == props.appid
+				: item?.relay_id == props?.switchData?.switch_id && item?.appid != props.appid,
+		) || [];
 
 	// ─── Edit view ────────────────────────────────────────────────────────────
 	if (deviceNameEditView) {

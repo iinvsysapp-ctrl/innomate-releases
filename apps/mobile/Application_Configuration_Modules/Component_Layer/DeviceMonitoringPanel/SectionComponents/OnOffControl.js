@@ -3,10 +3,9 @@ import { View, ActivityIndicator, TouchableOpacity, Text } from "react-native";
 import withPreventDoubleClick from "../../../commonScreen/withPreventDoubleClick";
 import Switch_SVG_Component from "../../../../components/Switch_SVG_Component";
 import SwitchOFF_SVG from "../../../../components/SwitchOFF_SVG";
-import { elementProps, saveConsole, auto_OnOff_Temperature, isScheduleRunningNow } from "@packages/shared";
+import { elementProps, saveConsole, auto_OnOff_Temperature, isScheduleRunningNow , DialogService } from "@packages/shared";
 import { useSelector } from "react-redux";
 import Globalstrings from "../../../../Application_Configuration_Modules/Localisation/Localisation";
-import DialogService from "../../../Component_Layer/DialogBox/popUpClass";
 
 import { PRODUCT_TYPE } from "../../../../constants";
 

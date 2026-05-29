@@ -1,5 +1,5 @@
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	FlatList,
 	ImageBackground,
@@ -17,7 +17,6 @@ import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
 import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
 import Firmware_Svg from "../../assets/Svg/Firmware_Svg";
 import ReLocateSVG from "../../assets/Svg/ReLocateSVG";
-import DialogService from "../../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import CloseIconSVG from "../../assets/Svg/CloseIconSVG";
 import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
@@ -36,6 +35,9 @@ import {
 	setSwitchesDetails_Temp,
 	setShareScreen,
 	storage,
+	Globalstrings,
+	appEventEmitter,
+	DialogService,
 } from "@packages/shared";
 import { MARGIN, useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
@@ -44,6 +46,7 @@ import EditIconSVG from "../../assets/Svg/edit_svg";
 import { TAB_BAR_HEIGHT } from "../../Application_Configuration_Modules/common_constants";
 import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { frim_Update_Info_Handler } from "../../Application_Configuration_Modules/OTA/binFileDownload";
 
 const DeviceHierarchyScreen = (props) => {
 	const dispatch = useDispatch();
@@ -217,6 +220,26 @@ const DeviceHierarchyScreen = (props) => {
 			// };
 		}, [userState?.shareScreen]),
 	);
+
+	const dialogServiceAlert = (data) => {
+		DialogService.show({
+			model: 3,
+			title: Globalstrings.alert,
+			desc: Globalstrings.YourDeviceResetSuccessfully,
+
+			but2Text: Globalstrings.ok,
+			but2Func: async () => {},
+		});
+	};
+
+	useEffect(() => {
+		appEventEmitter.on("dialogServiceAlert", dialogServiceAlert);
+		appEventEmitter.on("firmwareInfoHandler", frim_Update_Info_Handler);
+		return () => {
+			appEventEmitter.off("dialogServiceAlert", dialogServiceAlert);
+			appEventEmitter.off("firmwareInfoHandler", frim_Update_Info_Handler);
+		};
+	}, []);
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);
 
