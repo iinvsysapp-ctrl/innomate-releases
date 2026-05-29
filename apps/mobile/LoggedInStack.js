@@ -56,7 +56,7 @@ import Create_Scene_Screen from "./sceneManagement/screens/create_scene_screen.j
 import Scene_Screen from "./sceneManagement/screens/scene_Screen.js";
 // import RegionList from "./components/RegionList.js";
 // import TimezoneList from "./components/TimeZoneList.js";
-import { elementProps } from "@packages/shared";
+import { elementProps, setStatisticsFilterData } from "@packages/shared";
 import UserGuide from "./screens/userGuide/user_guide.js";
 import RegionList from "./components/RegionList.js";
 import TimezoneList from "./components/TimeZoneList.js";
@@ -85,6 +85,8 @@ import Scene_Home from "./sceneManagement/screens/Scene_Home.js";
 import SceneSVG from "./assets/Svg/SceneSVG.js";
 import { useTheme } from "@packages/shared";
 import OnTheAir from "./screens/onTheAir/onTheAir.js";
+import FilterScreen from "./Analytics/Components/Filter.js";
+import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 
 const Tab = createBottomTabNavigator();
@@ -197,6 +199,11 @@ const BottomTabNavigator = () => {
 			<Tab.Screen
 				name="analyticsMain"
 				component={AnalyticsMain}
+				listeners={({ navigation, route }) => ({
+					tabPress: (e) => {
+						setStatisticsFilterData("");
+					},
+				})}
 				options={{
 					tabBarIcon: ({ focused }) => (
 						<View
@@ -349,10 +356,10 @@ export function LoggedInStack() {
 			<Stack.Screen name="otpScreen" component={OTP_Screen} />
 			<Stack.Screen name="Verification" component={Verification_Screen} />
 			<Stack.Screen name="activeDuration" component={Active_Duration_Screen} />
+			<Stack.Screen name="filter" component={FilterScreen} />
+			<Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} />
 
 			{/* <Stack.Screen name="Verification" component={Verification_Screen} /> */}
-
-			{/* <Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} /> */}
 
 			{/* <Stack.Screen name ='Report_Completed_Screen' component={ReportCompletedScreen} /> */}
 			{/* <Stack.Screen name='BleListeners' component={BleListeners} /> */}
