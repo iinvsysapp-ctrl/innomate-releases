@@ -10,7 +10,6 @@ import {
 	Platform,
 	Animated,
 	Vibration,
-	DialogService,
 	StyleSheet,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
@@ -71,6 +70,7 @@ import {
 	hasSpecialChar,
 	setSettingsInfo,
 	SETTINGS_KEY,
+	DialogService,
 } from "@packages/shared";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
 import ActiveTodayCard from "../../../components/switchInfoScreen/ActiveTodayCard.js";
