@@ -17,6 +17,8 @@ import {
 	safeGetCountLabel,
 	toBadgeText,
 	elementProps,
+	useTheme,
+	setStatisticsFilterData,
 } from "@packages/shared";
 import InfoIcon_SVG from "../SvgIcon/infoIcon_Svg";
 import BackIcon_SVG from "../SvgIcon/BackIcon";
@@ -24,6 +26,7 @@ import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import { hpFromPx, rfFromPx } from "../../config/responsiveConvert";
 import HeaderComponent from "../../components/header_component";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { useSelector } from "react-redux";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
 	UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -337,12 +340,14 @@ function TreeNodeRow({
 
 // ─── FilterScreen ─────────────────────────────────────────────────────────────
 export default function FilterScreen({
-	initialFilter = null,
-	onFilterSubmit = () => {},
-	onClose = () => {},
-	onResetFilter = null,
-	theme,
-	isTablet,
+	route,
+	navigation,
+	// initialFilter = null,
+	// onFilterSubmit = () => {},
+	// onClose = () => {},
+	// onResetFilter = null,
+	// theme,
+	// isTablet,
 }) {
 	const {
 		roots,
@@ -361,7 +366,10 @@ export default function FilterScreen({
 		handleSelectSwitch,
 		buildResult,
 		resetSelection,
-	} = useFilterTree({ initialFilter });
+	} = useFilterTree({ initialFilter: route?.params?.initialFilter });
+	const { theme } = useTheme();
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
+
 	const textButton = theme?.colors?.textButton || "#ffffff";
 	const [showResetConfirm, setShowResetConfirm] = useState(false);
 
@@ -450,7 +458,9 @@ export default function FilterScreen({
 
 	const handleApply = () => {
 		const result = buildResult();
-		if (result) onFilterSubmit(result);
+		if (!result) return;
+		setStatisticsFilterData(result);
+		navigation.goBack();
 	};
 
 	const swipeAnim = useRef(new Animated.Value(0)).current;
@@ -484,7 +494,7 @@ export default function FilterScreen({
 				<View />
 			</View> */}
 			<HeaderComponent
-				onBackPress={onClose}
+				onBackPress={() => navigation.goBack()}
 				title={"Filter"}
 				theme={theme}
 				{...elementProps("Filter_CloseButton")}
@@ -622,7 +632,7 @@ const styles = StyleSheet.create({
 	screen: {
 		flex: 1,
 		backgroundColor: T.bg,
-		marginBottom: Platform.OS === "ios" ? hpFromPx(120) : hpFromPx(110),
+		// marginBottom: hpFromPx(10),
 	},
 
 	headerBar: {
@@ -669,11 +679,11 @@ const styles = StyleSheet.create({
 		backgroundColor: T.card,
 		borderRadius: BORDER_RADIUS.md,
 		overflow: "hidden",
-		shadowColor: "#F1EBE6",
-		shadowOffset: { width: 0, height: 2 },
-		shadowOpacity: 0.06,
-		shadowRadius: 12,
-		elevation: 4,
+		// shadowColor: "#F1EBE6",
+		// shadowOffset: { width: 0, height: 2 },
+		// shadowOpacity: 0.06,
+		// shadowRadius: 12,
+		// elevation: 4,
 	},
 	cardHeader: {
 		paddingHorizontal: 20,

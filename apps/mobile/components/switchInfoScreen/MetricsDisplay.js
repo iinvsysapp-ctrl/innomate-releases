@@ -12,6 +12,7 @@ import {
 	CoilTempIcon,
 	HumidityIcon,
 	elementProps,
+	appEventEmitter,
 } from "@packages/shared";
 
 import { useResponsive } from "../../config/responsiveConvert";
@@ -33,8 +34,9 @@ const MetricsCard = ({
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [isThreePhase, setIsThreePhase] = useState(false);
 	const metricsOptions = switchData?.metrics ?? [];
-
-	// console.warn("metricsOptions...........", JSON.stringify(metricsOptions));
+	const connection = useSelector(
+		(state) => state.deviceStatus_state?.connection[serial_no]?.connection || false,
+	);
 	const { rfFromPx, hpFromPx } = useResponsive();
 
 	const periodic_val = useSelector(
@@ -42,10 +44,7 @@ const MetricsCard = ({
 	);
 	const periodic_values = periodic_val?.[switchData?.enrg_id];
 
-	// Determine effective node type (prop takes priority, fall back to panelInfo)
 	const isThermostat = productId == "9";
-
-	// effectiveNodeType === NODE_TYPE_THERMOSTAT || effectiveNodeType === String(NODE_TYPE_THERMOSTAT);
 
 	// ─── Node Type Detection ─────────────────────────
 	useEffect(() => {
@@ -67,26 +66,35 @@ const MetricsCard = ({
 			IconComponent: RoomTempIcon,
 			label: "Room Temp",
 			iconColor: theme?.colors?.yellow ?? "#C9A876",
-			value:
-				periodic_values?.room_temp != null
+			value: connection
+				? periodic_values?.room_temp != null
 					? `${periodic_values.room_temp}°C`
 					: periodic_values?.temp != null
 					? `${periodic_values.temp}°C`
-					: "--°C",
+					: "--°C"
+				: "--°C",
 		},
 		{
 			key: "humidity",
 			IconComponent: HumidityIcon,
 			label: "Humidity",
 			iconColor: theme?.colors?.darkGreen,
-			value: periodic_values?.humidity != null ? `${periodic_values.humidity}%` : "--%",
+			value: connection
+				? periodic_values?.humidity != null
+					? `${periodic_values.humidity}%`
+					: "--%"
+				: "--%",
 		},
 		{
 			key: "coil_temp",
 			IconComponent: CoilTempIcon,
 			label: "Coil Temp",
 			iconColor: theme?.colors?.purple ?? "#7C3AED",
-			value: periodic_values?.coil_temp != null ? `${periodic_values.coil_temp}°C` : "--°C",
+			value: connection
+				? periodic_values?.coil_temp != null
+					? `${periodic_values.coil_temp}°C`
+					: "--°C"
+				: "--°C",
 		},
 	];
 	const FILTERED_METRICS =
@@ -108,37 +116,11 @@ const MetricsCard = ({
 				);
 			}
 		};
-		EventEmitter.on("panel_info", handlePanelInfo);
+		appEventEmitter.on("panel_info", handlePanelInfo);
 		return () => {
-			EventEmitter.off("panel_info", handlePanelInfo);
+			appEventEmitter.off("panel_info", handlePanelInfo);
 		};
 	}, [serial_no]);
-
-	// const THERMOSTAT_METRICS = [
-	// 	{
-	// 		IconComponent: RoomTempIcon,
-	// 		label: "Room Temp",
-	// 		iconColor: theme?.colors?.yellow ?? "#C9A876",
-	// 		value:
-	// 			periodic_values?.room_temp != null
-	// 				? `${periodic_values.room_temp}°C`
-	// 				: periodic_values?.temp != null
-	// 				? `${periodic_values.temp}°C`
-	// 				: "--°C",
-	// 	},
-	// 	// {
-	// 	// 	IconComponent: HumidityIcon,
-	// 	// 	label: "Humidity",
-	// 	// 	iconColor: theme?.colors?.darkGreen,
-	// 	// 	value: periodic_values?.humidity != null ? `${periodic_values.humidity}%` : "--%",
-	// 	// },
-	// 	{
-	// 		IconComponent: CoilTempIcon,
-	// 		label: "Coil Temp",
-	// 		iconColor: theme?.colors?.purple ?? "#7C3AED",
-	// 		value: periodic_values?.coil_temp != null ? `${periodic_values.coil_temp}°C` : "--°C",
-	// 	},
-	// ];
 
 	// ─── Default metrics (existing behaviour) ────────
 	const defaultMetrics = [
@@ -146,19 +128,31 @@ const MetricsCard = ({
 			Icon: EnergyIcon,
 			label: "Current",
 			iconColor: "yellow",
-			value: periodic_values?.current != null ? `${periodic_values.current}A` : "0A",
+			value: connection
+				? periodic_values?.current != null
+					? `${periodic_values.current}A`
+					: "0A"
+				: "-",
 		},
 		{
 			Icon: PowerIcon,
 			label: "Power",
 			iconColor: "green",
-			value: periodic_values?.power != null ? `${periodic_values.power}W` : "0kW",
+			value: connection
+				? periodic_values?.power != null
+					? `${periodic_values.power}W`
+					: "0kW"
+				: "-",
 		},
 		{
 			Icon: WaveIcon,
 			label: "Voltage",
 			iconColor: "blueIcon",
-			value: periodic_values?.voltage != null ? `${periodic_values.voltage}V` : "0V",
+			value: connection
+				? periodic_values?.voltage != null
+					? `${periodic_values.voltage}V`
+					: "0V"
+				: "-",
 		},
 	];
 

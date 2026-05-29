@@ -15,7 +15,7 @@ import {
 	profile_device_analysis,
 	session_data_syncwith_server,
 } from "../Analytics_Application_Config/usage_Analytics";
-import { saveConsole, getAllDeviceList, getGeyserTemp, setGeysertemp, getLoginState, getdatacount, getreceived_data, setreceived_data, setClearReceived_data, setdatacount, setoffline_info, getoffline_info, setlastSchedule_Synced, getlastSchedule_Synced, set_analytics_sync, getGeyserSocketTemp, getGeyserWaterTemp, setGeyserSocketTemp, setGeyserWaterTemp, getUserDetails, getFactoryDefault, getSerialNumbers, queryAlaram, time_sync_request, offline_msg_info_json, set_current_device_status, APP_CONFIG, storage, apiService, store } from "@packages/shared";
+import { saveConsole, getAllDeviceList, getGeyserTemp, setGeysertemp, getLoginState, getdatacount, getreceived_data, setreceived_data, setClearReceived_data, setdatacount, setoffline_info, getoffline_info, setlastSchedule_Synced, getlastSchedule_Synced, set_analytics_sync, getGeyserSocketTemp, getGeyserWaterTemp, setGeyserSocketTemp, setGeyserWaterTemp, getUserDetails, getFactoryDefault, getSerialNumbers, queryAlaram, time_sync_request, offline_msg_info_json, set_current_device_status, APP_CONFIG, storage, apiService, store , DialogService } from "@packages/shared";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import { groupBy, mergeMap, throttle } from "@react-native-community/rxjs/operators";
 import { interval, Subject } from "@react-native-community/rxjs";
@@ -24,7 +24,6 @@ import { Geyser_data_availability } from "../Analytics_Application_Config/Analyt
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 import { PRODUCT_TYPE } from "../../constants";
 import { singleAlert } from "../screenComponents/All_toast";
-import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import No_Load_Component from "../Component_Layer/dialogTypes/No_Load_Component";
 import { USERID } from "@repo/auth";
 

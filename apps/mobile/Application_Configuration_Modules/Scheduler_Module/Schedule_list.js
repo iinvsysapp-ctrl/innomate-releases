@@ -6,10 +6,9 @@ import Syncoff from "react-native-vector-icons/MaterialCommunityIcons";
 import ToggleSwitch from "toggle-switch-react-native";
 import Otherschedules from "./Otherschedules";
 import withPreventDoubleClick from "../commonScreen/withPreventDoubleClick";
-import { elementProps, isSpecificScheduleRunning, scheduleEndTime_Func } from "@packages/shared";
+import { elementProps, isSpecificScheduleRunning, scheduleEndTime_Func , DialogService } from "@packages/shared";
 import Globalstrings from "../Localisation/Localisation";
 
-import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import { useSelector } from "react-redux";
 
 const PressableEx = withPreventDoubleClick(TouchableOpacity);

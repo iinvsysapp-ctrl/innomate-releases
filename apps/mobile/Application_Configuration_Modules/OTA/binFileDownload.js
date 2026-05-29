@@ -14,6 +14,7 @@ import {
 	getUserDetails,
 	saveConsole,
 	store,
+	DialogService,
 } from "@packages/shared";
 import { Alert } from "react-native";
 import EventEmitter from "react-native-eventemitter";
@@ -46,7 +47,6 @@ import {
 } from "../commonConfiguration/commonConstants.js";
 import Globalstrings from "../Localisation/Localisation.js";
 import { BLEWriteMessages } from "../Pairing_Communication_Module/messageSender/bleMessageSender.js";
-import DialogService from "../Component_Layer/DialogBox/popUpClass.js";
 import RetryMsg_Timer from "../Pairing_Communication_Module/Communication_Module/retry_Message.js";
 import { binVersionNewAllUpdate } from "../Utility_Layer/home_helper.js";
 var otaLog = "OTA binFileDownload";
@@ -1468,17 +1468,17 @@ export const updateDeviceVersionOnConnectivity = async (factoryDefaultsData) => 
 	let selectedDevice = All_Devices?.findIndex(function (element) {
 		return element?.serial_no == factoryDefaultsData.serial_no;
 	});
-	EventEmitter.emit(
-		"binVersionUpdateAfterOTAUpdate",
-		factoryDefaultsData.cur_firm_vrs,
-		factoryDefaultsData.build_number,
-		selectedDevice,
-		All_Devices,
-		userDetails,
-		factoryDefaultsData.srv_typ,
-		factoryDefaultsData.srv_vrs,
-		factoryDefaultsData.cert_vrs,
-	);
+	// EventEmitter.emit(
+	// 	"binVersionUpdateAfterOTAUpdate",
+	// 	factoryDefaultsData.cur_firm_vrs,
+	// 	factoryDefaultsData.build_number,
+	// 	selectedDevice,
+	// 	All_Devices,
+	// 	userDetails,
+	// 	factoryDefaultsData.srv_typ,
+	// 	factoryDefaultsData.srv_vrs,
+	// 	factoryDefaultsData.cert_vrs,
+	// );
 
 	EventEmitter.emit(
 		"binversionAllProductUpdate",
@@ -1489,14 +1489,6 @@ export const updateDeviceVersionOnConnectivity = async (factoryDefaultsData) => 
 		factoryDefaultsData.srv_vrs,
 		factoryDefaultsData.cert_vrs,
 	);
-	// binVersionNewAllUpdate(
-	// 	factoryDefaultsData.cur_firm_vrs,
-	// 	factoryDefaultsData.build_number,
-	// 	selectedDevice,
-	// 	factoryDefaultsData.srv_typ,
-	// 	factoryDefaultsData.srv_vrs,
-	// 	factoryDefaultsData.cert_vrs,
-	// );
 };
 
 // *****  OTA Alerts  *****

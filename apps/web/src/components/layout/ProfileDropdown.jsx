@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { useTheme } from "@innomate/theme";
-import { apiService, storage, elementProps } from "@packages/shared";
+import { apiService, DialogService, storage, elementProps } from "@packages/shared";
 import { AUTH_SUB_URL } from "@repo/auth";
 import {
 	ProfileGlyph,
@@ -11,8 +11,6 @@ import {
 	HelpGlyph,
 	LogoutGlyph,
 } from "../../pages/settings/Settings";
-
-import DialogService from "../PopUpComponent/popUpClass";
 
 const MENU_ITEMS = [
 	{ id: "profile", label: "Profile & Contact", icon: <ProfileGlyph size={15} /> },

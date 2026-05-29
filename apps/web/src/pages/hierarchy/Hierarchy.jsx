@@ -4,7 +4,16 @@ import HierarchyInputRow from "../../components/hierarchy/HierarchyInputRow";
 import TransparentButton from "../../utils/TransparentButton";
 import useBreakpoint from "../../hooks/useBreakpoint";
 import { getPaddingLeft, getRowHeight } from "../../utils/layoutUtils";
-import { CirclePlusIcon, InfoIcon, toastError, toastSuccess, useHierarchy, VALID_NAME_REGEX, elementProps } from "@packages/shared";
+import {
+	CirclePlusIcon,
+	InfoIcon,
+	toastError,
+	toastSuccess,
+	useHierarchy,
+	VALID_NAME_REGEX,
+	elementProps,
+	DialogService,
+} from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import Button from "../../utils/Button";
@@ -13,7 +22,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 import ConnectorSVG from "../../components/hierarchy/ConnectorSvgComponent";
 import HierarchySkeletonRow from "../../components/skeleton/hierarchyModule/HierarchySkeletonRow";
 import LinkButton from "../../utils/LinkButton";
-import DialogService from "../../components/PopUpComponent/popUpClass";
 import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
 
 export default function HierarchySetup() {
@@ -205,7 +213,11 @@ export default function HierarchySetup() {
 	};
 
 	return (
-		<div {...elementProps("Hierarchy_Container")} className="flex w-full h-full" style={{ background: theme.colors.background }}>
+		<div
+			{...elementProps("Hierarchy_Container")}
+			className="flex w-full h-full"
+			style={{ background: theme.colors.background }}
+		>
 			<div className="flex-1 flex flex-col h-full min-h-0">
 				<main className="flex-1 flex flex-col min-h-0 px-3 md:px-0 md:p-2">
 					<ScreenHeader

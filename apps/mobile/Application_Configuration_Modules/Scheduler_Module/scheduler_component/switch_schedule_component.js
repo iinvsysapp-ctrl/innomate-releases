@@ -24,7 +24,6 @@ import { useNavigation } from "@react-navigation/native";
 import SchedulePopUpComponent from "./schedule_pop_up_component";
 import Globalstrings from "../../Localisation/Localisation";
 import { useDispatch, useSelector } from "react-redux";
-import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import EditIconSVG from "../../commonAssets/svg/edit_svg";
 import MenuBarComponent from "../../Component_Layer/Menu/menu_component";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, height } from "../../common_constants";
@@ -77,6 +76,7 @@ import {
 	updatePanelInfo,
 	apiService,
 	hasSpecialChar,
+	DialogService,
 	setSettingsInfo,
 	SETTINGS_KEY,
 } from "@packages/shared";

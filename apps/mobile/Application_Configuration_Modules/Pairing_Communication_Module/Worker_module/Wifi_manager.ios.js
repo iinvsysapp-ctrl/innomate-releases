@@ -14,13 +14,12 @@ import {
 	DEVICE_AP_SSID,
 } from "../config/pairingConfig";
 import { getMDNS_SCANconfig, MDNS_Scan_TIMEOUT } from "../config/communicationConfig";
-import { saveConsole, getExitApp, setExitApp } from "@packages/shared";
+import { saveConsole, getExitApp, setExitApp , DialogService } from "@packages/shared";
 import {
 	CONSOLE_MODE,
 	HARDWARE_TYPE,
 	LOG_TYPE,
 } from "../../commonConfiguration/commonConstants";
-import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import ExitApp from "../../Component_Layer/exitApp";
 import { exitApp } from "react-native-exit-app";
 import { PERMISSIONS, request, RESULTS } from "react-native-permissions";

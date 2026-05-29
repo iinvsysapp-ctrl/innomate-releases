@@ -1,17 +1,7 @@
-import React, { useReducer, useMemo, useCallback, useState, useRef } from "react";
-import {
-	View,
-	Text,
-	StyleSheet,
-	ScrollView,
-	TouchableOpacity,
-	Platform,
-	BackHandler,
-} from "react-native";
+import React, { useReducer, useMemo, useCallback, useState } from "react";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { useFocusEffect } from "@react-navigation/native";
-import Svg, { Path, Line, Polyline, Circle, Rect } from "react-native-svg";
-
 import {
 	getCurrentEpoch,
 	getMonthStartEpoch,
@@ -33,16 +23,15 @@ import {
 	WaterIcon,
 	elementProps,
 	KebabMenuIcon,
+	getStatisticsFilterData,
+	setStatisticsFilterData,
+	getDeviceTimeZone,
 } from "@packages/shared";
-import { hpFromPx, rfFromPx, wpFromPx } from "../config/responsiveConvert";
-import FilterScreen from "./Components/Filter";
+import { rfFromPx, wpFromPx } from "../config/responsiveConvert";
 import NoDeviceComponent from "./Components/noDeviceComponent";
 import BarChart from "./Components/BarChart";
 import SummaryCards from "./Components/SummaryCards";
-import ShareUserWorkspace from "../components/user-share/ShareUserWorkspace";
-import BackIcon_SVG from "./SvgIcon/BackIcon";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../config/theme";
-import InfoIcon_SVG from "./SvgIcon/infoIcon_Svg";
 import NewFilterIcon_SVG from "./SvgIcon/newFilterIconSvg";
 import DownloadIcon_SVG from "./SvgIcon/downloadIconSvg";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
@@ -53,49 +42,29 @@ import HeaderComponent from "../components/header_component";
 import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../utils/Utils";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
-// ─── Theme ────────────────────────────────────────────────────────────────────
-const COLORS = {
-	background: "#F0EBE3",
-	card: "#FFFFFF",
-	primaryBrand: "#CBAF87",
-	primaryBrandDark: "#B8956A",
-	textPrimary: "#23262A",
-	textSecondary: "#797979",
-	textMuted: "#AAAAAA",
-	green: "#3DB462",
-	border: "#E8E0D5",
-	overlay: "rgba(0,0,0,0.35)",
-};
-
-// ─── Static Data ──────────────────────────────────────────────────────────────
 const summaryCardsStaticData = [
 	{ label: "Energy Usage", value: 0, unit: "Units", key: ENERGY, magnitude: "" },
 	{ label: "Water Usage", value: 0, unit: "litres", key: WATER, magnitude: "" },
 ];
-
 const NoDeviceFound = "No associated devices found for you at the selected location.";
 
-// ─── Main Component ───────────────────────────────────────────────────────────
 const AnalyticsMain = ({ navigation, route }) => {
 	const { theme } = useTheme();
 
 	const analytics_card_update = useSelector(
 		(state) => state.analytics_state.analytics_card || {},
 	);
-	const isFirstMount = useRef(true);
 
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const user_id = useSelector((state) => state.user_state.user_id);
 	const Dispatch = useDispatch();
-	const [showExport, setShowExport] = useState(false);
 	const [loader, setLoader] = useState(false);
 	const [selectedMonthEpoch, setSelectedMonthEpoch] = useState(0);
-	const [deviceInstall, setDeviceInstall] = useState(route.params?.deviceInstallation || {});
 	const [oldestDeviceTime, setOldestDeviceTime] = useState({});
 
 	const [analyticsState, dispatchAnalytics] = useReducer(analyticsReducer, {
-		summaryCards: summaryCardsStaticData,
+		summaryCards: [summaryCardsStaticData[0]],
 		selectedUsageTab: ENERGY,
 		tabLabels: [],
 		selectedTab: "",
@@ -107,14 +76,12 @@ const AnalyticsMain = ({ navigation, route }) => {
 	const [filterState, dispatchFilter] = useReducer(filterReducer, {
 		active: false,
 		data: [],
-		urlObject: null,
 		breadcrumb: [],
 	});
 
 	const updateAnalytics = (payload) => dispatchAnalytics({ type: "SET_ALL", payload });
 	const updateFilter = (payload) => dispatchFilter({ type: "SET_ALL", payload });
 
-	// ── Data Fetching ────────────────────────────────────────────────────────
 	const retriveAnayticsData = async (
 		endEpoch,
 		type,
@@ -145,7 +112,6 @@ const AnalyticsMain = ({ navigation, route }) => {
 			  );
 
 		payloadData.usage_type = type;
-
 		if (!payloadData?.timezone) {
 			updateAnalytics({ pairedDevice: NoDeviceFound });
 			setLoader(false);
@@ -234,7 +200,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 	};
 
 	const proccessData = (epoch, deviceInstallTime, summaryCards) => {
-		const objectData = filterState.urlObject ?? null;
+		const objectData = getStatisticsFilterData() || null;
 		const monthStart = getMonthStartEpoch(epoch, deviceInstallTime?.timezone);
 		retriveAnayticsData(
 			Math.floor(epoch / 1000),
@@ -249,7 +215,6 @@ const AnalyticsMain = ({ navigation, route }) => {
 	};
 
 	const fetchData = async (summaryCards) => {
-		setLoader(true);
 		const currentEpoch = getCurrentEpoch();
 		setSelectedMonthEpoch(currentEpoch);
 		const oldestDeviceTimeZone = await getDeviceZone(getUserBasedPayload());
@@ -267,53 +232,24 @@ const AnalyticsMain = ({ navigation, route }) => {
 	};
 
 	const handleMonthFunc = (endEpoch) => {
+		setLoader(true);
 		proccessData(endEpoch, oldestDeviceTime, analyticsState.summaryCards);
 	};
 
-	// ── Lifecycle ────────────────────────────────────────────────────────────
 	useFocusEffect(
 		useCallback(() => {
+			setLoader(true);
 			const init = async () => {
+				let filterData = getStatisticsFilterData();
 				const cards = await getStatisticsType();
-				await fetchData(cards);
+				if (filterData) {
+					handleFilter(filterData, cards);
+				} else {
+					await fetchData(cards);
+				}
 			};
 			init();
-			return () => [setShowExport(false), updateFilter({ active: false })];
-		}, []),
-	);
-
-	useFocusEffect(
-		useCallback(() => {
-			if (isFirstMount.current) {
-				isFirstMount.current = false;
-				return;
-			}
-
-			if (!analyticsState.summaryCards.length) return;
-			fetchData(analyticsState.summaryCards);
 		}, [analytics_card_update?.cardData]),
-	);
-
-	useFocusEffect(
-		useCallback(() => {
-			const handleBackAction = () => {
-				navigation.goBack();
-				return true;
-			};
-
-			if (Platform.OS === "android") {
-				const backHandler = BackHandler.addEventListener("hardwareBackPress", handleBackAction);
-				return () => backHandler.remove();
-			}
-
-			const unsubscribe = navigation.addListener("beforeRemove", (e) => {
-				if (filterState.active) {
-					e.preventDefault();
-					updateFilter({ active: false });
-				}
-			});
-			return unsubscribe;
-		}, [filterState.active, navigation]),
 	);
 
 	const chart = useMemo(
@@ -323,9 +259,11 @@ const AnalyticsMain = ({ navigation, route }) => {
 
 	const hasNoDevice = analyticsState.pairedDevice === NoDeviceFound;
 
-	const handleFilterSubmit = (data) => {
+	const handleFilter = (data, cards) => {
 		let currentEpoch = getCurrentEpoch();
-		const monthStart = getMonthStartEpoch(currentEpoch, oldestDeviceTime?.timezone);
+		setSelectedMonthEpoch(currentEpoch);
+		let deviceOldestTime = getDeviceTimeZone();
+		const monthStart = getMonthStartEpoch(currentEpoch, deviceOldestTime?.timezone);
 		Dispatch(setAnalyticsCard({ cardData: data?.selectedType }));
 		retriveAnayticsData(
 			Math.floor(currentEpoch / 1000),
@@ -333,21 +271,19 @@ const AnalyticsMain = ({ navigation, route }) => {
 			data,
 			shareScreenInfo,
 			Math.floor(monthStart / 1000),
-			oldestDeviceTime?.timezone,
-			oldestDeviceTime?.installationEpoch,
-			analyticsState.summaryCards,
+			deviceOldestTime?.timezone,
+			deviceOldestTime?.installationEpoch,
+			cards,
 		);
 		updateFilter({ breadcrumb: data?.breadcrumb, data: data, active: false });
 	};
 
-	const handleCloseFilter = () => {
-		updateFilter({ active: false });
-	};
-
 	const handleResetFilter = () => {
+		setStatisticsFilterData("");
 		setLoader(true);
 		updateFilter({ breadcrumb: [], data: "" });
 		const currentEpoch = getCurrentEpoch();
+		setSelectedMonthEpoch(currentEpoch);
 		const monthStart = getMonthStartEpoch(currentEpoch, oldestDeviceTime?.timezone);
 		retriveAnayticsData(
 			Math.floor(currentEpoch / 1000),
@@ -360,23 +296,28 @@ const AnalyticsMain = ({ navigation, route }) => {
 			analyticsState.summaryCards,
 		);
 	};
+
 	let MenuList = [
 		{
 			label: "Filter",
 			icon: NewFilterIcon_SVG,
 			onPress: () => {
-				updateFilter({ active: true });
+				navigation.navigate("filter", {
+					initialFilter: getStatisticsFilterData() && filterState.data,
+				});
 			},
 		},
 		{
 			label: "Download Report",
 			icon: DownloadIcon_SVG,
 			onPress: () => {
-				setShowExport(true);
+				navigation.navigate("exportStatistics", {
+					downloadTabs: downloadTabs,
+					oldestDeviceTime: oldestDeviceTime,
+				});
 			},
 		},
 	];
-	// ── Render ───────────────────────────────────────────────────────────────
 	if (loader) {
 		return (
 			<View
@@ -406,239 +347,149 @@ const AnalyticsMain = ({ navigation, route }) => {
 			{...elementProps("AnalyticsMain_Container")}
 			style={[styles.safeArea, { backgroundColor: theme.colors.background }]}
 		>
-			{/* ── Filter Screen overlay ── */}
-			{filterState.active && (
-				<View style={styles.filterOverlay}>
-					<FilterScreen
-						initialFilter={filterState.data}
-						onFilterSubmit={handleFilterSubmit}
-						onClose={handleCloseFilter}
-						onResetFilter={null}
-						theme={theme}
-						isTablet={isTablet}
-					/>
-					{/* <ShareUserWorkspace /> */}
-				</View>
-			)}
+			<View style={styles.header}>
+				<HeaderComponent
+					{...elementProps("Statistics_Header")}
+					navigation={navigation}
+					title={"Statistics"}
+					menuIcon={KebabMenuIcon}
+					menuItems={MenuList}
+				/>
+			</View>
 
-			{/* ── Export Screen overlay ── */}
-			{showExport && (
-				<View style={styles.filterOverlay}>
-					{/* Header */}
-					{/* <View style={[styles.header, { backgroundColor: theme.colors.background }]}>
-						<TouchableOpacity
-							{...elementProps("AnalyticsMain_Button1")}
-							onPress={() => setShowExport(false)}
-							style={styles.backBtn}
-						>
-							<BackIcon_SVG color={theme.colors.textPrimary} />
-						</TouchableOpacity>
-						<Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
-							Download Report
-						</Text>
-						<View />
-					</View> */}
-					<HeaderComponent
-						onBackPress={() => setShowExport(false)}
-						title={"Download Report"}
-						theme={theme}
-						{...elementProps("AnalyticsMain_Button1")}
-					/>
-					<View style={styles.hintRow}>
-						<View style={[styles.hintPill, { backgroundColor: theme.colors.card1 }]}>
-							<InfoIcon_SVG isTablet={isTablet} color={theme.colors.textSecondary} />
-							<Text style={[styles.hintText, { color: theme.colors.textSecondary }]}>
-								Choose a device to generate the report.
-							</Text>
-						</View>
-					</View>
-					<ShareUserWorkspace
-						module="statistics"
-						downloadTabs={downloadTabs}
-						onCancel={() => {}}
-						onSubmit={() => setShowExport(false)}
-						deviceTimeZone={oldestDeviceTime}
-						treePanelMarginBottom={Platform.OS === "ios" ? hpFromPx(120) : hpFromPx(110)}
-					/>
-				</View>
-			)}
-
-			{/* ── Main Stats View ── */}
-			{!filterState.active && !showExport && (
+			{hasNoDevice ? (
+				<NoDeviceComponent />
+			) : (
 				<>
-					{/* ── Header ── */}
-					<View style={styles.header}>
-						<HeaderComponent
-							{...elementProps("Statistics_Header")}
-							navigation={navigation}
-							title={"Statistics"}
-							menuIcon={KebabMenuIcon}
-							menuItems={MenuList}
+					<View
+						style={{
+							justifyContent: "space-between",
+							flexDirection: "row",
+							marginBottom: 12,
+							gap: 8,
+							paddingHorizontal: isTablet
+								? wpFromPx(TAB_SCREEN_PADDING)
+								: wpFromPx(MOBILE_SCREEN_PADDING),
+						}}
+					>
+						<BreadcrumbWithFilter
+							breadcrumb={
+								filterState.breadcrumb?.length > 0 && getStatisticsFilterData()
+									? filterState.breadcrumb
+									: []
+							}
+							theme={theme}
 						/>
+						{filterState.breadcrumb.length > 0 && getStatisticsFilterData() && (
+							<TouchableOpacity
+								{...elementProps("AnalyticsMain_ResetFilter_Button")}
+								onPress={handleResetFilter}
+								style={styles.filterBtn}
+							>
+								<Text
+									style={[
+										styles.filterBtnText,
+										{ color: theme.colors.primaryBrand, textDecorationLine: "underline" },
+									]}
+								>
+									Reset Filter
+								</Text>
+							</TouchableOpacity>
+						)}
 					</View>
 
-					{hasNoDevice ? (
-						<NoDeviceComponent />
-					) : (
-						<>
-							{/* ── Breadcrumb + Filter Row ── */}
-							<View
-								style={{
-									justifyContent: "flex-end",
-									flexDirection: "row",
-									gap: 8,
-									paddingHorizontal: isTablet
-										? wpFromPx(TAB_SCREEN_PADDING)
-										: wpFromPx(MOBILE_SCREEN_PADDING),
-								}}
-							>
-								{filterState.breadcrumb.length > 0 && (
+					<View style={[styles.section, { marginBottom: 12 }]}>
+						<View style={[styles.usageTabContainer, { backgroundColor: theme.colors.card1 }]}>
+							{analyticsState.summaryCards.map((card) => {
+								const isActive = (analytics_card_update?.cardData || ENERGY) == card.key;
+								return (
 									<TouchableOpacity
-										{...elementProps("AnalyticsMain_ResetFilter_Button")}
-										onPress={handleResetFilter}
+										{...elementProps("AnalyticsMain_Button6")}
+										key={card.key}
+										onPress={() => {
+											Dispatch(setAnalyticsCard({ cardData: card.key }));
+										}}
 										style={[
-											styles.filterBtn,
-											{
-												borderRadius: theme.buttons.inputsField.radius,
-												borderWidth: 1,
-												borderColor: theme.colors.primaryBrand,
-											},
+											styles.usageTab,
+											isActive && [styles.usageTabActive, { backgroundColor: theme.colors.primaryBrand }],
+											{ borderRadius: theme.buttons.inputsField.radius },
 										]}
+										activeOpacity={0.8}
 									>
-										<Text style={[styles.filterBtnText, { color: theme.colors.primaryBrand }]}>
-											Reset Filter
+										{card.key == ENERGY ? (
+											<ThunderIcon color={isActive ? "#FFFFFF" : theme.colors.primaryBrand} />
+										) : (
+											<WaterIcon color={isActive ? "#FFFFFF" : theme.colors.primaryBrand} />
+										)}
+										<Text
+											style={[
+												styles.usageTabText,
+												{ color: theme.colors.textSecondary },
+												isActive && styles.usageTabTextActive,
+											]}
+										>
+											{card.key == ENERGY ? "Energy Used" : "Water Used"}
 										</Text>
 									</TouchableOpacity>
-								)}
-							</View>
-
-							<BreadcrumbWithFilter
-								breadcrumb={filterState.breadcrumb?.length > 0 ? filterState.breadcrumb : []}
+								);
+							})}
+						</View>
+					</View>
+					<AppScrollView
+						{...elementProps("AnalyticsMain_ScrollView")}
+						style={{ flex: 1 }}
+						showsVerticalScrollIndicator={false}
+						contentContainerStyle={{ paddingBottom: 32 }}
+					>
+						<View style={[styles.section, { marginBottom: 10 }]}>
+							<SummaryCards
+								cards={analyticsState.summaryCards}
+								onClick={handleRefresh}
+								onMonthChangeFunc={handleMonthFunc}
+								onMonthChange={setSelectedMonthEpoch}
+								selectedMonthEpoch={selectedMonthEpoch}
+								cardData={analytics_card_update?.cardData}
+								deviceRegion={oldestDeviceTime}
+								onTabChange={(e) => {
+									Dispatch(setAnalyticsCard({ cardData: e }));
+								}}
 								theme={theme}
 							/>
+						</View>
 
-							{/* ── Energy / Water Tab Toggle ── */}
-							<View style={[styles.section, { marginBottom: 12 }]}>
-								<View style={[styles.usageTabContainer, { backgroundColor: theme.colors.card1 }]}>
-									{analyticsState.summaryCards.map((card) => {
-										const isActive = (analytics_card_update?.cardData || ENERGY) == card.key;
-										return (
-											<TouchableOpacity
-												{...elementProps("AnalyticsMain_Button6")}
-												key={card.key}
-												onPress={() => {
-													Dispatch(setAnalyticsCard({ cardData: card.key }));
-												}}
-												style={[
-													styles.usageTab,
-													isActive && [
-														styles.usageTabActive,
-														{ backgroundColor: theme.colors.primaryBrand },
-													],
-													{ borderRadius: theme.buttons.inputsField.radius },
-												]}
-												activeOpacity={0.8}
-											>
-												{card.key == ENERGY ? (
-													<ThunderIcon color={isActive ? "#FFFFFF" : theme.colors.primaryBrand} />
-												) : (
-													<WaterIcon color={isActive ? "#FFFFFF" : theme.colors.primaryBrand} />
-												)}
-												<Text style={[styles.usageTabText, isActive && styles.usageTabTextActive]}>
-													{card.key == ENERGY ? "Energy Used" : "Water Used"}
-												</Text>
-											</TouchableOpacity>
-										);
-									})}
-								</View>
-							</View>
-							<AppScrollView
-								{...elementProps("AnalyticsMain_ScrollView")}
-								style={{ flex: 1 }}
-								showsVerticalScrollIndicator={false}
-								contentContainerStyle={{ paddingBottom: 32 }}
-							>
-								{/* ── Summary Card ── */}
-								<View style={[styles.section, { marginBottom: 10 }]}>
-									<SummaryCards
-										cards={analyticsState.summaryCards}
-										onClick={handleRefresh}
-										onMonthChangeFunc={handleMonthFunc}
-										onMonthChange={setSelectedMonthEpoch}
-										selectedMonthEpoch={selectedMonthEpoch}
-										cardData={analytics_card_update?.cardData}
-										deviceRegion={oldestDeviceTime}
-										onTabChange={(e) => {
-											Dispatch(setAnalyticsCard({ cardData: e }));
-										}}
-										theme={theme}
-									/>
-								</View>
+						<ChartTabs
+							tabLabels={analyticsState.tabLabels}
+							selectedTab={analyticsState.selectedTab}
+							onTabChange={(e) => updateAnalytics({ selectedTab: e })}
+							theme={theme}
+						/>
 
-								{/* ── Week Tabs ── */}
-								<ChartTabs
-									tabLabels={analyticsState.tabLabels}
-									selectedTab={analyticsState.selectedTab}
-									onTabChange={(e) => updateAnalytics({ selectedTab: e })}
+						<View style={styles.section}>
+							<View style={[styles.chartCard, { backgroundColor: theme.colors.card1 }]}>
+								<BarChart
+									data={chart}
+									selectedUsageTab={analyticsState.selectedUsageTab}
 									theme={theme}
 								/>
-
-								{/* ── Bar Chart Card ── */}
-								<View style={styles.section}>
-									<View style={[styles.chartCard, { backgroundColor: theme.colors.card1 }]}>
-										<BarChart
-											data={chart}
-											selectedUsageTab={analyticsState.selectedUsageTab}
-											theme={theme}
-										/>
-									</View>
-								</View>
-							</AppScrollView>
-						</>
-					)}
+							</View>
+						</View>
+					</AppScrollView>
 				</>
 			)}
 		</View>
 	);
 };
 
-// ─── Styles ───────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
 	safeArea: {
 		flex: 1,
 	},
-	filterOverlay: {
-		flex: 1,
-	},
-
-	hintRow: {
-		alignItems: "center",
-		marginBottom: 12,
-		marginTop: 8,
-	},
-	hintPill: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 6,
-		backgroundColor: "rgba(255,255,255,0.75)",
-		borderRadius: 20,
-		paddingHorizontal: 14,
-		paddingVertical: 6,
-	},
-	hintText: { fontSize: 13, color: "#8A8A8A" },
-
-	// Header
 	header: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "space-between",
-		// paddingHorizontal: 16,
-		// paddingTop: Platform.OS === "ios" ? 12 : 16,
-		// paddingBottom: 12,
 	},
 	backBtn: {
-		// width: 36,
-		// height: 36,
 		justifyContent: "center",
 		alignItems: "flex-start",
 	},
@@ -646,74 +497,18 @@ const styles = StyleSheet.create({
 		fontSize: rfFromPx(28),
 		fontFamily: FONT_FAMILY_BOLD,
 	},
-	downloadBtn: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 6,
-		// backgroundColor: COLORS.card,
-		borderWidth: 1,
-		// borderColor: COLORS.border,
-		borderRadius: 20,
-		paddingVertical: 8,
-		paddingHorizontal: 14,
-		shadowColor: "#F1EBE6",
-		shadowOffset: { width: 0, height: 1 },
-		shadowOpacity: 0.08,
-		shadowRadius: 4,
-		elevation: 2,
-	},
-	downloadBtnText: {
-		fontSize: 13,
-		fontWeight: "600",
-		// color: COLORS.textPrimary,
-		marginLeft: 5,
-	},
-
-	// Breadcrumb row
-	// breadcrumbRow: {
-	// 	flexDirection: "row",
-	// 	alignItems: "center",
-	// 	paddingHorizontal: 16,
-	// 	paddingVertical: 10,
-	// 	gap: 3,
-	// },
-	// breadcrumbText: {
-	// 	fontSize: rfFromPx(12),
-	// 	fontFamily: FONT_FAMILY_REGULAR,
-	// },
-	// breadcrumbSep: {
-	// 	fontSize: rfFromPx(12),
-	// 	fontFamily: FONT_FAMILY_REGULAR,
-	// },
-	// breadcrumbActive: {
-	// 	fontFamily: FONT_FAMILY_REGULAR,
-	// },
 	filterBtn: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 5,
-		borderWidth: 1,
-		// borderColor: COLORS.primaryBrand,
-		paddingVertical: 7,
-		paddingHorizontal: 13,
-		backgroundColor: "transparent",
-		flexShrink: 0,
 	},
 	filterBtnText: {
-		fontSize: rfFromPx(12),
+		fontSize: rfFromPx(14),
 		fontFamily: FONT_FAMILY_REGULAR,
-		color: COLORS.primaryBrand,
-		// textDecorationLine: "underline",
 	},
-
-	// Section wrapper
 	section: {
 		paddingHorizontal: MOBILE_SCREEN_PADDING,
-		// marginBottom: 16,
 		marginTop: -8,
 	},
-
-	// Usage tab toggle
 	usageTabContainer: {
 		flexDirection: "row",
 		borderRadius: 30,
@@ -733,132 +528,20 @@ const styles = StyleSheet.create({
 		paddingVertical: 12,
 		paddingHorizontal: 8,
 		borderRadius: 26,
-		// backgroundColor: "red",
 	},
-	usageTabActive: {
-		backgroundColor: COLORS.primaryBrand,
-	},
+	usageTabActive: {},
 	usageTabText: {
 		fontSize: rfFromPx(14),
-		color: COLORS.textSecondary,
 		fontFamily: FONT_FAMILY_REGULAR,
 	},
 	usageTabTextActive: {
 		color: "#fff",
 	},
-
-	// Summary card
-	summaryCard: {
-		backgroundColor: COLORS.card,
-		borderRadius: 16,
-		padding: 20,
-		shadowColor: "#F1EBE6",
-		shadowOffset: { width: 0, height: 1 },
-		shadowOpacity: 0.07,
-		shadowRadius: 6,
-		elevation: 8,
-	},
-	summaryCardHeader: {
-		flexDirection: "row",
-		justifyContent: "space-between",
-		alignItems: "center",
-		marginBottom: 16,
-	},
-	summaryMonthText: {
-		fontSize: 16,
-		fontWeight: "600",
-		color: COLORS.textPrimary,
-	},
-	changeText: {
-		fontSize: 14,
-		fontWeight: "600",
-		color: COLORS.primaryBrand,
-	},
-	summaryDetailRow: {
-		flexDirection: "row",
-		justifyContent: "space-between",
-		alignItems: "flex-end",
-	},
-	usageLabelRow: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 6,
-		marginBottom: 8,
-	},
-
-	valueRow: {
-		flexDirection: "row",
-		alignItems: "baseline",
-		gap: 8,
-	},
-	valueText: {
-		fontSize: 48,
-		fontWeight: "700",
-		lineHeight: 52,
-		letterSpacing: -2,
-	},
-	unitText: {
-		fontSize: 16,
-		color: COLORS.textSecondary,
-		fontWeight: "500",
-	},
-	refreshBtn: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 5,
-		paddingBottom: 4,
-	},
-	refreshText: {
-		fontSize: 13,
-		color: COLORS.textMuted,
-	},
-
-	// Week tabs
-	// weekTabsContainer: {
-	// 	paddingHorizontal: 16,
-	// 	paddingBottom: 16,
-	// 	gap: 8,
-	// 	flexDirection: "row",
-	// },
-	// weekTab: {
-	// 	paddingVertical: 9,
-	// 	paddingHorizontal: 14,
-	// 	borderRadius: 22,
-	// 	backgroundColor: COLORS.card,
-	// 	shadowColor: "#F1EBE6",
-	// 	shadowOffset: { width: 0, height: 1 },
-	// 	shadowOpacity: 0.06,
-	// 	shadowRadius: 3,
-	// 	elevation: 8,
-	// },
-	// weekTabActive: {
-	// 	backgroundColor: COLORS.primaryBrand,
-	// 	shadowColor: "#F1EBE6",
-	// 	shadowOpacity: 0.35,
-	// 	elevation: 8,
-	// },
-	// weekTabText: {
-	// 	fontSize: rfFromPx(12),
-	// 	color: COLORS.textSecondary,
-	// 	whiteSpace: "nowrap",
-	// 	fontFamily: FONT_FAMILY_REGULAR,
-	// },
-	// weekTabTextActive: {
-	// 	color: "#fff",
-	// },
-
-	// Chart card
 	chartCard: {
-		backgroundColor: COLORS.card,
 		borderRadius: BORDER_RADIUS.md,
 		paddingTop: 20,
 		paddingHorizontal: 16,
 		paddingBottom: 12,
-		shadowColor: "#F1EBE6",
-		shadowOffset: { width: 0, height: 1 },
-		shadowOpacity: 0.07,
-		shadowRadius: 6,
-		elevation: 8,
 	},
 });
 

@@ -350,7 +350,11 @@ export default function ExportStatisticsPanel({
 					<TouchableOpacity
 						{...elementProps("ExportStatisticsPanel_Cancel_Button")}
 						onPress={onCancel}
-						style={[styles.cancelBtn, { borderColor: dividerColor, borderRadius: btnRadius }]}
+						disabled={downloading}
+						style={[
+							styles.cancelBtn,
+							{ borderColor: dividerColor, borderRadius: btnRadius, opacity: downloading ? 0.5 : 1 },
+						]}
 					>
 						<Text style={[styles.cancelBtnText, { color: textPrimary }]}>Cancel</Text>
 					</TouchableOpacity>
