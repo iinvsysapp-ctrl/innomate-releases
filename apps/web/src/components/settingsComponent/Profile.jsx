@@ -11,6 +11,7 @@ import {
 	updateProfile,
 	elementProps,
 	WarningIcon,
+	DialogService,
 } from "@packages/shared";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { AnimatePresence, motion } from "framer-motion";
@@ -38,7 +39,6 @@ import ConfirmationModal from "../common/ConformationModel";
 import DatePicker from "../common/DatePicker";
 import ContactInformation from "./ContactInformation";
 import { FONT } from "../../config/fontConfig";
-import DialogService from "../PopUpComponent/popUpClass";
 import { DeleteIcon } from "lucide-react";
 
 /* ─── Constants ──────────────────────────────────────────── */
