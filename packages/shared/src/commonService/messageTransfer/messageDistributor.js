@@ -30,6 +30,7 @@ import {
 	periodic_data_update2_ProuctType_five,
 	Schedule_update_from_device,
 	setRouterConnectionStatus,
+	SimStatusHandler,
 } from "@packages/shared";
 // import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 // import { device_info_update } from "../AI_Analytics/Compute_analytics";
@@ -43,6 +44,7 @@ import appEventEmitter from "../appEventEmitter";
 import { saveConsole } from "../applicationLog";
 import {
 	Energy_Saving_Update_Func1,
+	onPeriodicNotify,
 	panelSettingsUpdate,
 	remove_appId,
 	TimeSyncStatus,
@@ -374,6 +376,16 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					user_control_params_update2(configJSON);
 
 					break;
+
+				case 49:
+					var datas = {};
+					datas.serial_no = serialNO;
+					datas.setorQuery = payload[i].set_query;
+					datas.data = payload[i].data;
+					// EventEmitter.emit("periodic_notify_config_update", datas);
+					onPeriodicNotify(datas);
+					// console.log("Periodic notify config received", datas);
+					break;
 				case 68:
 					// updateDeviceIPFromDevice(payload[i], serialNO);
 					break;
@@ -430,6 +442,69 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.response_sts = payload[i].data.response_sts;
 					}
 					break;
+
+				case 81:
+					var datas = {};
+
+					if (payload[i].set_query == 0) {
+						datas.serial_no = serialNO;
+						datas.user_index = payload[i].data.user_index;
+						datas.mobile_no_1 = payload[i].data.mobile_no_1;
+						datas.mobile_no_2 = payload[i].data.mobile_no_2;
+						datas.mobile_no_3 = payload[i].data.mobile_no_3;
+						datas.mobile_no_4 = payload[i].data.mobile_no_4;
+						datas.mobile_no_5 = payload[i].data.mobile_no_5;
+						datas.app_id = payload[i].data.app_id;
+					} else {
+						datas.serial_no = serialNO;
+						datas.user_index = payload[i].data.user_index;
+						datas.setorQuery = payload[i].set_query;
+						datas.status = payload[i].data.status;
+						datas.app_id = payload[i].data.app_id;
+					}
+
+					break;
+				// case 82:
+				// 	var datas = {};
+
+				// 	if (payload[i].set_query == 0) {
+				// 	} else {
+				// 		datas.serial_no = serialNO;
+				// 		datas.setorQuery = payload[i].set_query;
+				// 		datas.auth_response = payload[i].data.auth_response;
+				// 		datas.app_id = payload[i].data.app_id;
+				// 	}
+
+				// 	break;
+
+				case 82: {
+					var simdatas = {};
+
+					const decodedData = payload[i].data;
+
+					simdatas.serial_no = serialNO;
+					simdatas.setorQuery = payload[i].set_query;
+					simdatas.sim_status = decodedData.sim_status;
+					simdatas.reason = decodedData.reason;
+					simdatas.app_id = decodedData.app_id;
+					simdatas.call_sms_enable = decodedData.call_sms_enable;
+					simdatas.qry_not = decodedData.qry_not;
+
+					// EventEmitter.emit("SIM_Status_Update", {
+					// 	sim_exists: simdatas.sim_status === 1,
+					// 	sim_status: simdatas.sim_status,
+					// 	reason: simdatas.reason,
+					// 	app_id: simdatas.app_id,
+					// 	call_sms_enable: simdatas.call_sms_enable,
+					// 	qry_not: simdatas.qry_not,
+					// });
+
+					SimStatusHandler(simdatas);
+
+					console.log("SIM authentication message received", simdatas);
+					break;
+				}
+
 				case 84:
 					var datas = {};
 					if (payload[i].set_query == 1) {
