@@ -235,7 +235,7 @@ const DeviceDetailCard = ({
 		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0,
 	);
 	const floatSettings = useSelector(
-		(state) => state.settings_state?.settings_data[serial_no][relayId] ?? {},
+		(state) => state.settings_state?.settings_data[serial_no]?.[relayId] ?? {},
 	);
 	const AppswitchLockStaus = useSelector(
 		(state) => state.settings_state.settings_data?.[serial_no]?.[relayId]?.app_switch_lock,

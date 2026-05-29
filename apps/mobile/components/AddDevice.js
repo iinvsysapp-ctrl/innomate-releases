@@ -677,7 +677,7 @@ const AddDevices = ({ route, navigation }) => {
 			deviceDetailsApiFunc(devicedata).then(async () => {
 				if (productTypeinString == "9") {
 					let thermosettingsPayload = getThermoSettingsPayload();
-					await apiService(thermosettingsPayload);
+					apiService(thermosettingsPayload);
 				}
 
 				const relaySettings = Object.fromEntries(
@@ -1104,7 +1104,6 @@ const AddDevices = ({ route, navigation }) => {
 										if (initialValue?.switches?.length) {
 											setLoader(false);
 										}
-
 										setTempDevice_Id(response?.data?.data?.device_Id);
 										getSwitchTypes();
 										EventEmitter.emit("Device_ID_Update_Function", response?.data?.data);
