@@ -4151,7 +4151,7 @@ const Periodic_SetMsg = async (panel_info, serial_no, productId) => {
 		} else {
 			saveConsole(
 				`Skipping sendMessage: Missing threshold values for relay_rating ${relay_rating}`,
-				data,
+				"",
 				"",
 				"",
 			);

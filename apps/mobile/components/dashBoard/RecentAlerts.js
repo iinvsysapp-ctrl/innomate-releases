@@ -98,100 +98,101 @@ const AlertCard = ({ alert, onAcknowledge, acknowledging }) => {
 	const isLoading = acknowledging === alert.id;
 
 	return (
-		<View
-			{...elementProps(`RecentAlert_${alert.id}`)}
-			style={[styles.card, { backgroundColor: s.cardBg, borderColor: s.border }]}
-		>
-			{/* Row 1: icon | badges + time */}
-			<View style={styles.row1}>
-				<View style={[styles.iconCircle, { backgroundColor: s.iconBg }]}>
-					<WarningIcon color={s.iconColor} width={20} height={20} />
-				</View>
+		<></>
+		// <View
+		// 	{...elementProps(`RecentAlert_${alert.id}`)}
+		// 	style={[styles.card, { backgroundColor: s.cardBg, borderColor: s.border }]}
+		// >
+		// 	{/* Row 1: icon | badges + time */}
+		// 	<View style={styles.row1}>
+		// 		<View style={[styles.iconCircle, { backgroundColor: s.iconBg }]}>
+		// 			<WarningIcon color={s.iconColor} width={20} height={20} />
+		// 		</View>
 
-				<View style={styles.row1Right}>
-					<View style={styles.badgeRow}>
-						<View style={[styles.typeBadge, { backgroundColor: s.typeBg }]}>
-							<Text style={[styles.typeText, { color: s.typeColor }]}>{type}</Text>
-						</View>
-						<View style={[styles.titleBadge, { backgroundColor: theme.colors.card1 }]}>
-							<Text style={[styles.titleText, { color: theme.colors.textPrimary }]}>{subtype}</Text>
-						</View>
-					</View>
+		// 		<View style={styles.row1Right}>
+		// 			<View style={styles.badgeRow}>
+		// 				<View style={[styles.typeBadge, { backgroundColor: s.typeBg }]}>
+		// 					<Text style={[styles.typeText, { color: s.typeColor }]}>{type}</Text>
+		// 				</View>
+		// 				<View style={[styles.titleBadge, { backgroundColor: theme.colors.card1 }]}>
+		// 					<Text style={[styles.titleText, { color: theme.colors.textPrimary }]}>{subtype}</Text>
+		// 				</View>
+		// 			</View>
 
-					<View style={styles.timeCol}>
-						<Text style={[styles.timeText, { color: theme.colors.textSecondary }]}>{full}</Text>
-						<Text style={[styles.timeAgo, { color: theme.colors.textSecondary }]}>{ago}</Text>
-					</View>
-				</View>
-			</View>
+		// 			<View style={styles.timeCol}>
+		// 				<Text style={[styles.timeText, { color: theme.colors.textSecondary }]}>{full}</Text>
+		// 				<Text style={[styles.timeAgo, { color: theme.colors.textSecondary }]}>{ago}</Text>
+		// 			</View>
+		// 		</View>
+		// 	</View>
 
-			{/* Row 2: description */}
-			<Text style={[styles.desc, { color: theme.colors.textPrimary }]}>
-				{alert.content ?? "—"}
-			</Text>
+		// 	{/* Row 2: description */}
+		// 	<Text style={[styles.desc, { color: theme.colors.textPrimary }]}>
+		// 		{alert.content ?? "—"}
+		// 	</Text>
 
-			{/* Row 3: location */}
-			{!!alert.location?.path && (
-				<Text style={[styles.location, { color: theme.colors.textSecondary }]}>
-					{alert.location.path}
-				</Text>
-			)}
+		// 	{/* Row 3: location */}
+		// 	{!!alert.location?.path && (
+		// 		<Text style={[styles.location, { color: theme.colors.textSecondary }]}>
+		// 			{alert.location.path}
+		// 		</Text>
+		// 	)}
 
-			{/* Row 4: device + voltage/current chips + action */}
-			<View style={styles.footerRow}>
-				<View style={styles.footerLeft}>
-					<View style={styles.deviceRow}>
-						<View style={[styles.deviceDot, { backgroundColor: s.dot }]} />
-						<Text style={[styles.deviceId, { color: theme.colors.textSecondary }]}>
-							{alert.device?.name ?? "—"}
-						</Text>
-					</View>
+		// 	{/* Row 4: device + voltage/current chips + action */}
+		// 	<View style={styles.footerRow}>
+		// 		<View style={styles.footerLeft}>
+		// 			<View style={styles.deviceRow}>
+		// 				<View style={[styles.deviceDot, { backgroundColor: s.dot }]} />
+		// 				<Text style={[styles.deviceId, { color: theme.colors.textSecondary }]}>
+		// 					{alert.device?.name ?? "—"}
+		// 				</Text>
+		// 			</View>
 
-					{alert.lastVoltage != null && (
-						<View style={[styles.chip, { backgroundColor: s.typeBg }]}>
-							<Text style={[styles.chipText, { color: s.typeColor }]}>{alert.lastVoltage}V</Text>
-						</View>
-					)}
+		// 			{alert.lastVoltage != null && (
+		// 				<View style={[styles.chip, { backgroundColor: s.typeBg }]}>
+		// 					<Text style={[styles.chipText, { color: s.typeColor }]}>{alert.lastVoltage}V</Text>
+		// 				</View>
+		// 			)}
 
-					{alert.lastCurrent != null && (
-						<View style={[styles.chip, { backgroundColor: s.typeBg }]}>
-							<Text style={[styles.chipText, { color: s.typeColor }]}>{alert.lastCurrent}A</Text>
-						</View>
-					)}
-				</View>
+		// 			{alert.lastCurrent != null && (
+		// 				<View style={[styles.chip, { backgroundColor: s.typeBg }]}>
+		// 					<Text style={[styles.chipText, { color: s.typeColor }]}>{alert.lastCurrent}A</Text>
+		// 				</View>
+		// 			)}
+		// 		</View>
 
-				{alert.acknowledged ? (
-					<View
-						style={[styles.ackBadge, { backgroundColor: theme.colors.greenLight ?? "#DCFCE7" }]}
-					>
-						<Text style={styles.ackText}>✓ Acknowledged</Text>
-					</View>
-				) : (
-					<TouchableOpacity
-						{...elementProps(`RecentAlert_AckBtn_${alert.id}`)}
-						style={[
-							styles.ackBtn,
-							{
-								backgroundColor: theme.colors.primaryBrand,
-								opacity: isLoading || acknowledging ? 0.6 : 1,
-							},
-						]}
-						activeOpacity={0.85}
-						disabled={isLoading || !!acknowledging}
-						onPress={() => onAcknowledge?.(alert.id)}
-					>
-						{isLoading ? (
-							<View style={styles.ackBtnLoading}>
-								<ActivityIndicator size="small" color="#FFFFFF" />
-								<Text style={styles.ackBtnText}>Acknowledging…</Text>
-							</View>
-						) : (
-							<Text style={styles.ackBtnText}>Acknowledge</Text>
-						)}
-					</TouchableOpacity>
-				)}
-			</View>
-		</View>
+		// 		{alert.acknowledged ? (
+		// 			<View
+		// 				style={[styles.ackBadge, { backgroundColor: theme.colors.greenLight ?? "#DCFCE7" }]}
+		// 			>
+		// 				<Text style={styles.ackText}>✓ Acknowledged</Text>
+		// 			</View>
+		// 		) : (
+		// 			<TouchableOpacity
+		// 				{...elementProps(`RecentAlert_AckBtn_${alert.id}`)}
+		// 				style={[
+		// 					styles.ackBtn,
+		// 					{
+		// 						backgroundColor: theme.colors.primaryBrand,
+		// 						opacity: isLoading || acknowledging ? 0.6 : 1,
+		// 					},
+		// 				]}
+		// 				activeOpacity={0.85}
+		// 				disabled={isLoading || !!acknowledging}
+		// 				onPress={() => onAcknowledge?.(alert.id)}
+		// 			>
+		// 				{isLoading ? (
+		// 					<View style={styles.ackBtnLoading}>
+		// 						<ActivityIndicator size="small" color="#FFFFFF" />
+		// 						<Text style={styles.ackBtnText}>Acknowledging…</Text>
+		// 					</View>
+		// 				) : (
+		// 					<Text style={styles.ackBtnText}>Acknowledge</Text>
+		// 				)}
+		// 			</TouchableOpacity>
+		// 		)}
+		// 	</View>
+		// </View>
 	);
 };
 

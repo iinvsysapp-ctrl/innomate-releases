@@ -222,24 +222,24 @@ const deviceLoadingControl_Panel = async (
 const Periodic_SetMsg = async (panel_info, serial_no, productId) => {
 	try {
 		const relay_rating = panel_info?.relay_current_rating_relay_1;
-
-		if (relay_rating) {
-			if (productId == "9") {
-				let { frame, data, trancact } = await volPowCurSetMsg(relay_rating);
-				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
-			}
-			let { frame, data, trancact } = await PeriodicSetMsg(relay_rating, productId);
+		if (productId == "9") {
+			let { frame, data, trancact } = await volPowCurSetMsg(relay_rating);
 			sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
 		} else {
-			saveConsole(
-				`Skipping sendMessage: Missing threshold values for relay_rating ${relay_rating}`,
-				data,
-				"",
-				"",
-			);
+			if (relay_rating) {
+				let { frame, data, trancact } = await PeriodicSetMsg(relay_rating, productId);
+				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
+			} else {
+				saveConsole(
+					`Skipping sendMessage: Missing threshold values for relay_rating ${relay_rating}`,
+					"",
+					"",
+					"",
+				);
+			}
 		}
 	} catch (e) {
-		saveConsole("ERROR IN SENDING MSG 49", e, "", "");
+		saveConsole("ERROR IN SENDING MSG 49", JSON.stringify(e), "", "");
 	}
 };
 const dimerControlUpdateFromDevice = (data) => {
@@ -320,20 +320,6 @@ const PanelInfoUpdate = async (panelDetails) => {
 	if (pairedSerialNo?.serial_no == panelDetails?.serialNo) {
 		setTempPanel_Info(panelDetails);
 		appEventEmitter.emit("panel_info", panelDetails);
-		if (pairedSerialNo?.hardware_type == "9") {
-			const { frame, data, trancact } = await queryThermoSettings();
-			sendSocketIOMessage(
-				frame,
-				panelDetails?.serialNo,
-				undefined,
-				undefined,
-				undefined,
-				84,
-				trancact,
-				data,
-			);
-			// await panelSetMsg(1);
-		}
 		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, pairedSerialNo?.product_Id);
 	}
 
@@ -966,7 +952,11 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 				url: "devices/update-batch-thermo-info",
 				data: apiPayload,
 			};
-			setThermoSettingsPayload(payload);
+			if (getScreenInitalize()) {
+				setThermoSettingsPayload(payload);
+			} else {
+				apiService(payload);
+			}
 		} catch (e) {
 			console.error("error in query 84:", e);
 			console.error("stack:", e?.stack);

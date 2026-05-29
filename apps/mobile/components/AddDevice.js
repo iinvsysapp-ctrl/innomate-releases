@@ -677,7 +677,7 @@ const AddDevices = ({ route, navigation }) => {
 			deviceDetailsApiFunc(devicedata).then(async () => {
 				if (productTypeinString == "9") {
 					let thermosettingsPayload = getThermoSettingsPayload();
-					await apiService(thermosettingsPayload);
+					apiService(thermosettingsPayload);
 				}
 
 				const relaySettings = Object.fromEntries(
