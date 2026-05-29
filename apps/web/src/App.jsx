@@ -11,13 +11,14 @@ import {
 	saveConsole,
 	appEventEmitter,
 	elementProps,
-	GlobalCustomDialog,
 } from "@packages/shared";
 import RouterStack from "./routes/RouterStack";
 import EventEmitter from "./InstantSocket/eventEmitterStore";
 import { ErrorBoundary } from "react-error-boundary";
 import ConfirmationModal from "./components/common/ConformationModel.jsx";
 import { useTheme } from "@innomate/theme";
+import GlobalCustomDialog from "@packages/shared/src/commonService/commonDialogService/DialogBox/popUpConfiguration.jsx";
+// import GlobalCustomDialog from "@packages/shared/src/commonService/commonDialogService/DialogBox/popUpConfiguration.jsx";
 
 export function LoadingFallback() {
 	return (
