@@ -448,6 +448,7 @@ const AddSwitchScreen = ({
 														setOpenDropdown(label);
 													}}
 													items={PRODUCT_TYPE == 1 ? Heaterbrands : Acbrands}
+													dropdownBgColor="card1"
 													onValueChange={(value) => {
 														setFieldValue("brand_name", value);
 														setOpenDropdown(null);
@@ -502,6 +503,7 @@ const AddSwitchScreen = ({
 															onOpen={(label) => setOpenDropdown(label)}
 															placeholder={"Select room size"}
 															items={RoomSize}
+															dropdownBgColor="card1"
 															onValueChange={(value) => {
 																setFieldValue("roomSize", value);
 																setOpenDropdown(null);
