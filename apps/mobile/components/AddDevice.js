@@ -57,6 +57,8 @@ import {
 	setAllDevicesList,
 	getThermoSettingsPayload,
 	setThermoSettingsPayload,
+	appEventEmitter,
+	DialogService,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
@@ -90,7 +92,6 @@ import {
 	MODULE_NUMBER,
 	THREE_PHASE,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass.js";
 import { useDispatch, useSelector } from "react-redux";
 import {
 	appidupdateAPI,
@@ -314,7 +315,6 @@ const AddDevices = ({ route, navigation }) => {
 	}
 
 	let productTypeinString = serial.hardware_type;
-	console.warn("productTypeinString", JSON.stringify(productTypeinString));
 	productTypeinString = String(productTypeinString);
 	var data = {
 		id: _id,
@@ -620,10 +620,11 @@ const AddDevices = ({ route, navigation }) => {
 
 		ConnectionHandler.demolishConnection();
 		SuccessNavigation();
+		setFactoryDefault({});
 	};
 
 	const onSubmit = async (values) => {
-		console.warn("valuesssssssssssss", JSON.stringify(values));
+		// console.warn("valuesssssssssssss", JSON.stringify(values));
 		setIsapicall(true);
 		let panelInfo = getTempPanel_Info();
 		var All_Device = [...associative_devices];
@@ -677,24 +678,18 @@ const AddDevices = ({ route, navigation }) => {
 			deviceDetailsApiFunc(devicedata).then(async () => {
 				if (productTypeinString == "9") {
 					let thermosettingsPayload = getThermoSettingsPayload();
-					await apiService(thermosettingsPayload);
+					apiService(thermosettingsPayload);
 				}
-				const relaySettings = Object.fromEntries(
-					switchesWithAppLock.map((sw) => [
-						sw.switch_id,
-						{
-							app_switch_lock: sw.app_switch_lock,
-						},
-					]),
-				);
 
+				const relaySettings = Object.fromEntries(
+					switchesWithAppLock.map((sw) => [sw.switch_id, { app_switch_lock: sw.app_switch_lock }]),
+				);
 				dispatch(
 					updateAllRelaysSettings({
 						serial_no: serial.serial_no,
 						settings: relaySettings,
 					}),
 				);
-				setFactoryDefault({});
 				setThermoSettingsPayload({});
 			});
 		}
@@ -779,7 +774,6 @@ const AddDevices = ({ route, navigation }) => {
 						settings: relaySettings,
 					}),
 				);
-				setFactoryDefault({});
 			});
 		}
 	};
@@ -984,7 +978,7 @@ const AddDevices = ({ route, navigation }) => {
 					authTimeoutRef.current = null;
 					setIsLoading(false);
 
-					EventEmitter.off("AuthenticationSuccessCheck", AuthSuccessCheck);
+					appEventEmitter.off("AuthenticationSuccessCheck", AuthSuccessCheck);
 					hasShownDialogRef.current = true;
 					DialogService.show({
 						model: 4,
@@ -1111,7 +1105,6 @@ const AddDevices = ({ route, navigation }) => {
 										if (initialValue?.switches?.length) {
 											setLoader(false);
 										}
-
 										setTempDevice_Id(response?.data?.data?.device_Id);
 										getSwitchTypes();
 										EventEmitter.emit("Device_ID_Update_Function", response?.data?.data);
@@ -1187,10 +1180,10 @@ const AddDevices = ({ route, navigation }) => {
 	);
 
 	useEffect(() => {
-		EventEmitter.on("AuthenticationSuccessCheck", AuthSuccessCheck);
+		appEventEmitter.on("AuthenticationSuccessCheck", AuthSuccessCheck);
 
 		return () => {
-			EventEmitter.off("AuthenticationSuccessCheck", AuthSuccessCheck);
+			appEventEmitter.off("AuthenticationSuccessCheck", AuthSuccessCheck);
 		};
 	}, [AuthSuccessCheck]);
 
@@ -1253,7 +1246,7 @@ const AddDevices = ({ route, navigation }) => {
 		auth_res_not_received();
 		EventEmitter.on("Un_registered_serial_number", Un_registered_serial_number_fun);
 		BackHandler.addEventListener("hardwareBackPress", forceBackOff);
-		EventEmitter.on("panel_info", updateSwitches);
+		appEventEmitter.on("panel_info", updateSwitches);
 		return () => {
 			if (authTimeoutRef.current) {
 				clearTimeout(authTimeoutRef.current);
@@ -1261,7 +1254,7 @@ const AddDevices = ({ route, navigation }) => {
 			}
 			BackHandler.removeEventListener("hardwareBackPress", forceBackOff);
 			EventEmitter.off("Un_registered_serial_number", Un_registered_serial_number_fun);
-			EventEmitter.off("panel_info", updateSwitches);
+			appEventEmitter.off("panel_info", updateSwitches);
 		};
 	}, []);
 

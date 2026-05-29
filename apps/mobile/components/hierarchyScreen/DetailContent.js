@@ -11,12 +11,11 @@ import {
 	Platform,
 } from "react-native";
 import { useTheme } from "@innomate/theme";
-import { HierarchyIcon, DeviceIcon, ArrowIcon, useHierarchy, toastShow, VALID_NAME_REGEX, elementProps } from "@packages/shared";
+import { HierarchyIcon, DeviceIcon, ArrowIcon, useHierarchy, toastShow, VALID_NAME_REGEX, elementProps , DialogService } from "@packages/shared";
 import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
 import StatCard from "./StatCard";
 import Breadcrumb from "../BreadCrumb";
 import { rfFromPx } from "../../config/responsiveConvert";
-import DialogService from "../../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { useNavigation } from "@react-navigation/native";
 import FullscreenLoader from "../FullScreenLoader";
 import ErrorTooltip from "../ToolTip"; // ← existing shared tooltip

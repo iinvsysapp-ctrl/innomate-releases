@@ -18,6 +18,7 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { SCENE_LIMIT } from "../../../constant";
 import DimmerSlider from "../../switches/DimmerSlider";
 import { useSelector } from "react-redux";
+import { THERMOSTAT } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function getBadge(name = "") {
@@ -226,12 +227,14 @@ function ConfirmModal({ title, message, onConfirm, onCancel, danger = true, them
 
 // ─── SwitchRow ────────────────────────────────────────────────────────────────
 function SwitchRow({ sw, state, onStateChange, onLevelChange, readOnly = false, theme }) {
+	const isThermostat = sw.switch_type === THERMOSTAT;
+
 	const handleOn = () => {
-		if (readOnly) return;
+		if (readOnly || isThermostat) return;
 		onStateChange(state === true ? null : true);
 	};
 	const handleOff = () => {
-		if (readOnly) return;
+		if (readOnly || isThermostat) return;
 		onStateChange(state === false ? null : false);
 	};
 
@@ -240,7 +243,10 @@ function SwitchRow({ sw, state, onStateChange, onLevelChange, readOnly = false, 
 			className="py-4 border-t first:border-0 first:pt-3"
 			style={{ borderColor: theme.colors.divider1 }}
 		>
-			<div className="flex items-center justify-between gap-3">
+			<div
+				className="flex items-center justify-between gap-3"
+				style={{ opacity: isThermostat ? 0.5 : 1 }}
+			>
 				<div className="min-w-0 flex-1">
 					<div
 						className="text-sm font-semibold truncate"
@@ -328,7 +334,11 @@ function SwitchRow({ sw, state, onStateChange, onLevelChange, readOnly = false, 
 					</div>
 				)}
 			</div>
-
+			{isThermostat && (
+				<p className="mt-1 text-xs" style={{ color: theme.colors.red }}>
+					Scene is currently not available for thermostat
+				</p>
+			)}
 			{sw.is_dimmer_supported && state === true && (
 				<DimmerSlider
 					value={sw.current_level ?? 50}
@@ -600,7 +610,8 @@ function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading })
 
 	return (
 		<div className="flex flex-col h-full">
-			<div className="flex-1 overflow-auto p-6">
+			{/* ── Scrollable body ── */}
+			<div className="flex-1 overflow-y-auto p-6">
 				{/* Header row */}
 				<div className="flex items-center justify-between mb-1">
 					<h1 className="text-2xl font-bold" style={{ color: theme.colors.textPrimary }}>
@@ -622,15 +633,6 @@ function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading })
 							</button>
 						) : (
 							<></>
-							// scenes.length > 0 && (
-							// 	<button
-							// 		onClick={enterDeleteMode}
-							// 		className="px-5 py-2 rounded-full text-sm font-semibold border transition-colors"
-							// 		style={{ borderColor: theme.colors.red, color: theme.colors.red, cursor: "pointer" }}
-							// 	>
-							// 		Delete Scene
-							// 	</button>
-							// )
 						)}
 						<button
 							onClick={onAddScene}
@@ -858,7 +860,7 @@ function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading })
 				)}
 			</div>
 
-			{/* Bottom delete bar – always visible in delete mode */}
+			{/* Bottom delete bar – always visible in delete mode, pinned to bottom */}
 			{deleteMode && (
 				<div
 					className="flex items-center justify-between px-6 py-4 border-t flex-shrink-0"
@@ -981,9 +983,12 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 	};
 
 	return (
-		<div className="flex flex-col h-full overflow-hidden">
-			{/* Header – always visible */}
-			<div className="shrink-0 px-6 pt-6">
+		<div className="flex flex-col h-full">
+			{/* ── Sticky header ── */}
+			<div
+				className="flex-shrink-0 px-6 pt-6 pb-4 border-b"
+				style={{ borderColor: theme.colors.divider1 }}
+			>
 				<div className="flex items-center justify-between mb-1">
 					<div className="flex items-center gap-3">
 						<button
@@ -1062,7 +1067,7 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 						</button>
 					</div>
 				</div>
-				<p className="text-sm mb-4 ml-9" style={{ color: theme.colors.textSecondary }}>
+				<p className="text-sm ml-9" style={{ color: theme.colors.textSecondary }}>
 					Easily control multiple devices at once using a single ON/OFF action.{" "}
 					<span
 						className="underline cursor-pointer"
@@ -1072,7 +1077,10 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 						Click here for more info
 					</span>
 				</p>
+			</div>
 
+			{/* ── Scrollable body ── */}
+			<div className="flex-1 overflow-y-auto px-6 pt-4 pb-6">
 				{/* Scene Name – read-only */}
 				<div className="mb-6 pt-2">
 					<label
@@ -1285,9 +1293,12 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 	const isButtonDisabled = saving || (isEdit ? !canSave : !canCreate);
 
 	return (
-		<div className="flex flex-col h-full overflow-hidden">
-			{/* Header – always visible */}
-			<div className="shrink-0 px-6 pt-6">
+		<div className="flex flex-col h-full">
+			{/* ── Sticky header ── */}
+			<div
+				className="flex-shrink-0 px-6 pt-6 pb-4 border-b"
+				style={{ borderColor: theme.colors.divider1 }}
+			>
 				<div className="flex items-center justify-between mb-1">
 					<div className="flex items-center gap-3">
 						<button
@@ -1334,7 +1345,7 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 						</button>
 					</div>
 				</div>
-				<p className="text-sm mb-4 ml-9" style={{ color: theme.colors.textSecondary }}>
+				<p className="text-sm ml-9" style={{ color: theme.colors.textSecondary }}>
 					Easily control multiple devices at once using a single ON/OFF action.{" "}
 					<span
 						className="underline cursor-pointer"
@@ -1344,7 +1355,10 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 						Click here for more info
 					</span>
 				</p>
+			</div>
 
+			{/* ── Scrollable body ── */}
+			<div className="flex-1 overflow-y-auto px-6 pt-4 pb-6">
 				{/* Scene Name */}
 				<div className="mb-6 pt-2">
 					<label

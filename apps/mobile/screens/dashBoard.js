@@ -29,6 +29,7 @@ import {
 	toastShow,
 	useTheme,
 	elementProps,
+	DialogService,
 } from "@packages/shared";
 import TopCardsSection from "../components/TopCardsSection";
 import EnableScreenSharing from "../components/EnableScreenSharing";
@@ -40,11 +41,11 @@ import {
 	backgroundAction1,
 	localNetworkPermission,
 } from "../Application_Configuration_Modules/Utility_Layer/home_helper";
-import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { AuthContext } from "../Store/context";
 import { useDispatch, useSelector } from "react-redux";
 import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_constants";
 import AppScrollView from "../utils/AppScrollview";
+import { sendMessage } from "../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import { MOBILE_SCREEN_PADDING } from "../utils/Utils";
 
 // Components
@@ -92,10 +93,25 @@ export default function DashboardScreen({ navigation }) {
 
 	useEffect(() => {
 		appEventEmitter.on("fore_logout_out", foreLogoutOut);
+		appEventEmitter.on("SendBLEMessage", sendBLEMessage_Func);
 		return () => {
 			appEventEmitter.off("fore_logout_out", foreLogoutOut);
+			appEventEmitter.off("SendBLEMessage", sendBLEMessage_Func);
 		};
 	}, []);
+
+	const sendBLEMessage_Func = (
+		frame,
+		serial_no,
+		interFace,
+		auth,
+		forceinterface,
+		Msg_Id,
+		Trans_Id,
+		Data,
+	) => {
+		sendMessage(frame, serial_no, interFace, auth, forceinterface, Msg_Id, Trans_Id, Data);
+	};
 
 	const logoutconfirm = async () => {
 		DialogService.hide();

@@ -60,7 +60,13 @@
 // // import OptionsCard from "../components/OptionsCard";
 // import { AuthContext } from "../Store/context";
 // import EventEmitter from "react-native-eventemitter";
-import { appEventEmitter, createNotify, Schedule_update_from_device, elementProps, store } from "@packages/shared";
+import {
+	appEventEmitter,
+	createNotify,
+	Schedule_update_from_device,
+	elementProps,
+	store,
+} from "@packages/shared";
 // import {
 // 	setLoginState,
 // 	setAllDevicesList,
@@ -932,7 +938,7 @@ import { appEventEmitter, createNotify, Schedule_update_from_device, elementProp
 // 			// EventEmitter.on("Schedule_data_setup", Schedule_update_from_device);
 // 			EventEmitter.on("offline_info_json", offline_index_sync_wait);
 // 			EventEmitter.on("frameAck", frameAck);
-// 			EventEmitter.on("removeDevice_redirection", remove_device_func);
+// 			appEventEmitter.on("removeDevice_redirection", remove_device_func);
 // 			EventEmitter.on("alldeviceUpdate", alldeviceUpdate);
 // 			EventEmitter.on("loaderCallFunc", loaderCallFunc);
 // 			EventEmitter.on("deviceAuthStatusCallFunc", deviceAuthStatusCallFunc);
@@ -964,7 +970,7 @@ import { appEventEmitter, createNotify, Schedule_update_from_device, elementProp
 // 				// EventEmitter.off("Schedule_data_setup", Schedule_update_from_device);
 // 				EventEmitter.off("offline_info_json", offline_index_sync_wait);
 // 				EventEmitter.off("frameAck", frameAck);
-// 				EventEmitter.off("removeDevice_redirection", remove_device_func);
+// 				appEventEmitter.off("removeDevice_redirection", remove_device_func);
 // 				EventEmitter.off("alldeviceUpdate", alldeviceUpdate);
 // 				EventEmitter.off("loaderCallFunc", loaderCallFunc);
 // 				EventEmitter.off("deviceAuthStatusCallFunc", deviceAuthStatusCallFunc);

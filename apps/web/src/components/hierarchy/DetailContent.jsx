@@ -3,12 +3,11 @@ import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import Breadcrumb from "../common/BreadCrumb";
 import StatCard from "./StatCard";
-import { HierarchyIcon, DeviceIcon, PlusIcon, ArrowIcon, useHierarchy, toastSuccess, elementProps } from "@packages/shared";
+import { HierarchyIcon, DeviceIcon, PlusIcon, ArrowIcon, useHierarchy, toastSuccess, elementProps , DialogService } from "@packages/shared";
 import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
 import TransparentButton from "../../utils/TransparentButton";
 import { useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
-import DialogService from "../PopUpComponent/popUpClass";
 
 export default function DetailContent({
 	node,

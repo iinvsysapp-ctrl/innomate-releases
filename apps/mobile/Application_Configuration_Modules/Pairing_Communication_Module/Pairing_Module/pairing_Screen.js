@@ -83,7 +83,7 @@ import {
 } from "../config/pairingConfig";
 import { toastShow } from "../../screenComponents/All_toast";
 import { AuthContext } from "../../../Store/context";
-import { getConnectionSuccess, getcrediantial, getDeviceLocation, getFactoryDefault, getRouterIp, setcrediantial, setDeviceLocation, setRouterIp, setSecurity_context, device_config_availbilty, saveConsole, elementProps } from "@packages/shared";
+import { getConnectionSuccess, getcrediantial, getDeviceLocation, getFactoryDefault, getRouterIp, setcrediantial, setDeviceLocation, setRouterIp, setSecurity_context, device_config_availbilty, saveConsole, elementProps , DialogService } from "@packages/shared";
 import {
 	APP_NAME,
 	height,
@@ -128,7 +128,6 @@ const errorLog = "[err ] ";
 const warnLog = "[warn ] ";
 const js = "addNewDevice";
 import KeepAwake from "react-native-keep-awake";
-import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import { connect } from "react-redux";
 import { FONT_FAMILY_REGULAR } from "../../common_constants";
 import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";
