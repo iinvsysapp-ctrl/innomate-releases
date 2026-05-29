@@ -24,8 +24,12 @@ export const DropdownField = ({
 	placeholder,
 	isOpen = false,
 	onOpen,
+	dropdownBgColor,
 }) => {
 	const { theme } = useTheme();
+	const dropdownBackground = dropdownBgColor
+		? theme.colors[dropdownBgColor]
+		: theme.colors.card2;
 	const styles = StyleSheet.create({
 		ModalDropDownView: {
 			alignSelf: "center",
