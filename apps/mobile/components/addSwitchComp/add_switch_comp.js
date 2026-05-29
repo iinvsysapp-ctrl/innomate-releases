@@ -280,6 +280,7 @@ const AddSwitchScreen = ({
 												selectedValue={values.thermostat_id}
 												placeholder={"Select Model Name"}
 												items={mappedThermostatModels}
+												dropdownBgColor="card1"
 												isOpen={openDropdown === "Model Name"}
 												onOpen={(label) => setOpenDropdown(label)} // ← add this
 												onValueChange={(value) => {
