@@ -82,6 +82,7 @@ import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
 import { useTheme } from "@packages/shared/theme";
 import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import TroubleshootSVG from "../../assets/Svg/TroubleshootSVG";
 
 const Switches_Screen = (props) => {
 	const navigation = useNavigation();
@@ -916,6 +917,23 @@ const Switches_Screen = (props) => {
 											onPress: async () => {
 												if (listOfSwitch?.length > 0) {
 													navigation.navigate("SettingsIndex", {
+														room_id,
+														Access,
+														setlistOfDevices,
+														serial_no,
+														product_id,
+													});
+												} else {
+													toastShow("Pair a Device first");
+												}
+											},
+										},
+										{
+											label: "Troubleshoot",
+											icon: TroubleshootSVG,
+											onPress: async () => {
+												if (listOfSwitch?.length > 0) {
+													navigation.navigate("TroubleShootIndex", {
 														room_id,
 														Access,
 														setlistOfDevices,
