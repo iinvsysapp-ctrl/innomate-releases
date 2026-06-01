@@ -1130,6 +1130,7 @@ const SwitchScheduleComponent = (props) => {
 				hpFromPx={hpFromPx}
 				wpFromPx={wpFromPx}
 				serial_no={props.serial_no}
+				deviceId={props.associativeDevice?.device_Id}
 			/>
 		</SafeAreaView>
 	);
