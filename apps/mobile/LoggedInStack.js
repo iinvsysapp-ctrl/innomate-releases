@@ -93,277 +93,278 @@ import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 const Tab = createBottomTabNavigator();
 
 const BottomTabNavigator = () => {
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
-	const { theme } = useTheme();
-	const isTablet = useSelector((state) => state.ui_state.isTablet);
-	const { wpFromPx, hpFromPx } = useResponsive();
+ const app_theme = useSelector((state) => state.ui_state.app_theme);
+ const { theme } = useTheme();
+ const isTablet = useSelector((state) => state.ui_state.isTablet);
+ const { wpFromPx, hpFromPx } = useResponsive();
 
-	return (
-		<Tab.Navigator
-			initialRouteName="Homescreen"
-			screenOptions={{
-				headerShown: false,
-				tabBarShowLabel: false,
-				tabBarStyle: {
-					position: "absolute",
-					backgroundColor: theme.colors.card1,
-					borderWidth: 1,
-					borderColor: app_theme?.mode === "dark" ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.05)",
-					height: hpFromPx(80),
-					paddingBottom: hpFromPx(8),
-					paddingTop: hpFromPx(8),
-					borderTopColor: "transparent",
-					borderRadius: 36,
-					marginHorizontal: 12,
-					marginBottom: 12,
-					shadowColor: "#000",
-					shadowOffset: { width: 0, height: 20 },
-					shadowOpacity: app_theme?.mode === "dark" ? 0.6 : 0.15,
-					shadowRadius: 30,
-					elevation: 25,
-					borderTopWidth: 1,
-				},
-			}}
-		>
-			<Tab.Screen
-				name="DashBoard"
-				component={DashboardScreen}
-				options={{
-					tabBarIcon: ({ focused }) => (
-						<View
-							{...elementProps("Tab_Home_Container")}
-							style={{
-								backgroundColor: focused ? theme.colors.primaryActive : "transparent",
-								borderRadius: wpFromPx(isTablet ? 54 : 48) / 2,
-								alignItems: "center",
-								justifyContent: "center",
-								width: wpFromPx(isTablet ? 54 : 48),
-								height: wpFromPx(isTablet ? 54 : 48),
-							}}
-						>
-							<Home_SVG
-								{...elementProps("Tab_Home_Icon")}
-								Colorvalue={focused ? theme.colors.primaryBrand : theme.colors.textSecondary}
-							/>
-						</View>
-					),
-				}}
-			/>
-			<Tab.Screen
-				name="Apartment"
-				component={DeviceHierarchyScreen}
-				options={{
-					tabBarIcon: ({ focused }) => (
-						<View
-							{...elementProps("Tab_Apartment_Container")}
-							style={{
-								backgroundColor: focused ? theme.colors.primaryActive : "transparent",
-								borderRadius: wpFromPx(isTablet ? 54 : 48) / 2,
-								alignItems: "center",
-								justifyContent: "center",
-								width: wpFromPx(isTablet ? 54 : 48),
-								height: wpFromPx(isTablet ? 54 : 48),
-							}}
-						>
-							<Room_SVG
-								{...elementProps("Tab_Apartment_Icon")}
-								Colorvalue={focused ? theme.colors.primaryBrand : theme.colors.textSecondary}
-							/>
-						</View>
-					),
-				}}
-			/>
-			<Tab.Screen
-				name="Scene"
-				component={Scene_Home}
-				options={{
-					tabBarIcon: ({ focused }) => (
-						<View
-							{...elementProps("Tab_Scene_Container")}
-							style={{
-								backgroundColor: focused ? theme.colors.primaryActive : "transparent",
-								borderRadius: wpFromPx(isTablet ? 54 : 48) / 2,
-								alignItems: "center",
-								justifyContent: "center",
-								width: wpFromPx(isTablet ? 54 : 48),
-								height: wpFromPx(isTablet ? 54 : 48),
-							}}
-						>
-							<SceneSVG
-								{...elementProps("Tab_Scene_Icon")}
-								Colorvalue={focused ? theme.colors.primaryBrand : theme.colors.textSecondary}
-							/>
-						</View>
-					),
-				}}
-			/>
-			<Tab.Screen
-				name="analyticsMain"
-				component={AnalyticsMain}
-				listeners={({ navigation, route }) => ({
-					tabPress: (e) => {
-						setStatisticsFilterData("");
-					},
-				})}
-				options={{
-					tabBarIcon: ({ focused }) => (
-						<View
-							{...elementProps("Tab_Analytics_Container")}
-							style={{
-								backgroundColor: focused ? theme.colors.primaryActive : "transparent",
-								borderRadius: wpFromPx(isTablet ? 54 : 48) / 2,
-								alignItems: "center",
-								justifyContent: "center",
-								width: wpFromPx(isTablet ? 54 : 48),
-								height: wpFromPx(isTablet ? 54 : 48),
-							}}
-						>
-							<Analytics_SVG
-								{...elementProps("Tab_Analytics_Icon")}
-								Colorvalue={focused ? theme.colors.primaryBrand : theme.colors.textSecondary}
-							/>
-						</View>
-					),
-				}}
-			/>
-			<Tab.Screen
-				name="Settings"
-				component={Setting_Screen}
-				options={{
-					tabBarIcon: ({ focused }) => (
-						<View
-							{...elementProps("Tab_Settings_Container")}
-							style={{
-								backgroundColor: focused ? theme.colors.primaryActive : "transparent",
-								borderRadius: wpFromPx(isTablet ? 54 : 48) / 2,
-								alignItems: "center",
-								justifyContent: "center",
-								width: wpFromPx(isTablet ? 54 : 48),
-								height: wpFromPx(isTablet ? 54 : 48),
-							}}
-						>
-							<Settings_SVG
-								{...elementProps("Tab_Settings_Icon")}
-								Colorvalue={focused ? theme.colors.primaryBrand : theme.colors.textSecondary}
-							/>
-						</View>
-					),
-				}}
-			/>
-		</Tab.Navigator>
-	);
+ return (
+  <Tab.Navigator
+   initialRouteName="Homescreen"
+   screenOptions={{
+    headerShown: false,
+    tabBarShowLabel: false,
+    tabBarStyle: {
+     position: "absolute",
+     backgroundColor: theme.colors.card1,
+     borderWidth: 1,
+     borderColor: app_theme?.mode === "dark" ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.05)",
+     height: hpFromPx(80),
+     paddingBottom: hpFromPx(8),
+     paddingTop: hpFromPx(8),
+     borderTopColor: "transparent",
+     borderRadius: 36,
+     marginHorizontal: 12,
+     marginBottom: 12,
+     shadowColor: "#000",
+     shadowOffset: { width: 0, height: 20 },
+     shadowOpacity: app_theme?.mode === "dark" ? 0.6 : 0.15,
+     shadowRadius: 30,
+     elevation: 25,
+     borderTopWidth: 1,
+    },
+   }}
+  >
+   <Tab.Screen
+    name="DashBoard"
+    component={DashboardScreen}
+    options={{
+     tabBarIcon: ({ focused }) => (
+      <View
+       {...elementProps("Tab_Home_Container")}
+       style={{
+        backgroundColor: focused ? theme.colors.primaryActive : "transparent",
+        borderRadius: wpFromPx(isTablet ? 54 : 48) / 2,
+        alignItems: "center",
+        justifyContent: "center",
+        width: wpFromPx(isTablet ? 54 : 48),
+        height: wpFromPx(isTablet ? 54 : 48),
+       }}
+      >
+       <Home_SVG
+        {...elementProps("Tab_Home_Icon")}
+        Colorvalue={focused ? theme.colors.primaryBrand : theme.colors.textSecondary}
+       />
+      </View>
+     ),
+    }}
+   />
+   <Tab.Screen
+    name="Apartment"
+    component={DeviceHierarchyScreen}
+    options={{
+     tabBarIcon: ({ focused }) => (
+      <View
+       {...elementProps("Tab_Apartment_Container")}
+       style={{
+        backgroundColor: focused ? theme.colors.primaryActive : "transparent",
+        borderRadius: wpFromPx(isTablet ? 54 : 48) / 2,
+        alignItems: "center",
+        justifyContent: "center",
+        width: wpFromPx(isTablet ? 54 : 48),
+        height: wpFromPx(isTablet ? 54 : 48),
+       }}
+      >
+       <Room_SVG
+        {...elementProps("Tab_Apartment_Icon")}
+        Colorvalue={focused ? theme.colors.primaryBrand : theme.colors.textSecondary}
+       />
+      </View>
+     ),
+    }}
+   />
+   <Tab.Screen
+    name="Scene"
+    component={Scene_Home}
+    options={{
+     tabBarIcon: ({ focused }) => (
+      <View
+       {...elementProps("Tab_Scene_Container")}
+       style={{
+        backgroundColor: focused ? theme.colors.primaryActive : "transparent",
+        borderRadius: wpFromPx(isTablet ? 54 : 48) / 2,
+        alignItems: "center",
+        justifyContent: "center",
+        width: wpFromPx(isTablet ? 54 : 48),
+        height: wpFromPx(isTablet ? 54 : 48),
+       }}
+      >
+       <SceneSVG
+        {...elementProps("Tab_Scene_Icon")}
+        Colorvalue={focused ? theme.colors.primaryBrand : theme.colors.textSecondary}
+       />
+      </View>
+     ),
+    }}
+   />
+   <Tab.Screen
+    name="analyticsMain"
+    component={AnalyticsMain}
+    listeners={({ navigation, route }) => ({
+     tabPress: (e) => {
+      setStatisticsFilterData("");
+     },
+    })}
+    options={{
+     tabBarIcon: ({ focused }) => (
+      <View
+       {...elementProps("Tab_Analytics_Container")}
+       style={{
+        backgroundColor: focused ? theme.colors.primaryActive : "transparent",
+        borderRadius: wpFromPx(isTablet ? 54 : 48) / 2,
+        alignItems: "center",
+        justifyContent: "center",
+        width: wpFromPx(isTablet ? 54 : 48),
+        height: wpFromPx(isTablet ? 54 : 48),
+       }}
+      >
+       <Analytics_SVG
+        {...elementProps("Tab_Analytics_Icon")}
+        Colorvalue={focused ? theme.colors.primaryBrand : theme.colors.textSecondary}
+       />
+      </View>
+     ),
+    }}
+   />
+   <Tab.Screen
+    name="Settings"
+    component={Setting_Screen}
+    options={{
+     tabBarIcon: ({ focused }) => (
+      <View
+       {...elementProps("Tab_Settings_Container")}
+       style={{
+        backgroundColor: focused ? theme.colors.primaryActive : "transparent",
+        borderRadius: wpFromPx(isTablet ? 54 : 48) / 2,
+        alignItems: "center",
+        justifyContent: "center",
+        width: wpFromPx(isTablet ? 54 : 48),
+        height: wpFromPx(isTablet ? 54 : 48),
+       }}
+      >
+       <Settings_SVG
+        {...elementProps("Tab_Settings_Icon")}
+        Colorvalue={focused ? theme.colors.primaryBrand : theme.colors.textSecondary}
+       />
+      </View>
+     ),
+    }}
+   />
+  </Tab.Navigator>
+ );
 };
 
 export function LoggedInStack() {
-	return (
-		<Stack.Navigator
-			initialRouteName="initalScreen"
-			screenOptions={{
-				headerShown: false,
-				gestureEnabled: true,
-				gestureDirection: "horizontal",
-				cardShadowEnabled: false,
-				detachPreviousScreen: false,
+ return (
+  <Stack.Navigator
+   initialRouteName="initalScreen"
+   screenOptions={{
+    headerShown: false,
+    gestureEnabled: true,
+    gestureDirection: "horizontal",
+    cardShadowEnabled: false,
+    detachPreviousScreen: false,
 
-				cardStyle: {
-					backgroundColor: "rgba(0,0,0,0.5)",
-				},
-				// 👇 Custom transition
-				cardStyleInterpolator: ({ current, layouts }) => {
-					return {
-						cardStyle: {
-							transform: [
-								{
-									translateX: current.progress.interpolate({
-										inputRange: [0, 1],
-										outputRange: [layouts.screen.width, 0], // screen slides in from right
-									}),
-								},
-							],
-						},
-					};
-				},
-				transitionSpec: {
-					open: {
-						animation: "timing",
-						config: { duration: 300, easing: Easing.out(Easing.ease) },
-					},
-					close: {
-						animation: "timing",
-						config: { duration: 300, easing: Easing.out(Easing.ease) },
-					},
-				},
-			}}
-		>
-			<Stack.Screen name="initalScreen" component={BottomTabNavigator} />
-			<Stack.Screen name="Analytics" component={Analytics} />
-			<Stack.Screen name="creatHierarchy" component={HierarchySetup} />
-			<Stack.Screen name="hierarchy" component={ManageHierarchy} />
-			<Stack.Screen name="DashBoard" component={DashboardScreen} />
-			<Stack.Screen name="AddNewDevice" component={AddNewDevice} />
-			<Stack.Screen name="Accounts" component={Accounts} />
-			<Stack.Screen name="Devices" component={Devices} />
-			<Stack.Screen name="Maintenance" component={Maintenance} />
-			<Stack.Screen name="Notification" component={Notification} />
-			<Stack.Screen name="Settings" component={Settings} />
-			<Stack.Screen name="Scheduler" component={Scheduler} />
-			<Stack.Screen name="AddDevice" component={AddDevice} options={{ gestureEnabled: false }} />
-			<Stack.Screen name="ProductSelection" component={Product_Selection} />
-			<Stack.Screen name="UnlinkedDevice" component={Unlinked_Device} />
-			<Stack.Screen name="EditDevice" component={EditDevice} />
-			<Stack.Screen name="Pairing" component={Pairing} />
-			<Stack.Screen name="ShareDevice" component={ShareDevice} />
-			<Stack.Screen name="QRScanner" component={QRScanner_Screen} />
-			<Stack.Screen name="CostSavings" component={CostSavings} />
-			<Stack.Screen name="DeviceMonitoring" component={DeviceMonitoringScreen} />
-			<Stack.Screen name="AlertScreen" component={AlertsScreen} />
-			<Stack.Screen name="SharedScreen" component={SharedScreen} />
-			<Stack.Screen name="TokenEntry" component={TokenEntry} />
-			<Stack.Screen name="PairedDevice" component={PairedDevice} />
-			<Stack.Screen name="UserConfig" component={UserConfig} />
-			<Stack.Screen name="MultiChoice" component={MultiChoice} />
-			<Stack.Screen name="SingleChoice" component={SingleChoice} />
-			<Stack.Screen name="UsageLimit" component={UsageLimit} />
-			<Stack.Screen name="reportScreen" component={Report} />
-			<Stack.Screen name="Energy_Saving" component={Energy_Savings} />
-			<Stack.Screen name="Support" component={Support} />
-			<Stack.Screen name="profileScreen" component={ProfileScreen} />
-			<Stack.Screen name="helpSupport" component={HelpSupport} />
-			<Stack.Screen name="HomeScreen" component={Homes_screen} />
-			<Stack.Screen name="Rooms" component={Rooms_screen} />
-			<Stack.Screen name="Floor" component={Floor_screen} />
-			<Stack.Screen name="Switches" component={Switches_Screen} />
-			<Stack.Screen name="DevicesScreen" component={Devices_Screen} />
-			<Stack.Screen name="userControl" component={UserControl_Screen} />
-			<Stack.Screen name="shareControl" component={ShareControl_Screen} />
-			<Stack.Screen name="editUserControl" component={EditUserControl_Screen} />
-			<Stack.Screen name="SettingsIndex" component={SettingsIndex} />
-			<Stack.Screen name="SettingConfiguration" component={SettingConfiguration} />
-			<Stack.Screen name="FirmwareIndex" component={FirmwareIndex} />
-			<Stack.Screen name="OnTheAir" component={OnTheAir} />
-			<Stack.Screen name="SwitchBoardEdit" component={SwitchBoardEdit} />
-			<Stack.Screen name="createScene" component={Create_Scene_Screen} />
-			<Stack.Screen name="scene" component={Scene_Screen} />
-			<Stack.Screen name="userGuide" component={UserGuide} />
-			<Stack.Screen name="RegionList" component={RegionList} />
-			<Stack.Screen name="TimeZoneList" component={TimezoneList} />
-			<Stack.Screen name="routerList" component={RouterList_Screen} />
-			<Stack.Screen name="selectedRouterList" component={SelectedRouterList_Screen} />
-			<Stack.Screen name="deviceByRouter" component={DevicesByRouter_Screen} />
-			<Stack.Screen name="routerUpdateStatus" component={RouterUpdateStatus_Screen} />
-			<Stack.Screen name="routerUpdateSummary" component={RouterUpdateSummary_Screen} />
-			<Stack.Screen name="activesession" component={ActiveSessions} />
-			<Stack.Screen name="ContactInformation" component={Contactinformation} />
-			<Stack.Screen name="otpScreen" component={OTP_Screen} />
-			<Stack.Screen name="Verification" component={Verification_Screen} />
-			<Stack.Screen name="activeDuration" component={Active_Duration_Screen} />
-			<Stack.Screen name="filter" component={FilterScreen} />
-			<Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} />
+    cardStyle: {
+     backgroundColor: "rgba(0,0,0,0.5)",
+    },
+    // 👇 Custom transition
+    cardStyleInterpolator: ({ current, layouts }) => {
+     return {
+      cardStyle: {
+       transform: [
+        {
+         translateX: current.progress.interpolate({
+          inputRange: [0, 1],
+          outputRange: [layouts.screen.width, 0], // screen slides in from right
+         }),
+        },
+       ],
+      },
+     };
+    },
+    transitionSpec: {
+     open: {
+      animation: "timing",
+      config: { duration: 300, easing: Easing.out(Easing.ease) },
+     },
+     close: {
+      animation: "timing",
+      config: { duration: 300, easing: Easing.out(Easing.ease) },
+     },
+    },
+   }}
+  >
+   <Stack.Screen name="initalScreen" component={BottomTabNavigator} />
+   <Stack.Screen name="Analytics" component={Analytics} />
+   <Stack.Screen name="creatHierarchy" component={HierarchySetup} />
+   <Stack.Screen name="hierarchy" component={ManageHierarchy} />
+   <Stack.Screen name="DashBoard" component={DashboardScreen} />
+   <Stack.Screen name="AddNewDevice" component={AddNewDevice} />
+   <Stack.Screen name="Accounts" component={Accounts} />
+   <Stack.Screen name="Devices" component={Devices} />
+   <Stack.Screen name="Maintenance" component={Maintenance} />
+   <Stack.Screen name="Notification" component={Notification} />
+   <Stack.Screen name="Settings" component={Settings} />
+   <Stack.Screen name="Scheduler" component={Scheduler} />
+   <Stack.Screen name="AddDevice" component={AddDevice} options={{ gestureEnabled: false }} />
+   <Stack.Screen name="ProductSelection" component={Product_Selection} />
+   <Stack.Screen name="UnlinkedDevice" component={Unlinked_Device} />
+   <Stack.Screen name="EditDevice" component={EditDevice} />
+   <Stack.Screen name="Pairing" component={Pairing} />
+   <Stack.Screen name="ShareDevice" component={ShareDevice} />
+   <Stack.Screen name="QRScanner" component={QRScanner_Screen} />
+   <Stack.Screen name="CostSavings" component={CostSavings} />
+   <Stack.Screen name="DeviceMonitoring" component={DeviceMonitoringScreen} />
+   <Stack.Screen name="AlertScreen" component={AlertsScreen} />
+   <Stack.Screen name="SharedScreen" component={SharedScreen} />
+   <Stack.Screen name="TokenEntry" component={TokenEntry} />
+   <Stack.Screen name="PairedDevice" component={PairedDevice} />
+   <Stack.Screen name="UserConfig" component={UserConfig} />
+   <Stack.Screen name="MultiChoice" component={MultiChoice} />
+   <Stack.Screen name="SingleChoice" component={SingleChoice} />
+   <Stack.Screen name="UsageLimit" component={UsageLimit} />
+   <Stack.Screen name="reportScreen" component={Report} />
+   <Stack.Screen name="Energy_Saving" component={Energy_Savings} />
+   <Stack.Screen name="Support" component={Support} />
+   <Stack.Screen name="profileScreen" component={ProfileScreen} />
+   <Stack.Screen name="helpSupport" component={HelpSupport} />
+   <Stack.Screen name="HomeScreen" component={Homes_screen} />
+   <Stack.Screen name="Rooms" component={Rooms_screen} />
+   <Stack.Screen name="Floor" component={Floor_screen} />
+   <Stack.Screen name="Switches" component={Switches_Screen} />
+   <Stack.Screen name="DevicesScreen" component={Devices_Screen} />
+   <Stack.Screen name="userControl" component={UserControl_Screen} />
+   <Stack.Screen name="shareControl" component={ShareControl_Screen} />
+   <Stack.Screen name="editUserControl" component={EditUserControl_Screen} />
+   <Stack.Screen name="SettingsIndex" component={SettingsIndex} />
+   <Stack.Screen name="SettingConfiguration" component={SettingConfiguration} />
+   <Stack.Screen name="FirmwareIndex" component={FirmwareIndex} />
+   <Stack.Screen name="OnTheAir" component={OnTheAir} />
+   <Stack.Screen name="SwitchBoardEdit" component={SwitchBoardEdit} />
+   <Stack.Screen name="createScene" component={Create_Scene_Screen} />
+   <Stack.Screen name="scene" component={Scene_Screen} />
+   <Stack.Screen name="userGuide" component={UserGuide} />
+   <Stack.Screen name="RegionList" component={RegionList} />
+   <Stack.Screen name="TimeZoneList" component={TimezoneList} />
+   <Stack.Screen name="routerList" component={RouterList_Screen} />
+   <Stack.Screen name="selectedRouterList" component={SelectedRouterList_Screen} />
+   <Stack.Screen name="deviceByRouter" component={DevicesByRouter_Screen} />
+   <Stack.Screen name="routerUpdateStatus" component={RouterUpdateStatus_Screen} />
+   <Stack.Screen name="routerUpdateSummary" component={RouterUpdateSummary_Screen} />
+   <Stack.Screen name="activesession" component={ActiveSessions} />
+   <Stack.Screen name="ContactInformation" component={Contactinformation} />
+   <Stack.Screen name="otpScreen" component={OTP_Screen} />
+   <Stack.Screen name="Verification" component={Verification_Screen} />
+   <Stack.Screen name="activeDuration" component={Active_Duration_Screen} />
+   <Stack.Screen name="filter" component={FilterScreen} />
+   <Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} />
+   <Stack.Screen name="GlobalTimezone" component={GlobalTimeZoneScreen} />
 
-			{/* <Stack.Screen name="Verification" component={Verification_Screen} /> */}
+   {/* <Stack.Screen name="Verification" component={Verification_Screen} /> */}
 
-			{/* <Stack.Screen name ='Report_Completed_Screen' component={ReportCompletedScreen} /> */}
-			{/* <Stack.Screen name='BleListeners' component={BleListeners} /> */}
-		</Stack.Navigator>
-	);
+   {/* <Stack.Screen name ='Report_Completed_Screen' component={ReportCompletedScreen} /> */}
+   {/* <Stack.Screen name='BleListeners' component={BleListeners} /> */}
+  </Stack.Navigator>
+ );
 }

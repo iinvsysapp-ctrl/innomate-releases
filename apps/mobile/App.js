@@ -763,7 +763,7 @@ const App = () => {
      "  locationServiceEnabled: " +
      status.locationServiceEnabled,
    );
-   setNetworkStatus(status);
+   //  setNetworkStatus(status);
   });
 
   setTimeout(() => {
@@ -792,7 +792,7 @@ const App = () => {
        "  locationServiceEnabled: " +
        status.locationServiceEnabled,
      );
-     setNetworkStatus(status);
+     //  setNetworkStatus(status);
     })
     .catch((err) => console.log("[NetworkStatus] Error:", err));
   }, 500);
