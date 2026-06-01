@@ -133,7 +133,7 @@ const CURRENCY_SYMBOL = { INR: "₹", USD: "$", EUR: "€", AED: "د.إ" };
 const sym = (c) => CURRENCY_SYMBOL[c] ?? c;
 
 // ─── Step 0: Tariff Review List ───────────────────────────────────────────────
-const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey }) => {
+const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey, onEditTariff }) => {
 	const [tariffs, setTariffs] = useState([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);
@@ -426,6 +426,36 @@ const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey }) => {
 											</span>
 										</div>
 									</div>
+
+									{/* Edit button */}
+									<button
+										type="button"
+										onClick={() => onEditTariff?.(item)}
+										aria-label="Edit tariff"
+										title="Edit this tariff"
+										style={{
+											width: 26,
+											height: 26,
+											borderRadius: 7,
+											border: `1px solid ${theme.colors.primaryBrand}55`,
+											background: `${theme.colors.primaryBrand}12`,
+											display: "flex",
+											alignItems: "center",
+											justifyContent: "center",
+											cursor: "pointer",
+											flexShrink: 0,
+											transition: "background 0.15s",
+										}}
+										onMouseEnter={(e) => { e.currentTarget.style.background = `${theme.colors.primaryBrand}22`; }}
+										onMouseLeave={(e) => { e.currentTarget.style.background = `${theme.colors.primaryBrand}12`; }}
+									>
+										<svg width="11" height="11" viewBox="0 0 24 24" fill="none"
+											stroke={theme.colors.primaryBrand} strokeWidth="2.2"
+											strokeLinecap="round" strokeLinejoin="round">
+											<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+											<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+										</svg>
+									</button>
 
 									{/* Expand toggle */}
 									<button
@@ -1300,10 +1330,13 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 		{ id: 2, from: 101, to: 200, rate: "" },
 	]);
 
+	const [isEditMode, setIsEditMode] = useState(false);
+
 	useEffect(() => {
 		if (!open) return;
 
-		// Reset to review screen each open
+		// Always reset to review screen when modal opens
+		setIsEditMode(false);
 		setStep(0);
 		setSelectedLevel(null);
 		setSelectedNode(null);
@@ -1346,7 +1379,7 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 
 	const canContinue =
 		step === 0
-			? true // "Set up tariff" is always enabled
+			? true
 			: step === 1
 				? !!selectedLevel
 				: step === 2
@@ -1354,37 +1387,54 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 					: slabs.every((s) => s.from !== "" && s.to !== "" && s.rate !== "");
 
 	const handlePrimary = () => {
-		if (step === 0) {
-			setStep(1);
-			return;
-		}
-		if (step < 3) {
-			setStep(step + 1);
-			return;
-		}
-		// Step 3 → save
+		if (step === 0) { setStep(1); return; }
+		if (step < 3)   { setStep(step + 1); return; }
+		// Step 3 → save (same upsert endpoint works for both add & edit)
 		onSave?.({
-			levelType: selectedLevel.value,
-			levelIndex: selectedLevel.index,
-			locationId: selectedNode.id,
-			levelRootId: selectedNode.levelRootId ?? null,
-			locationName: selectedNode.name,
-			locationPath: selectedNode.path,
-			applyToAll: selectedNode.applyToAll ?? false,
+			levelType:    selectedLevel?.value ?? null,
+			levelIndex:   selectedLevel?.index ?? null,
+			locationId:   selectedNode?.id,
+			levelRootId:  selectedNode?.levelRootId ?? null,
+			locationName: selectedNode?.name,
+			locationPath: selectedNode?.path,
+			applyToAll:   selectedNode?.applyToAll ?? false,
 			billMonth,
 			currency,
 			slabs: slabs.map((s) => ({ from: Number(s.from), to: Number(s.to), rate: Number(s.rate) })),
 		});
-		// Bump refreshKey so if user re-opens, Step 0 re-fetches
 		setRefreshKey((k) => k + 1);
 	};
 
 	const handleBack = () => {
-		if (step === 1) {
-			setStep(0);
-			return;
-		} // back to review
+		if (step === 1 || step === 3) { setStep(0); setIsEditMode(false); return; }
 		setStep(step - 1);
+	};
+
+	// Called from TariffReviewStep when user clicks the edit icon on a card
+	const handleEditTariff = (item) => {
+		setIsEditMode(true);
+		// Pre-fill bill month from the config's year + month fields
+		const yr  = item.year  ?? new Date().getFullYear();
+		const mon = item.month ?? (new Date().getMonth() + 1);
+		setBillMonth(`${yr}-${String(mon).padStart(2, "0")}`);
+		setCurrency(item.currency ?? "INR");
+		setSlabs(
+			(item.slabs ?? []).length > 0
+				? item.slabs.map((s, i) => ({
+						id:   Date.now() + i,
+						from: s.from_kwh ?? 0,
+						to:   s.to_kwh === null ? "" : (s.to_kwh ?? ""),
+						rate: s.cost_per_kwh ?? "",
+				  }))
+				: [{ id: Date.now(), from: 1, to: 100, rate: "" }],
+		);
+		setSelectedNode({
+			id:         item.parent_location_id,
+			name:       item.location_name ?? "Selected location",
+			path:       item.location_path ?? "",
+			applyToAll: false,
+		});
+		setStep(3);
 	};
 
 	// Header subtitle
@@ -1452,7 +1502,7 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 						<h2
 							style={{ fontSize: 16, fontWeight: 700, color: theme.colors.textPrimary, margin: 0 }}
 						>
-							{step === 0 ? "Electricity Tariffs" : "Set electricity tariff"}
+							{step === 0 ? "Electricity Tariffs" : isEditMode ? "Edit electricity tariff" : "Set electricity tariff"}
 						</h2>
 						<p style={{ fontSize: 11.5, color: theme.colors.textSecondary, marginTop: 3 }}>
 							{subtitle}
@@ -1525,35 +1575,46 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 				)}
 
 				{/* ── Body ── */}
+				<style>{`
+					@keyframes ccmStepIn {
+						from { opacity: 0; transform: translateY(10px); }
+						to   { opacity: 1; transform: translateY(0);    }
+					}
+				`}</style>
 				<div style={{ flex: 1, overflowY: "auto", padding: "0 20px 14px" }}>
-					{step === 0 ? (
-						<TariffReviewStep theme={theme} userId={userId} refreshKey={refreshKey} />
-					) : step === 1 ? (
-						<LevelPicker
-							theme={theme}
-							levels={levels}
-							selected={selectedLevel}
-							onSelect={setSelectedLevel}
-						/>
-					) : step === 2 ? (
-						<HierarchyPickerForLevel
-							theme={theme}
-							targetLevel={selectedLevel}
-							selected={selectedNode}
-							onSelect={setSelectedNode}
-						/>
-					) : (
-						<TariffEditor
-							theme={theme}
-							location={selectedNode}
-							slabs={slabs}
-							setSlabs={setSlabs}
-							currency={currency}
-							setCurrency={setCurrency}
-							billMonth={billMonth}
-							setBillMonth={setBillMonth}
-						/>
-					)}
+					<div
+						key={step}
+						style={{ animation: "ccmStepIn 0.22s cubic-bezier(0.22,1,0.36,1) both" }}
+					>
+						{step === 0 ? (
+							<TariffReviewStep theme={theme} userId={userId} refreshKey={refreshKey} onEditTariff={handleEditTariff} />
+						) : step === 1 ? (
+							<LevelPicker
+								theme={theme}
+								levels={levels}
+								selected={selectedLevel}
+								onSelect={setSelectedLevel}
+							/>
+						) : step === 2 ? (
+							<HierarchyPickerForLevel
+								theme={theme}
+								targetLevel={selectedLevel}
+								selected={selectedNode}
+								onSelect={setSelectedNode}
+							/>
+						) : (
+							<TariffEditor
+								theme={theme}
+								location={selectedNode}
+								slabs={slabs}
+								setSlabs={setSlabs}
+								currency={currency}
+								setCurrency={setCurrency}
+								billMonth={billMonth}
+								setBillMonth={setBillMonth}
+							/>
+						)}
+					</div>
 				</div>
 
 				{/* ── Footer ── */}
@@ -1668,7 +1729,7 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 							) : (
 								<>
 									<Check size={13} color={canContinue ? "#fff" : theme.colors.textSecondary} />
-									Save tariff
+									{isEditMode ? "Update tariff" : "Save tariff"}
 								</>
 							)}
 						</button>

@@ -1,8 +1,8 @@
 // components/dashboard/CostSavings.jsx
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTheme } from "@innomate/theme";
 import { useNavigate } from "react-router-dom";
-import { elementProps, SettingsIcon } from "@packages/shared";
+import { elementProps, SettingsIcon, getEnergyCost } from "@packages/shared";
 import CostSavingsHeader from "./CostSavings/CostSavingsHeader";
 import SavingsRow from "./CostSavings/SavingsRow";
 import { ROUTE_PATHS } from "../../routes/routePaths";
@@ -10,6 +10,22 @@ import { FONT } from "../../config/fontConfig";
 import CostConfigModal from "./CostSavings/CostConfigModal";
 import { useSelector } from "react-redux";
 import { useCostConfig } from "@packages/shared/src/dashboard/src/hooks/useCostConfig";
+
+// Full month name → 1-based number (matches what the API returns in "month" field)
+const MONTH_TO_NUM = {
+	January: 1, February: 2, March: 3, April: 4, May: 5, June: 6,
+	July: 7, August: 8, September: 9, October: 10, November: 11, December: 12,
+};
+
+/**
+ * Build a Set of "year-month" keys from the saved energy-cost configs.
+ * e.g. { "2026-6", "2026-5" }
+ * A month in that set has an explicit config → show it even if energy = 0.
+ */
+const buildConfiguredKeys = (configs) => {
+	if (!Array.isArray(configs)) return new Set();
+	return new Set(configs.map((c) => `${c.year}-${c.month}`));
+};
 
 // ─── Coin stack icon ──────────────────────────────────────────────────────────
 
@@ -201,16 +217,52 @@ export default function CostSavings({ data, onConfigSaved }) {
 	const { theme } = useTheme();
 	const navigate = useNavigate();
 	const isDark = theme.mode === "dark";
-	const userId = useSelector((s) => s.user_state.profileInfo?._id); // ← pull userId
+	const userId = useSelector((s) => s.user_state.profileInfo?._id);
 
 	const { configOpen, openConfig, closeConfig, saveTariff, saving, saveError } = useCostConfig({
 		userId,
 		onSuccess: onConfigSaved,
-	}); // ← hook
+	});
 
-	const noConfig = data === null;
-	const noData = data?.noData === true;
+	// ── Fetch saved configs to know which months are explicitly configured ──
+	const [configuredKeys, setConfiguredKeys] = useState(new Set());
+	useEffect(() => {
+		if (!userId) return;
+		getEnergyCost(userId).then((res) => {
+			if (res?.success) setConfiguredKeys(buildConfiguredKeys(res.data));
+		});
+	}, [userId]);
+
+	// ── Decide which months to show ──────────────────────────────────────────
+	// Show a month when ANY of these is true:
+	//   1. It has an explicit slab config saved  (configuredKeys hit)
+	//   2. It has non-zero energy consumption    (total_kwh > 0)
+	//   3. It has a non-zero cost amount         (amount raw value > 0)
+	//
+	// Months that are all-zero AND have no config are pre-configuration
+	// historical placeholders — hide them.
+	const visibleData = Array.isArray(data)
+		? data
+				.filter((item) => {
+					const monthNum = MONTH_TO_NUM[item.month];
+					const key = `${item.year}-${monthNum}`;
+					return (
+						configuredKeys.has(key) ||  // explicitly configured month
+						(item.kwh_raw ?? 0) > 0 ||  // has energy consumption
+						(item.amount_raw ?? 0) > 0   // has a cost amount
+					);
+				})
+				// Mark the first visible month — no prior data to compare against
+				.map((item, idx) => ({ ...item, isFirstMonth: idx === 0 }))
+		: data;
+
 	const isLoading = data === undefined;
+	// noConfig: API returned null (empty response) AND no configs saved
+	const noConfig = data === null && configuredKeys.size === 0;
+	// noData: we have data rows but after filtering nothing visible AND configs exist
+	const noData =
+		(data === null && configuredKeys.size > 0) ||
+		(Array.isArray(visibleData) && visibleData.length === 0 && configuredKeys.size > 0);
 
 	return (
 		<>
@@ -236,8 +288,8 @@ export default function CostSavings({ data, onConfigSaved }) {
 					<NoDataState isDark={isDark} onViewConfig={openConfig} />
 				) : (
 					<div className="p-3.5 flex flex-col gap-2.5 h-82.5">
-						{Array.isArray(data) &&
-							data.map((item, i) => <SavingsRow key={i} item={item} theme={theme} />)}
+						{Array.isArray(visibleData) &&
+							visibleData.map((item, i) => <SavingsRow key={i} item={item} theme={theme} />)}
 					</div>
 				)}
 			</div>

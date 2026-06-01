@@ -279,11 +279,35 @@ export const normalizeAlerts = (raw = {}) => {
 		})),
 	};
 };
+const CURRENCY_SYMBOL_MAP = { INR: "₹", USD: "$", EUR: "€", AED: "د.إ" };
+
+/** Map a raw monthly-cost item into the shape SavingsRow expects. */
+const normalizeCostMonth = (item) => {
+	const sym = CURRENCY_SYMBOL_MAP[item.currency] ?? item.currency ?? "";
+	const pct = item.percentage_change ?? 0;
+	const amountNum = num(item.amount);
+	const kwhNum = num(item.total_kwh);
+	return {
+		// keep all raw fields so callers can still access year / month / currency
+		...item,
+		// raw numerics preserved for config-aware filtering in the UI layer
+		amount_raw: amountNum,
+		kwh_raw: kwhNum,
+		// ── UI shape consumed by SavingsRow ──
+		trendUp: pct >= 0,
+		trend: pct !== 0 ? `${Math.abs(pct).toFixed(1)}%` : "—",
+		amount: `${sym}${amountNum.toFixed(2)}`,
+		label: `${kwhNum.toFixed(2)} kWh`,
+		vs: "vs prev month",
+	};
+};
+
 export const normalizeCostSavings = (c = {}) => {
 	if (Array.isArray(c)) {
+		// Return null (→ noConfig state) only when the API gave us nothing at all
 		if (c.length === 0) return null;
-		const hasConsumption = c.some((m) => (m.total_kwh ?? 0) > 0 || (m.amount ?? 0) > 0);
-		return hasConsumption ? c : { noData: true };
+		// Map every item; let CostSavings.jsx decide which ones to display
+		return c.map(normalizeCostMonth);
 	}
 
 	return {

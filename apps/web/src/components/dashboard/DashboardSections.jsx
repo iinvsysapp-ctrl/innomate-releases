@@ -218,7 +218,7 @@ function AppliancesStatus() {
 
 // ─── Root ─────────────────────────────────────────────────────────────────────
 
-const DashboardSections = ({ data, onAcknowledge, acknowledging }) => {
+const DashboardSections = ({ data, onAcknowledge, acknowledging, acknowledgedIds }) => {
 	return (
 		<div
 			className="flex flex-col lg:flex-row lg:items-stretch gap-4"
@@ -230,6 +230,7 @@ const DashboardSections = ({ data, onAcknowledge, acknowledging }) => {
 					alertsData={data?.alerts}
 					onAcknowledge={onAcknowledge}
 					acknowledging={acknowledging}
+					acknowledgedIds={acknowledgedIds}
 				/>
 				<OverallEnergyChart data={data?.energy} />
 				<VoltageMonitoring data={data?.powerChart} />

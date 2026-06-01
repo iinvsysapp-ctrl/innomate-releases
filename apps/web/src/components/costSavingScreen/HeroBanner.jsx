@@ -2,9 +2,19 @@ import { useTheme } from "@innomate/theme";
 
 // ─── HeroBanner ───────────────────────────────────────────────────────────────
 const HeroBanner = ({ months }) => {
-	const totalSaved = "45,600";
-	const savedMonths = months.filter((m) => m.saved).length;
-	const fmt = (n) => "₹" + n.toLocaleString("en-IN");
+	const fmt = (n) => {
+		if (!n && n !== 0) return "—";
+		const num = Number(n);
+		const sym = "₹"; // currency from data could vary; default to ₹ for now
+		return sym + num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+	};
+
+	const monthsWithData = months.filter((m) => (m.amount_raw ?? m.amount ?? 0) > 0);
+	const avgPerMonth =
+		monthsWithData.length > 0
+			? monthsWithData.reduce((s, m) => s + (m.amount_raw ?? m.amount ?? 0), 0) /
+			  monthsWithData.length
+			: 0;
 	const { theme } = useTheme();
 
 	return (
@@ -80,7 +90,9 @@ const HeroBanner = ({ months }) => {
 					<div style={{ fontSize: 10, color: "rgba(255,255,255,0.55)", marginBottom: 3 }}>
 						Avg / Month
 					</div>
-					<div style={{ fontSize: 14, fontWeight: 800, color: "#FFE57A" }}>{fmt(totalSaved)}</div>
+					<div style={{ fontSize: 14, fontWeight: 800, color: "#FFE57A" }}>
+					{monthsWithData.length > 0 ? fmt(avgPerMonth) : "—"}
+				</div>
 				</div>
 				{/* <div style={{ width: 1, background: "rgba(255,255,255,0.2)" }} /> */}
 				{/* <div>

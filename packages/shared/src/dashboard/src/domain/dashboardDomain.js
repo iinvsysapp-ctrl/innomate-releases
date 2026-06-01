@@ -12,6 +12,8 @@ import {
 	getEnergyCostAPI,
 	getEnergyComparisonAPI,
 	addCostSavingsAPI,
+	deleteEnergyCostAPI,
+	backfillEnergyCostAPI,
 	updateAlertAPI,
 } from "../services/dashboardService";
 import {
@@ -198,9 +200,9 @@ export const getEnergyMonitor = async ({
 		return { success: false, message: "Network error" };
 	}
 };
-export const getEnergyCost = async (userId) => {
+export const getEnergyCost = async (userId, { year, month } = {}) => {
 	try {
-		const response = await getEnergyCostAPI(userId);
+		const response = await getEnergyCostAPI({ userId, year, month });
 
 		if (response?.status >= 200 && response?.status <= 299) {
 			return {
@@ -237,12 +239,19 @@ export const addCostConfig = async ({
 	userId,
 	currency,
 	locationId, // → parent_location_id
-	slabs, // [{ from, to, rate }] → mapped to API shape below
+	slabs,      // [{ from, to, rate }] → mapped to API shape below
+	billMonth,  // "YYYY-MM" → split into year + month
 }) => {
+	const [year, month] = billMonth
+		? billMonth.split("-").map(Number)
+		: [new Date().getFullYear(), new Date().getMonth() + 1];
+
 	const body = {
-		userId: userId,
+		userId,
 		currency,
 		parent_location_id: locationId,
+		year,
+		month,
 		slabs: slabs.map((s) => ({
 			from_kwh: s.from,
 			to_kwh: s.to === "" || s.to == null ? null : s.to,
@@ -250,17 +259,13 @@ export const addCostConfig = async ({
 		})),
 	};
 
-	console.log("[addCostConfig] →", body);
-
 	try {
 		const response = await addCostSavingsAPI(body);
-
-		console.log("[addCostConfig] ←", response?.status, response?.data);
 
 		if (response?.status >= 200 && response?.status <= 299) {
 			return {
 				success: true,
-				node: response.data?.node,
+				data: response.data?.data,
 				message: response.data?.message,
 			};
 		}
@@ -270,10 +275,49 @@ export const addCostConfig = async ({
 			message: response?.data?.message ?? "Request failed",
 		};
 	} catch (e) {
-		console.error("[addCostConfig] error:", e);
 		return {
 			success: false,
 			message: e?.response?.data?.message || e?.message || "Network error",
 		};
+	}
+};
+
+export const deleteEnergyCost = async ({ parentLocationId, year, month } = {}) => {
+	try {
+		const response = await deleteEnergyCostAPI({
+			parent_location_id: parentLocationId,
+			year,
+			month,
+		});
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			return {
+				success: true,
+				data: response.data?.data,
+				message: response.data?.message,
+			};
+		}
+
+		return { success: false, message: response?.data?.message ?? "Request failed" };
+	} catch (e) {
+		return { success: false, message: e?.response?.data?.message || e?.message || "Network error" };
+	}
+};
+
+export const backfillEnergyCost = async ({ year, month }) => {
+	try {
+		const response = await backfillEnergyCostAPI({ year, month });
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			return {
+				success: true,
+				data: response.data?.data,
+				message: response.data?.message,
+			};
+		}
+
+		return { success: false, message: response?.data?.message ?? "Request failed" };
+	} catch (e) {
+		return { success: false, message: e?.response?.data?.message || e?.message || "Network error" };
 	}
 };

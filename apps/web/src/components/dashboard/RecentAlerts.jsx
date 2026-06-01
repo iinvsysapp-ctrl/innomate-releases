@@ -333,11 +333,17 @@ const AlertCard = ({ alert, onAcknowledge, acknowledging }) => {
 
 // ─── RecentAlerts ─────────────────────────────────────────────────────────────
 
-const RecentAlerts = ({ alertsData, onAcknowledge, acknowledging }) => {
+const RecentAlerts = ({ alertsData, onAcknowledge, acknowledging, acknowledgedIds }) => {
 	const { theme } = useTheme();
 	const navigate = useNavigate();
 
-	const list = alertsData?.alerts ?? [];
+	const list = (alertsData?.alerts ?? []).map((a) =>
+		// Merge optimistic acknowledgements — flip to acknowledged immediately
+		// without waiting for the re-fetch to complete
+		acknowledgedIds?.has(a.id)
+			? { ...a, acknowledged: true }
+			: a,
+	);
 	const visibleList = list.slice(0, 3);
 	const hiddenCount = (alertsData?.total ?? list.length) - visibleList.length;
 
@@ -513,7 +519,7 @@ const RecentAlerts = ({ alertsData, onAcknowledge, acknowledging }) => {
 					</div>
 				</div>
 			) : (
-				<div className="grid gap-3" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
+				<div className="grid grid-cols-1 lg:grid-cols-1 xl:grid-cols-3 md:grid-cols-3 gap-3">
 					{visibleList.map((alert) => (
 						<AlertCard
 							key={alert.id}

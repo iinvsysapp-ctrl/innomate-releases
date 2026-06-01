@@ -237,26 +237,30 @@ const TreeNode = ({
 						</p>
 						<p style={{ fontSize: FONT.SECONDARY, color: theme.colors.textSecondary }}>
 							{node.type}
-							<span className="lg:hidden">
-								<span className="mx-1">·</span>
-								{node?.total_device_count}
-								<span> Devices</span>
-							</span>
+							{!hideDevices && (
+								<span className="lg:hidden">
+									<span className="mx-1">·</span>
+									{node?.total_device_count}
+									<span> Devices</span>
+								</span>
+							)}
 						</p>
 					</div>
 
 					<div className="flex items-center justify-center gap-1 sm:gap-1.5 shrink-0">
-						<span
-							className="hidden lg:inline-flex rounded-full font-semibold whitespace-nowrap transition-all duration-200 px-1.5 py-0.5 sm:px-2.5 sm:py-1"
-							style={{
-								fontSize: FONT.SECONDARY,
-								backgroundColor: isSelected ? theme.colors.primaryBrand : theme.colors.card2,
-								color: isSelected ? theme.colors.textButton : theme.colors.textSecondary,
-							}}
-						>
-							{node.total_device_count}
-							<span className="hidden sm:inline ml-1"> Devices</span>
-						</span>
+						{!hideDevices && (
+							<span
+								className="hidden lg:inline-flex rounded-full font-semibold whitespace-nowrap transition-all duration-200 px-1.5 py-0.5 sm:px-2.5 sm:py-1"
+								style={{
+									fontSize: FONT.SECONDARY,
+									backgroundColor: isSelected ? theme.colors.primaryBrand : theme.colors.card2,
+									color: isSelected ? theme.colors.textButton : theme.colors.textSecondary,
+								}}
+							>
+								{node.total_device_count}
+								<span className="hidden sm:inline ml-1"> Devices</span>
+							</span>
+						)}
 						<button
 							{...elementProps("TreeNode_Button2")}
 							onClick={(e) => {
@@ -305,6 +309,7 @@ const TreeNode = ({
 										onStoreDevices={onStoreDevices}
 										deviceListeners={deviceListeners}
 										selectedDevice={selectedDevice}
+										hideDevices={hideDevices}
 									/>
 								</div>
 							))}

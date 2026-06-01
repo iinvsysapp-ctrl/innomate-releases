@@ -6,6 +6,8 @@ import DashboardSections from "./../../components/dashboard/DashboardSections";
 import UsersSection from "./../../components/dashboard/UsersSection";
 import HeaderSection from "./../../components/dashboard/HeaderSection";
 import { useCallback, useState } from "react";
+import { updateAlert } from "@packages/shared";
+import { toastShow } from "@packages/shared/src/commonService/toast/All_Toast";
 
 const Home = () => {
 	const { theme } = useTheme();
@@ -30,18 +32,28 @@ const Home = () => {
 			filter: "all",
 		},
 	});
-	const [acknowledging, setAcknowledging] = useState(null);
+	const [acknowledging, setAcknowledging]   = useState(null);
+	// Optimistic set — ids acknowledged this session before the next full refresh
+	const [acknowledgedIds, setAcknowledgedIds] = useState(() => new Set());
 
 	const handleAcknowledge = useCallback(
 		async (alertId) => {
 			if (!alertId || acknowledging) return;
 			setAcknowledging(alertId);
 			try {
-				await acknowledgeAlertAPI(alertId);
-				await refresh();
+				const result = await updateAlert(alertId);
+				if (result.success) {
+					// Optimistically mark acknowledged in local state so the UI
+					// flips immediately without waiting for a full data refresh
+					setAcknowledgedIds((prev) => new Set([...prev, alertId]));
+					toastShow("Alert acknowledged.", "success");
+					// Silently re-fetch alerts in the background to sync server state
+					refresh();
+				} else {
+					toastShow(result.message ?? "Failed to acknowledge alert.");
+				}
 			} catch (err) {
-				console.error("Failed to acknowledge alert:", err);
-				// optional: toast / error UI here
+				toastShow("Network error while acknowledging.");
 			} finally {
 				setAcknowledging(null);
 			}
@@ -67,6 +79,7 @@ const Home = () => {
 				onRefresh={refresh}
 				onAcknowledge={handleAcknowledge}
 				acknowledging={acknowledging}
+				acknowledgedIds={acknowledgedIds}
 			/>
 		</div>
 	);
