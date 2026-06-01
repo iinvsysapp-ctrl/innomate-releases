@@ -25,7 +25,7 @@ const MainLayout = () => {
 
 			<div className="flex flex-col flex-1 min-w-0 overflow-hidden">
 				<Header onMenuClick={() => setIsOpen(true)} />
-				<div className="flex-1 min-h-0  md:pb-4 px-4 lg:px-6 md:py-3 overflow-y-scroll">
+				<div className="flex-1 min-h-0  md:pb-4 px-4 lg:px-6 md:py-4 py-2 overflow-y-scroll">
 					<Outlet />
 				</div>
 			</div>

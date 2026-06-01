@@ -385,6 +385,10 @@ const productTypeDataMap = {
 			setorquery: 0,
 			message: "lock_mode",
 		},
+		{
+			setorquery: 0,
+			message: "thermostat_settings",
+		},
 	],
 
 	default: [],

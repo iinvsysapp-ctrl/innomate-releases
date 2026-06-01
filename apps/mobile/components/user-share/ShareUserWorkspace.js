@@ -1271,11 +1271,11 @@ const styles = StyleSheet.create({
 	treePanel: {
 		flex: 1,
 		borderRadius: BORDER_RADIUS.md,
-		borderWidth: 1,
+		// borderWidth: 1,
 		// borderColor: "#E7E5E4",
 		// backgroundColor: "#FFFFFF",
 		padding: 16,
-		minHeight: "68%",
+		minHeight: "95%",
 		marginTop: MARGIN,
 	},
 	treePanelXl: { flex: 1 },

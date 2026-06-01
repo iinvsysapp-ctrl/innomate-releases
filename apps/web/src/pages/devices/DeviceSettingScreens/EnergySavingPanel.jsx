@@ -2,8 +2,14 @@ import { useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toastShow } from "@packages/shared/src/commonService/toast";
 import { Energy_Saving_Config } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
-import { Energy_Configuration_Feature, updateDeviceSettings, useTheme, elementProps } from "@packages/shared";
+import {
+	Energy_Configuration_Feature,
+	updateDeviceSettings,
+	useTheme,
+	elementProps,
+} from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
+import { FONT } from "../../../config/fontConfig";
 
 const modes = [
 	{
@@ -121,11 +127,13 @@ const EnergySavingPanel = ({
 	}, [enabled, selectedMode]);
 
 	return (
-		<div
-          {...elementProps("EnergySavingPanel_Container")} className="space-y-8">
+		<div {...elementProps("EnergySavingPanel_Container")} className="space-y-8">
 			<div className="flex items-start justify-between">
 				<div>
-					<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold">
+					<h2
+						style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+						className="text-md font-semibold "
+					>
 						Energy Saving
 					</h2>
 					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
@@ -138,7 +146,7 @@ const EnergySavingPanel = ({
 					{...elementProps("EnergySavingPanel_Save_Button")}
 					onClick={handleSave}
 					disabled={isSaveDisabled}
-					className={`px-6 py-2 rounded-full shadow-md transition ${
+					className={`px-6 py-2 rounded-full shadow-md transition cursor-pointer ${
 						isSaveDisabled
 							? "bg-gray-300 text-gray-500 cursor-not-allowed"
 							: "bg-[#c9a35f] text-white hover:opacity-90"
@@ -148,7 +156,10 @@ const EnergySavingPanel = ({
 				</button>
 			</div>
 
-			<div className="flex items-start justify-between">
+			<div
+				className="rounded-3xl p-6 flex items-start justify-between"
+				style={{ backgroundColor: theme.colors.card1 }}
+			>
 				<div className="max-w-xl">
 					<h3
 						style={{ color: theme.colors.textPrimary }}
@@ -169,7 +180,7 @@ const EnergySavingPanel = ({
 						console.log("Toggle Energy Saving:", !enabled);
 						setEnabled((prev) => !prev);
 					}}
-					className={`w-12 h-6 flex items-center rounded-full p-1 transition ${
+					className={`w-12 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
 						enabled ? "bg-[#c9a35f]" : "bg-gray-300"
 					}`}
 				>
@@ -182,7 +193,10 @@ const EnergySavingPanel = ({
 			</div>
 
 			{enabled && (
-				<div className="space-y-6 transition-all duration-300">
+				<div
+					style={{ backgroundColor: theme.colors.card1 }}
+					className="rounded-3xl p-6 space-y-6 transition-all duration-300"
+				>
 					<h3 style={{ color: theme.colors.textPrimary }} className="text-xl font-semibold">
 						Mode Selection
 					</h3>

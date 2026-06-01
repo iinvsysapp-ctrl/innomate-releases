@@ -36,6 +36,7 @@ import {
 } from "@packages/shared";
 import HeaderComponent from "../../components/header_component";
 import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
+import { THERMOSTAT } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -439,7 +440,13 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 																	index === location.switches.length - 1 && { borderBottomWidth: 0 },
 																]}
 															>
-																<View style={{ flexDirection: "row", width: "100%" }}>
+																<View
+																	style={{
+																		flexDirection: "row",
+																		width: "100%",
+																		opacity: sw.switch_type == THERMOSTAT ? 0.5 : 1,
+																	}}
+																>
 																	<View
 																		{...elementProps(`Scene_SwitchInfo_${sw.switch_id}`)}
 																		style={{ width: "60%" }}
@@ -469,15 +476,17 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 																					key={label}
 																					{...elementProps(`Scene_Switch_${sw.switch_id}_${label}`)}
 																					style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
-																					onPress={() =>
-																						handleSelect(
-																							location.location_id,
-																							sw.device_id,
-																							sw.switch_id,
-																							value,
-																							scene_map_id,
-																						)
-																					}
+																					onPress={() => {
+																						sw.switch_type == THERMOSTAT
+																							? toastShow("Scene is currently not available for thermostat")
+																							: handleSelect(
+																									location.location_id,
+																									sw.device_id,
+																									sw.switch_id,
+																									value,
+																									scene_map_id,
+																							  );
+																					}}
 																				>
 																					<View
 																						{...elementProps(`Scene_RadioOuter_${sw.switch_id}_${label}`)}
@@ -504,6 +513,11 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 																		})}
 																	</View>
 																</View>
+																<Text style={{ color: theme.colors.red, fontSize: rfFromPx(12) }}>
+																	{sw.switch_type == THERMOSTAT
+																		? "Scene is currently not available for thermostat"
+																		: ""}
+																</Text>
 																{(sw?.is_dimmer_supported == 1 || sw?.is_dimmer_supported == true) && (
 																	<View style={{}}>
 																		<DimmerControl

@@ -22,6 +22,7 @@ import {
 	setTransaction_info,
 	store,
 	setFactoryParams,
+	DialogService,
 } from "@packages/shared";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 
@@ -46,7 +47,6 @@ import {
 } from "../commonFunctions/CallBack";
 import ConnectionHandler from "../Pairing_Communication_Module/Communication_Module/establish_Communication";
 import { BLE } from "../Pairing_Communication_Module/config/communicationConfig";
-import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import Siri_Shortcuts from "../Component_Layer/SIRI-Shortcuts/SiriHelper";
 import RetrySocketMsg_Timer from "@packages/shared/src/commonService/communicationModule/helper/communicationRetryHelper";
 // import RetryMsg_Timer from "../Pairing_Communication_Module/Communication_Module/retry_Message";

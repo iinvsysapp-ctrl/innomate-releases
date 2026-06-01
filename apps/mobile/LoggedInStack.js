@@ -56,7 +56,7 @@ import Create_Scene_Screen from "./sceneManagement/screens/create_scene_screen.j
 import Scene_Screen from "./sceneManagement/screens/scene_Screen.js";
 // import RegionList from "./components/RegionList.js";
 // import TimezoneList from "./components/TimeZoneList.js";
-import { elementProps } from "@packages/shared";
+import { elementProps, setStatisticsFilterData } from "@packages/shared";
 import UserGuide from "./screens/userGuide/user_guide.js";
 import RegionList from "./components/RegionList.js";
 import TimezoneList from "./components/TimeZoneList.js";
@@ -89,6 +89,8 @@ import TroubleShootIndex from "./screens/settingsModule/TroubleShootIndex.js";
 import TroubleShootProgress from "./screens/settingsModule/TroubleShootProgress.js";
 import TroubleShootActions from "./screens/settingsModule/TroubleShootActions.js";
 import TroubleShootFirmware from "./screens/settingsModule/TroubleShootFirmware.js";
+import FilterScreen from "./Analytics/Components/Filter.js";
+import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 
 const Tab = createBottomTabNavigator();
@@ -201,6 +203,11 @@ const BottomTabNavigator = () => {
 			<Tab.Screen
 				name="analyticsMain"
 				component={AnalyticsMain}
+				listeners={({ navigation, route }) => ({
+					tabPress: (e) => {
+						setStatisticsFilterData("");
+					},
+				})}
 				options={{
 					tabBarIcon: ({ focused }) => (
 						<View
@@ -357,10 +364,10 @@ export function LoggedInStack() {
 			<Stack.Screen name="TroubleShootProgress" component={TroubleShootProgress} />
 			<Stack.Screen name="TroubleShootActions" component={TroubleShootActions} />
 			<Stack.Screen name="TroubleShootFirmware" component={TroubleShootFirmware} />
+			<Stack.Screen name="filter" component={FilterScreen} />
+			<Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} />
 
 			{/* <Stack.Screen name="Verification" component={Verification_Screen} /> */}
-
-			{/* <Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} /> */}
 
 			{/* <Stack.Screen name ='Report_Completed_Screen' component={ReportCompletedScreen} /> */}
 			{/* <Stack.Screen name='BleListeners' component={BleListeners} /> */}
