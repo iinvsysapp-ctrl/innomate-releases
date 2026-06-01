@@ -91,7 +91,9 @@ const HierarchyInputRowInner = forwardRef(
 		const errorBg = theme.colors.redSubtleBg ?? "#FEF2F2";
 		return (
 			<div
-          {...elementProps("HierarchyInputRow_Container")} style={{ position: "relative", paddingLeft, zIndex: 2, isolation: "isolate" }}>
+				{...elementProps("HierarchyInputRow_Container")}
+				style={{ position: "relative", paddingLeft, zIndex: 2, isolation: "isolate" }}
+			>
 				<style>{`
 					@keyframes shakeX {
 						0%, 100% { transform: translateX(0); }
@@ -216,7 +218,7 @@ const HierarchyInputRowInner = forwardRef(
 							className="flex items-center justify-center rounded-full shrink-0 w-6 h-6 md:w-7 md:h-7 cursor-pointer"
 						>
 							<CircleCancelIcon
-								size={25}
+								size={50}
 								bgColor={theme.colors.redSubtleBg}
 								iconColor={theme.colors.red}
 							/>

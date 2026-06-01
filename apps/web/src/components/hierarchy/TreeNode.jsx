@@ -148,8 +148,7 @@ const TreeNode = ({
 	};
 
 	return (
-		<div
-          {...elementProps("TreeNode_Container")} className={depth > 0 ? "ml-2 sm:ml-5" : " "}>
+		<div {...elementProps("TreeNode_Container")} className={depth > 0 ? "ml-2 sm:ml-5" : " "}>
 			<div className="relative">
 				{depth > 0 && (
 					<div className="absolute -left-1.5 sm:-left-3.5 top-4.75 w-1.5 sm:w-3.5 h-px" />
@@ -255,7 +254,9 @@ const TreeNode = ({
 							}}
 						>
 							{node.total_device_count}
-							<span className="hidden sm:inline ml-1"> Devices</span>
+							<span className="hidden sm:inline ml-1">
+								{node.total_device_count > 1 ? "Devices" : "Device"}
+							</span>
 						</span>
 						<button
 							{...elementProps("TreeNode_Button2")}

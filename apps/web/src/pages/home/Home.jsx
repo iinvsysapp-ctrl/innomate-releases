@@ -15,7 +15,11 @@ const Home = () => {
 	const { theme } = useTheme();
 
 	return (
-		<div className="px-4 sm:px-5 " style={{ backgroundColor: theme.colors.background }} {...elementProps("Home_Container")}>
+		<div
+			className="flex flex-col min-h-screen"
+			style={{ backgroundColor: theme.colors.background }}
+			{...elementProps("Home_Container")}
+		>
 			<HeaderSection name={name} theme={theme} />
 			<UsersSection />
 			<DashboardOverview />

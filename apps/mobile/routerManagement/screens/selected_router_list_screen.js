@@ -34,6 +34,8 @@ import {
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import { hasEmoji } from "../../Application_Configuration_Modules/Utility_Layer/helperFunction";
+import HeaderComponent from "../../components/header_component";
+import ButtonComponent from "../../components/btn_Component";
 
 const SelectedRouterList_Screen = ({ navigation, route }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
@@ -408,10 +410,10 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 				backgroundColor: theme.colors.background,
 			}}
 		>
-			<BackIcon_Component
+			<HeaderComponent
 				title={"Router Configuration"}
 				navigation={navigation}
-				{...elementProps("SelectedRouterScreen_BackIcon")}
+				{...elementProps("SelectedRouterScreen_Header")}
 			/>
 
 			{loader && (
@@ -478,7 +480,7 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 				style={{
 					flexDirection: "row",
 					alignItems: "center",
-					bottom: 50,
+					bottom: 20,
 					position: "absolute",
 					flex: 1,
 					justifyContent: "space-around",
@@ -486,28 +488,13 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 					zIndex: 999,
 				}}
 			>
-				<TouchableOpacity
+				<ButtonComponent
 					{...elementProps("SelectedRouterListScreen_ProceedInnerFunction_Button")}
-					style={{
-						backgroundColor: theme.colors.primaryBrand,
-						width: wpFromPx(isTablet ? 150 : 137),
-						height: hpFromPx(isTablet ? 55 : 50),
-						borderRadius: 24,
-						justifyContent: "center",
-						alignItems: "center",
-					}}
+					buttonName="Proceed"
 					onPress={handleProceedInnerFunction}
-				>
-					<Text
-						style={{
-							fontFamily: FONT_FAMILY_REGULAR,
-							color: "#FFF",
-							fontSize: rfFromPx(isTablet ? 20 : 16),
-						}}
-					>
-						Proceed
-					</Text>
-				</TouchableOpacity>
+					backgroundColor={theme.colors.primaryBrand}
+					color={theme.colors.white}
+				/>
 			</View>
 		</SafeAreaView>
 	);

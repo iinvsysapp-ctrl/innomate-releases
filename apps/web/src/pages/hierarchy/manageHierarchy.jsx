@@ -19,7 +19,15 @@ import useBreakpoint from "../../hooks/useBreakpoint";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import ContextMenu from "../../components/common/ContextMenu";
-import { apiService, getBreadcrumb_withoutArrow, getNodeDepth, getRoomTypes, toastSuccess, useHierarchy, elementProps } from "@packages/shared";
+import {
+	apiService,
+	getBreadcrumb_withoutArrow,
+	getNodeDepth,
+	getRoomTypes,
+	toastSuccess,
+	useHierarchy,
+	elementProps,
+} from "@packages/shared";
 import NoHierarchyComponent from "../../components/hierarchy/NoHierarchyComponent";
 import CreateHierarchy from "../../components/hierarchy/CreateHierarchy";
 import { AnimatePresence, motion } from "framer-motion";
@@ -568,7 +576,10 @@ export default function ManageHierarchy() {
 
 	return (
 		<>
-			<div {...elementProps("ManageHierarchy_Container")} className="w-full h-full min-h-0 flex flex-col px-3 sm:px-5">
+			<div
+				{...elementProps("ManageHierarchy_Container")}
+				className="w-full h-full min-h-0 flex flex-col"
+			>
 				<ScreenHeader
 					title="Hierarchy"
 					subtitle={
@@ -578,7 +589,11 @@ export default function ManageHierarchy() {
 						isDesktop ? (
 							<div className="hidden lg:flex h-full items-center gap-5">
 								<div className="flex-1">
-									<Button {...elementProps("ManageHierarchy_ManageSetupButton")} title="Manage Setup" onClick={navigateToSetup} />
+									<Button
+										{...elementProps("ManageHierarchy_ManageSetupButton")}
+										title="Manage Setup"
+										onClick={navigateToSetup}
+									/>
 								</div>
 							</div>
 						) : (
@@ -587,7 +602,7 @@ export default function ManageHierarchy() {
 					}
 				/>
 
-				<div className="flex gap-4 items-start pb-0 h-full min-h-0 mt-3">
+				<div className="flex gap-4 items-start pb-0 h-full min-h-0 mt-4">
 					{/* ── Tree panel ──────────────────────────────────────── */}
 					<div
 						className="flex-1 min-w-0 rounded-2xl shadow-sm overflow-hidden flex flex-col h-full min-h-0 transition-all duration-300 ease-in-out px-4"

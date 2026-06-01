@@ -60,7 +60,7 @@ const Devices = () => {
 					method: "get",
 					url: `v3/shared/location?assignedFrom=${userState?.shareScreen?.user_id}`,
 					data: "",
-			  }
+				}
 			: { method: "get", url: "users/get-hierarchy-level", data: "" };
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
@@ -354,7 +354,7 @@ const Devices = () => {
 	// Render
 	// ─────────────────────────────────────────────────────────────────────────
 	return (
-		<div className="p-5 relative h-[100%] flex flex-col" {...elementProps("Devices_Container")}>
+		<div className="flex flex-col min-h-screen" {...elementProps("Devices_Container")}>
 			{/* ── HEADER ── */}
 			<div className="flex mb-4 justify-between items-start" {...elementProps("Devices_Header")}>
 				<div className="flex flex-row items-start gap-3">
@@ -438,7 +438,8 @@ const Devices = () => {
 						{menuOpen && (
 							<div className="absolute right-0 top-10 z-20 bg-white rounded-2xl shadow-lg w-52 py-2 flex flex-col border border-[rgba(216,210,202,0.6)]">
 								<div
-									className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
+									className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[13px] font-medium"
+									style={{ color: theme.colors.textPrimary }}
 									onClick={() => {
 										enterManageMode();
 										setMenuOpen(false);
@@ -447,7 +448,8 @@ const Devices = () => {
 									Manage Devices
 								</div>
 								<div
-									className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
+									className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[13px] font-medium"
+									style={{ color: theme.colors.textPrimary }}
 									onClick={() => setMenuOpen(false)}
 								>
 									Firmware update
@@ -502,7 +504,7 @@ const Devices = () => {
 					<div className="flex items-center gap-3">
 						{!userState?.shareScreen?.role && (
 							<div
-								className="flex items-center gap-2 rounded-full px-4 h-9 min-w-[350px]"
+								className="flex items-center gap-2 rounded-full px-4 h-9 w-full md:min-w-[350px] md:w-auto"
 								style={{ backgroundColor: theme.colors.secondary }}
 							>
 								<SearchOutlineIcon />
@@ -745,7 +747,7 @@ const Devices = () => {
 							}}
 							{...elementProps("Devices_Button5")}
 						>
-							<CircleCancelIcon size={14} />
+							<CircleCancelIcon size={50} bgColor="None" iconColor={theme.colors.textSecondary} />
 						</button>
 					</div>
 
@@ -864,7 +866,7 @@ const Devices = () => {
 								onClick={() => setActionSidebar(null)}
 								{...elementProps("Devices_Button8")}
 							>
-								<CircleCancelIcon size={14} />
+								<CircleCancelIcon size={50} bgColor="None" iconColor={theme.colors.textSecondary} />
 							</button>
 						</div>
 
