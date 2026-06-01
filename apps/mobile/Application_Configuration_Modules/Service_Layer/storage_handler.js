@@ -1,5 +1,4 @@
-import { saveConsole } from "@packages/shared";
-import { LOG_TYPE, CONSOLE_MODE } from "../commonConfiguration/commonConstants";
+import { log } from "@packages/shared";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import RNFS from "react-native-fs";
 
@@ -10,24 +9,15 @@ import RNFS from "react-native-fs";
  */
 // from common_appStateHandler.js
 const getAsyncStorage = async (getItem_key, Module_Log_Number = "") => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[2],
-		Module_Log_Number,
-		`Data: getAsyncStorage ${getItem_key}`,
-	);
+	log.sys("getAsyncStorage", getItem_key);
 	if (typeof getItem_key === "string") {
 		try {
 			var associativeDevice_data = await AsyncStorage.getItem(getItem_key);
 			associativeDevice_data = JSON.parse(associativeDevice_data);
 			return associativeDevice_data;
 		} catch (err) {
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE[2],
-				Module_Log_Number,
-				`Data: getAsyncStorage update error ${JSON.stringify(err)}`,
-			);
+			log.err("getAsyncStorage update", err);
+			return null;
 		}
 	} else {
 		// saveConsole(
@@ -51,26 +41,16 @@ const setAsyncStorage = async (
 	Module_Log_Number = "",
 ) => {
 	//  saveConsole(":lineNo setAsyncStorage: ", setItem_keys, data, functionCallData);
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[2],
-		Module_Log_Number,
-		`Data: setAsyncStorage ${JSON.stringify(setItem_keys)} ${JSON.stringify(
+	log.sys("setAsyncStorage", { setItem_keys: JSON.stringify(setItem_keys), data2: JSON.stringify(
 			data,
-		)} ${functionCallData}`,
-	);
+		), functionCallData });
 	try {
 		setItem_keys.forEach(async (element, index) => {
 			await AsyncStorage.setItem(setItem_keys[index], JSON.stringify(data[index]));
 		});
 	} catch (err) {
 		// saveConsole(appStateHandlerLog + ":lineNo setAsyncStorage update error", err);
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[2],
-			Module_Log_Number,
-			`Data: setAsyncStorage update error ${JSON.stringify(err)}`,
-		);
+		log.err("setAsyncStorage update", err);
 	}
 };
 
@@ -85,20 +65,10 @@ const setAsyncStorage = async (
 const storeFileData = async (filePath, data, encoding, moduleLogNumber = "") => {
 	return RNFS.writeFile(filePath, data, encoding)
 		.then(() => {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[3],
-				moduleLogNumber,
-				`Data successfully stored at ${filePath}`,
-			);
+			log.sys("successfully stored at", filePath);
 		})
 		.catch((error) => {
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE[6],
-				moduleLogNumber,
-				`Error storing data at ${filePath}: ${error.message}`,
-			);
+			log.err("storing data at", { filePath, error });
 			throw new Error(`Failed to store data: ${error.message}`);
 		});
 };
@@ -123,12 +93,7 @@ const readFileData = async (filePath, parseAsJson = false, moduleLogNumber = "")
 			return fileData;
 		})
 		.catch((error) => {
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE[6],
-				moduleLogNumber,
-				`Error reading file from path ${filePath}: ${error}`,
-			);
+			log.err("reading file from path", { filePath, error });
 			throw error;
 		});
 };

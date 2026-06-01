@@ -31,7 +31,6 @@ const EnableScreenSharing = ({ usersShared }) => {
 	useEffect(() => {
 		const fetchSharedToMe = async () => {
 			const result = await getSharedToMe();
-			console.error("Shared To Me Result:", result);
 			setData(result ?? []);
 		};
 		fetchSharedToMe();

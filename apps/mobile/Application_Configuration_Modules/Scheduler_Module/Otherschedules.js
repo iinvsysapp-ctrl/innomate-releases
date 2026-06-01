@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, SafeAreaView, TouchableOpacity, Pressable } from "react-native";
 import { PRIMARY, height, width } from "../../config/theme";
 import ToggleSwitch from "toggle-switch-react-native";
-import { saveConsole, scheduleEndTime_Func, elementProps } from "@packages/shared";
+import { log, scheduleEndTime_Func, elementProps } from "@packages/shared";
 import { toastShow } from "../screenComponents/All_toast";
 import Globalstrings from "../Localisation/Localisation";
 import { PRODUCT_TYPE } from "../../constants";
@@ -14,7 +14,7 @@ const Otherschedules = (props) => {
 	var len = data.filter(function (element) {
 		return element.appid != props.appid;
 	});
-	saveConsole("props in other schedules", len, props, typeof props.appid);
+	log.sys("props in other schedules", { len, props, appidType: typeof props.appid });
 	const handlemodify = () => {
 		toastShow(Globalstrings.CanModifyOtherUserSchedule);
 	};

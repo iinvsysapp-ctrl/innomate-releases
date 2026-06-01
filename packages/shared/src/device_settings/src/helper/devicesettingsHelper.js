@@ -1,46 +1,12 @@
+// // import { MODULE_NUMBER, // // 	auto_OnOff_Temperature, // // 	let_quiet_mode, // // 	deviceFactoryReset, // // 	Energy_Configuration_Feature, // // 	Energy_driver_Config_Data, // // 	// // 	Globalstrings, // // 	toastShowONOFF, // // 	storage, // // 	// getSwitchesDetails_Temp, // // 	updateDeviceSettings, // // } from "@packages/shared";
 // // import {
-// // 	auto_OnOff_Temperature,
-// // 	let_quiet_mode,
-// // 	deviceFactoryReset,
-// // 	Energy_Configuration_Feature,
-// // 	Energy_driver_Config_Data,
-// // 	saveConsole,
-// // 	Globalstrings,
-// // 	toastShowONOFF,
-// // 	storage,
-// // 	// getSwitchesDetails_Temp,
-// // 	updateDeviceSettings,
-// // } from "@packages/shared";
-// // import {
-// // 	getAllDeviceList,
-// // 	getRouterConnectionStatus,
-// // 	getRouterdetails,
-// // 	getTransaction,
-// // 	getTransaction_info,
-// // 	setGeyserSocketTemp,
-// // 	setIsModifyRouter,
-// // 	setRouterdetails,
-// // 	setSelectedDeviceinPojo,
-// // 	setTransaction_info,
-// // 	store,
-// // } from "@packages/shared";
+// // 	getAllDeviceList, // // 	getRouterConnectionStatus, // // 	getRouterdetails, // // 	getTransaction, // // 	getTransaction_info, // // 	setGeyserSocketTemp, // // 	setIsModifyRouter, // // 	setRouterdetails, // // 	setSelectedDeviceinPojo, // // 	setTransaction_info, // // 	store, // // } from "@packages/shared";
 
 // import {
-// 	findIndexConfig,
-// 	getAllDeviceList,
-// 	getSwitchesDetails_Temp,
-// 	saveConsole,
-// 	store,
-// 	time_sync_request,
-// 	// updateDeviceSettings,
-// } from "@packages/shared";
+// 	findIndexConfig, // 	getAllDeviceList, // 	getSwitchesDetails_Temp, // 	// 	store, // 	time_sync_request, // 	// updateDeviceSettings, // } from "@packages/shared";
 
 import { findIndexConfig } from "../../../commonService/helper/common_helper";
-import {
-	CONSOLE_MODE,
-	LOG_TYPE,
-	MODULE_NUMBER,
-} from "../../../commonService/commonConfiguration/commonConstants";
+import { MODULE_NUMBER } from "../../../commonService/commonConfiguration/commonConstants";
 import { sendSocketIOMessage } from "../../../commonService/messageTransfer/sendSocketIOMessage";
 import { updateDeviceSettings } from "../../../commonService/redux/slice/settings_slice";
 import {
@@ -54,7 +20,7 @@ import {
 	setTransaction_info,
 } from "../../../commonService/commonPojo/common_pojo";
 
-import { saveConsole } from "../../../commonService/applicationLog/console";
+import { log } from "../../../commonService/applicationLog";
 import {
 	app_id_encode,
 	auto_OnOff_Temperature,
@@ -120,12 +86,7 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 	// const dispatch = store.dispatch;
 	const dispatch = useDispatch();
 
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[8] + "15",
-		`Data: ${JSON.stringify(updatedData)}`,
-	);
+	log.sys("REDIRECT BUTTON FUNC", updatedData);
 
 	const { Key, updatedValue } = updatedData;
 
@@ -387,7 +348,7 @@ const receiveFrameAck = async (ack, serialNo) => {
 
 		if (device?.name) {
 		} else {
-			saveConsole("Missing device info during Siri removal", factory_params);
+			log.sys("MISSING DEVICE INFO DURING SIRI REMOVAL", factory_params);
 		}
 		remove_schedule(factory_params.deviceIDLocal);
 		// remove_geyzerdata(factory_params.deviceIDLocal);
@@ -412,12 +373,7 @@ const receiveFrameAck = async (ack, serialNo) => {
 	} else if (trans_id == ack && serialNo == serial_no) {
 		setTransaction_info({});
 	} else {
-		saveConsole(
-			LOG_TYPE[1],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[8] + "44",
-			`Data: transactionID ${transactionID} ` + `ack ${ack}`,
-		);
+		log.sys("RECEIVE FRAME ACK MISMATCH", { transactionID, ack });
 	}
 };
 
@@ -448,12 +404,7 @@ const getTimezoneOffsetHours = (timeZone) => {
 };
 
 const TimeSyncStatus = async (data, forceSet = 0) => {
-	saveConsole(
-		LOG_TYPE[1],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[19] + "101",
-		`TimeSyncStatus message recieved to app from device ${JSON.stringify(data)}`,
-	);
+	log.sys("TIMESYNCSTATUS RECEIVED FROM DEVICE", data);
 
 	if (data) {
 		if (!forceSet) {
@@ -560,12 +511,7 @@ const remove_schedule = async (serial_no) => {
 
 const user_control_params_update2 = async (data) => {
 	try {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[8] + "40",
-			`Data: ${JSON.stringify(data)}`,
-		);
+		log.sys("USER CONTROL PARAMS UPDATE", data);
 
 		let associative_devices = await getAllDeviceList();
 		const ind = findIndexConfig(associative_devices, data.serial_no);
@@ -595,18 +541,12 @@ const user_control_params_update2 = async (data) => {
 			);
 		}
 	} catch (error) {
-		saveConsole("error", "user_control_params_update2", MODULE_NUMBER[8] + "ERR", error);
+		log.err("USER CONTROL PARAMS UPDATE2", error);
 	}
 };
 
 const updateNewOfflineBuffer = async (storageData) => {
-	//  saveConsole(" api buffer storage", storageData);
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[7] + "4",
-		`Data : ${JSON.stringify(storageData)}`,
-	);
+	log.sys("UPDATE NEW OFFLINE BUFFER", storageData);
 	// var offline_buffer_api = await getoffline_buffer_api();
 	//  offline_buffer_api.push(data);
 	//  saveConsole("storageData ------------->", storageData);
@@ -621,12 +561,7 @@ const updateNewOfflineBuffer = async (storageData) => {
 const api_buffer_storage = async (data) => {
 	try {
 		var offline_buffer_api = await getoffline_buffer_api();
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[7] + "7",
-			`Data : ${JSON.stringify(data)} Offline_buffer_api : ${JSON.stringify(offline_buffer_api)}`,
-		);
+		log.sys("API BUFFER STORAGE", { data, offline_buffer_api });
 		if (Array.isArray(offline_buffer_api)) {
 			offline_buffer_api.push(data);
 			setoffline_buffer_api(offline_buffer_api);
@@ -638,38 +573,20 @@ const api_buffer_storage = async (data) => {
 			);
 		}
 	} catch (err) {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[7] + "8",
-			`Data : ${JSON.stringify(err)}`,
-		);
+		log.err("API BUFFER STORAGE", err);
 	}
 };
 
 const offline_replace_storage = async (geyser_data) => {
-	//  saveConsole("geyser_data ====> calling.....", geyser_data);
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[7] + "1",
-		`Data : ${JSON.stringify(geyser_data)}`,
-	);
+	log.sys("OFFLINE REPLACE STORAGE", geyser_data);
 	var buffer = await getoffline_buffer_api();
-	//  saveConsole("buffer.length", buffer.length);
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[7] + "2",
-		`Data length : ${buffer.length} Data : ${JSON.stringify(buffer)}`,
-	);
+	log.sys("OFFLINE BUFFER", { length: buffer.length, buffer });
 	if (buffer.length) {
 		var index = buffer?.findIndexConfig(
 			(element, index) =>
 				element.data.serial_no == geyser_data.data.serial_no && element.id == geyser_data.id,
 		);
-		// saveConsole("index buffer  ==> ", index);
-		saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[7] + "3", `Data : ${index}`);
+		log.sys("OFFLINE BUFFER INDEX", index);
 		if (index != -1) {
 			Object.assign(buffer[index].data, geyser_data.data);
 
@@ -706,12 +623,7 @@ const settings_API_update_func1 = async (updateValue) => {
 
 		// ── Case 3: Server error response ────────────────────────
 		if (response?.data?.status_code === 1001) {
-			saveConsole(
-				infoLog,
-				fileName,
-				"serialNumberUnauthorisedByServer called by API ",
-				updateValue?.serial_no,
-			);
+			log.sys("SERIAL NUMBER UNAUTHORIZED BY SERVER", updateValue?.serial_no);
 		} else {
 			// store in buffer for retry
 			api_buffer_storage({
@@ -816,12 +728,7 @@ const SwitchButtonFunc1 = async (updatedData, viewId, elementId) => {
 };
 
 export const remove_appId = async (data, serial_no) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[13] + "18",
-		`Data: Remove app id response recieved from the device ${JSON.stringify(data)} ${serial_no}`,
-	);
+	log.sys("REMOVE APP ID RESPONSE FROM DEVICE", { data, serial_no });
 	if (data.remove_status) {
 		try {
 			appEventEmitter.emit(
@@ -835,12 +742,7 @@ export const remove_appId = async (data, serial_no) => {
 			);
 			// remove_device_var ? clearTimeout(remove_device_var) : null;
 		} catch (e) {
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[13] + "19",
-				`Error : Error occured in  Remove app_Id response ${JSON.stringify(e)}`,
-			);
+			log.err("REMOVE APP ID RESPONSE", e);
 		}
 	}
 };
@@ -997,22 +899,12 @@ export const remove_device_callback = (time, serial_no) => {
 		// 	serial_no: remove_device_serial_no,
 		// 	alertType: 2,
 		// });
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[13] + "30",
-			`Data: Remove device fallback executed ${serial_no}`,
-		);
+		log.sys("REMOVE DEVICE FALLBACK EXECUTED", serial_no);
 	}, time);
 };
 export const remove_device_func_panel = async (data, data1, _id) => {
 	try {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[13] + "31",
-			`Data: Remove Device Func ${JSON.stringify(data)} ${JSON.stringify(data1)}`,
-		);
+		log.sys("REMOVE DEVICE FUNC", { data, data1 });
 		var alldevice = await getAllDeviceList();
 
 		let selectedDeviceIndex = findIndexConfig(alldevice, data?.serial_no);
@@ -1039,12 +931,7 @@ export const remove_device_func_panel = async (data, data1, _id) => {
 				alldevice[SELECTED_device].token_key,
 				1,
 			);
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[13] + "32",
-				`Data: Remove Device Removing appid ${JSON.stringify(data0)}`,
-			);
+			log.sys("REMOVE DEVICE REMOVING APPID", data0);
 			sendSocketIOMessage(
 				frame,
 				alldevice[SELECTED_device].serial_no,
@@ -1104,7 +991,7 @@ export const remove_device_func_panel = async (data, data1, _id) => {
 		// 		});
 		// }
 	} catch (err) {
-		saveConsole("ERROR IN remove_device_func_panel", err);
+		log.err("REMOVE DEVICE FUNC PANEL", err);
 	}
 };
 

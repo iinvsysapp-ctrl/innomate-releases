@@ -201,7 +201,6 @@ const SceneCard = ({
 	theme,
 	isTriggering,
 }) => {
-	console.error("Rendering SceneCard for", JSON.stringify(item));
 	const scaleAnim = useRef(new Animated.Value(1)).current;
 
 	const handlePressIn = () => {
@@ -454,7 +453,7 @@ const Scene_Home = () => {
 		if (!id || triggeringSceneId) return;
 		setTriggeringSceneId(id);
 		setScenes((prev) => prev.map((s) => (s._id === id ? { ...s, started: !s.started } : s)));
-		console.error("Starting scene with ID:", id, userDetails);
+
 		try {
 			await sceneListCreation(id, userDetails);
 		} finally {

@@ -5,7 +5,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import CONFIG from "./constant";
-import { storage, socketioIntialize_Func, saveConsole, appEventEmitter, elementProps } from "@packages/shared";
+import { storage, socketioIntialize_Func, log, appEventEmitter, elementProps } from "@packages/shared";
 import RouterStack from "./routes/RouterStack";
 import EventEmitter from "./InstantSocket/eventEmitterStore";
 import GlobalCustomDialog from "./components/PopUpComponent/popupComponent.jsx";
@@ -143,7 +143,7 @@ function App() {
 		try {
 			socketioIntialize_Func();
 		} catch (e) {
-			saveConsole("Error initializing socket connection", String(e?.message || e), "", "");
+			log.err("Error initializing socket connection", e);
 		}
 
 		const clearSessionAndResetApp = async (alertMessage) => {

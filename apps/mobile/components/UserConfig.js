@@ -1,17 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-	View,
-	Text,
-	TextInput,
-	TouchableOpacity,
-	SafeAreaView,
-	ScrollView,
-	Keyboard,
-	Switch,
-	TouchableWithoutFeedback,
-	BackHandler,
-	StyleSheet,
-} from "react-native";
+import { MODULE_NUMBER, View, Text, TextInput, TouchableOpacity, SafeAreaView, ScrollView, Keyboard, Switch, TouchableWithoutFeedback, BackHandler, StyleSheet, } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import BackIcon from "../Application_Configuration_Modules/screenComponents/BackIcon";
@@ -19,62 +7,23 @@ import { Formik } from "formik";
 import * as Yup from "yup";
 import { StackActions } from "@react-navigation/native";
 import {
-	deviceConfig,
-	elementProps,
-	getAuthStatus,
-	getQuite_LED_MODE,
-	saveConsole,
-	setBluetoothId,
-	setConnectionSuccess,
-	setDeviceIp,
-	setFactoryDefault,
-	setRouterIp,
-	store,
-} from "@packages/shared";
+	deviceConfig, elementProps, getAuthStatus, getQuite_LED_MODE, log, setBluetoothId, setConnectionSuccess, setDeviceIp, setFactoryDefault, setRouterIp, store, } from "@packages/shared";
 import {
-	ASHCOLOR,
-	BUTTON_BACKGROUND_COLOR,
-	BUTTON_BORDER_COLOR,
-	BUTTON_TEXT_COLOR,
-	COLORED_TEXT,
-	COLOR_1,
-	COLOR_2,
-	PRIMARY,
-	PRIMARY_COLOR,
-	SECONDARY,
-	SECONDARY_COLOR,
-	text_color,
-} from "../config/theme";
+	ASHCOLOR, BUTTON_BACKGROUND_COLOR, BUTTON_BORDER_COLOR, BUTTON_TEXT_COLOR, COLORED_TEXT, COLOR_1, COLOR_2, PRIMARY, PRIMARY_COLOR, SECONDARY, SECONDARY_COLOR, text_color, } from "../config/theme";
 import { sendMessage } from "../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import CheckBox from "@react-native-community/checkbox";
 import {
-	offline_buffer_storage,
-	offline_replace_storage,
-} from "../Application_Configuration_Modules/commonFunctions/offlineBuffer";
+	offline_buffer_storage, offline_replace_storage, } from "../Application_Configuration_Modules/commonFunctions/offlineBuffer";
 import {
-	device_details_update_api,
-	device_details_overall_editAPI,
-} from "../Application_Configuration_Modules/api/auth/http_api";
+	device_details_update_api, device_details_overall_editAPI, } from "../Application_Configuration_Modules/api/auth/http_api";
 import withPreventDoubleClick from "../Application_Configuration_Modules/commonScreen/withPreventDoubleClick";
 import {
-	Low_Temperature,
-	High_Temperature,
-	Duration,
-	Default_HighTemperature,
-	Default_Duration_ON,
-	Default_LowTemperature,
-	Default_Duration_OFF,
-	Default_Infinity_Toggle,
-} from "../constants";
+	Low_Temperature, High_Temperature, Duration, Default_HighTemperature, Default_Duration_ON, Default_LowTemperature, Default_Duration_OFF, Default_Infinity_Toggle, } from "../constants";
 import AntDesign from "react-native-vector-icons/AntDesign";
 import EventEmitter from "react-native-eventemitter";
 import { ActivityIndicator } from "react-native";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import {
-	CONSOLE_MODE,
-	LOG_TYPE,
-	MODULE_NUMBER,
-} from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
+import { } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 const PINexp = /^([0-9]{4})$/;
@@ -276,12 +225,7 @@ const UserConfig = ({ route, navigation }) => {
 						// saveConsole("device_details_update_api success");
 					} else if (response.status_code == 1001) {
 						// serialNumberUnauthorisedByServer(data?.serial_no);
-						saveConsole(
-							infoLog,
-							fileName,
-							"serialNumberUnauthorisedByServer called by API ",
-							data?.serial_no,
-						);
+						log.sys("serialNumberUnauthorisedByServer called by API", data?.serial_no);
 					} else {
 						await offline_replace_storage({
 							data: deviceDetailsAPI_Input,
@@ -476,12 +420,7 @@ const UserConfig = ({ route, navigation }) => {
 		navigation.navigate("Home");
 	};
 	useEffect(() => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[8] + "37",
-			`Data: ${JSON.stringify(route?.params)}`,
-		);
+		log.sys("Data", route?.params);
 		EventEmitter.on("Un_registered_serial_number", Un_registered_serial_number_fun);
 		BackHandler.addEventListener("hardwareBackPress", goBack);
 		return () => {

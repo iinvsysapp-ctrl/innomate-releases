@@ -20,10 +20,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import LightbulbIdeasIcon from "../../assets/Svg/LightbulbIdeasIcon";
 import Ionicons from "react-native-vector-icons/MaterialCommunityIcons";
-import {
-	apiService,
-	elementProps
-} from "@packages/shared";
+import { apiService, elementProps } from "@packages/shared";
 
 const SmartScene_Component = ({ navigation }) => {
 	const [scenes, setScenes] = useState([]);
@@ -65,7 +62,6 @@ const SmartScene_Component = ({ navigation }) => {
 
 	// Main function
 	const getSceneList_SerialNo = async (sceneId) => {
-		console.error("Scene list creation initiated for scene ID:", userDetails);
 		sceneListCreation(sceneId, userDetails);
 	};
 

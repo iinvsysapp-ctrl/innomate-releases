@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
-import { saveConsole, storage } from "@packages/shared";
+import { log, storage } from "@packages/shared";
 import { toastShow } from "../screenComponents/All_toast";
 import EventEmitter from "react-native-eventemitter";
 import { PRODUCT_TYPE } from "../../constants";
@@ -24,14 +24,10 @@ axios.interceptors.request.use(async (config) => {
 				config.headers.Authorization = `Bearer ${token}`;
 			}
 		}
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[3],
-			MODULE_NUMBER[21] + "10",
-			`API REQUEST HEADERS:
-			URL: ${config.baseURL || ""}${config.url}
-			AUTHORIZATION: ${config.headers.Authorization ? "SET" : "NOT SET"}
-			X-Request-Id: ${config.headers["X-Request-Id"]}`,
+		log.req(
+			config.baseURL || config.url || "",
+			config.headers["X-Request-Id"],
+			config.data ? JSON.stringify(config.data) : "",
 		);
 	} catch (e) {
 		console.log(e);
@@ -47,23 +43,14 @@ axios.interceptors.response.use(
 		if (res?.status >= 200 && res?.status < 300) {
 			const responseUrl = `${res.config.baseURL || ""}${res.config.url}`;
 			const requestId = res.config.headers["x-request-id"] || res.config.headers["X-Request-Id"];
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[3],
-				MODULE_NUMBER[21] + "11",
-				`API RESPONSE: 
-				STATUS: ${res?.status}
-				URL: ${responseUrl}
-				X-Request-Id: ${requestId}
-				DATA: ${JSON.stringify(res?.data)} `,
-			);
+			log.res(responseUrl, requestId, res.data ? JSON.stringify(res.data) : "");
 			return res;
 		}
 		return null; // Block any non-2xx even if it comes in "success"
 	},
 	async (error) => {
 		try {
-			saveConsole("ERROR in axios INTERCEPTOR", error);
+			log.sys("INTERCEPTOR", error);
 
 			const responseUrl = error?.config
 				? `${error.config.baseURL || ""}${error.config.url}`
@@ -84,16 +71,7 @@ axios.interceptors.response.use(
 					// The app intentionally displays only two toast messages:
 					// 1) "Please check your internet connection and try again" (network no-response)
 					// 2) "API time out please try again" (timeout no-response)
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[3],
-						MODULE_NUMBER[21] + "12",
-						status >= 500 ? "API ERROR" : "API WARN",
-						`STATUS: ${status}
-						URL: ${responseUrl}
-						X-Request-Id: ${requestId}
-						MESSAGE: ${message}`,
-					);
+					log.sys("INTERCEPTOR", { status, responseUrl, requestId, message });
 
 					if (status >= 400 && status < 500) {
 						if (status === 403) {
@@ -108,15 +86,7 @@ axios.interceptors.response.use(
 					return error;
 				} else {
 					// No response from server — could be timeout or network error
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[3],
-						MODULE_NUMBER[21] + "13",
-						`API ERROR
-						STATUS: NO RESPONSE
-						URL: ${responseUrl}
-						MESSAGE: ${error.message}`,
-					);
+					log.sys("INTERCEPTOR", { responseUrl, requestId, message: error.message });
 
 					const isTimeout =
 						error?.code === "ECONNABORTED" ||
@@ -132,7 +102,7 @@ axios.interceptors.response.use(
 			// Don't return the error response (block it)
 			// return null;
 		} catch (e) {
-			saveConsole("CATCH ERROR in axios INTERCEPTOR", e);
+			log.err("INTERCEPTOR", e);
 		}
 	},
 );

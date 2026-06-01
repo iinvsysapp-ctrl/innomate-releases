@@ -1,7 +1,7 @@
 import { trackPromise } from "react-promise-tracker";
 import axios from "axios";
-import { API_IDS, CONSOLE_MODE, LOG_TYPE } from "../commonConfiguration/commonConstants";
-import { saveConsole } from "@packages/shared";
+import { API_IDS } from "../commonConfiguration/commonConstants";
+import { log } from "@packages/shared";
 import { httpClient } from "../api/auth/HttpClient";
 import { BASEURL_COMMON } from "../api/base_url";
 
@@ -20,12 +20,7 @@ const API_Method_Func = async (
 	Config = {},
 	Module_Log_Number = "",
 ) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[3],
-		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[35]} Data: ${Method} API call to ${URL}`,
-	);
+	log.sys("SEND API_ID: Data: API call to", { API_IDS: API_IDS[35], Method, URL });
 
 	return trackPromise(
 		httpClient({
@@ -37,35 +32,18 @@ const API_Method_Func = async (
 			timeout: Config?.timeout || 10000,
 		})
 			.then((response) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[3],
-					Module_Log_Number,
-					`RECV API_ID: ${API_IDS[35]} Data: ${Method} API response ${JSON.stringify(
-						response.data,
-					)}`,
-				);
+				log.sys("RECV API_ID: Data: API response", { API_IDS: API_IDS[35], Method, data: JSON.stringify(response.data) });
 				return response.data;
 			})
 			.catch((err) => {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[3],
-					Module_Log_Number,
-					`Error: ${Method} API call to ${URL} failed: ${JSON.stringify(err)}`,
-				);
+				log.err("API call to failed", { Method, URL, err });
 				throw err;
 			}),
 	);
 };
 
 const certVersCompare_API = (Module_Log_Number = "") => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[3],
-		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[35]} Data: certVersCompare API call`,
-	);
+	log.sys("SEND API_ID: Data: certVersCompare API call", API_IDS[35]);
 	return trackPromise(
 		httpClient
 			.request({
@@ -77,23 +55,11 @@ const certVersCompare_API = (Module_Log_Number = "") => {
 				},
 			})
 			.then(async (response) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[3],
-					Module_Log_Number,
-					`RECV API_ID: ${API_IDS[35]} Data: certVersCompare API response ${JSON.stringify(
-						response.request._response,
-					)}`,
-				);
+				log.sys("RECV API_ID: Data: certVersCompare API response", { API_IDS: API_IDS[35], _response: JSON.stringify(response.request._response) });
 				return response.request._response;
 			})
 			.catch((err) => {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[3],
-					Module_Log_Number,
-					`Data: setDeviceConDisAPI API Error ${JSON.stringify(err)}`,
-				);
+				log.err("certVersCompare_API API", err);
 			}),
 	);
 };

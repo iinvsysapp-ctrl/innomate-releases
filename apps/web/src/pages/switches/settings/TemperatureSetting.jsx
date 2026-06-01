@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { updateDeviceSettings, thermoStatSettings, addPendingSetting, clearPendingSettings, SETTINGS_KEY, saveConsole, elementProps } from "@packages/shared";
+import { updateDeviceSettings, thermoStatSettings, addPendingSetting, clearPendingSettings, SETTINGS_KEY, log, elementProps } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { FONT } from "../../../config/fontConfig";
 
@@ -131,7 +131,7 @@ export default function TemperatureSetting({ serial_no, colors, onBack }) {
 			await sendSocketIOMessage(frame, serial_no);
 			dispatch(addPendingSetting({ paramId: 2, key: SETTINGS_KEY.SET_TEMP, value: temp }));
 		} catch (e) {
-			saveConsole("error", "TemperatureSetting Update", e);
+			log.err("TemperatureSetting Update", e);
 		}
 		setLoading(false);
 		onBack?.();

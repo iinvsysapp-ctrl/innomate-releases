@@ -80,7 +80,7 @@ const UsersCards = ({ navigation }) => {
 					setUsers(data ?? []);
 					setCount(data?.length ?? 0);
 				} catch (err) {
-					console.error("Failed to fetch shared count:", err);
+					log.err("fetchSharedCount", err);
 				} finally {
 					if (!cancelled) setIsLoading(false);
 				}

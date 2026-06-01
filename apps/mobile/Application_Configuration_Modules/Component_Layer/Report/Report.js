@@ -33,7 +33,7 @@ import { PRODUCT_TYPE } from "../../../constants";
 import {
 	APP_CONFIG,
 	useTheme,
-	saveConsole,
+	log,
 	elementProps,
 	logs,
 	MARGIN,
@@ -42,10 +42,7 @@ import {
 import ReportCompletedScreen from "./ReportCompletedScreen";
 
 import {
-	CONSOLE_MODE,
 	IssueReportDescription,
-	LOG_TYPE,
-	MODULE_NUMBER,
 } from "../../commonConfiguration/commonConstants";
 import { checkPermission } from "../../Pairing_Communication_Module/helper/permission";
 import NetInfo from "@react-native-community/netinfo";
@@ -172,7 +169,7 @@ const Report = ({ navigation }) => {
 					}
 				}
 			})
-			.catch((e) => {});
+			.catch((e) => log.err("imagePicking1", e));
 	};
 	const HowFrequentIssueType = (data) => {
 		var string = "";
@@ -190,7 +187,7 @@ const Report = ({ navigation }) => {
 				string = "Always";
 				break;
 			default:
-				saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[25] + "9", `No data found`);
+				log.sys("No data found");
 		}
 
 		return string;
@@ -214,7 +211,9 @@ const Report = ({ navigation }) => {
 					ios: RNFS.DocumentDirectoryPath,
 				}) + "/uploadLogs.txt";
 			RNFS.unlink(UploadApplogpathUnlink);
-		} catch (e) {}
+		} catch (e) {
+			log.err("submit unlink", e);
+		}
 		try {
 			loaderFun(true);
 
@@ -227,7 +226,9 @@ const Report = ({ navigation }) => {
 			try {
 				const formattedLogs = logs.join("\n");
 				await RNFS.writeFile(UploadApplogpath, formattedLogs, "utf8");
-			} catch (error) {}
+			} catch (error) {
+				log.err("submit writeFile", error);
+			}
 
 			let path =
 				Platform.select({
@@ -237,37 +238,41 @@ const Report = ({ navigation }) => {
 				"/" +
 				IssueReportDescription +
 				".txt";
-			RNFS.appendFile(path, "\n", "utf8");
-			RNFS.appendFile(
-				path,
-				"Issue Observed Date :" +
-					(data?.issueObservedDate == Globalstrings.enteryourdate ? "" : data?.issueObservedDate),
-				"utf8",
-			);
-			RNFS.appendFile(path, "\n", "utf8");
-			RNFS.appendFile(path, "Issue Observed device name :" + data?.DeviceName, "utf8");
-			RNFS.appendFile(path, "\n", "utf8");
-			RNFS.appendFile(path, "Issue Observed description :" + data?.Description, "utf8");
-			RNFS.appendFile(path, "\n", "utf8");
-			RNFS.appendFile(path, "Issue Observed user mailId :" + data?.EmailId, "utf8");
-			RNFS.appendFile(path, "\n", "utf8");
-			RNFS.appendFile(path, "How bad it was :" + HowFrequentIssueType(colorPicker), "utf8");
-			RNFS.appendFile(path, "\n", "utf8");
-			RNFS.appendFile(path, "Issue type :" + data?.IssueType, "utf8");
-			RNFS.appendFile(path, "\n", "utf8");
-			RNFS.appendFile(path, "Username: " + UserName + "", "utf8");
+			try {
+				await RNFS.appendFile(path, "\n", "utf8");
+				await RNFS.appendFile(
+					path,
+					"Issue Observed Date :" +
+						(data?.issueObservedDate == Globalstrings.enteryourdate ? "" : data?.issueObservedDate),
+					"utf8",
+				);
+				await RNFS.appendFile(path, "\n", "utf8");
+				await RNFS.appendFile(path, "Issue Observed device name :" + data?.DeviceName, "utf8");
+				await RNFS.appendFile(path, "\n", "utf8");
+				await RNFS.appendFile(path, "Issue Observed description :" + data?.Description, "utf8");
+				await RNFS.appendFile(path, "\n", "utf8");
+				await RNFS.appendFile(path, "Issue Observed user mailId :" + data?.EmailId, "utf8");
+				await RNFS.appendFile(path, "\n", "utf8");
+				await RNFS.appendFile(path, "How bad it was :" + HowFrequentIssueType(colorPicker), "utf8");
+				await RNFS.appendFile(path, "\n", "utf8");
+				await RNFS.appendFile(path, "Issue type :" + data?.IssueType, "utf8");
+				await RNFS.appendFile(path, "\n", "utf8");
+				await RNFS.appendFile(path, "Username: " + UserName + "", "utf8");
+			} catch (error) {
+				log.err("submit appendFile", error);
+			}
 
 			try {
-				RNFS.appendFile(path, "\n", "utf8");
-				RNFS.appendFile(
+				await RNFS.appendFile(path, "\n", "utf8");
+				await RNFS.appendFile(
 					path,
 					"MOBILE TIMEZONE: " + Intl.DateTimeFormat().resolvedOptions().timeZone,
 					"utf8",
 				);
-				RNFS.appendFile(path, "\n", "utf8");
-				RNFS.appendFile(path, "APPLICATION REVISION NO: " + DeviceInfo.getVersion(), "utf8");
+				await RNFS.appendFile(path, "\n", "utf8");
+				await RNFS.appendFile(path, "APPLICATION REVISION NO: " + DeviceInfo.getVersion(), "utf8");
 			} catch (err) {
-				saveConsole("CANT RETRIEVE ZONES");
+				log.err("CANT RETRIEVE ZONES", err);
 			}
 
 			const getFile = {
@@ -343,17 +348,17 @@ const Report = ({ navigation }) => {
 							.catch((error) => {
 								RNFS.unlink(path);
 
-								saveConsole("Error deleting file:", error);
+								log.err("deleting file", error);
 							});
 						loaderFun(false);
 						if (response.statusCode == 200) {
 							setIsThanksReport(true);
 						} else {
-							saveConsole("SERVER ERROR", JSON.stringify(response));
+							log.sys("SERVER", response);
 						}
 					})
 					.catch((err) => {
-						saveConsole("Detailed error: ", JSON.stringify(err));
+						log.err("Detailed", err);
 						if (
 							err.message ===
 							'Unable to resolve host "ftp.iinvsys.com": No address associated with hostname'
@@ -377,15 +382,10 @@ const Report = ({ navigation }) => {
 					});
 			} catch (e) {
 				RNFS.unlink(path);
-				saveConsole(e, "error_report_page");
+				log.err("error_report_page", e);
 			}
 		} catch (e) {
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[25] + "17",
-				`Data : ${JSON.stringify(e)}`,
-			);
+			log.err("submit report", e);
 			//  saveConsole("submit , e:", e);
 		}
 	};

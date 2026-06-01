@@ -8,12 +8,7 @@
  * @returns {Promise<void>} This function performs asynchronous operations but does not return a value.
  */
 
-import { saveConsole } from "../../applicationLog";
-import {
-	CONSOLE_MODE,
-	LOG_TYPE,
-	MODULE_NUMBER,
-} from "../../commonConfiguration/commonConstants";
+import { log } from "../../applicationLog";
 import { getAllDeviceList, set_auth_sync, setAllDevicesList } from "../../commonPojo";
 import {
 	deviceLoadingControl_Panel,
@@ -87,22 +82,16 @@ const setconnectionCommonFunc1 = async (
 	// 	isListenerActive,
 	// } = eventData;
 	let associative_devices = await getAllDeviceList();
-	console.log(associative_devices, "associative_devices");
 	if (!associative_devices?.length) {
 		const deviceData = await getDeviceDataFromURL();
 		if (!deviceData) {
-			saveConsole("NO DEVICE CONTEXT — associative_devices empty and no ?id= in URL");
+			log.sys("NO DEVICE CONTEXT ASSOCIATIVE DEVICES EMPTY AND NO ID IN URL");
 			return;
 		}
-		associative_devices = [deviceData]; // normalize to same array shape
+		associative_devices = [deviceData];
 		setAllDevicesList(associative_devices);
 	}
-	saveConsole(
-		// LOG_TYPE[0],
-		// CONSOLE_MODE.COMMUNICATION,
-		// MODULE_NUMBER.communication + 0,
-		"ENTERING SETCONNECTION" + JSON.stringify(data) + JSON.stringify(associative_devices),
-	);
+	log.sys("ENTERING SETCONNECTION", { data, devicesCount: associative_devices?.length });
 	try {
 		if (associative_devices && associative_devices?.length) {
 			let index = findIndexConfig(associative_devices, data.serial_no);
@@ -142,14 +131,9 @@ const setconnectionCommonFunc1 = async (
 
 						if (data.data) {
 							deviceLoadingControl_Panel(data.serial_no, data.data, undefined, "setconnectionFunc");
-							console.log(
-								associative_devices[index].token_key,
-								associative_devices[index].app_id,
-								"deviceLoadingControl_Panel",
-							);
 							if (associative_devices[index].token_key && associative_devices[index].app_id) {
 								let associative_devices_latest = await getAllDeviceList();
-								saveConsole("setconnectionFunc ALLDEVICE LIST", associative_devices_latest);
+								log.sys("SETCONNECTION FUNCTION ALLDEVICE LIST", { count: associative_devices_latest?.length });
 
 								initial_ServerConnection_Data1(
 									data.serial_no,
@@ -158,21 +142,10 @@ const setconnectionCommonFunc1 = async (
 									associative_devices[index].product_id,
 								);
 							} else {
-								console.error("deviceLoadingControl_Panel888");
-								saveConsole(
-									LOG_TYPE[0],
-									CONSOLE_MODE[6],
-									MODULE_NUMBER[13] + "5",
-									`APP ID OR TOKEN_KEY NOT FOUND IN setconnectionFunc ${JSON.stringify(
-										associative_devices[index],
-									)} `,
-								);
-								//console.error("gassdfaskafjkl;as;fdchangess");
-								console.error("getting conection stats", current_data);
+								log.sys("APP ID OR TOKEN KEY NOT FOUND IN SETCONNECTION FUNCTION", associative_devices[index]);
 								if (current_data?.localConnection != true) {
 									set_auth_sync(true, data.serial_no);
 									var { frame, trancact } = await appid_availability(associative_devices[index], 1);
-									console.error(frame, "before sendSocketIOMessage");
 									sendSocketIOMessage(
 										frame,
 										data.serial_no,
@@ -187,7 +160,7 @@ const setconnectionCommonFunc1 = async (
 										},
 									);
 								} else {
-									saveConsole("LOCAL CONNECTION TRUE IN SERVER MODE", "", "", "");
+									log.sys("LOCAL CONNECTION TRUE IN SERVER MODE");
 								}
 							}
 						} else {
@@ -223,7 +196,7 @@ const setconnectionCommonFunc1 = async (
 							}
 
 							// await RetryMsg_Timer.destroySpecific_deviceTimer(data?.serial_no);
-							saveConsole("CONNECTION COMMING FROM SERVER AS FALSE", data, "", "");
+							log.sys("CONNECTION COMING FROM SERVER AS FALSE", data);
 						}
 
 						//Run heavy tasks in background
@@ -233,21 +206,18 @@ const setconnectionCommonFunc1 = async (
 						// 	Geyser_session_data_sync_with_server(associative_devices);
 						// }, 0);
 					} else {
-						saveConsole(warnLog, js, "TRYING TO UPDATE CONNECTION TWICE IN SERVER CONNECTION", "");
+						log.sys("TRYING TO UPDATE CONNECTION TWICE IN SERVER CONNECTION");
 					}
 				} else {
-					saveConsole(warnLog, js, "NO DATA IN data FOR SERVER CONNECTION", "");
+					log.sys("NO DATA IN DATA FOR SERVER CONNECTION");
 				}
 			}
 		} else {
-			saveConsole(
-				"ASSOIATIVE DEVICES NOT FOUND IN setconnectionFunc",
-				associative_devices,
-				"",
-				"",
-			);
+			log.sys("ASSOCIATIVE DEVICES NOT FOUND IN SETCONNECTION FUNCTION", associative_devices);
 		}
-	} catch (err) {}
+	} catch (err) {
+		log.err("setconnectionCommonFunc1", err);
+	}
 };
 
 const reset_periodic_electrical_data1_ProductType_five = async (
@@ -255,7 +225,7 @@ const reset_periodic_electrical_data1_ProductType_five = async (
 	assosciate_devices,
 	peri_data,
 ) => {
-	saveConsole("reset_periodic_electrical_data All_Devices", assosciate_devices, serialNO);
+	log.sys("RESET PERIODIC ELECTRICAL DATA", { serialNO });
 
 	if (assosciate_devices && assosciate_devices?.length) {
 		const serial_exists = Object.keys(peri_data).includes(serialNO);
@@ -288,7 +258,7 @@ const reset_periodic_electrical_data1_ProductType_five = async (
 const reset_periodic_electrical_data1 = async (serialNO, getLatestState, peri_data) => {
 	let assosciate_devices = await getAllDeviceList();
 
-	saveConsole("reset_periodic_electrical_data All_Devices", assosciate_devices, serialNO);
+	log.sys("RESET PERIODIC ELECTRICAL DATA", { serialNO });
 
 	if (assosciate_devices && assosciate_devices?.length) {
 		const serial_exists = Object.keys(peri_data).includes(serialNO);

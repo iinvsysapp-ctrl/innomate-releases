@@ -5,7 +5,7 @@ import Zeroconf from "react-native-zeroconf";
 import Globalstrings from "../../Localisation/Localisation";
 
 //*************Dependent Module change for multi product**************//
-import { saveConsole, getExitApp, setExitApp } from "@packages/shared";
+import { log, getExitApp, setExitApp } from "@packages/shared";
 import {
 	WIFI_SCAN_CONFIG,
 	WIFI_CONNECT_CONFIG,
@@ -13,11 +13,7 @@ import {
 	WIFI_GET_SSID_CONFIG,
 } from "../config/pairingConfig";
 import { getMDNS_SCANconfig, MDNS_Scan_TIMEOUT } from "../config/communicationConfig";
-import {
-	CONSOLE_MODE,
-	HARDWARE_TYPE,
-	LOG_TYPE,
-} from "../../commonConfiguration/commonConstants";
+import { HARDWARE_TYPE } from "../../commonConfiguration/commonConstants";
 import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import ExitApp from "../../Component_Layer/exitApp";
 import { NetworkInfo } from "react-native-network-info";
@@ -36,22 +32,12 @@ export const checkWifiTurnON = () => {
 					resolve(value);
 				},
 				(err) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[7],
-						HARDWARE_TYPE.WIFI,
-						"ERROR WIFI IS TURNED ON " + JSON.stringify(err),
-					);
+					log.sys("WIFI IS TURNED ON", err);
 					reject(err);
 				},
 			)
 			.catch((error) => {
-				saveConsole(
-					LOG_TYPE[1],
-					CONSOLE_MODE[7],
-					HARDWARE_TYPE.WIFI,
-					"ERROR WIFI IS TURNED ON " + JSON.stringify(error),
-				);
+				log.err("WIFI IS TURNED ON", error);
 				reject(false);
 			});
 	});
@@ -67,12 +53,7 @@ export const scanDeviceAP = async (wifiSsidextension) => {
 		var SSIDList = []; //['swh_testing', 'swh_testing_2']
 		var loadWifiList = [];
 		loadWifiList = await WifiManager.reScanAndLoadWifiList();
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[7],
-			HARDWARE_TYPE.WIFI,
-			"AP DEVICE SCAN LIST " + JSON.stringify(loadWifiList),
-		);
+		log.sys("AP DEVICE SCAN LIST", loadWifiList);
 		try {
 			var Wifis = loadWifiList?.filter((d) => d.SSID.startsWith(wifiSsidextension));
 		} catch (e) {
@@ -168,22 +149,12 @@ export const deviceAccessPointIP = () => {
 					}
 				},
 				(err) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[7],
-						HARDWARE_TYPE.WIFI,
-						"ERROR FETCHING GATEWAY OF IP ADDRESS " + JSON.stringify(err),
-					);
+					log.sys("FETCHING GATEWAY OF IP ADDRESS", err);
 					reject(undefined);
 				},
 			)
 			.catch((err) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[7],
-					HARDWARE_TYPE.WIFI,
-					"ERROR: FETCHING GATEWAY OF IP ADDRESS " + JSON.stringify(err),
-				);
+				log.err("FETCHING GATEWAY OF IP ADDRESS", err);
 				reject(undefined);
 			});
 	});
@@ -194,12 +165,7 @@ export const manualConnectedSSID = (deviceAPSSID) => {
 		NetInfo.fetch("wifi")
 			.then(
 				(data) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[7],
-						HARDWARE_TYPE.WIFI,
-						"CHECK CURRENT WIFI STATUS " + JSON.stringify(data),
-					);
+					log.sys("CHECK CURRENT WIFI STATUS", data);
 					if (data.type == "wifi" && data.details.ssid.startsWith(deviceAPSSID)) {
 						resolve(true);
 					} else {
@@ -246,12 +212,7 @@ export const withRetries =
 			// retrying again.
 			await new Promise((resolve) => {
 				wifi_Pairing_Abort = setTimeout(resolve, delay);
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[7],
-					HARDWARE_TYPE.WIFI,
-					"WIFI PAIRING ABORT TIMEOUT " + wifi_Pairing_Abort,
-				);
+				log.sys("WIFI PAIRING ABORT TIMEOUT", wifi_Pairing_Abort);
 			});
 			// wifi_Pairing_Abort = setTimeout(()=>{},10000)
 		} while (retryCount++ < maxRetries);
@@ -332,24 +293,14 @@ export const checkRouterForMdns = async (routername) => {
 	return new Promise(async (resolve, reject) => {
 		try {
 			const currentwifissid = await WifiManager.getCurrentWifiSSID();
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[7],
-				HARDWARE_TYPE.WIFI,
-				"ROUTER STATUS FOR MDNS " + currentwifissid + JSON.stringify(routername),
-			);
+			log.sys("ROUTER STATUS FOR MDNS", { currentwifissid, routername });
 			if (routername.includes(currentwifissid)) {
 				resolve({ status: true, SSID: currentwifissid });
 			} else {
 				resolve({ status: false });
 			}
 		} catch (error) {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[7],
-				HARDWARE_TYPE.WIFI,
-				"ERROR ROUTER STATUS FOR MDNS " + JSON.stringify(error),
-			);
+			log.err("ROUTER STATUS FOR MDNS", error);
 			reject(error);
 		}
 	});
@@ -388,20 +339,10 @@ export const getMDNSservice = async (zeroconfinstance) => {
 	return new Promise((resolve, reject) => {
 		try {
 			const services = zeroconfinstance.getServices();
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[7],
-				HARDWARE_TYPE.WIFI,
-				"SERVICES IN MDNS ZEROCONFIG " + JSON.stringify(services),
-			);
+			log.sys("SERVICES IN MDNS ZEROCONFIG", services);
 			resolve(services);
 		} catch (error) {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[7],
-				HARDWARE_TYPE.WIFI,
-				"ERROR SERVICES IN MDNS ZEROCONFIG " + JSON.stringify(error),
-			);
+			log.err("SERVICES IN MDNS ZEROCONFIG", error);
 			reject([]);
 		}
 	});
@@ -447,12 +388,7 @@ export const getWifiConnectionStatus = async (prefix) => {
 		try {
 			NetInfo.fetch("wifi")
 				.then((state) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[7],
-						HARDWARE_TYPE.WIFI,
-						"CHECK CURRENT WIFI STATUS " + JSON.stringify(state),
-					);
+					log.sys("CHECK CURRENT WIFI STATUS", state);
 					if (state?.details?.bssid || state?.details?.ssid) {
 						if (state?.details?.ssid.startsWith(prefix)) {
 							resolve(false);
@@ -477,12 +413,7 @@ export const getCurrentIPAddress = () => {
 		WifiManager.getIP()
 			.then(
 				(ip) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[7],
-						HARDWARE_TYPE.WIFI,
-						"FETCHING GATEWAY OF IP ADDRESS" + JSON.stringify(ip),
-					);
+					log.sys("FETCHING GATEWAY OF IP ADDRESS", ip);
 					if (ip != undefined) {
 						resolve(ip);
 					} else {
@@ -490,22 +421,12 @@ export const getCurrentIPAddress = () => {
 					}
 				},
 				(err) => {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[7],
-						HARDWARE_TYPE.WIFI,
-						"ERROR FETCHING GATEWAY OF IP ADDRESS " + JSON.stringify(err),
-					);
+					log.sys("FETCHING GATEWAY OF IP ADDRESS", err);
 					reject(undefined);
 				},
 			)
 			.catch((err) => {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[7],
-					HARDWARE_TYPE.WIFI,
-					"ERROR FETCHING GATEWAY OF IP ADDRESS " + JSON.stringify(err),
-				);
+				log.err("FETCHING GATEWAY OF IP ADDRESS", err);
 				reject(undefined);
 			});
 	});
@@ -529,12 +450,7 @@ export const router_connection_details = async () => {
 		try {
 			NetInfo.fetch("wifi")
 				.then((state) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[7],
-						HARDWARE_TYPE.WIFI,
-						"FETCHING GATEWAY OF IP ADDRESS " + JSON.stringify(state),
-					);
+					log.sys("FETCHING GATEWAY OF IP ADDRESS", state);
 					resolve(state);
 				})
 				.catch((e) => {
@@ -559,13 +475,13 @@ export const router_connection_details_new = async () => {
 		const hasPermission = await requestPermission();
 
 		if (!hasPermission) {
-			saveConsole("Location permission not granted");
+			log.sys("Location permission not granted");
 			return false;
 		}
 		const ssid = await NetworkInfo.getSSID(); // Wi-Fi SSID
 		const bssid = await NetworkInfo.getBSSID(); // Wi-Fi BSSID
 		const frequency = await NetworkInfo.getFrequency();
-		saveConsole("Fetched Wi-Fi details:", { ssid, bssid, frequency });
+		log.sys("Fetched Wi-Fi details", { ssid, bssid, frequency });
 
 		if (!ssid || !bssid) return false;
 
@@ -577,7 +493,7 @@ export const router_connection_details_new = async () => {
 
 		return { details };
 	} catch (e) {
-		saveConsole("Failed to get Wi-Fi details:", e);
+		log.err("Failed to get Wi-Fi details", e);
 		return false;
 	}
 };

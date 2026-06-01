@@ -3,7 +3,7 @@ import { splitBit } from "../helper";
 import { getHeaderValues, getPayloadValues, getTailorValues } from "./metadata";
 
 // import { receiveFrameAck } from "../../Utility_Layer/Settings_Helper";
-import { saveConsole } from "../../../applicationLog";
+import { log } from "../../../applicationLog";
 import { setRemovedeviceack } from "../../../commonPojo";
 import appEventEmitter from "../../../appEventEmitter";
 import { receiveFrameAck } from "../../../../device_settings/src/helper/devicesettingsHelper";
@@ -68,6 +68,6 @@ export const decodePayload = async (arr, serialNo, isPairing, isBle) => {
 			return messages;
 		}
 	} else {
-		saveConsole("ERROR", "decode.js", "checksum failed", JSON.stringify(arr));
+		log.sys("CHECKSUM FAILED", arr);
 	}
 };

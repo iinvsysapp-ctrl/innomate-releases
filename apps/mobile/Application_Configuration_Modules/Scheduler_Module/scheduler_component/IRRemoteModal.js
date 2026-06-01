@@ -246,13 +246,7 @@ const IRRemoteModal = ({
 	const [actuallyVisible, setActuallyVisible] = useState(false);
 
 	const emitTouchValue = (action) => {
-		console.error("Emitting command for action:", action, "with state:", {
-			isMuted,
-			isPlaying,
-			volume,
-		});
 		const value = mapIRTouchToValue(action);
-		console.error("Mapped action to value:", value, value != null);
 		if (value != null) {
 			onCommandTouch(value);
 		}
@@ -352,7 +346,7 @@ const IRRemoteModal = ({
 				pointerEvents="box-none"
 			>
 				<View
-          {...elementProps("IRRemoteModal_Container")}
+					{...elementProps("IRRemoteModal_Container")}
 					style={{
 						height: "35%",
 						backgroundColor: theme.colors.card1,

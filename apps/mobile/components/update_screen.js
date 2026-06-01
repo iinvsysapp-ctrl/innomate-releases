@@ -1,4 +1,4 @@
-import { elementProps, saveConsole } from "@packages/shared";
+import { elementProps, log } from "@packages/shared";
 import { Platform, SafeAreaView, Text, TouchableOpacity, View } from "react-native";
 import AnimatedLottieView from "lottie-react-native";
 import GlobalStrings from "../Application_Configuration_Modules/Localisation/Localisation";
@@ -36,7 +36,7 @@ const UpdateScreen = () => {
 		try {
 			RNExitApp.exitApp();
 		} catch (error) {
-			saveConsole(`Error during closing app closeApplication: ${error}`);
+			log.err("during closing app closeApplication", error);
 		}
 	};
 

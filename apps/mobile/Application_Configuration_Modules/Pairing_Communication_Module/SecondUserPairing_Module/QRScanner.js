@@ -5,7 +5,7 @@ import { APP_NAME, COLORED_TEXT, height, width } from "../../../config/theme";
 import BackIcon from "../../screenComponents/BackIcon";
 import { AuthContext } from "../../../Store/context";
 import { StackActions } from "@react-navigation/native";
-import { saveConsole, elementProps } from "@packages/shared";
+import { log, elementProps } from "@packages/shared";
 import Globalstrings from "../../Localisation/Localisation";
 import { AlertFunction, prePermissionCheck } from "../helper/permission";
 import { request, PERMISSIONS, RESULTS } from "react-native-permissions";
@@ -73,7 +73,7 @@ const QRScanner = ({ navigation }) => {
 				}
 				if (finalData?.serial.startsWith(DEVICE_EXTENSION)) {
 					scanned(false);
-					saveConsole(infoLog, js, "final data in QRcode read", finalData);
+					log.sys("final data in QRcode read", finalData);
 					let data = {};
 					data.id = _id;
 					data.serial_no = finalData.serial;
@@ -111,11 +111,11 @@ const QRScanner = ({ navigation }) => {
 						(data.enable_low_volt = finalData.enable_low_volt), //0- disable 1-enable
 						(data.enable_high_volt = finalData.enable_high_volt), //0- disable 1-enable
 						(data.energy_config_mode = finalData.energy_config_mode),
-						saveConsole(infoLog, js, "finaldata", data);
+						log.sys("qrcode finaldata", data);
 					await setDevice(data);
 					navigation.dispatch(StackActions.popToTop());
 				} else {
-					saveConsole(infoLog, js, "all data", finalData);
+					log.sys("qrcode all data", finalData);
 				}
 			}
 		}

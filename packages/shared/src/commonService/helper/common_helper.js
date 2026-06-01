@@ -1,13 +1,10 @@
 import { last_schedule_updated_check } from "../../scheduler_module";
 import { apiService } from "../apiService";
 import appEventEmitter from "../appEventEmitter";
-import { saveConsole } from "../applicationLog";
+import { log } from "../applicationLog";
 import {
-	CONSOLE_MODE,
 	DEFAULT_LIGHT_DIMMER,
 	LIGHT_DIMMER,
-	LOG_TYPE,
-	MODULE_NUMBER,
 } from "../commonConfiguration/commonConstants";
 import {
 	getAllDeviceList,
@@ -157,7 +154,7 @@ const deviceLoadingControl_Panel = async (
 	switchId,
 ) => {
 	try {
-		saveConsole("loader function called", checkfunctionname, "", "");
+		log.sys("LOADER FUNCTION CALLED", checkfunctionname);
 		let associative_devices = await getAllDeviceList();
 
 		if (associative_devices && associative_devices?.length) {
@@ -179,7 +176,7 @@ const deviceLoadingControl_Panel = async (
 							relayId: switchId,
 						};
 						store.dispatch(setDeviceLoader(dispatchData));
-						saveConsole(`Msg_Id: 18 TIMEOUT FOR ${serial_no} - ${switchId}`, "", "", "");
+						log.sys("MSG ID 18 TIMEOUT", { serial_no, switchId });
 					}, timeout);
 					if (!LoaderSettimeoutObject[serial_no]) LoaderSettimeoutObject[serial_no] = {};
 					LoaderSettimeoutObject[serial_no][switchId] = LoaderSettimeout;
@@ -206,7 +203,7 @@ const deviceLoadingControl_Panel = async (
 							};
 							store.dispatch(setDeviceLoader(dispatchData));
 							// store.dispatch(await Loading_Structure_Form(serial_no, status, switch_id));
-							saveConsole(`Msg_Id: 46 TIMEOUT FOR ${serial_no} - ${switch_id}`, "", "", "");
+							log.sys("MSG ID 46 TIMEOUT", { serial_no, switch_id });
 						}, timeout);
 
 						if (!LoaderSettimeoutObject[serial_no]) LoaderSettimeoutObject[serial_no] = {};
@@ -215,7 +212,9 @@ const deviceLoadingControl_Panel = async (
 				}
 			}
 		}
-	} catch (error) {}
+	} catch (error) {
+		log.err("deviceLoadingControl_Panel", error);
+	}
 };
 
 const Periodic_SetMsg = async (panel_info, serial_no, productId) => {
@@ -230,15 +229,10 @@ const Periodic_SetMsg = async (panel_info, serial_no, productId) => {
 			let { frame, data, trancact } = await PeriodicSetMsg(relay_rating, productId);
 			sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
 		} else {
-			saveConsole(
-				`Skipping sendMessage: Missing threshold values for relay_rating ${relay_rating}`,
-				data,
-				"",
-				"",
-			);
+			log.sys("SKIPPING SEND MSG MISSING THRESHOLD VALUES", { relay_rating });
 		}
 	} catch (e) {
-		saveConsole("ERROR IN SENDING MSG 49", e, "", "");
+		log.err("IN SENDING MSG 49", e);
 	}
 };
 const dimerControlUpdateFromDevice = (data) => {
@@ -314,7 +308,7 @@ const getEnrgId = (panelInfo, item, index) => {
 };
 
 const PanelInfoUpdate = async (panelDetails) => {
-	console.log("PanelInfoUpdate called with panelDetails:", panelDetails);
+	log.sys("PANEL INFO UPDATE", panelDetails);
 	let pairedSerialNo = getFactoryDefault();
 	if (pairedSerialNo?.serial_no == panelDetails?.serialNo) {
 		setTempPanel_Info(panelDetails);
@@ -429,7 +423,7 @@ const PanelInfoUpdate = async (panelDetails) => {
 					});
 				}
 			} else {
-				saveConsole("ERROR IN SWITCHES LENGTH", sourceLength, "", "");
+				log.sys("IN SWITCHES LENGTH", sourceLength);
 			}
 		}
 	}
@@ -437,12 +431,7 @@ const PanelInfoUpdate = async (panelDetails) => {
 
 const instantonoffstatusFunc = async (data) => {
 	try {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[18] + "4",
-			`instantonoffstatusFunc2 FUNCTION ${JSON.stringify(data)}`,
-		);
+		log.sys("INSTANT ON OFF STATUS FUNC", data);
 		let associative_devices = getAllDeviceList();
 
 		if (associative_devices && associative_devices?.length) {
@@ -612,13 +601,13 @@ const instantonoffstatusFunc = async (data) => {
 									`${associative_devices[index].name}-${relay_name} turned OFF as per schedule`,
 								);
 					} else {
-						saveConsole("relay_status state ===> ", data?.state);
+						log.sys("RELAY STATUS STATE", data?.state);
 					}
 				}
 			}
 		}
 	} catch (e) {
-		saveConsole("ERROR iN instantonoffstatusFunc2 ", e, "", "");
+		log.err("INSTANT ON OFF STATUS FUNC", e);
 	}
 };
 
@@ -630,12 +619,7 @@ const onOff_Function1 = async (
 	current_level,
 	percent_type,
 ) => {
-	console.error(
-		"onoffffffffffffff",
-		JSON.stringify(assosciate_devices),
-		JSON.stringify(switchId),
-		JSON.stringify(onoffValue),
-	);
+	log.sys("INSTANT ON OFF SERIAL_NO: SWITCH_ID: VALUE", { serial_no: assosciate_devices?.serial_no, switchId, onoffValue });
 	const connectivity =
 		store.getState().deviceStatus_state.connection[assosciate_devices?.serial_no]?.connection ||
 		false;
@@ -664,13 +648,7 @@ const onOff_Function1 = async (
 };
 
 const setONPanel = async (switchId, onoffValue, assosciate_devices) => {
-	console.warn(
-		JSON.stringify(assosciate_devices),
-		JSON.stringify(switchId),
-		JSON.stringify(onoffValue),
-		JSON.stringify(assosciate_devices),
-		"......................setonpanel",
-	);
+	log.sys("SET ON PANEL SERIAL_NO: SWITCH_ID: VALUE", { serial_no: assosciate_devices?.serial_no, switchId, onoffValue });
 	await deviceLoadingControl_Panel(
 		assosciate_devices?.serial_no,
 		true,
@@ -716,7 +694,7 @@ const createNotify = async (data) => {
 			settings: { float_status: data.sens_err_status == 3 ? true : false },
 		};
 		store.dispatch(updateDeviceSettings(floatSettings));
-		console.error(data, "createNotify===============>", floatSettings);
+		log.sys("CREATE NOTIFY FLOAT SETTINGS", floatSettings);
 	}
 	const [
 		allDevices,
@@ -897,12 +875,7 @@ export const sendFirmwareScheduledTimeToDevice = async (
 };
 
 const Device_power_on1 = async (data) => {
-	saveConsole(
-		LOG_TYPE[1],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[19] + "101",
-		`Device Power ON message recieved to app from device ${JSON.stringify(data)}`,
-	);
+	log.sys("DEVICE POWER ON MESSAGE RECEIVED FROM DEVICE", data);
 
 	if (data.time_resync_req) {
 		var { frame } = await time_sync_request(0, data, 0);
@@ -924,12 +897,7 @@ const PARAM_ID_MAP = {
 };
 
 const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
-	saveConsole(
-		LOG_TYPE[1],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[19] + "102",
-		`Device settings response recieved to app from device ${JSON.stringify(incommingData)}`,
-	);
+	log.sys("DEVICE SETTINGS RESPONSE RECEIVED FROM DEVICE", incommingData);
 	if (set_query) {
 		const activeKeys = Object.keys(incommingData).filter(
 			(key) => incommingData[key] == "1" || incommingData[key] === true,
@@ -1008,8 +976,7 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 				setThermoSettingsPayload(payload);
 			}
 		} catch (e) {
-			console.error("🔥 error in query 84:", e);
-			console.error("stack:", e?.stack);
+			log.err("QUERY 84", e);
 		}
 	}
 };

@@ -1,8 +1,7 @@
 import { mergeBit, splitBit } from "../helper";
 import { setTransaction } from "../../../commonPojo";
-import { saveConsole } from "../../../applicationLog";
+import { log } from "../../../applicationLog";
 
-var infoLog = "[info] ";
 var length_in_word = 4;
 var trancact = 0;
 const controlbyte = async (ackReqSts) => {
@@ -13,7 +12,7 @@ const controlbyte = async (ackReqSts) => {
 	var ackReqSts = ackReqSts ? 1 : 0;
 	// saveConsole("InfoLog", "metadata.js ","transaction number ==> ", trancact, "", "");
 	if (ackReqSts) {
-		saveConsole(infoLog, "Setting Transaction Bit", trancact, "");
+		log.sys("SETTING TRANSACTION BIT", trancact);
 
 		await setTransaction(trancact);
 	}

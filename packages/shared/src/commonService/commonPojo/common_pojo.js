@@ -1,5 +1,5 @@
-import { saveConsole } from "../applicationLog";
-import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
+import { log } from "../applicationLog";
+import { MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 import { storage } from "../storage";
 var transactionid = 0;
 var factorydefault = {};
@@ -299,7 +299,6 @@ export const setAllDevicesList = (data, log) => {
 };
 
 export const getAllDeviceList = () => {
-	console.log("getAllDeviceList", allDevices);
 	return allDevices;
 };
 
@@ -515,12 +514,7 @@ export const setConnection_securityDetails = async (securityData, createData) =>
 			}
 		}
 	} catch (err) {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[14] + "5",
-			`ERROR IN SECURITY POJO ${JSON.stringify(err)}`,
-		);
+		log.err("IN SECURITY POJO", err);
 	}
 };
 export const getConnection_SecurityStatus = (serial_Number) => {

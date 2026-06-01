@@ -1,5 +1,5 @@
 import { PRODUCT_TYPE } from "../../constants";
-import { saveConsole, getGeyserSocketTemp, getGeyserWaterTemp } from "@packages/shared";
+import { getGeyserSocketTemp, getGeyserWaterTemp, log } from "@packages/shared";
 // import {
 //   CONSOLE_MODE,
 //   LOG_TYPE,
@@ -250,11 +250,7 @@ export const analytical_calculation_Weekly = async (socketData, WaterData, epoch
 		date_month_weekly,
 		months,
 	);
-	saveConsole("Final weekly durations", {
-		active_duration_weekly,
-		electricity_duration_weekly,
-		water_duration_weekly,
-	});
+	log.sys("Final weekly durations", { active_duration_weekly, electricity_duration_weekly, water_duration_weekly });
 
 	return data1;
 };

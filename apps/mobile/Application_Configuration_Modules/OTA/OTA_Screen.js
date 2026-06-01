@@ -9,10 +9,8 @@ import {
 import React from "react";
 import { useState, useEffect } from "react";
 import {
-	CONSOLE_MODE,
 	FirmwareUpdated,
 	FirmwareUpdateInprogress,
-	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../commonConfiguration/commonConstants";
 import { PRIMARY } from "../../config/theme";
@@ -29,7 +27,7 @@ import {
 	showSwfUpdateAlert,
 } from "./binFileDownload";
 import { toastShow } from "../screenComponents/All_toast";
-import { saveConsole, setAllDevicesList, setLoginState, elementProps } from "@packages/shared";
+import { log, setAllDevicesList, setLoginState, elementProps } from "@packages/shared";
 
 import { PRODUCT_TYPE } from "../../constants";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
@@ -91,13 +89,8 @@ const OTA_Screen = ({ deviceIndex }) => {
 				);
 			} else {
 				setLoginState(loginState);
-				saveConsole("set device count 7", associative_devices.length, associative_devices);
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "148",
-					` set device count 7  ${(associative_devices.length, associative_devices)}`,
-				);
+				log.sys("set device count 7", { length: associative_devices.length, associative_devices });
+
 				if (associative_devices.length) {
 					let All_Devices = associative_devices;
 					setAllDevices((nextState) => {
@@ -106,12 +99,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 					});
 					setAllDevicesList(All_Devices, "ota1");
 				}
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "149",
-					` updateBinFunc associative device ==>  ${associative_devices[deviceIndex]}`,
-				);
+				log.sys("updateBinFunc associative device", associative_devices[deviceIndex]);
 				showSwfUpdateAlert(
 					1,
 					associative_devices[deviceIndex]?.serial_no,
@@ -122,46 +110,25 @@ const OTA_Screen = ({ deviceIndex }) => {
 			}
 		} else {
 			toastShow(Globalstrings.UpdateFirmwareLocally);
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[3] + "150",
-				` Please connect your device through Bluetooth and try again  ${associative_devices}`,
-			);
+			log.sys("Please connect your device through Bluetooth and try again", associative_devices);
 		}
 	};
 
 	const downloadBinFunction = async () => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "141",
-			` downloadBinFunction ==> ${associative_devices[deviceIndex]}`,
-		);
+		log.sys("downloadBinFunction", associative_devices[deviceIndex]);
 		setOTA_downloading(true);
 		toastShow(Globalstrings.DownloadingDeviceFirmware);
 		// let url = "_" + latest_build_num_state + ".bin";
 		let url =
 			"_" + associative_devices[deviceIndex]?.hw_vrs + "_" + latest_build_num_state + ".bin";
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "142",
-			` downloadBinFunction URL ==>  ${url}`,
-		);
+		log.sys("downloadBinFunction URL", url);
 		fetchBinFile(url)
 			.then(
 				async (resp) => {
 					let decodedBinData = await decode(resp);
 					if (decodedBinData[0] == 233) {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE[6],
-							MODULE_NUMBER[3] + "143",
-							` downloadBinFunction bin file downloaded Length ==>  ${decodedBinData.length}`,
-						);
+						log.sys("downloadBinFunction bin file downloaded Length", decodedBinData.length);
 						toastShow(Globalstrings.SoftwareDownloadedSuccessfully);
-						saveConsole(otaLog + ":4 bin file downloaded", "", "", "");
 						store_binData(decodedBinData, latest_build_num_state)
 							.then(async (res) => {
 								userDetailUpdate(userDetails, {
@@ -174,21 +141,14 @@ const OTA_Screen = ({ deviceIndex }) => {
 							})
 							.catch((err) => {
 								setOTA_downloading(false);
-								saveConsole(
-									LOG_TYPE[2],
-									CONSOLE_MODE[6],
-									MODULE_NUMBER[3] + "144",
-									`  downloadBinFunction retriveBinData  ${err}`,
-								);
+								log.err("downloadBinFunction retriveBinData", err);
 							});
 					} else {
 						// else condition for invalid magic bit
 						setOTA_downloading(false);
-						saveConsole(
-							LOG_TYPE[2],
-							CONSOLE_MODE[6],
-							MODULE_NUMBER[3] + "145",
-							` downloadBinFunction Invalid magic bit found in downloaded bin  ${decodedBinData[0]}`,
+						log.sys(
+							"downloadBinFunction Invalid magic bit found in downloaded bin",
+							decodedBinData[0],
 						);
 						toastShow(Globalstrings.DeviceFirmwareDownloadFailed);
 					}
@@ -196,85 +156,45 @@ const OTA_Screen = ({ deviceIndex }) => {
 				(err) => {
 					setOTA_downloading(false);
 					toastShow(Globalstrings.DeviceFirmwareDownloadFailed);
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "146",
-						` downloadBinFunction err in bin file downloaded  ${err}`,
-					);
+					log.err("downloadBinFunction err in bin file downloaded", err);
 				},
 			)
 			.catch((e) => {
 				setOTA_downloading(false);
 				toastShow(Globalstrings.DeviceFirmwareDownloadFailed);
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "147",
-					` downloadBinFunction e in bin file downloaded  ${e}`,
-				);
+				log.err("downloadBinFunction e in bin file downloaded", e);
 			});
 	};
 	const appStateFun = async () => {
 		var LatestBuildNumber = await getAsyncStorage("LatestBuildNumber");
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "125",
-			` appStateFun requireLatestDeviceVersion latest Device Version ==> ${LatestBuildNumber}`,
-		);
+		log.sys("appStateFun requireLatestDeviceVersion latest Device Version", LatestBuildNumber);
 		set_latest_build_num_state(LatestBuildNumber);
 		checkBinAvailableInCache(LatestBuildNumber);
 	};
 	const checkBinAvailableInCache = (LatestBuildNumber) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "126",
-			` checkBinAvailableInCache called: ${LatestBuildNumber}`,
-		);
+		log.sys("checkBinAvailableInCache called", LatestBuildNumber);
 		if (LatestBuildNumber) {
 			read_binData(LatestBuildNumber)
 				.then((res) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "127",
-						` file available state 2 ==> ${JSON.stringify(res)}`,
-					);
+					log.sys("file available state 2", res);
 					setisBinFileAvailable(res);
 					return true;
 				})
 				.catch((e) => {
 					setisBinFileAvailable(false);
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "128",
-						` read_binData error ==> ${e}`,
-					);
+					log.err("read_binData", e);
 					return false;
 				});
 		} else {
 			read_binData(latest_build_num_state)
 				.then((res) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "129",
-						` file available state 3 ==> ${JSON.stringify(res)}`,
-					);
+					log.sys("file available state 3", res);
 					setisBinFileAvailable(res);
 					return true;
 				})
 				.catch((e) => {
 					setisBinFileAvailable(false);
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "130",
-						` file available state 4 ==> ${JSON.stringify(e)}`,
-					);
+					log.err("file available state 4", e);
 					return false;
 				});
 		}
@@ -282,29 +202,14 @@ const OTA_Screen = ({ deviceIndex }) => {
 	useEffect(() => {
 		//  var appVersion = requireAppVersion();
 		const requireLatestDeviceVersion = async () => {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[3] + "131",
-				` useEffect requireLatestDeviceVersion func called `,
-			);
+			log.sys("useEffect requireLatestDeviceVersion func called");
 			try {
 				var LatestBuildNumber = await getAsyncStorage("LatestBuildNumber");
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "132",
-					` useEffect requireLatestDeviceVersion latest Device Version ==> ${LatestBuildNumber}`,
-				);
+				log.sys("useEffect requireLatestDeviceVersion latest Device Version", LatestBuildNumber);
 				set_latest_build_num_state(LatestBuildNumber);
 				checkBinAvailableInCache(LatestBuildNumber);
 			} catch (e) {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "133",
-					` useEffect requireLatestDeviceVersion err requiring LatestBuildNumber ${e}`,
-				);
+				log.err("useEffect requireLatestDeviceVersion err requiring LatestBuildNumber", e);
 			}
 		};
 		// setIsLoading(false);
@@ -314,28 +219,16 @@ const OTA_Screen = ({ deviceIndex }) => {
 			build_number: associative_devices[deviceIndex]?.build_number,
 			hardware_vers: associative_devices[deviceIndex]?.hw_vrs,
 		};
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "134",
-			` useEffect deviceVersionCheck API data ==> ${versionCheckData}`,
-		);
+		log.sys("useEffect deviceVersionCheck API", versionCheckData);
 		deviceVersionCheck(versionCheckData, MODULE_NUMBER[3] + "132")
 			.then(async (response) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "135",
-					` useEffect deviceVersionCheck API resp =======> ${response}`,
-				);
+				log.sys("useEffect deviceVersionCheck API resp", response);
 				if (response) {
 					setOTACheckInternet(true);
 					if (response.vers_sts == 1) {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE[6],
-							MODULE_NUMBER[3] + "136",
-							` useEffect deviceVersionCheck associative_devices.length ==> ${associative_devices.length}`,
+						log.sys(
+							"useEffect deviceVersionCheck associative_devices.length",
+							associative_devices.length,
 						);
 						if (associative_devices[deviceIndex]?.update_Status != "Inprogress") {
 							await deviceStateUpdate(
@@ -347,20 +240,10 @@ const OTA_Screen = ({ deviceIndex }) => {
 							);
 						}
 						var LatestBuildNumber = await getAsyncStorage("LatestBuildNumber");
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE[6],
-							MODULE_NUMBER[3] + "137",
-							` useEffect deviceVersionCheck latest Device Version local ==> ${LatestBuildNumber}`,
-						);
+						log.sys("useEffect deviceVersionCheck latest Device Version local", LatestBuildNumber);
 						set_latest_build_num_state(response?.currentBinVers?.build_number);
 						checkBinAvailableInCache(response?.currentBinVers?.build_number);
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE[6],
-							MODULE_NUMBER[3] + "138",
-							` useEffect deviceVersionCheck latest bin version from server ==>  ${data}`,
-						);
+						log.sys("useEffect deviceVersionCheck latest bin version from server", data);
 						await setAsyncStorage(
 							["LatestBuildNumber"],
 							[response?.currentBinVers?.build_number],
@@ -369,14 +252,10 @@ const OTA_Screen = ({ deviceIndex }) => {
 					} else if (response.vers_sts == 0) {
 						setServerState(true);
 					} else {
-						saveConsole(
-							LOG_TYPE[2],
-							CONSOLE_MODE[6],
-							MODULE_NUMBER[3] + "139",
-							` useEffect deviceVersionCheck response negative  ${
-								(response?.software_upt_version, response.vers_sts)
-							}`,
-						);
+						log.sys("useEffect deviceVersionCheck response negative", {
+							software_upt_version: response?.software_upt_version,
+							vers_sts: response.vers_sts,
+						});
 					}
 				} else {
 					setOTACheckInternet(false);
@@ -384,12 +263,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 			})
 			.catch(async (e) => {
 				setOTACheckInternet(false);
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "140",
-					` useEffect deviceVersionCheck API Error ${e}`,
-				);
+				log.err("useEffect deviceVersionCheck API", e);
 			});
 		EventEmitter.on("otaCurrentSegment", currentSegmentNumUpdate);
 		EventEmitter.on("otaTotalSegment", totalSegmentNumUpdate);

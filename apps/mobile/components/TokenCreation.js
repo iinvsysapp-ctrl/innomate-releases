@@ -8,7 +8,7 @@ import Globalstrings from "../Application_Configuration_Modules/Localisation/Loc
 import { debounce } from "lodash";
 import CheckBox from "@react-native-community/checkbox";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { elementProps, saveConsole } from "@packages/shared";
+import { elementProps, log } from "@packages/shared";
 
 const TokenCreation = (props) => {
 	var sub;
@@ -26,10 +26,10 @@ const TokenCreation = (props) => {
 			serial_no: props.name.params.serial_no,
 			secondAdmin: assign_admin,
 		};
-		saveConsole("Tokencreation.js", "data send to share device pin generation", data);
+		log.sys("data send to share device pin generation", data);
 		secondUserPinGeneration(data)
 			.then((response) => {
-				saveConsole(logTag, JSFile, "response", response);
+				log.sys("response", response);
 				if (response?.status == "success") {
 					setCode(response.token);
 					setButtonDisable(!buttonDisable);
@@ -44,7 +44,7 @@ const TokenCreation = (props) => {
 					toastShow(Globalstrings.DataNotFoundInServer);
 				}
 			})
-			.catch((error) => {});
+			.catch((error) => log.err("generatePIN secondUserPinGeneration", error));
 	};
 	const gen = debounce(generatePIN, 500);
 	useEffect(() => {

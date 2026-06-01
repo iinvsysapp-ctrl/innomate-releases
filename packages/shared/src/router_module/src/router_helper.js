@@ -1,4 +1,4 @@
-import { body, saveConsole, socketioEmit_Events, store } from "../../commonService";
+import { body, log, socketioEmit_Events, store } from "../../commonService";
 
 const pingInternet = async () => {
 	try {
@@ -18,7 +18,7 @@ const hasSpecialChar = (text = "") => {
 };
 
 const handleProceedModify = async (objectPreparation) => {
-	saveConsole("objectPreparation", JSON.stringify(objectPreparation));
+	log.sys("OBJECT PREPARATION", objectPreparation);
 	try {
 		if (objectPreparation.device_info.length > 0) {
 			socketioEmit_Events(objectPreparation, "6");
@@ -60,7 +60,9 @@ const processDevices = async (final) => {
 		const deviceInfoArray = await Promise.all(deviceInfoPromises);
 
 		return deviceInfoArray;
-	} catch (err) {}
+	} catch (err) {
+		log.err("processDevices", err);
+	}
 };
 
 const getUserBasedPayload = () => {

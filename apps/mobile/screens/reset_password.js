@@ -23,7 +23,7 @@ import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../Store/context";
 import messaging from "@react-native-firebase/messaging";
 import {
-	apiService, saveConsole, setUserId, storage,
+	apiService, log, setUserId, storage,
 	elementProps
 } from "@packages/shared";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -78,7 +78,7 @@ const Reset_Password = ({ navigation, route }) => {
 				navigation.navigate("SignIn");
 			}
 		} catch (error) {
-			saveConsole("error", "Reset Password Error", error);
+			log.err("Reset Password", error);
 		} finally {
 			setLoader(false);
 		}

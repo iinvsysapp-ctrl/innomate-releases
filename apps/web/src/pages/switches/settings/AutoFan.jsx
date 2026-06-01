@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { updateDeviceSettings, thermoStatSettings, addPendingSetting, clearPendingSettings, SETTINGS_KEY, saveConsole, elementProps } from "@packages/shared";
+import { updateDeviceSettings, thermoStatSettings, addPendingSetting, clearPendingSettings, SETTINGS_KEY, log, elementProps } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import Toggle from "../../../utils/Toggle";
 import { FONT } from "../../../config/fontConfig";
@@ -25,7 +25,7 @@ export default function AutoFan({ serial_no, colors, onBack }) {
 			await sendSocketIOMessage(frame, serial_no);
 			dispatch(addPendingSetting({ paramId: 9, key: SETTINGS_KEY.AUTO_FAN, toggle: isOn }));
 		} catch (e) {
-			saveConsole("error", "AutoFan Setting Update", e);
+			log.err("AutoFan Setting Update", e);
 		}
 		setLoading(false);
 		onBack?.();

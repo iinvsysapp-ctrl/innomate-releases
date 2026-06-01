@@ -1,4 +1,4 @@
-import { apiService, body, saveConsole } from "@packages/shared";
+import { apiService, body, log } from "@packages/shared";
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
 
 export const getRouterList = async (payloadData) => {
@@ -55,13 +55,13 @@ export const updateRouterStatus = async (payloadData) => {
 
 export const handleProceed = async (objectPreparation) => {
 	try {
-		saveConsole("objectPreparation", JSON.stringify(objectPreparation));
+		log.sys("objectPreparation", objectPreparation);
 		if (objectPreparation.device_info.length > 0) {
 			socketEmit_Events(objectPreparation, "6");
 		}
 		return true;
 	} catch (err) {
-		saveConsole("Group Router modification error", err);
+		log.err("Group Router modification", err);
 	}
 };
 
@@ -96,7 +96,9 @@ export const processDevices = async (final) => {
 		const deviceInfoArray = await Promise.all(deviceInfoPromises);
 
 		return deviceInfoArray;
-	} catch (err) {}
+	} catch (err) {
+		log.err("processDevices", err);
+	}
 };
 
 export const pingInternet = async () => {

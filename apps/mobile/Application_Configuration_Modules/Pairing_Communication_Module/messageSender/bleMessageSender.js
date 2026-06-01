@@ -1,3 +1,4 @@
+import { log } from "@packages/shared";
 import Ble_Manager from "react-native-ble-manager";
 import {
 	CHAR_UUID_WRITE,
@@ -5,7 +6,6 @@ import {
 	SERVICE_UUID,
 	getDeviceMTU,
 } from "../config/bleConfiguration";
-import { saveConsole } from "@packages/shared";
 import Globalstrings from "../../Localisation/Localisation";
 import { toastShow } from "../../screenComponents/All_toast";
 const errorTag = "[error]";
@@ -27,13 +27,13 @@ export const BLEWriteMessages = async (serialnumber, mac_address, frame, bool) =
 							resolve("BLE Sent Success || if condition || BLEWriteMessages 1");
 						},
 						(error) => {
-							saveConsole(errorTag, JSFile, "else condition || BleManager.write error A: ", error);
+							log.err("BleManager.write A", error);
 							reject(error);
 						},
 					)
 					.catch((err) => {
 						toastShow(Globalstrings.ConnectFailedPleaseRetry);
-						saveConsole(errorTag, JSFile, "else condition || BleManager.write error B: ", error);
+						log.err("BleManager.write B", err);
 						reject(err);
 					});
 			} else {
@@ -51,13 +51,13 @@ export const BLEWriteMessages = async (serialnumber, mac_address, frame, bool) =
 								resolve("BLE Sent Success || else condition ");
 							},
 							(error) => {
-								saveConsole(errorTag, JSFile, "else condition || BleManager.write error C: ", error);
+								log.err("BleManager.write C", error);
 								reject(error);
 							},
 						)
 						.catch((err) => {
 							toastShow(Globalstrings.ConnectFailedPleaseRetry);
-							saveConsole(errorTag, JSFile, "else condition || BleManager.write error D: ", error);
+							log.err("BleManager.write D", err);
 							var error = {
 								status: 8081,
 								peripheral: pher,
@@ -77,13 +77,13 @@ export const BLEWriteMessages = async (serialnumber, mac_address, frame, bool) =
 								resolve("BLE Sent Success || else condition ");
 							},
 							(error) => {
-								saveConsole(errorTag, JSFile, "else condition || BleManager.write error C: ", error);
+								log.err("BleManager.write C", error);
 								reject(error);
 							},
 						)
 						.catch((err) => {
 							toastShow(Globalstrings.ConnectFailedPleaseRetry);
-							saveConsole(errorTag, JSFile, "else condition || BleManager.write error D: ", error);
+							log.err("BleManager.write D", err);
 							var error = {
 								status: 8081,
 								peripheral: pher,
@@ -93,7 +93,7 @@ export const BLEWriteMessages = async (serialnumber, mac_address, frame, bool) =
 				}
 			}
 		} catch (err) {
-			saveConsole(errorTag, JSFile, "catch block || error in BLE Write E", err);
+			log.err("BLEWriteMessages BleManager.write E:", err);
 		}
 	});
 };

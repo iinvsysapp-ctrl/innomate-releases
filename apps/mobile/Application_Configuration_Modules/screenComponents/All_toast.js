@@ -3,7 +3,7 @@ import { Linking, View, Text, Image, Platform, Dimensions } from "react-native";
 import Globalstrings from "../Localisation/Localisation";
 import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import { PRODUCT_TYPE } from "../../constants";
-import { elementProps } from "@packages/shared";
+import { elementProps, log } from "@packages/shared";
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -30,7 +30,9 @@ const _showRootToast = (message, duration = defaultToastConfig.duration, onHidde
 
 	try {
 		if (_activeRootToast) Toast.hide(_activeRootToast);
-	} catch (e) {}
+	} catch (e) {
+		log.err("_showRootToast hide active toast", e);
+	}
 
 	const content = (
 		<View style={{ flexDirection: "row", alignItems: "center", flexShrink: 1 }}>
@@ -71,7 +73,9 @@ const _showRootToast = (message, duration = defaultToastConfig.duration, onHidde
 			if (typeof onHiddenCallback === "function") {
 				try {
 					onHiddenCallback();
-				} catch (e) {}
+				} catch (e) {
+					log.err("_showRootToast onHidden callback", e);
+				}
 			}
 		},
 	});

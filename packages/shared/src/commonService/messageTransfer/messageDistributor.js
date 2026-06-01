@@ -41,7 +41,7 @@ import {
 // } from "../Utility_Layer/home_helper";
 import appEventEmitter from "../appEventEmitter";
 
-import { saveConsole } from "../applicationLog";
+import { log } from "../applicationLog";
 import {
 	Energy_Saving_Update_Func1,
 	remove_appId,
@@ -49,18 +49,18 @@ import {
 	user_control_params_update2,
 } from "../../device_settings/src/helper/devicesettingsHelper";
 
-export const messageDistributer = async (payload, serialNO, interFace) => {
+export const messageDistributer = async (payload, serialNO, interFace, frame) => {
 	if (payload) {
 		for (var i = 0; i < payload.length; i++) {
-			saveConsole(
-				// LOG_TYPE[0],
-				// CONSOLE_MODE[0],
-				// MODULE_NUMBER[2] + "1",
-				`RECV Serial_No: ${serialNO} Msg_Id: ${payload[i]?.id} Trans_Id: ${
-					payload[i]?.transactionbit
-				} InterFace: ${interFace} SetOrQuery: ${payload[i]?.set_query} Data: ${JSON.stringify(
-					payload[i]?.data,
-				)}`,
+			console.error("MESSAGE DISTRIBUTER CALLED WITH", { payload, serialNO, interFace, frame });
+			log.recv(
+				serialNO,
+				payload[i]?.id,
+				payload[i]?.transactionbit,
+				interFace,
+				payload[i]?.set_query,
+				frame,
+				payload[i]?.data,
 			);
 			payload[i].interFace = interFace;
 			switch (payload[i].id) {
@@ -128,12 +128,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						setRouterConnectionStatus(RouterDetailsData);
 						appEventEmitter.emit("Device_Params", RouterDetailsData);
 						// communicationStatusUpdate(RouterDetailsData);
-						saveConsole(
-							"Verifying the router connection status received from the device",
-							RouterDetailsData,
-							"",
-							"",
-						);
+						log.sys("ROUTER CONNECTION STATUS RECEIVED FROM DEVICE", RouterDetailsData);
 						if (RouterDetailsData.router_conn_success == 0) {
 							appEventEmitter.emit("routerDetailsUpdate", RouterDetailsData);
 						}
@@ -159,12 +154,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						// appEventEmitter.emit("TimeSyncStatus", datas);
 						TimeSyncStatus(datas);
 					} else {
-						saveConsole(
-							"Timesync set response from the server ",
-							payload[i].data.time_set_response,
-							"",
-							"",
-						);
+						log.sys("TIMESYNC SET RESPONSE FROM SERVER", payload[i].data.time_set_response);
 					}
 
 					break;
@@ -290,7 +280,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					updateFrimStatus.serial_no = serialNO;
 					updateFrimStatus.cur_firm_vrs = payload[i]?.data?.cur_firm_vrs;
 					updateFrimStatus.build_number = payload[i]?.data?.build_number;
-					console.log(updateFrimStatus, "updateFrimStatus");
+					log.sys("FIRMWARE STATUS UPDATE", updateFrimStatus);
 					// updated_firm_status_handler(updateFrimStatus);
 					break;
 
@@ -356,7 +346,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						serial_no: serialNO,
 						data: payload[i]?.data,
 					};
-					console.log(" 47 Received periodic data update from device", configJSON);
+					log.sys("PERIODIC DATA UPDATE FROM DEVICE", configJSON);
 					// if (payload[i]?.data?.hasOwnProperty("temperature")) {
 					await periodic_data_update2_ProuctType_five(configJSON);
 					// appEventEmitter.emit("periodic_data_update", configJSON);
@@ -408,10 +398,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						rly_dmr_fan_spt: payload[i]?.data?.rly_dmr_fan_spt,
 						...payload[i]?.data,
 					};
-					console.error(
-						"Panel compatibility info received from device",
-						JSON.stringify(panel_info),
-					);
+					log.sys("PANEL COMPATIBILITY INFO FROM DEVICE", panel_info);
 
 					PanelInfoUpdate(panel_info);
 					break;
@@ -445,7 +432,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.auto_fan_sts = payload[i].data.auto_fan_sts;
 						datas.display_temp_sel_sts = payload[i].data.display_temp_sel_sts;
 						datas.button_lock_sts = payload[i].data.button_lock_sts;
-						console.warn("84 set response msg", JSON.stringify(datas));
+						log.sys("MSG 84 SET RESPONSE", datas);
 					} else {
 						datas.serial_no = serialNO;
 						datas.hvac_mode_sts = payload[i].data.hvac_mode_sts;
@@ -461,26 +448,16 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.display_temp_sel_sts = payload[i].data.display_temp_sel_sts;
 						datas.button_lock_sts = payload[i].data.button_lock_sts;
 						datas.param_id = payload[i].data.param_id;
-						console.warn("84 query response msg", JSON.stringify(datas));
+						log.sys("MSG 84 QUERY RESPONSE", datas);
 					}
 					await deviceSettingsUpdate(datas, payload[i].set_query);
 
 					break;
 				default:
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[0],
-						MODULE_NUMBER[2] + "2",
-						`Error: ERROR Invalid Message ID in message Distributor ${payload[i]?.id}`,
-					);
+					log.sys("INVALID MSG ID IN MESSAGE DISTRIBUTOR", payload[i]?.id);
 			}
 		}
 	} else {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[0],
-			MODULE_NUMBER[2] + "2",
-			"INVALID PAYLOAD LENGTH: " + payload,
-		);
+		log.sys("INVALID PAYLOAD IN MESSAGE DISTRIBUTOR", payload);
 	}
 };

@@ -21,7 +21,7 @@ import LinearGradient from "react-native-linear-gradient";
 import LocalStrings from "../config/localization";
 import { Capacity_Range, Room_Size } from "../constants";
 import { MODULE_NUMBER } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { elementProps } from "@packages/shared";
+import { elementProps, log } from "@packages/shared";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import InputComponent from "../Application_Configuration_Modules/Component_Layer/InputComponent";
 
@@ -137,12 +137,7 @@ const GeyserInfo = (props) => {
 				if (response) {
 					toastShow(Globalstrings.DeviceDetailsUpdated);
 				} else if (response.status_code == 1001) {
-					saveConsole(
-						infoLog,
-						fileName,
-						"serialNumberUnauthorisedByServer called by API ",
-						data?.serial_no,
-					);
+					log.sys("serialNumberUnauthorisedByServer called by API", data?.serial_no);
 				} else {
 					await offline_replace_storage({
 						data: deviceDetailAPI_data,

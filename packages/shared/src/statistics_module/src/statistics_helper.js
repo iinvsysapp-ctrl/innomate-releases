@@ -10,9 +10,6 @@ import {
 } from "../../commonService";
 
 import {
-	CONSOLE_MODE,
-	LOG_TYPE,
-	MODULE_NUMBER,
 	PRODUCT_TYPE,
 } from "../../commonService/commonConfiguration/commonConstants";
 import {
@@ -23,7 +20,7 @@ import {
 	setGeyserWaterTemp,
 } from "../../commonService/commonPojo";
 import { getSerialNumbers } from "./statistics_api";
-import { saveConsole } from "../../commonService/applicationLog";
+import { log } from "../../commonService/applicationLog";
 
 const analyticsReducer = (state, action) => {
 	switch (action.type) {
@@ -197,7 +194,7 @@ const last_sync_timeStamp_cal = async (serialNo) => {
 					const matched = response.find((r) => r._id === device_Id);
 
 					if (matched) {
-						saveConsole("last_synced_time_stamp", matched, "", "", "");
+						log.sys("last_synced_time_stamp", matched);
 						return matched?.latest_swt_on_time + matched?.latest_swt_on_off_dur;
 					}
 				}
@@ -219,15 +216,10 @@ const last_sync_timeStamp_cal = async (serialNo) => {
 		} else {
 			last_synced_time_stamp = 0;
 		}
-		saveConsole("last_synced_time_stamp", last_synced_time_stamp);
+		log.sys("last_synced_time_stamp", last_synced_time_stamp);
 		return last_synced_time_stamp;
 	} catch (e) {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[6] + "67",
-			`Error : Error in cumulating duration and energy used 4 : ${JSON.stringify(e)}`,
-		);
+		log.err("in cumulating duration and energy used", e);
 	}
 };
 

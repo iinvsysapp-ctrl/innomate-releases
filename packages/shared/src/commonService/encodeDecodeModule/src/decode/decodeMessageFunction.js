@@ -15,7 +15,7 @@ import {
 	M2UTCZone,
 	mergeTwoBit,
 } from "../helper";
-import { saveConsole } from "@packages/shared";
+import { log } from "../../../applicationLog";
 import {
 	device_config_availbilty,
 	setConnectionSuccess,
@@ -538,7 +538,7 @@ export const wifi_config_decode = async (data, msg_stquery) => {
 		store["router_macid"] = await wifi_ble_Decode(data.slice(77, 83));
 		store["new_router_macid"] = await wifi_ble_Decode(data.slice(83, 89));
 	}
-	saveConsole("MSG_ID: 14 Wifi config decode data", store);
+	log.sys("MSG_ID 14 WIFI CONFIG DECODE", store);
 
 	return store;
 };

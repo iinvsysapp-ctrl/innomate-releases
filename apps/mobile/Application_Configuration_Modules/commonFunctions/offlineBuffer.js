@@ -1,6 +1,16 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
-import { getoffline_buffer, getoffline_buffer_api, getTransaction, setoffline_buffer, setoffline_buffer_api, getAllDeviceList, saveConsole, body, store } from "@packages/shared";
+import {
+	getoffline_buffer,
+	getoffline_buffer_api,
+	getTransaction,
+	setoffline_buffer,
+	setoffline_buffer_api,
+	getAllDeviceList,
+	log,
+	body,
+	store,
+} from "@packages/shared";
 import {
 	edit_admin,
 	addDevice,
@@ -18,12 +28,7 @@ import {
 import { setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import EventEmitter from "react-native-eventemitter";
 import { serialNumberUnauthorisedByServer } from "../commonFunctions/CallBack";
-import {
-	API_IDS,
-	CONSOLE_MODE,
-	LOG_TYPE,
-	MODULE_NUMBER,
-} from "../commonConfiguration/commonConstants";
+import { MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 import { PRODUCT_TYPE } from "../../constants";
 /* var identifier = if its to device "device" else "api"
 input format for device = offline_buffer_storage(device_id ,{json : json_data})
@@ -36,22 +41,18 @@ var warnLog = "[warn] ";
 var js = "offlineBuffer.js ";
 export const offline_buffer_storage = async (serial_no, data) => {
 	//  saveConsole("store offline buffer", serial_no, data);
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[7] + "60",
-		`Data1 : ${JSON.stringify(data)} Data2 : ${JSON.stringify(serial_no)}`,
-	);
+	log.sys("offline_buffer_storage", {
+		data: JSON.stringify(data),
+		serial_no: JSON.stringify(serial_no),
+	});
 	var buffer = await getoffline_buffer();
 	var timestamp = new Date().getTime();
 	if (serial_no && buffer[serial_no] && data) {
 		Array.isArray(data) ? (buffer[serial_no] = buffer[serial_no].concat(data)) : null;
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[7] + "61",
-			`Data1 : ${JSON.stringify(buffer)} Data2 : ${JSON.stringify(buffer[serial_no])}`,
-		);
+		log.sys("offline_buffer_storage", {
+			buffer: JSON.stringify(buffer),
+			buffer_serial_no: JSON.stringify(buffer[serial_no]),
+		});
 
 		setoffline_buffer(buffer);
 		await setAsyncStorage(
@@ -62,12 +63,7 @@ export const offline_buffer_storage = async (serial_no, data) => {
 		);
 	} else if (data) {
 		buffer[serial_no] = [];
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[7] + "62",
-			`Data1 : ${JSON.stringify(buffer)}`,
-		);
+		log.sys("offline_buffer_storage", { buffer: JSON.stringify(buffer) });
 		setoffline_buffer(buffer);
 		await setAsyncStorage(
 			["offlinebuffer"],
@@ -82,12 +78,10 @@ export const offline_buffer_storage = async (serial_no, data) => {
 export const api_buffer_storage = async (data) => {
 	try {
 		var offline_buffer_api = await getoffline_buffer_api();
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[7] + "7",
-			`Data : ${JSON.stringify(data)} Offline_buffer_api : ${JSON.stringify(offline_buffer_api)}`,
-		);
+		log.sys("api_buffer_storage", {
+			data: JSON.stringify(data),
+			offline_buffer_api: JSON.stringify(offline_buffer_api),
+		});
 		if (Array.isArray(offline_buffer_api)) {
 			offline_buffer_api.push(data);
 			setoffline_buffer_api(offline_buffer_api);
@@ -99,12 +93,7 @@ export const api_buffer_storage = async (data) => {
 			);
 		}
 	} catch (err) {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[7] + "8",
-			`Data : ${JSON.stringify(err)}`,
-		);
+		log.err("api_buffer_storage", err);
 	}
 };
 
@@ -112,12 +101,11 @@ export const device_buffer = async (serial_no) => {
 	try {
 		var [buffer, alldevices] = await Promise.all([getoffline_buffer(), getAllDeviceList()]);
 
-		saveConsole(
-			"offlineBuffer.js device_buffer func ==> ",
-			JSON.stringify(buffer),
-			buffer[serial_no],
-			buffer[serial_no].length,
-		);
+		log.sys("device_buffer", {
+			buffer,
+			serialBuffer: buffer[serial_no],
+			length: buffer[serial_no].length,
+		});
 		var selectedDevice = alldevices?.findIndex(function (element) {
 			return element.serial_no == serial_no;
 		});
@@ -133,32 +121,25 @@ export const device_buffer = async (serial_no) => {
 				var { frame, ack } = await body(buffer[serial_no][0].json, 1);
 				var ack = getTransaction();
 				buffer[serial_no][0].ack = ack;
-				saveConsole("offline buffer send", frame, ack);
+				log.sys("offline buffer send", { frame, ack });
 				sendMessage(frame, serial_no);
 			} else {
-				saveConsole(
-					infoLog,
-					js,
-					"alldevices[selectedDevice].connection " + connectivity,
-					"buffer[device_id].length " + buffer[serial_no].length,
-				);
+				log.sys("device_buffer", {
+					connectivity: connectivity,
+					buffer_length: buffer[serial_no].length,
+				});
 			}
 		} else {
-			saveConsole(
-				infoLog,
-				js,
-				"selectedDevice " + selectedDevice,
-				serial_no && selectedDevice >= 0,
-			);
+			log.sys("device_buffer", { selectedDevice: selectedDevice, serial_no: serial_no });
 		}
 	} catch (e) {
-		saveConsole("error in device buffer", e);
+		log.err("in device buffer", e);
 	}
 };
 
 export const remove_buffer = async (serial_no, ack) => {
 	var buffer = await getoffline_buffer();
-	saveConsole("offline buffer removal processing", ack, buffer);
+	log.sys("offline buffer removal processing", { ack, buffer });
 	if (buffer[serial_no] && buffer[serial_no].length) {
 		var ind = buffer[serial_no]?.findIndex(function (element) {
 			return element.ack == ack;
@@ -166,7 +147,7 @@ export const remove_buffer = async (serial_no, ack) => {
 		if (ind >= 0) {
 			buffer[serial_no].splice(ind, 1);
 			setoffline_buffer(buffer);
-			saveConsole("offline removed", buffer[serial_no]);
+			log.sys("offline removed", buffer[serial_no]);
 			await setAsyncStorage(["offlinebuffer"], [buffer], "remove_buffer " + js);
 		}
 	}
@@ -174,7 +155,7 @@ export const remove_buffer = async (serial_no, ack) => {
 
 export const NewbufferForDuplicateRemoving = async (serial_no) => {
 	var buffer = await getoffline_buffer_api();
-	saveConsole("CheckNewbufferForDuplicateRemovingBefore===============>", buffer);
+	log.sys("CheckNewbufferForDuplicateRemovingBefore", buffer);
 	if (buffer.length) {
 		var NewBuffervalue = buffer.filter((element, index) => {
 			return element.data.serial_no != serial_no
@@ -183,23 +164,16 @@ export const NewbufferForDuplicateRemoving = async (serial_no) => {
 		});
 		await updateNewOfflineBuffer(NewBuffervalue);
 	}
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[7] + "Buffer storage before add device API",
-		`buffer data ${JSON.stringify(buffer)} Modified data ${JSON.stringify(NewBuffervalue)} `,
-	);
+	log.sys("CheckNewbufferForDuplicateRemovingAfter", {
+		buffer: JSON.stringify(buffer),
+		NewBuffervalue: JSON.stringify(NewBuffervalue),
+	});
 	return true;
 };
 
 const updateNewOfflineBuffer = async (storageData) => {
 	//  saveConsole(" api buffer storage", storageData);
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[7] + "4",
-		`Data : ${JSON.stringify(storageData)}`,
-	);
+	log.sys("updateNewOfflineBuffer", { storageData: JSON.stringify(storageData) });
 	// var offline_buffer_api = await getoffline_buffer_api();
 	//  offline_buffer_api.push(data);
 	//  saveConsole("storageData ------------->", storageData);
@@ -219,18 +193,14 @@ const updateNewOfflineBuffer = async (storageData) => {
 export const age_gender_offline_replace_storage = async (data) => {
 	// saveConsole(" age_gender_offline_replace_storage ==>", data);
 	var buffer = await getoffline_buffer_api();
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[7] + "5",
-		`Data : ${JSON.stringify(data)} Buffer : ${JSON.stringify(buffer)}`,
-	);
+	log.sys("Buffer", { data: JSON.stringify(data), buffer: JSON.stringify(buffer) });
 	if (buffer.length) {
 		var index = buffer?.findIndex((ele) => ele.id == data.id);
 		//  saveConsole("index found or not ==>", index);
-		saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[7] + "6", `Data : ${index}`);
+		log.sys("age_gender_offline_replace_storage index", index);
 		if (index != -1) {
 			buffer[index].data = data.data;
+			log.sys("age_gender_offline_replace_storage", { buffer: JSON.stringify(buffer) });
 			await updateNewOfflineBuffer(buffer);
 		} else {
 			api_buffer_storage(data);
@@ -242,27 +212,20 @@ export const age_gender_offline_replace_storage = async (data) => {
 // geyser info offline data update storage
 export const offline_replace_storage = async (geyser_data) => {
 	//  saveConsole("geyser_data ====> calling.....", geyser_data);
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[7] + "1",
-		`Data : ${JSON.stringify(geyser_data)}`,
-	);
+	log.sys("offline_replace_storage", { geyser_data: JSON.stringify(geyser_data) });
 	var buffer = await getoffline_buffer_api();
 	//  saveConsole("buffer.length", buffer.length);
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[7] + "2",
-		`Data length : ${buffer.length} Data : ${JSON.stringify(buffer)}`,
-	);
+	log.sys("offline_replace_storage", {
+		buffer_length: buffer.length,
+		buffer: JSON.stringify(buffer),
+	});
 	if (buffer.length) {
 		var index = buffer?.findIndex(
 			(element, index) =>
 				element.data.serial_no == geyser_data.data.serial_no && element.id == geyser_data.id,
 		);
 		// saveConsole("index buffer  ==> ", index);
-		saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[7] + "3", `Data : ${index}`);
+		log.sys("offline_replace_storage", { index: index });
 		if (index != -1) {
 			Object.assign(buffer[index].data, geyser_data.data);
 
@@ -287,25 +250,18 @@ export const api_buffer_call = async () => {
 export const remove_api_buffer = async (i) => {
 	var buffer = await getoffline_buffer_api();
 
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[7] + "12",
-		`Date : ${JSON.stringify(buffer)} buffer.length : ${buffer.length} buffer[i]?.id : ${
-			buffer[i]?.id
-		}`,
-	);
+	log.sys("remove_api_buffer", {
+		buffer: JSON.stringify(buffer),
+		buffer_length: buffer.length,
+		buffer_i_id: buffer[i]?.id,
+	});
 	if (buffer.length && buffer[i]?.id) {
 		switch (buffer[i].id) {
 			case 1: // api id's need to be declareed here(id means just an identification for which api function need to call)
 				addDevice(buffer[i].data, MODULE_NUMBER[7] + "51")
 					.then(async (res) => {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE[3],
-							MODULE_NUMBER[7] + "13",
-							`RECV API_ID: ${API_IDS[2]} Data : ${JSON.stringify(res)}`,
-						);
+						log.sys("addDevice case 1", res);
+
 						// saveConsole("api checking case 1 addDevice", res);
 						// saveConsole("File Name: offlineBuffer.js, ADD DEVICE API RESPONSE", res);
 						if (res) {
@@ -320,12 +276,7 @@ export const remove_api_buffer = async (i) => {
 											"remove_api_buffer " + js,
 											MODULE_NUMBER[7] + "14",
 									  ),
-									  saveConsole(
-											LOG_TYPE[0],
-											CONSOLE_MODE[6],
-											MODULE_NUMBER[7] + "15",
-											`Data : ${JSON.stringify(buffer)}`,
-									  ),
+									  log.sys("remove_api_buffer", { buffer: JSON.stringify(buffer) }),
 									  buffer.length ? remove_api_buffer(0) : (a = true))
 									: remove_api_buffer(0),
 									(a = true);
@@ -364,12 +315,7 @@ export const remove_api_buffer = async (i) => {
 					.catch((e) => {
 						a = true;
 						//  saveConsole("addDevice response  error failed", res);
-						saveConsole(
-							LOG_TYPE[2],
-							CONSOLE_MODE[3],
-							MODULE_NUMBER[7] + "16",
-							`RECV API_ID: ${API_IDS[2]} Data : ${JSON.stringify(e)}`,
-						);
+						log.err("remove_api_buffer addDevice API", e);
 					});
 				break;
 			case 2: // api id's need to be declareed here(id means just an identification for which api function need to call)
@@ -377,12 +323,8 @@ export const remove_api_buffer = async (i) => {
 					edit_admin(buffer[i].data, MODULE_NUMBER[7] + "52")
 						.then(async (res) => {
 							// saveConsole("api checking case 2 edit_admin ", res);
-							saveConsole(
-								LOG_TYPE[0],
-								CONSOLE_MODE[3],
-								MODULE_NUMBER[7] + "17",
-								`RECV API_ID: ${API_IDS[5]} Data : ${JSON.stringify(res)}`,
-							);
+							log.sys("edit_admin case 2", res);
+
 							if (res) {
 								if (res?.status == "success") {
 									buffer.splice(i, 1),
@@ -407,15 +349,9 @@ export const remove_api_buffer = async (i) => {
 												remove_api_buffer(i + 1);
 											} else {
 												// need to remove app_id or admin Config
-												saveConsole(
+												log.sys(
 													"edit_admin - entering into filter data filter_Id.length",
 													filter_Id.length,
-												);
-												saveConsole(
-													LOG_TYPE[0],
-													CONSOLE_MODE[6],
-													MODULE_NUMBER[7] + "19",
-													`Date : ${filter_Id.length}`,
 												);
 												buffer.splice(i, 1);
 												setoffline_buffer_api(buffer);
@@ -429,16 +365,7 @@ export const remove_api_buffer = async (i) => {
 											}
 										} else {
 											// need to remove app_id or admin Config
-											saveConsole(
-												"edit_admin - entering into filter filter_data.length",
-												filter_data.length,
-											);
-											saveConsole(
-												LOG_TYPE[0],
-												CONSOLE_MODE[6],
-												MODULE_NUMBER[7] + "21",
-												`Date : ${filter_data.length}`,
-											);
+											log.sys("edit_admin - entering into filter filter_data.length", filter_data.length);
 
 											buffer.splice(i, 1);
 											setoffline_buffer_api(buffer);
@@ -466,12 +393,7 @@ export const remove_api_buffer = async (i) => {
 						.catch((e) => {
 							a = true;
 							// saveConsole("edit_admin error failed", e);
-							saveConsole(
-								LOG_TYPE[2],
-								CONSOLE_MODE[3],
-								MODULE_NUMBER[7] + "23",
-								`RECV API_ID: ${API_IDS[5]} Data : ${JSON.stringify(e)}`,
-							);
+							log.err("remove_api_buffer edit_admin API", e);
 						});
 				}
 				break;
@@ -479,23 +401,16 @@ export const remove_api_buffer = async (i) => {
 				addAppidAPI(buffer[i].data, MODULE_NUMBER[7] + "53")
 					.then(async (response) => {
 						// saveConsole("api checking case 3 addAppidAPI", response);
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE[3],
-							MODULE_NUMBER[7] + "24",
-							`RECV API_ID: ${API_IDS[6]} Data : ${JSON.stringify(response)}`,
-						);
+						log.sys("addAppidAPI response", { response: JSON.stringify(response) });
 
 						if (response) {
 							if (response?.status == "success") {
 								buffer.splice(i, 1),
 									setoffline_buffer_api(buffer),
-									saveConsole(
-										LOG_TYPE[0],
-										CONSOLE_MODE[6],
-										MODULE_NUMBER[7] + "25",
-										`Data: ${JSON.stringify(buffer)}  buffer.length : ${buffer.length}`,
-									),
+									log.sys("addAppidAPI - entering into response success", {
+										buffer: JSON.stringify(buffer),
+										buffer_length: buffer.length,
+									}),
 									await setAsyncStorage(
 										["offlinebuffer_api"],
 										[buffer],
@@ -516,16 +431,11 @@ export const remove_api_buffer = async (i) => {
 											remove_api_buffer(i + 1);
 										} else {
 											// need to remove app_id or admin Config
-											saveConsole(
+											log.sys(
 												"addAppidAPI - entering into filter data filter_Id.length",
 												filter_Id.length,
 											);
-											saveConsole(
-												LOG_TYPE[0],
-												CONSOLE_MODE[6],
-												MODULE_NUMBER[7] + "27",
-												`Data: ${filter_Id.length}`,
-											);
+
 											buffer.splice(i, 1);
 											setoffline_buffer_api(buffer);
 											await setAsyncStorage(
@@ -542,12 +452,9 @@ export const remove_api_buffer = async (i) => {
 										//  "addAppidAPI - entering into filter filter_data.length",
 										//  filter_data.length
 										// );
-										saveConsole(
-											LOG_TYPE[0],
-											CONSOLE_MODE[6],
-											MODULE_NUMBER[7] + "28",
-											`Data: ${filter_data.length}`,
-										);
+										log.sys("addAppidAPI - entering into filter filter_data.length", {
+											filter_data_length: filter_data.length,
+										});
 										buffer.splice(i, 1);
 										setoffline_buffer_api(buffer);
 										await setAsyncStorage(
@@ -574,13 +481,9 @@ export const remove_api_buffer = async (i) => {
 					})
 					.catch((error) => {
 						a = true;
-						saveConsole(
-							LOG_TYPE[2],
-							CONSOLE_MODE[3],
-							MODULE_NUMBER[7] + "30",
-							`RECV API_ID: ${API_IDS[6]} Data : ${JSON.stringify(error)}`,
-						);
+						log.err("remove_api_buffer addAppidAPI API", error);
 					});
+
 				break;
 			case 4:
 				device_details_update_api(buffer[i].data, MODULE_NUMBER[7] + "54")
@@ -590,12 +493,8 @@ export const remove_api_buffer = async (i) => {
 						//  response,
 						//  buffer[i].data
 						// );
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE[3],
-							MODULE_NUMBER[7] + "31",
-							`RECV API_ID: ${API_IDS[10]} Data : ${JSON.stringify(response)}`,
-						);
+						log.sys("device_details_update_api", response);
+
 						if (response) {
 							if (response?.status == "success" || "failed") {
 								buffer.splice(i, 1),
@@ -619,24 +518,15 @@ export const remove_api_buffer = async (i) => {
 					})
 					.catch((error) => {
 						a = true;
-						saveConsole(
-							LOG_TYPE[2],
-							CONSOLE_MODE[3],
-							MODULE_NUMBER[7] + "33",
-							`RECV API_ID: ${API_IDS[10]} Data : ${JSON.stringify(error)}`,
-						);
-						// saveConsole("device_details_overall_editAPI error failed", error);
+						log.err("remove_api_buffer device_details_update_api", error);
 					});
+
 				break;
 			case 5:
 				deleteDevice(buffer[i].data, MODULE_NUMBER[7] + "55")
 					.then(async (res) => {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE[3],
-							MODULE_NUMBER[7] + "34",
-							`RECV API_ID: ${API_IDS[1]} Data : ${JSON.stringify(res)}`,
-						);
+						log.sys("deleteDevice Case 5", res);
+
 						// saveConsole("api checking case 5 deleteDevice ", res);
 						if (res) {
 							if (res?.status == "success" || "failed") {
@@ -661,24 +551,16 @@ export const remove_api_buffer = async (i) => {
 					})
 					.catch((e) => {
 						a = true;
-						saveConsole(
-							LOG_TYPE[2],
-							CONSOLE_MODE[3],
-							MODULE_NUMBER[7] + "36",
-							`RECV API_ID: ${API_IDS[1]} Data : ${JSON.stringify(e)}`,
-						);
-						// saveConsole(" deleteDevice check error", e);
+						log.err("remove_api_buffer deleteDevice", e);
 					});
+				// saveConsole(" deleteDevice check error", e);
+
 				break;
 			case 6:
 				deviceVersionUpdate(buffer[i].data, MODULE_NUMBER[7] + "56")
 					.then(async (response) => {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE[3],
-							MODULE_NUMBER[7] + "37",
-							`RECV API_ID: ${API_IDS[11]} Data : ${JSON.stringify(response)}`,
-						);
+						log.sys("deviceVersionUpdate", response);
+
 						// saveConsole("deviceVersionUpdate API update in offline sync resp", response);
 						if (response) {
 							if (response?.status == "success" || "failed") {
@@ -703,24 +585,15 @@ export const remove_api_buffer = async (i) => {
 					})
 					.catch((error) => {
 						a = true;
-						saveConsole(
-							LOG_TYPE[2],
-							CONSOLE_MODE[3],
-							MODULE_NUMBER[7] + "39",
-							`RECV API_ID: ${API_IDS[11]} Data : ${JSON.stringify(error)}`,
-						);
+						log.err("remove_api_buffer deviceVersionUpdate", error);
+
 						// saveConsole(error, "Error");
 					});
 				break;
 			case 7:
 				age_gender_new_aiml_api(buffer[i].data, MODULE_NUMBER[7] + "57")
 					.then(async (response) => {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE[3],
-							MODULE_NUMBER[7] + "40",
-							`RECV API_ID: ${API_IDS[24]} Data : ${JSON.stringify(response)}`,
-						);
+						log.sys("age_gender_new_aiml_api", response);
 						// saveConsole("response age_gender_new_aiml_api ", response, buffer[i].data);
 						if (response) {
 							if (response?.status == "success" || "failed") {
@@ -746,24 +619,14 @@ export const remove_api_buffer = async (i) => {
 					})
 					.catch((error) => {
 						a = true;
-						saveConsole(
-							LOG_TYPE[2],
-							CONSOLE_MODE[3],
-							MODULE_NUMBER[7] + "42",
-							`RECV API_ID: ${API_IDS[24]} Data : ${JSON.stringify(error)}`,
-						);
+						log.err("remove_api_buffer age_gender_new_aiml_api", error);
 						// saveConsole("device_details_overall_editAPI error failed", error);
 					});
 				break;
 			case 8:
 				updateDeviceBasedOnIdAPI(buffer[i].data, MODULE_NUMBER[7] + "58")
 					.then(async (response) => {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE[3],
-							MODULE_NUMBER[7] + "43",
-							`RECV API_ID: ${API_IDS[16]} Data : ${JSON.stringify(response)}`,
-						);
+						log.sys("updateDeviceBasedOnIdAPI", response);
 						// saveConsole("response updateDeviceBasedOnIdAPI ", response, buffer[i].data);
 						if (response) {
 							if (response?.status == "success" || "failed") {
@@ -789,12 +652,7 @@ export const remove_api_buffer = async (i) => {
 					})
 					.catch((error) => {
 						a = true;
-						saveConsole(
-							LOG_TYPE[2],
-							CONSOLE_MODE[3],
-							MODULE_NUMBER[7] + "45",
-							`RECV API_ID: ${API_IDS[16]} Data : ${JSON.stringify(error)}`,
-						);
+						log.err("remove_api_buffer updateDeviceBasedOnIdAPI", error);
 						// saveConsole("updateDeviceBasedOnIdAPI error failed", error);
 					});
 				break;
@@ -831,11 +689,6 @@ export const remove_API_Buffer = async (buffer, i) => {
 			"remove_api_buffer " + js,
 			MODULE_NUMBER[7] + "14",
 		),
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[7] + "15",
-			`Data : ${JSON.stringify(buffer)}`,
-		);
+		log.sys("remove_API_Buffer", buffer);
 	return buffer;
 };

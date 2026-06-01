@@ -1,5 +1,6 @@
 import { API_SUB_URL } from "./router_config";
 import { apiService } from "../../commonService/apiService/api_service";
+import { log } from "../../commonService";
 
 const getRouterList = async (payloadData) => {
 	try {
@@ -15,6 +16,7 @@ const getRouterList = async (payloadData) => {
 			return finalData || [];
 		}
 	} catch (e) {
+		log.err("getRouterList: failed to fetch router list", e);
 		return e;
 	}
 };
@@ -33,6 +35,7 @@ const getDevicesByRouter = async (payloadData, value) => {
 			return response?.data?.data;
 		}
 	} catch (e) {
+		log.err("getDevicesByRouter: failed to fetch devices by router", e);
 		return e;
 	}
 };
@@ -50,6 +53,7 @@ const updateRouterStatus = async (payloadData) => {
 			return true;
 		}
 	} catch (e) {
+		log.err("updateRouterStatus: failed to update router status", e);
 		return e;
 	}
 };

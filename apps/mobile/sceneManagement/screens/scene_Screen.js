@@ -18,7 +18,15 @@ import { useResponsive } from "../../config/responsiveConvert";
 import BackIconSvg from "../../Analytics/SvgIcon/BackIcon";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
 import { toPascalCase } from "../../UserControl_Management/helper";
-import { apiService, mapSceneData, removeScene, useTheme, elementProps, sceneListCreation, groupDataByUsername } from "@packages/shared";
+import {
+	apiService,
+	mapSceneData,
+	removeScene,
+	useTheme,
+	elementProps,
+	sceneListCreation,
+	groupDataByUsername,
+} from "@packages/shared";
 import { Menu, MenuOptions, MenuOption, MenuTrigger } from "react-native-popup-menu";
 import Icon from "react-native-vector-icons/Feather";
 import DotIcon from "react-native-vector-icons/Entypo";
@@ -44,7 +52,6 @@ if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental
 
 const Scene_Screen = ({ route, navigation }) => {
 	const { scene_id, scene_name } = route?.params || {};
-	console.error("Scene_Screen route params:", { scene_id, scene_name });
 
 	const [page, setPage] = useState(1);
 	const [totalPages, setTotalPages] = useState(1);

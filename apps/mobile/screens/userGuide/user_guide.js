@@ -19,7 +19,7 @@ import RNFS from "react-native-fs";
 import { FONT_FAMILY_BOLD } from "../../config/theme";
 import { rfFromPx } from "../../config/responsiveConvert";
 import NetworkErrorScreen from "../../Application_Configuration_Modules/Component_Layer/NoInternet/no_internet_component";
-import { APP_CONFIG, useTheme, elementProps } from "@packages/shared";
+import { APP_CONFIG, log, useTheme, elementProps } from "@packages/shared";
 import DownloadIconSVG from "../../AccountsManagement/HelpSupportSvg/DownloadIconSVG";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import HeaderComponent from "../../components/header_component";
@@ -71,7 +71,9 @@ const UserGuide = ({ navigation }) => {
 		const localPath = `${RNFS.DocumentDirectoryPath}/${fileName}`;
 		try {
 			const stat = await RNFS.stat(localPath);
-		} catch (error) {}
+		} catch (error) {
+			log.err("checkFileDetails stat", error);
+		}
 	};
 
 	const downloadPdf = async () => {

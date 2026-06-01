@@ -186,7 +186,6 @@ export const setAsyncStorage = async (
  */
 export const getAsyncStorage = async (getItem_key, Module_Log_Number = "") => {
 	if (typeof getItem_key !== "string") {
-		console.warn("getAsyncStorage: expected string key, got:", typeof getItem_key);
 		return null;
 	}
 	try {

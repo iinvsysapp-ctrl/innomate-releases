@@ -1,26 +1,34 @@
 import { APP_CONFIG } from "../config";
-
-// Web stub for console.js
-// This file replaces the React Native-specific console.js for web builds.
-// All RN-native file I/O, share, and rxjs functionality is no-op on web.
-
+import { enqueueServerLog } from "./logServerTransport";
 export var logs = [];
+const formatTimestamp = (date, utc) => {
+	const pad2 = (n) => String(n).padStart(2, "0");
+	const pad3 = (n) => String(n).padStart(3, "0");
+	const yy = String(utc ? date.getUTCFullYear() : date.getFullYear()).slice(-2);
+	const mo = pad2((utc ? date.getUTCMonth() : date.getMonth()) + 1);
+	const dd = pad2(utc ? date.getUTCDate() : date.getDate());
+	const hh = pad2(utc ? date.getUTCHours() : date.getHours());
+	const mi = pad2(utc ? date.getUTCMinutes() : date.getMinutes());
+	const ss = pad2(utc ? date.getUTCSeconds() : date.getSeconds());
+	const ms = pad3(utc ? date.getUTCMilliseconds() : date.getMilliseconds());
+	return `${yy}-${mo}-${dd}T${hh}:${mi}:${ss}.${ms}${utc ? "Z" : ""}`;
+};
 
-export const saveConsole = async (...args) => {
+export const saveConsole = async (message) => {
 	try {
-		if (APP_CONFIG?.CONSOLE !== true) {
-			return;
-		}
+		if (APP_CONFIG?.CONSOLE !== true) return;
+
+		const text = message == null ? "" : String(message);
 		const now = new Date();
-		const timestamp = now.toLocaleString();
-		console.log(`[${timestamp}]`, ...args);
-	} catch (err) {}
+		const line = `${formatTimestamp(now, true)} ${formatTimestamp(now, false)} ${text}`;
+		console.log(line);
+		enqueueServerLog(line);
+	} catch (err) {
+		console.log("ERR saveConsole " + String(err));
+	}
 };
 
-export const uploadFilesApi = async () => {
-	// No-op on web — file sharing is not supported via react-native-share
-	console.warn("[uploadFilesApi] Not supported on web.");
-};
+export const uploadFilesApi = async () => {};
 
 export const clear_console = () => {
 	logs = [];

@@ -1,4 +1,4 @@
-import { saveConsole } from "../../../commonService";
+import { log } from "../../../commonService";
 
 export const getMinutesInTimezone = (date, timezone) => {
 	const parts = new Intl.DateTimeFormat("en-US", {
@@ -42,7 +42,7 @@ export const getDateInTimezone = (timestamp, timezone) => {
 	const date = timestamp instanceof Date ? timestamp : new Date(timestamp);
 
 	if (isNaN(date.getTime())) {
-		saveConsole(`Invalid timestamp getDateInTimezone: ${timestamp}`);
+		log.sys("invalid timestamp", { timestamp });
 	}
 
 	const formatter = new Intl.DateTimeFormat("en-US", {

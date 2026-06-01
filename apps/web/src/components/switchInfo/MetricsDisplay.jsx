@@ -8,7 +8,7 @@ import {
 	HumidityIcon,
 	CoilTempIcon,
 	reset_periodic_electrical_data1_ProductType_five,
-	saveConsole,
+	log,
 	store,
 	appEventEmitter,
 	periodic_data_update2_ProuctType_five,
@@ -46,7 +46,7 @@ const MetricsDisplay = ({
 		if (panelInfo?.node_type) {
 			const isThreePhaseMotor = panelInfo.node_type === 4 || panelInfo.node_type === "4";
 			setIsThreePhase(isThreePhaseMotor);
-			saveConsole("Web - Node Type Check", {
+			log.sys("Node Type Check", {
 				node_type: panelInfo.node_type,
 				isThreePhase: isThreePhaseMotor,
 				serial_no,
@@ -60,7 +60,7 @@ const MetricsDisplay = ({
 			if (data?.serialNo === serial_no && data?.node_type) {
 				const isThreePhaseMotor = data.node_type === 4 || data.node_type === "4";
 				setIsThreePhase(isThreePhaseMotor);
-				saveConsole("Web - Panel Info Event", {
+				log.sys("Panel Info Event", {
 					node_type: data.node_type,
 					isThreePhase: isThreePhaseMotor,
 					serial_no,

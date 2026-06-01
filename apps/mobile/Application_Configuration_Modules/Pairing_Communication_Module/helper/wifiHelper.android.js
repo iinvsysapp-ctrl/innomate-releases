@@ -1,14 +1,13 @@
+import { log } from "@packages/shared";
 import NetInfo from "@react-native-community/netinfo";
 import { openSettings } from "react-native-permissions";
 import WifiManager from "react-native-wifi-reborn";
 import AndroidOpenSettings from "react-native-android-open-settings";
 import { getWifiConnectionStatus } from "../Worker_module/Wifi_manager.android";
 //**************DEPENDENT MODULE************ */
-import { saveConsole } from "@packages/shared";
+;
 import {
-	CONSOLE_MODE,
 	HARDWARE_TYPE,
-	LOG_TYPE,
 } from "../../commonConfiguration/commonConstants";
 
 export const wifiEnabledCheck = async () => {
@@ -21,12 +20,7 @@ export const wifiEnabledCheck = async () => {
 					if (enStatus) {
 						getWifiConnectionStatus(null).then(
 							(connStatus) => {
-								saveConsole(
-									LOG_TYPE[0],
-									CONSOLE_MODE[7],
-									HARDWARE_TYPE.WIFI,
-									"WIFI ROUTER CONNECTION DETAILS " + JSON.stringify(connStatus),
-								);
+								log.sys("WIFI ROUTER CONNECTION DETAILS", connStatus);
 								if (connStatus) {
 									WifiManager.getFrequency().then(
 										(wifiFrequency) => {

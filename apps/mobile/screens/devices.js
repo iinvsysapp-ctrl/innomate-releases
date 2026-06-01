@@ -24,7 +24,7 @@ import withPreventDoubleClick from "../Application_Configuration_Modules/commonS
 
 import OTA_Screen from "../Application_Configuration_Modules/OTA/OTA_Screen.js";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation.js";
-import { elementProps, saveConsole } from "@packages/shared";
+import { elementProps, log } from "@packages/shared";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 var infoLog = "[info] ";
 var errorLog = "[err ] ";
@@ -50,7 +50,7 @@ const Devices = ({ route, navigation }) => {
   };
 
   const saveFunc = async (data) => {
-    saveConsole("Edited data coming to device.js ==>", data);
+    log.sys("Edited data coming to device.js", data);
     let deviceDetails_editedData = {
       brand_name: data.BrandName,
       model_name: data.ModelName,
@@ -85,7 +85,7 @@ const Devices = ({ route, navigation }) => {
 
   const requireAppVersion = () => {
     let currectAppVersion = DeviceInfo.getVersion();
-    saveConsole("currect app version ==> ", currectAppVersion);
+    log.sys("currect app version", currectAppVersion);
     return currectAppVersion;
   };
   var appVersion = requireAppVersion();
@@ -97,18 +97,14 @@ const Devices = ({ route, navigation }) => {
   }, []);
 
   const get_device_details = async () => {
-    saveConsole("deviceDetailsInput ---->", deviceDetailsInput);
+    log.sys("deviceDetailsInput", deviceDetailsInput);
     device_Specific_details(deviceDetailsInput)
       .then(async (response) => {
-        saveConsole("file: devices.js:336 , .then , response: ====>", response);
+        log.sys(".then, response", response);
         if (response) {
           if (response?.status == "success") {
             setIsLoading(false);
-            saveConsole(
-              infoLog,
-              "useEffect device info | API response data ==> ",
-              JSON.stringify(response?.resultData)
-            );
+            log.sys("useEffect device info | API response data", response?.resultData);
 
             let source = {
               brand_name: response?.resultData?.brand_name,
@@ -125,12 +121,7 @@ const Devices = ({ route, navigation }) => {
             );
           } else if (response.status_code == 1001) {
             // serialNumberUnauthorisedByServer(data?.serial_no);
-            saveConsole(
-              infoLog,
-              fileName,
-              "serialNumberUnauthorisedByServer called by API ",
-              data?.serial_no
-            );
+            log.sys("serialNumberUnauthorisedByServer called by API", data?.serial_no);
           } else {
           }
         } else {
@@ -139,12 +130,12 @@ const Devices = ({ route, navigation }) => {
       .catch((e) => {
         setIsLoading(false);
 
-        saveConsole(errorLog, "device_details api Error:", e);
+        log.err("device_details api", e);
       });
   };
 
   const getDeviceDetailsVal = (data) => {
-    saveConsole("file: devices.js:384 , getDeviceDetailsVal , data:", data);
+    log.sys("getDeviceDetailsVal, data", data);
     var deviceDetailsVal = {
       brand_name: data?.brand_name,
       model_name: data?.model_name,
@@ -158,7 +149,7 @@ const Devices = ({ route, navigation }) => {
   const loadingfun = (isTrueFalse) => {
     setTimeout(() => {
       setIsLoading(isTrueFalse);
-      saveConsole(infoLog, fileName, "loader ==> ", isTrueFalse);
+      log.sys("loader", isTrueFalse);
     }, 500);
   };
 

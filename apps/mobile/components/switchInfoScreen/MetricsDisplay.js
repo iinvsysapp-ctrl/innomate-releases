@@ -6,7 +6,7 @@ import { useSelector } from "react-redux";
 import {
 	EnergyIcon,
 	WaveIcon,
-	saveConsole,
+	log,
 	PowerIcon,
 	RoomTempIcon,
 	CoilTempIcon,
@@ -52,12 +52,7 @@ const MetricsCard = ({
 		if (panelInfo?.node_type) {
 			const isThreePhaseMotor = panelInfo.node_type === 4 || panelInfo.node_type === "4";
 			setIsThreePhase(isThreePhaseMotor);
-			saveConsole(
-				"PeriodicComponent - Node Type Check",
-				{ node_type: panelInfo.node_type, isThreePhase: isThreePhaseMotor, serial_no },
-				"",
-				"",
-			);
+			log.sys("PeriodicComponent - Node Type Check", { node_type: panelInfo.node_type, isThreePhase: isThreePhaseMotor, serial_no });
 		}
 	}, [panelInfo?.node_type, serial_no]);
 
@@ -100,12 +95,7 @@ const MetricsCard = ({
 			if (data?.serialNo === serial_no && data?.node_type) {
 				const isThreePhaseMotor = data.node_type === 4 || data.node_type === "4";
 				setIsThreePhase(isThreePhaseMotor);
-				saveConsole(
-					"PeriodicComponent - Panel Info Event",
-					{ node_type: data.node_type, isThreePhase: isThreePhaseMotor, serial_no },
-					"",
-					"",
-				);
+				log.sys("PeriodicComponent - Panel Info Event", { node_type: data.node_type, isThreePhase: isThreePhaseMotor, serial_no });
 			}
 		};
 		EventEmitter.on("panel_info", handlePanelInfo);

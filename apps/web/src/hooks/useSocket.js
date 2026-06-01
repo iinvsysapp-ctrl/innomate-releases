@@ -42,8 +42,6 @@ const useSocket = ({ userId, onForceLogout, onSessionUpdated }) => {
 		// ─── Force Logout Listener ────────────────────────────────────
 		// Server calls io.to(socketId).emit('force-logout') to kick this session
 		socket.on(SOCKET_EVENTS.FORCE_LOGOUT, ({ reason }) => {
-			console.warn("Force logged out. Reason:", reason);
-
 			clearAllSession(); // clear localStorage
 			socket.disconnect(); // disconnect socket
 

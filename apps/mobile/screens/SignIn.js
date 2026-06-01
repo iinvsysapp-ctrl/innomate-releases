@@ -122,7 +122,7 @@ const SignIn = ({ navigation }) => {
 				}
 			}
 		} catch (error) {
-			console.warn("Error during login:", error);
+			log.err("During login", error);
 		} finally {
 			setLoader(false);
 		}

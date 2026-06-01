@@ -7,6 +7,7 @@ import {
 	numberToTwoBytes,
 	splitBit,
 } from "../helper";
+import { log } from "../../../applicationLog";
 
 export const instant_on_off_encode = async (data) => {
 	var payload = [];
@@ -993,7 +994,7 @@ export const periodic_status_parameter_func = async (data) => {
 // //      slot1 slot2                      slot12 dummy
 
 export const user_control_parameter_func = async (data) => {
-	console.error("user_control_parameter_func ir_command_control", JSON.stringify(data));
+	log.sys("USER CONTROL PARAMETER FUNC IR COMMAND", data);
 
 	var payload = [];
 	if (data.setorquery) {
@@ -1185,6 +1186,6 @@ export const thermostat_settings_encode = async (data) => {
 		}
 		return payload;
 	} catch (e) {
-		console.error("Error in encode 84", e);
+		log.err("ENCODE 84", e);
 	}
 };

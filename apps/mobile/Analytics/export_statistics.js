@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { useSelector } from "react-redux";
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
-import { elementProps, APP_CONFIG, DURATION, apiService, saveConsole } from "@packages/shared";
+import { elementProps, APP_CONFIG, DURATION, apiService, log } from "@packages/shared";
 import ButtonComponent from "../components/btn_Component";
 import { useLayoutEffect, useMemo, useState, useCallback } from "react";
 import {
@@ -136,11 +136,11 @@ const ExportStatistics_Screen = (props) => {
 					// navigation.goBack();
 				})
 				.catch((err) => {
-					saveConsole("Export Statistics Download error", err);
+					log.err("EXPORT STATISTICS DOWNLOAD", err);
 					toastShow("Download failed, Please try again");
 				});
 		} catch (error) {
-			saveConsole("Excel download error:", error);
+			log.err("EXPORT STATISTICS", error);
 			toastShow("Download failed, Please try again");
 		} finally {
 			setIsDownloading(false);
@@ -187,7 +187,7 @@ const ExportStatistics_Screen = (props) => {
 				downLoadStatisticsExcel(response?.data?.filename);
 			}
 		} catch (error) {
-			saveConsole("Export Statistics error", error);
+			log.err("EXPORT STATISTICS", error);
 			toastShow("Export failed");
 			setIsDownloading(false);
 		} finally {

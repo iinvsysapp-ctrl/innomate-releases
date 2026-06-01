@@ -6,7 +6,18 @@ import {
 	Geyser_Session_Preparation,
 	Socket_Session_Preparation,
 } from "./Analytics_Helper";
-import { getAllDeviceList, getGeyserSocketTemp, getGeyserTemp, getGeyserWaterTemp, getLoginState, setGeyserSocketTemp, setGeyserWaterTemp, setGeysertemp, set_analytics_sync, saveConsole } from "@packages/shared";
+import {
+	getAllDeviceList,
+	getGeyserSocketTemp,
+	getGeyserTemp,
+	getGeyserWaterTemp,
+	getLoginState,
+	setGeyserSocketTemp,
+	setGeyserWaterTemp,
+	setGeysertemp,
+	set_analytics_sync,
+	log,
+} from "@packages/shared";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import { Geyser_session_data_sync_with_server } from "./usage_Analytics";
@@ -38,17 +49,7 @@ export const geyser_session_store = async (data) => {
 		if (geyser_temp == null) {
 			geyser_temp = await Geyser_data_availability(0);
 		}
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[6] + "13",
-			"Analytics step 11 : Received serial number data fetching from the application local storage" +
-				JSON.stringify(geyser_temp) +
-				"Data[serial_no]" +
-				JSON.stringify(geyser_temp[data.serial_no]) +
-				"Session Data" +
-				JSON.stringify(data),
-		);
+		log.sys("geyser_session_store", { geyser_temp, serial_no: geyser_temp[data.serial_no], data });
 		if (data.serial_no && geyser_temp[data.serial_no]) {
 			geyser_temp[data.serial_no] = geyser_temp[data.serial_no].filter(function (element) {
 				return element.skt_on_time > current - 2629743;
@@ -66,17 +67,7 @@ export const geyser_session_store = async (data) => {
 				// );
 				await setGeyserSocketTemp(geyser_temp);
 			} else {
-				saveConsole(
-					LOG_TYPE[1],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[6] + "16",
-					"Serial_NO:" +
-						data.serial_no +
-						"Analytics step 13 : Newly recieved session was duplicate, so application dropped" +
-						data +
-						"isRepeat" +
-						isRepeat,
-				);
+				log.sys("Analytics step 13", { serial_no: data.serial_no, data, isRepeat });
 			}
 			// return geyser_temp;
 		} else {
@@ -92,12 +83,7 @@ export const geyser_session_store = async (data) => {
 			// return geyser_temp;
 		}
 	} catch (e) {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[6] + "42",
-			"Error : Error ocurred in the socket session data storage" + JSON.stringify(e),
-		);
+		log.err("SOCKET SESSION DATA STORAGE", e);
 	}
 };
 export const usage_session_store = async (data) => {
@@ -133,13 +119,8 @@ export const usage_session_store = async (data) => {
 				// );
 				await setGeyserWaterTemp(geyzerWaterTemp);
 			} else {
-				saveConsole(
-					LOG_TYPE[1],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[6] + "78",
-					"Analytics step 17 : Newly received session data stored to application storag" +
-						JSON.stringify(isRepeat),
-				);
+				// Newly received session data stored to applicatio
+				log.sys("Analytics step 17", isRepeat);
 			}
 			// return geyzerWaterTemp;
 		} else {
@@ -153,21 +134,10 @@ export const usage_session_store = async (data) => {
 			await setGeyserWaterTemp(geyzerWaterTemp);
 			// return geyzerWaterTemp;
 		}
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[6] + "77",
-			"Analytics step 18 : Newly received session data stored to application storage" +
-				JSON.stringify(geyzerWaterTemp) +
-				JSON.stringify(data),
-		);
+		//Newly received session data stored to application storage
+		log.sys("Analytics step 18", { geyzerWaterTemp, data });
 	} catch (e) {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[6] + "80",
-			"Error:" + JSON.stringify(e),
-		);
+		log.err("USAGE SESSION DATA STORAGE", e);
 	}
 };
 
@@ -209,6 +179,6 @@ export const energy_saved_wasted = async (data, initial) => {
 			setGeysertemp(geyzertemp);
 		}
 	} catch (e) {
-		saveConsole("infolog", "analyticsstorage", "energysaved error");
+		log.err("ENERGY SAVED WASTED DATA STORAGE", e);
 	}
 };

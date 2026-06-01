@@ -1,4 +1,4 @@
-import { addPendingSetting, AutoModeIcon, clearPendingSettings, CoolModeIcon, HeatModeIcon, saveConsole, SERVER, SETTINGS_KEY, THERMO_MODE_KEY, THERMO_MODE_STATUS, thermoStatSettings, toastShow, updateDeviceSettings, VentModeIcon, elementProps } from "@packages/shared";
+import { addPendingSetting, AutoModeIcon, clearPendingSettings, CoolModeIcon, HeatModeIcon, log, SERVER, SETTINGS_KEY, THERMO_MODE_KEY, THERMO_MODE_STATUS, thermoStatSettings, toastShow, updateDeviceSettings, VentModeIcon, elementProps } from "@packages/shared";
 import React, { useMemo } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
@@ -96,7 +96,7 @@ const ThermostatModes = ({
 				}),
 			);
 		} catch (e) {
-			saveConsole("error", "AutoFan Setting Update", e);
+			log.err("AutoFan Setting Update", e);
 		}
 	};
 	return (

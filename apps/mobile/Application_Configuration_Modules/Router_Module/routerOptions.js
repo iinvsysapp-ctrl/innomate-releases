@@ -17,10 +17,9 @@ import { paringLocation_enable } from "../Pairing_Communication_Module/helper/pe
 import { router_connection_details } from "../Pairing_Communication_Module/Worker_module/Wifi_manager";
 import ConnectionHandler from "../Pairing_Communication_Module/Communication_Module/establish_Communication";
 import withPreventDoubleClick from "../commonScreen/withPreventDoubleClick";
-import { saveConsole, setEntered_SSID, setRouter_status, elementProps } from "@packages/shared";
+import { log, setEntered_SSID, setRouter_status, elementProps } from "@packages/shared";
 import { toastShow } from "../screenComponents/All_toast";
 import { BLE } from "../Pairing_Communication_Module/config/pairingConfig";
-import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import { Image } from "react-native-svg";
 import Entypo from "react-native-vector-icons/Entypo";
@@ -81,12 +80,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 						// );
 						router_connection_details()
 							.then(async (state) => {
-								saveConsole(
-									LOG_TYPE[0],
-									CONSOLE_MODE[6],
-									MODULE_NUMBER[8] + "30",
-									`Data: ${JSON.stringify(state.details)}`,
-								);
+								log.sys("Data", state.details);
 								// saveConsole(
 								//  "routerOptions.js:33 router_connection_details func resp ==> ",
 								//  state.details.bssid,
@@ -127,10 +121,10 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 									toastShow(Globalstrings.MakeSureThatRouterWifiConnectionExists);
 								}
 							})
-							.catch((err) => {});
+							.catch((err) => log.err("add_Router_details router_connection_details", err));
 					}
 				})
-				.catch((error) => {});
+				.catch((error) => log.err("add_Router_details paringLocation_enable", error));
 		} else {
 			AbstractForceServerConnection();
 			toastShow(Globalstrings.plsConnectWithBLEandTry);
@@ -143,12 +137,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 				if (response) {
 					router_connection_details()
 						.then(async (state) => {
-							saveConsole(
-								LOG_TYPE[0],
-								CONSOLE_MODE[6],
-								MODULE_NUMBER[8] + "43",
-								`Data: ${JSON.stringify(state.details)}`,
-							);
+							log.sys("Data", state.details);
 							//  saveConsole(
 							//   "routerOptions.js router_connection_details func resp modify==> ",
 							//   state.details.bssid,
@@ -196,10 +185,10 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 								toastShow(Globalstrings.MakeSureThatRouterWifiConnectionExists);
 							}
 						})
-						.catch((err) => {});
+						.catch((err) => log.err("modify_Router_Details router_connection_details", err));
 				}
 			})
-			.catch((error) => {});
+			.catch((error) => log.err("modify_Router_Details paringLocation_enable", error));
 	};
 
 	const router_password_edit = (data) => {

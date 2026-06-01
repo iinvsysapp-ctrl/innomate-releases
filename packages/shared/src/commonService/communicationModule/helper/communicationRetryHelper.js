@@ -1,10 +1,5 @@
 // import { toastShow } from "../../screenComponents/All_toast";
-import { saveConsole } from "../../applicationLog";
-import {
-	CONSOLE_MODE,
-	LOG_TYPE,
-	MODULE_NUMBER,
-} from "../../commonConfiguration/commonConstants";
+import { log } from "../../applicationLog";
 import { getAllDeviceList } from "../../commonPojo";
 import { sendSocketIOMessage } from "../../messageTransfer/sendSocketIOMessage";
 import { store } from "../../redux";
@@ -42,12 +37,7 @@ class RetrySocket_Message_Timer {
 		successAction,
 		FailureAction,
 	) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[24] + "1",
-			`SEND MESSAGE IN RETRIES FUNCTION ${frame} ${serial_no} ${trans_Bit} ${msg_ID} ${interFace} ${noTimer} ${callback}}`,
-		);
+		log.sys("SEND MESSAGE IN RETRIES FUNCTION", { frame, serial_no, trans_Bit, msg_ID, interFace, noTimer, callback });
 		let epoch_Starter = Date.now();
 		sendSocketIOMessage(frame, serial_no, interFace, 1, 1, msg_ID, trans_Bit, "");
 		let current_timerID = await this.message_Queue_Manager(epoch_Starter, false);
@@ -93,12 +83,7 @@ class RetrySocket_Message_Timer {
 		successAction,
 		FailureAction,
 	) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[24] + "2",
-			`Data: retry_Message.js:34 , Retry_Message_Timer , timerID: ${epoch_Starter} ${timerID} ${frame} ${serial_no} ${trans_Bit} ${msg_ID} ${create} ${interFace}`,
-		);
+		log.sys("RETRY MESSAGE TIMER STORE", { epoch_Starter, timerID, frame, serial_no, trans_Bit, msg_ID, create, interFace });
 		if (this.retryMessage_Data && this.retryMessage_Data[epoch_Starter]) {
 			this.retryMessage_Data[epoch_Starter].retryCount += 1;
 			this.retryMessage_Data[epoch_Starter].timerID = timerID;
@@ -163,12 +148,7 @@ class RetrySocket_Message_Timer {
 				this.retryMessage_Data[epoch_Starter].trans_Bit == trans_Bit &&
 				this.retryMessage_Data[epoch_Starter].msg_ID == msg_ID
 			) {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[24] + "3",
-					`Data: file: retry_Message.js Timer cleared ${msg_ID} ${serial_no} ${trans_Bit}`,
-				);
+				log.sys("RETRY MESSAGE TIMER CLEARED", { msg_ID, serial_no, trans_Bit });
 				let callback =
 					this.retryMessage_Data[epoch_Starter]?.successAction ||
 					this.retryMessage_Data[epoch_Starter]?.callback ||
@@ -193,19 +173,9 @@ class RetrySocket_Message_Timer {
 				}
 			}
 
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[24] + "4",
-				`FILE: retry_Message.js CLEARING TIMER IN destroySpecific_deviceTimer FUNCTION ${serial_no}`,
-			);
+			log.sys("CLEARING TIMER IN DESTROY SPECIFIC DEVICE TIMER", { serial_no });
 		} catch (e) {
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[24] + "5",
-				`ERROR IN FILE: retry_Message.js:176 , Retry_Message_Timer , destroySpecific_deviceTimer , e: ${e}`,
-			);
+			log.err("DESTROY SPECIFIC DEVICE TIMER", e);
 		}
 	};
 
@@ -219,19 +189,9 @@ class RetrySocket_Message_Timer {
 				clearTimeout(this.retryMessage_Data[epoch_Starter]?.timerID);
 				delete this.retryMessage_Data[epoch_Starter];
 			}
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[24] + "6",
-				`Data: file: retry_Message.js clearing all timer in destroyAll_deviceTimer function`,
-			);
+			log.sys("CLEARING ALL TIMER IN DESTROY ALL DEVICE TIMER");
 		} catch (e) {
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[24] + "7",
-				`file: retry_Message.js:192 , Retry_Message_Timer , destroyAll_deviceTimer= , e: ${e}`,
-			);
+			log.err("DESTROY ALL DEVICE TIMER", e);
 		}
 	};
 
@@ -242,22 +202,12 @@ class RetrySocket_Message_Timer {
 	 * @returns timer ID
 	 */
 	message_Queue_Manager = async (epoch_Starter, is_retryLoop) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[24] + "8",
-			`file: retry_Message.js:154 , Retry_Message_Timer, message_Queue_Manager: ${epoch_Starter} ${is_retryLoop}`,
-		);
+		log.sys("MESSAGE QUEUE MANAGER", { epoch_Starter, is_retryLoop });
 		this.timerID = setTimeout(
 			async (epoch_Starter) => {
 				let data = this.getTimer_retrieved_Data(epoch_Starter);
 				if (this.get_retryCount_State(epoch_Starter) == MAX_MESSAGE_RETRIES) {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[24] + "9",
-						`file: retry_Message.js RETRY MAXIMUM EXCEEDS=============>`,
-					);
+					log.sys("RETRY MAXIMUM EXCEEDS");
 					// toastShow(Globalstrings.deviceRetryMessage);
 					toastShow("Device is not responding. Please check the connection and try again.");
 
@@ -318,39 +268,18 @@ class RetrySocket_Message_Timer {
 
 		const connectivity = store.getState().deviceStatus_state.connection[serial_no]?.connection;
 		if (selectedDevice != -1) {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[24] + "10",
-				`file: retry_Message.js",
-    "********RETRY PENDING MESSAGE DATA******** ${this.retryMessage_Data}`,
-			);
+			log.sys("RETRY PENDING MESSAGE DATA", this.retryMessage_Data);
 			if (msg_ID == 39) {
 				sendSocketIOMessage(frame, serial_no, interFace, 1, 1, msg_ID, trans_Bit, "");
 			} else if (connectivity) {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[24] + "11",
-					`file: retry_Message.js:222 , Retry_Message_Timer , transmitMessage_OnDevice_Connectivity: ${connectivity}`,
-				);
+				log.sys("TRANSMIT MESSAGE ON DEVICE CONNECTIVITY", { connectivity });
 				sendSocketIOMessage(frame, serial_no, interFace, 1, 1, msg_ID, trans_Bit, "");
 			} else {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[24] + "12",
-					`file: retry_Message.js:228, Retry_Message_Timer, transmitMessage_OnDevice_Connectivity: DESTROY TIMER: ${serial_no}`,
-				);
+				log.sys("TRANSMIT MESSAGE DESTROY TIMER", { serial_no });
 				this.destroySpecific_deviceTimer(serial_no);
 			}
 		} else {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[24] + "13",
-				`file: retry_Message.js:256, Retry_Message_Timer, transmitMessage_OnDevice_Connectivity: DESTROY TIMER 1: ${serial_no}`,
-			);
+			log.sys("TRANSMIT MESSAGE DESTROY TIMER NO DEVICE", { serial_no });
 			this.destroySpecific_deviceTimer(serial_no);
 		}
 	};

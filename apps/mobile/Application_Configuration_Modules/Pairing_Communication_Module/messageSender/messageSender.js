@@ -1,5 +1,5 @@
 import {
-	saveConsole,
+	log,
 	getSecurity_context,
 	getSerialNoMacAdd,
 	getConnection_SecurityStatus,
@@ -26,11 +26,7 @@ import {
 import { messageFlowState } from "./messageFlowControl";
 import ConnectionHandler from "../../Pairing_Communication_Module/Communication_Module/establish_Communication";
 import { getAsyncStorage } from "../../commonFunctions/common_appStateHandler";
-import {
-	CONSOLE_MODE,
-	LOG_TYPE,
-	MODULE_NUMBER,
-} from "../../commonConfiguration/commonConstants";
+import {} from "../../commonConfiguration/commonConstants";
 const JSName = "messageSender.js";
 let localBufferMessage;
 
@@ -100,14 +96,7 @@ const send_Message_After_Priority_Check = async (
 	Data,
 ) => {
 	return new Promise(async (resolve, reject) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[0],
-			MODULE_NUMBER[2] + "0",
-			`SEND Serial_No:${serial_no} Msg_Id: ${Msg_Id} Frame: ${frame} Trans_Id: ${Trans_Id} InterFace: ${interFace} Auth: ${authStatus} forceInterface: ${forceInterface} Data:${JSON.stringify(
-				Data,
-			)}`,
-		);
+		log.send(serial_no, Msg_Id, frame, Trans_Id, interFace, JSON.stringify(Data));
 		let currentConnection = ConnectionHandler.messageSendingStatus.get(serial_no);
 		forceInterface ? (interFace ? (currentConnection = interFace) : null) : null;
 		// saveConsole(
@@ -132,12 +121,10 @@ const send_Message_After_Priority_Check = async (
 				}
 				//**********************SECURITY CHANGES**************************/
 				let mac_address = await getSerialNoMacAdd(serial_no);
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[2] + "2",
-					`Data: Sending BLE write message in connectivity ${mac_address} ${JSON.stringify(frame)}`,
-				);
+				log.sys("Sending BLE write message in connectivity", {
+					mac_address,
+					frame: JSON.stringify(frame),
+				});
 				BLEWriteMessages(serial_no, mac_address, frame)
 					.then(
 						(res) => {
@@ -147,23 +134,13 @@ const send_Message_After_Priority_Check = async (
 						(err) => {
 							fromBuffer ? delete_buffer_message(serial_no) : null;
 							//  saveConsole("InfoLog", JSName, "send through BLE failed 6", err);
-							saveConsole(
-								LOG_TYPE[2],
-								CONSOLE_MODE[6],
-								MODULE_NUMBER[2] + "3",
-								`Data: Send through BLE failed 6 ${JSON.stringify(err)}`,
-							);
+							log.err("Send through BLE failed 6", err);
 							reject(err);
 						},
 					)
 					.catch((error) => {
 						fromBuffer ? delete_buffer_message(serial_no) : null;
-						saveConsole(
-							LOG_TYPE[2],
-							CONSOLE_MODE[6],
-							MODULE_NUMBER[2] + "4",
-							`Data: Send through BLE failed 7 ${JSON.stringify(error)}`,
-						);
+						log.err("Send through BLE failed 7", error);
 						reject(error);
 					});
 			} else if (
@@ -174,12 +151,10 @@ const send_Message_After_Priority_Check = async (
 					(interFace == undefined || interFace == MDNS) &&
 					(authStatus == undefined || authStatus))
 			) {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[2] + "5",
-					`Data: Sending WiFi write message in connectivity ${serial_no} ${JSON.stringify(frame)}`,
-				);
+				log.sys("Sending WiFi write message in connectivity", {
+					serial_no,
+					frame: JSON.stringify(frame),
+				});
 				sendThroughLocalSockets(frame, serial_no)
 					.then(
 						() => {
@@ -188,24 +163,13 @@ const send_Message_After_Priority_Check = async (
 						},
 						(error) => {
 							fromBuffer ? delete_buffer_message(serial_no) : null;
-							saveConsole(errorTag, JSFile, " WiFi send message error c: ", error);
-							saveConsole(
-								LOG_TYPE[2],
-								CONSOLE_MODE[6],
-								MODULE_NUMBER[2] + "6",
-								`Data: WiFi send message error c ${JSON.stringify(error)}`,
-							);
+							log.err("WiFi send message c", error);
 							reject(error);
 						},
 					)
 					.catch((err) => {
 						fromBuffer ? delete_buffer_message(serial_no) : null;
-						saveConsole(
-							LOG_TYPE[2],
-							CONSOLE_MODE[6],
-							MODULE_NUMBER[2] + "7",
-							`Data: WiFi send message error d: ${JSON.stringify(err)}`,
-						);
+						log.err("WiFi send message d", err);
 						reject(err);
 					});
 			} else if (
@@ -220,23 +184,13 @@ const send_Message_After_Priority_Check = async (
 						reject(err);
 					});
 			} else {
-				saveConsole(
-					LOG_TYPE[1],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[2] + "8",
-					`Data: couldn't send message to the device due to interface change currentConnection: ${currentConnection} interFace: ${interFace} authStatus: ${JSON.stringify(
-						authStatus,
-					)}`,
+				log.sys(
+					"couldn't send message to the device due to interface change currentConnection: interFace: authStatus",
+					{ currentConnection, interFace, data3: authStatus },
 				);
 			}
 		} else {
-			saveConsole(
-				LOG_TYPE[1],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[2] + "9",
-				`Data: MessageFlowState is false ${serial_no}`,
-			);
-			saveConsole("InfoLog", JSName, "messageFlowState is false");
+			log.sys("MessageFlowState is false", serial_no);
 			fromBuffer ? delete_buffer_message(serial_no) : null;
 			// reject();
 		}
@@ -255,12 +209,12 @@ const messageBuffer = async (frame, serial_no, priorityState) => {
 					resolve(res);
 				},
 				(err) => {
-					saveConsole("InfoLog", JSName, "send through BLE failed 16", err);
+					log.err("send through BLE failed 16", err);
 					reject(err);
 				},
 			)
 			.catch((error) => {
-				saveConsole("InfoLog", JSName, "send through BLE failed 17", error);
+				log.err("send through BLE failed 17", error);
 				reject(error);
 			});
 	});
@@ -277,12 +231,12 @@ export const send_message_From_Buffer = async (localMessage, serial_no) => {
 							resolve(res);
 						},
 						(err) => {
-							saveConsole("InfoLog", JSName, "send through BLE failed 18", err);
+							log.err("send through BLE failed 18", err);
 							reject(err);
 						},
 					)
 					.catch((error) => {
-						saveConsole("InfoLog", JSName, "send through BLE failed 19", error);
+						log.err("send through BLE failed 19", error);
 						reject(error);
 					});
 			}

@@ -1,15 +1,8 @@
 import messaging from "@react-native-firebase/messaging"; // firebase messaging module
-import {
-	getAsyncStorage,
-	setAsyncStorage,
-} from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
-import {
-	CONSOLE_MODE,
-	LOG_TYPE,
-	MODULE_NUMBER,
-} from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
+import { MODULE_NUMBER, getAsyncStorage, setAsyncStorage, } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
+import { } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
 import { handleNotificationTap, handleNotifyAction } from "../helper/notificationHandler";
-import { saveConsole } from "@packages/shared";
+import { log } from "@packages/shared";
 
 /* handling notifications events -
 1. The app is in the background state.
@@ -17,23 +10,17 @@ import { saveConsole } from "@packages/shared";
 */
 export const NotificationHandler = () => {
 	messaging().onMessage(async (remoteMessage) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[16] + "1",
-			`Data: A new FCM message arrived ${JSON.stringify(remoteMessage)}`
-		);
-		handleNotifyAction(remoteMessage);
-		// handleNotificationTap(remoteMessage);
+		try {
+			log.sys("A new FCM message arrived", remoteMessage);
+			handleNotifyAction(remoteMessage);
+			// handleNotificationTap(remoteMessage);
+		} catch (error) {
+			log.err("onMessage", error);
+		}
 	});
 	messaging().setBackgroundMessageHandler(async (remoteMessage) => {});
 	messaging().onNotificationOpenedApp((remoteMessage) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[16] + "2",
-			`Data: onNotificationOpenedApp ${JSON.stringify(remoteMessage)}`
-		);
+		log.sys("onNotificationOpenedApp", remoteMessage);
 
 		handleNotificationTap(remoteMessage);
 	});
@@ -41,43 +28,31 @@ export const NotificationHandler = () => {
 		.getInitialNotification()
 		.then(
 			(remoteMessage) => {
-				if (remoteMessage) {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[16] + "3",
-						`Data: Notification caused app to open from quit state ${JSON.stringify(remoteMessage)}`
-					);
+				try {
+					if (remoteMessage) {
+						log.sys("Notification caused app to open from quit state", remoteMessage);
 
-					handleNotificationTap(remoteMessage);
+						handleNotificationTap(remoteMessage);
+					}
+				} catch (error) {
+					log.err("getInitialNotification", error);
 				}
 			},
 			(err) => {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[16] + "4",
-					`Data: NotificationHandler failure response ${err}`
-				);
+				log.sys("NotificationHandler failure response", err);
 			}
 		)
 		.catch((error) => {
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[16] + "5",
-				`Data: NotificationHandler catch failure ${error}`
-			);
+			log.err("NotificationHandler catch failure", error);
 		});
 	messaging().setBackgroundMessageHandler(async (remoteMessage) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[16] + "6",
-			`Data: Message handled in the background ${JSON.stringify(remoteMessage)}`
-		);
-		console.log(JSON.stringify(remoteMessage?.notification));
-		handleNotifyAction(remoteMessage);
+		try {
+			log.sys("Message handled in the background", remoteMessage);
+			console.log(JSON.stringify(remoteMessage?.notification));
+			handleNotifyAction(remoteMessage);
+		} catch (error) {
+			log.err("setBackgroundMessageHandler", error);
+		}
 	});
 };
 
@@ -85,20 +60,12 @@ export const NotificationHandler = () => {
 export const getFCMToken = async () => {
 	try {
 		const token = await messaging().getToken();
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[16] + "7",
-			`Data: FCM-TOKEN Created ${token}`
-		);
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[16] + "8",
-			`Data: FCM-TOKEN Type ${typeof token}`
-		);
+		log.sys("FCM-TOKEN Created", token);
+		log.sys("FCM-TOKEN Type", typeof token);
 		_storeFCMTokenLocally(token); //func call to store fcm-token locally
-	} catch (e) {}
+	} catch (e) {
+		log.err("getFCMToken", e);
+	}
 };
 
 /* Storing FCM-TOKEN locally using AsyncStorage */
@@ -110,20 +77,10 @@ const _storeFCMTokenLocally = async (token) => {
 			"storeFCMTokenLocally FcmToken.js",
 			MODULE_NUMBER[16] + "9"
 		);
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[16] + "9",
-			`Data: Stored FCM-TOKEN Locally Success ${token}`
-		);
+		log.sys("Stored FCM-TOKEN Locally Success", token);
 	} catch (error) {
 		// Error saving data
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[16] + "10",
-			`Data: Error Saving FCM-TOKEN Locally ${error}`
-		);
+		log.err("Saving FCM-TOKEN Locally", error);
 	}
 };
 
@@ -133,30 +90,15 @@ export const _retrieveFCMTokenLocally = async () => {
 		const pushNotifyToken = await getAsyncStorage("pushNotifyToken", MODULE_NUMBER[6] + "12");
 		if (pushNotifyToken !== null) {
 			// We have token!!
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[16] + "12",
-				`Data: Retrieved FCM-TOKEN Locally Success ${pushNotifyToken}`
-			);
+			log.sys("Retrieved FCM-TOKEN Locally Success", pushNotifyToken);
 			return pushNotifyToken;
 		} else {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[16] + "13",
-				`Data: No FCM-TOKEN found`
-			);
+			log.sys("No FCM-TOKEN found");
 			return null;
 		}
 	} catch (error) {
 		// Error retrieving token
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[16] + "14",
-			`Data: Error Retrieving FCM-TOKEN`
-		);
+		log.err("Retrieving FCM-TOKEN", error);
 		return null;
 	}
 };

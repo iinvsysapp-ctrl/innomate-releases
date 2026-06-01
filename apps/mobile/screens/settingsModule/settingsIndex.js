@@ -20,7 +20,7 @@ import {
 	setEntered_SSID,
 	setRouter_status,
 	elementProps,
-	saveConsole,
+	log,
 } from "@packages/shared";
 
 import { FONT_FAMILY_BOLD, height, SECONDARY } from "../../config/theme";
@@ -28,11 +28,6 @@ import { paringLocation_enable } from "../../Application_Configuration_Modules/P
 import { router_connection_details_new } from "../../Application_Configuration_Modules/Pairing_Communication_Module/Worker_module/Wifi_manager";
 import ConnectionHandler from "../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
 import { BLE } from "../../Application_Configuration_Modules/Pairing_Communication_Module/config/pairingConfig";
-import {
-	CONSOLE_MODE,
-	LOG_TYPE,
-	MODULE_NUMBER,
-} from "../../Application_Configuration_Modules/commonConfiguration/commonConstants";
 import DialogService from "../../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import Entypo from "react-native-vector-icons/Entypo";
 import LottieView from "lottie-react-native";
@@ -232,12 +227,7 @@ const SettingsIndex = (props) => {
 					if (response) {
 						router_connection_details_new()
 							.then(async (state) => {
-								saveConsole(
-									LOG_TYPE[0],
-									CONSOLE_MODE[6],
-									MODULE_NUMBER[8] + "43",
-									`Data: ${JSON.stringify(state.details)}`,
-								);
+								log.sys("Data", state.details);
 								if (state.details?.bssid && state.details?.ssid) {
 									var routerTemp = routerDetails ? [...routerDetails] : [];
 									routerTemp[0].ssid = state.details.ssid;
@@ -295,12 +285,12 @@ const SettingsIndex = (props) => {
 								}
 							})
 							.catch((error) => {
-								saveConsole("ERROR IN ROUTER CONNECTION", error, "", "");
+								log.err("IN ROUTER CONNECTION", error);
 							});
 					}
 				})
 				.catch((error) => {
-					saveConsole("ERROR IN LOCATION ACCESS", error, "", "");
+					log.err("IN LOCATION ACCESS", error);
 				});
 		} else {
 			return toastShow("You don't have permission to modify these settings.");
@@ -544,7 +534,9 @@ const SettingsIndex = (props) => {
 
 				AbstractForceServerConnection();
 			}
-		} catch (err) {}
+		} catch (err) {
+			log.err("onEntering router credentials", err);
+		}
 	};
 
 	const hideResetDialog = () => {

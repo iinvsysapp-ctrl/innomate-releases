@@ -1,5 +1,5 @@
 import { implicit } from "../Application_Configuration_Modules/api/auth/http_api";
-import { getAllDeviceList, getUser, saveConsole } from "@packages/shared";
+import { getAllDeviceList, getUser, log } from "@packages/shared";
 import { forall } from "./Analytical_calculation";
 import {
 	getAsyncStorage,
@@ -30,19 +30,19 @@ export const implicit_data_syncup = async () => {
 	if (!implicit_hit) {
 		implicit_hit = true;
 		var data_availability = await device_implicit_data();
-		saveConsole("data availability in impilicit call", data_availability);
+		log.sys("data availability in impilicit call", data_availability);
 		data_availability.length
 			? iterative_api_call(data_availability)
-			: saveConsole("no data found for impilicit syncup");
+			: log.sys("no data found for impilicit syncup");
 	}
 };
 
 const iterative_api_call = (payload) => {
 	if (payload[0]) {
-		saveConsole("data before send to impilicit", payload[0]);
+		log.sys("data before send to impilicit", payload[0]);
 		implicit(payload[0])
 			.then((response) => {
-				saveConsole("impilicit responsce", response);
+				log.sys("impilicit responsce", response);
 				if (response?.status == "success") {
 					impilicit_syncup_update(payload[0].serial_number);
 					payload.splice(0, 1);
@@ -52,7 +52,7 @@ const iterative_api_call = (payload) => {
 			})
 			.catch((error) => {
 				implicit_hit = false;
-				saveConsole("impilicit response", error);
+				log.err("impilicit response", error);
 			});
 	}
 };
@@ -67,7 +67,7 @@ const device_implicit_data = async () => {
 	var data_to_sync = [];
 	for (var i = 0; i < list_ofdevices.length; i++) {
 		var temp = await read_implicit(list_ofdevices[i]);
-		temp ? data_to_sync.push(temp) : console.log("impilicit data is null");
+		temp ? data_to_sync.push(temp) : log.sys("impilicit data is null");
 	}
 	return data_to_sync;
 };
@@ -80,7 +80,7 @@ const read_implicit = async (serial_no) => {
 		profile_user(serial_no),
 		tap_degree(serial_no),
 	]);
-	saveConsole("usage  profile data availability", user);
+	log.sys("usage  profile data availability", user);
 	if (user.synced >= 100) {
 		var implicit = {};
 		implicit.user_id = await getUser();

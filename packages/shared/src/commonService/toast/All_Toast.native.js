@@ -1,5 +1,6 @@
 import Toast from "react-native-root-toast";
 import { Linking, View, Text, Image, Platform, Dimensions } from "react-native";
+import { log } from "../applicationLog";
 // import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
 // import DialogService from "../Component_Layer/DialogBox/popUpClass";
 // import { PRODUCT_TYPE } from "../../constants";
@@ -27,7 +28,9 @@ const _showRootToast = (message, duration = defaultToastConfig.duration, onHidde
 
 	try {
 		if (_activeRootToast) Toast.hide(_activeRootToast);
-	} catch (e) {}
+	} catch (e) {
+		log.err("_showRootToast hide", e);
+	}
 
 	const content = (
 		<View style={{ flexDirection: "row", alignItems: "center", flexShrink: 1 }}>
@@ -70,7 +73,9 @@ const _showRootToast = (message, duration = defaultToastConfig.duration, onHidde
 			if (typeof onHiddenCallback === "function") {
 				try {
 					onHiddenCallback();
-				} catch (e) {}
+				} catch (e) {
+					log.err("_showRootToast onHidden callback", e);
+				}
 			}
 		},
 	});

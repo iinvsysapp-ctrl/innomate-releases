@@ -11,7 +11,7 @@ import {
 	elementProps,
 	apiService,
 	buildSharedGroups,
-	saveConsole,
+	log,
 } from "@packages/shared";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import Icon from "react-native-vector-icons/Feather";
@@ -84,7 +84,7 @@ const AreaListSection = ({ heirarchyName, isSharedScreen }) => {
 				await shareScreenApiCall(shareScreenInfo?.sharedBy?.user_id);
 			};
 			if (isSharedScreen) {
-				saveConsole("User Shared in enable screen sharing", shareScreenInfo);
+				log.sys("User Shared in enable screen sharing", shareScreenInfo);
 				fetchSharedScreen();
 			}
 		}, [isSharedScreen, shareScreenInfo?.sharedBy?.user_id]),

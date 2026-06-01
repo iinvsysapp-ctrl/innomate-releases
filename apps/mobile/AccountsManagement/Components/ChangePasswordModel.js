@@ -33,7 +33,14 @@ import { AuthContext } from "../../Store/context";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import Icon from "react-native-vector-icons/Feather";
 import { CHANGE_PASSWORD_VALIDATION } from "../Config/Config";
-import { elementProps, apiService, saveConsole, setUserToken, storage, useTheme } from "@packages/shared";
+import {
+	elementProps,
+	apiService,
+	log,
+	setUserToken,
+	storage,
+	useTheme,
+} from "@packages/shared";
 import messaging from "@react-native-firebase/messaging";
 
 import { AUTH_SUB_URL, passwordValidationSchema } from "@repo/auth";
@@ -137,7 +144,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 				setPopUpMangement(2);
 			}
 		} catch (e) {
-			saveConsole(e);
+			log.err("handleForgotPassword", e);
 		} finally {
 			setLoader(false);
 		}

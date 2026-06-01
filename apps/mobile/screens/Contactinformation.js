@@ -24,7 +24,7 @@ import {
 } from "@repo/auth";
 import {
 	apiService,
-	saveConsole,
+	log,
 	setProfileInfo,
 	elementProps,
 	NetworkErrorScreen,
@@ -71,7 +71,7 @@ const Contactinformation = ({ navigation }) => {
 				throw new Error("Network error");
 			}
 		} catch (error) {
-			saveConsole("Failed to fetch profile:", error);
+			log.err("Failed to fetch profile", error);
 			throw error;
 		}
 	}, [dispatch]);

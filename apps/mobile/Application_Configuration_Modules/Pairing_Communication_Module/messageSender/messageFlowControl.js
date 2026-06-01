@@ -1,4 +1,4 @@
-import { saveConsole } from "@packages/shared";
+import { log } from "@packages/shared";
 import { check_OTA_status } from "../../OTA/binFileDownload";
 export let messageFlowState = true;
 let JSName = "messageFlowControl.js";
@@ -16,6 +16,6 @@ export const messageFlowControlUpdate = async (data) => {
 	} else if (data.flow_ctrl_ste == 2) {
 		messageFlowState = false;
 	} else {
-		saveConsole("InfoLog", JSName, "Invalid message flow data ==> ", data.flow_ctrl_ste);
+		log.sys("Invalid message flow", data.flow_ctrl_ste);
 	}
 };

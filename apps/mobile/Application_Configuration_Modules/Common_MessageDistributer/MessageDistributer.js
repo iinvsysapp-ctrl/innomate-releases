@@ -29,7 +29,7 @@ import {
 import {
 	deviceSettingsUpdate,
 	dimerControlUpdateFromDevice,
-	saveConsole,
+	log,
 	appEventEmitter,
 	createNotify,
 	Schedule_update_from_device,
@@ -58,18 +58,17 @@ const JSFile = "MessageDistributer.js ";
 // var nextSegment = null;
 // let time_sync_req = {};
 
-export const messageDistributer = async (payload, serialNO, interFace) => {
+export const messageDistributer = async (payload, serialNO, interFace, frame) => {
 	if (payload) {
 		for (var i = 0; i < payload.length; i++) {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[0],
-				MODULE_NUMBER[2] + "1",
-				`RECV Serial_No: ${serialNO} Msg_Id: ${payload[i]?.id} Trans_Id: ${
-					payload[i]?.transactionbit
-				} InterFace: ${interFace} SetOrQuery: ${payload[i]?.set_query} Data: ${JSON.stringify(
-					payload[i]?.data,
-				)}`,
+			log.recv(
+				serialNO,
+				payload[i]?.id,
+				payload[i]?.transactionbit,
+				interFace,
+				payload[i]?.set_query,
+				frame,
+				payload[i]?.data,
 			);
 			payload[i].interFace = interFace;
 			switch (payload[i].id) {
@@ -136,11 +135,9 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						setRouterConnectionStatus(RouterDetailsData);
 						EventEmitter.emit("Device_Params", RouterDetailsData);
 						communicationStatusUpdate(RouterDetailsData);
-						saveConsole(
+						log.sys(
 							"Verifying the router connection status received from the device",
 							RouterDetailsData,
-							"",
-							"",
 						);
 						if (RouterDetailsData.router_conn_success == 0) {
 							EventEmitter.emit("routerDetailsUpdate", RouterDetailsData);
@@ -169,12 +166,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.serial_no = serialNO;
 						TimeSyncStatus(datas);
 					} else {
-						saveConsole(
-							"Timesync set response from the server ",
-							payload[i].data.time_set_response,
-							"",
-							"",
-						);
+						log.sys("Timesync set response from the server", payload[i].data.time_set_response);
 					}
 
 					break;
@@ -478,7 +470,6 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.display_temp_sel_sts = payload[i].data.display_temp_sel_sts;
 						datas.button_lock_sts = payload[i].data.button_lock_sts;
 						datas.hvac_on_off_sts = payload[i].data.hvac_on_off_sts;
-						console.warn("84 set response msg..........", JSON.stringify(datas));
 					} else {
 						datas.serial_no = serialNO;
 						datas.hvac_mode_sts = payload[i].data.hvac_mode_sts;
@@ -494,27 +485,16 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.display_temp_sel_sts = payload[i].data.display_temp_sel_sts;
 						datas.button_lock_sts = payload[i].data.button_lock_sts;
 						datas.param_id = payload[i].data.param_id;
-						console.warn("84 query response msg", JSON.stringify(datas));
 					}
 					await deviceSettingsUpdate(datas, payload[i].set_query);
 
 					break;
 
 				default:
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[0],
-						MODULE_NUMBER[2] + "2",
-						`Error: ERROR Invalid Message ID in message Distributor ${payload[i]?.id}`,
-					);
+					log.sys("Invalid Message ID in message Distributor", payload[i]?.id);
 			}
 		}
 	} else {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[0],
-			MODULE_NUMBER[2] + "2",
-			"INVALID PAYLOAD LENGTH: " + payload,
-		);
+		log.sys("INVALID PAYLOAD LENGTH", payload);
 	}
 };

@@ -45,7 +45,6 @@ export const createLevelHierarchy = async (inputs) => {
 export const addNode = async (data) => {
 	try {
 		const response = await addNodeAPI(data);
-		console.warn("response from apiiii", response);
 		if (response?.status >= 200 && response?.status <= 299) {
 			return {
 				success: true,
@@ -251,7 +250,6 @@ export const buildFinalPayload = (draftNodes, ancestorChain = []) => {
 	let innermost = null;
 	for (let i = ancestorChain.length - 1; i >= 0; i--) {
 		const ancestor = ancestorChain[i];
-		console.error("ancestor....", JSON.stringify(ancestor));
 		const obj = {
 			_id: ancestor.id,
 			name: ancestor.name,

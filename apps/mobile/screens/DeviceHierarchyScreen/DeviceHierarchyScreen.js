@@ -76,7 +76,6 @@ const DeviceHierarchyScreen = (props) => {
 	const [isSearching, setIsSearching] = useState(false);
 
 	const shareUserRemove = async () => {
-		console.error("shareUserRemove");
 		let nextUserData = {
 			user_name: profileInfo.username,
 			image: profileInfo.profile_img,
@@ -141,7 +140,6 @@ const DeviceHierarchyScreen = (props) => {
 			const deviceList = response.data.data;
 			const device = deviceList.flatMap((item) => item.devices);
 			setAllDevicesList(device);
-			console.error(deviceList, "deviceList");
 			setlistOfDevices(deviceList);
 			await switchenablerFunc(device);
 			setSkeleton(false);

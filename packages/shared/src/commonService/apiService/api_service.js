@@ -4,7 +4,7 @@ import { BASEURL } from "./base_url";
 import { apiInterceptor } from "./interceptor";
 import axios from "axios";
 import { toastShow } from "../toast";
-import { saveConsole } from "../applicationLog";
+import { log } from "../applicationLog";
 
 const showToastError = (msg) => {
 	if (typeof toastShow === "function") {
@@ -24,7 +24,7 @@ const customMessage = "Something went wrong!";
 let toastCooldown = false;
 
 export const apiService = async (payload) => {
-	saveConsole("API SERVICE REQUEST================>", JSON.stringify(payload), "", "", "");
+	// log.req(payload?.url || "", "", payload?.data ?? "");
 
 	const retryCount = 1;
 	let attempts = 0;
@@ -55,11 +55,9 @@ export const apiService = async (payload) => {
 			clearTimeout(timer);
 			return response;
 		} catch (error) {
-			console.log(`API ERROR (Attempt ${attempts}) =>`, error);
+			log.err("API REQUEST ATTEMPT", { attempts, data2: error?.message || error });
 
 			if (axios.isCancel(error)) {
-				console.log(attempts > retryCount, "attempts", attempts, retryCount);
-
 				if (attempts > retryCount) {
 					if (!toastCooldown) {
 						toastCooldown = true;
@@ -71,7 +69,6 @@ export const apiService = async (payload) => {
 					return null;
 				}
 
-				console.log("entered for retry", toastCooldown);
 				return makeRequest(); // Retry
 			}
 			throw error;

@@ -77,6 +77,7 @@ import {
 	updatePanelInfo,
 	apiService,
 	hasSpecialChar,
+	log,
 } from "@packages/shared";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
 import ActiveTodayCard from "../../../components/switchInfoScreen/ActiveTodayCard.js";
@@ -290,7 +291,7 @@ const SwitchScheduleComponent = (props) => {
 
 					Dispatch(removePendingSetting({ paramId: item.paramId }));
 				} catch (err) {
-					console.error("Update failed:", err);
+					log.err("processSettings", err);
 				}
 			}
 		};
@@ -369,15 +370,19 @@ const SwitchScheduleComponent = (props) => {
 	};
 
 	const dimmerControlUpdate = async (data) => {
-		await apiService({
-			url: "users/dimmer_controller_update",
-			data: {
-				device_id: props.associativeDevice?.device_Id,
-				switch_id: data?.rly_id,
-				is_dimmer_supported: selectedSwitch?.is_dimmer_supported,
-				current_level: data?.current_level,
-			},
-		});
+		try {
+			await apiService({
+				url: "users/dimmer_controller_update",
+				data: {
+					device_id: props.associativeDevice?.device_Id,
+					switch_id: data?.rly_id,
+					is_dimmer_supported: selectedSwitch?.is_dimmer_supported,
+					current_level: data?.current_level,
+				},
+			});
+		} catch (error) {
+			log.err("dimmerControlUpdate: failed to update dimmer control", error);
+		}
 	};
 
 	const handleNewSChedule = async () => {
@@ -485,7 +490,7 @@ const SwitchScheduleComponent = (props) => {
 				dimmerControlUpdate({ rly_id: selectedSwitch?.switch_id, current_level: value });
 			}
 		} catch (e) {
-			console.error("Error in dimmer value update", JSON.stringify(e));
+			log.err("dimmer value update", e);
 		}
 	};
 
@@ -611,46 +616,54 @@ const SwitchScheduleComponent = (props) => {
 		.filter(Boolean);
 
 	const getSwitchTypes = async () => {
-		setDeviceNameEditView(true);
-		setLoader(true);
-		const res = await apiService({ method: "get", url: "admin/get-switch-types", data: "" });
-		if (res?.status >= 200 && res?.status <= 299) {
-			const br = await apiService({
-				url: `/users/get-hierarchy-details?hierarchy_id=${props.room_id}&device_id=${props.associativeDevice?.device_Id}`,
-				method: "get",
-			});
-			if (br?.status >= 200 && br?.status <= 299) {
-				const bc = br.data?.data;
-				bc.push(selectedSwitch?.switch_name);
-				setDeviceLocationBreadCrumb(bc);
-				setFilterList([...res.data.SwitchTypes]);
-				setLoader(false);
-				setShowMenu(false);
+		try {
+			setDeviceNameEditView(true);
+			setLoader(true);
+			const res = await apiService({ method: "get", url: "admin/get-switch-types", data: "" });
+			if (res?.status >= 200 && res?.status <= 299) {
+				const br = await apiService({
+					url: `/users/get-hierarchy-details?hierarchy_id=${props.room_id}&device_id=${props.associativeDevice?.device_Id}`,
+					method: "get",
+				});
+				if (br?.status >= 200 && br?.status <= 299) {
+					const bc = br.data?.data;
+					bc.push(selectedSwitch?.switch_name);
+					setDeviceLocationBreadCrumb(bc);
+					setFilterList([...res.data.SwitchTypes]);
+					setLoader(false);
+					setShowMenu(false);
+				}
 			}
+		} catch (error) {
+			log.err("getSwitchTypes: failed to fetch switch types", error);
 		}
 	};
 
 	const handleNavigate = async () => {
-		Dispatch(
-			setAnalyticsCard({
-				cardData: DURATION,
-				refreshTimer: 0,
-				device_id: props.associativeDevice?.device_Id,
-				switchId: selectedSwitch?.switch_id,
-				device_name: DeviceName,
-				switch_name: selectedSwitch?.switch_name,
-			}),
-		);
-		const br = await apiService({
-			url: `/users/get-hierarchy-details?hierarchy_id=${props.room_id}&device_id=${props.associativeDevice?.device_Id}`,
-			method: "get",
-		});
-		const bc = br?.status >= 200 ? br.data?.data || [] : [];
-		if (bc.length) bc.push(selectedSwitch?.switch_name);
-		navigation.navigate("activeDuration", {
-			breadcum: bc.map((item, i) => ({ label: item, _id: i })),
-			deviceInstallation,
-		});
+		try {
+			Dispatch(
+				setAnalyticsCard({
+					cardData: DURATION,
+					refreshTimer: 0,
+					device_id: props.associativeDevice?.device_Id,
+					switchId: selectedSwitch?.switch_id,
+					device_name: DeviceName,
+					switch_name: selectedSwitch?.switch_name,
+				}),
+			);
+			const br = await apiService({
+				url: `/users/get-hierarchy-details?hierarchy_id=${props.room_id}&device_id=${props.associativeDevice?.device_Id}`,
+				method: "get",
+			});
+			const bc = br?.status >= 200 ? br.data?.data || [] : [];
+			if (bc.length) bc.push(selectedSwitch?.switch_name);
+			navigation.navigate("activeDuration", {
+				breadcum: bc.map((item, i) => ({ label: item, _id: i })),
+				deviceInstallation,
+			});
+		} catch (error) {
+			log.err("handleNavigate: failed to fetch hierarchy details", error);
+		}
 	};
 
 	const switchInfoSubmitFuc = async (val) => {
@@ -658,30 +671,34 @@ const SwitchScheduleComponent = (props) => {
 			toastShow("Panel name cannot accept emoji");
 			return;
 		}
-		const res = await apiService({
-			url: "v3/devices/update-switch-name",
-			method: "patch",
-			data: {
-				device_id: props.associativeDevice?.device_Id,
-				switch_id: val?.switch_id,
-				name: val?.switch_name,
-				switch_type: val?.switch_type,
-				switch_image: val?.switch_image,
-				is_dimmer_supported: val?.is_dimmer_supported,
-				...(val?.is_dimmer_supported ? { current_level: DEFAULT_LIGHT_DIMMER } : {}),
-			},
-		});
-		if (res?.status >= 200 && res?.status <= 299) {
-			Dispatch(
-				updatePanelInfo({
-					serial_no: props.serial_no,
-					data: {
-						switches: panelInfo?.switches.map((sw) => (sw.switch_id === val.switch_id ? val : sw)),
-					},
-				}),
-			);
-			setSelectedSwitch({ ...val });
-			setDeviceNameEditView(false);
+		try {
+			const res = await apiService({
+				url: "v3/devices/update-switch-name",
+				method: "patch",
+				data: {
+					device_id: props.associativeDevice?.device_Id,
+					switch_id: val?.switch_id,
+					name: val?.switch_name,
+					switch_type: val?.switch_type,
+					switch_image: val?.switch_image,
+					is_dimmer_supported: val?.is_dimmer_supported,
+					...(val?.is_dimmer_supported ? { current_level: DEFAULT_LIGHT_DIMMER } : {}),
+				},
+			});
+			if (res?.status >= 200 && res?.status <= 299) {
+				Dispatch(
+					updatePanelInfo({
+						serial_no: props.serial_no,
+						data: {
+							switches: panelInfo?.switches.map((sw) => (sw.switch_id === val.switch_id ? val : sw)),
+						},
+					}),
+				);
+				setSelectedSwitch({ ...val });
+				setDeviceNameEditView(false);
+			}
+		} catch (error) {
+			log.err("switchInfoSubmitFuc: failed to update switch name", error);
 		}
 	};
 

@@ -23,7 +23,16 @@ import Animated, {
 import { AUTH_SUB_URL, createPayload, DEFAULT_COUNTRY, USERID, USERTOKEN } from "@repo/auth";
 import { useFocusEffect } from "@react-navigation/native";
 import { useDispatch } from "react-redux";
-import { apiService, setProfileInfo, saveConsole, toastShow, storage, setUserToken, setUserId, elementProps } from "@packages/shared";
+import {
+	apiService,
+	setProfileInfo,
+	toastShow,
+	storage,
+	setUserToken,
+	setUserId,
+	elementProps,
+	log,
+} from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import RNOtpVerify from "react-native-otp-verify";
 import { wpFromPx } from "../config/responsiveConvert";
@@ -154,7 +163,7 @@ const OTP_Screen = ({ route, navigation }) => {
 	useEffect(() => {
 		if (Platform.OS !== "android" || !smsPermissionGranted || !phoneNumber) return;
 
-		RNOtpVerify.getHash().catch(() => {});
+		RNOtpVerify.getHash().catch((e) => log.err("OTP_screen RNOtpVerify.getHash", e));
 		RNOtpVerify.getOtp()
 			.then(() => {
 				RNOtpVerify.addListener((message) => {
@@ -169,7 +178,7 @@ const OTP_Screen = ({ route, navigation }) => {
 					} catch {}
 				});
 			})
-			.catch(() => {});
+			.catch((e) => log.err("OTP_screen RNOtpVerify.getOtp", e));
 
 		return () => RNOtpVerify.removeListener();
 	}, [smsPermissionGranted, phoneNumber]);
@@ -413,7 +422,6 @@ const OTP_Screen = ({ route, navigation }) => {
 
 						navigation.reset({ index: 0, routes: [{ name: "initalScreen" }] });
 					} else {
-						console.error("OTP verification error response:", JSON.stringify(response));
 						setMaxAttempts(true);
 					}
 					return;
@@ -523,7 +531,9 @@ const OTP_Screen = ({ route, navigation }) => {
 	}, [isResendDisabled, clearError, normalizedEmail, phoneNumber, tag, user_id]);
 	return (
 		<SafeAreaView
-          {...elementProps("OTP_screen_Container")} style={[styles.container, { backgroundColor: theme.colors.background }]}>
+			{...elementProps("OTP_screen_Container")}
+			style={[styles.container, { backgroundColor: theme.colors.background }]}
+		>
 			<View style={styles.content}>
 				<Text style={[styles.title, { color: theme.colors.primaryBrand }]}>
 					Enter Verification Code
@@ -609,7 +619,11 @@ const OTP_Screen = ({ route, navigation }) => {
 					<Text style={[styles.resendText, { color: theme.colors.textSecondary }]}>
 						Didn't receive the code?{" "}
 					</Text>
-					<TouchableOpacity {...elementProps("OTPScreen_ResendOTP_Button")} onPress={handleResendOTP} disabled={isResendDisabled}>
+					<TouchableOpacity
+						{...elementProps("OTPScreen_ResendOTP_Button")}
+						onPress={handleResendOTP}
+						disabled={isResendDisabled}
+					>
 						<Text
 							style={[
 								styles.resendLink,

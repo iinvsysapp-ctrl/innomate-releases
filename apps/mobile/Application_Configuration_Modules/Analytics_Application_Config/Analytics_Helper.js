@@ -1,6 +1,12 @@
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import { MODULE_NUMBER } from "../commonConfiguration/commonConstants";
-import { getUser, setGeyserSocketTemp, setGeysertemp, setGeyserWaterTemp, saveConsole } from "@packages/shared";
+import {
+	getUser,
+	setGeyserSocketTemp,
+	setGeysertemp,
+	setGeyserWaterTemp,
+	log,
+} from "@packages/shared";
 import { PRODUCT_TYPE } from "../../constants";
 var ref = {
 	time: 0,
@@ -14,7 +20,7 @@ var ref = {
  * @returns
  */
 export const Socket_Session_Preparation = async (data) => {
-	saveConsole("analytics socket data", data);
+	log.sys("analytics socket data", data);
 	var initial = {
 		energy_used: data.data.total_energy,
 		skt_on_time: data.data.relay_start_time,
@@ -117,7 +123,9 @@ export const analyticsKeyNameFunc = async (array, keyMap) => {
 				return acc;
 			}, {});
 		});
-	} catch (err) {}
+	} catch (err) {
+		log.err("analyticsKeyNameFunc", err);
+	}
 };
 
 export const Geyser_Session_Preparation = async (data) => {
@@ -162,7 +170,7 @@ export const locale_date = (data) => {
 	var t2 = String(new Date(data * 1000).getMonth() + 1).padStart(2, "0");
 	var t3 = String(new Date(data * 1000).getDate()).padStart(2, "0");
 	var time = t2 + "/" + t3 + "/" + t1;
-	saveConsole("timeeeeeeeeeee", time);
+	log.sys("locale_date", time);
 	return time;
 };
 
@@ -253,7 +261,7 @@ export const synced_changes_update = async (token) => {
 				});
 			}
 		}
-		saveConsole("final synced gerzertemp message", geyzertemp);
+		log.sys("final synced gerzertemp message", geyzertemp);
 		setGeysertemp(geyzertemp);
 		token == ""
 			? await setAsyncStorage(["GuestGeyzerData"], [geyzertemp], "synced_changes_update " + Js)

@@ -49,7 +49,7 @@ import {
 	removeDeviceLoader,
 	removeOnOff,
 	resetConnection,
-	saveConsole,
+	log,
 } from "@packages/shared";
 import {
 	binVersionNewAllUpdate,
@@ -69,10 +69,6 @@ import { useResponsive } from "../../config/responsiveConvert";
 import { sendMessage } from "../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import Lock_SVG from "../../Application_Configuration_Modules/commonAssets/svg/lock_svg";
-import {
-	CONSOLE_MODE,
-	MODULE_NUMBER,
-} from "../../Application_Configuration_Modules/commonConfiguration/commonConstants";
 import { router_credentials_update1 } from "../../Application_Configuration_Modules/Utility_Layer/Settings_Helper";
 import EventEmitter from "react-native-eventemitter";
 import { energy_id_Param, threePhase_energy_id_Param, LIGHT_DIMMER } from "../../constants";
@@ -146,12 +142,7 @@ const Switches_Screen = (props) => {
 			);
 			sendMessage(frame, serial_no, undefined, undefined, undefined, 47, trancact, data);
 		} catch (error) {
-			saveConsole(
-				"fetchAndSendData Error",
-				{ enrg_id, serial_no, node_type, error: error.message },
-				"",
-				"",
-			);
+			log.err("fetchAndSendData", { enrg_id, serial_no, node_type, error: error.message });
 		}
 	};
 
@@ -161,11 +152,7 @@ const Switches_Screen = (props) => {
 		// const device = listOfSwitch[0];
 		const alldevice = getAllDeviceList();
 		const selectedDeviceIndex = alldevice?.findIndex((dev) => dev.serial_no === serial_no);
-		saveConsole(
-			"switch screen handleSwitch func",
-			JSON.stringify(alldevice),
-			selectedDeviceIndex,
-		);
+		log.sys("switch screen handleSwitch func", { alldevice: alldevice, selectedDeviceIndex });
 		let index = findIndexConfig(listOfSwitch, serial_no);
 		if (alldevice[selectedDeviceIndex]?.app_id > 0) {
 			const deviceSettings = settingsDetails;
@@ -416,12 +403,7 @@ const Switches_Screen = (props) => {
 	// };
 
 	const handleOnOff = (e, item, panelIndex, isConnected, is_loadingTrue) => {
-		saveConsole(
-			"INFO",
-			CONSOLE_MODE[4],
-			MODULE_NUMBER[10] + "1",
-			`SWITCH TOGGLE PRESSED IN LIST OF SWITCHES`,
-		);
+		log.sys("SWITCH TOGGLE PRESSED IN LIST OF SWITCHES");
 
 		if (isConnected && !is_loadingTrue) {
 			Vibration.vibrate([0, 70]);
@@ -497,19 +479,6 @@ const Switches_Screen = (props) => {
 	});
 
 	const renderHeader = () => {
-		console.error(
-			"Shared User info",
-			JSON.stringify(userState?.shareScreen),
-			JSON.stringify(userState),
-		);
-		console.error(
-			"Rendering header",
-			`${BASEURL}users/v2/download-room-images?user_id=${
-				userState?.shareScreen?.isSharedScreen
-					? userState?.shareScreen?.user_id
-					: userState?.user_id
-			}&file_name=${encodeURIComponent(imageData?.catagory_image)}`,
-		);
 		return (
 			<>
 				{imageData?.catagory_image && (
@@ -945,9 +914,7 @@ const Switches_Screen = (props) => {
 										{
 											label: "Add and Edit Switchboard",
 											icon: EditIconSVG,
-											onPress: () => {
-												console.error("EditIconSVG");
-											},
+											onPress: () => {},
 										},
 								  ]
 						}

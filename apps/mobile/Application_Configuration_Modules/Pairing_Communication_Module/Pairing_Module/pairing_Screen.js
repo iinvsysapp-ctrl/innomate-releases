@@ -83,7 +83,20 @@ import {
 } from "../config/pairingConfig";
 import { toastShow } from "../../screenComponents/All_toast";
 import { AuthContext } from "../../../Store/context";
-import { getConnectionSuccess, getcrediantial, getDeviceLocation, getFactoryDefault, getRouterIp, setcrediantial, setDeviceLocation, setRouterIp, setSecurity_context, device_config_availbilty, saveConsole, elementProps } from "@packages/shared";
+import {
+	log,
+	getConnectionSuccess,
+	getcrediantial,
+	getDeviceLocation,
+	getFactoryDefault,
+	getRouterIp,
+	setcrediantial,
+	setDeviceLocation,
+	setRouterIp,
+	setSecurity_context,
+	device_config_availbilty,
+	elementProps,
+} from "@packages/shared";
 import {
 	APP_NAME,
 	height,
@@ -110,13 +123,7 @@ import {
 import { PRODUCT_TYPE } from "../../../constants";
 import Globalstrings from "../../Localisation/Localisation";
 import { SERVICE_UUID, setDeviceMTU } from "../config/bleConfiguration";
-import {
-	CONSOLE_MODE,
-	DEFAULT_DEVICENAME,
-	LOG_TYPE,
-	MODULE_NUMBER,
-	THREE_PHASE,
-} from "../../commonConfiguration/commonConstants";
+import { DEFAULT_DEVICENAME, THREE_PHASE } from "../../commonConfiguration/commonConstants";
 
 var foreground = 0;
 var pairingEstablishConnection = false;
@@ -180,12 +187,7 @@ class AddNewDevice extends React.Component {
 	async componentDidMount() {
 		const { loginState } = this.context;
 		const { associative_devices } = loginState;
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.PAIRING,
-			MODULE_NUMBER.pairing + 0,
-			"ENTERING PAIRING SCREEN " + associative_devices
-		);
+		log.sys("ENTERING PAIRING SCREEN", associative_devices);
 		pairingEstablishConnection = false;
 		await ConnectionHandler.demolishConnection();
 		this.listenAppStateKeepAwake();
@@ -222,67 +224,32 @@ class AddNewDevice extends React.Component {
 	prePairingSetupNEW = (step) => {
 		switch (step) {
 			case SETUPNEW.SHOW_BLINKING_PROMPT:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 3,
-					"PREPAIRING SETUP STEP-" + step + " SHOW BLINKING PROMPT"
-				);
+				log.sys(`PREPAIRING SETUP STEP-${step} SHOW BLINKING PROMPT`);
 				this.showBlinkingPrompt();
 				break;
 			case SETUPNEW.PERMISSIONS:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 4,
-					"PREPAIRING STEP- " + step + " VERIFIYING PERMISSIONS"
-				);
+				log.sys(`PREPAIRING STEP-${step} VERIFIYING PERMISSIONS`);
 				this.permissionCheck(PAIRING_PERMISSION.AIRPLANE_TURN_OFF);
 				this.proceedToPairing();
 				break;
 			case SETUPNEW.TURN_ON_BLE:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 25,
-					"PREPAIRING STEP- " + step + " BLE STATUS CHECK"
-				);
+				log.sys(`PREPAIRING STEP-${step} BLE STATUS CHECK`);
 				this.turnOnBLEWithUserPermission();
 				break;
 			case SETUPNEW.TURN_ON_WIFI:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 35,
-					"PREPAIRING STEP- " + step + " WIFI STATUS CHECK"
-				);
+				log.sys(`PREPAIRING STEP-${step} WIFI STATUS CHECK`);
 				this.turnOnWiFiInPrePermission();
 				break;
 			case SETUPNEW.ROURT_CHECK:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 40,
-					"PREPAIRING STEP- " + step + " WIFI ROUTER STATUS"
-				);
+				log.sys(`PREPAIRING STEP-${step} WIFI ROUTER STATUS`);
 				this.routerExistCheckNew();
 				break;
 			case SETUPNEW.PAIRING_DECIDER:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 45,
-					"PREPAIRING STEP- " + step + " PROCEED PAIRING DECIDER "
-				);
+				log.sys(`PREPAIRING STEP-${step} PROCEED PAIRING DECIDER`);
 				this.pairingDecider();
 				break;
 			default:
-				saveConsole(
-					LOG_TYPE[3],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 46,
-					"Error in PREPAIRING STEP- " + step + " NO MODE"
-				);
+				log.sys(` in PREPAIRING STEP-${step} NO MODE`);
 		}
 	};
 
@@ -290,77 +257,43 @@ class AddNewDevice extends React.Component {
 		// this.setState({ status: "TURN ON BLE" });
 		if (Platform.OS === "android" && PAIRING_MODE.BLE) {
 			currentBLEState().then((BLEState) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 27,
-					"CURRENT BLE STATUS",
-					BLEState
-				);
+				log.sys("CURRENT BLE STATUS", BLEState);
 				if (BLEState) {
 					this.BLE_state = BLEState;
 					this.prePairingSetupNEW(SETUPNEW.TURN_ON_WIFI);
 				} else {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 28,
-						"PLATFORM VERSION CHECK TO TURN ON MANUALLY OR AUTO TURN ON",
-						Platform.Version
-					);
+					log.sys("PLATFORM VERSION CHECK TO TURN ON MANUALLY OR AUTO TURN ON", Platform.Version);
 					if (Platform.Version < ANDROID_VERSION_AUTOMATIC_TURN_ON_BLE) {
 						showAlert(
 							Globalstrings.TurnOnBluetooth,
-							LocalStrings.ByClickingOKAPPNAMEWillAutomaticallyTurnOnTheBluetooth
+							LocalStrings.ByClickingOKAPPNAMEWillAutomaticallyTurnOnTheBluetooth,
 						).then(
 							async () => {
 								await enable_Bluetooth()
 									.then((boolean) => {
 										this.BLE_state = boolean;
-										saveConsole(
-											LOG_TYPE[0],
-											CONSOLE_MODE.PAIRING,
-											MODULE_NUMBER.pairing + 30,
-											"BLE TURNED ON AUTOMATICALLY " + this.BLE_state
-										);
+										log.sys("BLE TURNED ON AUTOMATICALLY", this.BLE_state);
 										this.prePairingSetupNEW(SETUPNEW.TURN_ON_WIFI);
 									})
 									.catch((error) => {
-										saveConsole(
-											LOG_TYPE[0],
-											CONSOLE_MODE.PAIRING,
-											MODULE_NUMBER.pairing + 30,
-											"BLE AUTO TURN ON ERROR PROCEED MANUAL" + this.BLE_state + error
-										);
+										log.err("BLE AUTO TURN ON PROCEED MANUAL", {
+											BLE_state: this.BLE_state,
+											error,
+										});
 										this.alertToTurnONBLE(Globalstrings.pairingAndroidBleCouldnTEnable);
 									})
 									.finally(() => {
-										saveConsole(
-											LOG_TYPE[0],
-											CONSOLE_MODE.PAIRING,
-											MODULE_NUMBER.pairing + 31,
-											"BLE TURN ON PROCESS COMPLETED " + this.BLE_state
-										);
+										log.sys("BLE TURN ON PROCESS COMPLETED", this.BLE_state);
 									});
 							},
 							(err) => {
-								saveConsole(
-									LOG_TYPE[2],
-									CONSOLE_MODE.PAIRING,
-									MODULE_NUMBER.pairing + 32,
-									"ERROR EXCEPTION IN NOT TURNING ON " + this.BLE_state
-								);
+								log.sys("EXCEPTION IN NOT TURNING ON", this.BLE_state);
 								this.BLE_state = false;
 								this.prePairingSetupNEW(SETUPNEW.TURN_ON_WIFI);
-							}
+							},
 						);
 					} else {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE.PAIRING,
-							MODULE_NUMBER.pairing + 33,
-							"BLE AUTO TURN ON ERROR PROCEED MANUAL " + this.BLE_state
-						);
+						log.sys("BLE AUTO TURN ON PROCEED MANUAL", this.BLE_state);
 						this.alertToTurnONBLE(Globalstrings.pairingAndroidBleEnable);
 					}
 				}
@@ -369,42 +302,21 @@ class AddNewDevice extends React.Component {
 			// for IOS
 			await enable_Bluetooth()
 				.then((boolean) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 14,
-						"CURRENT BLE STATUS ",
-						boolean
-					);
+					log.sys("CURRENT BLE STATUS", boolean);
 					this.BLE_state = boolean;
 					if (this.BLE_state) {
 						this.prePairingSetupNEW(SETUPNEW.TURN_ON_WIFI);
 					} else {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE.PAIRING,
-							MODULE_NUMBER.pairing + 33,
-							"BLE AUTO TURN ON ERROR PROCEED MANUAL " + this.BLE_state
-						);
+						log.sys("BLE AUTO TURN ON PROCEED MANUAL", this.BLE_state);
 						this.alertToTurnONBLE(Globalstrings.pairingIOSBleEnable);
 					}
 				})
 				.catch(() => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 33,
-						"BLE AUTO TURN ON ERROR PROCEED MANUAL " + this.BLE_state
-					);
+					log.err("BLE AUTO TURN ON PROCEED MANUAL", this.BLE_state);
 					this.alertToTurnONBLE(Globalstrings.pairingIOSBleEnable);
 				});
 		} else {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.PAIRING,
-				MODULE_NUMBER.pairing + 34,
-				" BLE MODE IS DISBLED IN PAIRING, SO NOT CHECKING BLE PERMISSION"
-			);
+			log.sys("BLE MODE IS DISBLED IN PAIRING, SO NOT CHECKING BLE PERMISSION");
 			this.prePairingSetupNEW(SETUPNEW.TURN_ON_WIFI);
 		}
 	};
@@ -412,27 +324,17 @@ class AddNewDevice extends React.Component {
 		if (PAIRING_MODE.WIFI) {
 			checkWifiTurnON()
 				.then((wifiState) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 36,
-						"CHECK CURRENT WIFI STATUS "
-					);
+					log.sys("CHECK CURRENT WIFI STATUS");
 					if (wifiState) {
 						this.Wifi_state = wifiState;
 						this.prePairingSetupNEW(SETUPNEW.ROURT_CHECK);
 					} else {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE.PAIRING,
-							MODULE_NUMBER.pairing + 37,
-							"TURN ON WIFI MANUALLY"
-						);
+						log.sys("TURN ON WIFI MANUALLY");
 						this.alertToTurnONWifi();
 					}
 				})
 				.catch((err) => {
-					saveConsole(infoLog, js, "Error : error in turnOnWiFiInPrePermission", err);
+					log.err("turnOnWiFiInPrePermission", err);
 				});
 		} else {
 			this.prePairingSetupNEW(SETUPNEW.ROURT_CHECK);
@@ -442,16 +344,11 @@ class AddNewDevice extends React.Component {
 	alertToTurnONWifi = () => {
 		showAlert(
 			Globalstrings.turnOnWifi,
-			Globalstrings.ByClickingOkButtonYouWillBeNavigatedToWifiSettingsWhereYouHaveToTurnONYourWifiAndReturnToTheApp
+			Globalstrings.ByClickingOkButtonYouWillBeNavigatedToWifiSettingsWhereYouHaveToTurnONYourWifiAndReturnToTheApp,
 		)
 			.then(
 				(value) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 38,
-						"AGREED TO TURN ON WIFI " + value
-					);
+					log.sys("AGREED TO TURN ON WIFI", value);
 					if (value) {
 						this.wifiTurnONUsingSetting = true;
 						goToWifiSettings();
@@ -459,22 +356,12 @@ class AddNewDevice extends React.Component {
 				},
 				(err) => {
 					this.Wifi_state = false;
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 39,
-						"USER DENIED TO TURN ON WIFI  " + err
-					);
+					log.sys("USER DENIED TO TURN ON WIFI", err);
 					this.prePairingSetupNEW(SETUPNEW.ROURT_CHECK);
-				}
+				},
 			)
 			.catch((err) => {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 40,
-					"ERROR IN WIFI TURN ON  " + err
-				);
+				log.err("turnOnWiFiInPrePermission", err);
 				this.prePairingSetupNEW(SETUPNEW.ROURT_CHECK);
 			});
 	};
@@ -483,12 +370,7 @@ class AddNewDevice extends React.Component {
 		showAlert(Globalstrings.TurnOnBluetooth, contentAlert)
 			.then(
 				(value) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 116,
-						"user action on accepting BLE  " + value
-					);
+					log.sys("user action on accepting BLE", value);
 					if (value) {
 						this.BLETurnONUsingSetting = true;
 						if (Platform.OS === "ios") goToWifiSettings();
@@ -497,89 +379,43 @@ class AddNewDevice extends React.Component {
 				},
 				(err) => {
 					this.BLE_state = false;
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 117,
-						"Not having BLE Permission to turn on from user  " + err
-					);
+					log.sys("Not having BLE Permission to turn on from user", err);
 					this.prePairingSetupNEW(SETUPNEW.TURN_ON_WIFI);
-				}
+				},
 			)
 			.catch((err) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 118,
-					"error in BLE Permission to turn on from user  " + err
-				);
+				log.err("alertToTurnONBLE", err);
 			});
 	};
 	permissionCheck = async (step) => {
 		switch (step) {
 			case PAIRING_PERMISSION.AIRPLANE_TURN_OFF:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 5,
-					"PERMISSION CHECK STEP-" + step + " VERIFIYING AIRPLANE MODE"
-				);
+				log.sys(`PERMISSION CHECK STEP-${step} VERIFIYING AIRPLANE MODE`);
 				this.checkAirPlaneMode();
 				break;
 			case PAIRING_PERMISSION.LOCATION:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 8,
-					"PERMISSION CHECK STEP-" + step + " VERIFYING THE LOCATION"
-				);
+				log.sys(`PERMISSION CHECK STEP-${step} VERIFYING THE LOCATION`);
 				this.checkLocationPermission();
 				break;
 			case PAIRING_PERMISSION.LOCATION_TURN_ON:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 11,
-					"PERMISSION CHECK STEP-" + step + " TRYING TO TURN ON THE LOCATION"
-				);
+				log.sys(`PERMISSION CHECK STEP-${step} TRYING TO TURN ON THE LOCATION`);
 				this.TurnONLocationWithAlert();
 				break;
 			case PAIRING_PERMISSION.BLE:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 14,
-					"PERMISSION CHECK STEP-" + step + " VERIFYING THE BLE PERMISSION"
-				);
+				log.sys(`PERMISSION CHECK STEP-${step} VERIFYING THE BLE PERMISSION`);
 				this.checkBlePermission();
 				storeCurrentGeoLocation();
 				break;
 			case PAIRING_PERMISSION.LOCAL_NETWORK:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 21,
-					"PERMISSION CHECK STEP-" + step + " Verifying Network Permission "
-				);
+				log.sys(`PERMISSION CHECK STEP-${step} Verifying Network Permission`);
 				this.checkLocalNetworkPermission();
 				break;
 			case PAIRING_PERMISSION.COMPLETE:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 24,
-					"PERMISSION CHECK STEP-" + step + " PAIRING PERMISSION COMPLETED"
-				);
+				log.sys(`PERMISSION CHECK STEP-${step} PAIRING PERMISSION COMPLETED`);
 				this.prePairingSetupNEW(SETUPNEW.TURN_ON_BLE);
 				break;
 			default:
-				saveConsole(
-					LOG_TYPE[3],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing,
-					"ERROR DEFAULT IN PERMISSION",
-					step
-				);
+				log.sys("DEFAULT IN PERMISSION", step);
 		}
 	};
 	checkAirPlaneMode = async () => {
@@ -588,12 +424,7 @@ class AddNewDevice extends React.Component {
 				this.permissionCheck(PAIRING_PERMISSION.LOCATION);
 			})
 			.catch((error) => {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 7,
-					"ERROR: AIRPLANE MODE IS DISABLED" + error
-				);
+				log.err("AIRPLANE MODE IS DISABLED", error);
 				toastShow(Globalstrings.turnOFFAirplaneMode);
 				this.forceExit();
 			});
@@ -601,39 +432,29 @@ class AddNewDevice extends React.Component {
 	checkLocationPermission = async () => {
 		locationPermission()
 			.then((locationcheck) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 9,
-					"LOCATION PERMISSION STATUS " + locationcheck
-				);
+				log.sys("LOCATION PERMISSION STATUS", locationcheck);
 				if (locationcheck == "granted") {
 					this.permissionCheck(PAIRING_PERMISSION.LOCATION_TURN_ON);
 				}
 			})
 			.catch((error) => {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 10,
-					"Error : Location status is disabled" + error
-				);
+				log.err("Location status is disabled", error);
 				if (Platform.OS === "android") {
 					if (Platform.Version > 30) {
 						AlertFunction(
 							"Location Services",
-							`Allow location permission for the ${APP_NAME} to proceed further. It can be enabled by App info > Permissions > Location > Allow Location > Precise Location`
+							`Allow location permission for the ${APP_NAME} to proceed further. It can be enabled by App info > Permissions > Location > Allow Location > Precise Location`,
 						);
 					} else {
 						AlertFunction(
 							"Location Services",
-							`Allow location permission for the ${APP_NAME} to proceed further. It can be enabled by App info > Permissions > Location > Allow Location`
+							`Allow location permission for the ${APP_NAME} to proceed further. It can be enabled by App info > Permissions > Location > Allow Location`,
 						);
 					}
 				} else {
 					AlertFunction(
 						"Location Services",
-						`Allow location permission for the ${APP_NAME} to proceed further. It can be enabled by APP SETTINGS > PRIVACY & SECURITY > LOCATION SERVICE > ${APP_NAME} > WHILE USING THE APP & PRECISE LOCATION`
+						`Allow location permission for the ${APP_NAME} to proceed further. It can be enabled by APP SETTINGS > PRIVACY & SECURITY > LOCATION SERVICE > ${APP_NAME} > WHILE USING THE APP & PRECISE LOCATION`,
 					);
 				}
 				this.forceExit();
@@ -642,23 +463,13 @@ class AddNewDevice extends React.Component {
 	TurnONLocationWithAlert = async () => {
 		TurnONLocation()
 			.then((locationState) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 12,
-					"TURNED ON LOCATION" + locationState
-				);
+				log.sys("TURNED ON LOCATION", locationState);
 				if (locationState) {
 					this.permissionCheck(PAIRING_PERMISSION.BLE);
 				}
 			})
 			.catch((error) => {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 13,
-					"ERROR: TURN ON THE LOCATION " + JSON.stringify(error)
-				);
+				log.err("TurnONLocationWithAlert: TURN ON THE LOCATION", error);
 				if (error.message == "denied") {
 					toastShow(Globalstrings.turnOnLocation);
 					this.forceExit();
@@ -674,24 +485,14 @@ class AddNewDevice extends React.Component {
 		if (PAIRING_MODE.BLE) {
 			BlePermission()
 				.then((BlePermState) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 15,
-						"BLE PERMISSION STATUS " + BlePermState
-					);
+					log.sys("BLE PERMISSION STATUS", BlePermState);
 					if (BlePermState == "granted") {
 						this.permissionCheck(PAIRING_PERMISSION.LOCAL_NETWORK);
 					}
 				})
 				.catch((error) => {
 					// saveConsole( errorLog, js, "checkBlePermission", error );
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 16,
-						"BLE PERMISSION NOT ENABLED REASON: " + error
-					);
+					log.err("checkBlePermission: BLE PERMISSION NOT ENABLED REASON", error);
 					if (error == "denied") {
 						toastShow(Globalstrings.turnOnBLE);
 						this.forceExit();
@@ -699,12 +500,12 @@ class AddNewDevice extends React.Component {
 						if (Platform.OS == "android") {
 							AlertFunction(
 								"Allow Bluetooth Permission",
-								"App uses Bluetooth to find, connect and communicate with nearby devices. It can enable under APP INFO > PERMISSIONS > NEARBY DEVICES > ALLOW"
+								"App uses Bluetooth to find, connect and communicate with nearby devices. It can enable under APP INFO > PERMISSIONS > NEARBY DEVICES > ALLOW",
 							);
 						} else {
 							AlertFunction(
 								"Allow Bluetooth Permission",
-								`App uses Bluetooth to find, connect and communicate with nearby devices. It can enable under SETTINGS > PRIVACY & SECURITY > BUETOOTH > ${APP_NAME} `
+								`App uses Bluetooth to find, connect and communicate with nearby devices. It can enable under SETTINGS > PRIVACY & SECURITY > BUETOOTH > ${APP_NAME} `,
 							);
 						}
 						this.forceExit();
@@ -716,12 +517,12 @@ class AddNewDevice extends React.Component {
 						if (Platform.OS == "android") {
 							AlertFunction(
 								"Allow Bluetooth Permission",
-								"App uses Bluetooth to find, connect and communicate with nearby devices. It can enable under APP INFO > PERMISSIONS > NEARBY DEVICES > ALLOW"
+								"App uses Bluetooth to find, connect and communicate with nearby devices. It can enable under APP INFO > PERMISSIONS > NEARBY DEVICES > ALLOW",
 							);
 						} else {
 							AlertFunction(
 								"Allow Bluetooth Permission",
-								`App uses Bluetooth to find, connect and communicate with nearby devices. It can enable under SETTINGS > PRIVACY & SECURITY > BUETOOTH > ${APP_NAME} `
+								`App uses Bluetooth to find, connect and communicate with nearby devices. It can enable under SETTINGS > PRIVACY & SECURITY > BUETOOTH > ${APP_NAME} `,
 							);
 						}
 						this.forceExit();
@@ -729,12 +530,7 @@ class AddNewDevice extends React.Component {
 					// this.forceExit()
 				});
 		} else {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.PAIRING,
-				MODULE_NUMBER.pairing + 20,
-				"BLE MODE IS DISBLED IN PAIRING, SO NOT CHECKING BLE PERMISSION"
-			);
+			log.sys("BLE MODE IS DISBLED IN PAIRING, SO NOT CHECKING BLE PERMISSION");
 			this.permissionCheck(PAIRING_PERMISSION.LOCAL_NETWORK);
 		}
 	};
@@ -744,26 +540,16 @@ class AddNewDevice extends React.Component {
 				if (locNetPerm) {
 					this.permissionCheck(PAIRING_PERMISSION.COMPLETE);
 				} else {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 22,
-						"ERROR IN LOCAL NETWORK PERMISSION FOR IOS " + error
-					);
+					log.sys("LOCAL NETWORK PERMISSION FOR IOS", error);
 					AlertFunction(
 						"Local Network Access Permission",
-						"Please allow local Network access permission from settings for connecting with devices"
+						"Please allow local Network access permission from settings for connecting with devices",
 					);
 					this.forceExit();
 				}
 			});
 		} else {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.PAIRING,
-				MODULE_NUMBER.pairing + 23,
-				"LOCAL NETWORK PERMISSINO IS NOT REQUIRED AS WIFI PAIRING MODE IS TURNED OFF"
-			);
+			log.sys("LOCAL NETWORK PERMISSINO IS NOT REQUIRED AS WIFI PAIRING MODE IS TURNED OFF");
 			this.permissionCheck(PAIRING_PERMISSION.COMPLETE);
 		}
 	};
@@ -869,12 +655,7 @@ class AddNewDevice extends React.Component {
 
 							// }
 						} else {
-							saveConsole(
-								LOG_TYPE[0],
-								CONSOLE_MODE.PAIRING,
-								MODULE_NUMBER.pairing + 42,
-								"WIFI SSID IS NOT OUR ROUTER SSID"
-							);
+							log.sys("WIFI SSID IS NOT OUR ROUTER SSID");
 							// if (PRODUCT_TYPE == "5") {
 							// 	this.pairingAbstract();
 							// } else {
@@ -885,105 +666,58 @@ class AddNewDevice extends React.Component {
 						}
 					},
 					(err) => {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE.PAIRING,
-							MODULE_NUMBER.pairing + 43,
-							"ERROR IN WIFI ROUTER CHECK " + err
-						);
+						log.sys("IN WIFI ROUTER CHECK", err);
 						if (err == "turnOnPrecise") {
 							AlertFunction(
 								"Turn on precise location",
-								`Allow precise location for the ${APP_NAME}, It can enable by LOCATION > PRECISE LOCATION`
+								`Allow precise location for the ${APP_NAME}, It can enable by LOCATION > PRECISE LOCATION`,
 							);
 							this.forceExit();
 						} else {
 							// this.pairingAbstract();
 							this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
 						}
-					}
+					},
 				)
 				.catch((error) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 45,
-						"ERROR EXCEPTION IN WIFI ROUTER " + error
-					);
+					log.err("EXCEPTION IN WIFI ROUTER", error);
 					this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
 				});
 		} else {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.PAIRING,
-				MODULE_NUMBER.pairing + 46,
-				"WIFI ROUTER CHECK IS DISABLED IN PAIRING"
-			);
+			log.sys("WIFI ROUTER CHECK IS DISABLED IN PAIRING");
 			// this.pairingAbstract();
 			this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
 		}
 	};
 	isPairingStarted = false;
 	pairingDecider = async () => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.PAIRING,
-			MODULE_NUMBER.pairing + 47,
-			"PAIRING STATUS" +
-				"BLE STATE " +
-				this.BLE_state +
-				" WIFI STATE " +
-				this.Wifi_state +
-				"PAIRING STATE " +
-				this.isPairingStarted
-		);
+		log.sys("PAIRING STATUS BLE STATE WIFI STATE PAIRING STATE", {
+			BLE_state: this.BLE_state,
+			Wifi_state: this.Wifi_state,
+			isPairingStarted: this.isPairingStarted,
+		});
 		if (this.BLE_state) {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.PAIRING,
-				MODULE_NUMBER.pairing + 48,
-				"PROCEED BLE PAIRING"
-			);
+			log.sys("PROCEED BLE PAIRING");
 			this.proceedBLEPairing(BLE_PAIRING.TURN_ON_BLE);
 			this.isPairingStarted = true;
 		} else {
 			currentBLEState().then((BLEState) => {
 				if (BLEState) {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 48,
-						"ATTEMPTING BLE PAIRING"
-					);
+					log.sys("ATTEMPTING BLE PAIRING");
 					this.proceedBLEPairing(BLE_PAIRING.TURN_ON_BLE);
 					this.isPairingStarted = true;
 				} else {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 49,
-						"CANT PROCEED BLE AS ITS DISABLED BY USER " + BLEState
-					);
+					log.sys("CANT PROCEED BLE AS ITS DISABLED BY USER", BLEState);
 				}
 				this.BLE_state = BLEState;
 			});
 		}
 		if (this.Wifi_state) {
 			if (PAIRING_MODE.ROUTER) {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 50,
-					"ATTEMPTING SMART CONFIG MODE PAIRING"
-				);
+				log.sys("ATTEMPTING SMART CONFIG MODE PAIRING");
 				this.proceedWIFIPairing(WIFI_PAIRING.TRY_SMARTCONFIG);
 			} else {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 51,
-					"ATTEMPTING WIFI MODE PAIRING"
-				);
+				log.sys("ATTEMPTING WIFI MODE PAIRING");
 				this.proceedWIFIPairing(WIFI_PAIRING.SEARCH_AP);
 			}
 			this.isPairingStarted = true;
@@ -993,48 +727,22 @@ class AddNewDevice extends React.Component {
 				if (wifiState) {
 					this.isPairingStarted = true;
 					if (PAIRING_MODE.ROUTER) {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE.PAIRING,
-							MODULE_NUMBER.pairing + 50,
-							"ATTEMPTING SMART CONFIG MODE PAIRING"
-						);
+						log.sys("ATTEMPTING SMART CONFIG MODE PAIRING");
 						this.proceedWIFIPairing(WIFI_PAIRING.TRY_SMARTCONFIG);
 					} else {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE.PAIRING,
-							MODULE_NUMBER.pairing + 51,
-							"ATTEMPTING WIFI MODE PAIRING"
-						);
+						log.sys("ATTEMPTING WIFI MODE PAIRING");
 						this.proceedWIFIPairing(WIFI_PAIRING.SEARCH_AP);
 					}
 					this.Wifi_state = true;
 				} else {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 54,
-						"CANT PROCEED WIFI AS ITS DISABLED "
-					);
+					log.sys("CANT PROCEED WIFI AS ITS DISABLED");
 				}
 			} catch (error) {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 55,
-					"ERROR IN WIFI CHECK STATUS ",
-					err
-				);
+				log.err("IN WIFI CHECK STATUS", error);
 			}
 		}
 		if (this.isPairingStarted) {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.PAIRING,
-				MODULE_NUMBER.pairing + 56,
-				"PAIRING TIMER STARTED"
-			);
+			log.sys("PAIRING TIMER STARTED");
 			this.startTheTimer();
 			if (PRODUCT_TYPE != "5") {
 				if (this.BLE_state && !this.Wifi_state) {
@@ -1042,12 +750,7 @@ class AddNewDevice extends React.Component {
 				}
 			}
 		} else {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.PAIRING,
-				MODULE_NUMBER.pairing + 57,
-				"EXITING AS NEITHER WIFI NOR BLE IS AVAILABLE"
-			);
+			log.sys("EXITING AS NEITHER WIFI NOR BLE IS AVAILABLE");
 			toastShow(Globalstrings.turnOnBLEorWifi);
 			this.forceExit();
 		}
@@ -1058,39 +761,19 @@ class AddNewDevice extends React.Component {
 				this.checkPermissions();
 				break;
 			case BLE_PAIRING.TURN_ON_BLE:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 58,
-					"PAIRING VIA BLE STEP- " + step + " BLE STATUS CHECK"
-				);
+				log.sys(`PAIRING VIA BLE STEP-${step} BLE STATUS CHECK`);
 				this.turnOnBLE();
 				break;
 			case BLE_PAIRING.SCAN_BLE:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 59,
-					"PAIRING VIA BLE STEP- " + step + " SCAN NEARBY BLE DEVICES"
-				);
+				log.sys(`PAIRING VIA BLE STEP-${step} SCAN NEARBY BLE DEVICES`);
 				this.scanBLEDevice();
 				break;
 			case BLE_PAIRING.CONNECT_BLE:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 63,
-					"PAIRING VIA BLE STEP- " + step + " TRYING TO CONNECT WITH DEVICE"
-				);
+				log.sys(`PAIRING VIA BLE STEP-${step} TRYING TO CONNECT WITH DEVICE`);
 				this.connectBLEDevice();
 				break;
 			case BLE_PAIRING.SEND_BLE_MESSAGES:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 75,
-					"PAIRING VIA BLE STEP- " + step + " INITIATE BLE MESSAGES"
-				);
+				log.sys(`PAIRING VIA BLE STEP-${step} INITIATE BLE MESSAGES`);
 				this.sendBLEMessages();
 				break;
 			case PAIRING_SUCCESS: // Un wanted case
@@ -1109,75 +792,35 @@ class AddNewDevice extends React.Component {
 	proceedWIFIPairing = (step) => {
 		switch (step) {
 			case WIFI_PAIRING.CHECK_PERMISSIONS:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 83,
-					"PAIRING VIA WIFI STEP- " + step + " CHECK PERMISSIONS"
-				);
+				log.sys(`PAIRING VIA WIFI STEP-${step} CHECK PERMISSIONS`);
 				this.checkPermissions();
 				break;
 			case WIFI_PAIRING.TURN_ON_WIFI:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 84,
-					"PAIRING VIA WIFI STEP- " + step + " TURN ON WIFI"
-				);
+				log.sys(`PAIRING VIA WIFI STEP-${step} TURN ON WIFI`);
 				this.turnONWifi();
 				break;
 			case WIFI_PAIRING.TRY_SMARTCONFIG:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 85,
-					"PAIRING VIA WIFI STEP- " + step + " TRYING SMART CONFIG MODE"
-				);
+				log.sys(`PAIRING VIA WIFI STEP-${step} TRYING SMART CONFIG MODE`);
 				this.trySmartConfig();
 				break;
 			case WIFI_PAIRING.SEARCH_AP:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 94,
-					"PAIRING VIA WIFI STEP- " + step + " TRYING TO SEARCH DEVICE AP"
-				);
+				log.sys(`PAIRING VIA WIFI STEP-${step} TRYING TO SEARCH DEVICE AP`);
 				this.searchAP();
 				break;
 			case WIFI_PAIRING.CONNECT_AP:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 100,
-					"PAIRING VIA WIFI STEP- " + step + " TRYING TO CONNECT WITH DEVICE AP"
-				);
+				log.sys(`PAIRING VIA WIFI STEP-${step} TRYING TO CONNECT WITH DEVICE AP`);
 				this.connectAP();
 				break;
 			case WIFI_PAIRING.CONNECT_MANUAL_AP:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 101,
-					"PAIRING VIA WIFI STEP- " + step + " TRYING TO CONNECT WITH MANUAL DEVICE AP"
-				);
+				log.sys(`PAIRING VIA WIFI STEP-${step} TRYING TO CONNECT WITH MANUAL DEVICE AP`);
 				this.connectManualAP();
 				break;
 			case WIFI_PAIRING.CHECK_MANUAL_CONNECTION:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 108,
-					"PAIRING VIA WIFI STEP- " + step + " CHECKING WIFI CONNECTED TO DEVICE AP"
-				);
+				log.sys(`PAIRING VIA WIFI STEP-${step} CHECKING WIFI CONNECTED TO DEVICE AP`);
 				this.checkManualConnection();
 				break;
 			case WIFI_PAIRING.SEND_WIFI_MESSAGES:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 111,
-					"PAIRING VIA WIFI STEP- " + step + " TRY TO START WIFI MESSAGES"
-				);
+				log.sys(`PAIRING VIA WIFI STEP-${step} TRY TO START WIFI MESSAGES`);
 				this.sendWifiMessages();
 				break;
 			case PAIRING_SUCCESS:
@@ -1195,12 +838,10 @@ class AddNewDevice extends React.Component {
 	};
 	currentPairingType = false;
 	pairingProcess = (step) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.PAIRING,
-			MODULE_NUMBER.pairing + 69,
-			"START TRASNFERRING PAIRING MESSAGES" + step + " PAIRING LOCK " + this.currentPairingType
-		);
+		log.sys("START TRASNFERRING PAIRING MESSAGES PAIRING LOCK", {
+			step,
+			currentPairingType: this.currentPairingType,
+		});
 		if (!this.currentPairingType) {
 			this.currentPairingType = step;
 			this.setState({ pairingType: step });
@@ -1208,43 +849,23 @@ class AddNewDevice extends React.Component {
 				case BLE:
 					this.proceedBLEPairing(BLE_PAIRING.SEND_BLE_MESSAGES);
 					if (this.Wifi_state && PAIRING_MODE.ROUTER && this.state.routerExist) {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE.PAIRING,
-							MODULE_NUMBER.pairing + 70,
-							"CLOSE SMART CONFIG AS BLE IS PRIORITIZED"
-						);
+						log.sys("CLOSE SMART CONFIG AS BLE IS PRIORITIZED");
 						stopSmartConfig();
 						closeServerSocket();
 					}
 					break;
 				case ROUTER:
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 71,
-						"MESSAGE TRANSFER IN SMART CONFIG MODE"
-					);
+					log.sys("MESSAGE TRANSFER IN SMART CONFIG MODE");
 					serverSocketManager();
 					//stop BLE
 					if (this.BLE_state && PAIRING_MODE.BLE) {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE.PAIRING,
-							MODULE_NUMBER.pairing + 72,
-							"CLOSE BLE AS SMART CONFIG IS PRIORITIZED"
-						);
+						log.sys("CLOSE BLE AS SMART CONFIG IS PRIORITIZED");
 						clearBlutooth_manager();
 					}
 					break;
 				case WIFI:
 					// currently not in use
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 73,
-						"WIFI NOT IN USE"
-					);
+					log.sys("WIFI NOT IN USE");
 					break;
 				default:
 			}
@@ -1263,12 +884,7 @@ class AddNewDevice extends React.Component {
 	 * Handles Wifi Password and Null Password
 	 */
 	routerPassword = async (password) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.PAIRING,
-			MODULE_NUMBER.pairing + 119,
-			"ROUTER PASSWORD " + password + " " + nullPasswordyesNo
-		);
+		log.sys("ROUTER PASSWORD", { password, nullPasswordyesNo });
 		const hasEmojiInPassword = hasEmoji(password);
 		if (hasEmojiInPassword) {
 			return DialogService.show({
@@ -1295,7 +911,7 @@ class AddNewDevice extends React.Component {
 				},
 				() => {
 					this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
-				}
+				},
 			);
 		} else {
 			this.setState({
@@ -1313,7 +929,7 @@ class AddNewDevice extends React.Component {
 					title: "No Password Alert!",
 					desc: Globalstrings.formatString(
 						Globalstrings.AreYouSureThatHasNoPassword,
-						this.state.ssid
+						this.state.ssid,
 					),
 					but1Text: Globalstrings.no,
 					but1Func: this.nullPasswordNo,
@@ -1339,7 +955,7 @@ class AddNewDevice extends React.Component {
 				// 	this.pairingAbstract();
 				this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
 				// }
-			}
+			},
 		);
 		// this.prePairingSetup(SETUP.PROCEEDTOPAIRING);
 	};
@@ -1376,24 +992,24 @@ class AddNewDevice extends React.Component {
 				},
 				async (error) => {
 					// this.setState({ status: "Permissions access unsuccessfull" });
-					saveConsole("CHECK PERMISSION ERROR", error.message);
+					log.sys("CHECK PERMISSION", error.message);
 					if (error?.status == "permissionDenied" && error.param) {
 						showAlert(error.param.title, error.param.message).then(
 							(value) => {
-								saveConsole(value);
+								log.sys("prePermissionCheck then", value);
 								if (value) {
 									foreground = MANUAL_ACTIONS.ENABLE_LOCATION_ON;
 									goToSettings();
 								}
 							},
-							(err) => this.forceExit()
+							(err) => this.forceExit(),
 						);
 					} else this.forceExit();
-				}
+				},
 			)
 			.catch((err) => {
 				// this.setState({ status: "Permissions check failed" });
-				saveConsole("ERROR IN CHECK PERMISSION", JSON.stringify(err));
+				log.err("IN CHECK PERMISSION", err);
 				this.forceExit();
 			});
 	};
@@ -1410,7 +1026,7 @@ class AddNewDevice extends React.Component {
 			})
 			.catch((error) => {
 				toastShow(Globalstrings.CanTurnOnBluetooth);
-				saveConsole(error);
+				log.err("IN TURNING ON BLUETOOTH", error);
 			});
 	};
 
@@ -1418,44 +1034,24 @@ class AddNewDevice extends React.Component {
 	 * Step 3 in proceed pairing switch
 	 */
 	scanBLEDevice = async () => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.PAIRING,
-			MODULE_NUMBER.pairing + 59,
-			"PAIRING ANIMATION CHANGED TO SCANNING"
-		);
+		log.sys("PAIRING ANIMATION CHANGED TO SCANNING");
 		this.changeAnimation(1);
 		// wrapperscanBLEManager0(BLE_DEVICE_NAME, BLE_SCAN_CONFIG.TIMEOUT)
 		scanBLEManager(BLE_DEVICE_NAME, 0, this.state.allBleMac)
 			.then(
 				(response) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 60,
-						"DEVICE FOUND IN BLE SCAN " + JSON.stringify(response)
-					);
+					log.sys("DEVICE FOUND IN BLE SCAN", response);
 					this.setState({
 						deviceid: response.deviceid,
 					});
 					this.proceedBLEPairing(BLE_PAIRING.CONNECT_BLE);
 				},
 				(error) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 61,
-						"ERROR WHILE SCANNING IN BLE " + JSON.stringify(error)
-					);
-				}
+					log.sys("WHILE SCANNING IN BLE", error);
+				},
 			)
 			.catch((err) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 62,
-					"ERROR WHILE SCANNING IN BLE " + JSON.stringify(err)
-				);
+				log.err("scanBLEDevice WHILE SCANNING IN BLE", err);
 			});
 	};
 
@@ -1470,44 +1066,23 @@ class AddNewDevice extends React.Component {
 		wrapperBluetooth_connect0(this.state.deviceid, SERVICE_UUID, BLE_CONNECT_CONFIG.TIMEOUT)
 			.then(
 				async (resolve) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 64,
-						"BLE CONNECTED SUCCESSFULL START LISTENER/MESSAGES  " + JSON.stringify(resolve)
-					);
+					log.sys("BLE CONNECTED SUCCESSFULL START LISTENER/MESSAGES", resolve);
 					if (resolve.listner == "Listener") {
 						setDeviceMTU("PAIRING", resolve.mtu);
 						await Blutooth_intiateListerner();
 						await this.setSecurityAndRouterCredentials();
 						EventEmitter.emit("pairingProcess", BLE);
-					} else {
 					}
 				},
 				(reject) => {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 66,
-						"ERROR BLE CONNECT " + JSON.stringify(reject)
-					);
+					log.sys("BLE CONNECT", reject);
 				},
 				(err) => {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 67,
-						"ERROR BLE CONNECT " + JSON.stringify(reject)
-					);
-				}
+					log.sys("BLE CONNECT", err);
+				},
 			)
 			.catch((err) => {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 68,
-					"ERROR BLE CONNECT " + JSON.stringify(err)
-				);
+				log.err("connectBLEDevice BLE CONNECT", err);
 			});
 	};
 
@@ -1520,7 +1095,7 @@ class AddNewDevice extends React.Component {
 			this.state.deviceid,
 			this.state.ssid,
 			this.state.Password,
-			this.state.routerExist
+			this.state.routerExist,
 		);
 	};
 
@@ -1552,20 +1127,12 @@ class AddNewDevice extends React.Component {
 
 	//CLEARING ALL DATA WHEN EXIT THE SCREEN
 	async componentWillUnmount() {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.PAIRING,
-			MODULE_NUMBER.pairing + 177,
-			"UNMOUNTING ADD NEW DEVICE PAGE " +
-				"ISPAIRING " +
-				pairingEstablishConnection +
-				" DEVICE ID " +
-				this.state.deviceid +
-				" PAIRING TYPE " +
-				this.currentPairingType +
-				" WIFI ABORT " +
-				wifi_Pairing_Abort
-		);
+		log.sys("UNMOUNTING ADD NEW DEVICE PAGE ISPAIRING DEVICE ID PAIRING TYPE WIFI ABORT", {
+			pairingEstablishConnection,
+			deviceid: this.state.deviceid,
+			currentPairingType: this.currentPairingType,
+			wifi_Pairing_Abort,
+		});
 		updateAllowClient(false);
 		Bluetooth_removeListener();
 		if (messageTimeout) {
@@ -1630,12 +1197,7 @@ class AddNewDevice extends React.Component {
 	};
 	//IF PAIRING SUCCESS THIS LISTENER FUNCTION WILL BE TRIGGERED
 	pairSuccessfull = async (pairingSuccessType, device_ip) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.PAIRING,
-			MODULE_NUMBER.pairing + 165,
-			"PAIRED SUCCESSFULLY " + pairingSuccessType + " DEVICE IP " + device_ip
-		);
+		log.sys("PAIRED SUCCESSFULLY DEVICE IP", { pairingSuccessType, device_ip });
 		// auth_check(1);
 		initalize_abortValue(1);
 		updateAllowClient(false);
@@ -1683,12 +1245,7 @@ class AddNewDevice extends React.Component {
 			productTypeinString = factoryDefaultData.hardware_type;
 			// productTypeinString = productTypeinString.toString();
 		} catch (e) {
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE.PAIRING,
-				MODULE_NUMBER.pairing + 166,
-				"ERROR IN PRODUCT TYPE " + productTypeinString
-			);
+			log.err("pairSuccessfull IN PRODUCT TYPE", productTypeinString);
 			productTypeinString = PRODUCT_TYPE;
 		}
 		var device_name_Create;
@@ -1699,7 +1256,7 @@ class AddNewDevice extends React.Component {
 			var deviceName_exists_Check = All_Device?.findIndex(
 				(ele) =>
 					ele.serial_no != factoryDefaultData.serial_no &&
-					ele.name == DEFAULT_DEVICENAME + (associative_devices.length + 1)
+					ele.name == DEFAULT_DEVICENAME + (associative_devices.length + 1),
 			);
 			if (deviceName_exists_Check == -1) {
 				device_name_Create = DEFAULT_DEVICENAME + (associative_devices.length + 1);
@@ -1740,21 +1297,14 @@ class AddNewDevice extends React.Component {
 				build_number: factoryDefaultData?.build_number,
 				IP_add: device_ip,
 			};
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.PAIRING,
-				MODULE_NUMBER.pairing + 170,
-				"PAIRING SUCCESS MODE " + this.currentPairingType + " DATA " + JSON.stringify(data)
-			);
+			log.sys("PAIRING SUCCESS MODE", {
+				currentPairingType: this.currentPairingType,
+				data: JSON.stringify(data),
+			});
 			if (this.state.pairingType == BLE) {
 				if (this.state.deviceid) {
 					Bluetooth_removeListener();
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 170,
-						"initiate BLE disconnect for MAC: " + this.state.deviceid
-					);
+					log.sys("initiate BLE disconnect for MAC", this.state.deviceid);
 					await disconnect_Bluetooth(this.state.deviceid);
 					this.setState({ deviceid: "" });
 				}
@@ -1778,21 +1328,13 @@ class AddNewDevice extends React.Component {
 			DialogService.hide();
 			this.props.navigation.push("AddDevice", { params: data });
 		} catch (error) {
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE.PAIRING,
-				MODULE_NUMBER.pairing + 172,
-				"ERROR IN SETDEVICE " +
-					error +
-					" " +
-					devicelocation +
-					" " +
-					Bluetooth_ip +
-					" " +
-					router +
-					" " +
-					device_config
-			);
+			log.err("IN SETDEVICE", {
+				error,
+				devicelocation,
+				Bluetooth_ip,
+				router,
+				device_config,
+			});
 		}
 	};
 
@@ -1818,17 +1360,11 @@ class AddNewDevice extends React.Component {
 		this.isPairingStarted = false;
 		setSecurity_context(security_contextual);
 		Bluetooth_removeListener();
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.PAIRING,
-			MODULE_NUMBER.pairing + 172,
-			"PAIRING FAILED " +
-				wifi_Pairing_Abort +
-				" this.state.retry " +
-				this.state.retry +
-				" DEVICE MAC" +
-				this.state.deviceid
-		);
+		log.sys("PAIRING FAILED this.state.retry DEVICE MAC", {
+			wifi_Pairing_Abort,
+			retry: this.state.retry,
+			deviceid: this.state.deviceid,
+		});
 		wifi_Pairing_Abort ? clearTimeout(wifi_Pairing_Abort) : null;
 		setRouterIp("0");
 		closeServerSocket();
@@ -1881,13 +1417,7 @@ class AddNewDevice extends React.Component {
 
 	//IF APP RUNS IN BACKGROUND OR FOREGROUND
 	appStateListner = async (appState) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.PAIRING,
-			MODULE_NUMBER.pairing + 175,
-			"FOREGROUND OR BACKGROUND CHECK",
-			foreground
-		);
+		log.sys("FOREGROUND OR BACKGROUND CHECK", foreground);
 		if (appState == "active") {
 			if (foreground == MANUAL_ACTIONS.ENABLE_LOCATION_ON) {
 				foreground = 0;
@@ -1945,7 +1475,7 @@ class AddNewDevice extends React.Component {
 					});
 					this.proceedWIFIPairing(WIFI_PAIRING.CONNECT_AP);
 				}
-			}
+			},
 		);
 	};
 
@@ -1959,12 +1489,7 @@ class AddNewDevice extends React.Component {
 		this.setState({
 			Isshow: false,
 		});
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.PAIRING,
-			MODULE_NUMBER.pairing + 120,
-			"CANCEL PAIRING FROM EXIT POPUP"
-		);
+		log.sys("CANCEL PAIRING FROM EXIT POPUP");
 	};
 
 	//USER ENTERS NULL PASSWORD
@@ -1989,7 +1514,7 @@ class AddNewDevice extends React.Component {
 			this.setState({
 				routerPopupVisible: true,
 			});
-			saveConsole("nullPasswordNo wifi frequency checking", this.state.wifiFrequency);
+			log.sys("nullPasswordNo wifi frequency checking", this.state.wifiFrequency);
 			// if (this.state.wifiFrequency === 5) {
 			// 	if (Platform.OS == "ios") {
 			// 		DialogService.show({
@@ -2048,12 +1573,7 @@ class AddNewDevice extends React.Component {
 	};
 
 	cancelPairing = async () => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.PAIRING,
-			MODULE_NUMBER.pairing + 120,
-			"USER CANCELED PAIRING"
-		);
+		log.sys("USER CANCELED PAIRING");
 
 		updateAllowMessageToDevice(false);
 		this.setState({ Isshow: false });
@@ -2078,17 +1598,11 @@ class AddNewDevice extends React.Component {
 		this.appStatesMonitor = AppState.addEventListener("change", this.appStateMonitorListner);
 	};
 	appStateMonitorListner = async (appState) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.PAIRING,
-			MODULE_NUMBER.pairing + 121,
-			"FOREGROUND OR BACKGROUND IN PAIRING " +
-				appState +
-				"WIFI CHECK " +
-				this.wifiTurnONUsingSetting +
-				" BLE CHECK " +
-				this.BLETurnONUsingSetting
-		);
+		log.sys("FOREGROUND OR BACKGROUND IN PAIRING WIFI CHECK BLE CHECK", {
+			appState,
+			wifiTurnONUsingSetting: this.wifiTurnONUsingSetting,
+			BLETurnONUsingSetting: this.BLETurnONUsingSetting,
+		});
 		if (appState == "active" && this.wifiTurnONUsingSetting) {
 			this.wifiTurnONUsingSetting = false;
 			this.prePairingSetupNEW(SETUPNEW.ROURT_CHECK);
@@ -2109,24 +1623,24 @@ class AddNewDevice extends React.Component {
 		} else {
 			showAlert(
 				Globalstrings.turnOnWifi,
-				Globalstrings.ByClickingOkButtonYouWillBeNavigatedToWifiSettingsWhereYouHaveToTurnONYourWifiAndReturnToTheApp
+				Globalstrings.ByClickingOkButtonYouWillBeNavigatedToWifiSettingsWhereYouHaveToTurnONYourWifiAndReturnToTheApp,
 			)
 				.then(
 					(value) => {
-						saveConsole(value);
+						log.sys("Turn ON Wi-Fi showAlert", value);
 						if (value) {
 							foreground = MANUAL_ACTIONS.ENABLE_WIFI_ON;
 							goToWifiSettings();
 						}
 					},
 					(err) => {
-						saveConsole("ERROR NOT HAVING WIFI PERMISSION", err);
+						log.sys("NOT HAVING WIFI PERMISSION", err);
 						toastShow(Globalstrings.PairingCancelledNotHavingWIFIPermission);
 						this.forceExit();
-					}
+					},
 				)
 				.catch((err) => {
-					saveConsole("ERROR NOT HAVING WIFI PERMISSION", err);
+					log.err("turnONWifi NOT HAVING WIFI PERMISSION", err);
 					this.proceedWIFIPairing(PAIRING_FAILURE);
 				});
 		}
@@ -2136,76 +1650,39 @@ class AddNewDevice extends React.Component {
 	 *
 	 */
 	trySmartConfig = async () => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.PAIRING,
-			MODULE_NUMBER.pairing + 86,
-			"SMART CONFIG PAIRING DETAILS " +
-				"ssid " +
-				this.state.ssid +
-				" password" +
-				this.state.Password +
-				" router exist " +
-				this.state.routerExist
-		);
+		log.sys("SMART CONFIG PAIRING DETAILS ssid password router exist", {
+			ssid: this.state.ssid,
+			Password: this.state.Password,
+			routerExist: this.state.routerExist,
+		});
 		if (this.state.ssid && this.state.routerExist) {
 			getCurrentIPAddress()
 				.then(
 					(ip) => {
 						serverSocket(ip, SERVER_PORT);
 						setcrediantial(this.state.ssid, this.state.Password, this.state.bssid);
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE.PAIRING,
-							MODULE_NUMBER.pairing + 87,
-							"PAIRING ANIMATION CHANGED TO SMART CONFIG"
-						);
+						log.sys("PAIRING ANIMATION CHANGED TO SMART CONFIG");
 						this.changeAnimation(0);
 						startSmartConfig(this.state.ssid, this.state.Password)
 							.then(
 								(res) => {
-									saveConsole(
-										LOG_TYPE[0],
-										CONSOLE_MODE.PAIRING,
-										MODULE_NUMBER.pairing + 88,
-										"SMARTCONFIG RESPONSE" + res
-									);
+									log.sys("SMARTCONFIG RESPONSE", res);
 								},
 								(err) => {
-									saveConsole(
-										LOG_TYPE[2],
-										CONSOLE_MODE.PAIRING,
-										MODULE_NUMBER.pairing + 89,
-										"ERROR SMARTCONFIG SCANNING" + err
-									);
-								}
+									log.sys("trySmartConfig SMARTCONFIG SCANNING", err);
+								},
 							)
 							.catch((err) => {
-								saveConsole(
-									LOG_TYPE[2],
-									CONSOLE_MODE.PAIRING,
-									MODULE_NUMBER.pairing + 90,
-									"ERROR SMART CONFIG SCANNING" + err
-								);
+								log.err("trySmartConfig SMART CONFIG SCANNING", err);
 							});
 					},
 					(err) => {
-						saveConsole(
-							LOG_TYPE[2],
-							CONSOLE_MODE.PAIRING,
-							MODULE_NUMBER.pairing + 91,
-							"ERROR CAN'T FETCH IP ADDRESS WHILE SMART CONFIG" + err
-						);
+						log.sys("trySmartConfig CAN'T FETCH IP ADDRESS WHILE SMART CONFIG", err);
 						this.proceedWIFIPairing(PAIRING_FAILURE);
-					}
+					},
 				)
 				.catch((error) => {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 92,
-						"ERROR CAN'T FETCH IP ADDRESS WHILE SMART CONFIG " + error
-					);
+					log.err("trySmartConfig CAN'T FETCH IP ADDRESS WHILE SMART CONFIG", error);
 					this.proceedWIFIPairing(PAIRING_FAILURE);
 				});
 		} else {
@@ -2214,35 +1691,20 @@ class AddNewDevice extends React.Component {
 	};
 
 	timerCallBack = (value) => {
-		saveConsole(LOG_TYPE[0], CONSOLE_MODE.PAIRING, MODULE_NUMBER.pairing + 79, "Timer " + value);
+		log.sys("timerCallBack Timer", value);
 		if (value == SMART_CONFIG_TIMEOUT) {
 			if (this.currentPairingType == BLE) {
 				// nothing should be done since it will be transfering mobile
 			} else if (this.currentPairingType == ROUTER) {
 				if (this.state.ssid != "" && PAIRING_MODE.ROUTER && this.state.routerExist) {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 80,
-						"SMART CONFIG TIMER EXPIRED TRYING TO STOP SMART CONFIG BROADCAST"
-					);
+					log.sys("SMART CONFIG TIMER EXPIRED TRYING TO STOP SMART CONFIG BROADCAST");
 					stopSmartConfig(); //only sm broadcast must be stopped since
 				}
 			} else if (this.currentPairingType === false) {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 81,
-					"BLE TIMER EXPIRED CLEARING BLE MANAGER"
-				);
+				log.sys("BLE TIMER EXPIRED CLEARING BLE MANAGER");
 				clearBlutooth_manager();
 				if (this.state.ssid != "" && PAIRING_MODE.ROUTER && this.state.routerExist) {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 82,
-						"SMART CONFIG TIMER EXPIRED TRYING TO STOP SMART CONFIG BROADCAST"
-					);
+					log.sys("SMART CONFIG TIMER EXPIRED TRYING TO STOP SMART CONFIG BROADCAST");
 					stopSmartConfig();
 				}
 			}
@@ -2252,12 +1714,7 @@ class AddNewDevice extends React.Component {
 				// nothing should be done since it will be transfering mobile
 			} else if (this.currentPairingType == ROUTER) {
 				if (this.state.ssid != "" && PAIRING_MODE.ROUTER && this.state.routerExist) {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 82,
-						"CLOSE SMART CONFIG SERVER SOCKET"
-					);
+					log.sys("CLOSE SMART CONFIG SERVER SOCKET");
 					closeServerSocket(); //server socket should be closed
 				}
 				this.proceedWIFIPairing(WIFI_PAIRING.SEARCH_AP);
@@ -2272,12 +1729,7 @@ class AddNewDevice extends React.Component {
 			this.proceedBLEPairing(PAIRING_FAILURE);
 		}
 		if (value == TOTAL_PAIRING_SECONDS) {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.PAIRING,
-				MODULE_NUMBER.pairing + 80,
-				"PAIRING TIMER EXPIRED"
-			);
+			log.sys("PAIRING TIMER EXPIRED");
 			toastShow(Globalstrings.pairingSecondsCompleted);
 		}
 	};
@@ -2288,43 +1740,23 @@ class AddNewDevice extends React.Component {
 	searchAP = async () => {
 		wrapperScanDeviceAP(DEVICE_AP_SSID)
 			.then((scanlist) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 95,
-					"SEARCH AP LIST " + JSON.stringify(scanlist)
-				);
+				log.sys("SEARCH AP LIST", scanlist);
 				if (scanlist && scanlist.length > 1) {
 					this.showActionSheet(scanlist, 1);
 				} else if (scanlist && scanlist.length == 1) {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 96,
-						"DEVICE SSID FOUND IN AP SCAN"
-					);
+					log.sys("DEVICE SSID FOUND IN AP SCAN");
 					this.setState({
 						deviceAPName: scanlist[0],
 						// status: "Device SSID found",
 					});
 					this.proceedWIFIPairing(WIFI_PAIRING.CONNECT_AP);
 				} else {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 97,
-						"NO DEVICE SSID FOUND IN AP SCAN"
-					);
+					log.sys("NO DEVICE SSID FOUND IN AP SCAN");
 					this.proceedWIFIPairing(PAIRING_FAILURE);
 				}
 			})
 			.catch((err) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 98,
-					"ERROR OCCURED WHILE AP SCAN " + err
-				);
+				log.err("searchAP OCCURED WHILE AP SCAN", err);
 				this.proceedWIFIPairing(PAIRING_FAILURE);
 			});
 	};
@@ -2336,15 +1768,10 @@ class AddNewDevice extends React.Component {
 		wrapperConnectToAP(
 			this.state.deviceAPName,
 			PAIRING_WIFI_PASSWORD,
-			WIFI_CONNECT_CONFIG.TIMEOUT
+			WIFI_CONNECT_CONFIG.TIMEOUT,
 		)
 			.then((connectionStatus) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 102,
-					"AP CONNECT STATUS " + connectionStatus
-				);
+				log.sys("AP CONNECT STATUS", connectionStatus);
 				if (connectionStatus) {
 					this.proceedWIFIPairing(WIFI_PAIRING.CHECK_MANUAL_CONNECTION);
 				} else {
@@ -2352,12 +1779,7 @@ class AddNewDevice extends React.Component {
 				}
 			})
 			.catch((err) => {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 103,
-					"ERROR OCCURED IN AP CONNECT " + err
-				);
+				log.err("connectAP OCCURED IN AP CONNECT", err);
 				this.isPairingStarted && this.proceedWIFIPairing(WIFI_PAIRING.CONNECT_MANUAL_AP);
 			});
 	};
@@ -2368,40 +1790,25 @@ class AddNewDevice extends React.Component {
 			Globalstrings.formatString(
 				Globalstrings.ConnectToManuallyUsingThePasswordTheAppSettings,
 				this.state.deviceAPName,
-				PAIRING_WIFI_PASSWORD
-			)
+				PAIRING_WIFI_PASSWORD,
+			),
 		)
 			.then(
 				(value) => {
 					if (value) {
 						foreground = MANUAL_ACTIONS.CONNECT_WIFI;
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE.PAIRING,
-							MODULE_NUMBER.pairing + 105,
-							"GO TO SETTING TO CONNECT MANUALLY " + foreground
-						);
+						log.sys("GO TO SETTING TO CONNECT MANUALLY", foreground);
 						goToWifiSettings();
 					}
 				},
 				(err) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 106,
-						"ERROR USER DIDN'T ACCEPT THE CONNECT MANUALLY " + err
-					);
+					log.sys("USER DIDN'T ACCEPT THE CONNECT MANUALLY", err);
 					toastShow(Globalstrings.PairingCancelledCanConnectWithWIFI);
 					this.forceExit();
-				}
+				},
 			)
 			.catch((err) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 107,
-					"ERROR USER DIDN'T ACCEPT THE CONNECT MANUALLY " + err
-				);
+				log.err("connectManualAP USER DIDN'T ACCEPT THE CONNECT MANUALLY", err);
 				this.proceedWIFIPairing(PAIRING_FAILURE);
 			});
 	};
@@ -2409,12 +1816,7 @@ class AddNewDevice extends React.Component {
 	checkManualConnection = async () => {
 		wrapperManualConnectedSSID(DEVICE_AP_SSID)
 			.then((ssidMatch) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 109,
-					"CHECKING DEVICE CONNECTED TO DEVICE AP " + ssidMatch
-				);
+				log.sys("CHECKING DEVICE CONNECTED TO DEVICE AP", ssidMatch);
 				if (ssidMatch) {
 					this.proceedWIFIPairing(WIFI_PAIRING.SEND_WIFI_MESSAGES);
 				} else {
@@ -2422,12 +1824,7 @@ class AddNewDevice extends React.Component {
 				}
 			})
 			.catch((err) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 110,
-					"ERROR CHECKING DEVICE CONNECTED TO DEVICE AP " + err
-				);
+				log.err("checkManualConnection CHECKING DEVICE CONNECTED TO DEVICE AP", err);
 				this.isPairingStarted && this.proceedWIFIPairing(WIFI_PAIRING.CONNECT_MANUAL_AP);
 			});
 	};
@@ -2436,15 +1833,10 @@ class AddNewDevice extends React.Component {
 		wrapperDeviceAccessPointIP(
 			this.state.deviceAPName,
 			PAIRING_WIFI_PASSWORD,
-			WIFI_CONNECT_CONFIG
+			WIFI_CONNECT_CONFIG,
 		)
 			.then((ipAddress) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 112,
-					"FETCHING WIFI IP TO AP CREATE SOCKET " + ipAddress
-				);
+				log.sys("FETCHING WIFI IP TO AP CREATE SOCKET", ipAddress);
 				if (ipAddress) {
 					try {
 						updateAllowClient(true);
@@ -2452,35 +1844,20 @@ class AddNewDevice extends React.Component {
 							ipAddress,
 							this.state.ssid,
 							this.state.Password,
-							this.state.ssid != ""
+							this.state.ssid != "",
 						);
 						this.changeAnimation(4);
 					} catch (e) {
-						saveConsole(
-							LOG_TYPE[2],
-							CONSOLE_MODE.PAIRING,
-							MODULE_NUMBER.pairing + 113,
-							"ERROR FETCHING GATEWAY OF IP ADDRESS " + e
-						);
+						log.err("FETCHING GATEWAY OF IP ADDRESS", e);
 						this.proceedWIFIPairing(PAIRING_FAILURE);
 					}
 				} else {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 114,
-						"ERROR FETCHING GATEWAY OF IP ADDRESS "
-					);
+					log.sys("sendWifiMessages FETCHING GATEWAY OF IP ADDRESS");
 					this.proceedWIFIPairing(PAIRING_FAILURE);
 				}
 			})
 			.catch((err) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 115,
-					"ERROR FETCHING GATEWAY OF IP ADDRESS " + err
-				);
+				log.err("sendWifiMessages FETCHING GATEWAY OF IP ADDRESS", err);
 				this.proceedWIFIPairing(PAIRING_FAILURE);
 			});
 	};

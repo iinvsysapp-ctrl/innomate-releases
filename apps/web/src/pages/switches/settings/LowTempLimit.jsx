@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { updateDeviceSettings, thermoStatSettings, addPendingSetting, clearPendingSettings, SETTINGS_KEY, saveConsole, elementProps } from "@packages/shared";
+import { updateDeviceSettings, thermoStatSettings, addPendingSetting, clearPendingSettings, SETTINGS_KEY, log, elementProps } from "@packages/shared";
 import { FONT } from "../../../config/fontConfig";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import Toggle from "../../../utils/Toggle";
@@ -142,7 +142,7 @@ export default function LowTemperature({ serial_no, colors, onBack }) {
 				addPendingSetting({ paramId: 7, key: SETTINGS_KEY.LOW_TEMP, value: temp, toggle: isOn }),
 			);
 		} catch (e) {
-			saveConsole("error", "LowTemperature Setting Update", e);
+			log.err("LowTemperature Setting Update", e);
 		}
 		setLoading(false);
 		onBack?.();

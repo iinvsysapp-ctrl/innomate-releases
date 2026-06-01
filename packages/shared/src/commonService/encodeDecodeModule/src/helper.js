@@ -1,3 +1,4 @@
+import { log } from "@packages/shared";
 import moment from "moment";
 import { getDeviceTimeZone } from "../../commonPojo";
 
@@ -155,7 +156,7 @@ export const M2UTCZone = async (hh, mm, week, dateConvert, repeat = true) => {
 		}
 		return target.utc().toISOString();
 	} catch (e) {
-		console.error("Error in M2UTCZone convert", e);
+		log.err("M2UTCZone convert", e);
 		return null;
 	}
 };

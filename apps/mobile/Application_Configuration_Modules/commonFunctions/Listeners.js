@@ -15,13 +15,44 @@ import {
 	profile_device_analysis,
 	session_data_syncwith_server,
 } from "../Analytics_Application_Config/usage_Analytics";
-import { saveConsole, getAllDeviceList, getGeyserTemp, setGeysertemp, getLoginState, getdatacount, getreceived_data, setreceived_data, setClearReceived_data, setdatacount, setoffline_info, getoffline_info, setlastSchedule_Synced, getlastSchedule_Synced, set_analytics_sync, getGeyserSocketTemp, getGeyserWaterTemp, setGeyserSocketTemp, setGeyserWaterTemp, getUserDetails, getFactoryDefault, getSerialNumbers, queryAlaram, time_sync_request, offline_msg_info_json, set_current_device_status, APP_CONFIG, storage, apiService, store } from "@packages/shared";
+import {
+	log,
+	getAllDeviceList,
+	getGeyserTemp,
+	setGeysertemp,
+	getLoginState,
+	getdatacount,
+	getreceived_data,
+	setreceived_data,
+	setClearReceived_data,
+	setdatacount,
+	setoffline_info,
+	getoffline_info,
+	setlastSchedule_Synced,
+	getlastSchedule_Synced,
+	set_analytics_sync,
+	getGeyserSocketTemp,
+	getGeyserWaterTemp,
+	setGeyserSocketTemp,
+	setGeyserWaterTemp,
+	getUserDetails,
+	getFactoryDefault,
+	getSerialNumbers,
+	queryAlaram,
+	time_sync_request,
+	offline_msg_info_json,
+	set_current_device_status,
+	APP_CONFIG,
+	storage,
+	apiService,
+	store,
+} from "@packages/shared";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import { groupBy, mergeMap, throttle } from "@react-native-community/rxjs/operators";
 import { interval, Subject } from "@react-native-community/rxjs";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import { Geyser_data_availability } from "../Analytics_Application_Config/Analytics_Helper";
-import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
+import { MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 import { PRODUCT_TYPE } from "../../constants";
 import { singleAlert } from "../screenComponents/All_toast";
 import DialogService from "../Component_Layer/DialogBox/popUpClass";
@@ -52,12 +83,7 @@ const TimerFunc = (incoming_data, allDevices) => {
 		clearTimeout(TimerId[incoming_data?.serial_no]);
 		delete TimerId[incoming_data?.serial_no];
 	} else {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[6] + "8",
-			"Analytics step 7 : session data timer ID not created" + TimerId,
-		);
+		log.sys("Analytics step 7: session data timer ID not created", TimerId);
 	}
 	TimerId[incoming_data?.serial_no] = setTimeout(() => {
 		EventEmitter.emit("Analytic_Sync_Check", false, incoming_data?.serial_no);
@@ -76,12 +102,7 @@ export const geyzer_session = async (incoming_data) => {
 		TimerFunc(incoming_data, allDevices);
 		await session_data_storage_decider(incoming_data, allDevices);
 	} catch (e) {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[6] + "68",
-			`Error : Error occured in data received method from the device :  ${JSON.stringify(e)}`,
-		);
+		log.err("occured in data received method from the device", e);
 	}
 };
 
@@ -94,12 +115,7 @@ const session_data_storage_decider = async (over_all_data, allDevices) => {
 };
 
 export const Device_power_on = async (data) => {
-	saveConsole(
-		LOG_TYPE[1],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[19] + "101",
-		`Device Power ON message recieved to app from device ${JSON.stringify(data)}`,
-	);
+	log.sys("Device Power ON message recieved to app from device", data);
 
 	if (data.time_resync_req) {
 		var { frame } = await time_sync_request(0, data, 0);
@@ -129,12 +145,7 @@ const getTimezoneOffsetHours = (timeZone) => {
 };
 
 export const TimeSyncStatus = async (data, forceSet = 0) => {
-	saveConsole(
-		LOG_TYPE[1],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[19] + "101",
-		`TimeSyncStatus message recieved to app from device ${JSON.stringify(data)}`,
-	);
+	log.sys("TimeSyncStatus message recieved to app from device", data);
 
 	if (data) {
 		if (!forceSet) {
@@ -281,7 +292,7 @@ class Notification_ReAckowledge {
 export const Notification_ReAckowledgement = new Notification_ReAckowledge();
 
 export const analytics = async (data) => {
-	saveConsole(" data recieved in alnalytics data procesing", data);
+	log.sys("data recieved in alnalytics data procesing", data);
 	if (data.data.id == 0) {
 		data.data.serial_no = data.serialNo;
 		increase_rate(data.data);
@@ -366,7 +377,7 @@ export const analytics = async (data) => {
 
 const Maintenance_storage = async (data) => {
 	try {
-		saveConsole(infoLog, "maitenance storage", data);
+		log.sys("maitenance storage", data);
 		var temp = await getAsyncStorage("maintenance_event");
 		temp = temp ? temp : [];
 		if (data.length) {
@@ -389,7 +400,7 @@ const Maintenance_storage = async (data) => {
 			EventEmitter.emit("Trigger", { maintenance: true });
 		}
 	} catch (e) {
-		saveConsole("Maintenance_storage catch error", e);
+		log.err("Maintenance_storage catch", e);
 	}
 };
 
@@ -468,12 +479,7 @@ const queryschedule = async (datas) => {
 // };
 
 export const offline_index_sync = async (data) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[6] + "2",
-		"RECV Serial_No:" + data.serialNo + "Analytics step : " + JSON.stringify(data),
-	);
+	log.sys("Offline index sync data received", data);
 	analytics_index_waiting_subject.next(data);
 };
 
@@ -593,7 +599,7 @@ export const last_sync_timeStamp_cal = async (serialNo) => {
 					const matched = response.find((r) => r._id === device_Id);
 
 					if (matched) {
-						saveConsole("last_synced_time_stamp", matched, "", "", "");
+						log.sys("last_synced_time_stamp", matched);
 						return matched?.latest_swt_on_time + matched?.latest_swt_on_off_dur;
 					}
 				}
@@ -620,15 +626,10 @@ export const last_sync_timeStamp_cal = async (serialNo) => {
 		} else {
 			last_synced_time_stamp = 0;
 		}
-		saveConsole("last_synced_time_stamp", last_synced_time_stamp);
+		log.sys("last_synced_time_stamp", last_synced_time_stamp);
 		return last_synced_time_stamp;
 	} catch (e) {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[6] + "67",
-			`Error : Error in cumulating duration and energy used 4 : ${JSON.stringify(e)}`,
-		);
+		log.err("in cumulating duration and energy used 4", e);
 	}
 };
 export const offline_index_sync_wait = async (data1) => {
@@ -643,10 +644,7 @@ export const offline_index_sync_wait = async (data1) => {
 		});
 		if (index != -1) {
 			var final_last_synced_time_stamp = await last_sync_timeStamp_cal(data1.serialNo);
-			saveConsole(
-				"final_last_synced_time_stamp======================>",
-				final_last_synced_time_stamp,
-			);
+			log.sys("final_last_synced_time_stamp", final_last_synced_time_stamp);
 			var { data, frame, trancact } = await offline_msg_info_json(
 				final_last_synced_time_stamp,
 				data1?.instantUpdate ? 1 : 0,
@@ -663,18 +661,13 @@ export const offline_index_sync_wait = async (data1) => {
 			);
 		}
 	} catch (e) {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[6] + "66",
-			`Error : Error sending the last session time stamp :  ${JSON.stringify(e)}`,
-		);
+		log.err("sending the last session time stamp", e);
 	}
 };
 
 export const offline_index_remove = async (serial_no) => {
 	//  saveConsole("offline index remove called while remove device", serial_no);
-	saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[19] + "78", `Data : ${serial_no}`);
+	log.sys("serial_no offline_index_remove", serial_no);
 
 	try {
 		var geyzerSocketTemp = await Geyser_data_availability(0);
@@ -701,12 +694,7 @@ export const offline_index_remove = async (serial_no) => {
 		Device_Disconnect = Device_Disconnect ? Device_Disconnect : {};
 		if (periodic_data && periodic_data[serial_no]) {
 			delete periodic_data[serial_no];
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[19] + "79",
-				`Data : ${JSON.stringify(periodic_data)}`,
-			);
+			log.sys("periodic_data", periodic_data);
 			await setAsyncStorage(
 				["periodic_Compute_storage"],
 				[periodic_data],
@@ -716,12 +704,7 @@ export const offline_index_remove = async (serial_no) => {
 		}
 		if (temperature_data && temperature_data[serial_no]) {
 			delete temperature_data[serial_no];
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[19] + "81",
-				`Data : ${JSON.stringify(temperature_data)}`,
-			);
+			log.sys("temperature_data", temperature_data);
 			// setGeyserSocketTemp(geyzerSocketTemp);
 			await setAsyncStorage(
 				["temperature_Compute_storage"],
@@ -732,12 +715,7 @@ export const offline_index_remove = async (serial_no) => {
 		}
 		if (Device_data && Device_data[serial_no]) {
 			delete Device_data[serial_no];
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[19] + "83",
-				`Data : ${JSON.stringify(Device_data)}`,
-			);
+			log.sys("Device_data", Device_data);
 			// setGeyserSocketTemp(geyzerSocketTemp);
 			await setAsyncStorage(
 				["Device_Info_Compute_storage"],
@@ -748,12 +726,7 @@ export const offline_index_remove = async (serial_no) => {
 		}
 		if (Device_Disconnect && Device_Disconnect[serial_no]) {
 			delete Device_Disconnect[serial_no];
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[19] + "85",
-				`Data : ${JSON.stringify(Device_Disconnect)}`,
-			);
+			log.sys("Device_Disconnect", Device_Disconnect);
 			await setAsyncStorage(
 				["Device_app_disconnect_Compute_storage"],
 				[Device_Disconnect],
@@ -761,21 +734,11 @@ export const offline_index_remove = async (serial_no) => {
 				MODULE_NUMBER[19] + "86",
 			);
 		}
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[6] + "58",
-			`Data : ${JSON.stringify(geyzerSocketTemp)}`,
-		);
+		log.sys("geyzerSocketTemp", geyzerSocketTemp);
 		if (geyzerSocketTemp) {
 			delete geyzerSocketTemp[serial_no];
 			//  saveConsole(" After entering into geyzerSocketTemp ====>", geyzerSocketTemp);
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[6] + "59",
-				`Data : ${JSON.stringify(geyzerSocketTemp)}`,
-			);
+			log.sys("geyzerSocketTemp", geyzerSocketTemp);
 			await setAsyncStorage(
 				["GeyzerSocketData"],
 				[geyzerSocketTemp],
@@ -787,21 +750,11 @@ export const offline_index_remove = async (serial_no) => {
 
 		if (PRODUCT_TYPE == 1) {
 			let geyzerWaterTemp = await Geyser_data_availability(1);
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[6] + "70",
-				`Data : Smazer Data Clearance ${JSON.stringify(geyzerWaterTemp)}`,
-			);
+			log.sys("GeyzerWaterTemp", geyzerWaterTemp);
 
 			if (geyzerWaterTemp) {
 				delete geyzerWaterTemp[serial_no];
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[6] + "71",
-					`Data : ${JSON.stringify(geyzerWaterTemp)}`,
-				);
+				log.sys("geyzerWaterTemp", geyzerWaterTemp);
 				await setAsyncStorage(
 					["GeyzerWaterData"],
 					[geyzerSocketTemp],
@@ -812,7 +765,7 @@ export const offline_index_remove = async (serial_no) => {
 			}
 		}
 	} catch (error) {
-		saveConsole(LOG_TYPE[2], CONSOLE_MODE[6], MODULE_NUMBER[6] + "61", `Data :${error}`);
+		log.err("offline_index_remove", error);
 		// saveConsole(
 		//  "listeners.js, offline_index_remove func ==>, index and geyser data not removed in local",
 		//  error
@@ -975,32 +928,17 @@ export const offline_index_remove = async (serial_no) => {
 
 export const removeall_schedules = async (loginState, serial_no) => {
 	try {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "50",
-			`Data1: ${JSON.stringify(serial_no)}`,
-		);
+		log.sys("serial_no removeall_schedules", serial_no);
 		// saveConsole("remove all schedules", loginState, serial_no);
 		var scheduleconfig = await getAsyncStorage("ScheduleConfig");
 		scheduleconfig = scheduleconfig ? scheduleconfig : {};
 		var get_last_synced = await getAsyncStorage("Scheduler_last_synced");
 		get_last_synced = get_last_synced ? get_last_synced : {};
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "51",
-			`Data: ${JSON.stringify(get_last_synced)}`,
-		);
+		log.sys("get_last_synced", get_last_synced);
 		// saveConsole("removeall_schedules || get_last_synced", get_last_synced);
 		if (get_last_synced && get_last_synced[serial_no]) {
 			delete get_last_synced[serial_no],
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[12] + "52",
-					`Data: ${JSON.stringify(get_last_synced)}`,
-				);
+				log.sys("get_last_synced if", get_last_synced);
 			// saveConsole("removeall_schedules || get_last_synced in if condition", get_last_synced);
 			await setAsyncStorage(
 				["Scheduler_last_synced"],
@@ -1008,12 +946,7 @@ export const removeall_schedules = async (loginState, serial_no) => {
 				"removeall_schedules " + Js,
 			);
 		} else {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[12] + "53",
-				`Data: ${JSON.stringify(get_last_synced)}`,
-			);
+			log.sys("get_last_synced in else", get_last_synced);
 			//  saveConsole("removeall_schedules || get_last_synced in else condition", get_last_synced);
 		}
 		if (scheduleconfig && scheduleconfig[serial_no]) {
@@ -1021,12 +954,7 @@ export const removeall_schedules = async (loginState, serial_no) => {
 			await setAsyncStorage(["ScheduleConfig"], [scheduleconfig], "removeall_schedules " + Js);
 		}
 	} catch (e) {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "54",
-			`Data: ${JSON.stringify(e)}`,
-		);
+		log.err("removeall_schedules", e);
 	}
 };
 
@@ -1045,7 +973,7 @@ export const removeNotificationData = async (serial_no) => {
 		"precisionChange(PrecisionState) listeners.js",
 	);
 	if (bithandling[serial_no]) {
-		saveConsole("file: Listeners.js:577 , removeNotificationData , bithandling:", bithandling);
+		log.sys("removeNotificationData, bithandling", bithandling);
 		delete bithandling[serial_no];
 		// await AsyncStorage.setItem("bithandling", JSON.stringify(bithandling));
 		setAsyncStorage(
@@ -1054,28 +982,19 @@ export const removeNotificationData = async (serial_no) => {
 			"removeNotificationData(bithandling) listeners.js",
 		);
 	} else {
-		saveConsole("file: Listeners.js:581 , removeNotificationData , bithandling:", bithandling);
+		log.sys("removeNotificationData, bithandling", bithandling);
 	}
 	// var temp = [...localtemp]
 	if (localtemp.length) {
-		saveConsole(
-			"file: Listeners.js:589 , removeNotificationData , localtemp: if",
-			localtemp.length,
-		);
+		log.sys("removeNotificationData, localtemp: if", localtemp.length);
 		var temp = localtemp.filter((ele, index) => ele.serial_no != serial_no);
-		saveConsole("file: Listeners.js:588 , removeNotificationData , temp:", temp);
+		log.sys("removeNotificationData", temp);
 		// await AsyncStorage.setItem("Notifications", JSON.stringify(temp));
 		setAsyncStorage(["Notifications"], [temp], "removeNotificationData(temp) listeners.js");
 	} else {
-		saveConsole(
-			"file: Listeners.js:596 , removeNotificationData , localtemp: else",
-			localtemp.length,
-		);
+		log.sys("removeNotificationData, localtemp: else", localtemp.length);
 	}
-	saveConsole(
-		"file: Listeners.js:676 , remove maintanence_data , maintanence_data: if",
-		maintanence_data,
-	);
+	log.sys("remove maintanence_data, maintanence_data: if", maintanence_data);
 	if (maintanence_data.length) {
 		var temp = maintanence_data.filter((ele, index) => {
 			return ele.serial_no != serial_no;
@@ -1086,9 +1005,6 @@ export const removeNotificationData = async (serial_no) => {
 			"removeNotificationData(maintanence_data)" + Js,
 		);
 	} else {
-		saveConsole(
-			"file: Listeners.js:690 , remove maintanence_data , localtemp: else",
-			maintanence_data.length,
-		);
+		log.sys("remove maintanence_data, maintanence_data length: else", maintanence_data.length);
 	}
 };

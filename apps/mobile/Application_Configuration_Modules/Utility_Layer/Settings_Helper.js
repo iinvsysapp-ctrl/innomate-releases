@@ -1,29 +1,6 @@
 import React from "react";
-import {
-	saveConsole,
-	APSTA_mdns_provisioning,
-	auto_OnOff_Temperature,
-	let_quiet_mode,
-	wifi_config_encode,
-	deviceFactoryReset,
-	Energy_Configuration_Feature,
-	Energy_driver_Config_Data,
-	APSTA_WIFI_CONFIG_ENCODE,
-	apiService,
-	getAllDeviceList,
-	getRouterConnectionStatus,
-	getRouterdetails,
-	getTransaction,
-	getTransaction_info,
-	setGeyserSocketTemp,
-	setIsModifyRouter,
-	setRouterdetails,
-	setSelectedDeviceinPojo,
-	setTransaction_info,
-	store,
-	setFactoryParams,
-} from "@packages/shared";
-import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
+import {log, APSTA_mdns_provisioning, auto_OnOff_Temperature, let_quiet_mode, wifi_config_encode, deviceFactoryReset, Energy_Configuration_Feature, Energy_driver_Config_Data, APSTA_WIFI_CONFIG_ENCODE, apiService, getAllDeviceList, getRouterConnectionStatus, getRouterdetails, getTransaction, getTransaction_info, setGeyserSocketTemp, setIsModifyRouter, setRouterdetails, setSelectedDeviceinPojo, setTransaction_info, store, setFactoryParams} from "@packages/shared";
+import {MODULE_NUMBER} from "../commonConfiguration/commonConstants";
 
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import Globalstrings from "../Localisation/Localisation";
@@ -60,12 +37,7 @@ const RedirectButtonFunc = async (
 	pairedDeviceId_Array,
 	selectedDevice,
 ) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[8] + "15",
-		`Data: ${JSON.stringify(updatedData)}`,
-	);
+	log.sys("Data", updatedData);
 	const { Key, updatedValue } = updatedData;
 	switch (Key) {
 		case "AutoONtemperature":
@@ -440,12 +412,7 @@ const settings_API_update_func1 = async (updateValue) => {
 				} else {
 					if (response.status_code == 1001) {
 						serialNumberUnauthorisedByServer(data?.serial_no);
-						saveConsole(
-							infoLog,
-							fileName,
-							"serialNumberUnauthorisedByServer called by API ",
-							data?.serial_no,
-						);
+						log.sys("serialNumberUnauthorisedByServer called by API", data?.serial_no);
 					} else {
 						api_buffer_storage({ data: addDevieAPIData, id: 1 });
 					}
@@ -503,19 +470,16 @@ const SwitchButtonFunc1 = async (
 									userDetailUpdate(userDetails, modifyData, MODULE_NUMBER[8] + "38");
 								} else if (response.status_code == 1001) {
 									serialNumberUnauthorisedByServer(data?.serial_no);
-									saveConsole(
-										infoLog,
-										fileName,
-										"serialNumberUnauthorisedByServer called by API ",
-										data?.serial_no,
-									);
+									log.sys("serialNumberUnauthorisedByServer called by API", data?.serial_no);
 								} else {
 								}
 							})
 							.catch((err) => {
 								toastShow(Globalstrings.SomethingWentWrongPleaseCheckYourInternetConnection);
 							});
-					} catch (e) {}
+					} catch (e) {
+						log.err("SwitchButtonFunc1 ServerOTA", e);
+					}
 					break;
 				case "schedule_overide_for_auto_on_off":
 					var deviceDetailsServerSync = {
@@ -624,7 +588,9 @@ const routerDetailsData_handler1 = async (
 							allDevicesTemp[selectedDeviceIndex].serial_no,
 							MODULE_NUMBER[8] + "17",
 						);
-					} catch (e) {}
+					} catch (e) {
+						log.err("routerDetailsData_handler1 clear router", e);
+					}
 					routerDetailsDelete(allDevicesTemp[selectedDeviceIndex]?.serial_no);
 					router_credentials_API(
 						allDevices[selectedDeviceIndex]?.serial_no,
@@ -704,7 +670,9 @@ const router_credentials_update1 = async (
 						allDevicesTemp[selectedDeviceIndex].serial_no,
 						MODULE_NUMBER[8] + "18",
 					);
-				} catch (e) {}
+				} catch (e) {
+					log.err("router state update 18", e);
+				}
 			}
 			if (routerDetailsData.action_cmd == 1 && routerDetailsData.force_remove_flag) {
 				var source = {
@@ -729,7 +697,9 @@ const router_credentials_update1 = async (
 						allDevicesTemp[selectedDeviceIndex].serial_no,
 						MODULE_NUMBER[8] + "20",
 					);
-				} catch (e) {}
+				} catch (e) {
+					log.err("router state update 20", e);
+				}
 			}
 			var allDevicesTemp = All_Devices ? [...All_Devices] : [];
 
@@ -776,7 +746,9 @@ const router_credentials_update1 = async (
 					allDevicesTemp[selectedDeviceIndex].serial_no,
 					MODULE_NUMBER[8] + "21",
 				);
-			} catch (e) {}
+			} catch (e) {
+				log.err("router state update 21", e);
+			}
 		} else if (routerDetailsData.action_cmd == 2 && !data.router_conn_success == 0) {
 			if (communicationStatusData.app_id == All_Devices[selectedDeviceIndex]?.app_id) {
 				toastShow(Globalstrings.CanConnectWithYourRouterTryAgain);
@@ -858,12 +830,7 @@ const router_credentials_API = (
 				} else {
 					if (response.status_code == 1001) {
 						serialNumberUnauthorisedByServer(data?.serial_no);
-						saveConsole(
-							infoLog,
-							fileName,
-							"serialNumberUnauthorisedByServer called by API ",
-							data?.serial_no,
-						);
+						log.sys("serialNumberUnauthorisedByServer called by API", data?.serial_no);
 					}
 				}
 			} else {
@@ -890,14 +857,7 @@ const send_router_credentials1 = async (
 	selectedDeviceIndex,
 	startTimer,
 ) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[8] + "13",
-		`send_router_credentials1 data: ${JSON.stringify(datas)} ` +
-			`Associative_Device: ${JSON.stringify(associative_devices)} ` +
-			`All_Device: ${JSON.stringify(allDevices)}`,
-	);
+	log.sys("send_router_credentials1 data: ` + `Associative_Device: ` + `All_Device", { datas: JSON.stringify(datas), associative_devices: JSON.stringify(associative_devices), allDevices: JSON.stringify(allDevices) });
 
 	if (datas.bssid == null) {
 		datas.bssid = "";
@@ -913,12 +873,7 @@ const send_router_credentials1 = async (
 	var currentConnection = ConnectionHandler.connectionStatus.get(
 		allDevices[selectedDeviceIndex]?.serial_no,
 	);
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[8] + "14",
-		`Data: ${JSON.stringify(currentConnection)} data ${JSON.stringify(datas)}`,
-	);
+	log.sys("data", { currentConnection: JSON.stringify(currentConnection), datas: JSON.stringify(datas) });
 	const connectivity =
 		store.getState().deviceStatus_state.connection[allDevices[selectedDeviceIndex]?.serial_no]
 			?.connection;
@@ -935,7 +890,7 @@ const send_router_credentials1 = async (
 			allDevices[selectedDeviceIndex].app_id,
 		);
 		Routerinfo_availabilty(1, datas);
-		saveConsole("ROUTER MESSAGE SEND 14", datas, "", "");
+		log.sys("ROUTER MESSAGE SEND 14", datas);
 		setIsModifyRouter(true);
 		startTimer();
 		sendMessage(
@@ -950,7 +905,7 @@ const send_router_credentials1 = async (
 				(res) => {},
 				(err) => {},
 			)
-			.catch((err) => {});
+			.catch((err) => log.err("send_router_credentials1 sendMessage", err));
 	} else {
 		currentConnection == BLE
 			? (toastShow(Globalstrings.ConnectWithYourDeviceAndTryAgain), setLoading(false))
@@ -967,7 +922,9 @@ const updateRouterDetails1 = async (data, deviceStateUpdate, forceUpdate) => {
 			data[selectedDeviceIndex]?.serial_no,
 			MODULE_NUMBER[8] + "36",
 		);
-	} catch (e) {}
+	} catch (e) {
+		log.err("updateRouterDetails1", e);
+	}
 	forceUpdate();
 };
 
@@ -984,7 +941,13 @@ const dyn_version_check_API1 = (
 ) => {
 	certVersCompare(MODULE_NUMBER[8] + "22")
 		.then(async (resp) => {
-			var parsedResp = JSON.parse(resp);
+			let parsedResp;
+			try {
+				parsedResp = JSON.parse(resp);
+			} catch (error) {
+				log.err("dyn_version_check_API1 JSON.parse", error);
+				return;
+			}
 			if (parsedResp?.status == "success") {
 				await deviceStateUpdate(
 					associative_devices,
@@ -999,7 +962,7 @@ const dyn_version_check_API1 = (
 				);
 			}
 		})
-		.catch((e) => {});
+		.catch((e) => log.err("dyn_version_check_API1 certVersCompare", e));
 };
 
 export {

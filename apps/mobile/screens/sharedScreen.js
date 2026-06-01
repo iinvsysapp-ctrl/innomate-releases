@@ -36,7 +36,7 @@ import { MOBILE_SCREEN_PADDING } from "../utils/Utils";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 const SharedScreen = ({ route }) => {
 	const { sharedData, isSharedScreen } = route.params || {};
-	console.error("SharedScreen route params:", route.params);
+
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { hpFromPx, rfFromPx } = useResponsive();

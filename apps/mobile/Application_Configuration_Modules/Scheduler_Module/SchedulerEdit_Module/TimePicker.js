@@ -1,7 +1,7 @@
 import { View, Text } from "react-native";
 import React from "react";
 import { height, PRIMARY } from "../../../config/theme";
-import { elementProps, saveConsole, generate_Hours, generate_Minutes } from "@packages/shared";
+import { log, elementProps, generate_Hours, generate_Minutes } from "@packages/shared";
 import ScrollPicker from "react-native-wheel-scrollview-picker";
 
 import {
@@ -107,12 +107,7 @@ const TimePicker = (props) => {
 						itemTextStyle={{ color: "#E3E0E0", fontSize: itemTextStyle }}
 						onValueChange={(data, selectedIndex) => {
 							props.setScrollhours(data);
-							saveConsole(
-								LOG_TYPE[0],
-								CONSOLE_MODE[6],
-								MODULE_NUMBER[12] + "17",
-								`Data: ${JSON.stringify(data)} Data1: ${selectedIndex}`,
-							);
+							log.sys("Data1", { data: JSON.stringify(data), selectedIndex });
 						}}
 					/>
 				</View>
@@ -139,12 +134,7 @@ const TimePicker = (props) => {
 						itemTextStyle={{ color: "#E3E0E0", fontSize: itemTextStyle }}
 						onValueChange={(data, selectedIndex) => {
 							props.setScrollminutes(Number(data));
-							saveConsole(
-								LOG_TYPE[0],
-								CONSOLE_MODE[6],
-								MODULE_NUMBER[12] + "18",
-								`Data: ${JSON.stringify(data)} Data1: ${selectedIndex}`,
-							);
+							log.sys("Data1", { data: JSON.stringify(data), selectedIndex });
 						}}
 					/>
 				</View>
@@ -171,12 +161,7 @@ const TimePicker = (props) => {
 						itemTextStyle={{ color: "#E3E0E0", fontSize: itemTextStyle }}
 						onValueChange={(data, selectedIndex) => {
 							props.setScrollAMPM(data);
-							saveConsole(
-								LOG_TYPE[0],
-								CONSOLE_MODE[6],
-								MODULE_NUMBER[12] + "19",
-								`Data: ${JSON.stringify(data)} Data1: ${selectedIndex}`,
-							);
+							log.sys("Data1", { data: JSON.stringify(data), selectedIndex });
 						}}
 					/>
 				</View>

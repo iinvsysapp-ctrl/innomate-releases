@@ -4,8 +4,7 @@ import LocalStrings from "../../config/localization";
 import DeviceInfo from "react-native-device-info";
 import { appUpdate } from "../api/auth/http_api";
 import { APP_IDENTIFIER, PRODUCT_TYPE, ios_AppLink } from "../../constants";
-import { saveConsole } from "@packages/shared";
-import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
+import { log } from "@packages/shared";
 import DialogService from "../Component_Layer/DialogBox/popUpClass";
 // import { Alert } from "react-native";
 
@@ -16,12 +15,7 @@ import DialogService from "../Component_Layer/DialogBox/popUpClass";
  * Displays the popup if version updates availave
  */
 export const UpdateAvailableAlert = (isforceUpdate) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[15] + "3",
-		`Data: UpdateAvailableAlert isforceUpdate ${isforceUpdate}`,
-	);
+	log.sys("UpdateAvailableAlert isforceUpdate", isforceUpdate);
 
 	return new Promise((resolve, reject) => {
 		DialogService.show({
@@ -82,12 +76,7 @@ const forceAppUpdate = () => {
 };
 
 export const get_App_Update_Available_Check = async () => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[15] + "1",
-		`update available check function called`,
-	);
+	log.sys("update available check function called");
 	return new Promise((resolve, reject) => {
 		var data = {
 			app_version: DeviceInfo.getVersion(),
@@ -102,12 +91,7 @@ export const get_App_Update_Available_Check = async () => {
 						if (temp == "updates available") {
 							UpdateAvailableAlert(false)
 								.then((res) => {
-									saveConsole(
-										LOG_TYPE[0],
-										CONSOLE_MODE[6],
-										MODULE_NUMBER[15] + "4",
-										`Data: UpdateAvailableAlert Promise func return ${res}`,
-									);
+									log.sys("UpdateAvailableAlert Promise func return", res);
 									resolve(true);
 								})
 								.catch((err) => {
@@ -116,34 +100,19 @@ export const get_App_Update_Available_Check = async () => {
 						} else if (temp == "force update") {
 							UpdateAvailableAlert(true)
 								.then((res) => {
-									saveConsole(
-										LOG_TYPE[0],
-										CONSOLE_MODE[6],
-										MODULE_NUMBER[15] + "5",
-										`Data: UpdateAvailableAlert Promise func return ${res}`,
-									);
+									log.sys("UpdateAvailableAlert Promise func return", res);
 									resolve(true);
 								})
 								.catch((err) => {
 									resolve(true);
 								});
 						} else if (temp == "no update") {
-							saveConsole(
-								LOG_TYPE[0],
-								CONSOLE_MODE[6],
-								MODULE_NUMBER[15] + "6",
-								`Data: No App Version Update Available`,
-							);
+							log.sys("No App Version Update Available");
 							resolve(true);
 						}
 					} else {
 						resolve(true);
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE[6],
-							MODULE_NUMBER[15] + "7",
-							`Data: App Version Check API failed response ${response?.status}`,
-						);
+						log.sys("App Version Check API failed response", response?.status);
 					}
 				} else {
 					resolve(true);
@@ -151,12 +120,7 @@ export const get_App_Update_Available_Check = async () => {
 			})
 			.catch((error) => {
 				resolve(true);
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[15] + "8",
-					`Data: get_App_Update_Available_Check func error  ${error}`,
-				);
+				log.err("get_App_Update_Available_Check func", error);
 			});
 	});
 };

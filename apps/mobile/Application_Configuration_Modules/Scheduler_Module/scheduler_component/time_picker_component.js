@@ -1,14 +1,9 @@
 import { View, Text, StyleSheet } from "react-native";
 import React from "react";
 import { FONT_FAMILY_REGULAR, height, PRIMARY } from "../../../config/theme";
-import { elementProps, saveConsole, generate_Hours, generate_Minutes } from "@packages/shared";
+import { elementProps, log, generate_Hours, generate_Minutes } from "@packages/shared";
 import ScrollPicker from "react-native-wheel-scrollview-picker";
 
-import {
-	CONSOLE_MODE,
-	LOG_TYPE,
-	MODULE_NUMBER,
-} from "../../commonConfiguration/commonConstants";
 import { useSelector } from "react-redux";
 import { rfFromPx, useResponsive } from "./config";
 import { FONT_FAMILY_BOLD } from "../../common_constants";
@@ -104,12 +99,7 @@ const TimePickerComponent = (props) => {
 						itemTextStyle={{ color: props?.UnselectedColor, fontSize: itemTextStyle }}
 						onValueChange={(data, selectedIndex) => {
 							props.setScrollhours(data);
-							saveConsole(
-								LOG_TYPE[0],
-								CONSOLE_MODE[6],
-								MODULE_NUMBER[12] + "17",
-								`Data: ${JSON.stringify(data)} Data1: ${selectedIndex}`,
-							);
+							log.sys("Data1", { data: JSON.stringify(data), selectedIndex });
 						}}
 					/>
 				</View>
@@ -148,12 +138,7 @@ const TimePickerComponent = (props) => {
 						itemTextStyle={{ color: props?.UnselectedColor, fontSize: itemTextStyle }}
 						onValueChange={(data, selectedIndex) => {
 							props.setScrollminutes(Number(data));
-							saveConsole(
-								LOG_TYPE[0],
-								CONSOLE_MODE[6],
-								MODULE_NUMBER[12] + "18",
-								`Data: ${JSON.stringify(data)} Data1: ${selectedIndex}`,
-							);
+							log.sys("Data1", { data: JSON.stringify(data), selectedIndex });
 						}}
 					/>
 				</View>
@@ -181,12 +166,7 @@ const TimePickerComponent = (props) => {
 						itemTextStyle={{ color: props?.UnselectedColor, fontSize: itemTextStyle }}
 						onValueChange={(data, selectedIndex) => {
 							props.setScrollAMPM(data);
-							saveConsole(
-								LOG_TYPE[0],
-								CONSOLE_MODE[6],
-								MODULE_NUMBER[12] + "19",
-								`Data: ${JSON.stringify(data)} Data1: ${selectedIndex}`,
-							);
+							log.sys("Data1", { data: JSON.stringify(data), selectedIndex });
 						}}
 					/>
 				</View>

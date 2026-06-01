@@ -17,7 +17,7 @@ import { AuthContext } from "../Store/context";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import { StackActions } from "@react-navigation/native";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { elementProps, saveConsole } from "@packages/shared";
+import { elementProps, log } from "@packages/shared";
 import { PRODUCT_TYPE } from "../constants";
 
 const TokenEntry = ({ navigation }) => {
@@ -58,9 +58,9 @@ const TokenEntry = ({ navigation }) => {
 				setButtonDisable(false);
 
 				if (response?.status == "success") {
-					saveConsole("tokenEntry.js", response, response.device.priority);
-					saveConsole("admin shred info entered in new device", response);
-					saveConsole("second admin", response.device.secondAdmin);
+					log.sys("token entry response", { response, priority: response.device.priority });
+					log.sys("admin shred info entered in new device", response);
+					log.sys("second admin", response.device.secondAdmin);
 					var device = {
 						serial_no: response.device.serial_no,
 						name: response.device.name,

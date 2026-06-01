@@ -1,4 +1,4 @@
-import { addPendingSetting, AutoModeIcon, clearPendingSettings, CoolModeIcon, HeatModeIcon, saveConsole, SERVER, SETTINGS_KEY, THERMO_MODE_STATUS, thermoStatSettings, updateDeviceSettings, VentModeIcon, elementProps } from "@packages/shared";
+import { addPendingSetting, AutoModeIcon, clearPendingSettings, CoolModeIcon, HeatModeIcon, log, SERVER, SETTINGS_KEY, THERMO_MODE_STATUS, thermoStatSettings, updateDeviceSettings, VentModeIcon, elementProps } from "@packages/shared";
 import { useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
@@ -53,7 +53,7 @@ const ThermostatModes = ({
 			);
 			onChange?.(modeKey);
 		} catch (e) {
-			saveConsole("error", "AutoFan Setting Update", e);
+			log.err("ThermostatModes Setting Update", e);
 		}
 	};
 

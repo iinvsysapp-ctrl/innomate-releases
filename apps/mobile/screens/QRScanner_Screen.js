@@ -134,16 +134,12 @@ const QRScanner_Screen = ({ navigation }) => {
 	};
 
 	const barcodeRecognized = async (barcode) => {
-		console.error("Barcode recognized:", JSON.stringify(barcode));
 		if (!barcode?.value || scanning) return;
 		setScanning(true);
 
 		const parts = barcode.value.split(",");
 		const user_id = parts[0]?.split("=")[1];
 		const unique_id = parts[1]?.split("=")[1];
-		console.error("Scanned Barcode =>", barcode.value);
-		console.error("User ID =>", user_id);
-		console.error("Unique ID =>", unique_id);
 
 		if (!user_id || !unique_id) {
 			resetScannerState();

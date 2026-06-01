@@ -1,3 +1,5 @@
+import { log } from "../applicationLog";
+
 let _handler = null;
 
 export const registerToastHandler = (handler) => {
@@ -45,7 +47,9 @@ export const toastShowONOFF = (message, callback = null) => {
 		setTimeout(() => {
 			try {
 				callback();
-			} catch (e) {}
+			} catch (e) {
+				log.err("toastShowONOFF callback", e);
+			}
 		}, 3000);
 	}
 };

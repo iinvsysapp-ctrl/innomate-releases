@@ -14,7 +14,7 @@ import WeeksEdit from "../SchedulerEdit_Module/WeeksEdit";
 import Globalstrings from "../../Localisation/Localisation";
 
 import { toastShow } from "../../screenComponents/All_toast";
-import { saveConsole, elementProps, adjustDate, enddate, generate_Hours, generate_Minutes, get_existing_all_index, getDateInTimezone, getDeviceTimeZone, getHoursInTimezone, getMinutesInTimezone, isSpecificScheduleRunning, useTheme } from "@packages/shared";
+import { log, elementProps, adjustDate, enddate, generate_Hours, generate_Minutes, get_existing_all_index, getDateInTimezone, getDeviceTimeZone, getHoursInTimezone, getMinutesInTimezone, isSpecificScheduleRunning, useTheme } from "@packages/shared";
 import {
 	CONSOLE_MODE,
 	LOG_TYPE,
@@ -83,12 +83,7 @@ const SchedulePopUpComponent = (props) => {
 	};
 
 	useEffect(() => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "16",
-			`Data: ${JSON.stringify(props)}`,
-		);
+		log.sys("Data", props);
 
 		const backHandler = BackHandler.addEventListener("hardwareBackPress", backAction);
 		return () => {
@@ -232,12 +227,7 @@ const SchedulePopUpComponent = (props) => {
 		} else {
 			wd.push(value);
 		}
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "20",
-			`Data: ${index} Data1: ${value}`,
-		);
+		log.sys("Data1", { index, value });
 
 		if (wd.length == 0) {
 			setWeekdays(wd);
@@ -246,12 +236,7 @@ const SchedulePopUpComponent = (props) => {
 		}
 	};
 	const handlepresshours = (index, value, label) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "21",
-			`Data: ${index} Data1: ${value} Data2: ${label}`,
-		);
+		log.sys("Data1: Data2", { index, value, label });
 
 		setHoursSelection(value);
 		if (value == null) {
@@ -261,12 +246,7 @@ const SchedulePopUpComponent = (props) => {
 		}
 	};
 	const handlepressminutes = (index, value, label) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "22",
-			`Data: ${index} Data1: ${value} Data2: ${label}`,
-		);
+		log.sys("Data1: Data2", { index, value, label });
 
 		setMinutesSelection(value);
 		if (value == null) {
@@ -350,7 +330,7 @@ const SchedulePopUpComponent = (props) => {
 	};
 
 	const logSchedule = (moduleSuffix, message) => {
-		saveConsole(LOG_TYPE[1], CONSOLE_MODE[6], MODULE_NUMBER[12] + moduleSuffix, message);
+		log.sys(message);
 	};
 
 	const isCurrentTimeConflict = (currentWeekday, selectedDate) => {
@@ -469,12 +449,7 @@ const SchedulePopUpComponent = (props) => {
 	};
 
 	const todelete = () => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "23",
-			`Data: ${props.index} Data1: ${props.data?.id}`,
-		);
+		log.sys("Data1", { index: props.index, id: props.data?.id });
 
 		props.todelete(props.index, props.data?.id);
 	};

@@ -3,7 +3,7 @@ import { Platform } from "react-native";
 import ReactNativeBlobUtil from "react-native-blob-util";
 import { useEffect } from "react";
 import { codepush_api_version } from "../api/auth/http_api";
-import { saveConsole } from "@packages/shared";
+import { log } from "@packages/shared";
 import { APP_CONFIG } from "../../constants";
 import DeviceInfo from "react-native-device-info";
 
@@ -24,10 +24,10 @@ export const CustomCodepush = () => {
 	const startUpdate = async (url, version) => {
 		hotUpdate.downloadBundleUri(ReactNativeBlobUtil, url, version, {
 			updateSuccess: () => {
-				saveConsole("app ota updated successfully");
+				log.sys("app ota updated successfully");
 			},
 			updateFail(message) {
-				saveConsole("app ota update failed", message);
+				log.sys("app ota update failed", message);
 			},
 			restartAfterInstall: false,
 		});
@@ -67,7 +67,7 @@ export const CustomCodepush = () => {
 				} else {
 				}
 			})
-			.catch((err) => {});
+			.catch((err) => log.err("onCheckVersion codepush_api_version", err));
 	};
 };
 

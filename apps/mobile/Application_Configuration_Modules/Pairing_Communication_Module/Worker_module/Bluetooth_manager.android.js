@@ -8,7 +8,7 @@ import { bleManagerPLX } from "./BLEInitializer";
 import CPromise from "c-promise2";
 import AndroidOpenSettings from "react-native-android-open-settings";
 //*************Dependent Module change for multi product**************//
-import { saveConsole } from "@packages/shared";
+import { log } from "@packages/shared";
 import {
 	SERVICE_UUID,
 	CHAR_UUID_NOTIFY,
@@ -21,11 +21,6 @@ import { BLE_SCAN_CONFIG, BLE_CONNECT_CONFIG, MODE } from "../config/pairingConf
 import { handleUpdateCharacteristicValue } from "../Pairing_Module/localSocket";
 import { getDeviceMTU } from "../config/bleConfiguration";
 import { setAsyncStorage } from "../../commonFunctions/common_appStateHandler";
-import {
-	CONSOLE_MODE,
-	HARDWARE_TYPE,
-	LOG_TYPE,
-} from "../../commonConfiguration/commonConstants";
 // import { toastShow } from "../screens/All_toast";
 export var scanTimeout;
 export var connectTimeout;
@@ -58,12 +53,7 @@ export const Blutooth_intiateListerner = async (mode, func1, func2, func3) => {
 		let subscription = bleManagerPLX.onStateChange(func3, true);
 		return [bleUpdateListeners, bleDisconnectListeners, subscription];
 	} else {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[7],
-			HARDWARE_TYPE.BLE,
-			"Enabling BLE listner for pairing: " + JSON.stringify(bleUpdateListener),
-		);
+		log.sys("Enabling BLE listner for pairing", bleUpdateListener);
 		if (bleUpdateListener == undefined || null) {
 			bleUpdateListener = bleManagerEmitter.addListener(
 				"BleManagerDidUpdateValueForCharacteristic",
@@ -88,22 +78,12 @@ export const Blutooth_intiateListerner = async (mode, func1, func2, func3) => {
  */
 export const Bluetooth_removeListener = async (mode, listner) => {
 	if (mode == MODE.CONNECTIVITY) {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[7],
-			HARDWARE_TYPE.BLE,
-			"REMOVE BLE LISTNER IN CONNECTIVITY",
-		);
+		log.sys("REMOVE BLE LISTNER IN CONNECTIVITY");
 		listner.forEach((element) => {
 			element?.remove();
 		});
 	} else {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[7],
-			HARDWARE_TYPE.BLE,
-			"REMOVE BLE LISTNER IN PAIRING",
-		);
+		log.sys("REMOVE BLE LISTNER IN PAIRING");
 		// if (bleUpdateListener) {
 		await bleUpdateListener?.remove();
 		bleUpdateListener = undefined;
@@ -119,12 +99,7 @@ export const Bluetooth_removeListener = async (mode, listner) => {
 };
 
 const BleManagerDisconnectPeripheral = (device) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[7],
-		HARDWARE_TYPE.BLE,
-		"DISCONNECTED PERIPHERAL IN PAIRING " + JSON.stringify(device),
-	);
+	log.sys("DISCONNECTED PERIPHERAL IN PAIRING", device);
 	if (device?.status == 0) {
 		EventEmitter.emit("pairingFail", true);
 	} else {
@@ -133,12 +108,7 @@ const BleManagerDisconnectPeripheral = (device) => {
 };
 
 const BleManagerConnectPeripheral = (device) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[7],
-		HARDWARE_TYPE.BLE,
-		"device connected in pairing " + JSON.stringify(device),
-	);
+	log.sys("device connected in pairing", device);
 };
 
 /**
@@ -153,12 +123,7 @@ export const Bluetooth_initate = async () => {
 			return true;
 		})
 		.catch((error) => {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[7],
-				HARDWARE_TYPE.BLE,
-				"ERROR INTIATING BLE START " + JSON.stringify(error),
-			);
+			log.err("INTIATING BLE START", error);
 			return false;
 		});
 	return status;
@@ -170,12 +135,16 @@ export const Bluetooth_initate = async () => {
  * Modified by
  */
 export const get_connectedBLEPeripheral = async (BLE_DEVICE_NAME) => {
-	var peripheralsArrayConnected = await Ble_Manager.getConnectedPeripherals([]);
-	var value = peripheralsArrayConnected?.findIndex((element) => {
-		return element?.name?.toLowerCase().startsWith(BLE_DEVICE_NAME);
-	});
+	try {
+		var peripheralsArrayConnected = await Ble_Manager.getConnectedPeripherals([]);
+		var value = peripheralsArrayConnected?.findIndex((element) => {
+			return element?.name?.toLowerCase().startsWith(BLE_DEVICE_NAME);
+		});
 
-	return { peripheralsArrayConnected, value };
+		return { peripheralsArrayConnected, value };
+	} catch (error) {
+		log.err("get_connectedBLEPeripheral", error);
+	}
 };
 
 /**
@@ -194,12 +163,7 @@ export const get_ScannedDevice = async (BLE_DEVICE_NAME, TIMEOUT, ALL_BLE_MAC = 
 	let promise = new Promise((resolve, reject) => {
 		bleManagerPLX.startDeviceScan(null, { allowDuplicates: false }, (err, device) => {
 			if (err) {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[7],
-					HARDWARE_TYPE.BLE,
-					"ERROR WHILE SCANNING IN BLE " + JSON.stringify(err),
-				);
+				log.sys("WHILE SCANNING IN BLE", err);
 				reject("Device Not Found");
 			}
 			if (
@@ -246,101 +210,48 @@ export const Bluetooth_connect = async (mac_address, service_UUIDS, TIMEOUT) => 
 	});
 
 	let promise = new CPromise((resolve, reject) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[7],
-			HARDWARE_TYPE.BLE,
-			"BLUETOOTH CONNECT INITIATED MAC ADDRESS " + mac_address,
-		);
+		log.sys("BLUETOOTH CONNECT INITIATED MAC ADDRESS", mac_address);
 		bleManagerPLX
 			.state()
 			.then(
 				(BLEstate) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[7],
-						HARDWARE_TYPE.BLE,
-						"CHECKING CURRENT BLE STATE " + BLEstate,
-					);
+					log.sys("CHECKING CURRENT BLE STATE", BLEstate);
 					if (BLEstate == "PoweredOn") {
 						Ble_Manager.connect(mac_address)
 							.then(
 								async (connect) => {
-									saveConsole(
-										LOG_TYPE[0],
-										CONSOLE_MODE[7],
-										HARDWARE_TYPE.BLE,
-										"BLE IS CONNECTED " + mac_address,
-									);
+									log.sys("BLE IS CONNECTED", mac_address);
 									await isPheriperal_Connected(mac_address)
 										.then(
 											async (isConnected) => {
-												saveConsole(
-													LOG_TYPE[0],
-													CONSOLE_MODE[7],
-													HARDWARE_TYPE.BLE,
-													"BLE CONNECTED MAC ADDRESS " + mac_address + " STATUS: " + isConnected,
-												);
+												log.sys("BLE CONNECTED MAC ADDRESS STATUS", { mac_address, isConnected });
 												if (isConnected) {
 													await Ble_Manager.retrieveServices(mac_address);
-													saveConsole(
-														LOG_TYPE[0],
-														CONSOLE_MODE[7],
-														HARDWARE_TYPE.BLE,
-														"BLE REQUESTED MTU " + BLE_MTU_SIZE,
-													);
+													log.sys("BLE REQUESTED MTU", BLE_MTU_SIZE);
 													let deviceMtu = 512;
 													if (BLE_MTU_SIZE) {
 														deviceMtu = await Ble_Manager.requestMTU(mac_address, BLE_MTU_SIZE);
-														saveConsole(
-															LOG_TYPE[0],
-															CONSOLE_MODE[7],
-															HARDWARE_TYPE.BLE,
-															"BLE RESOLVED MTU " + deviceMtu,
-														);
+														log.sys("BLE RESOLVED MTU", deviceMtu);
 													} else {
-														saveConsole(
-															LOG_TYPE[0],
-															CONSOLE_MODE[7],
-															HARDWARE_TYPE.BLE,
-															"BLE MAX SIZE OF MTU " + a[0],
-														);
+														log.sys("BLE MAX SIZE OF MTU", a[0]);
 														deviceMtu = await startMTU(mac_address, a[0]);
 													}
 													await Ble_Manager.startNotification(mac_address, service_UUIDS, CHAR_UUID_NOTIFY)
 														.then(
 															() => {
-																saveConsole(
-																	LOG_TYPE[0],
-																	CONSOLE_MODE[7],
-																	HARDWARE_TYPE.BLE,
-																	"BLE NOTIFICATION LISTENER RESOLVED" + mac_address + " MTU " + deviceMtu,
-																);
+																log.sys("BLE NOTIFICATION LISTENER RESOLVED MTU", { mac_address, deviceMtu });
 																resolve({
 																	listner: "Listener",
 																	mtu: deviceMtu,
 																});
 															},
 															(err) => {
-																saveConsole(
-																	LOG_TYPE[0],
-																	CONSOLE_MODE[7],
-																	HARDWARE_TYPE.BLE,
-																	"ERROR FAILED TO NOTIFICATION LISTENER " + mac_address,
-																);
+																log.sys("FAILED TO NOTIFICATION LISTENER", { mac_address, err });
 																reject("BLE Connect Start Notification Failed ", err);
 															},
 														)
 														.catch((err) => {
-															saveConsole(
-																LOG_TYPE[2],
-																CONSOLE_MODE[7],
-																HARDWARE_TYPE.BLE,
-																"ERROR FAILED TO CONNECT BLE MAC " +
-																	mac_address +
-																	"ERROR" +
-																	JSON.stringify(err),
-															);
+															log.err("FAILED TO CONNECT BLE MAC", { mac_address, err });
 															return err;
 														});
 												} else {
@@ -348,35 +259,17 @@ export const Bluetooth_connect = async (mac_address, service_UUIDS, TIMEOUT) => 
 												}
 											},
 											(err) => {
-												saveConsole(
-													LOG_TYPE[2],
-													CONSOLE_MODE[7],
-													HARDWARE_TYPE.BLE,
-													"ERROR FAILED TO CONNECT BLE MAC " +
-														mac_address +
-														" ERROR " +
-														JSON.stringify(err),
-												);
+												log.sys("FAILED TO CONNECT BLE MAC", { mac_address, err });
 												reject(err);
 											},
 										)
 										.catch((err) => {
-											saveConsole(
-												LOG_TYPE[2],
-												CONSOLE_MODE[7],
-												HARDWARE_TYPE.BLE,
-												"ERROR FAILED TO CONNECT BLE MAC " + mac_address + " ERROR " + JSON.stringify(err),
-											);
+											log.err("FAILED TO CONNECT BLE MAC", { mac_address, err });
 											reject(err);
 										});
 								},
 								(err) => {
-									saveConsole(
-										LOG_TYPE[2],
-										CONSOLE_MODE[7],
-										HARDWARE_TYPE.BLE,
-										"ERROR FAILED TO CONNECT BLE MAC " + mac_address + " ERROR " + JSON.stringify(err),
-									);
+									log.sys("FAILED TO CONNECT BLE MAC", { mac_address, err });
 									reject(err);
 								},
 							)
@@ -388,22 +281,12 @@ export const Bluetooth_connect = async (mac_address, service_UUIDS, TIMEOUT) => 
 					}
 				},
 				(err) => {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[7],
-						HARDWARE_TYPE.BLE,
-						"ERROR BLE STATE CHECK " + mac_address + " ERROR " + JSON.stringify(err),
-					);
+					log.sys("BLE STATE CHECK", { mac_address, err });
 					reject(err);
 				},
 			)
 			.catch((error) => {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[7],
-					HARDWARE_TYPE.BLE,
-					"ERROR BLE STATE CHECK " + mac_address + " ERROR " + JSON.stringify(error),
-				);
+				log.err("BLE STATE CHECK", { mac_address, error });
 				reject(error);
 			});
 	}).listen(controller.signal);
@@ -429,21 +312,11 @@ export const stopDeviceScan = () => {
 export const disconnect_Bluetooth = async (mac_address) => {
 	await Ble_Manager.disconnect(mac_address, false)
 		.then(() => {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[7],
-				HARDWARE_TYPE.BLE,
-				"BLE DISCONNECTED " + mac_address,
-			);
+			log.sys("BLE DISCONNECTED", mac_address);
 			return true;
 		})
 		.catch((error) => {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[7],
-				HARDWARE_TYPE.BLE,
-				"ERROR BLE DISCONNECTED " + mac_address + " ERROR " + JSON.stringify(error),
-			);
+			log.err("BLE DISCONNECTED", { mac_address, error });
 			return error;
 		});
 };
@@ -491,12 +364,7 @@ export const clearBlutooth_manager = async () => {
 	if (bleManagerPLX) {
 		// Added for iOS
 		remove_subscribe();
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[7],
-			HARDWARE_TYPE.BLE,
-			"CLEAR BLUETOOTH MANAGER STATUS ",
-		);
+		log.sys("CLEAR BLUETOOTH MANAGER STATUS");
 		stopDeviceScan();
 		// await bleManagerPLX.destroy();
 		return true;
@@ -541,12 +409,7 @@ export const abortController = () => {
 		try {
 			controller.abort(); // kill all tasks
 		} catch (error) {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[7],
-				HARDWARE_TYPE.BLE,
-				"ERROR ABORT CONTROLLER " + JSON.stringify(error),
-			);
+			log.err("abortController ABORT CONTROLLER", error);
 		}
 	}
 	abort_Control_value = 1;
@@ -672,34 +535,19 @@ export const startMTU = async (mac_address, value) => {
 // for mtu negotiation
 export const writeBLEMessage = (peripheralID, data, maxByteSize) => {
 	return new Promise((resolve, reject) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[7],
-			HARDWARE_TYPE.BLE,
-			"WRITE IN BLE MESSAGES" + JSON.stringify(data),
-		);
+		log.sys("WRITE IN BLE MESSAGES", data);
 		Ble_Manager.write(peripheralID, SERVICE_UUID, CHAR_UUID_WRITE, data, maxByteSize)
 			.then(
 				() => {
 					resolve("success");
 				},
 				(err) => {
-					saveConsole(
-						LOG_TYPE[3],
-						CONSOLE_MODE[7],
-						HARDWARE_TYPE.BLE,
-						"ERROR WHILE WRITE IN BLE " + JSON.stringify(err),
-					);
+					log.sys("WHILE WRITE IN BLE", err);
 					reject(err);
 				},
 			)
 			.catch((err) => {
-				saveConsole(
-					LOG_TYPE[3],
-					CONSOLE_MODE[7],
-					HARDWARE_TYPE.BLE,
-					"ERROR WHILE WRITE IN BLE " + JSON.stringify(err),
-				);
+				log.err("WHILE WRITE IN BLE", err);
 				reject(err);
 			});
 	});
@@ -716,12 +564,7 @@ export const BLEWriteMessage = async (frame, MacAdd) => {
 			1,
 		);
 	} catch (error) {
-		saveConsole(
-			LOG_TYPE[3],
-			CONSOLE_MODE[7],
-			HARDWARE_TYPE.BLE,
-			"ERROR WHILE WRITE IN BLE " + JSON.stringify(error),
-		);
+		log.err("BLEWriteMessage  WHILE WRITE IN BLE", error);
 	}
 };
 

@@ -45,9 +45,9 @@ Home.js;
 // };
 
 const Temperature_sensor_Connect_status = async (data) => {
-  saveConsole("temperature sensor connected status message data ====>", data);
+  log.sys("temperature sensor connected status message data", data);
   let All_Devices = await getAllDeviceList();
-  saveConsole("getting data from the all pojo data ======>", All_Devices);
+  log.sys("getting data from the all pojo data", All_Devices);
   if ("temp_connect_status" in data) {
     await temp_connect_status({
       serial_no: data.serial_no,
@@ -55,7 +55,7 @@ const Temperature_sensor_Connect_status = async (data) => {
     });
     if (All_Devices && All_Devices?.length) {
       let index = All_Devices.findIndex((device) => device.serial_no == data.serial_no);
-      saveConsole("Temperature sensor data before update", data.temp_connect_status, data);
+      log.sys("Temperature sensor data before update", { temp_connect_status: data.temp_connect_status, data });
       All_Devices[index].temp_connect_status = data.temp_connect_status;
       var localData = { temp_connect_status: data.temp_connect_status };
       if (data.temp_connect_status) {
@@ -66,7 +66,7 @@ const Temperature_sensor_Connect_status = async (data) => {
       await deviceStateUpdate(All_Devices, localData, All_Devices[index]?.serial_no);
     }
   } else {
-    saveConsole("Current device data not coming on current device status", data);
+    log.sys("Current device data not coming on current device status", data);
   }
 };
 
@@ -1644,7 +1644,7 @@ const wattCalculation = (value) => {
 // import Ionicons from "react-native-vector-icons/SimpleLineIcons";
 // import FontIcons from "react-native-vector-icons/AntDesign";
 // import withPreventDoubleClick from "../Application_Configuration_Modules/commonScreen/withPreventDoubleClick";
-import { elementProps } from "@packages/shared";
+import { elementProps, log } from "@packages/shared";
 
 // const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
@@ -2149,8 +2149,7 @@ import { elementProps } from "@packages/shared";
 // } from "../config/theme";
 // import {
 //  clear_console,
-//  saveConsole,
-// } from "../Application_Configuration_Modules/applicationLog/console";
+//  // } from "../Application_Configuration_Modules/applicationLog/console";
 // import Dialog from "react-native-dialog";
 
 // import {

@@ -53,7 +53,6 @@ const Verification_Screen = ({ navigation, route }) => {
 	const { theme } = useTheme();
 
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
-	console.error("Profile info from Redux:", JSON.stringify(profileInfo));
 	const { user_id } = route?.params || "";
 	const normalizeEmail = useCallback((value = "") => value.trim().toLowerCase(), []);
 	const normalizePhone = useCallback(
@@ -144,10 +143,6 @@ const Verification_Screen = ({ navigation, route }) => {
 		const profileLocalPhoneNumber = getLocalPhoneNumber(profileInfo?.mobile_no || "");
 		const shouldUpdateMobile =
 			!profileInfo?.mobile_no || profileLocalPhoneNumber !== localPhoneNumber;
-
-		console.error("Profile phone number:", profileInfo?.mobile_no);
-		console.error("Local phone number:", localPhoneNumber);
-		console.error("Should update mobile:", shouldUpdateMobile);
 
 		setPhoneError("");
 		const result = validatePhoneNumberByCountry(
@@ -479,7 +474,9 @@ const Verification_Screen = ({ navigation, route }) => {
 
 	return (
 		<SafeAreaView
-          {...elementProps("Verification_screen_Container")} style={[styles.container, { backgroundColor: theme.colors.background }]}>
+			{...elementProps("Verification_screen_Container")}
+			style={[styles.container, { backgroundColor: theme.colors.background }]}
+		>
 			<KeyboardAvoidingView
 				// behavior={Platform.OS === "ios" ? "padding" : "height"}
 				style={styles.keyboardView}

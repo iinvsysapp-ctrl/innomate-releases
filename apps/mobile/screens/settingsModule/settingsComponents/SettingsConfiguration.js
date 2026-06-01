@@ -42,7 +42,7 @@ import {
 	SETTINGS_KEY,
 	clearPendingSettings,
 	elementProps,
-	saveConsole,
+	log,
 	MARGIN,
 } from "@packages/shared";
 import ToggleSwitch from "toggle-switch-react-native";
@@ -456,7 +456,6 @@ const SettingConfiguration = () => {
 						switch_id: relay_id,
 						setting_value: setting_value,
 					};
-					console.warn("demoeeeeeeeeeee", JSON.stringify(payload));
 					const response = await apiService({
 						url: "devices/update-thermo-info",
 						data: payload,
@@ -469,7 +468,7 @@ const SettingConfiguration = () => {
 
 					dispatch(removePendingSetting({ paramId: item.paramId }));
 				} catch (err) {
-					console.error("Update failed:", err);
+					log.err("Update failed:", err);
 				}
 			}
 
@@ -828,7 +827,7 @@ const SettingConfiguration = () => {
 						}),
 					);
 				} catch (e) {
-					saveConsole("error", "AutoFan Setting Update", e);
+					log.err("AutoFan Setting Update", e);
 				}
 			}
 		} else if (voltageType === "Lock Mode" && switchLockTab === "app") {
@@ -857,14 +856,13 @@ const SettingConfiguration = () => {
 
 						setSwitchesDetails_Temp(nextSwitchDetails);
 					} else {
-						saveConsole(
-							"warn",
+						log.sys(
 							"App Switch Lock cache update",
 							`Switch not found for serial_no ${serial_no} and switch_id ${relay_id}`,
 						);
 					}
 				} catch (error) {
-					saveConsole("error", "App Switch Lock cache update", error);
+					log.err("App Switch Lock cache update", error);
 				}
 
 				dispatch(
@@ -954,7 +952,7 @@ const SettingConfiguration = () => {
 					);
 					navigation.goBack();
 				} catch (err) {
-					saveConsole("error", "Energy Monitor Setting Update", err);
+					log.err("Energy Monitor Setting Update", err);
 				}
 			}
 
@@ -1027,7 +1025,7 @@ const SettingConfiguration = () => {
 					}),
 				);
 			} catch (e) {
-				saveConsole("error", "AutoFan Setting Update", e);
+				log.err("AutoFan Setting Update", e);
 			}
 
 			// ── NEW: Cooling Valve ────────────────────────────────────────────────
@@ -1055,7 +1053,7 @@ const SettingConfiguration = () => {
 					}),
 				);
 			} catch (e) {
-				saveConsole("error", "AutoFan Setting Update", e);
+				log.err("CoolingValve Setting Update", e);
 			}
 
 			// ── NEW: Temperature Setting ──────────────────────────────────────────
@@ -1083,7 +1081,7 @@ const SettingConfiguration = () => {
 					}),
 				);
 			} catch (e) {
-				saveConsole("error", "AutoFan Setting Update", e);
+				log.err("Temperature Setting Update", e);
 			}
 
 			// ── NEW: Low Temperature ──────────────────────────────────────────────
@@ -1116,7 +1114,7 @@ const SettingConfiguration = () => {
 					}),
 				);
 			} catch (e) {
-				saveConsole("error", "AutoFan Setting Update", e);
+				log.err("Low Temperature Setting Update", e);
 			}
 			// ── NEW: Eco Mode ─────────────────────────────────────────────────────
 		} else if (voltageType === "EcoMode") {
@@ -1141,7 +1139,7 @@ const SettingConfiguration = () => {
 					}),
 				);
 			} catch (e) {
-				saveConsole("error", "AutoFan Setting Update", e);
+				log.err("Eco Mode Setting Update", e);
 			}
 			// ── NEW: Sleep Mode ───────────────────────────────────────────────────
 		} else if (voltageType === "SleepMode") {
@@ -1166,7 +1164,7 @@ const SettingConfiguration = () => {
 					}),
 				);
 			} catch (e) {
-				saveConsole("error", "AutoFan Setting Update", e);
+				log.err("Sleep Mode Setting Update", e);
 			}
 		}
 	};

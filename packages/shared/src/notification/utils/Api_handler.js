@@ -1,4 +1,4 @@
-import { apiService } from "@packages/shared";
+import { apiService, log } from "@packages/shared";
 import { NOTIFICATION_APIS } from "../config";
 
 const getNotificationsAPI = async (sourceFlag = 0, pageNo = 1) => {
@@ -64,7 +64,7 @@ const removeNotificationAPI = async (deleteall = false, ids = [], tab = "users")
 			return true;
 		}
 	} catch (error) {
-		console.error("Error removing notifications:", error);
+		log.err("removing notifications:", error);
 		return false;
 	}
 };

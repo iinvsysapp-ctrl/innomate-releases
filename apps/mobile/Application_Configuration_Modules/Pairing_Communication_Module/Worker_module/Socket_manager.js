@@ -1,11 +1,7 @@
 // import TcpSocket from "react-native-tcp-socket";
+import { log } from "@packages/shared";
 import TcpSockets from "../../TCP_Socket_Config/src/index";
-import { saveConsole } from "@packages/shared";
-import {
-	CONSOLE_MODE,
-	HARDWARE_TYPE,
-	LOG_TYPE,
-} from "../../commonConfiguration/commonConstants";
+import { HARDWARE_TYPE } from "../../commonConfiguration/commonConstants";
 
 // const { TcpSockets } = NativeModules;
 const infoLog = "[info] ";
@@ -63,20 +59,10 @@ export const createTcpSocket = async (IP, TIMEOUT) => {
 				resolve(client);
 			});
 			client.on("error", (err) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[7],
-					HARDWARE_TYPE.SOCKET,
-					"Error in client(creation) " + JSON.stringify(err),
-				);
+				log.sys("in client(creation)", err);
 			});
 			client.on("close", (cls) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[7],
-					HARDWARE_TYPE.SOCKET,
-					"socket closed(creation) " + cls,
-				);
+				log.sys("socket closed(creation)", cls);
 			});
 		} catch (error) {
 			reject("socket is not connected", error);

@@ -3,7 +3,7 @@ import { View, ActivityIndicator, TouchableOpacity, Text } from "react-native";
 import withPreventDoubleClick from "../../../commonScreen/withPreventDoubleClick";
 import Switch_SVG_Component from "../../../../components/Switch_SVG_Component";
 import SwitchOFF_SVG from "../../../../components/SwitchOFF_SVG";
-import { elementProps, saveConsole, auto_OnOff_Temperature, isScheduleRunningNow } from "@packages/shared";
+import { log, elementProps, auto_OnOff_Temperature, isScheduleRunningNow } from "@packages/shared";
 import { useSelector } from "react-redux";
 import Globalstrings from "../../../../Application_Configuration_Modules/Localisation/Localisation";
 import DialogService from "../../../Component_Layer/DialogBox/popUpClass";
@@ -88,7 +88,7 @@ const OnOffControl = (props) => {
 	 * @returns props on
 	 */
 	const handlePress = async () => {
-		saveConsole("onoff button clicked");
+		log.sys("onoff button clicked");
 		if (
 			props.associative_devices[props.selectedDevice]?.auto_onoff_enable &&
 			(PRODUCT_TYPE == 1 || PRODUCT_TYPE == 6)

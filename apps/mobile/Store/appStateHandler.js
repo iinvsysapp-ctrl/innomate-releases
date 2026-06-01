@@ -17,19 +17,11 @@ import {
 	PRODUCT_TYPE,
 } from "../constants";
 import {
-	CONSOLE_MODE,
-	LOG_TYPE,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { saveConsole, storage } from "@packages/shared";
-var appStateHandlerLog = "appStateHandler.js";
+import { log, storage } from "@packages/shared";
 
 export const login_Data_Handler = async (userDetailsResp, user_id) => {
-	saveConsole(
-		appStateHandlerLog + ":lineNo login_Data_Handler ",
-		userDetailsResp,
-		user_id,
-		JSON.stringify(userDetailsResp?.associative_devices),
-	);
+	log.sys(":lineNo login_Data_Handler", { userDetailsResp, user_id, associative_devices: JSON.stringify(userDetailsResp?.associative_devices) });
 	let associative_devices = userDetailsResp?.associative_devices;
 	delete userDetailsResp.associative_devices;
 	associative_devices.forEach((element, index) => {
@@ -63,7 +55,7 @@ export const login_Data_Handler = async (userDetailsResp, user_id) => {
 		);
 		ConnectionHandler.establishCommunication(associative_devices);
 	} catch (e) {
-		saveConsole("app.js error in async multi set and add settings data", e);
+		log.err("app.js in async multi set and add settings data", e);
 	}
 
 	return { user_Details, associative_devices };
@@ -109,7 +101,7 @@ export const login_Handler = async (userDetailsResp, user_id) => {
 		);
 		ConnectionHandler.establishCommunication(associative_devices);
 	} catch (e) {
-		saveConsole("app.js error in async multi set and add settings data", e);
+		log.err("app.js in async multi set and add settings data", e);
 	}
 
 	return { user_Details, associative_devices };
@@ -149,12 +141,7 @@ export const modifyAssociative_devices = async (
 						}
 					});
 				} catch (e) {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[1],
-						module_number,
-						`Data: temp  ${JSON.stringify(temp)} ` + `${e} `,
-					);
+					log.err("Temp not update", e);
 					//  saveConsole("Temp not update error", temp, e);
 				}
 				var new_associative_devices = [...associative_devices];
@@ -163,12 +150,12 @@ export const modifyAssociative_devices = async (
 				resolve(new_associative_devices);
 			} else {
 				reject("Setting data update failed inside the else condition");
-				saveConsole(LOG_TYPE[1], CONSOLE_MODE[1], module_number, `Data: index  ${index} `);
+				log.sys("index", index);
 				// saveConsole("modifyDeviceSettings => parameters(index)", index);
 			}
 		} catch (e) {
 			reject("Setting data update failed inside the catch");
-			saveConsole(LOG_TYPE[2], CONSOLE_MODE[1], module_number, `Data:  ${e} `);
+			log.err("UpdateDeviceSettingsParameter Part", e);
 			//  saveConsole("UpdateDeviceSettingsParameter ERROR Part", e);
 		}
 	});
@@ -193,15 +180,15 @@ export const remove_StateUpdate = async (prevData, serial_no) => {
 };
 
 export const remove_Device_Handler = async (data, loginState) => {
-	saveConsole("file: App.js:358 , removeDevice: , data:", data);
+	log.sys("file: App.js:358, removeDevice: data", data);
 	try {
 		var associative_devices = await getAsyncStorage("associativeDevices");
 		await ConnectionHandler.demolishConnection();
-		saveConsole("associative_devices", associative_devices);
+		log.sys("associative_devices", associative_devices);
 		var index = associative_devices?.findIndex(
 			(asso_device) => asso_device.serial_no == data.serial_no,
 		);
-		saveConsole("index", index);
+		log.sys("index", index);
 		associative_devices.splice(index, 1);
 		await ConnectionHandler.establishCommunication(associative_devices);
 		const associative_devices_update = ["associativeDevices", associative_devices];
@@ -213,25 +200,27 @@ export const remove_Device_Handler = async (data, loginState) => {
 				"setDevice app.js",
 			);
 			await removeAsyncStorage("OTA_Resume_status");
-		} catch (e) {}
+		} catch (e) {
+			log.err("remove_Device_Handler storage update", e);
+		}
 		if (loginState.userToken != "") {
-			saveConsole("infoLog", "entering API1", data);
+			log.sys("entering API1", data);
 			deleteDevice(data)
 				.then(async (response) => {
-					saveConsole("deleteDevice check 1", response);
+					log.sys("deleteDevice check 1", response);
 					if (response) {
 						if (response.status == "success") {
 						} else {
-							saveConsole(response.status);
+							log.sys(response.status);
 							api_buffer_storage({ data: data, id: 5 });
 						}
 					} else {
-						saveConsole("deleteDevice check 2", response);
+						log.sys("deleteDevice check 2", response);
 						api_buffer_storage({ data: data, id: 5 });
 					}
 				})
 				.catch((error) => {
-					saveConsole("deleteDevice check 3", error);
+					log.sys("deleteDevice check 3", error);
 					api_buffer_storage({ data: data, id: 5 });
 					if (!internetState) {
 						toastShow(Globalstrings.CheckYourInternetConnection);
@@ -241,7 +230,7 @@ export const remove_Device_Handler = async (data, loginState) => {
 				});
 		}
 	} catch (e) {
-		saveConsole("error in removeDeviceHandler", e);
+		log.err("in removeDeviceHandler", e);
 	}
 };
 
@@ -310,8 +299,8 @@ export const removeLoadingHandler = async (serial_no, prevData) => {
 		delete updatedData[serial_no];
 
 		return updatedData;
-	} catch {
-		saveConsole("removeLoadingHandler", serial_no, prevData);
+	} catch (e) {
+		log.err("removeLoadingHandler", e);
 	}
 };
 

@@ -78,7 +78,7 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 				onCancel();
 			}
 		} catch (err) {
-			console.error("EditDevice save error:", err);
+			log.err("EditDevice save", err);
 			toastShow("Something went wrong.");
 			setDraftName(item.name || "");
 			onCancel();
@@ -192,8 +192,6 @@ const EditDevice = (props) => {
 	const initialDevices = props?.route?.params?.allDevices || [];
 	const [devices, setDevices] = useState(initialDevices);
 	const [editingId, setEditingId] = useState(null);
-
-	console.error("initialDevices", JSON.stringify(initialDevices));
 
 	const handleEdit = (device) => {
 		const role = String(device?.role ?? "1");

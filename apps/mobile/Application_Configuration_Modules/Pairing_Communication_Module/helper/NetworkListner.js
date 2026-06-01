@@ -1,10 +1,9 @@
+import { log } from "@packages/shared";
 import NetInfo from "@react-native-community/netinfo";
-import { saveConsole } from "@packages/shared";
-
 export var internetState = false;
 export const networkListner = () => {
 	unsubscribe = NetInfo.addEventListener((state) => {
-		saveConsole("network state", state.isInternetReachable, state);
+		log.sys("network state", { isInternetReachable: state.isInternetReachable, state: state });
 		internetState = state.isInternetReachable;
 	});
 };

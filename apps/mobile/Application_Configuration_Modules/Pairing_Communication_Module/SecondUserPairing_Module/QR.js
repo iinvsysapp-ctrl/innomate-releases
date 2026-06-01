@@ -4,7 +4,7 @@ import QRCode from "react-native-qrcode-svg";
 import { PRIMARY, SECONDARY, width } from "../../../config/theme";
 import { AuthContext } from "../../../Store/context";
 import CheckBox from "@react-native-community/checkbox";
-import { saveConsole, elementProps } from "@packages/shared";
+import { log, elementProps } from "@packages/shared";
 import LocalStrings from "../../../config/localization";
 import Globalstrings from "../../Localisation/Localisation";
 
@@ -14,7 +14,7 @@ const warnLog = "[warn ] ";
 const js = "QR";
 
 const QR = (props) => {
-	saveConsole(infoLog, js, "props", props);
+	log.sys("QR props", props);
 	var selectedDevice = {
 		devId: props.name.params.device_Id,
 		serial: props.name.params.serial_no,
@@ -44,7 +44,7 @@ const QR = (props) => {
 		enable_high_volt: props.enable_high_volt, //0- disable 1-enable
 		energy_config_mode: props.energy_config_mode,
 	};
-	saveConsole(infoLog, js, "selectedDevice", selectedDevice);
+	log.sys("QR selectedDevice", selectedDevice);
 	const { loginState } = React.useContext(AuthContext);
 	const { associative_devices } = loginState;
 	const [assign_admin, Setassign_admin] = useState(false);

@@ -16,7 +16,7 @@ import { useNavigation } from "@react-navigation/native";
 import Entypo from "react-native-vector-icons/Entypo";
 import Feather from "react-native-vector-icons/Feather";
 import Fontisto from "react-native-vector-icons/Fontisto";
-import { apiService, setUserId, setUserToken, storage, toastShow, elementProps } from "@packages/shared";
+import { apiService, log, setUserId, setUserToken, storage, toastShow, elementProps } from "@packages/shared";
 import ConfirmationModal from "./ConfirmationModal";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
@@ -27,7 +27,9 @@ const normalizeSocketId = (id) => {
 	try {
 		const parsed = JSON.parse(id);
 		if (typeof parsed === "string") return parsed;
-	} catch (e) {}
+	} catch (e) {
+		log.err("normalizeSocketId JSON.parse", e);
+	}
 	return id.replace(/^\"|\"$/g, "");
 };
 

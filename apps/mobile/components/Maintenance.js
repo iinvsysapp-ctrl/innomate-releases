@@ -1,38 +1,22 @@
 import React, { Component, useState, useEffect, useRef } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {
-	width,
-	height,
-	PRIMARY,
-	SECONDARY,
-	PRIMARY_COLOR,
-	DEVICE_NAME,
-	isDarkMode,
-	textColor,
-	descriptionColor,
-} from "../config/theme";
+import { MODULE_NUMBER, width, height, PRIMARY, SECONDARY, PRIMARY_COLOR, DEVICE_NAME, isDarkMode, textColor, descriptionColor, } from "../config/theme";
 import LinearGradient from "react-native-linear-gradient";
 import { View, Text, Animated, TouchableOpacity, SafeAreaView, FlatList } from "react-native";
 import EventEmitter from "react-native-eventemitter";
 import BackIcon from "../Application_Configuration_Modules/screenComponents/BackIcon";
 import Dialog from "react-native-dialog";
 import { sendMessage } from "../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
-import { malfunction_recovery, elementProps, store, saveConsole } from "@packages/shared";
+import {malfunction_recovery, elementProps, store, log} from "@packages/shared";
 import { AuthContext } from "../Store/context";
 import LottieView from "lottie-react-native";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import {
-	getAsyncStorage,
-	setAsyncStorage,
-} from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
+	getAsyncStorage, setAsyncStorage, } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
 import LocalStrings from "../config/localization";
 import Entypo from "react-native-vector-icons/Entypo";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
-import {
-	CONSOLE_MODE,
-	LOG_TYPE,
-	MODULE_NUMBER,
-} from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
+import { } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 const Maintenance = ({ props, navigation, selectedDevice }) => {
 	const [from_local, setLocal] = useState([]);
@@ -81,43 +65,23 @@ const Maintenance = ({ props, navigation, selectedDevice }) => {
 
 	const Malfunction_recovery_state = async (recoverData) => {
 		// saveConsole('Malfunction_recovery_state data', recoverData);
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[11] + "11",
-			`Data: Malfunction_recovery_state func data ${recoverData}`,
-		);
+		log.sys("Malfunction_recovery_state func", recoverData);
 		// var data = [...from_local]
 		if (recoverData?.device_recover_state == 1) {
 			var localtemp = await getAsyncStorage("maintenance_event", MODULE_NUMBER[11] + "23");
 			var data = localtemp ? localtemp : [];
 			// saveConsole('maintance local storage', data);
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[11] + "12",
-				`Data: Maintenance local storage ${data}`,
-			);
+			log.sys("Maintenance local storage", data);
 			data.forEach((ele) => {
 				if (ele.serial_no == recoverData?.serial_no) {
 					ele.recover_state = false;
 				} else {
 					//  saveConsole("Malfunction_recovery_state else part", data);
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[11] + "13",
-						`Data: Malfunction_recovery_state else part ${data}`,
-					);
+					log.sys("Malfunction_recovery_state else part", data);
 				}
 			});
 			//  saveConsole("maintance local storage--------------", data);
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[11] + "14",
-				`Data: maintenance local storage ${data}`,
-			);
+			log.sys("maintenance local storage", data);
 			setLocal(data);
 			await setAsyncStorage(
 				["maintenance_event"],
@@ -144,12 +108,7 @@ const Maintenance = ({ props, navigation, selectedDevice }) => {
 
 	const Recoverystatus = async (data) => {
 		// saveConsole("data inside recovry status", data);
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[11] + "15",
-			`Data: data inside recovry status ${data}`,
-		);
+		log.sys("data inside recovry status", data);
 	};
 
 	const storeData = async () => {
@@ -166,12 +125,7 @@ const Maintenance = ({ props, navigation, selectedDevice }) => {
 		var temp = localtemp ? localtemp : [];
 		// temp.reverse();
 		// saveConsole("maintenance page entering into maintenance page", temp);
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[11] + "16",
-			`Data: maintenance page entering into maintenance page ${temp}`,
-		);
+		log.sys("maintenance page entering into maintenance page", temp);
 		setLocal(temp);
 		var is_read = await getAsyncStorage("is_unread", MODULE_NUMBER[11] + "25");
 		is_read = is_read ? is_read : { notification: false, maintenance: false };
@@ -190,22 +144,12 @@ const Maintenance = ({ props, navigation, selectedDevice }) => {
 
 	const malfunc = async (value) => {
 		// saveConsole("val from malfunc", value, from_local[ind_value].serial_no);
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[11] + "17",
-			`Data: val from malfunc ${value} ${from_local[ind_value].serial_no}`,
-		);
+		log.sys("val from malfunc", { value, serial_no: from_local[ind_value].serial_no });
 		var index = allDevices?.findIndex(function (element) {
 			return element.serial_no == from_local[ind_value].serial_no;
 		});
 		// saveConsole("info", "malfucntion recovery device  id", index, allDevices[index]);
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[11] + "18",
-			`Data: malfucntion recovery device  id ${index} ${allDevices[index]}`,
-		);
+		log.sys("malfucntion recovery device id", { index, index2: allDevices[index] });
 		const connectivity =
 			store.getState().deviceStatus_state.connection[allDevices[index].serial_no].connection;
 		if (index >= 0 && connectivity) {
@@ -494,7 +438,7 @@ const Maintenance = ({ props, navigation, selectedDevice }) => {
 				{/* <Dialog.Button
                   style={{fontFamily: 'ApercuPro-Medium'}}
                   label="Service Nearby"
-                  onPress={() => saveConsole('service nearby function called')}
+                  onPress={() => log.sys("service nearby function called")}
                 /> */}
 				{/* <Dialog.Button
          style={{ fontFamily: "ApercuPro-Medium" }}

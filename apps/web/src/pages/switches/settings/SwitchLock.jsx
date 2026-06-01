@@ -10,7 +10,7 @@ import {
 	updateDeviceSettings,
 	useTheme,
 	elementProps,
-	saveConsole,
+	log,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { Lock } from "lucide-react";
@@ -151,7 +151,7 @@ const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceDat
 						setSwitchesDetails_Temp(switchDetails);
 					}
 				} catch (error) {
-					saveConsole("error", "App Switch Lock cache update", error);
+					log.err("App Switch Lock cache update", error);
 				}
 				dispatch(
 					updateDeviceSettings({

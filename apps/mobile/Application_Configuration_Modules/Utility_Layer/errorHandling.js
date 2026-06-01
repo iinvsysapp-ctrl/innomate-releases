@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text } from "react-native";
 import crashlytics from "@react-native-firebase/crashlytics";
-import { saveConsole } from "@packages/shared";
+import { log } from "@packages/shared";
 
 class ErrorBoundary extends React.Component {
 	constructor(props) {
@@ -14,7 +14,7 @@ class ErrorBoundary extends React.Component {
 	}
 
 	componentDidCatch(error, info) {
-		saveConsole("CRASHLYTICS ERROR LOG", error, "", "");
+		log.sys("CRASHLYTICS LOG", error);
 		crashlytics().log(`Error: ${error.message}`);
 		crashlytics().recordError(error);
 		crashlytics().setAttribute("errorMessage", error.message);

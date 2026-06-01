@@ -1,5 +1,5 @@
 import moment from "moment-timezone";
-import { saveConsole } from "../../commonService/applicationLog";
+import { log } from "../../commonService/applicationLog";
 import { getDateInTimezone } from "../../scheduler_module";
 import { DURATION } from "./statistics_config";
 
@@ -136,7 +136,7 @@ const getMonthNameInTimezone = (monthIndex) => {
 const groupDataByWeek = (data, type, region = "UTC") => {
 	// Validate inputs
 	if (!Array.isArray(data)) {
-		saveConsole("Data must be an array");
+		log.sys("data must be array", { data });
 	}
 
 	if (data.length === 0) {
@@ -147,21 +147,21 @@ const groupDataByWeek = (data, type, region = "UTC") => {
 	try {
 		new Intl.DateTimeFormat("en-US", { timeZone: region });
 	} catch (e) {
-		saveConsole(`Invalid timezone in groupDataByWeek: ${region}`);
+		log.err("invalid timezone groupDataByWeek", e);
 	}
 
 	// Validate and normalize data
 	try {
 		data.forEach((entry, index) => {
 			if (typeof entry.x !== "number" && !(entry.x instanceof Date)) {
-				saveConsole(`Invalid timestamp at index ${index}`);
+				log.sys("invalid timestamp", { index });
 			}
 			if (!entry.y) {
-				saveConsole(`Missing y value at index ${index}`);
+				log.sys("missing y value", { index });
 			}
 		});
 	} catch (e) {
-		saveConsole(e.message);
+		log.err("validate data failed", e);
 	}
 
 	// Sort data chronologically
@@ -287,7 +287,7 @@ const getSequentialWeekKey = (monthStart, offset, region) => {
 			"0",
 		)} ${getMonthNameInTimezone(weekStartObj.month)}`;
 	} catch (e) {
-		saveConsole("Error generating week key:", e);
+		log.err("generating week key", e);
 		throw e;
 	}
 };
@@ -318,7 +318,7 @@ const getMonthsList = (region = "UTC", installationEpoch) => {
 	try {
 		Intl.DateTimeFormat("en-US", { timeZone: region });
 	} catch (e) {
-		saveConsole(`Invalid timezone getMonthsList: ${region}`);
+		log.err("invalid timezone getMonthsList", e);
 		region = "UTC";
 	}
 
@@ -375,7 +375,7 @@ const getMonthStartEpoch = (epoch, region = "UTC") => {
 	try {
 		Intl.DateTimeFormat("en-US", { timeZone: region });
 	} catch (e) {
-		saveConsole(`Invalid timezone getMonthStartEpoch: ${region}`);
+		log.err("invalid timezone getMonthStartEpoch", e);
 		region = "UTC";
 	}
 
@@ -390,7 +390,7 @@ const getDayStartEpoch = (epoch, region = "UTC") => {
 	try {
 		Intl.DateTimeFormat("en-US", { timeZone: region });
 	} catch (e) {
-		saveConsole(`Invalid timezone getDayStartEpoch: ${region}`);
+		log.err("invalid timezone getDayStartEpoch", e);
 		region = "UTC";
 	}
 
@@ -405,7 +405,7 @@ const getDayEndEpoch = (epoch, region = "UTC") => {
 	try {
 		Intl.DateTimeFormat("en-US", { timeZone: region });
 	} catch (e) {
-		saveConsole(`Invalid timezone getDayEndEpoch: ${region}`);
+		log.err("invalid timezone getDayEndEpoch", e);
 		region = "UTC";
 	}
 

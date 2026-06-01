@@ -2,12 +2,7 @@ import { Linking } from "react-native";
 import { openSettings } from "react-native-permissions";
 import NetInfo from "@react-native-community/netinfo";
 import WifiManager from "react-native-wifi-reborn";
-import { saveConsole } from "@packages/shared";
-import {
-	CONSOLE_MODE,
-	HARDWARE_TYPE,
-	LOG_TYPE,
-} from "../../commonConfiguration/commonConstants";
+import { log } from "@packages/shared";
 
 export const goToWifiSettings = () => {
 	Linking.canOpenURL("app-settings:").then((supported) => {
@@ -31,12 +26,7 @@ export const wifiEnabledCheck = async () => {
 					wifiInfo.ssid = ssid;
 					wifiInfo.wifiFrequency = (frequency / 1000).toFixed(0);
 					wifiInfo.bssid = networkState.details?.bssid;
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[7],
-						HARDWARE_TYPE.WIFI,
-						"WIFI STATUS " + JSON.stringify(wifiInfo),
-					);
+					log.sys("WIFI STATUS", wifiInfo);
 					resolve(wifiInfo);
 				} catch (err) {
 					reject("turnOnPrecise");

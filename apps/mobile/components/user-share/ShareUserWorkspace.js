@@ -11,7 +11,7 @@ import {
 	normalizeDeviceListWithBreadcrumb,
 	normalizeSubHierarchy,
 	normalizeTopHierarchy,
-	saveConsole,
+	log,
 	toastError,
 	toastShow,
 	toastWarning,
@@ -258,7 +258,7 @@ export default function ShareUserWorkspace({
 			setRoots(topData.map((item) => item._id));
 			mergeNodes(topData, 0, null);
 		} catch (error) {
-			saveConsole(error);
+			log.err("fetchTopHierarchy ", error);
 			toastError("Unable to load hierarchy");
 			throw error;
 		}
@@ -337,7 +337,7 @@ export default function ShareUserWorkspace({
 				}));
 				return allChildren;
 			} catch (error) {
-				saveConsole(error);
+				log.err("fetchChildren ", error);
 				toastError("Unable to load child hierarchy");
 				return [];
 			} finally {
@@ -883,7 +883,7 @@ export default function ShareUserWorkspace({
 					setShowForceShareConfirm(true);
 					return;
 				}
-				console.warn(error);
+				log.err("Failed to submit share request", error);
 				toastShow(error?.message || "Unable to share access. Please try again.");
 			} finally {
 				setSharing(false);
@@ -1032,7 +1032,7 @@ export default function ShareUserWorkspace({
 					...(shareScreenInfo?.isSharedScreen && { shared_user_id: shareScreenInfo?.user_id }),
 				};
 
-				saveConsole("Export statistics payload", payload);
+				log.sys("Export statistics payload", payload);
 				const filename = await getExportFile(payload);
 				if (!filename) throw new Error("No filename returned from server");
 
@@ -1045,7 +1045,7 @@ export default function ShareUserWorkspace({
 
 				onSubmit?.();
 			} catch (error) {
-				saveConsole("Export statistics download error", error);
+				log.err("Export statistics download", error);
 				// toastError("Download failed, please try again");
 			} finally {
 				setDownloading(false);

@@ -2,7 +2,16 @@ import {
 	encryptFrameData,
 	sendMessage,
 } from "../Pairing_Communication_Module/messageSender/messageSender";
-import { saveConsole, server_cert_file_encode, getAllDeviceList, getConnection_SecurityStatus, getSerialNoMacAdd, getUserDetails, APP_CONFIG, store } from "@packages/shared";
+import {
+	log,
+	server_cert_file_encode,
+	getAllDeviceList,
+	getConnection_SecurityStatus,
+	getSerialNoMacAdd,
+	getUserDetails,
+	APP_CONFIG,
+	store,
+} from "@packages/shared";
 import ConnectionHandler from "../Pairing_Communication_Module/Communication_Module/establish_Communication";
 import {
 	BLE,
@@ -46,13 +55,10 @@ export const retriveRequestedCertFile = async (
 	All_Devices,
 	userDetails,
 ) => {
-	await saveConsole(certLog + ":1 retriveRequestedCertFile certType", certType, device_Id);
+	log.sys(":1 retriveRequestedCertFile certType", { certType, device_Id });
 	retrieve_certFile(certType)
 		.then((requestedCert) => {
-			saveConsole(
-				certLog + ":2 retriveRequestedCertFile file retrieved successfully",
-				requestedCert,
-			);
+			log.sys(":2 retriveRequestedCertFile file retrieved successfully", requestedCert);
 			CERT_send_message(
 				device_Id,
 				requestedCert,
@@ -63,23 +69,16 @@ export const retriveRequestedCertFile = async (
 			);
 		})
 		.catch((err) => {
-			saveConsole(
-				certLog +
-					":3 retriveRequestedCertFile Error in retrieve_certFile " +
-					certType +
-					"_" +
-					userDetails?.cert_vrs +
-					" ==>  ",
+			log.err("3 retriveRequestedCertFile in retrieve_certFile", {
+				data1: ` ${certType}_${userDetails?.cert_vrs}`,
 				err,
-			);
+			});
 			if (invalid_cert_received_count < 3 && certType != 3) {
 				downloadAllCert(device_Id, selectedDevice, All_Devices, latestCertVersionDetails);
 			} else {
-				saveConsole(
-					certLog + ":4 server_Cert_Resp_Handler maximum invalid cert count reached.",
-					invalid_cert_received_count < 3,
+				log.sys(":4 server_Cert_Resp_Handler maximum invalid cert count reached.", {
 					invalid_cert_received_count,
-				);
+				});
 			}
 		});
 };
@@ -90,7 +89,7 @@ export const certUpdateRequest = async (device_Id, selectedDevice) => {
 	srv_vrs = userDetails.srv_vrs;
 	cert_vrs = userDetails.cert_vrs;
 	latest_cert_vrs = userDetails.latest_cert_vrs;
-	saveConsole(certLog + ":1 certUpdateRequest params ==> ", {
+	log.sys(":1 certUpdateRequest params", {
 		device_Id,
 		selectedDevice,
 		userDetails,
@@ -114,23 +113,18 @@ export const certUpdateRequest = async (device_Id, selectedDevice) => {
 			cert_vrs: All_Devices[selectedDevice]?.latest_cert_vrs,
 			cert_file: 0,
 		};
-		saveConsole("certUpdateRequest data before frame", data);
+		log.sys("certUpdateRequest data before frame", data);
 		let { frame } = await server_cert_file_encode(data);
-		saveConsole(certLog + ":2 certUpdateRequest frame ==> ", { frame });
+		log.sys(":2 certUpdateRequest frame", { frame });
 		sendMessage(frame, device_Id)
 			.then((res) => {
-				saveConsole(certLog + ":3 certUpdateRequest msg_id 34 sent => ", data, frame);
+				log.sys(":3 certUpdateRequest msg_id 34 sent", { data, frame });
 			})
 			.catch((err) => {
-				saveConsole(certLog + ":4 certUpdateRequest msg_id 34 send Failed", err);
+				log.err(":4 certUpdateRequest msg_id 34 send Failed", err);
 			});
 	} else {
-		saveConsole(
-			certLog + ":5 certUpdateRequest msg_id 34 not sent due to connectivity lost",
-			localConnection,
-			"",
-			"",
-		);
+		log.sys(":5 certUpdateRequest msg_id 34 not sent due to connectivity lost", localConnection);
 	}
 };
 
@@ -142,7 +136,7 @@ export const CERT_send_message = async (
 	All_Devices,
 	selectedDevice,
 ) => {
-	saveConsole(certLog + ":1 CERT_send_message params ==> ", [deviceID, certType + 1], "", "");
+	log.sys(":1 CERT_send_message params", [deviceID, certType + 1]);
 	let connection_type = ConnectionHandler.connectionStatus.get(deviceID);
 	segmentSizefor4k =
 		connection_type == BLE ? getDeviceMTU(deviceID) - BLE_MTU_DEVIATION : WiFi_MTU_SIZE;
@@ -160,26 +154,26 @@ export const CERT_send_message = async (
 		cert_vrs: All_Devices[selectedDevice].latest_cert_vrs,
 		cert_file: decodedCERT,
 	};
-	saveConsole("CERT_send_message data before frame", data);
+	log.sys("CERT_send_message data before frame", data);
 	let { frame } = await server_cert_file_encode(data, 0);
 	// **********************SECURITY CHANGES**************************/
 	var securityState = getConnection_SecurityStatus(deviceID);
 	if (BLESECURITY && connection_type == BLE && securityState) {
 		frame = await encryptFrameData(frame, false, deviceID);
 	}
-	saveConsole(certLog + ":2.0 OTA_send_message frame before encrypt ==>", frame);
+	log.sys(":2.0 OTA_send_message frame before encrypt", frame);
 	/**********************SECURITY CHANGES**************************/
 	multiPacket_SendMessage(frame, deviceID)
 		.then(
 			(res) => {
-				saveConsole(certLog + ":3 multiPacket_SendMessage Sent ", res);
+				log.sys(":3 multiPacket_SendMessage Sent", res);
 			},
 			async (error) => {
-				saveConsole(certLog + ":4 multiPacket_SendMessage Sent Failed ", error);
+				log.sys(":4 multiPacket_SendMessage Sent Failed", error);
 			},
 		)
 		.catch(async (err) => {
-			saveConsole(certLog + ":5 multiPacket_SendMessage Sent Failed ", err);
+			log.err(":5 multiPacket_SendMessage Sent Failed", err);
 		});
 };
 
@@ -190,7 +184,7 @@ const multiPacket_SendMessage = async (frameData, deviceID) => {
 		let retryCount = 0;
 		let retryTimeout;
 		let connection_type = ConnectionHandler.connectionStatus.get(deviceID);
-		saveConsole("connection_type == BLE ", connection_type == BLE);
+		log.sys("connection_type_BLE", connection_type == BLE);
 		const retryDelay = (ms) => new Promise((res) => setTimeout(res, ms));
 		for (let i = 1; i <= noOfPacketsfor4k; i++) {
 			let chunkDatafor4k = frameData.slice(
@@ -204,38 +198,24 @@ const multiPacket_SendMessage = async (frameData, deviceID) => {
 						: await WiFiWrite(chunkDatafor4k, deviceID);
 				}
 			} catch (e) {
-				saveConsole(
-					certLog +
-						":1 multiPacket_SendMessage catch || Retry count in catch after write failure ==> ",
+				log.err(":1 multiPacket_SendMessage catch || Retry count in catch after write failure", {
 					retryCount,
-					retryCount <= 2,
-				);
-				saveConsole(
-					certLog + ":2 multiPacket_SendMessage catch || exception in multiPacket_SendMessage",
-					e,
-				);
+					data2: retryCount <= 2,
+				});
+				log.err(":2 multiPacket_SendMessage catch || exception in multiPacket_SendMessage", e);
 				if (retryCount <= 2) {
 					i = i - 1;
 					lastnumfor4k = lastnumfor4k - segmentSizefor4k;
 					retryCount = retryCount + 1;
 					await retryDelay(500);
 				} else {
-					saveConsole(
-						certLog +
-							":3 multiPacket_SendMessage else retryCount <= 2 CERT write retry failed for 3 times || retry count set to 0 and for loop ended",
-					);
-					saveConsole(
-						certLog + ":4 multiPacket_SendMessage else retryCount <= 2 timeout id",
-						retryTimeout,
-					);
+					log.sys("multiPacket_SendMessage else retryCount <= 2 timeout id", retryTimeout);
+
 					clearTimeout(retryTimeout);
 				}
-				saveConsole(
-					certLog + ":5 multiPacket_SendMessage catch || retry timeout called",
-					retryTimeout,
-				);
+				log.sys(":5 multiPacket_SendMessage catch || retry timeout called", retryTimeout);
 				if (retryCount == 3) {
-					saveConsole(certLog + ":6 multiPacket_SendMessage catch || retrying last time");
+					log.sys(":6 multiPacket_SendMessage catch || retrying last time");
 					retryCount = 0;
 					reject();
 					break;
@@ -249,19 +229,19 @@ const multiPacket_SendMessage = async (frameData, deviceID) => {
 const BLEWrite = async (mac_address, deviceID, chunkDatafor4k) => {
 	return new Promise(async (resolve, reject) => {
 		try {
-			saveConsole(certLog + ":1 BLEWrite", mac_address, chunkDatafor4k);
+			log.sys(certLog + ":1 BLEWrite", { mac_address, chunkDatafor4k });
 			BLEWriteMessages(deviceID, mac_address, chunkDatafor4k, true)
 				.then(
 					(res) => {
 						resolve(true);
 					},
 					async (error) => {
-						saveConsole(certLog + ":2 BLE write failure", "", "", "");
+						log.sys(" BLE write failure", error);
 						reject(error);
 					},
 				)
 				.catch(async (err) => {
-					saveConsole(certLog + ":3 BLE write failure", "", "", "");
+					log.err(" BLE write failure", err);
 					reject(err);
 				});
 		} catch (e) {
@@ -275,20 +255,20 @@ const WiFiWrite = async (frame, serial_no) => {
 			sendThroughLocalSockets(frame, serial_no)
 				.then(
 					() => {
-						saveConsole("Sent frame, serial_no ", frame, serial_no);
+						log.sys("Sent frame, serial_no", { frame, serial_no });
 						resolve(true);
 					},
 					(error) => {
-						saveConsole(certLog + ":1 WiFiWrite failure 1", "", "", "");
+						log.sys(":1 WiFiWrite failure 1", error);
 						reject(error);
 					},
 				)
 				.catch((err) => {
-					saveConsole(certLog + ":2 WiFiWrite failure 2", "", "", "");
+					log.err(" WiFiWrite failure 2", err);
 					reject(err);
 				});
 		} catch (e) {
-			saveConsole(certLog + ":3 WiFiWrite catch", e);
+			log.err(" WiFiWrite catch", e);
 			reject(e);
 		}
 	});
@@ -300,7 +280,7 @@ export const downloadAllCert = async (
 	All_Devices,
 	latestCertVersionDetails,
 ) => {
-	saveConsole(certLog + ":1 downloadAllCert func called ==>", {
+	log.sys(" downloadAllCert func called", {
 		device_ID,
 		selectedDevice,
 		All_Devices,
@@ -309,45 +289,35 @@ export const downloadAllCert = async (
 	fetchServerCert(certTypeInt + "?Cert_ver=" + latestCertVersionDetails?.latest_cert_vrs)
 		.then(
 			async (resp) => {
-				saveConsole(
-					certLog + ":2 downloadAllCert fetchServerCert resp || cert type ==> ",
-					certTypeInt,
-					"cert ==>",
-					resp,
-				);
+				log.sys(" downloadAllCert fetchServerCert resp || cert type", { certTypeInt, resp });
 				if (resp?.length != 0) {
 					let decodedBinData = await binToByteArray(resp);
 					store_certFile(decodedBinData, certTypeInt)
 						.then(async (res) => {
-							saveConsole(
-								certLog + ":3 downloadAllCert fetchServerCert store_certFile success ==> ",
-								certTypeInt,
-								"",
-								"",
-							);
+							log.sys(" downloadAllCert fetchServerCert store_certFile success", certTypeInt);
 							certTypeInt = certTypeInt + 1;
 							if (certTypeInt <= 2) {
-								saveConsole(certLog + ":4 If block ", certTypeInt);
+								log.sys(" downloadAllCert if block", certTypeInt);
 								downloadAllCert(device_ID, selectedDevice, All_Devices, latestCertVersionDetails);
 							} else {
-								saveConsole(certLog + ":5 downloadAllCert else block", "", "", "");
+								log.sys(" downloadAllCert else block");
 								certTypeInt = 0;
 								certUpdateRequest(device_ID, selectedDevice, All_Devices);
 								return null;
 							}
 						})
 						.catch((err) => {
-							saveConsole(certLog + ":6 downloadAllCert retriveBinData err ==> ", err);
+							log.err(" downloadAllCert retriveBinData err", err);
 						});
 				} else {
-					saveConsole(certLog + ":7 downloadAllCert resp.length is 0 ==> ", resp?.length);
+					log.sys(" downloadAllCert resp.length is 0", resp?.length);
 				}
 			},
 			(err) => {
-				saveConsole(certLog + ":8 downloadAllCert err in cert file download err ==> ", err);
+				log.sys(" downloadAllCert err in cert file download err", err);
 			},
 		)
 		.catch((e) => {
-			saveConsole(certLog + ":9 downloadAllCert e in cert file download err ==> ", e);
+			log.err(" downloadAllCert e in cert file download err", e);
 		});
 };

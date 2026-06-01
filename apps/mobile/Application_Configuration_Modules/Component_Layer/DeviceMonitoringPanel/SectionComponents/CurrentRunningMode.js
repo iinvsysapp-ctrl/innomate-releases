@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { View, Text } from "react-native";
 import { styles } from "../../../../screens/stylesHome";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { saveConsole, elementProps, isScheduleRunningNow } from "@packages/shared";
+import { log, elementProps, isScheduleRunningNow } from "@packages/shared";
 
 const CurrentRunningMode = (props) => {
 	const [currentMode, setCurrentMode] = useState("");
@@ -28,7 +28,7 @@ const CurrentRunningMode = (props) => {
 				hour12: true,
 			});
 		} catch (err) {
-			saveConsole("Error getting schedule end time:", err);
+			log.err("getting schedule end time", err);
 			return null;
 		}
 	};

@@ -30,7 +30,7 @@ import {
 	useTheme,
 	wifi_config_encode,
 	elementProps,
-	saveConsole,
+	log,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import { hasEmoji } from "../../Application_Configuration_Modules/Utility_Layer/helperFunction";
@@ -196,7 +196,7 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 				updateTimeout.current = null;
 			}
 			let temp = connectedRouterDetails ? [...connectedRouterDetails] : [];
-			saveConsole("connectedRouterDetails temp", temp, "", "");
+			log.sys("connectedRouterDetails temp", temp);
 			if (temp[0].ssid.trim() != "") {
 				setLoader(true);
 				DialogService.hide();
@@ -257,7 +257,7 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 							routerUpdateTimeout();
 						}, 45000);
 					} catch (error) {
-						saveConsole("Error processing devices:", error);
+						log.err("processing devices", error);
 						toastShow("Error updating router configuration");
 					}
 				} else {
@@ -267,7 +267,7 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 				toastShow("ssid field cannot be empty");
 			}
 		} catch (err) {
-			saveConsole("Error while initiating modify router process", err);
+			log.err("while initiating modify router process", err);
 		}
 	};
 
@@ -330,10 +330,10 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 							})
 							.catch((err) => {
 								toastShow("Make sure your mobile is connected to the router");
-								saveConsole("Error in router_connection_details_new:", err);
+								log.err("in router_connection_details_new", err);
 							});
 					} else {
-						saveConsole("Location_enable error", response);
+						log.sys("Location_enable", response);
 					}
 				})
 				.catch((error) => {

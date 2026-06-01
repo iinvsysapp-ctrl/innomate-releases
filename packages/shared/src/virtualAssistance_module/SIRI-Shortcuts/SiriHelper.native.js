@@ -11,6 +11,7 @@ import {
 	APP_IDENTIFIER,
 	getAllDeviceList,
 	getVA_Actions,
+	log,
 	setVA_Actions,
 	store,
 } from "@packages/shared";
@@ -211,7 +212,9 @@ class Siri_Handler {
 	clearShortcutWithIndetifiers_Func = async (shortcutIdentifier) => {
 		try {
 			await clearShortcutsWithIdentifiers([shortcutIdentifier]);
-		} catch (e) {}
+		} catch (e) {
+			log.err("clearShortcutWithIndetifiers_Func", e);
+		}
 	};
 
 	/**
@@ -220,7 +223,9 @@ class Siri_Handler {
 	async clearShortcuts() {
 		try {
 			await clearAllShortcuts();
-		} catch (e) {}
+		} catch (e) {
+			log.err("clearShortcuts", e);
+		}
 	}
 }
 

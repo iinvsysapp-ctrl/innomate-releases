@@ -1,4 +1,4 @@
-import { NativeModules } from "react-native";
+import { MODULE_NUMBER, NativeModules } from "react-native";
 import {
 	sendMessage,
 	encryptFrameData,
@@ -12,7 +12,7 @@ import {
 	getConnection_SecurityStatus,
 	getLoginState,
 	getUserDetails,
-	saveConsole,
+	log,
 	store,
 } from "@packages/shared";
 import { Alert } from "react-native";
@@ -39,11 +39,7 @@ import {
 	removeAsyncStorage,
 } from "../commonFunctions/common_appStateHandler.js";
 import { sendThroughLocalSockets } from "../Pairing_Communication_Module/Communication_Module/tcpSocket/Socket.js";
-import {
-	CONSOLE_MODE,
-	LOG_TYPE,
-	MODULE_NUMBER,
-} from "../commonConfiguration/commonConstants.js";
+import {} from "../commonConfiguration/commonConstants.js";
 import Globalstrings from "../Localisation/Localisation.js";
 import { BLEWriteMessages } from "../Pairing_Communication_Module/messageSender/bleMessageSender.js";
 import DialogService from "../Component_Layer/DialogBox/popUpClass.js";
@@ -93,22 +89,12 @@ let noResp_from_device;
 const noResp_from_device_time = 10000;
 
 export const isManual_OTAupdate = async (val) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "1",
-		` is OTA Manual Update ==> ${val}`,
-	);
+	log.sys("is OTA Manual Update", val);
 	isManualUpdate = val;
 };
 
 export const start_OTA_Upload = async (segmentNumber, deviceID, OTA_Index) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "2",
-		` OTA strat time ==> ${new Date().getTime()}`,
-	);
+	log.sys("OTA strat time", new Date().getTime());
 
 	returnDefults(true, "start_OTA_Upload");
 	EventEmitter.emit("otaState", OTA_Index, "Inprogress");
@@ -117,12 +103,7 @@ export const start_OTA_Upload = async (segmentNumber, deviceID, OTA_Index) => {
 	// let latestDeviceVersion = await getAsyncStorage("LatestDeviceVersion");
 	// latestDeviceVersion = latestDeviceVersion
 	var LatestBuildNumber = await getAsyncStorage("LatestBuildNumber");
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "3",
-		` LatestBuildNumber stored in local storage ==> ${LatestBuildNumber}`,
-	);
+	log.sys("LatestBuildNumber stored in local storage", LatestBuildNumber);
 	var selectedDevice = All_Devices?.findIndex(function (element) {
 		return element?.serial_no == deviceID;
 	});
@@ -137,31 +118,19 @@ export const start_OTA_Upload = async (segmentNumber, deviceID, OTA_Index) => {
 				sentSegmentNumber = 0;
 				toastShow(Globalstrings.softwareUpdateStarted);
 				EventEmitter.emit("otaTotalSegment", numberOfSegmentstoSend);
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "4",
-					` segment number ==> ${segmentNumber},  decoded bin length ==> ${decoded_bin.length}`,
-				);
+				log.sys("segment number decoded bin length", {
+					segmentNumber,
+					length: decoded_bin.length,
+				});
 				frimwareUpdateFunc(decoded_bin.length, 0, OTA_Index, LatestBuildNumber);
 			})
 			.catch((err) => {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "5",
-					` Error in bin file require ==> ${err}`,
-				);
+				log.err("retrieve_binData", err);
 				toastShow(Globalstrings.retryDownloadingTheFirmware);
 				EventEmitter.emit("otaState", OTA_Index, "NotUpdated");
 			});
 	} else {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "6",
-			` Error in bin file require ==> ${err}`,
-		);
+		log.err("start_OTA_Upload retrieve_binData", err);
 	}
 };
 
@@ -171,16 +140,7 @@ export const frimwareUpdateFunc = async (
 	OTA_Index,
 	LatestBuildNumber,
 ) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "7",
-		` frimwareUpdateFunc params ==> ${JSON.stringify({
-			binFileLen,
-			updateMode,
-			OTA_Index,
-		})}`,
-	);
+	log.sys("frimwareUpdateFunc params", { binFileLen, updateMode, OTA_Index });
 	const [All_Devices] = await Promise.all([getAllDeviceList()]);
 	deviceID = All_Devices[OTA_Index].serial_no;
 	app_id = All_Devices[OTA_Index].app_id;
@@ -202,31 +162,13 @@ export const frimwareUpdateFunc = async (
 			build_number: LatestBuildNumber,
 		};
 		let { frame } = await frimware_Update_Info(data);
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "8",
-			` frimwareUpdateFunc 33 frame ==> ${JSON.stringify(frame, {
-				deviceID,
-				data,
-			})}`,
-		);
+		log.sys("frimwareUpdateFunc 33 frame", { frame, data2: { deviceID, data } });
 		sendMessage(frame, deviceID)
 			.then((res) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "9",
-					` frimwareUpdateFunc 33 frame sent`,
-				);
+				log.sys("frimwareUpdateFunc 33 frame sent");
 			})
 			.catch((err) => {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "10",
-					` frimwareUpdateFunc 33 frame send failed ${err} `,
-				);
+				log.err("frimwareUpdateFunc 33 frame send failed", err);
 				OTA_Inprogress = false;
 				EventEmitter.emit("otaState", OTA_Index, "NotUpdated");
 			});
@@ -235,27 +177,17 @@ export const frimwareUpdateFunc = async (
 		toastShow("Update failed due to no connection");
 		OTA_Inprogress = false;
 		EventEmitter.emit("otaState", OTA_Index, "NotUpdated");
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "11",
-			` frimwareUpdateFunc msg_id 33 not sent due to connectivity lost`,
-		);
+		log.sys("frimwareUpdateFunc msg_id 33 not sent due to connectivity lost");
 	}
 };
 
 export const OTA_send_message = async (segmentNumber, transactionNo, deviceID) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "12",
-		` OTA_send_message params ==> ${JSON.stringify([
-			segmentNumber,
-			transactionNo,
-			segmentSizefor4k,
-			deviceID,
-		])}`,
-	);
+	log.sys("OTA_send_message params", [
+		segmentNumber,
+		transactionNo,
+		segmentSizefor4k,
+		deviceID,
+	]);
 	msgStart_epoch = new Date().getTime();
 	current_epoch = 0;
 	singePacketCycleLog = singePacketCycleLog.concat(
@@ -280,27 +212,23 @@ export const OTA_send_message = async (segmentNumber, transactionNo, deviceID) =
 			app_id: app_id,
 			segment_response_request: SetSegmentRequestResponse,
 		};
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "13",
-			` OTA 37 DATA ==>  ${data.app_id}, ${data.segmentNum}, ${data.segment_response_request}`,
-		);
+		log.sys("OTA 37", {
+			app_id: data.app_id,
+			segmentNum: data.segmentNum,
+			segment_response_request: data.segment_response_request,
+		});
 		current_epoch = new Date().getTime() - msgStart_epoch - current_epoch;
 		singePacketCycleLog = singePacketCycleLog.concat(", frm_compD: " + current_epoch);
 		let { frame } = await binary_Download_Data_Msg(data, 0);
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "14",
-			` OTA_send_message sent segment no ${
+		log.sys('OTA_send_message sent segment no + " serial no: "', {
+			segmentNumber:
 				segmentNumber +
-				" Payload details before => " +
+				" Payload details " +
 				JSON.stringify(frame.slice(0, 20)) +
 				"[bin data]" +
-				JSON.stringify(frame.slice(frame.length - 4) + frame.length)
-			} + " serial no : ", ${deviceID}`,
-		);
+				JSON.stringify(frame.slice(frame.length - 4) + frame.length),
+			deviceID,
+		});
 		// **********************SECURITY CHANGES**************************/
 		var securityState = getConnection_SecurityStatus(deviceID);
 		if (BLESECURITY && connection_type == BLE && securityState) {
@@ -325,29 +253,14 @@ export const OTA_send_message = async (segmentNumber, transactionNo, deviceID) =
 					}
 				},
 				async (error) => {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "15",
-						` OTA_send_message Ble Sent Failed ${error}`,
-					);
+					log.sys("OTA_send_message Ble Sent Failed", error);
 				},
 			)
 			.catch(async (err) => {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "16",
-					` OTA_send_message Ble Sent Failed ${err}`,
-				);
+				log.err("OTA_send_message Ble Sent Failed", err);
 			});
 	} else {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "17",
-			` OTA_send_message else reached`,
-		);
+		log.sys("OTA_send_message else reached");
 		returnDefults(false, "OTA_send_message");
 		NativeModules.KCKeepAwake.deactivate();
 		const [All_Devices] = await Promise.all([getAllDeviceList()]);
@@ -357,28 +270,13 @@ export const OTA_send_message = async (segmentNumber, transactionNo, deviceID) =
 		OTA_Inprogress = false;
 		clearTimeout(query_Recovery);
 		clearTimeout(noResp_from_device);
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "18",
-			` OTA_send_message OTA_Inprogress, query_Recovery cleared, noResp_from_device cleared, ${OTA_Inprogress}`,
-		);
+		log.sys("OTA_send_message OTA_Inprogress", OTA_Inprogress);
 		if (selectedDevice != -1) {
 			currentUpdateIndex = selectedDevice;
 			EventEmitter.emit("otaState", currentUpdateIndex, "Updated");
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[3] + "19",
-				` OTA_send_message All frame sent successfuly, ${new Date().getTime()}`,
-			);
+			log.sys("OTA_send_message All frame sent successfuly", new Date().getTime());
 		} else {
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[3] + "20",
-				` OTA_send_message no device available}`,
-			);
+			log.sys("OTA_send_message no device available}");
 		}
 	}
 };
@@ -421,14 +319,7 @@ const multiPacket_SendMessage = async (frameData, deviceID, segmentNumber) => {
 					// connection_type == BLE ? await BLEWrite(deviceID, mac_address, chunkDatafor4k) : saveConsole("Cannot send OTA message in WiFi connection")
 				}
 			} catch (e) {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "21",
-					` multiPacket_SendMessage catch || Retry count in catch after write failure ==> ${
-						(retryCount, retryCount <= 2, e)
-					}`,
-				);
+				log.err("multiPacket_SendMessage catch || Retry count in catch after write failure", e);
 				if (retryCount <= 2) {
 					i = i - 1;
 					lastnumfor4k = lastnumfor4k - segmentSizefor4k;
@@ -442,40 +333,23 @@ const multiPacket_SendMessage = async (frameData, deviceID, segmentNumber) => {
 					);
 					packetSentLog = packetSentLog.concat("\nfailure:", sentSegmentNumber, "-", lastnumfor4k);
 				} else {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "22",
-						` multiPacket_SendMessage else retryCount <= 2 OTA write retry failed for 3 times || retry count set to 0 and for loop is broke ${retryTimeout}`,
+					log.err(
+						"multiPacket_SendMessage else retryCount <= 2 OTA write retry failed for 3 times || retry count set to 0 and for loop is broke",
+						e,
 					);
 					clearTimeout(retryTimeout);
 				}
 
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "23",
-					` multiPacket_SendMessage catch || retry timeout called ${retryTimeout}`,
-				);
+				log.err("multiPacket_SendMessage catch || retry timeout called", e);
 
 				if (retryCount == 3) {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "24",
-						` multiPacket_SendMessage catch || retrying last time`,
-					);
+					log.sys("multiPacket_SendMessage catch || retrying last time");
 					retryCount = 0;
 					if (retryQuerryCount <= 2) {
 						querryOTA_Status(deviceID, true);
 					} else {
 						EventEmitter.emit("otaState", currentUpdateIndex, "NotUpdated");
-						saveConsole(
-							LOG_TYPE[2],
-							CONSOLE_MODE[6],
-							MODULE_NUMBER[3] + "25",
-							` multiPacket_SendMessage catch || retryQuerryCount ${retryQuerryCount}`,
-						);
+						log.err("multiPacket_SendMessage catch || retryQuerryCount", e);
 					}
 					reject();
 					break;
@@ -495,21 +369,16 @@ const BLEWrite = async (serial, mac_address, chunkDatafor4k) => {
 						resolve(true);
 					},
 					async (error) => {
-						saveConsole(LOG_TYPE[2], CONSOLE_MODE[6], MODULE_NUMBER[3] + "26", ` BLE write failure`);
+						log.sys("BLE write failure", error);
 						reject(error);
 					},
 				)
 				.catch(async (err) => {
-					saveConsole(LOG_TYPE[2], CONSOLE_MODE[6], MODULE_NUMBER[3] + "27", ` BLE write failure`);
+					log.err("BLE write failure", err);
 					reject(err);
 				});
 		} catch (e) {
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[3] + "28",
-				` BLE write catch block, ${e}`,
-			);
+			log.err("BLE write catch block", e);
 			reject(e);
 		}
 	});
@@ -523,35 +392,23 @@ const WiFiWrite = async (frame, serial_no) => {
 						resolve(true);
 					},
 					(error) => {
-						saveConsole(
-							LOG_TYPE[2],
-							CONSOLE_MODE[6],
-							MODULE_NUMBER[3] + "29",
-							` WIFI write failure`,
-						);
+						log.sys("WIFI write failure", error);
 						reject(error);
 					},
 				)
 				.catch((err) => {
-					saveConsole(LOG_TYPE[2], CONSOLE_MODE[6], MODULE_NUMBER[3] + "30", ` WIFI write failure`);
+					log.err("WIFI write failure", err);
 					reject(err);
 				});
 		} catch (e) {
-			saveConsole(LOG_TYPE[2], CONSOLE_MODE[6], MODULE_NUMBER[3] + "31", ` WIFI write catch`);
+			log.err("WIFI write catch", e);
 			reject(e);
 		}
 	});
 };
 
 const check_OTA_Resp = (resp, serial_no) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "32",
-		` check_OTA_Resp params ==> ${
-			(sentSegmentNumber - 1, sentSegmentNumber, resp, serial_no)
-		}, `,
-	);
+	log.sys("check_OTA_Resp params", { prevSegment: sentSegmentNumber - 1, sentSegmentNumber, resp, serial_no });
 	if (resp) {
 		if (resp_wait) {
 			clearTimeout(respWaitTimeout);
@@ -580,12 +437,7 @@ export const check_OTA_status = (deviceID) => {
 };
 
 export const ota_connectionLostUpdate = async () => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "33",
-		` ota_connectionLostUpdate function called ==> ${OTA_Inprogress}`,
-	);
+	log.sys("ota_connectionLostUpdate function called", OTA_Inprogress);
 	//  add an alert when OTA_Inprogress is true and connection has lost
 	if (OTA_Inprogress && numberOfSegmentstoSend > sentSegmentNumber) {
 		OTA_Inprogress = false;
@@ -597,13 +449,9 @@ export const ota_connectionLostUpdate = async () => {
 		EventEmitter.emit("otaState", selectedDevice, "Inprogress");
 		toastShow("Device Software update failed due to connectivity loss");
 	} else {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "34",
-			` ota_connectionLostUpdate ==> ${
-				(OTA_Inprogress, numberOfSegmentstoSend, sentSegmentNumber)
-			}`,
+		log.sys(
+			"ota_connectionLostUpdate",
+			{ OTA_Inprogress, numberOfSegmentstoSend, sentSegmentNumber },
 		);
 	}
 };
@@ -614,12 +462,7 @@ export const updateOTAQuerryCount = () => {
 };
 
 export const resumeOTA_SendMessage = async (nextSegment, binDataLength, serial_no) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "35",
-		` resumeOTA_SendMessage params ==> ${(nextSegment, binDataLength)}`,
-	);
+	log.sys("resumeOTA_SendMessage params", { nextSegment, binDataLength });
 	returnDefults(true, "resumeOTA_SendMessage");
 	const [All_Devices] = await Promise.all([getAllDeviceList()]);
 	var selectedDevice = All_Devices?.findIndex(function (element) {
@@ -633,64 +476,29 @@ export const resumeOTA_SendMessage = async (nextSegment, binDataLength, serial_n
 		}
 		// toastShow(strings.ResumeUpdateStarted)
 		EventEmitter.emit("otaTotalSegment", numberOfSegmentstoSend);
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "36",
-			` resumeOTA_SendMessage requested segment number ==> ${sentSegmentNumber}`,
-		);
+		log.sys("resumeOTA_SendMessage requested segment number", sentSegmentNumber);
 		let temp = nextSegment * segmentSize;
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "37",
-			` resumeOTA_SendMessage nextSegment * segmentSize ==> ${temp}`,
-		);
+		log.sys("resumeOTA_SendMessage nextSegment * segmentSize", temp);
 		let requestedSegmnetNum = temp - segmentSize;
 		lastnum = requestedSegmnetNum;
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "38",
-			` resumeOTA_SendMessage lastnum ==> ${lastnum}`,
-		);
+		log.sys("resumeOTA_SendMessage lastnum", lastnum);
 		EventEmitter.emit("otaState", currentUpdateIndex, "Inprogress");
 		OTA_send_message(nextSegment, 1, serial_no);
 	} else {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "39",
-			` resumeOTA_SendMessage no device available `,
-		);
+		log.sys("resumeOTA_SendMessage no device available");
 	}
 };
 
 export const printOTALog = () => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "40",
-		` singePacketCycleLog ${singePacketCycleLog} `,
-	);
+	log.sys("singePacketCycleLog", singePacketCycleLog);
 };
 export const PacketprintOTALog = () => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "41",
-		` singePacketCycleLog ${packetSentLog} `,
-	);
+	log.sys("singePacketCycleLog", packetSentLog);
 };
 
 // message id 33 response
 export const frim_Update_Info_Handler = async (data) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "42",
-		` frim_Update_Info_Handler msg_id 33 resp ==> ${JSON.stringify(data)} `,
-	);
+	log.sys("frim_Update_Info_Handler msg_id 33 resp", data);
 	const [All_Devices] = await Promise.all([getAllDeviceList()]);
 	var selectedDevice = All_Devices?.findIndex(function (element) {
 		return element?.serial_no == data.serial_no;
@@ -700,22 +508,13 @@ export const frim_Update_Info_Handler = async (data) => {
 
 	if (selectedDevice != -1) {
 		currentUpdateIndex = selectedDevice;
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "43",
-			` frim_Update_Info_Handler currentUpdateIndex ==> ${
-				(currentUpdateIndex, JSON.stringify(All_Devices))
-			} `,
+		log.sys(
+			"frim_Update_Info_Handler currentUpdateIndex",
+			{ currentUpdateIndex, All_Devices },
 		);
 		switch (data?.Status) {
 			case 0:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "44",
-					` frim_Update_Info_Handler msg_id 33 case 0: success`,
-				);
+				log.sys("frim_Update_Info_Handler msg_id 33 case 0: success");
 				if (PRODUCT_TYPE == "5") {
 					DialogService.show({
 						model: 3,
@@ -743,24 +542,16 @@ export const frim_Update_Info_Handler = async (data) => {
 				} else {
 					OTA_Inprogress = false;
 					EventEmitter.emit("otaState", currentUpdateIndex, "NotUpdated");
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "45",
-						` app id condition failed msg_id 33 case 0: ==> ${
-							(app_id, JSON.stringify(data.app_id))
-						}`,
-					);
+					log.sys("app id condition failed msg_id 33 case 0", {
+						app_id,
+						data_app_id: JSON.stringify(data.app_id),
+					});
 				}
 				break;
 			case 1:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "46",
-					` frim_Update_Info_Handler msg_id 33 case 1: in progress with another user ==> ${
-						(app_id == data?.ota_app_id, data.ota_app_id)
-					}`,
+				log.sys(
+					"frim_Update_Info_Handler msg_id 33 case 1: in progress with another user",
+					`${(app_id == data?.ota_app_id, data.ota_app_id)}`,
 				);
 				if (PRODUCT_TYPE !== "5") {
 					if (PRODUCT_TYPE == "5" && app_id == data.app_id) {
@@ -781,88 +572,52 @@ export const frim_Update_Info_Handler = async (data) => {
 
 				break;
 			case 4:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "47",
-					` frim_Update_Info_Handler msg_id 33 case 4: update is canceled by device`,
-				);
+				log.sys("frim_Update_Info_Handler msg_id 33 case 4: update is canceled by device");
 				toastShow(Globalstrings.softwareUpdateFailed);
 				OTA_Inprogress = false;
 				EventEmitter.emit("otaState", currentUpdateIndex, "NotUpdated");
 				break;
 			default:
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "48",
-					` frim_Update_Info_Handler msg_id 33 case: default condition ==> ${
-						(data?.Status, app_id, data?.app_id)
-					}`,
-				);
+				log.sys("frim_Update_Info_Handler msg_id 33 case: default condition", {
+					Status: data?.Status,
+					app_id,
+					data_app_id: data?.app_id,
+				});
 				toastShow(Globalstrings.softwareUpdateFailed);
 				OTA_Inprogress = false;
 				EventEmitter.emit("otaState", currentUpdateIndex, "NotUpdated");
 		}
 	} else {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "49",
-			` frim_Update_Info_Handler msg_id 33 no device available ${
-				(data?.Status, app_id, data?.app_id)
-			}`,
-		);
+		log.sys("frim_Update_Info_Handler msg_id 33 no device available", {
+			Status: data?.Status,
+			app_id,
+			data_app_id: data?.app_id,
+		});
 	}
 };
 
 const reqResponse_Func = (deviceID, segmentNumber) => {
 	if (isQueryInitiated) {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "50",
-			` reqResponse_Func querry already initiated ${isQueryInitiated}`,
-		);
+		log.sys("reqResponse_Func querry already initiated", isQueryInitiated);
 	} else {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "51",
-			` reqResponse_Func timmer called for ${query_Recovery_Time / 1000 + " seconds"}`,
-		);
+		log.sys("reqResponse_Func timmer called for", query_Recovery_Time / 1000);
 		query_Recovery = setTimeout(async () => {
 			noResp_from_device_alert(deviceID);
 			let { frame } = await binary_download_data_msg_query();
 			sendMessage(frame, deviceID)
 				.then((res) => {
 					isQueryInitiated = true;
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "52",
-						` reqResponse_Func : querry sent ==> ${(deviceID, res)}`,
-					);
+					log.sys("reqResponse_Func: querry sent", { deviceID, res });
 				})
 				.catch((err) => {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "53",
-						` reqResponse_Func : querry Send failed ==> ${(deviceID, err)}`,
-					);
+					log.err("reqResponse_Func: querry Send failed", err);
 				});
 		}, query_Recovery_Time);
 	}
 };
 
 const noResp_from_device_alert = async (deviceID) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "55",
-		` noResp_from_device_alert timmer called for ==> ${query_Recovery_Time / 1000 + " seconds"}`,
-	);
+	log.sys("noResp_from_device_alert timmer called for", query_Recovery_Time / 1000);
 	const [All_Devices] = await Promise.all([getAllDeviceList()]);
 	var selectedDevice = All_Devices?.findIndex(function (element) {
 		return element?.serial_no == deviceID;
@@ -876,12 +631,7 @@ const noResp_from_device_alert = async (deviceID) => {
 
 // message id 37 response (ignore previous requested segments)
 export const Bin_Download_Msg_Handler = async (data) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "55",
-		` Bin_Download_Msg_Handler msg_id 37 resp ==> ${data}`,
-	);
+	log.sys("Bin_Download_Msg_Handler msg_id 37 resp", data);
 	if (app_id == data.app_id) {
 		clearTimeout(query_Recovery);
 		clearTimeout(noResp_from_device);
@@ -889,36 +639,22 @@ export const Bin_Download_Msg_Handler = async (data) => {
 			case 0:
 				//No update in progress // querry notify
 				isQueryInitiated = false;
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "56",
-					` Bin_Download_Msg_Handler msg_id 37 case 0: no update in progress  ${
-						"isQueryInitiated = " + isQueryInitiated
-					}`,
+				log.sys(
+					"Bin_Download_Msg_Handler msg_id 37 case 0: no update in progress",
+					isQueryInitiated,
 				);
 				break;
 			case 1:
 				// segment reached success
 				if (isQueryInitiated == false) {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "57",
-						` Bin_Download_Msg_Handler msg_id 37 case 1: segment reached success `,
-					);
+					log.sys("Bin_Download_Msg_Handler msg_id 37 case 1: segment reached success");
 					"isQueryInitiated = " + isQueryInitiated, check_OTA_Resp(true, data.serial_no);
 				}
 				break;
 			case 2:
 				//update in progress // querry notify
 				isQueryInitiated = false;
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "58",
-					` Bin_Download_Msg_Handler msg_id 37 case 2: update in progress `,
-				);
+				log.sys("Bin_Download_Msg_Handler msg_id 37 case 2: update in progress");
 				if (queryTrancat == data?.transactionBit) {
 					retryQuerryCount += 1;
 				}
@@ -931,47 +667,25 @@ export const Bin_Download_Msg_Handler = async (data) => {
 					deviceID = All_Devices[currentUpdateIndex].serial_no;
 					app_id = All_Devices[currentUpdateIndex].app_id;
 					var LatestBuildNumber = await getAsyncStorage("LatestBuildNumber");
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "59",
-						` Bin_Download_Msg_Handler msg_id 37 case 2: LatestBuildNumber local ==> ${
-							(currentUpdateIndex, LatestBuildNumber, All_Devices)
-						} `,
+					log.sys(
+						"Bin_Download_Msg_Handler msg_id 37 case 2: LatestBuildNumber local",
+						{ currentUpdateIndex, LatestBuildNumber, All_Devices },
 					);
 					retrieve_binData(LatestBuildNumber)
 						.then((binData) => {
 							decoded_bin = binData;
 							binLength = binData.length;
-							saveConsole(
-								LOG_TYPE[0],
-								CONSOLE_MODE[6],
-								MODULE_NUMBER[3] + "60",
-								` Bin_Download_Msg_Handler msg_id 37 case 2: binLength ==> ${binLength} `,
-							);
+							log.sys("Bin_Download_Msg_Handler msg_id 37 case 2: binLength", binLength);
 							// compPreviousQuerrySegment = data?.next_seg_num_req;
 							resumeOTA_SendMessage(data?.next_seg_num_req, binData.length, deviceID);
 						})
 						.catch((err) => {
-							saveConsole(
-								LOG_TYPE[2],
-								CONSOLE_MODE[6],
-								MODULE_NUMBER[3] + "61",
-								` Bin_Download_Msg_Handler msg_id 37 case 2: Error requiring bin ==>  ${JSON.stringify(
-									LatestBuildNumber,
-									err,
-								)} `,
-							);
+							log.err("Bin_Download_Msg_Handler msg_id 37 case 2: requiring bin", err);
 							toastShow(Globalstrings.retryDownloadingTheFirmware);
 							EventEmitter.emit("otaState", currentUpdateIndex, "NotUpdated");
 						});
 				} else {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "62",
-						` Bin_Download_Msg_Handler msg_id 37 case 2: no device available`,
-					);
+					log.sys("Bin_Download_Msg_Handler msg_id 37 case 2: no device available");
 				}
 				break;
 			case 3:
@@ -982,131 +696,77 @@ export const Bin_Download_Msg_Handler = async (data) => {
 				});
 				if (selectedDevice != -1) {
 					currentUpdateIndex = selectedDevice;
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "63",
-						` Bin_Download_Msg_Handler msg_id 37 case 3: frame failed ${
-							(OTA_Index, JSON.stringify(All_Devices))
-						}`,
-					);
+					log.sys("Bin_Download_Msg_Handler msg_id 37 case 3: frame failed", {
+						OTA_Index,
+						All_Devices: JSON.stringify(All_Devices),
+					});
 					deviceID = All_Devices[currentUpdateIndex].serial_no;
 					app_id = All_Devices[currentUpdateIndex].app_id;
 					PacketprintOTALog();
 					// Request OTA data from device
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "64",
-						` Bin_Download_Msg_Handler msg_id 37 case 3: compare previous failed segment ==> ${
-							compPreviousFailedSegment != data?.next_seg_num_req
-						}`,
+					log.sys(
+						"Bin_Download_Msg_Handler msg_id 37 case 3: compare previous failed segment",
+						compPreviousFailedSegment != data?.next_seg_num_req,
 					);
 					if (compPreviousFailedSegment != data?.next_seg_num_req) {
 						let { frame } = await binary_download_data_msg_query();
 						compPreviousFailedSegment = data?.next_seg_num_req;
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE[6],
-							MODULE_NUMBER[3] + "65",
-							` Bin_Download_Msg_Handler msg_id 37 case 3: query request sent for msg_id 37 frame ==> ${JSON.stringify(
-								frame,
-								deviceID,
-							)}`,
+						log.sys(
+							"Bin_Download_Msg_Handler msg_id 37 case 3: query request sent for msg_id 37 frame",
+							{ frame, deviceID },
 						);
 						sendMessage(frame, deviceID)
 							.then((res) => {
 								isQueryInitiated = true;
-								saveConsole(
-									LOG_TYPE[0],
-									CONSOLE_MODE[6],
-									MODULE_NUMBER[3] + "66",
-									` Bin_Download_Msg_Handler msg_id 37 case 3: querry sent  ${(deviceID, res)}`,
-								);
+								log.sys("Bin_Download_Msg_Handler msg_id 37 case 3: querry sent", { deviceID, res });
 							})
 							.catch((err) => {
-								saveConsole(
-									LOG_TYPE[2],
-									CONSOLE_MODE[6],
-									MODULE_NUMBER[3] + "67",
-									` Bin_Download_Msg_Handler msg_id 37 case 3: querry Send failed  ${(deviceID, err)}`,
-								);
+								log.err("Bin_Download_Msg_Handler msg_id 37 case 3: querry Send failed", err);
 							});
 					} else {
-						saveConsole(
-							LOG_TYPE[2],
-							CONSOLE_MODE[6],
-							MODULE_NUMBER[3] + "68",
-							` Bin_Download_Msg_Handler msg_id 37 case 3: segment failed compPreviousSegment != data?.next_seg_num_req ==>   ${
-								compPreviousSegment != data?.next_seg_num_req
-							}`,
+						log.sys(
+							"Bin_Download_Msg_Handler msg_id 37 case 3: segment failed compPreviousSegment != data?.next_seg_num_req",
+							compPreviousSegment != data?.next_seg_num_req,
 						);
 					}
 				} else {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "69",
-						` Bin_Download_Msg_Handler msg_id 37 case 2 no device available `,
-					);
+					log.sys("Bin_Download_Msg_Handler msg_id 37 case 2 no device available");
 				}
 				break;
 			case 4:
 				//segment mismatch
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "70",
-					` Bin_Download_Msg_Handler msg_id 37 case 4: segment mismatch ==>   ${data?.next_seg_num_req}`,
+				log.sys(
+					"Bin_Download_Msg_Handler msg_id 37 case 4: segment mismatch",
+					data?.next_seg_num_req,
 				);
 				PacketprintOTALog();
 				if (compPreviousSegment != data?.next_seg_num_req) {
 					compPreviousSegment = data?.next_seg_num_req;
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "71",
-						` Bin_Download_Msg_Handler msg_id 37 case 4: compare previous version ==> ${data?.next_seg_num_req}`,
+					log.sys(
+						"Bin_Download_Msg_Handler msg_id 37 case 4: compare previous version",
+						data?.next_seg_num_req,
 					);
 					resumeOTA_SendMessage(data?.next_seg_num_req);
 				} else {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "72",
-						` Bin_Download_Msg_Handler 37 case 4: segment mismatch compPreviousSegment != data?.next_seg_num_req ==> ${
-							(compPreviousSegment != data?.next_seg_num_req,
-							compPreviousSegment,
-							data?.next_seg_num_req)
-						}`,
+					log.sys(
+						"Bin_Download_Msg_Handler 37 case 4: segment mismatch compPreviousSegment != data?.next_seg_num_req",
+						{ mismatch: compPreviousSegment != data?.next_seg_num_req, compPreviousSegment, next_seg_num_req: data?.next_seg_num_req },
 					);
 				}
 				break;
 			case 5:
 				//app id mismatch
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "73",
-					` Bin_Download_Msg_Handler msg_id 37 case 5: app id mismatch ==> ${data}`,
-				);
+				log.sys("Bin_Download_Msg_Handler msg_id 37 case 5: app id mismatch", data);
 				OTA_Inprogress = false;
 				break;
 			default:
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "74",
-					` Bin_Download_Msg_Handler msg_id 37 case default: ${data}`,
-				);
+				log.sys("Bin_Download_Msg_Handler msg_id 37 case default", data);
 		}
 	} else {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "75",
-			` Bin_Download_Msg_Handler msg_id 37 app id condition failed: ${(app_id, data?.app_id)}`,
-		);
+		log.sys("Bin_Download_Msg_Handler msg_id 37 app id condition failed", {
+			app_id,
+			data_app_id: data?.app_id,
+		});
 		OTA_Inprogress = false;
 		EventEmitter.emit("otaState", currentUpdateIndex, "NotUpdated");
 	}
@@ -1114,12 +774,7 @@ export const Bin_Download_Msg_Handler = async (data) => {
 
 // message id 38 response
 export const updated_firm_status_handler = async (data) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "76",
-		` updated_firm_status_handler msg_id 38 resp ==> ${JSON.stringify(data)}`,
-	);
+	log.sys("updated_firm_status_handler msg_id 38 resp", data);
 	clearTimeout(query_Recovery);
 	clearTimeout(noResp_from_device);
 	returnDefults(false, "updated_firm_status_handler");
@@ -1127,28 +782,18 @@ export const updated_firm_status_handler = async (data) => {
 	let selectedDevice = All_Devices?.findIndex(function (element) {
 		return element?.serial_no == data.serial_no;
 	});
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "77",
-		` updated_firm_status_handler All_Devices msg_id 38 resp ==> ${JSON.stringify(All_Devices)}`,
-	);
+	log.sys("updated_firm_status_handler All_Devices msg_id 38 resp", All_Devices);
 	if (selectedDevice != -1) {
 		currentUpdateIndex = selectedDevice;
 		deviceID = All_Devices[currentUpdateIndex]?.serial_no;
 		app_id = All_Devices[currentUpdateIndex]?.app_id;
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "78",
-			`updated_firm_status_handler msg_id 38 resp ==> ${JSON.stringify({
-				data,
-				currentUpdateIndex,
-				deviceID,
-				app_id,
-				All_Devices,
-			})}`,
-		);
+		log.sys("updated_firm_status_handler msg_id 38 resp", {
+			data,
+			currentUpdateIndex,
+			deviceID,
+			app_id,
+			All_Devices,
+		});
 
 		switch (data?.status) {
 			case 0:
@@ -1156,12 +801,7 @@ export const updated_firm_status_handler = async (data) => {
 					All_Devices[currentUpdateIndex]?.build_number < data?.build_number &&
 					data.serial_no == All_Devices[currentUpdateIndex].serial_no
 				) {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "79",
-						` updated_firm_status_handler msg_id 38 case 0: bin update success`,
-					);
+					log.sys("updated_firm_status_handler msg_id 38 case 0: bin update success");
 					try {
 						EventEmitter.emit("otaState", currentUpdateIndex, "Updated", data?.build_number);
 
@@ -1187,12 +827,7 @@ export const updated_firm_status_handler = async (data) => {
 						await setAsyncStorage(["OTA_Resume_status"], ["false"], "38 resp case 0 ");
 						deviceVersionUpdateAPI(data.serial_no, data.cur_firm_vrs, data.build_number);
 					} catch (e) {
-						saveConsole(
-							LOG_TYPE[2],
-							CONSOLE_MODE[6],
-							MODULE_NUMBER[3] + "80",
-							` updated_firm_status_handler msg_id 38 case 0 update error ==> ${e}`,
-						);
+						log.err("updated_firm_status_handler msg_id 38 case 0 update", e);
 					}
 					firmwareAutoUpdateCheck(
 						All_Devices[currentUpdateIndex]?.serial_no,
@@ -1200,109 +835,63 @@ export const updated_firm_status_handler = async (data) => {
 						All_Devices,
 					);
 				} else {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "81",
-						` updated_firm_status_handler msg_id 38 case 0 build_number < data.build_number ==> ${
-							(All_Devices[currentUpdateIndex]?.build_number < data?.build_number,
-							data.serial_no == All_Devices[currentUpdateIndex]?.serial_no)
-						}`,
+					log.sys(
+						"updated_firm_status_handler msg_id 38 case 0 build_number < data.build_number",
+						{ buildOutdated: All_Devices[currentUpdateIndex]?.build_number < data?.build_number, serialMatch: data.serial_no == All_Devices[currentUpdateIndex]?.serial_no },
 					);
 				}
 				break;
 			case 1:
 				if (All_Devices[currentUpdateIndex]?.app_id == data.app_id) {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "82",
-						` updated_firm_status_handler msg_id 38 case 1: update already in progress `,
-					);
+					log.sys("updated_firm_status_handler msg_id 38 case 1: update already in progress");
 					OTA_Inprogress = true;
 					querryOTA_Status(All_Devices[currentUpdateIndex]?.serial_no);
 				} else {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "83",
-						` app id condition failed msg_id 38 case 1: ${
-							(All_Devices[currentUpdateIndex]?.app_id, data.app_id)
-						}`,
+					log.sys(
+						"app id condition failed msg_id 38 case 1",
+						{ app_id: All_Devices[currentUpdateIndex]?.app_id, dataAppId: data.app_id },
 					);
 				}
 				break;
 			case 2:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "84",
-					` msg_id 38 case 2 boot partition failed`,
-				);
+				log.sys("msg_id 38 case 2 boot partition failed");
 				EventEmitter.emit("otaState", currentUpdateIndex, "NotUpdated");
 				toastShow("Update failed please try again later");
 				break;
 			case 3:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "85",
-					` msg_id 38 case 3 ota update handle fail`,
-				);
+				log.sys("msg_id 38 case 3 ota update handle fail");
 				EventEmitter.emit("otaState", currentUpdateIndex, "NotUpdated");
 				toastShow("Update failed please try again later");
 				break;
 			case 4:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "86",
-					` msg_id 38 case 5 invalid binary (fallback to old vers)`,
-				);
+				log.sys("msg_id 38 case 5 invalid binary (fallback to old vers)");
 				EventEmitter.emit("otaState", currentUpdateIndex, "NotUpdated");
 				toastShow("Update failed please try again later");
 				break;
 			case 5:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "87",
-					` msg_id 38 case 5 unkown failure`,
-				);
+				log.sys("msg_id 38 case 5 unkown failure");
 				EventEmitter.emit("otaState", currentUpdateIndex, "NotUpdated");
 				toastShow("Update failed please try again later");
 				break;
 			case 6:
 				if (All_Devices[currentUpdateIndex]?.app_id == data.app_id) {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "88",
-						` updated_firm_status_handler msg_id 38 case 6: power failure resp FirmwareAutoUpload ==>`,
+					log.sys(
+						"updated_firm_status_handler msg_id 38 case 6: power failure resp FirmwareAutoUpload",
 					);
 					// Request OTA data from device
 					OTA_Inprogress = true;
 					EventEmitter.emit("otaState", currentUpdateIndex, "Inprogress");
 					querryOTA_Status(All_Devices[currentUpdateIndex]?.serial_no);
 				} else {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "89",
-						` updated_firm_status_handler msg_id 38 case 6: power failure resp FirmwareAutoUpload ==> ${
-							(All_Devices[currentUpdateIndex]?.app_id, data.app_id)
-						}`,
+					log.sys(
+						"updated_firm_status_handler msg_id 38 case 6: power failure resp FirmwareAutoUpload",
+						{ app_id: All_Devices[currentUpdateIndex]?.app_id, data_app_id: data.app_id },
 					);
 				}
 				break;
 			case 7:
 				if (All_Devices[currentUpdateIndex]?.app_id == data.app_id) {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "90",
-						` updated_firm_status_handler msg_id 38 case 7: no update in progress ==>`,
-					);
+					log.sys("updated_firm_status_handler msg_id 38 case 7: no update in progress");
 					//check if firmware file is available and update
 					OTA_Inprogress = false;
 					EventEmitter.emit("otaState", currentUpdateIndex, "NotUpdated");
@@ -1312,54 +901,24 @@ export const updated_firm_status_handler = async (data) => {
 						"updated_firm_status_handler " + otaLog,
 					);
 				} else {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "91",
-						` updated_firm_status_handler msg_id 38 case 7: no update in progress ==> ${
-							(All_Devices[currentUpdateIndex]?.app_id, data.app_id)
-						}`,
-					);
+					log.sys("updated_firm_status_handler msg_id 38 case 7: no update in progress", {
+						app_id: All_Devices[currentUpdateIndex]?.app_id,
+						data_app_id: data.app_id,
+					});
 				}
 				break;
 			case 8:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "92",
-					` updated_firm_status_handler msg_id 38 case 8: cur_frim_vers version ${JSON.stringify(
-						data,
-					)}`,
-				);
+				log.sys("updated_firm_status_handler msg_id 38 case 8: cur_frim_vers version", data);
 				break;
 			default:
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "93",
-					` msg_id 38 case default: ${data}`,
-				);
+				log.sys("msg_id 38 case default", data);
 		}
 	} else {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "94",
-			` updated_firm_status_handler msg_id 38 no device available`,
-		);
+		log.sys("updated_firm_status_handler msg_id 38 no device available");
 	}
 };
 export const deviceVersionUpdateAPI = (serial_no, cur_firm_vrs, build_number) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "95",
-		`deviceVersionUpdateAPI params ==> ${JSON.stringify({
-			serial_no,
-			cur_firm_vrs,
-			build_number,
-		})}`,
-	);
+	log.sys("deviceVersionUpdateAPI params", { serial_no, cur_firm_vrs, build_number });
 	var cur_firm_vrs_str = cur_firm_vrs.toString();
 	let deviceVersionUpdate_data = {
 		serial_no: serial_no,
@@ -1371,12 +930,7 @@ export const deviceVersionUpdateAPI = (serial_no, cur_firm_vrs, build_number) =>
 			if (resp?.status == "success") {
 			} else if (resp.status_code == 1001) {
 				// serialNumberUnauthorisedByServer(data?.serial_no);
-				saveConsole(
-					infoLog,
-					fileName,
-					"serialNumberUnauthorisedByServer called by API ",
-					data?.serial_no,
-				);
+				log.sys("serialNumberUnauthorisedByServer called by API", data?.serial_no);
 			} else {
 				api_buffer_storage({ data: deviceVersionUpdate_data, id: 6 });
 			}
@@ -1387,83 +941,57 @@ export const deviceVersionUpdateAPI = (serial_no, cur_firm_vrs, build_number) =>
 };
 
 const firmwareAutoUpdateCheck = async (serial_no, index, All_Devices) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "97",
-		` firmwareAutoUpdateCheck params ==> ${
-			(JSON.stringify({ serial_no, index, All_Devices, All_Devices }), All_Devices.length)
-		}`,
-	);
+	log.sys("firmwareAutoUpdateCheck params", {
+		serial_no,
+		index,
+		All_Devices,
+		All_Devices_length: All_Devices.length,
+	});
 	const [loginState] = await Promise.all([getLoginState()]);
 	if (serial_no != undefined) {
 		for (let i = 0; i <= All_Devices?.length; i++) {
 			if (All_Devices[i]?.update_Status == "NotUpdated") {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "98",
-					` index, All_Devices[i]?.update_Status ==> ${JSON.stringify(
-						i,
-						All_Devices[i]?.update_Status,
-						loginState?.userDetails?.firmwareAutoUpload,
-					)}`,
-				);
+				log.sys("index, All_Devices[i]?.update_Status", {
+					i,
+					update_Status: All_Devices[i]?.update_Status,
+					firmwareAutoUpload: loginState?.userDetails?.firmwareAutoUpload,
+				});
 				if (loginState?.userDetails?.firmwareAutoUpload) {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "99",
-						` new update available ==> ${
-							(All_Devices[i]?.update_Status, JSON.stringify(All_Devices))
-						}`,
-					);
+					log.sys("new update available", {
+						update_Status: All_Devices[i]?.update_Status,
+						All_Devices: JSON.stringify(All_Devices),
+					});
 					start_OTA_Upload(1, All_Devices[i]?.serial_no, i);
 					break;
 				} else {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "100",
-						` new update showSwfUpdateAlert called ${
-							(All_Devices[i]?.update_Status, JSON.stringify(All_Devices))
-						}`,
-					);
+					log.sys("new update showSwfUpdateAlert called", {
+						update_Status: All_Devices[i]?.update_Status,
+						All_Devices: JSON.stringify(All_Devices),
+					});
 				}
 			} else {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "101",
-					` new update firmwareAutoUpdateCheck condition failed ==> ${All_Devices[i]?.update_Status} Index ==> ${i}`,
-				);
+				log.sys("new update firmwareAutoUpdateCheck condition failed Index", {
+					update_Status: All_Devices[i]?.update_Status,
+					i,
+				});
 			}
 		}
 	} else {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "102",
-			` firmwareAutoUpdateCheck device id,, All_Devices.length ==> ${
-				(serial_no, All_Devices.length)
-			}`,
-		);
+		log.sys("firmwareAutoUpdateCheck device id, All_Devices.length", {
+			serial_no,
+			All_Devices_length: All_Devices.length,
+		});
 	}
 };
 
 // message id 11 factory defaults
 export const updateDeviceVersionOnConnectivity = async (factoryDefaultsData) => {
 	const [All_Devices, userDetails] = await Promise.all([getAllDeviceList(), getUserDetails()]);
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "103",
-		`updateDeviceVersionOnConnectivity FUNCTION: ${JSON.stringify({
-			All_Devices,
-			userDetails,
-			factoryDefaultsData,
-		})}`,
-	);
+	log.sys("updateDeviceVersionOnConnectivity FUNCTION", {
+		All_Devices,
+		userDetails,
+		factoryDefaultsData,
+	});
 
 	let selectedDevice = All_Devices?.findIndex(function (element) {
 		return element?.serial_no == factoryDefaultsData.serial_no;
@@ -1501,12 +1029,7 @@ export const updateDeviceVersionOnConnectivity = async (factoryDefaultsData) => 
 
 // *****  OTA Alerts  *****
 export const downloadBinFile = async () => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "104",
-		` downloadBinFile function called `,
-	);
+	log.sys("downloadBinFile function called");
 
 	DialogService.show({
 		model: 3,
@@ -1514,21 +1037,11 @@ export const downloadBinFile = async () => {
 		desc: "FirmWare update availabe click Ok for download",
 		but1Text: Globalstrings.cancel,
 		but1Func: () => {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[3] + "105",
-				` downloadBinFile cancel is pressed `,
-			);
+			log.sys("downloadBinFile cancel is pressed");
 		},
 		but2Text: Globalstrings.Update,
 		but2Func: () => {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[3] + "106",
-				` downloadBinFile Ok is pressed `,
-			);
+			log.sys("downloadBinFile Ok is pressed");
 		},
 	});
 
@@ -1567,18 +1080,13 @@ export const showSwfUpdateAlert = async (
 	equalVersionUpdateFlag,
 ) => {
 	try {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "107",
-			` showSwfUpdateAlert function called ${JSON.stringify(
-				segmentNumber,
-				deviceID,
-				deviceIndex,
-				deviceName,
-				equalVersionUpdateFlag,
-			)} `,
-		);
+		log.sys("showSwfUpdateAlert function called", {
+			segmentNumber,
+			deviceID,
+			deviceIndex,
+			deviceName,
+			equalVersionUpdateFlag,
+		});
 
 		returnDefults(false, "showSwfUpdateAlert");
 
@@ -1599,7 +1107,7 @@ export const showSwfUpdateAlert = async (
 			},
 		});
 	} catch (error) {
-		saveConsole(`Error in Firmware Update Popup: ${error}`);
+		log.err("in Firmware Update Popup", error);
 	}
 };
 
@@ -1607,33 +1115,18 @@ const binUpdateOnCancel = async (deviceIndex) => {
 	OTA_Inprogress = false;
 	EventEmitter.emit("otaState", deviceIndex, "NotUpdated");
 	await setAsyncStorage(["OTA_Resume_status"], ["false"], "binUpdateOnCancel " + otaLog);
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "108",
-		` showSwfUpdateAlert Cancel Pressed`,
-	);
+	log.sys("showSwfUpdateAlert Cancel Pressed");
 };
 
 //commented on 20-06-2023 and removed 2 socket for OTA
 
 export const getTotSegmentNumber = () => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "109",
-		` getTotSegmentNumber ${numberOfSegmentstoSend}`,
-	);
+	log.sys("getTotSegmentNumber", numberOfSegmentstoSend);
 	return numberOfSegmentstoSend;
 };
 
 export const getCurrSegmentNumber = () => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "110",
-		` getCurrSegmentNumber ${sentSegmentNumber}`,
-	);
+	log.sys("getCurrSegmentNumber", sentSegmentNumber);
 	return sentSegmentNumber;
 };
 
@@ -1654,60 +1147,30 @@ const querryOTA_Status = async (serial_no, isAutoRetry) => {
 		if (isAutoRetry) {
 			queryTrancat = trancact;
 		}
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "111",
-			` querryOTA_Status query request sent to serial number ==>  ${JSON.stringify(
-				frame,
-				serial_no,
-			)}`,
-		);
+		log.sys("querryOTA_Status query request sent to serial number", { frame, serial_no });
 		await retryDelay(5000);
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "112",
-			` after querry delay   ${new Date().getTime()}`,
-		);
+		log.sys("after querry delay", new Date().getTime());
 
 		sendMessage(frame, serial_no)
 			.then((res) => {
 				isQueryInitiated = true;
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "113",
-					` querryOTA_Status querry sent success   ${JSON.stringify(res)}`,
-				);
+				log.sys("querryOTA_Status querry sent success", res);
 				EventEmitter.emit("otaState", currentUpdateIndex, "Inprogress");
 			})
 			.catch((err) => {
 				EventEmitter.emit("otaState", currentUpdateIndex, "NotUpdated");
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "114",
-					` querryOTA_Status querry Sent Failed   ${err}`,
-				);
+				log.err("querryOTA_Status querry Sent Failed", err);
 			});
 	} else {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "115",
-			` querryOTA_Status no device available `,
-		);
+		log.sys("querryOTA_Status no device available");
 	}
 };
 
 export const update_Inprogress = async (All_Devices, deviceIndex, serial_no) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "116",
-		` update_Inprogress function called ${(JSON.stringify(All_Devices), deviceIndex)}`,
-	);
+	log.sys("update_Inprogress function called", {
+		All_Devices: JSON.stringify(All_Devices),
+		deviceIndex,
+	});
 
 	DialogService.show({
 		model: 3,
@@ -1720,12 +1183,10 @@ export const update_Inprogress = async (All_Devices, deviceIndex, serial_no) => 
 		but1Text: Globalstrings.cancel,
 		but1Func: () => {
 			binUpdateOnCancel(deviceIndex);
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[3] + "117",
-				` update_Inprogress Cancel Pressed ${(JSON.stringify(All_Devices), deviceIndex)}`,
-			);
+			log.sys("update_Inprogress Cancel Pressed", {
+				All_Devices: JSON.stringify(All_Devices),
+				deviceIndex,
+			});
 		},
 		but2Text: Globalstrings.Update,
 		but2Func: () => {
@@ -1766,12 +1227,7 @@ export const update_Inprogress = async (All_Devices, deviceIndex, serial_no) => 
 const onpress_update_Inprogress = async (deviceIndex, serial_no) => {
 	var LatestBuildNumber = await getAsyncStorage("LatestBuildNumber");
 	const [All_Devices] = await Promise.all([getAllDeviceList()]);
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "118",
-		` onpress_update_Inprogress versionToBeUpdated local ==>  ${LatestBuildNumber}`,
-	);
+	log.sys("onpress_update_Inprogress versionToBeUpdated local", LatestBuildNumber);
 	var selectedDevice = All_Devices?.findIndex(function (element) {
 		return element?.serial_no == serial_no;
 	});
@@ -1780,31 +1236,16 @@ const onpress_update_Inprogress = async (deviceIndex, serial_no) => {
 			.then((binData) => {
 				decoded_bin = binData;
 				binLength = binData.length;
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "119",
-					` onpress_update_Inprogress binLength 2 ==>  ${binLength}`,
-				);
+				log.sys("onpress_update_Inprogress binLength 2", binLength);
 				frimwareUpdateFunc(binData.length, 1, deviceIndex, LatestBuildNumber);
 			})
 			.catch((err) => {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "120",
-					` onpress_update_Inprogress Error in bin file require ==>  ${err}`,
-				);
+				log.err("onpress_update_Inprogress in bin file require", err);
 				toastShow(Globalstrings.retryDownloadingTheFirmware);
 				EventEmitter.emit("otaState", deviceIndex, "NotUpdated");
 			});
 	} else {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "121",
-			` Bin_Download_Msg_Handler msg_id 37 case 2: no device available`,
-		);
+		log.sys("Bin_Download_Msg_Handler msg_id 37 case 2: no device available");
 	}
 };
 
@@ -1834,12 +1275,7 @@ const firmUpdateFailed = async () => {
 
 			but2Text: Globalstrings.ok,
 			but2Func: async () => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "122",
-					` firmUpdateFailed Ok Pressed`,
-				);
+				log.sys("firmUpdateFailed Ok Pressed");
 			},
 		});
 
@@ -1866,12 +1302,7 @@ const firmUpdateFailed = async () => {
 		//  ]
 		// );
 	} else {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "123",
-			` firmUpdateFailed no device available`,
-		);
+		log.sys("firmUpdateFailed no device available");
 	}
 };
 
@@ -1934,27 +1365,22 @@ const returnDefults = (onProgressStatus, funcName) => {
 	lastnumfor4k = 0;
 	segmentSizefor4k;
 	build_number;
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "124",
-		` returnDefults ${JSON.stringify({
-			OTA_Inprogress: OTA_Inprogress,
-			retryQuerryCount: retryQuerryCount,
-			sentSegmentNumber: sentSegmentNumber,
-			lastnum: lastnum,
-			resp_state: resp_state,
-			resp_wait: resp_wait,
-			compPreviousSegment: compPreviousSegment,
-			singePacketCycleLog: singePacketCycleLog,
-			compPreviousFailedSegment: compPreviousFailedSegment,
-			compPreviousQuerrySegment: compPreviousQuerrySegment,
-			isOTAInprogres: isOTAInprogres,
-			isManualUpdate: isManualUpdate,
-			lastnumfor4k: lastnumfor4k,
-			segmentSizefor4k: segmentSizefor4k,
-			segmentSizefor4k: segmentSizefor4k,
-			build_number: build_number,
-		})}`,
-	);
+	log.sys("returnDefults", {
+		OTA_Inprogress: OTA_Inprogress,
+		retryQuerryCount: retryQuerryCount,
+		sentSegmentNumber: sentSegmentNumber,
+		lastnum: lastnum,
+		resp_state: resp_state,
+		resp_wait: resp_wait,
+		compPreviousSegment: compPreviousSegment,
+		singePacketCycleLog: singePacketCycleLog,
+		compPreviousFailedSegment: compPreviousFailedSegment,
+		compPreviousQuerrySegment: compPreviousQuerrySegment,
+		isOTAInprogres: isOTAInprogres,
+		isManualUpdate: isManualUpdate,
+		lastnumfor4k: lastnumfor4k,
+		segmentSizefor4k: segmentSizefor4k,
+		segmentSizefor4k: segmentSizefor4k,
+		build_number: build_number,
+	});
 };

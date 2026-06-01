@@ -1,5 +1,5 @@
 import moment from "moment-timezone";
-import { getDateInTimezone, saveConsole } from "@packages/shared";
+import { getDateInTimezone, log } from "@packages/shared";
 
 const DURATION_UNITS = ["sec", "min", "hr", "day", "month", "year"];
 const conversionFactors = [60, 60, 24, 30, 12];
@@ -338,7 +338,7 @@ const getSequentialWeekKey = (monthStart, offset, region) => {
 			"0",
 		)} ${getMonthNameInTimezone(weekStartObj.month)}`;
 	} catch (e) {
-		saveConsole("Error generating week key:", e);
+		log.err("GENERATE WEEK KEY", e);
 		throw e;
 	}
 };
@@ -387,7 +387,7 @@ export const getMonthsList = (region = "UTC", installationEpoch) => {
 	try {
 		Intl.DateTimeFormat("en-US", { timeZone: region });
 	} catch (e) {
-		saveConsole(`Invalid timezone getMonthsList: ${region}`);
+		log.err("Invalid timezone getMonthsList", region);
 		region = "UTC";
 	}
 
@@ -529,7 +529,7 @@ export const getDayStartEpoch = (epoch, region = "UTC") => {
 	try {
 		Intl.DateTimeFormat("en-US", { timeZone: region });
 	} catch (e) {
-		saveConsole(`Invalid timezone getDayStartEpoch: ${region}`);
+		log.err("Invalid timezone getDayStartEpoch", region);
 		region = "UTC";
 	}
 
@@ -544,7 +544,7 @@ export const getDayEndEpoch = (epoch, region = "UTC") => {
 	try {
 		Intl.DateTimeFormat("en-US", { timeZone: region });
 	} catch (e) {
-		saveConsole(`Invalid timezone getDayEndEpoch: ${region}`);
+		log.err("Invalid timezone getDayEndEpoch", region);
 		region = "UTC";
 	}
 

@@ -34,11 +34,9 @@ import LottieView from "lottie-react-native";
 import { BlurView } from "@react-native-community/blur";
 import withPreventDoubleClick from "../Application_Configuration_Modules/commonScreen/withPreventDoubleClick";
 import {
-	CONSOLE_MODE,
-	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { elementProps, saveConsole } from "@packages/shared";
+import { elementProps, log } from "@packages/shared";
 import {
 	DeviceConfigurationButtons,
 	DeviceFactoryResetButton,
@@ -132,12 +130,7 @@ const Settings = ({ route, navigation }) => {
 
 	useEffect(() => {
 		dyn_version_check_API();
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[8] + "4",
-			`Data: ${JSON.stringify(associative_devices)}`,
-		);
+		log.sys("Data", associative_devices);
 	}, [route.params]);
 
 	useEffect(() => {

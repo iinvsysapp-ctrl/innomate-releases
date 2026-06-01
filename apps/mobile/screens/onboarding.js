@@ -37,10 +37,10 @@ const OnBoarding_Screen = ({ navigation }) => {
 	const backPressCountRef = useRef(0);
 	const backTimerRef = useRef(null);
 	const { theme } = useTheme();
-	const encoded = route.params?.config;
-	const config = JSON.parse(decodeURIComponent(encoded));
+	// const encoded = route.params?.config;
+	// const config = JSON.parse(decodeURIComponent(encoded));
 
-	console.error("Onboarding Config:", config);
+	// console.error("Onboarding Config:", config);
 
 	// Memoized onboarding data
 	const onboardingData = useMemo(

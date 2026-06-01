@@ -28,7 +28,7 @@ import {
 	descriptionColor,
 } from "../../../config/theme";
 import {
-	saveConsole,
+	log,
 	admin_provisioning,
 	getAllDeviceList,
 	getselectedDevice,
@@ -58,9 +58,7 @@ import LocalStrings from "../../../config/localization";
 import { CONSOLE } from "../../api/base_url";
 
 import {
-	CONSOLE_MODE,
 	HomeAnalyticsPrecision,
-	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../../commonConfiguration/commonConstants";
 import RemoveAdminDialog from "./UI_Component/RemoveAdminDialogue";
@@ -221,7 +219,7 @@ const Accounts = ({ route, navigation }) => {
 	 */
 
 	const get_admin_details = async (data) => {
-		saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[9] + "1", `Data: ${data}`);
+		log.sys("get_admin_details", data);
 		const [allDevices, selectedDevice] = await Promise.all([
 			getAllDeviceList(),
 			getselectedDevice(),
@@ -365,7 +363,9 @@ const Accounts = ({ route, navigation }) => {
 			} else {
 				toastShow(Globalstrings.firmWareAutoDisabled);
 			}
-		} catch (e) {}
+		} catch (e) {
+			log.err("firmwareAutoUpdateFunc", e);
+		}
 	};
 
 	/**

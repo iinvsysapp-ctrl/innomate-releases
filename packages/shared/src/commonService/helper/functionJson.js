@@ -7,9 +7,8 @@ import {
 	PRODUCT_TYPE,
 } from "../commonConfiguration/commonConstants";
 import { getFactoryDefault } from "../commonPojo";
-import { saveConsole } from "../applicationLog";
+import { log } from "../applicationLog";
 import { last_sync_timeStamp_cal } from "../../statistics_module";
-var infoLog = "[info] ";
 
 export async function factorydefault(data) {
 	// let ackReqSts = 1;
@@ -68,13 +67,13 @@ export async function connectivityPriority(wifi_ap_mode, wifi_AP_STA_mode) {
 export async function ApProvisioning() {
 	var ackReqSts = 1;
 	var serial = await getFactoryDefault();
-	saveConsole(infoLog, "serial.number", serial, "");
+	log.sys("AP PROVISIONING SERIAL NUMBER", serial);
 	serial = serial.serial_no;
 	// saveConsole(infoLog, serial, "serial", "");
 	// var ssid = "SWH-";
 	// serial = serial.slice(10);
 	// ssid = ssid.concat(serial);
-	saveConsole(infoLog, serial, "", "");
+	log.sys("AP PROVISIONING SERIAL", serial);
 	var data0 = {
 		setorquery: 1,
 		message: "deviceApProvisioning",
@@ -83,20 +82,20 @@ export async function ApProvisioning() {
 		ssid_hidden: 0,
 	};
 	var { frame } = await body([data0], ackReqSts);
-	saveConsole(infoLog, "deviceApProvisioning ", frame, "");
+	log.sys("DEVICE AP PROVISIONING FRAME", frame);
 	return frame;
 }
 
 export async function BLEProvisioning() {
 	var ackReqSts = 1;
 	var serial = getFactoryDefault();
-	saveConsole(infoLog, "serial.number", serial, "");
+	log.sys("BLE PROVISIONING SERIAL NUMBER", serial);
 	serial = serial.serial_no;
 	// saveConsole(infoLog, serial, "serial", "");
 	// var Ble = "SWH-";
 	// serial = serial.slice(10);
 	// Ble = Ble.concat(serial);
-	saveConsole(infoLog, serial, "", "");
+	log.sys("BLE PROVISIONING SERIAL", serial);
 	var data0 = {
 		setorquery: 1,
 		message: "BLEProvisioning",
@@ -104,7 +103,7 @@ export async function BLEProvisioning() {
 		ble_passkey: "0000",
 	};
 	var { frame } = await body([data0], ackReqSts);
-	saveConsole(infoLog, "BLEProvisioning", frame, "");
+	log.sys("BLE PROVISIONING FRAME", frame);
 	return frame;
 }
 
@@ -412,7 +411,7 @@ export async function thermoStatSettings(data) {
 	};
 	let { frame } = await body([data0]);
 	//  saveConsole(infoLog, "factory default ", frame, "");
-	console.warn("framaddddddd", JSON.stringify(frame));
+	log.sys("FACTORY DEFAULT FRAME", frame);
 	return frame;
 }
 export async function panelSetMsg(data) {
@@ -720,7 +719,7 @@ export const app_id_encode = async (req, user, appkey, appid, token, force_remov
 		force_remove: force_remove,
 	};
 	var { frame, trancact } = await body([data0], ackReqSts);
-	console.error("frame returnn===>");
+	log.sys("APP ID REMOVE FRAME BUILT");
 	return { frame, data0, trancact };
 };
 
@@ -1051,7 +1050,7 @@ export const APSTA_mdns_provisioning = async (
 	wifi_ap_mode,
 	wifi_AP_STA_mode,
 ) => {
-	saveConsole("add reomve APSTA_mdns_provisioning msg id 3", action_cmd);
+	log.sys("APSTA MDNS PROVISIONING ADD OR REMOVE", action_cmd);
 	/* in data2 other parameters are not in use including device itself,
   so we ignore that it will enocded as zero in the config */
 	/ if action_cmd is true add router otherwise remove router /;
@@ -1154,7 +1153,7 @@ export const ir_command_control = async (msg_Data) => {
 		parameterID: 6,
 		ir_command: msg_Data.ir_command,
 	};
-	console.error("ir_command_control", JSON.stringify(data));
+	log.sys("IR COMMAND CONTROL", data);
 	var datas = [data];
 	var { frame, trancact } = await body([data], 0);
 	return { frame, trancact, datas };
@@ -1236,7 +1235,7 @@ export const server_Intial_Querydata = async (serial_no, product_id) => {
 	};
 	const productSpecificData = productTypeDataMap[product_id] || productTypeDataMap["default"];
 	var datas = [data0, data12, data13, data3, data15, data16, ...productSpecificData];
-	console.log("server_Intial_Querydata", JSON.stringify(datas));
+	log.sys("SERVER INITIAL QUERY DATA BUILT", { count: datas?.length });
 	var { frame, trancact } = await body(datas, 1);
 
 	return { frame, trancact, datas };
@@ -1300,7 +1299,7 @@ export const panel_energy_id = async (energy_id, msgData) => {
 		enable_high_volt: msgData.enable_high_volt, //0 - disable, 1 - enable
 		energy_id: id ?? 0,
 	}));
-	console.log("panel_energy_id", JSON.stringify(dataList));
+	log.sys("PANEL ENERGY ID FRAME BUILT", { count: Object.keys(dataList).length });
 	var { frame, trancact } = await body(Object.values(dataList), 1);
 	//  var { frame, trancact } = await body([data], ackReqSts);
 	return { frame, trancact };

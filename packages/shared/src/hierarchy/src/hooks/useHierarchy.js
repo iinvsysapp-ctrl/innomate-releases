@@ -17,8 +17,6 @@ export const useHierarchy = (initialData = []) => {
 	const createChild = async (data, onSuccess) => {
 		const res = await addNode(data);
 
-		console.warn("responseeeeeeeee", res);
-
 		if (res.success) {
 			// setHierarchy((prev) => [...prev, res.node]);
 			onSuccess?.(res);

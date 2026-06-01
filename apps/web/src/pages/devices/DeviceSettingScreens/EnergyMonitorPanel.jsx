@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { getAllSwitchDetails_Temp, saveConsole, setSwitchesDetails_Temp, updateDeviceSettings, useTheme, apiService, elementProps } from "@packages/shared";
+import { getAllSwitchDetails_Temp, log, setSwitchesDetails_Temp, updateDeviceSettings, useTheme, apiService, elementProps } from "@packages/shared";
 import { toastShow } from "@packages/shared/src/commonService/toast";
 import { PRODUCT_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 import { socketEmit_Events } from "../../../InstantSocket/InstantSocketIntialize";
@@ -115,7 +115,7 @@ const EnergyMonitorPanel = ({
 					);
 				} catch (err) {
 					console.error("Inner error:", err);
-					saveConsole("error", "Energy Monitor Setting Update", err);
+					log.err("Energy Monitor Setting Update", err);
 				}
 			} else {
 				showToast("Failed to update Energy Monitor setting. Please try again.", "error");

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { updateDeviceSettings, thermoStatSettings, addPendingSetting, clearPendingSettings, SETTINGS_KEY, saveConsole, elementProps } from "@packages/shared";
+import { updateDeviceSettings, thermoStatSettings, addPendingSetting, clearPendingSettings, SETTINGS_KEY, log, elementProps } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import Toggle from "../../../utils/Toggle";
 import { FONT } from "../../../config/fontConfig";
@@ -29,7 +29,7 @@ export default function SleepMode({ serial_no, colors, onBack }) {
 			await sendSocketIOMessage(frame, serial_no);
 			dispatch(addPendingSetting({ paramId: 6, key: SETTINGS_KEY.SLEEP_MODE, toggle: isOn }));
 		} catch (e) {
-			saveConsole("error", "SleepMode Setting Update", e);
+			log.err("SleepMode Setting Update", e);
 		}
 		setLoading(false);
 		onBack?.();

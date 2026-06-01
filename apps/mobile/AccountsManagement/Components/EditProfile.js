@@ -54,7 +54,6 @@ if (Platform.OS === "android") UIManager.setLayoutAnimationEnabledExperimental(t
 
 const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
-	console.error("Profile info from state:", profileInfo);
 
 	const [profileImage, setProfileImage] = useState(
 		profileInfo?.profile_img
@@ -378,7 +377,11 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 			]}
 		>
 			<View>
-				<TouchableOpacity {...elementProps("EditableProfile_ImageButton")} onPress={showImageSourceOptions} style={styles.imageWrapper}>
+				<TouchableOpacity
+					{...elementProps("EditableProfile_ImageButton")}
+					onPress={showImageSourceOptions}
+					style={styles.imageWrapper}
+				>
 					{profileImage != null ? (
 						<View
 							style={{

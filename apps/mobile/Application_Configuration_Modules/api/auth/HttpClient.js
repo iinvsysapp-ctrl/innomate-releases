@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 import { API, BASEURL } from "../base_url";
-import { saveConsole } from "@packages/shared";
+import { log } from "@packages/shared";
 import { PRODUCT_TYPE } from "../../../constants";
 
 if (PRODUCT_TYPE != "5") {
@@ -34,7 +34,7 @@ if (PRODUCT_TYPE != "5") {
 			return res;
 		},
 		(err) => {
-			saveConsole("-----", err, err.toString());
+			log.sys("axios.interceptors.response", err);
 			if (err.toString() == "Error: Request failed with status code 401") {
 				// toastShow("Unauthorized User");
 			}

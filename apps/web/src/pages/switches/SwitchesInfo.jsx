@@ -30,7 +30,7 @@ import {
 	convertToTimezone,
 	getDateInTimezone,
 	storage,
-	saveConsole,
+	log,
 	setlastSchedule_Synced,
 	getlastSchedule_Synced,
 	createNotify,
@@ -56,13 +56,10 @@ import {
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import DialogService from "../../components/PopUpComponent/popUpClass";
 import {
-	CONSOLE_MODE,
 	DEFAULT_LIGHT_DIMMER,
 	FAN_CONTROL,
 	INSTANT_DIMMER_FLAG,
 	LIGHT_DIMMER,
-	LOG_TYPE,
-	MODULE_NUMBER,
 	THERMOSTAT,
 } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 import Switchmenu from "../../components/common/switch_settings/Switchmenu";
@@ -471,12 +468,7 @@ export default function SwitchInfoScreen() {
 
 	const fetchData = useCallback(async () => {
 		const scheduleconfig = getScheduleConfig();
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "4",
-			`LOCAL STORAGE SCHEDULE DATA ${JSON.stringify(scheduleconfig)}`,
-		);
+		log.sys("local storage schedule data", scheduleconfig);
 		if (scheduleconfig && scheduleconfig[serial_no]) {
 			let scheduleTemp = scheduleconfig[serial_no];
 			let date = new Date();
@@ -518,24 +510,14 @@ export default function SwitchInfoScreen() {
 				scheduleconfig[serial_no] = scheduledata;
 				setScheduleConfig(scheduleconfig);
 			} catch (e) {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[12] + "5",
-					`ERROR IN SETTING SCHEDULE IN LOCAL STORAGE: ${JSON.stringify(e)}`,
-				);
+				log.err("Error setting schedule in local storage", e);
 			}
 		}
 	}, [scheduledata, serial_no]);
 
 	const acksetup = useCallback(
 		async (data) => {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[12] + "2",
-				`SCHEDULE DEVICE RESPONSE: ${JSON.stringify(data)} ${data?.schedule[0]?.set_response}`,
-			);
+			log.sys("schedule device response", { data, set_response: data?.schedule[0]?.set_response });
 			if (data.setorquery === 1) {
 				if (data?.schedule[0]?.set_response == 1) {
 					let scheduleTemp = await storage.getItem("ScheduleConfig");
@@ -552,12 +534,7 @@ export default function SwitchInfoScreen() {
 					setSyncDevice(false);
 				} else if (data?.schedule[0]?.set_response == 2) {
 					setSyncDevice(false);
-					saveConsole(
-						LOG_TYPE[1],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[12] + "3",
-						"ACKNOWLEDGEMENT FOR SCHEDULE SET RESPONSE DUE TO POWER FAILURE",
-					);
+					log.sys("schedule ack power failure");
 				} else {
 					setSyncDevice(false);
 					toastError("Maximum schedule Exists for your Device. If need modify existing schedule.");
@@ -572,14 +549,7 @@ export default function SwitchInfoScreen() {
 					(el) => (el.hh > 0 || el.mm > 0) && el.enable_disable == 1,
 				);
 				let scheduleTemps = await storage.getItem("ScheduleConfig");
-				saveConsole(
-					LOG_TYPE[1],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[12] + "91",
-					`RETRIEVING SCHEDULE DATA FROM THE APPLICATION LOCAL STORAGE ${JSON.stringify(
-						scheduleTemps,
-					)}`,
-				);
+				log.sys("retrieving schedule from local storage", scheduleTemps);
 				scheduleTemps = scheduleTemps ? scheduleTemps : {};
 				let sd =
 					scheduleTemps[data.serial_no]?.length > 0 ? scheduleTemps[data.serial_no] : data.schedule;
@@ -588,12 +558,7 @@ export default function SwitchInfoScreen() {
 					if (el?.appid !== deviceData?.app_id) sd.push(el);
 				});
 				scheduleTemps[data.serial_no] = sd;
-				saveConsole(
-					LOG_TYPE[1],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[12] + "92",
-					`BEFORE SAVING THE SCHEDULE DATA TO LOCAL STORAGE ${JSON.stringify(scheduleTemps)}`,
-				);
+				log.sys("before saving schedule to local storage", scheduleTemps);
 				await storage.setItem("ScheduleConfig", scheduleTemps);
 				await fetchData();
 			}
@@ -605,22 +570,10 @@ export default function SwitchInfoScreen() {
 		setSyncDevice(true);
 		const scheduleTemp = scheduledata ? [...scheduledata] : [];
 		const schedules = scheduleTemp.filter((el) => el.appid == userid && el.synced == false);
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "8",
-			`SCHEDULES TO SEND TO DEVICE ${JSON.stringify(schedules)}`,
-		);
+		log.sys("schedules to send to device", schedules);
 
 		const { frame, data: msgData, trancact } = await setAlram(schedules);
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "9",
-			`MSG_ID 19 SET_MSG FRAME ${JSON.stringify(frame)} DATA: ${JSON.stringify(
-				msgData,
-			)} TRANCACT: ${JSON.stringify(trancact)}`,
-		);
+		log.sys("msg_id 19 set_msg", { frame, data: msgData, trancact });
 
 		sendSocketIOMessage(
 			frame,
@@ -636,30 +589,15 @@ export default function SwitchInfoScreen() {
 
 	const onDataChange = useCallback(async () => {
 		const scheduleTemp = scheduledata ? [...scheduledata] : [];
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "6",
-			`SCHEDULE DATA: ${JSON.stringify(scheduleTemp)}`,
-		);
+		log.sys("schedule data", scheduleTemp);
 
 		const synced = scheduleTemp.filter((el) => el.synced == false);
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "7",
-			`UN_SYNCED LENGTH: ${synced.length}`,
-		);
+		log.sys("un_synced length", synced.length);
 
 		if (synced.length > 0 && connectivity) {
 			setSchedule_device();
 		} else {
-			saveConsole(
-				LOG_TYPE[1],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[12] + "10",
-				`CONNECTIVITY ${connectivity}`,
-			);
+			log.sys("connectivity", connectivity);
 		}
 	}, [scheduledata, connectivity, setSchedule_device]);
 
@@ -696,12 +634,7 @@ export default function SwitchInfoScreen() {
 	}, [syncDevice]);
 
 	useEffect(() => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "1",
-			"ENTERING SWITCHINFO SCREEN...",
-		);
+		log.sys("entering switchinfo screen");
 		appEventEmitter.on("Schedule_data_setup", acksetup);
 		appEventEmitter.on("device_schedule_updated", fetchData);
 		appEventEmitter.on("currentDeviceStatus", createNotify);
@@ -871,12 +804,7 @@ export default function SwitchInfoScreen() {
 
 	const scheduleEdit = useCallback(
 		(scheduleTemp, useTimezone = false) => {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[12] + "13",
-				`SCHEDULE DATA IN scheduleEdit ${JSON.stringify(scheduleTemp)}`,
-			);
+			log.sys("schedule data in scheduleEdit", scheduleTemp);
 			let hour, minute;
 			if (useTimezone) {
 				const timeZone = getDeviceTimeZone();
@@ -910,14 +838,7 @@ export default function SwitchInfoScreen() {
 	const onsaving = useCallback(
 		(data, index) => {
 			setSchedulePopUp(false);
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[12] + "43",
-				`SCHEDULE TO BE SAVED: ${JSON.stringify(data)} INDEX: ${index} ONCREATE: ${
-					data.id + " " + onCreate
-				}`,
-			);
+			log.sys("schedule to be saved", { data, index, onCreate, id: data.id });
 
 			let scheduleTemp = scheduledata ? [...scheduledata] : [];
 			if (onCreate) {
@@ -927,12 +848,7 @@ export default function SwitchInfoScreen() {
 					if (ele.appid == userid && index == ele.index) scheduleTemp[indexx] = data;
 				});
 			}
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[12] + "44",
-				`SCHEDULES AFTER SAVED: ${JSON.stringify(scheduleTemp)}`,
-			);
+			log.sys("schedules after saved", scheduleTemp);
 			setScheduledata(scheduleTemp);
 			if (onCreate) toastSuccess("Schedule Added successfully");
 			else toastSuccess("Schedule saved successfully");
@@ -948,14 +864,7 @@ export default function SwitchInfoScreen() {
 				(ele) => ele.appid == userid && ele.index == ind && ele.id == id,
 			);
 
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[12] + "42",
-				`SCHEDULE INDEX: ${ind} SCHEDULE POSITION INDEX: ${position} DATA: ${JSON.stringify(
-					scheduleTemp[position],
-				)}`,
-			);
+			log.sys("schedule delete", { index: ind, position, data: scheduleTemp[position] });
 
 			if (scheduleTemp[position].enable_disable == 0 && scheduleTemp[position].synced == true) {
 				scheduleTemp.splice(position, 1);
@@ -971,12 +880,7 @@ export default function SwitchInfoScreen() {
 
 	const toggleSwitch = useCallback(
 		(item) => {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[12] + "45",
-				`TOGGLE SWITCH SCHEDULE ${item.hh + "" + item.mm}`,
-			);
+			log.sys("toggle switch schedule", { hh: item.hh, mm: item.mm });
 
 			let scheduleTemp = scheduledata ? [...scheduledata] : [];
 			const i = scheduleTemp.findIndex(
@@ -1040,21 +944,17 @@ export default function SwitchInfoScreen() {
 			let max = scheduleTemp.filter((el) => el.enable_disable == 1);
 			let allInd = await get_existing_all_index(scheduleTemp);
 
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[12] + "11",
-				`APP_ID: ${userid} MAX_ALARM: ${max_alaram} ENABLED SCHEDULES LENGTH: ${max.length} ALL_INDEX: ${allInd} ONCREATE: ${onCreate}`,
-			);
+			log.sys("scheduler creation", {
+				app_id: userid,
+				max_alarm: max_alaram,
+				enabled_schedules_length: max.length,
+				all_index: allInd,
+				onCreate,
+			});
 
 			if (max.length < max_alaram && userid > 0) {
 				const new_index = get_new_index(allInd, max_alaram);
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[12] + "12",
-					`NEW INDEX: ${new_index}`,
-				);
+				log.sys("new index", new_index);
 				console.warn("Current Date:", currentDate);
 
 				const createdSchedule = {

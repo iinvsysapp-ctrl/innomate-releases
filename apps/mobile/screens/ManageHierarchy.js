@@ -8,6 +8,7 @@ import {
 	KebabMenuIcon,
 	useHierarchy,
 	elementProps,
+	log,
 } from "@packages/shared";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import TreePanel from "../components/hierarchyScreen/TreePanel";
@@ -94,10 +95,10 @@ export default function ManageHierarchy(props) {
 							}));
 							setRoomTypes(options);
 						})
-						.catch(() => {});
+						.catch((e) => log.err("ManageHierarchy getRoomTypes", e));
 				})
 				.catch((err) => {
-					console.warn("getHierarchyLevels FAILED", err);
+					log.err("getHierarchyLevels FAILED", err);
 					setRootLoading(false);
 				});
 		}, []),
@@ -177,7 +178,8 @@ export default function ManageHierarchy(props) {
 
 					setChildMap((prev) => ({ ...prev, [id]: children.map((c) => c._id) }));
 				}
-			} catch {
+			} catch (err) {
+				log.err("Failed to load descendant hierarchy", err);
 				updateNode(id, { expanded: false, loading: false });
 				return;
 			} finally {
@@ -245,7 +247,9 @@ export default function ManageHierarchy(props) {
 				);
 				setDeviceVersion((v) => v + 1);
 			}
-		} catch {}
+		} catch (err) {
+			log.err("Failed to refresh device", err);
+		}
 	}, []);
 
 	const handleRemoveNode = useCallback(

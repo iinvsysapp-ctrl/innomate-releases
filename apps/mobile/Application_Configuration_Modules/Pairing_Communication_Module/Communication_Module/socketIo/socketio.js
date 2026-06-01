@@ -3,7 +3,7 @@ import io from "socket.io-client";
 // const soc = io.connect("http://162.216.141.68:55556")
 let sockets = {};
 // import { AuthContext } from '../Store/context';
-import { saveConsole, getUserDetails, decodePayload } from "@packages/shared";
+import { getUserDetails, decodePayload, log } from "@packages/shared";
 import { messageDistributer } from "../../../Common_MessageDistributer/MessageDistributer";
 // import { frimwareUpdateFunc } from "../components/binFileDownload";
 import {
@@ -11,11 +11,6 @@ import {
 	SOCKETIOADDRESSFALSE,
 	SOCKETIOADDRESSTRUE,
 } from "../../config/communicationConfig";
-import {
-	CONSOLE_MODE,
-	HARDWARE_TYPE,
-	LOG_TYPE,
-} from "../../../commonConfiguration/commonConstants";
 import { setconnectionFunc1 } from "../../../Utility_Layer/home_helper";
 import { CONNECTION_TIMEOUT, PRODUCT_TYPE } from "../../../../constants";
 import uuid from "react-native-uuid";
@@ -27,15 +22,10 @@ let allowToCreateSocket = false;
 let deviceArray = [];
 export const updateServerConnection = (value, array) => {
 	allowToCreateSocket = value;
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[7],
-		HARDWARE_TYPE.SOCKETIO,
-		"PRE CONDITION : SERVER CONNECTION DEMOLISHED " +
-			allowToCreateSocket +
-			" DEVICE ARRAY " +
-			JSON.stringify(array),
-	);
+	log.sys("SERVER CONNECTION DEMOLISHED DEVICE ARRAY", {
+		allowToCreateSocket,
+		array: JSON.stringify(array),
+	});
 	if (array === undefined) {
 	} else {
 		deviceArray = array;
@@ -48,12 +38,7 @@ export async function createSocket(serial_no, status) {
 		if (deviceArray.includes(serial_no)) {
 			if (!sockets.hasOwnProperty(serial_no)) {
 				let uuidString = uuid.v4();
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[7],
-					HARDWARE_TYPE.SOCKETIO,
-					"CREATE A SOCKET.IO FOR SERIAL NO." + serial_no + " WITH X-Request-Id: " + uuidString,
-				);
+				log.sys("SOCKET.IO FOR S_NO WITH X-Request-Id", { serial_no, uuidString });
 
 				let socketIOAddress;
 				if (status) {
@@ -79,42 +64,24 @@ export async function createSocket(serial_no, status) {
 				sockets[serial_no]["X-Request-Id"] = uuidString;
 				turnOnSocketListeners(sockets[serial_no], serial_no);
 			} else {
-				saveConsole(
-					LOG_TYPE[3],
-					CONSOLE_MODE[7],
-					HARDWARE_TYPE.SOCKETIO,
-					"SOCKET.IO CLIENT NOT CREATED SINCE SOCKET.IO INFORMATION OF THIS CLIENT IS ALREADY AVAILABLE " +
-						!sockets.hasOwnProperty(serial_no),
+				log.sys(
+					"SOCKET.IO CLIENT NOT CREATED SINCE SOCKET.IO INFORMATION OF THIS CLIENT IS ALREADY AVAILABLE",
+					!sockets.hasOwnProperty(serial_no),
 				);
 			}
 		} else {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[7],
-				HARDWARE_TYPE.SOCKETIO,
-				"SOCKET NOT SCREATED AS SERIAL NO. IS NOT PRESENT IN DEVICE ARRAY " +
-					JSON.stringify(deviceArray) +
-					" SERIAL NO. " +
-					serial_no,
-			);
+			log.sys("SOCKET NOT SCREATED AS S_NO. IS NOT PRESENT IN DEVICE ARRAY S_NO.", {
+				deviceArray: JSON.stringify(deviceArray),
+				serial_no,
+			});
 		}
 	} else {
-		saveConsole(
-			LOG_TYPE[1],
-			CONSOLE_MODE[7],
-			HARDWARE_TYPE.SOCKETIO,
-			"NO PERMISSION TO CREATE SOCKET: " + allowToCreateSocket,
-		);
+		log.sys("NO PERMISSION TO CREATE SOCKET", allowToCreateSocket);
 	}
 }
 
 export async function socketDisconnect(serial_no) {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[7],
-		HARDWARE_TYPE.SOCKETIO,
-		`SOCKET DISCONNECT TRIGGER FOR SERIAL NUMBER: ${serial_no}`,
-	);
+	log.sys("SOCKET DISCONNECT TRIGGER FOR SERIAL NUMBER", serial_no);
 
 	if (sockets.hasOwnProperty(serial_no)) {
 		sockets[serial_no].disconnect();
@@ -131,17 +98,11 @@ export async function emitMessage(frame, data, serialNo, readOnly) {
 	// }
 	sockets[serialNo]
 		? await sockets[serialNo].emit("message", { frame, Json, serial_no, readOnly })
-		: saveConsole(
-				LOG_TYPE[1],
-				CONSOLE_MODE[7],
-				HARDWARE_TYPE.SOCKETIO,
-				"message not send through socket.io as socket is not available serial number: " +
-					JSON.stringify(serialNo) +
-					" frame: " +
-					frame +
-					sockets[serialNo] +
-					"rrr",
-		  );
+		: log.sys("message not send through socket.io as socket is not available s_no", {
+				serialNo: JSON.stringify(serialNo),
+				frame,
+				serialNo2: sockets[serialNo],
+		  });
 }
 
 // export async function binRequest(
@@ -173,14 +134,12 @@ export const clearSocketTimeout = () => {
 const socketRetry = (soc, serial_no) => {
 	clearSocketTimeout();
 	socConnectionTimeout = setTimeout(() => {
-		saveConsole("SOCKET TIMEOUT", soc.connected, serial_no);
+		log.sys("SOCKET TIMEOUT", { connected: soc.connected, serial_no });
 		if (soc?.connected) return;
-		saveConsole(
-			"SOCKET TIMEOUT",
-			"Socket did NOT connect within 5 seconds — reconnecting",
+		log.sys("SOCKET TIMEOUT: Socket did NOT connect within 5 seconds — reconnecting", {
 			serial_no,
-			soc.connected,
-		);
+			connected: soc.connected,
+		});
 
 		try {
 			soc.disconnect();
@@ -204,27 +163,26 @@ const turnOnSocketListeners = (soc, serial_no) => {
 	}
 
 	soc.on("connect_error", (err) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[7],
-			HARDWARE_TYPE.SOCKETIO,
-			`CONNECT ERROR: ${err} SERIAL: ${soc?.id}`,
-		);
+		log.sys("CONNECT: SERIAL", { err, id: soc?.id });
 	});
 
 	soc.on("connect", () => {
 		PRODUCT_TYPE == "5" && clearSocketTimeout();
 		soc.emit("room", serial_no);
-		saveConsole(
-			LOG_TYPE[1],
-			CONSOLE_MODE[7],
-			HARDWARE_TYPE.SOCKETIO,
-			// "ROOM ID EMITED TO DEVICE SERVER: " + serial_no + "SOCKET UUID: " + soc.uuid
-			"ROOM ID EMITED TO DEVICE SERVER:" +
-				serial_no +
-				"SOCKET X-Request-Id: " +
-				soc["X-Request-Id"],
-		);
+		log.sys("ROOM ID EMITED TO DEVICE SERVER: WITH X-Request-Id", {
+			serial_no,
+			data2: soc["X-Request-Id"],
+		});
+		// saveConsole(
+		// 	LOG_TYPE[1],
+		// 	CONSOLE_MODE[7],
+		// 	HARDWARE_TYPE.SOCKETIO,
+		// 	// "ROOM ID EMITED TO DEVICE SERVER: " + serial_no + "SOCKET UUID: " + soc.uuid
+		// 	"ROOM ID EMITED TO DEVICE SERVER:" +
+		// 		serial_no +
+		// 		"SOCKET X-Request-Id: " +
+		// 		soc["X-Request-Id"],
+		// );
 	});
 	soc.on("connectstatus", async (status) => {
 		soc.id = serial_no;
@@ -233,43 +191,23 @@ const turnOnSocketListeners = (soc, serial_no) => {
 			data: status?.connection,
 			serial_no: soc.id,
 		};
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[7],
-			HARDWARE_TYPE.SOCKETIO,
-			"DEVICE CONNECTION DATA FROM SERVER " + JSON.stringify(connectionData),
-		);
+		log.sys("DEVICE CONNECTION DATA FROM SERVER", connectionData);
 
 		setconnectionFunc1(connectionData, "", "", "", "", false);
 		// EventEmitter.emit("setConnection", connectionData);
 	});
 
 	soc.on("reconnect_attempt", (attempt) => {
-		saveConsole(
-			LOG_TYPE[1],
-			CONSOLE_MODE[7],
-			HARDWARE_TYPE.SOCKETIO,
-			`Reconnection attempt: ${attempt} SERIAL NO: ${soc.id}`,
-		);
+		log.sys("Reconnection attempt: S_NO", { attempt, id: soc.id });
 	});
 
 	soc.on("reconnect_error", (err) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[7],
-			HARDWARE_TYPE.SOCKETIO,
-			`Reconnect error: ${err.message} SERIAL NO: ${soc.id}`,
-		);
+		log.sys("Reconnect: S_NO", { message: err.message, id: soc.id });
 	});
 
 	// When reconnect stops completely
 	soc.on("reconnect_failed", () => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[7],
-			HARDWARE_TYPE.SOCKETIO,
-			`Reconnect failed SERIAL NO: ${soc.id}`,
-		);
+		log.sys("Reconnect failed S_NO", soc.id);
 	});
 	soc.on("message", (msg) => {
 		console.log("Received message:", msg);
@@ -283,11 +221,15 @@ const turnOnSocketListeners = (soc, serial_no) => {
 	// });
 
 	soc.on("instantOnOffStatus", async (data) => {
-		// saveConsole(infoLog, JSFile, "Socket from instatnt on", data);
-		// EventEmitter.emit("relay", data);
-		// EventEmitter.emit("instantonoffstatus", data);
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			// saveConsole(infoLog, JSFile, "Socket from instatnt on", data);
+			// EventEmitter.emit("relay", data);
+			// EventEmitter.emit("instantonoffstatus", data);
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("instantOnOffStatus: socket data handling", error);
+		}
 	});
 	// soc.on("electricalUsage", async(data) => {
 	//    var Jsondata = await decodePayload(data.payload, data.serial_no);
@@ -299,76 +241,110 @@ const turnOnSocketListeners = (soc, serial_no) => {
 	// soc.on("malfunctionErrStatus", (data) => {});
 
 	soc.on("lock_switch_status", async (data) => {
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		saveConsole("LOCK SWITCH STATUS", JSON.stringify(Jsondata), data.serial_no, SERVER);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
-		//  EventEmitter.emit("geyserSession", data);
+		try {
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			log.sys("LOCK SWITCH STATUS", { data: Jsondata, serial_no: data.serial_no, SERVER });
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+			//  EventEmitter.emit("geyserSession", data);
+		} catch (error) {
+			log.err("lock_switch_status: socket data handling", error);
+		}
 	});
 	soc.on("offline_msgInfo", async (data) => {
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		saveConsole("offline_msgInfoServer", Jsondata, data.serial_no, SERVER);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
-		//  EventEmitter.emit("geyserSession", data);
+		try {
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			log.sys("offline_msgInfoServer", {
+				data: Jsondata,
+				serial_no: data.serial_no,
+				SERVER,
+				payload: data.payload,
+			});
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+			//  EventEmitter.emit("geyserSession", data);
+		} catch (error) {
+			log.err("offline_msgInfo: socket data handling", error);
+		}
 	});
 	soc.on("factory_default", async (data) => {
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		// saveConsole("offline_msgInfoServer", Jsondata, data.serial_no, SERVER);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
-		//  EventEmitter.emit("geyserSession", data);
+		try {
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			// saveConsole("offline_msgInfoServer", Jsondata, data.serial_no, SERVER);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+			//  EventEmitter.emit("geyserSession", data);
+		} catch (error) {
+			log.err("factory_default: socket data handling", error);
+		}
 	});
 
 	soc.on("geyserSession", async (data) => {
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		saveConsole("geyserSessionServer", Jsondata, data.serial_no, SERVER);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
-		//  EventEmitter.emit("geyserSession", data);
+		try {
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			log.sys("geyserSessionServer", { data: Jsondata, serial_no: data.serial_no, SERVER });
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+			//  EventEmitter.emit("geyserSession", data);
+		} catch (error) {
+			log.err("geyserSession: socket data handling", error);
+		}
 	});
 
 	soc.on("usageSession", async (data) => {
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		saveConsole("usageSessionAnalytics", Jsondata, data.serial_no, SERVER);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
-		//  EventEmitter.emit("geyserSession", data);
+		try {
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			log.sys("usageSessionAnalytics", { data: Jsondata, serial_no: data.serial_no, SERVER });
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+			//  EventEmitter.emit("geyserSession", data);
+		} catch (error) {
+			log.err("usageSession: socket data handling", error);
+		}
 	});
 
 	soc.on("schedularConfig", async (data) => {
-		// saveConsole(infoLog, JSFile, "schedularconfig from server", data);
-		// var datas = {};
-		// datas.schedule = data.data;
-		// datas.setorquery = data.setorquery;
-		// datas.serial_no = data.serial_no;
-		// EventEmitter.emit("Schedule_data_setup", datas);
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			// saveConsole(infoLog, JSFile, "schedularconfig from server", data);
+			// var datas = {};
+			// datas.schedule = data.data;
+			// datas.setorquery = data.setorquery;
+			// datas.serial_no = data.serial_no;
+			// EventEmitter.emit("Schedule_data_setup", datas);
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("schedularConfig: socket data handling", error);
+		}
 	});
 	soc.on("acknowledgeMessage", async (data) => {
-		var ack_res = data;
-		decodePayload(ack_res.payload, ack_res.serial_no);
+		try {
+			var ack_res = data;
+			await decodePayload(ack_res.payload, ack_res.serial_no);
+		} catch (error) {
+			log.err("acknowledgeMessage: socket data handling", error);
+		}
 	});
 	soc.on("time_Configuration", async (data) => {
-		// saveConsole(infoLog, JSFile, "schedule acknledgement queue", data);
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			// saveConsole(infoLog, JSFile, "schedule acknledgement queue", data);
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("time_Configuration: socket data handling", error);
+		}
 	});
 	soc.on("current_devicestatus", async (data) => {
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("current_devicestatus: socket data handling", error);
+		}
 	});
 
 	soc.on("disconnect", (a) => {
 		// saveConsole( infoLog, JSFile, "socket disconnected", a );
-		saveConsole(
-			LOG_TYPE[1],
-			CONSOLE_MODE[7],
-			HARDWARE_TYPE.SOCKETIO,
-			"SOCKET DISCONNECTED FROM THE SERVER " +
-				a +
-				" SERIAL NO: " +
-				serial_no +
-				" WITH X-Request-Id: " +
-				// soc?.uuid
-				soc["X-Request-Id"],
-		);
+		log.sys("SOCKET DISCONNECTED FROM THE SERVER S_NO: WITH X-Request-Id", {
+			a,
+			serial_no,
+			data3: soc["X-Request-Id"],
+		});
 		soc.id = serial_no;
 		let connectionData = {
 			data: false,
@@ -381,56 +357,87 @@ const turnOnSocketListeners = (soc, serial_no) => {
 	});
 	soc.on("reconnect", (reconnect) => {
 		// saveConsole( infoLog, JSFile, "reconnect " + reconnect, soc?.id );
-		saveConsole(
-			LOG_TYPE[1],
-			CONSOLE_MODE[7],
-			HARDWARE_TYPE.SOCKETIO,
-			"SOCKET.IO RECONNECTED TO SERVER " + reconnect + "SERIAL NO. " + soc?.id,
-		);
+		log.sys("SOCKET.IO RECONNECTED TO SERVER S_NO.", { reconnect, id: soc?.id });
 	});
 	soc.on("connection_Authenticate", async (data) => {
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("connection_Authenticate: socket data handling", error);
+		}
 	});
 	// saveConsole("connected to device server", "", "", "");
 	soc.on("appIDstatus", async (data) => {
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("appIDstatus: socket data handling", error);
+		}
 	});
 	soc.on("admn_provision", async (data) => {
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("admn_provision: socket data handling", error);
+		}
 	});
 	soc.on("devicePowerOn", async (data) => {
-		// saveConsole(infoLog, JSFile, "devicePowerOn recived in server queue", data);
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			// saveConsole(infoLog, JSFile, "devicePowerOn recived in server queue", data);
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("devicePowerOn: socket data handling", error);
+		}
 	});
 	soc.on("deviceInfo", async (data) => {
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("deviceInfo: socket data handling", error);
+		}
 	});
 	soc.on("Energy_driver_Config", async (data) => {
-		// saveConsole(
-		//   infoLog,
-		//   JSFile,
-		//   "Energy_driver_Config recived in server queue ----------------->",
-		//   data
-		// );
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			// saveConsole(
+			//   infoLog,
+			//   JSFile,
+			//   "Energy_driver_Config recived in server queue ----------------->",
+			//   data
+			// );
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("Energy_driver_Config: socket data handling", error);
+		}
 	});
 	soc.on("electricalMalfuncRecovery", async (data) => {
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("electricalMalfuncRecovery: socket data handling", error);
+		}
 	});
 	soc.on("device_info_decode", async (data) => {
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("device_info_decode: socket data handling", error);
+		}
 	});
 	soc.on("wifi_config_decode", async (data) => {
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("wifi_config_decode: socket data handling", error);
+		}
 	});
 	// soc.on("autoOnOffTemperature", async (data) => {
 	//   saveConsole(
@@ -443,50 +450,93 @@ const turnOnSocketListeners = (soc, serial_no) => {
 	//   messageDistributer(Jsondata, data.serial_no, SERVER);
 	// });
 	soc.on("firmwareCurrentStatus", async (data) => {
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("firmwareCurrentStatus: socket data handling", error);
+		}
 	});
 
 	soc.on("updatedFirmwareStatus", async (data) => {
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("updatedFirmwareStatus: socket data handling", error);
+		}
 	});
 
 	soc.on("periodic_status_parameter", async (data) => {
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("periodic_status_parameter: socket data handling", error);
+		}
 	});
 	soc.on("user_control_parameter", async (data) => {
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("user_control_parameter: socket data handling", error);
+		}
 	});
 	soc.on("Periodic_notify_set_msg", async (data) => {
-		var Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			var Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("Periodic_notify_set_msg: socket data handling", error);
+		}
 	});
 	soc.on("device_ip_address", async (data) => {
-		let Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			let Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("device_ip_address: socket data handling", error);
+		}
 	});
 	soc.on("low_high_voltage_threshold", async (data) => {
-		let Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			let Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("low_high_voltage_threshold: socket data handling", error);
+		}
 	});
 	soc.on("energy_saving_mode", async (data) => {
-		let Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			let Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("energy_saving_mode: socket data handling", error);
+		}
 	});
 	soc.on("panel_info", async (data) => {
-		let Jsondata = await decodePayload(data.payload, data.serial_no);
-		console.warn("Panel compatibility info received from device", JSON.stringify(Jsondata));
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			let Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("panel_info: socket data handling", error);
+		}
 	});
 	soc.on("dimmer_fan_control", async (data) => {
-		let Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			let Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("dimmer_fan_control: socket data handling", error);
+		}
 	});
 	soc.on("thermostat_settings", async (data) => {
-		let Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+		try {
+			let Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		} catch (error) {
+			log.err("thermostat_settings: socket data handling", error);
+		}
 	});
 };

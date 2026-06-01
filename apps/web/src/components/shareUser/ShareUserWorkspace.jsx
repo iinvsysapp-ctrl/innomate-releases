@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { apiService, collectSelectedDevicesBfs, getHierarchyDetails, getlistofdevices, saveConsole, toastError, toastSuccess, toastWarning, normalizeDeviceListWithBreadcrumb, getDayEndEpoch, getDayStartEpoch, getExportFile, APP_CONFIG, storage, socketioEmit_Events, appEventEmitter, elementProps, getBreadcrumb, hasChildrenByType, normalizeDeviceList, normalizeSubHierarchy, normalizeTopHierarchy } from "@packages/shared";
+import { apiService, collectSelectedDevicesBfs, getHierarchyDetails, getlistofdevices, log, toastError, toastSuccess, toastWarning, normalizeDeviceListWithBreadcrumb, getDayEndEpoch, getDayStartEpoch, getExportFile, APP_CONFIG, storage, socketioEmit_Events, appEventEmitter, elementProps, getBreadcrumb, hasChildrenByType, normalizeDeviceList, normalizeSubHierarchy, normalizeTopHierarchy } from "@packages/shared";
 import { AUTH_REGEX, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@repo/auth";
 import { SUB_URL } from "../../constant";
 import TreeNodeRow from "./TreeNodeRow";
@@ -162,7 +162,7 @@ export default function ShareUserWorkspace({
 			setRoots(topData.map((item) => item._id));
 			mergeNodes(topData, 0, null);
 		} catch (error) {
-			saveConsole(error);
+			log.err("fetchTopHierarchy failed", error);
 			toastError("Unable to load hierarchy");
 		} finally {
 			setLoadingTop(false);
@@ -239,7 +239,7 @@ export default function ShareUserWorkspace({
 				}));
 				return allChildren;
 			} catch (error) {
-				saveConsole(error);
+				log.err("fetchChildren failed", error);
 				toastError("Unable to load child hierarchy");
 				return [];
 			} finally {
@@ -833,7 +833,7 @@ export default function ShareUserWorkspace({
 					...(shareScreenInfo?.isSharedScreen && { shared_user_id: shareScreenInfo?.user_id }),
 				};
 
-				saveConsole("Export statistics payload", payload);
+				log.sys("Export statistics payload", payload);
 
 				const filename = await getExportFile(payload);
 
@@ -855,7 +855,7 @@ export default function ShareUserWorkspace({
 				toastSuccess("File downloaded successfully");
 				onSubmit?.();
 			} catch (error) {
-				saveConsole("Export statistics download error", error);
+				log.err("Export statistics download error", error);
 				toastError(error?.message || "Download failed, please try again");
 			} finally {
 				setSharing(false);

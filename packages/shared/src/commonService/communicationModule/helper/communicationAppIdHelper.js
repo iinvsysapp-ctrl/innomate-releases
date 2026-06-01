@@ -3,14 +3,8 @@
 // 	removeNotificationData,
 // 	removeall_schedules,
 // } from "../Application_Configuration_Modules/commonFunctions/Listeners";
-import { app_id_encode, saveConsole, storage } from "@packages/shared";
-// import { remove_allbuffer } from "../Application_Configuration_Modules/commonFunctions/offlineBuffer";
+import { app_id_encode, log, storage } from "@packages/shared";
 import { setTempAppIdConfig } from "@packages/shared";
-import {
-	MODULE_NUMBER,
-	CONSOLE_MODE,
-	LOG_TYPE,
-} from "../../commonConfiguration/commonConstants";
 // import {
 // 	CONSOLE_MODE,
 // 	LOG_TYPE,
@@ -41,12 +35,7 @@ export const appid_availability = async function (allDevices, user) {
 	var is_request = 1;
 	var stored = await getstored_appid(allDevices.serial_no);
 	//  saveConsole("checks received from server and storage", stored);
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[13] + "1",
-		`Data:  Checks App_ID received from server and storage ${JSON.stringify(stored)}`
-	);
+	log.sys("CHECKS APP ID RECEIVED FROM SERVER AND STORAGE", stored);
 	// * checks storage if avialble send this app id otherwise request device to add me as app
 	stored.app_id > 0 && stored.token_key > 0 ? (is_request = 1) : (is_request = 0);
 	return app_id_encode(

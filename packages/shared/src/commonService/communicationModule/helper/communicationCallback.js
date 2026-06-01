@@ -7,13 +7,8 @@
 
 import { apiService } from "../../apiService";
 import appEventEmitter from "../../appEventEmitter";
-import { saveConsole } from "../../applicationLog";
-import {
-	CONSOLE_MODE,
-	LOG_TYPE,
-	MODULE_NUMBER,
-	PRODUCT_TYPE,
-} from "../../commonConfiguration/commonConstants";
+import { log } from "../../applicationLog";
+import { PRODUCT_TYPE } from "../../commonConfiguration/commonConstants";
 import {
 	get_auth_sync,
 	getAllDeviceList,
@@ -121,12 +116,7 @@ export const initial_ServerConnection_Data1 = async (
 	appEventEmitter.emit("deviceAuthStatusCallFunc", serial_no, true, 2);
 	store.dispatch(setLoader(false));
 	var { frame, trancact } = await server_Intial_Querydata(serial_no, product_id);
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[13] + "6",
-		`APPLICATION INITIAL QUERY VIA SERVER CONNECTIVITY ${JSON.stringify(frame)} ${serial_no}`
-	);
+	log.sys("APPLICATION INITIAL QUERY VIA SERVER CONNECTIVITY", { serial_no, frame });
 
 	sendSocketIOMessage(
 		frame,
@@ -174,14 +164,7 @@ export const appIdResponce = async (data, serial_no) => {
 
 	let authResponseCurrentState = await get_auth_sync(serial_no);
 
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[13] + "7",
-		`Data: App id fallback responce and Current state for authendication ${JSON.stringify(
-			data
-		)} ${serial_no} ${JSON.stringify(authResponseCurrentState)}`
-	);
+	log.sys("APP ID FALLBACK RESPONSE AND CURRENT STATE FOR AUTHENTICATION", { serial_no, data2: { data, authResponseCurrentState } });
 	if (authResponseCurrentState?.authState) {
 		if (data.add_status || data.replace_status) {
 			try {
@@ -202,8 +185,7 @@ export const appIdResponce = async (data, serial_no) => {
 					// EventEmitter.emit("alldeviceUpdate", data);
 					setAllDevicesList(associative_devices);
 					const user_id = store.getState()?.user_state?.user_id;
-					console.error(serial_no, user_id, data.app_id, data.token_key, "check");
-					appidupdateAPI(serial_no, user_id, data.app_id, data.token_key);
+						appidupdateAPI(serial_no, user_id, data.app_id, data.token_key);
 					// var { frame, data } = await admin_provisioning({
 					// 	token: token_key,
 					// 	app_id: app_id,
@@ -245,23 +227,11 @@ export const appIdResponce = async (data, serial_no) => {
 					// }
 				}
 			} catch (e) {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[13] + "9",
-					`Error : Error occured App_Id Responce ${JSON.stringify(e)}`
-				);
+				log.err("APP ID RESPONSE", e);
 			}
 		}
 	} else {
-		saveConsole(
-			LOG_TYPE[1],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[13] + "10",
-			`Data: Un_authorized response received in app_id response ${JSON.stringify(
-				data
-			)} ${serial_no}`
-		);
+		log.sys("UNAUTHORIZED RESPONSE RECEIVED IN APP ID RESPONSE", { serial_no, data });
 	}
 };
 
@@ -271,12 +241,7 @@ export const appIdResponce = async (data, serial_no) => {
   @param {} serial_no
  */
 export const appID_full = (data, serial_no) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[13] + "11",
-		`Data: Max user limits reached ${JSON.stringify(data)} ${serial_no}`
-	);
+	log.sys("MAX USER LIMITS REACHED", { serial_no, data });
 	if (data.full_status) {
 		try {
 			toastShow(
@@ -313,23 +278,13 @@ export const appID_full = (data, serial_no) => {
 			//   ]
 			//  );
 		} catch (e) {
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[13] + "12",
-				`Error : Error occured in App_ID full status ${JSON.stringify(e)}`
-			);
+			log.err("APP ID FULL STATUS", e);
 		}
 	}
 };
 
 export const maxuser_reached = async (data) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[13] + "13",
-		`Data: Entering into Maxuser reached Alert call ${JSON.stringify(data)}`
-	);
+	log.sys("ENTERING MAX USER REACHED ALERT", data);
 	toastShow(
 		Globalstrings.UsersInTheDeviceHasReachedMaximumLimitDoYouWantToRemoveRarelyUsedUserAndAddYour
 	);
@@ -377,23 +332,14 @@ export const appidupdateAPI = async (serial_no, userid, app_id, token_key) => {
 		url: `v3/devices/app-id-token`,
 		data: data1,
 	};
-	console.error(payload, "payload==========>");
+	log.req(`v3/devices/app-id-token`, "", data1);
 	const response = await apiService(payload);
 	if (response?.status >= 200 && response?.status <= 299) {
-		console.error(
-			"commounicationCallback.js",
-			"serialNumber updated called by API ",
-			data1?.serial_no
-		);
+		log.sys("APP ID TOKEN UPDATED VIA API SERIAL_NO", data1?.serial_no);
 		// const deviceList = response.data.deviceResponse;
 		// return deviceList;
 	} else if (response.status_code == 1001) {
-		// serialNumberUnauthorisedByServer(data?.serial_no);
-		console.error(
-			"commounicationCallback.js",
-			"serialNumberUnauthorisedByServer called by API ",
-			data1?.serial_no
-		);
+		log.sys("APP ID TOKEN UNAUTHORIZED BY SERVER SERIAL_NO", data1?.serial_no);
 	}
 
 	// addAppidAPI(payload, API_IDS[6] + "2")

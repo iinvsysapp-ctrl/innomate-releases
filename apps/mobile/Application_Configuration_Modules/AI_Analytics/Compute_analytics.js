@@ -1,4 +1,4 @@
-import { getUser, saveConsole } from "@packages/shared";
+import { MODULE_NUMBER, getUser, log } from "@packages/shared";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import {
 	DeviceID_Getting,
@@ -7,13 +7,7 @@ import {
 	setDeviceConDisAPI,
 	setPeriodicData_API,
 } from "../api/auth/http_api";
-import {
-	analytic_api_loop_hit_count,
-	API_IDS,
-	CONSOLE_MODE,
-	LOG_TYPE,
-	MODULE_NUMBER,
-} from "../commonConfiguration/commonConstants";
+import { analytic_api_loop_hit_count, API_IDS } from "../commonConfiguration/commonConstants";
 
 const structure_preparation = async (key, incoming_data) => {
 	//  saveConsole(
@@ -91,14 +85,9 @@ const structure_preparation = async (key, incoming_data) => {
 				synced: false,
 			};
 		default:
-			saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[19] + "77", `Invalid Case`);
+			log.sys("Invalid Case");
 	}
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[19] + "76",
-		`Data : ${JSON.stringify(frame)}`,
-	);
+	log.sys("structure_preparation frame", frame);
 	return frame;
 };
 
@@ -671,7 +660,7 @@ const device_app_disconnect_storage = async (data) => {
 			MODULE_NUMBER[19] + "54",
 		);
 	} catch (e) {
-		saveConsole(LOG_TYPE[2], CONSOLE_MODE[6], MODULE_NUMBER[19] + "55", `Data : ${e}`);
+		log.sys("device_app_disconnect_storage", e);
 	}
 };
 const device_app_disconnect_api_calling = async () => {
@@ -711,12 +700,7 @@ const device_app_disconnect_api_calling = async () => {
 				}
 			})
 			.catch((e) => {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[19] + "60",
-					`Data : ${JSON.stringify(e)}`,
-				);
+				log.err("DEVICE APP DISCONNECT API CALL", e);
 			});
 	}
 };
@@ -760,7 +744,7 @@ const temp_connect_status_api_calling = async () => {
 				}
 			})
 			.catch((e) => {
-				// saveConsole("const device_info_api_call = async , e:", e);
+				log.err("TEMPERATURE CONNECT STATUS API CALL", e);
 			});
 	}
 };
@@ -894,21 +878,11 @@ const device_connection_api_call = async (All_Devices) => {
 							}
 						})
 						.catch((e) => {
-							saveConsole(
-								LOG_TYPE[2],
-								CONSOLE_MODE[3],
-								MODULE_NUMBER[19] + "48",
-								`RECV API_ID: ${API_IDS[29]} Data : ${JSON.stringify(e)}`,
-							);
+							log.err("DEVICE CONNECTION API CALL", e);
 						});
 				}
 			} else {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[19] + "45",
-					`Data : ${serialNumber} `,
-				);
+				log.sys("ind serialNumber", serialNumber);
 			}
 		});
 	} else {

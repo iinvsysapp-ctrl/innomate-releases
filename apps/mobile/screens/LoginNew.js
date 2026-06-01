@@ -34,7 +34,7 @@ import {
 } from "../config/theme";
 // import { info } from 'fancy-log';
 import { setAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
-import { elementProps, saveConsole } from "@packages/shared";
+import { elementProps, log } from "@packages/shared";
 var infoLog = "[info] ";
 
 // const {
@@ -177,7 +177,7 @@ class LoginNew extends Component {
 	}
 
 	setlanguageFunc = async (itemValue, itemIndex) => {
-		saveConsole(infoLog, itemIndex, itemValue);
+		log.sys("setLanguage", { itemIndex, itemValue });
 		Globalstrings.setLanguage(itemValue);
 		this.setState({
 			count: 1,
@@ -243,7 +243,7 @@ class LoginNew extends Component {
 	handleGuestLogin = () => {
 		const { guestUser, loginState } = this.context;
 
-		saveConsole("loginState-->", loginState, loginState.guestDetails != null);
+		log.sys("loginState", { loginState, guestDetailsNotNull: loginState.guestDetails != null });
 		if (loginState.guestDetails != null) {
 			guestUser(loginState.guestAssociativeDevices);
 		} else {
@@ -295,7 +295,7 @@ class LoginNew extends Component {
 	// };
 	keyBoardDismiss = () => {
 		if (this.state.keyboardView) {
-			saveConsole(infoLog, "keyboard", "dismissed");
+			log.sys("keyboard", "dismissed");
 			Keyboard.dismiss();
 		}
 	};

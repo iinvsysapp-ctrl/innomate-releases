@@ -1,5 +1,12 @@
 import React, { useEffect } from "react";
-import { View, ScrollView, ActivityIndicator, Text, Platform } from "react-native";
+import {
+	MODULE_NUMBER,
+	View,
+	ScrollView,
+	ActivityIndicator,
+	Text,
+	Platform,
+} from "react-native";
 
 import { PRIMARY_COLOR, SPACING, width } from "../../../config/theme";
 import BackIcon from "../../screenComponents/BackIcon";
@@ -11,18 +18,19 @@ import { useState } from "react";
 // import AnalyticsChart from "../components/AnalyticsChart";
 import { AuthContext } from "../../../Store/context";
 import { analytics_retrieve_api, DeviceID_Getting } from "../../api/auth/http_api";
-import { saveConsole, elementProps, get_analytics_sync, getGeyserSocketTemp, getGeyserWaterTemp } from "@packages/shared";
+import {
+	elementProps,
+	get_analytics_sync,
+	getGeyserSocketTemp,
+	getGeyserWaterTemp,
+	log,
+} from "@packages/shared";
 import { toastShow } from "../../screenComponents/All_toast";
 
 import EventEmitter from "react-native-eventemitter";
 import { analytical_calculation_Weekly, weekly_Api_local } from "../Analytics_Calculation";
 import AnalyticsChart from "./AnalyticsChart";
-import {
-	API_IDS,
-	CONSOLE_MODE,
-	LOG_TYPE,
-	MODULE_NUMBER,
-} from "../../commonConfiguration/commonConstants";
+
 import {
 	analyticsKeyNameFunc,
 	analyticsAssignNewKeyNameFunc,
@@ -129,9 +137,9 @@ const Analytics = ({ navigation, route }) => {
 				data.water_consumption,
 				"tap_open_time",
 			);
-			saveConsole("result, waterSession=====>", result, waterSession);
+			log.sys("result&waterSession", { result, waterSession });
 			var res1 = await analytical_calculation_Weekly(result, waterSession, time);
-			saveConsole("res1 response", res1);
+			log.sys("analytical_calculation_Weekly", res1);
 			dataUpdate(res1);
 		} else {
 			var geyzerSocketTemp = await getGeyserSocketTemp();
@@ -249,12 +257,7 @@ const Analytics = ({ navigation, route }) => {
 			.catch((error) => {
 				// statevaluefalsefun(Globalstrings.SomethingWentWrongPleaseCheckYourInternetConnection);
 				// dataUpdate(res);
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[3],
-					MODULE_NUMBER[6] + "100",
-					`RECV API_ID: ${API_IDS[28]}  Data : ${JSON.stringify(error)}`,
-				);
+				log.err("call_local_api_analytics", error);
 			});
 	};
 
@@ -296,12 +299,7 @@ const Analytics = ({ navigation, route }) => {
 				.catch((e) => {
 					//  dataUpdate(res);
 					//  statevaluefalsefun(Globalstrings.SomethingWentWrongPleaseCheckYourInternetConnection);
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[3],
-						MODULE_NUMBER[6] + "112",
-						`RECV API_ID: ${API_IDS[29]} Data : ${JSON.stringify(e)}`,
-					);
+					log.err("DeviceID_Getting", e);
 				});
 		}
 	};
@@ -318,7 +316,7 @@ const Analytics = ({ navigation, route }) => {
 				if (response) {
 					if (response?.status == "success") {
 						var res;
-						saveConsole("server data ", res);
+						log.sys("analytics_retrieve_api res", res);
 						// for smazer how would the water consumption data will send to analytics calculation ?
 						var keyMap = await analyticsAssignOldKeyNameFunc();
 						var power_consumption = await analyticsKeyNameFunc(response.power_consumption, keyMap);
@@ -349,12 +347,7 @@ const Analytics = ({ navigation, route }) => {
 				}
 			})
 			.catch((error) => {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[3],
-					MODULE_NUMBER[6] + "49",
-					`RECV API_ID: ${API_IDS[28]}  Data : ${JSON.stringify(error)}`,
-				);
+				log.err("call_server_api", error);
 
 				setLoading1(false);
 				// statevaluefalsefun(Globalstrings.SomethingWentWrongPleaseCheckYourInternetConnection);
@@ -391,12 +384,7 @@ const Analytics = ({ navigation, route }) => {
 				.catch((e) => {
 					setLoading1(false);
 					//  statevaluefalsefun(Globalstrings.SomethingWentWrongPleaseCheckYourInternetConnection);
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[3],
-						MODULE_NUMBER[6] + "112",
-						`RECV API_ID: ${API_IDS[29]} Data : ${JSON.stringify(e)}`,
-					);
+					log.err("DeviceID_Getting", e);
 				});
 		}
 	};
@@ -436,12 +424,10 @@ const Analytics = ({ navigation, route }) => {
 			//   data,
 			//   serial
 			//  );
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[6] + "53",
-				`Data : ${JSON.stringify(allDevices[selectedDevice].serial_no)} serial : ${serial}`,
-			);
+			log.sys("Analytic_Sync_Checking", {
+				serial_no: allDevices[selectedDevice].serial_no,
+				serial,
+			});
 		}
 	};
 	const loaderFunction = (data) => {
@@ -518,8 +504,7 @@ const Analytics = ({ navigation, route }) => {
 	//  saveConsole("geting analytics data", JSON.stringify(analyticData, null, 2));
 
 	return (
-		<SafeAreaView
-          {...elementProps("Analytics_Container")} style={{ flex: 1 }}>
+		<SafeAreaView {...elementProps("Analytics_Container")} style={{ flex: 1 }}>
 			<ScrollView
 				showsVerticalScrollIndicator={false}
 				showsHorizontalScrollIndicator={false}

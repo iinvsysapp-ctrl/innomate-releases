@@ -1,6 +1,6 @@
 import RNFS from "react-native-fs";
 import { TextExtention, certStorageURL } from "../../constants";
-import { saveConsole } from "@packages/shared";
+import { log } from "@packages/shared";
 /**
  * Storing certFile into Mobile cache storage
  * @param {*} certFile
@@ -18,7 +18,7 @@ export const store_certFile = async (certFile, certType) => {
 					reject();
 				});
 		} catch (err) {
-			saveConsole("error while storing bin data into storage");
+			log.err("while storing bin data into storage", err);
 		}
 	});
 };
@@ -32,11 +32,16 @@ export const retrieve_certFile = async (certType) => {
 	return new Promise(async (resolve, reject) => {
 		await RNFS.readFile(certStorageURL + certType + TextExtention)
 			.then(async (retrieved_data) => {
-				let certFile = await JSON.parse("[" + retrieved_data + "]");
-				resolve(certFile);
+				try {
+					let certFile = await JSON.parse("[" + retrieved_data + "]");
+					resolve(certFile);
+				} catch (error) {
+					log.err("retrieve_certFile JSON.parse", error);
+					reject(false);
+				}
 			})
 			.catch((err) => {
-				saveConsole("error while retrieve bin data from storage");
+				log.err("while retrieve bin data from storage", err);
 				reject(false);
 			});
 	});
@@ -49,28 +54,28 @@ export const retrieve_certFile = async (certType) => {
 export const remove_certFile = async (certType) => {
 	return new Promise(async (resolve, reject) => {
 		try {
-			saveConsole("remove cert file from certStorageURL + certType + TextExtention", certType);
+			log.sys("remove cert file from certStorageURL + certType", certType);
 			RNFS.exists(certStorageURL + certType + TextExtention)
 				.then(async (result) => {
-					saveConsole("does certFile exists => ", result);
+					log.sys("certFile exist", result);
 					return (
 						RNFS.unlink(certStorageURL + certType + TextExtention)
 							.then(async (res) => {
-								saveConsole("FILE DELETED", certType);
+								log.sys("FILE DELETED", certType);
 								resolve(res);
 							})
 							// `unlink` will throw an error, if the item to unlink does not exist
 							.catch((err) => {
-								saveConsole(err.message);
+								log.err("remove_certFile unlink", err);
 							})
 					);
 				})
 				.catch((e) => {
-					saveConsole(e);
+					log.err("remove_certFile exists", e);
 					reject(e);
 				});
 		} catch (err) {
-			saveConsole("error while remove cert file from storage", err);
+			log.err("while remove cert file from storage", err);
 		}
 	});
 };

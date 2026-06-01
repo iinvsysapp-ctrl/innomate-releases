@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import { apiService, saveConsole, storage, elementProps, toastShow } from "@packages/shared";
+import { apiService, log, storage, elementProps, toastShow } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 
@@ -315,7 +315,7 @@ export default function ActiveSessions() {
 				setSessions(response.data?.sessions ?? []);
 			}
 		} catch (err) {
-			saveConsole("Failed to fetch sessions:", err);
+			log.err("Failed to fetch sessions", err);
 		} finally {
 			setLoading(false);
 		}
@@ -381,7 +381,7 @@ export default function ActiveSessions() {
 				setIsEditMode(false);
 			}
 		} catch (err) {
-			saveConsole("Failed to remove sessions:", err);
+			log.err("Failed to remove sessions", err);
 		} finally {
 			setShowConfirmation(false);
 		}

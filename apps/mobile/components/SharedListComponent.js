@@ -15,8 +15,6 @@ const SharedListComponent = ({ name, type, image, user_id, isSelected, style, us
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
-	console.error("Image URL:", type.length, type);
-
 	var imageUrl;
 	if (image != null) {
 		imageUrl = APP_CONFIG.BASEURL + `users/download-image?file_name=` + image;

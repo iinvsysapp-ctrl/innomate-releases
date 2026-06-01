@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState } from "react";
-import { width, height, PRIMARY, SECONDARY, PRIMARY_COLOR } from "../../../config/theme";
+import { MODULE_NUMBER, width, height, PRIMARY, SECONDARY, PRIMARY_COLOR } from "../../../config/theme";
 import { View, Animated, FlatList, SafeAreaView } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import Globalstrings from "../../Localisation/Localisation";
@@ -8,15 +8,9 @@ import BackIcon from "../../screenComponents/BackIcon";
 import EventEmitter from "react-native-eventemitter";
 import LottieView from "lottie-react-native";
 import {
-	getAsyncStorage,
-	setAsyncStorage,
-} from "../../commonFunctions/common_appStateHandler";
-import { saveConsole, elementProps } from "@packages/shared";
-import {
-	CONSOLE_MODE,
-	LOG_TYPE,
-	MODULE_NUMBER,
-} from "../../commonConfiguration/commonConstants";
+	getAsyncStorage, setAsyncStorage, } from "../../commonFunctions/common_appStateHandler";
+import { log, elementProps } from "@packages/shared";
+import { } from "../../commonConfiguration/commonConstants";
 
 import { EmptyComponent, ItemComponent } from "./UIComponent/NotifyReuseComp";
 
@@ -34,21 +28,11 @@ const Notification = ({ props, navigation }) => {
 	}, []);
 
 	const trigger = async (data) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[11] + "1",
-			`Data: EventEmitter trigger function called`,
-		);
+		log.sys("trigger function called");
 		var is_read = await getAsyncStorage("is_unread", MODULE_NUMBER[11] + "4");
 		is_read = is_read ? is_read : { notification: false, maintenance: false };
 		if (is_read.notification == true) {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[11] + "2",
-				`Data: EventEmitter trigger func called inside if ${is_read}`,
-			);
+			log.sys("inside if", is_read);
 			fetchdata();
 		}
 	};
@@ -57,12 +41,7 @@ const Notification = ({ props, navigation }) => {
 		var localtemp = await getAsyncStorage("Notifications", MODULE_NUMBER[11] + "5");
 		var temp = localtemp ? localtemp : [];
 
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[11] + "8",
-			`Data: Notification page fetch data ${JSON.stringify(temp)}`,
-		);
+		log.sys("Notification Local", temp);
 		temp = temp.reverse();
 
 		setLocal(temp);
@@ -90,8 +69,7 @@ const Notification = ({ props, navigation }) => {
 	};
 
 	return (
-		<SafeAreaView
-          {...elementProps("NotificationMain_Container")}>
+		<SafeAreaView {...elementProps("NotificationMain_Container")}>
 			<LinearGradient
 				start={{ x: 0, y: 0 }}
 				end={{ x: 1, y: 1 }}
@@ -145,10 +123,6 @@ const Notification = ({ props, navigation }) => {
 							index={item.index}
 							PRIMARY={PRIMARY}
 							SECONDARY={SECONDARY}
-							saveConsole={saveConsole}
-							LOG_TYPE={LOG_TYPE}
-							CONSOLE_MODE={CONSOLE_MODE}
-							MODULE_NUMBER={MODULE_NUMBER}
 						/>
 					)}
 				/>

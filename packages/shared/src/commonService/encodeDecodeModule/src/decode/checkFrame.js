@@ -1,4 +1,4 @@
-import { saveConsole } from "../../../applicationLog";
+import { log } from "../../../applicationLog";
 import { isSingleFrame, singleFrame } from "./calculate";
 import { decodePayload } from "./decode";
 
@@ -169,7 +169,9 @@ export const refreshMessgeStore = async (serial, type) => {
 			excesslength: 0,
 			avaliablePayload: [],
 		};
-	} catch (e) {}
+	} catch (e) {
+		log.err("refreshMessgeStore", e);
+	}
 };
 export const dropMessageStore = async () => {
 	storage = {};
@@ -302,7 +304,7 @@ export const messageStore = async (payload, serialNo, type, isPairing) => {
 				break;
 		}
 	} else {
-		saveConsole("ERROR", "checkFrame.js", "storage", storage);
+		log.sys("MESSAGE STORE UNHANDLED STATE", storage);
 	}
 };
 

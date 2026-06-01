@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import EventEmitter from "react-native-eventemitter";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { saveConsole } from "@packages/shared";
+import { log } from "@packages/shared";
 import {
 	getAsyncStorage,
 	setAsyncStorage,
@@ -52,7 +52,7 @@ const Recommendation = () => {
 	};
 
 	const geyzersession_func = async (data) => {
-		saveConsole(infoLog, "test of gezser seesion from my component", data);
+		log.sys("test of gezser seesion from my component", data);
 		var temp = data;
 		var off = temp.data.geezer_on_time + temp.data.heating_duration;
 		var get = {
@@ -72,25 +72,25 @@ const Recommendation = () => {
 		var maximumtemp = maxtemp.temperature;
 		var ontime = temp.data.geezer_on_time;
 		var Tofftime = temp.data.geezer_on_time + temp.data.heating_duration;
-		saveConsole(infoLog, { Tofftime }, "tofftime");
+		log.sys("tofftime", { Tofftime });
 		var time_diff = (Tofftime - ontime) / 60;
-		saveConsole(infoLog, { maximumtemp }, "maximumtemp");
+		log.sys("maximumtemp", { maximumtemp });
 		var temp = maximumtemp / time_diff.toFixed(2);
 		var temp_incresed = temp.toFixed(2);
-		saveConsole(infoLog, "temp increse rate", temp_incresed);
+		log.sys("temp increse rate", temp_incresed);
 		increase(temp_incresed);
 	};
 
 	const usage_sess_func = async (data) => {
-		saveConsole(infoLog, "usageSession from mycomponent", data);
+		log.sys("usageSession from mycomponent", data);
 		var temp = data;
 		var usage = await getAsyncStorage("Usageupdates");
 		var updates = usage ? usage : {};
-		saveConsole(infoLog, "hello world", updates);
+		log.sys("hello world", updates);
 		if (relay == false) {
-			saveConsole(infoLog, "after condition chek to ", "enter in storing");
+			log.sys("after condition chek to", "enter in storing");
 			if (!updates || !updates.first_tapoff_time) {
-				saveConsole(infoLog, "at initial", "tap off entered");
+				log.sys("at initial", "tap off entered");
 				var tapofftime1st = temp.data.tap_open_time + temp.data.usg_duration;
 				var t1 = {
 					first_tapoff_time: tapofftime1st,
@@ -112,14 +112,14 @@ const Recommendation = () => {
 					var time_interval = (tapofftime2nd - updates.first_tapoff_time) / 60;
 					var temp_decresed = tap_temp / time_interval;
 					// var temp = temp_decresed
-					saveConsole(infoLog, "naveen", temp_decresed.toFixed(2));
+					log.sys("naveen", temp_decresed.toFixed(2));
 					var tapoff = {
 						last_tap_off: temp.data.tap_off_temperature,
 					};
 					await setAsyncStorage(["last_tap_offtemp"], [tapoff], "usage_sess_func " + Js);
 					decrease(temp_decresed.toFixed(2));
 				} else {
-					saveConsole(infoLog, "hi second time", " condition check");
+					log.sys("hi second time", " condition check");
 					var tapofftime1st = temp.data.tap_open_time + temp.data.usg_duration;
 					var t2 = {
 						first_tapoff_time: tapofftime1st,
@@ -141,7 +141,7 @@ const Recommendation = () => {
 			try {
 				var session = await getAsyncStorage("decrease_ratio");
 				var temp = session ? session : { data: [] };
-				saveConsole(infoLog, "from locale", temp);
+				log.sys("from locale", temp);
 				if (temp.data.length > 10) {
 					temp.data.shift();
 					var parsed_decrease = parseFloat(temp_decresed);
@@ -166,9 +166,9 @@ const Recommendation = () => {
 					};
 					await setAsyncStorage(["decrease_permin"], [t], "decrease " + Js);
 				}
-				saveConsole(infoLog, "changed", temp);
+				log.sys("changed", temp);
 			} catch (e) {
-				saveConsole(errorLog, e, "e");
+				log.err("DECREASE", e);
 			}
 		}
 	};
@@ -176,13 +176,13 @@ const Recommendation = () => {
 	const increase = async (temp_incresed) => {
 		if (temp_incresed > 0) {
 			try {
-				saveConsole(infoLog, "enter", temp_incresed);
+				log.sys("enter", temp_incresed);
 				var session = await getAsyncStorage("increase_rate");
 				var temp = session ? session : { data: [] };
-				saveConsole(infoLog, "from", temp);
+				log.sys("from", temp);
 				if (temp.data.length > 9) {
 					temp.data.shift();
-					saveConsole(infoLog, { temp_incresed }, "{temp_incresed}");
+					log.sys("{temp_incresed}", { temp_incresed });
 					var t1 = parseFloat(temp_incresed);
 					temp.data.push(t1);
 					await setAsyncStorage(["increase_rate"], [temp], "increase " + Js);
@@ -192,7 +192,7 @@ const Recommendation = () => {
 					var fix = sum1.toFixed(2);
 					var final = fix / len;
 					var num = final.toFixed(2);
-					saveConsole(infoLog, "after average", "after average");
+					log.sys("after average", "after average");
 					var t = {
 						increase: num,
 					};
@@ -200,9 +200,8 @@ const Recommendation = () => {
 				} else {
 					var t2 = parseFloat(temp_incresed);
 					temp.data.push(t2);
-					saveConsole(infoLog, "after puhs", temp);
+					log.sys("after puhs", temp);
 
-					saveConsole(infoLog, "setting single", " values");
 					await setAsyncStorage(["increase_rate"], [temp], "increase " + Js);
 					var t = {
 						increase: temp_incresed,
@@ -210,7 +209,7 @@ const Recommendation = () => {
 					await setAsyncStorage(["increase_permin"], [t], "increase " + Js);
 				}
 			} catch (e) {
-				saveConsole(errorLog, e, "e");
+				log.err("INCREASE", e);
 			}
 		}
 	};

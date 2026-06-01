@@ -1,16 +1,21 @@
-import { API_CONFIG, apiService, toastShow } from "@packages/shared";
+import { API_CONFIG, apiService, log, toastShow } from "@packages/shared";
 import { USER_SETTINGS_API } from "../constant/api_urls_user";
 const getUserInfo = async () => {
-	const payload = {
-		url: USER_SETTINGS_API.GET_USER_INFO,
-		method: "get",
-		data: "",
-	};
-	const response = await apiService(payload);
-	if (response?.status >= 200 && response?.status <= 299) {
-		return response?.data?.data || [];
+	try {
+		const payload = {
+			url: USER_SETTINGS_API.GET_USER_INFO,
+			method: "get",
+			data: "",
+		};
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			return response?.data?.data || [];
+		}
+		return [];
+	} catch (error) {
+		log.err("getUserInfo: failed to fetch user info", error);
+		return [];
 	}
-	return [];
 };
 
 const updateProfile = async (field, value, image = false) => {
@@ -24,12 +29,17 @@ const updateProfile = async (field, value, image = false) => {
 		method: "put",
 		data,
 	};
-	const response = await apiService(payload);
-	if (response?.status >= 200 && response?.status <= 299) {
-		toastShow("Profile updated successfully", "success");
-		return response?.data || {};
+	try {
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			toastShow("Profile updated successfully", "success");
+			return response?.data || {};
+		}
+		return {};
+	} catch (error) {
+		log.err("updateProfile: failed to update profile", error);
+		return {};
 	}
-	return {};
 };
 
 export { getUserInfo, updateProfile };

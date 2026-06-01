@@ -22,7 +22,16 @@ import { USERID, USERTOKEN } from "../constants";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import messaging from "@react-native-firebase/messaging";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import { getSocketInfo, storage, elementProps, setUserToken, setUserId, apiService, setAsyncStorage, setIsOnboarding } from "@packages/shared";
+import {
+	getSocketInfo,
+	storage,
+	elementProps,
+	setUserToken,
+	setUserId,
+	apiService,
+	setAsyncStorage,
+	setIsOnboarding,
+} from "@packages/shared";
 import Entypo from "react-native-vector-icons/Entypo";
 import Fontisto from "react-native-vector-icons/Fontisto";
 import { useTheme } from "@innomate/theme";
@@ -78,7 +87,6 @@ const Security_Question = ({ navigation, route }) => {
 		// };
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
-			console.warn("Registration successful:", response.data);
 			const responseData = response.data?.data || response.data;
 			const { jwt_token, user_id, session_id } = responseData;
 			dispatch(setIsOnboarding(true));

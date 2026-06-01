@@ -21,7 +21,7 @@ import { TimeSyncStatus } from "../Application_Configuration_Modules/commonFunct
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import {
 	getDeviceTimeZone,
-	saveConsole,
+	log,
 	setDeviceTimeZone,
 	elementProps,
 	apiService,
@@ -168,7 +168,7 @@ const TimezoneList = ({ navigation, route }) => {
 														});
 													}
 												} catch (err) {
-													saveConsole("ERROR IN SETTING TIMEZONE", JSON.stringify(err));
+													log.err("IN SETTING TIMEZONE", err);
 													//console.error("Error in timezonelist", err);
 												}
 											},

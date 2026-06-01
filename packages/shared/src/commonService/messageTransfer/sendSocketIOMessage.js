@@ -101,9 +101,8 @@
 
 // // packages/shared/src/transport/sendSocketIOMessage.js
 
-import { saveConsole } from "@packages/shared";
+import { log } from "@packages/shared";
 import { getAuthStatus, store, socketioEmit_Events, SERVER } from "../index";
-import { MODULE_NUMBER, CONSOLE_MODE, LOG_TYPE } from "../commonConfiguration/commonConstants";
 
 const _socketIO_send = async (
 	frame,
@@ -116,32 +115,19 @@ const _socketIO_send = async (
 	Data,
 ) => {
 	return new Promise((resolve, reject) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[0],
-			MODULE_NUMBER[2] + "0",
-			`SEND Serial_No:${serial_no} Msg_Id:${Msg_Id} Frame:${frame} Trans_Id:${Trans_Id} InterFace:${interFace} Auth:${authStatus} forceInterface:${forceInterface} Data:${JSON.stringify(
-				Data,
-			)}`,
-		);
+		const f = Array.isArray(frame) ? frame.join(",") : String(frame ?? "");
+		const m = Array.isArray(Msg_Id) ? Msg_Id.join(",") : String(Msg_Id ?? "");
+		log.send(serial_no, m, f, Trans_Id, interFace, Data);
 
 		const currentConnection =
 			store.getState().deviceStatus_state?.connection?.[serial_no]?.connection;
 
-		console.log(currentConnection, "currentConnection");
 		if (currentConnection == true && (interFace === undefined || interFace === SERVER)) {
 			socketioEmit_Events({ frame, Json: Data, serial_no, readOnly: false }, "8")
 				.then(resolve)
 				.catch(reject);
 		} else {
-			saveConsole(
-				LOG_TYPE[1],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[2] + "8",
-				`Data: couldn't send — currentConnection:${currentConnection} interFace:${interFace} authStatus:${JSON.stringify(
-					authStatus,
-				)}`,
-			);
+			log.sys("COULD NOT SEND MESSAGE SERIAL_NO: currentConnection: IF", { serial_no, currentConnection, interFace });
 			// match original behaviour — neither resolve nor reject when interface mismatch
 		}
 	});

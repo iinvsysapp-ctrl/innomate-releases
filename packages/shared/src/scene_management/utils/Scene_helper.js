@@ -1,5 +1,5 @@
 import {
-	saveConsole,
+	log,
 	instantOnOFF_Scene,
 	DEFAULT_LIGHT_DIMMER,
 	LIGHT_DIMMER,
@@ -87,14 +87,14 @@ const sceneListCreation = async (sceneId, userDetails) => {
 
 		// Emit to socket if devices exist
 		if (objectPreparation.device_info.length > 0) {
-			saveConsole("Emitting to socket with data:", JSON.stringify(objectPreparation));
+			log.sys("EMITTING SCENE TO SOCKET", objectPreparation);
 			socketioEmit_Events(objectPreparation, "3");
 			toastShow("Scene triggered successfully", "success");
 		}
 
 		return true;
 	} catch (error) {
-		saveConsole(error?.message || "Failed to trigger scene", "error");
+		log.err("FAILED TO TRIGGER SCENE", error);
 		return null;
 	}
 };

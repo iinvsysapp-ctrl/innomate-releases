@@ -45,7 +45,6 @@ export const createLevelHierarchy = async (inputs) => {
 export const addNode = async (data) => {
 	try {
 		const response = await addNodeAPI(data);
-		console.warn("response from apiiii", response);
 		if (response?.status >= 200 && response?.status <= 299) {
 			return {
 				success: true,

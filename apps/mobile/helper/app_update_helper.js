@@ -1,7 +1,7 @@
 import { Linking, Platform } from "react-native";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
-import { APP_CONFIG, saveConsole, setShowUpdateScreen, store } from "@packages/shared";
+import { APP_CONFIG, log, setShowUpdateScreen, store } from "@packages/shared";
 import SpInAppUpdates, { IAUUpdateKind } from "sp-react-native-in-app-updates";
 import DeviceInfo from "react-native-device-info";
 import VersionCheck from "react-native-version-check";
@@ -12,7 +12,7 @@ const AndroidUpdate = async (inAppUpdates) => {
 			updateType: IAUUpdateKind.IMMEDIATE,
 		});
 		const result = await inAppUpdates.checkNeedsUpdate();
-		saveConsole("UPDATE RESULT:", result);
+		log.sys("UPDATE RESULT", result);
 		if (result?.shouldUpdate) {
 			DialogService.show({
 				model: 3,
@@ -44,25 +44,25 @@ const AndroidUpdate = async (inAppUpdates) => {
 				});
 			}
 		} catch (checkError) {
-			saveConsole("Error checking for updates after cancellation:", checkError);
+			log.err("checking for updates after cancellation", checkError);
 		}
 	}
 };
 
 export const checkForUpdates = async () => {
-	saveConsole("CHECKING FOR APP UPDATES...");
+	log.sys("CHECKING FOR APP UPDATES...");
 	if (!APP_CONFIG.CONSOLE) {
 		if (Platform.OS == "android") {
 			const inAppUpdates = new SpInAppUpdates(true);
 			try {
 				const result = await inAppUpdates.checkNeedsUpdate();
-				saveConsole("INITIAL UPDATE CHECK:", result);
+				log.sys("INITIAL UPDATE CHECK", result);
 				// if (result.shouldUpdate) {
 				if (result && result.shouldUpdate) {
 					AndroidUpdate(inAppUpdates);
 				}
 			} catch (error) {
-				saveConsole("CHECK FOR UPDATES ERROR:", error);
+				log.err("CHECK FOR UPDATES", error);
 			}
 		} else {
 			try {
@@ -81,7 +81,9 @@ export const checkForUpdates = async () => {
 						but2Func: openAppStore,
 					});
 				}
-			} catch (error) {}
+			} catch (error) {
+				log.err("iOS version check", error);
+			}
 		}
 	}
 };
@@ -92,7 +94,11 @@ export const openAppStore = async () => {
 		//  APPLICATION_NAME == "service_person" ? APP_ID_IOS.SERVICE_PERSON : APP_ID_IOS.CUSTOMER,
 	});
 	if (appStoreUrl) {
-		Linking.openURL(appStoreUrl);
+		try {
+			await Linking.openURL(appStoreUrl);
+		} catch (error) {
+			log.err("openAppStore", error);
+		}
 	}
 };
 
@@ -105,6 +111,10 @@ export const openPlayStore = async () => {
 			"com.iinvsys.caazasmart",
 	});
 	if (playStoreUrl) {
-		Linking.openURL(playStoreUrl);
+		try {
+			await Linking.openURL(playStoreUrl);
+		} catch (error) {
+			log.err("openPlayStore", error);
+		}
 	}
 };

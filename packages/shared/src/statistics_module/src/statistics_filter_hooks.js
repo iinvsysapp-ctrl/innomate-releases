@@ -28,7 +28,7 @@ import {
 	normalizeTopHierarchy,
 	normalizeSubHierarchy,
 	normalizeDeviceList,
-	saveConsole,
+	log,
 	toastError,
 	ENERGY,
 } from "@packages/shared";
@@ -252,7 +252,7 @@ export function useFilterTree({ initialFilter = null, initialSelectedType = ENER
 
 				return allChildren;
 			} catch (err) {
-				saveConsole(err);
+				log.err("fetch children failed", err);
 				return [];
 			}
 		},
@@ -390,7 +390,7 @@ export function useFilterTree({ initialFilter = null, initialSelectedType = ENER
 					if (targetNode.isDevice) expandNode(targetNode._id);
 				}
 			} catch (err) {
-				saveConsole("restore selection failed", err);
+				log.err("restore selection failed", err);
 			} finally {
 				setRestoring(false);
 			}
@@ -413,7 +413,7 @@ export function useFilterTree({ initialFilter = null, initialSelectedType = ENER
 				}
 			})
 			.catch((err) => {
-				saveConsole(err);
+				log.err("load hierarchy failed", err);
 				toastError("Unable to load hierarchy");
 			})
 			.finally(() => setLoadingTop(false));

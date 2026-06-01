@@ -1,8 +1,13 @@
 // import AESCrypto from "react-native-AESCrypto-crypto";
-import { security_Config, saveConsole, setSecurity_context, getSecurity_context, setConnection_securityDetails } from "@packages/shared";
+import {
+	security_Config,
+	setSecurity_context,
+	getSecurity_context,
+	setConnection_securityDetails,
+	log,
+} from "@packages/shared";
 import base64 from "react-native-base64";
 import { NativeModules } from "react-native";
-import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 
 //From AESCrypto security module
 const { AESCrypto } = NativeModules;
@@ -86,12 +91,7 @@ export var encrypt_data = async (rawdata, random_value) => {
 			return Encrypted_cipherData;
 		})
 		.catch((err) => {
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[14] + "1",
-				`ERRON IN ENCRYPTING ${JSON.stringify(err)}`,
-			);
+			log.err("IN ENCRYPTING", err);
 			return false;
 		});
 };
@@ -120,12 +120,7 @@ export var decrypt_data = async (cipher_data, random_value) => {
 		);
 		var original_RawData = await byteArrayDecode(decoded_Cipherdata);
 	} catch (error) {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[14] + "100",
-			`ERRON IN DECRYPTING ${JSON.stringify(error)}`,
-		);
+		log.err("IN DECRYPTING", error);
 	}
 
 	return original_RawData;
@@ -194,12 +189,7 @@ export const securityAuthentication = async (isPairing, serial_number) => {
 		!isPairing && serial_number ? (frame = { frame, trancact }) : "";
 		return frame;
 	} catch (error) {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[14] + "2",
-			`ERROR SECURITY MESSAGE AUTHENTICATION ${JSON.stringify(error)}`,
-		);
+		log.err("SECURITY MESSAGE AUTHENTICATION", error);
 	}
 };
 

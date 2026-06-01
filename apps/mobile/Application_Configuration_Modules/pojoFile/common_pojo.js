@@ -1,6 +1,6 @@
 import { getAsyncStorage } from "../commonFunctions/common_appStateHandler";
-import { saveConsole } from "@packages/shared";
-import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
+import { log } from "@packages/shared";
+import { MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 var transactionid = 0;
 var factorydefault = {};
 var device_internet = false;
@@ -504,12 +504,7 @@ export const setConnection_securityDetails = async (securityData, createData) =>
 			}
 		}
 	} catch (err) {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[14] + "5",
-			`ERROR IN SECURITY POJO ${JSON.stringify(err)}`,
-		);
+		log.err("IN SECURITY POJO", err);
 	}
 };
 export const getConnection_SecurityStatus = (serial_Number) => {

@@ -11,10 +11,6 @@ const ItemComponent = ({
  name,
  PRIMARY,
  SECONDARY,
- saveConsole,
- LOG_TYPE,
- CONSOLE_MODE,
- MODULE_NUMBER,
 }) => {
  const monthNames = [
   "Jan",

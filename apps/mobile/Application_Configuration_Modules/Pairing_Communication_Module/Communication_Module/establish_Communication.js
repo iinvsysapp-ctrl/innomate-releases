@@ -67,10 +67,10 @@ import {
 	getConnection_SecurityStatus,
 	setConnection_securityDetails,
 	setAuthStatus,
-	saveConsole,
 	initilizeMessageStore,
 	messageStore,
 	refreshMessgeStore,
+	log,
 } from "@packages/shared";
 import { messageDistributer } from "../../Common_MessageDistributer/MessageDistributer";
 import {
@@ -85,11 +85,6 @@ import { securityAuthentication } from "../../BluetoothSecurity/security";
 import RetryMsg_Timer from "./retry_Message";
 import { setDeviceMTU } from "../config/bleConfiguration";
 import { APP_NAME } from "../../../config/theme";
-import {
-	CONSOLE_MODE,
-	LOG_TYPE,
-	MODULE_NUMBER,
-} from "../../commonConfiguration/commonConstants";
 import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import { localsetConnectionFunc1 } from "../../Utility_Layer/home_helper";
 var infoLog = "[info] ";
@@ -119,7 +114,9 @@ class CreateConnection {
 				this.appStateListener = null; // Reset listener
 			}
 			this.listenerOn = false; // Ensure listener flag is reset
-		} catch (err) {}
+		} catch (err) {
+			log.err("removeAppStateListener", err);
+		}
 	}
 
 	fetchDeviceName = (alldevice, type) => {
@@ -184,12 +181,7 @@ class CreateConnection {
 	};
 
 	establishCommunication = (alldevice, forceFlag) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.COMMUNICATION,
-			MODULE_NUMBER.communication + 1,
-			"ESTABLISH COMMUNICATION TRIGGERED" + JSON.stringify(alldevice),
-		);
+		log.sys("ESTABLISH COMMUNICATION TRIGGERED", alldevice);
 		this.ALLDEVICE = alldevice;
 		if (this.ALLDEVICE?.length) {
 			this.BLE_state_value = "";
@@ -226,26 +218,11 @@ class CreateConnection {
 			}
 
 			this.PrioritySubscription = this.Priority.subscribe((data) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 27,
-					"ESTABLISH CONNECTION WITH DEVICE FOR DATA: " + JSON.stringify(data),
-				);
+				log.sys("ESTABLISH CONNECTION WITH DEVICE", data);
 
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 28,
-					"ALL CONNECTION STATUS: " + this.connectionStatus.get(data.serial_no),
-				);
+				log.sys("ALL CONNECTION STATUS", this.connectionStatus.get(data.serial_no));
 
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 29,
-					"ALL MESSAGE SENDING STATUS : " + this.messageSendingStatus.get(data.serial_no),
-				);
+				log.sys("ALL MESSAGE SENDING STATUS", this.messageSendingStatus.get(data.serial_no));
 				if (this.connectionStatus.get(data.serial_no) === false) {
 					this.connectionStatus.set(data.serial_no, data.mode);
 					if (data.mode == BLE)
@@ -254,12 +231,7 @@ class CreateConnection {
 					// else if (data.mode == WIFI)
 					//   this.createClient(data.address, data.serial_no, data.mode);
 				} else {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.COMMUNICATION,
-						MODULE_NUMBER.communication + 30,
-						"ALREADY TRYING TO ESTABLISH COMMUNICATION FOR SERIAL NO : " + data.serial_no,
-					);
+					log.sys("ALREADY TRYING TO ESTABLISH COMMUNICATION FOR SERIAL NO", data.serial_no);
 				}
 			});
 			this.addDevice_toConnectArray();
@@ -298,40 +270,21 @@ class CreateConnection {
 	communicationSetup = (step) => {
 		switch (step) {
 			case COMMUNICATION_SETUP.PERMISSION:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 2,
-					"COMMUNICATION SETUP STEP-" + step + " CHECKING PERMISSION",
-				);
+				log.sys("COMMUNICATION SETUP STEP- CHECKING PERMISSION", step);
 				this.checkPermissions();
 				break;
 			case COMMUNICATION_SETUP.TURN_ON_BLE:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 3,
-					"COMMUNICATION SETUP STEP-" + step + " TRYING TO TURN ON BLE",
-				);
+				log.sys("COMMUNICATION SETUP STEP- TRYING TO TURN ON BLE", step);
 				this.turnOnBLE();
 				break;
 			case COMMUNICATION_SETUP.TURN_ON_LISTNER:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 8,
-					"COMMUNICATION SETUP STEP-" + step + " TRYING TO TURN ON NECESSARY LISTENER",
-				);
+				log.sys("COMMUNICATION SETUP STEP- TRYING TO TURN ON NECESSARY LISTENER", step);
 				this.turnOnBLEListner();
 				break;
 			case COMMUNICATION_SETUP.COMPLETED:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 10,
-					"COMMUNICATION SETUP STEP-" +
-						step +
-						" COMMUNICATION SETUP COMPLETED, TRYING TO PREOCEED COMMUNICATION",
+				log.sys(
+					"COMMUNICATION SETUP STEP- COMMUNICATION SETUP COMPLETED, TRYING TO PREOCEED COMMUNICATION",
+					step,
 				);
 				this.proceedCommunication();
 				break;
@@ -382,12 +335,7 @@ class CreateConnection {
 						},
 					});
 				}
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 69,
-					JSON.stringify(err),
-				);
+				log.err(JSON.stringify(err));
 			});
 		// }
 	};
@@ -401,22 +349,11 @@ class CreateConnection {
 					if (boolean) {
 						this.communicationSetup(COMMUNICATION_SETUP.TURN_ON_LISTNER);
 					} else {
-						saveConsole(
-							LOG_TYPE[1],
-							CONSOLE_MODE.COMMUNICATION,
-							MODULE_NUMBER.communication + 4,
-							"BLE is not turned ON",
-						);
+						log.sys("BLE is not turned ON");
 					}
 				})
 				.catch((error) => {
-					saveConsole(
-						LOG_TYPE[1],
-						CONSOLE_MODE.COMMUNICATION,
-						MODULE_NUMBER.communication + 5,
-						"error in BLE Turn ON",
-						error,
-					);
+					log.err("in BLE Turn ON", error);
 					showAlertWithoutCancel(
 						Globalstrings.TurnOnBluetooth,
 						Globalstrings.PleaseTurnONBLEForConnectivity,
@@ -427,20 +364,10 @@ class CreateConnection {
 			try {
 				let BLEState = await currentBLEState();
 				if (BLEState) {
-					saveConsole(
-						LOG_TYPE[1],
-						CONSOLE_MODE.COMMUNICATION,
-						MODULE_NUMBER.communication + 6,
-						"BLE is already turned ON " + BLEState,
-					);
+					log.sys("BLE is already turned ON", BLEState);
 				}
 			} catch (error) {
-				saveConsole(
-					LOG_TYPE[1],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 7,
-					"error in Turn ON BLE, show alert to turn on BLE " + error,
-				);
+				log.err("in Turn ON BLE, show alert to turn on BLE", error);
 				if (Platform.OS === "ios") {
 					if (error == "Unauthorized") {
 						DialogService.show({
@@ -484,19 +411,9 @@ class CreateConnection {
 				this.BleManagerDisconnectPeripheral,
 				this.BLEStateListner,
 			);
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 9,
-				"listners enable successfully " + JSON.stringify(this.listners),
-			);
+			log.sys("listners enable successfully", this.listners);
 		} else {
-			saveConsole(
-				LOG_TYPE[3],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 10,
-				"listner already enabled " + this.listners,
-			);
+			log.sys("listner already enabled", this.listners);
 		}
 		this.communicationSetup(COMMUNICATION_SETUP.COMPLETED);
 	};
@@ -574,28 +491,13 @@ class CreateConnection {
 		}
 	};
 	proceedCommunication = async (bleproceed) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.COMMUNICATION,
-			MODULE_NUMBER.communication + 10,
-			"PROCEED COMMUNICATION WITH BLE: " + bleproceed,
-		);
+		log.sys("PROCEED COMMUNICATION WITH BLE", bleproceed);
 		TurnONLocation()
 			.then((locationState) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 12,
-					"TURNED ON LOCATION" + locationState,
-				);
+				log.sys("TURNED ON LOCATION", locationState);
 			})
 			.catch((error) => {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 13,
-					"ERROR: TURNING ON THE LOCATION" + JSON.stringify(error),
-				);
+				log.err("TURNING ON THE LOCATION", error);
 				if (error.message == "denied") {
 					TurnONLocation();
 				} else if (error.message == "Turn ON Manually") {
@@ -620,87 +522,50 @@ class CreateConnection {
 		// saveConsole(infoLog, JSFile, "proceedBLECommunication " + step, deviceMAC);
 		switch (step) {
 			case BLE_COMMUNICATION.PERMISSONCHECK_BLE:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 11,
-					"PROCEED BLE COMMUNICATION STEP-" +
-						step +
-						" CHECKING BLE PERMISSION " +
-						" DEVICE MAC " +
-						deviceMAC,
-				);
+				log.sys("PROCEED BLE COMMUNICATION STEP- CHECKING BLE PERMISSION DEVICE MAC", {
+					step,
+					deviceMAC,
+				});
 				this.checkPermissions("BLE", deviceMAC);
 				break;
 			case BLE_COMMUNICATION.AUTOCONNECT:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 12,
-					"PROCEED BLE COMMUNICATION STEP-" + step + " AUTO CONNECTION",
-				);
+				log.sys("PROCEED BLE COMMUNICATION STEP- AUTO CONNECTION", step);
 				this.bleAutoConnect();
 				break;
 			case BLE_COMMUNICATION.SCAN:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 20,
-					"PROCEED BLE COMMUNICATION STEP-" + step + " INITIATE THE BLE SCAN",
-				);
+				log.sys("PROCEED BLE COMMUNICATION STEP- INITIATE THE BLE SCAN", step);
 				this.scanBLEDevice();
 				break;
 			case BLE_COMMUNICATION.CONNECT:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 31,
-					"PROCEED BLE COMMUNICATION STEP-" +
-						step +
-						" INITIATE THE BLE CONNECT FOR ID: " +
-						deviceMAC,
-				);
+				log.sys("PROCEED BLE COMMUNICATION STEP- INITIATE THE BLE CONNECT FOR ID", {
+					step,
+					deviceMAC,
+				});
 				this.connectBLEDevice(deviceMAC);
 				break;
 			case BLE_COMMUNICATION.CONNECTIVITY_ESTABLISHED:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 44,
-					"PROCEED BLE COMMUNICATION STEP-" +
-						step +
-						" INITIATE THE BLE CONNECTIVITY ESTABLISHMENT: " +
-						deviceMAC,
-				);
+				log.sys("PROCEED BLE COMMUNICATION STEP- INITIATE THE BLE CONNECTIVITY ESTABLISHMENT", {
+					step,
+					deviceMAC,
+				});
 				this.establishConnection(deviceMAC);
 				break;
 		}
 	};
 	bleAutoConnect = async () => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.COMMUNICATION,
-			MODULE_NUMBER.communication + 13,
-			"AVAILABLE BLE MAC ADDRESS" +
-				JSON.stringify(this.deviceBLEMacAddresses) +
-				" DISCONNECTED DEVICE " +
-				JSON.stringify(this.disconnectedDevice),
-		);
+		log.sys("AVAILABLE BLE MAC ADDRESS DISCONNECTED DEVICE", {
+			deviceBLEMacAddresses: JSON.stringify(this.deviceBLEMacAddresses),
+			disconnectedDevice: JSON.stringify(this.disconnectedDevice),
+		});
 		if (this.disconnectedDevice?.length) {
 			if (this.BLE_state_value == "PoweredOn") {
 				this.disconnectedDevice?.forEach(async (serial) => {
 					setSerialNoMacAdd(this.deviceBLEMacAddresses[serial], serial);
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.COMMUNICATION,
-						MODULE_NUMBER.communication + 14,
-						"AUTO CONNECT " +
-							JSON.stringify({
-								mode: BLE,
-								address: this.deviceBLEMacAddresses[serial],
-								serial_no: serial,
-							}),
-					);
+					log.sys("AUTO CONNECT", {
+						mode: BLE,
+						address: this.deviceBLEMacAddresses[serial],
+						serial_no: serial,
+					});
 					this.search$.next({
 						mode: BLE,
 						address: this.deviceBLEMacAddresses[serial],
@@ -711,20 +576,10 @@ class CreateConnection {
 					});
 				});
 			} else {
-				saveConsole(
-					LOG_TYPE[1],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 15,
-					"BLE IS NOT IN POWER ON STATE FOR AUTO CONNECT " + this.BLE_state_value,
-				);
+				log.sys("BLE IS NOT IN POWER ON STATE FOR AUTO CONNECT", this.BLE_state_value);
 			}
 		} else {
-			saveConsole(
-				LOG_TYPE[1],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 16,
-				"NO DISCONNECTED DEVICE FOR BLE AUTO CONNECT" + JSON.stringify(this.disconnectedDevice),
-			);
+			log.sys("NO DISCONNECTED DEVICE FOR BLE AUTO CONNECT", this.disconnectedDevice);
 		}
 	};
 	delay = async (time) => {
@@ -744,21 +599,10 @@ class CreateConnection {
 				{ allowDuplicates: false },
 				async (err, device) => {
 					if (err) {
-						saveConsole(
-							LOG_TYPE[3],
-							CONSOLE_MODE.COMMUNICATION,
-							MODULE_NUMBER.communication + 17,
-							"ERROR IN BLE SCAN " + JSON.stringify(err),
-						);
+						log.sys("IN BLE SCAN", err);
 						switch (err.errorCode) {
 							case 600:
-								saveConsole(
-									LOG_TYPE[3],
-									CONSOLE_MODE.COMMUNICATION,
-									MODULE_NUMBER.communication + 18,
-									"COMES UNDER ERROR CODE 600 " +
-										` START SCAN AFTER ${BLE_SCAN_ERROR_600} MILLISECONDS`,
-								);
+								log.sys("COMES UNDER CODE 600", BLE_SCAN_ERROR_600);
 								this.startBLEscanWithTimeout(BLE_SCAN_ERROR_600);
 								break;
 							default:
@@ -777,13 +621,10 @@ class CreateConnection {
 									this.disconnectedDevice.splice(index, 1);
 								}
 
-								saveConsole(
-									LOG_TYPE[0],
-									CONSOLE_MODE.COMMUNICATION,
-									MODULE_NUMBER.communication + 19,
-									"NAME OF THE DEVICE FOUND IN BLE SCAN: " + device.localName,
-									+" " + JSON.stringify(device),
-								);
+								log.sys("NAME OF THE DEVICE FOUND IN BLE SCAN", {
+									localName: device.localName,
+									data: JSON.stringify(device),
+								});
 								if (this.wrongBLEUuidFormateNames.includes(device.localName)) {
 									this.bleMacAddressToDeviceName.set(device.id, device.localName);
 									this.deviceBLEMacAddresses[this.deviceIdToDeviceName[device?.localName]] = device.id;
@@ -796,13 +637,10 @@ class CreateConnection {
 									};
 									let deviceID = this.getKeyByValue(this.deviceIdToDeviceName, device.localName);
 
-									saveConsole(
-										LOG_TYPE[0],
-										CONSOLE_MODE.COMMUNICATION,
-										MODULE_NUMBER.communication + 121,
-										"UPDATING THE BLE UUID " + JSON.stringify(deviceBLE_info),
-										+" " + deviceID,
-									);
+									log.sys("UPDATING THE BLE UUID", {
+										deviceBLE_info: JSON.stringify(deviceBLE_info),
+										deviceID,
+									});
 									this.updateAsyncStorageData(deviceBLE_info, deviceID, 1);
 								} else if (this.BLE_store_id && Platform.OS === "ios") {
 									this.bleMacAddressToDeviceName.set(device.id, device.localName);
@@ -813,13 +651,10 @@ class CreateConnection {
 									};
 									let deviceID = this.getKeyByValue(this.deviceIdToDeviceName, device.localName);
 
-									saveConsole(
-										LOG_TYPE[0],
-										CONSOLE_MODE.COMMUNICATION,
-										MODULE_NUMBER.communication + 21,
-										"UPDATING THE BLE UUID FOR IOS " + JSON.stringify(deviceBLE_info),
-										+" " + deviceID,
-									);
+									log.sys("UPDATING THE BLE UUID FOR IOS", {
+										deviceBLE_info: JSON.stringify(deviceBLE_info),
+										deviceID,
+									});
 									this.updateAsyncStorageData(deviceBLE_info, deviceID, 1);
 									if (this.BLE_store_id === 1) {
 										this.BLE_store_id = 0;
@@ -833,23 +668,14 @@ class CreateConnection {
 									};
 									let deviceID = this.getKeyByValue(this.deviceIdToDeviceName, device.localName);
 
-									saveConsole(
-										LOG_TYPE[0],
-										CONSOLE_MODE.COMMUNICATION,
-										MODULE_NUMBER.communication + 22,
-										"UPDATING THE BLE UUID WHEN FOUND UNDEFINED" + JSON.stringify(deviceBLE_info),
-										+" " + deviceID,
-									);
+									log.sys("UPDATING THE BLE UUID WHEN FOUND UNDEFINED", {
+										deviceBLE_info: JSON.stringify(deviceBLE_info),
+										deviceID,
+									});
 									this.updateAsyncStorageData(deviceBLE_info, deviceID, 1);
 								}
 
-								saveConsole(
-									LOG_TYPE[0],
-									CONSOLE_MODE.COMMUNICATION,
-									MODULE_NUMBER.communication + 23,
-									"BLE MAC ADDRESS TO DEVICE NAME MAPPING" +
-										JSON.stringify(this.bleMacAddressToDeviceName),
-								);
+								log.sys("BLE MAC ADDRESS TO DEVICE NAME MAPPING", this.bleMacAddressToDeviceName);
 								setSerialNoMacAdd(device.id, this.deviceIdToDeviceName[device.localName]);
 								this.search$.next({
 									mode: BLE,
@@ -857,21 +683,13 @@ class CreateConnection {
 									serial_no: this.deviceIdToDeviceName[device.localName],
 								});
 							} else {
-								saveConsole(
-									LOG_TYPE[2],
-									CONSOLE_MODE.COMMUNICATION,
-									MODULE_NUMBER.communication + 24,
-									"NOT PROCESSING TO CONNECT WITH BLE DUE TO LOW RSSI " + device.rssi,
-								);
+								log.sys("NOT PROCESSING TO CONNECT WITH BLE DUE TO LOW RSSI", device.rssi);
 							}
 						}
 						if (!this.disconnectedDevice.length) {
-							saveConsole(
-								LOG_TYPE[0],
-								CONSOLE_MODE.COMMUNICATION,
-								MODULE_NUMBER.communication + 25,
-								"STOPPING BLE SCAN SINCE DISCONNECTED DEVICE IS EMPTY" +
-									JSON.stringify(this.disconnectedDevice),
+							log.sys(
+								"STOPPING BLE SCAN SINCE DISCONNECTED DEVICE IS EMPTY",
+								this.disconnectedDevice,
 							);
 							this.bleplxinstance.stopDeviceScan();
 						}
@@ -879,25 +697,15 @@ class CreateConnection {
 				},
 			);
 		} else {
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 26,
-				"CAN'T INITIATE SCAN AS NO DISCONNECTED DEVICE AVAILABLE OR BLE IS POWERED OFF " +
-					JSON.stringify(this.disconnectedDevice) +
-					" BLE STATE: " +
-					this.BLE_state_value,
+			log.sys(
+				"CAN'T INITIATE SCAN AS NO DISCONNECTED DEVICE AVAILABLE OR BLE IS POWERED OFF BLE STATE",
+				{ disconnectedDevice: this.disconnectedDevice, BLE_state_value: this.BLE_state_value },
 			);
 		}
 	};
 
 	startBLEscanWithTimeout = (timeout) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.COMMUNICATION,
-			MODULE_NUMBER.communication + 122,
-			"START BLE COMMUNICATION FOR SCAN ERROR AFTER: " + timeout + " ms",
-		);
+		log.sys("START BLE COMMUNICATION FOR SCAN AFTER: ms", timeout);
 		setTimeout(() => {
 			this.proceedBLECommunication(BLE_COMMUNICATION.PERMISSONCHECK_BLE);
 		}, timeout);
@@ -916,27 +724,17 @@ class CreateConnection {
 		)
 			.then(
 				async (resolve) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.COMMUNICATION,
-						MODULE_NUMBER.communication + 32,
-						"BLE CONNECT RESOLVED FOR MAC: " + deviceMAC + " " + JSON.stringify(resolve),
-					);
+					log.sys("BLE CONNECT RESOLVED FOR MAC", { deviceMAC, resolve: JSON.stringify(resolve) });
 					if (resolve.listner == "Listener") {
 						this.proceedBLECommunication(BLE_COMMUNICATION.CONNECTIVITY_ESTABLISHED, deviceMAC);
 						let deviceid = this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(deviceMAC)];
 						setDeviceMTU(deviceid, resolve.mtu);
 						this.BLEConnectAPIAccess(deviceid, 0);
 					} else {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE.COMMUNICATION,
-							MODULE_NUMBER.communication + 33,
-							"BLE NOT CONNECT FOR MAC: " +
-								deviceMAC +
-								" " +
-								this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(deviceMAC)],
-						);
+						log.sys("BLE NOT CONNECT FOR MAC", {
+							deviceMAC,
+							data2: this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(deviceMAC)],
+						});
 						let serial = this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(deviceMAC)];
 						this.BLEConnectAPIAccess(serial, 0);
 						if (this.deviceArray?.includes(serial)) {
@@ -944,88 +742,55 @@ class CreateConnection {
 							this.proceedCommunication(USEBLE);
 							this.pushInDisconnectedDevice(serial);
 						} else {
-							saveConsole(
-								LOG_TYPE[2],
-								CONSOLE_MODE.COMMUNICATION,
-								MODULE_NUMBER.communication + 34,
-								"DIDN'T RETRY CONNECTIVITY AS DEVICE NOT FOUND IN DEVICE ARRAY: " +
-									serial +
-									" " +
-									deviceMAC,
-							);
+							log.sys("DIDN'T RETRY CONNECTIVITY AS DEVICE NOT FOUND IN DEVICE ARRAY", {
+								serial,
+								deviceMAC,
+							});
 						}
 					}
 				},
 				(err) => {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE.COMMUNICATION,
-						MODULE_NUMBER.communication + 35,
-						"ERROR IN CONNECT FOR BLE: " +
-							err +
-							" FOR SERIAL NO. " +
-							this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(deviceMAC)] +
-							" MAC ADDRESS " +
-							deviceMAC,
-					);
+					log.sys("IN CONNECT FOR BLE: FOR SERIAL NO. MAC ADDRESS", {
+						err,
+						data2: this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(deviceMAC)],
+						deviceMAC,
+					});
 					if (err == "Wrong UUID format " + deviceMAC && Platform.OS === "ios") {
 						this.wrongBLEUuidFormateNames.push(this.bleMacAddressToDeviceName.get(deviceMAC));
-						saveConsole(
-							LOG_TYPE[1],
-							CONSOLE_MODE.COMMUNICATION,
-							MODULE_NUMBER.communication + 36,
-							"WRONG UUID FOR IOS " +
-								deviceMAC +
-								" FOR SERIAL NO. " +
-								this.bleMacAddressToDeviceName.get(deviceMAC),
-						);
+						log.sys("WRONG UUID FOR IOS FOR SERIAL NO.", {
+							deviceMAC,
+							data2: this.bleMacAddressToDeviceName.get(deviceMAC),
+						});
 					}
 
 					if (err == "Could not find peripheral " + deviceMAC + "." && Platform.OS === "ios") {
-						saveConsole(
-							LOG_TYPE[1],
-							CONSOLE_MODE.COMMUNICATION,
-							MODULE_NUMBER.communication + 37,
-							"COULD NOT FIND PERIPHERAL FOR IOS " +
-								deviceMAC +
-								" FOR SERIAL NO. " +
-								this.bleMacAddressToDeviceName.get(deviceMAC),
-						);
+						log.sys("COULD NOT FIND PERIPHERAL FOR IOS FOR SERIAL NO.", {
+							deviceMAC,
+							data2: this.bleMacAddressToDeviceName.get(deviceMAC),
+						});
 						this.wrongBLEUuidFormateNames.push(this.bleMacAddressToDeviceName.get(deviceMAC));
 					}
 					if (err == "Invalid peripheral uuid" && Platform.OS === "android") {
-						saveConsole(
-							LOG_TYPE[1],
-							CONSOLE_MODE.COMMUNICATION,
-							MODULE_NUMBER.communication + 38,
-							"INVALID PERIPHERAL UUID FOR ANDROID " +
-								deviceMAC +
-								" FOR SERIAL NO. " +
-								this.bleMacAddressToDeviceName.get(deviceMAC),
-						);
+						log.sys("INVALID PERIPHERAL UUID FOR ANDROID FOR SERIAL NO.", {
+							deviceMAC,
+							data2: this.bleMacAddressToDeviceName.get(deviceMAC),
+						});
 						this.wrongBLEUuidFormateNames.push(this.bleMacAddressToDeviceName.get(deviceMAC));
 					}
 					if (
 						err == "Bluetooth_connect Timed out in " + BLE_CONNECT_TIMEOUT + "ms." &&
 						Platform.OS === "ios"
 					) {
-						saveConsole(
-							LOG_TYPE[1],
-							CONSOLE_MODE.COMMUNICATION,
-							MODULE_NUMBER.communication + 39,
-							"BLUETOOTH CONNECTION TIMED OUT FOR IOS, TRYING TO TRIGGER DISCONNECT FOR " + deviceMAC,
+						log.sys(
+							"BLUETOOTH CONNECTION TIMED OUT FOR IOS, TRYING TO TRIGGER DISCONNECT FOR",
+							deviceMAC,
 						);
 						disconnect_Bluetooth(deviceMAC);
 					} else if (
 						err == "Bluetooth_connect Timed out in " + BLE_CONNECT_TIMEOUT + "ms." &&
 						Platform.OS === "android"
 					) {
-						saveConsole(
-							LOG_TYPE[1],
-							CONSOLE_MODE.COMMUNICATION,
-							MODULE_NUMBER.communication + 40,
-							"BLUETOOTH CONNECTION TIMED OUT FOR ANDROID, NO ACTION TRIGGERED " + deviceMAC,
-						);
+						log.sys("BLUETOOTH CONNECTION TIMED OUT FOR ANDROID, NO ACTION TRIGGERED", deviceMAC);
 						return;
 					}
 
@@ -1036,28 +801,18 @@ class CreateConnection {
 						this.proceedCommunication(USEBLE);
 						this.pushInDisconnectedDevice(serial);
 					} else {
-						saveConsole(
-							LOG_TYPE[2],
-							CONSOLE_MODE.COMMUNICATION,
-							MODULE_NUMBER.communication + 41,
-							"DIDN'T RETRY CONNECTIVITY AS DEVICE NOT FOUND IN DEVICE ARRAY: " +
-								serial +
-								" " +
-								deviceMAC,
-						);
+						log.sys("DIDN'T RETRY CONNECTIVITY AS DEVICE NOT FOUND IN DEVICE ARRAY", {
+							serial,
+							deviceMAC,
+						});
 					}
 				},
 			)
 			.catch((error) => {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 42,
-					"ERROR IN CONNECT FOR BLE" +
-						error +
-						" SERIAL NO. " +
-						this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(deviceMAC)],
-				);
+				log.err("IN CONNECT FOR BLE SERIAL NO.", {
+					error,
+					data: this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(deviceMAC)],
+				});
 				let serial = this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(deviceMAC)];
 				this.BLEConnectAPIAccess(serial, 0);
 				if (this.deviceArray?.includes(serial)) {
@@ -1065,15 +820,10 @@ class CreateConnection {
 					this.proceedCommunication(USEBLE);
 					this.pushInDisconnectedDevice(serial);
 				} else {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE.COMMUNICATION,
-						MODULE_NUMBER.communication + 43,
-						"DIDN'T RETRY CONNECTIVITY AS DEVICE NOT FOUND IN DEVICE ARRAY: " +
-							serial +
-							" " +
-							deviceMAC,
-					);
+					log.err("DIDN'T RETRY CONNECTIVITY AS DEVICE NOT FOUND IN DEVICE ARRAY", {
+						serial,
+						deviceMAC,
+					});
 				}
 			});
 		let serial_no = this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(deviceMAC)];
@@ -1081,19 +831,9 @@ class CreateConnection {
 	};
 	establishConnection = async (deviceMAC) => {
 		var serial_Number = this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(deviceMAC)];
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.COMMUNICATION,
-			MODULE_NUMBER.communication + 45,
-			"CONNECTED TO DEVICE THROUGH BLE: " + deviceMAC + " SERIAL NO: " + serial_Number,
-		);
+		log.sys("CONNECTED TO DEVICE THROUGH BLE: SERIAL NO", { deviceMAC, serial_Number });
 		if (BLESECURITY == true) {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 46,
-				"TRYING TO ESTABLISH SECURITY FOR DEVICE: " + deviceMAC + " SERIAL NO: " + serial_Number,
-			);
+			log.sys("TRYING TO ESTABLISH SECURITY FOR DEVICE: SERIAL NO", { deviceMAC, serial_Number });
 			setConnection_securityDetails(
 				{
 					serial_Number: serial_Number,
@@ -1112,21 +852,14 @@ class CreateConnection {
 					39,
 					BLE,
 				);
-				saveConsole(
-					LOG_TYPE[1],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 47,
-					"SENDING BLE SECURITY FRAME " + JSON.stringify(frame) + " SERIAL NO: " + serial_Number,
-				);
+				log.sys("SENDING BLE SECURITY FRAME SERIAL NO", {
+					frame: JSON.stringify(frame),
+					serial_Number,
+				});
 			} else {
-				saveConsole(
-					LOG_TYPE[1],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 48,
-					"BLE SECURITY MESSAGE NOT SENT TO DEVICE, SINCE BLE POWER STATE CHANGED " +
-						serial_Number +
-						" POWER STATE: " +
-						this.BLE_state_value,
+				log.sys(
+					"BLE SECURITY MESSAGE NOT SENT TO DEVICE, SINCE BLE POWER STATE CHANGED POWER STATE",
+					{ serial_Number, BLE_state_value: this.BLE_state_value },
 				);
 			}
 		} else {
@@ -1138,30 +871,15 @@ class CreateConnection {
 				BLE,
 			);
 
-			saveConsole(
-				LOG_TYPE[1],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 49,
-				"SECURITY NOT ENABLED TRYING TO ESTABLISH CONNECTIVITY " + JSON.stringify(data),
-			);
+			log.sys("SECURITY NOT ENABLED TRYING TO ESTABLISH CONNECTIVITY", data);
 			localsetConnectionFunc1(data);
 		}
 	};
 	BLEStateListner = async (state) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.COMMUNICATION,
-			MODULE_NUMBER.communication + 50,
-			"BLE POWER STATUS: " + state,
-		);
+		log.sys("BLE POWER STATUS", state);
 		if (state === "PoweredOn" && state != this.BLE_state_value) {
 			this.BLE_state_value = state;
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 51,
-				"BLE POWER ON TRIGGERING BLE COMMUNICATION " + state,
-			);
+			log.sys("BLE POWER ON TRIGGERING BLE COMMUNICATION", state);
 			this.proceedBLECommunication(BLE_COMMUNICATION.PERMISSONCHECK_BLE, true);
 		} else if (state === "Resetting") {
 			this.BLE_state_value = state;
@@ -1173,97 +891,76 @@ class CreateConnection {
 
 	handleUpdateCharacteristicValue = async (data) => {
 		if (data) {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[0],
-				MODULE_NUMBER.communication + 52,
-				"RAW DATA FROM BLE " + JSON.stringify(data.value),
-			);
-			let payload = await messageStore(
-				data.value,
-				this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(data.peripheral)],
-				"BLE",
-				false,
-			);
-			let serialNumber =
-				this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(data.peripheral)];
-			if (BLESECURITY == true) {
-				/*BELOW CODE USED FOR IF SECURITY ENABLED ONLY FIRST HANDSHAKE
+			try {
+				log.sys("RAW DATA FROM BLE", data.value);
+				let payload = await messageStore(
+					data.value,
+					this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(data.peripheral)],
+					"BLE",
+					false,
+				);
+				let serialNumber =
+					this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(data.peripheral)];
+				if (BLESECURITY == true) {
+					/*BELOW CODE USED FOR IF SECURITY ENABLED ONLY FIRST HANDSHAKE
     MESSAGE GOES DIRECTLY TO MESSAGE DISTRIBUTOR ELSE OTHER MESSAGES IT GOES
     THROUGH SECURITY
     */
-				if (
-					payload?.length &&
-					payload[0][0]?.id == 39 &&
-					payload[0][0]?.data &&
-					payload[0][0]?.data?.handshake_status == 0
-				) {
-					setConnection_securityDetails(
-						{
-							serial_Number: serialNumber,
-							securityStatus: true,
-						},
-						0,
-					);
-					await RetryMsg_Timer.timer_Message_Data_Eliminator(
-						serialNumber,
-						payload[0][0].transactionbit,
-						39,
-					);
-					let data = {};
-					data.data = true;
-					data.serial_no = serialNumber;
-					localsetConnectionFunc1(data);
-					this.messageSendingStatus.set(serialNumber, BLE);
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.COMMUNICATION,
-						MODULE_NUMBER.communication + 53,
-						"HANDSHAKE SUCCESSFUL FOR BLE ",
-					);
-				}
-				let securityState = getConnection_SecurityStatus(serialNumber);
-				if (securityState) {
-					if (payload?.length) {
-						for (let i = 0; i < payload.length; i++) {
-							messageDistributer(payload[i], serialNumber, BLE);
+					if (
+						payload?.length &&
+						payload[0][0]?.id == 39 &&
+						payload[0][0]?.data &&
+						payload[0][0]?.data?.handshake_status == 0
+					) {
+						setConnection_securityDetails(
+							{
+								serial_Number: serialNumber,
+								securityStatus: true,
+							},
+							0,
+						);
+						await RetryMsg_Timer.timer_Message_Data_Eliminator(
+							serialNumber,
+							payload[0][0].transactionbit,
+							39,
+						);
+						let data = {};
+						data.data = true;
+						data.serial_no = serialNumber;
+						localsetConnectionFunc1(data);
+						this.messageSendingStatus.set(serialNumber, BLE);
+						log.sys("HANDSHAKE SUCCESSFUL FOR BLE");
+					}
+					let securityState = getConnection_SecurityStatus(serialNumber);
+					if (securityState) {
+						if (payload?.length) {
+							for (let i = 0; i < payload.length; i++) {
+								messageDistributer(payload[i], serialNumber, BLE);
+							}
+						} else {
+							log.sys("INVALID PAYLOAD LENGTH", payload);
 						}
 					} else {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE.COMMUNICATION,
-							MODULE_NUMBER.communication + 100,
-							"INVALID PAYLOAD LENGTH: " + payload,
-						);
+						log.sys("HANDSHAKE NOT SUCCESSFUL, BUT MESSAGE RECEIVED IN BLE");
 					}
-				} else {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.COMMUNICATION,
-						MODULE_NUMBER.communication + 54,
-						"HANDSHAKE NOT SUCCESSFUL, BUT MESSAGE RECEIVED IN BLE",
-					);
 				}
-			}
-			// ELSE WITHOUT SECURITY MODULE WORKING
-			else {
-				for (let i = 0; i < payload.length; i++) {
-					messageDistributer(payload[i], serialNumber, BLE);
+				// ELSE WITHOUT SECURITY MODULE WORKING
+				else {
+					for (let i = 0; i < payload.length; i++) {
+						messageDistributer(payload[i], serialNumber, BLE);
+					}
 				}
+			} catch (error) {
+				log.err("handleUpdateCharacteristicValue: socket data handling", error);
 			}
 		}
 	};
 
 	BleManagerDisconnectPeripheral = async (error) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.COMMUNICATION,
-			MODULE_NUMBER.communication + 55,
-			"BLE DISCONNECTED FOR SERIAL NUMBER " +
-				this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(error.peripheral)] +
-				" DISCONNECTED REASON " +
-				JSON.stringify(error),
-		);
+		log.err("BLE DISCONNECTED FOR SERIAL NUMBER DISCONNECTED REASON", {
+			error: JSON.stringify(error),
+			data1: this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(error.peripheral)],
+		});
 		try {
 			//need to add condition and work
 			if (
@@ -1289,12 +986,7 @@ class CreateConnection {
 				data.serial_no =
 					this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(error.peripheral)];
 				localsetConnectionFunc1(data);
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 56,
-					"BLE CONNECTION CLOSED TRIGGERED " + JSON.stringify(data),
-				);
+				log.sys("BleManagerDisconnectPeripheral: BLE CONNECTION CLOSED TRIGGERED", data);
 				refreshMessgeStore(
 					this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(error.peripheral)],
 					"BLE",
@@ -1309,24 +1001,14 @@ class CreateConnection {
 					this.BLEConnectAPIAccess(serial, 0);
 					if (this.deviceArray?.includes(serial)) {
 						this.pushInDisconnectedDevice(serial);
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE.COMMUNICATION,
-							MODULE_NUMBER.communication + 57,
-							"PROCEED BLE COMMUNICATION DUE TO BLE DISCONNECT " +
-								serial +
-								" DEVICE MAC: " +
-								error.peripheral,
-						);
+						log.sys("PROCEED BLE COMMUNICATION DUE TO BLE DISCONNECT DEVICE MAC", {
+							serial,
+							peripheral: error.peripheral,
+						});
 						this.proceedCommunication(USEBLE);
 						this.updateConnectionStatus(serial);
 					} else {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE.COMMUNICATION,
-							MODULE_NUMBER.communication + 58,
-							"DIDN'T RETRY CONNECTIVITY AS DEVICE NOT FOUND IN DEVICE ARRAY: " + serial,
-						);
+						log.sys("DIDN'T RETRY CONNECTIVITY AS DEVICE NOT FOUND IN DEVICE ARRAY", serial);
 					}
 				}
 			}
@@ -1336,12 +1018,7 @@ class CreateConnection {
 					var data = {};
 					data.data = false;
 					data.serial_no = this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(item)];
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.COMMUNICATION,
-						MODULE_NUMBER.communication + 59,
-						"BLE CONNECTION CLOSED TRIGGERED " + JSON.stringify(data),
-					);
+					log.sys("BLE CONNECTION CLOSED TRIGGERED", data);
 					localsetConnectionFunc1(data);
 					await disconnect_Bluetooth(item);
 					setConnection_securityDetails(
@@ -1361,15 +1038,10 @@ class CreateConnection {
 			if (error && error?.status == "ios ble off") {
 				if (Platform.OS === "ios") {
 					const iterator1 = this.bleMacAddressToDeviceName.keys();
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE.COMMUNICATION,
-						MODULE_NUMBER.communication + 60,
-						"BLE TURN OFF FOR IOS: " +
-							iterator1 +
-							" DEVICE MAC ADDRESS TO DEVICE NAME: " +
-							JSON.stringify(this.bleMacAddressToDeviceName),
-					);
+					log.sys("BLE TURN OFF FOR IOS: DEVICE MAC ADDRESS TO DEVICE NAME", {
+						iterator1,
+						bleMacAddressToDeviceName: this.bleMacAddressToDeviceName,
+					});
 					for (const item of iterator1) {
 						var data = {};
 						data.data = false;
@@ -1378,24 +1050,14 @@ class CreateConnection {
 
 						if (this.connectionStatus.get(serial) == BLE) {
 							localsetConnectionFunc1(data);
-							saveConsole(
-								LOG_TYPE[0],
-								CONSOLE_MODE.COMMUNICATION,
-								MODULE_NUMBER.communication + 61,
-								"BLE CONNECTION CLOSED TRIGGERED " + JSON.stringify(data),
-							);
+							log.sys("BLE CONNECTION CLOSED TRIGGERED", data);
 							// this.disconnectedDevice?.push(this.bleMacAddressToDeviceName.get(item));
 							if (this.deviceArray?.includes(serial)) {
 								this.pushInDisconnectedDevice(serial);
 								this.proceedCommunication();
 								this.updateConnectionStatus(serial);
 							} else {
-								saveConsole(
-									LOG_TYPE[2],
-									CONSOLE_MODE.COMMUNICATION,
-									MODULE_NUMBER.communication + 62,
-									"DIDN'T RETRY CONNECTIVITY AS DEVICE NOT FOUND IN DEVICE ARRAY: " + serial,
-								);
+								log.sys("DIDN'T RETRY CONNECTIVITY AS DEVICE NOT FOUND IN DEVICE ARRAY", serial);
 							}
 							setConnection_securityDetails(
 								{
@@ -1409,22 +1071,16 @@ class CreateConnection {
 								this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(item)],
 							);
 						} else {
-							saveConsole(
-								LOG_TYPE[2],
-								CONSOLE_MODE.COMMUNICATION,
-								MODULE_NUMBER.communication + 63,
-								"IOS NOT INITIATING BLE DISCONNECT, SINCE CONNECTIVITY IS IN ANOTHER MODE " +
-									this.connectionStatus.get(serial),
+							log.sys(
+								"IOS NOT INITIATING BLE DISCONNECT, SINCE CONNECTIVITY IS IN ANOTHER MODE",
+								this.connectionStatus.get(serial),
 							);
 						}
 					}
 				} else {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.COMMUNICATION,
-						MODULE_NUMBER.communication + 64,
-						"DEVICE WHICH ARE ACCESSING, CONNECT API BEFORE BLE POWERED OFF" +
-							JSON.stringify(this.BLEConnectAccess),
+					log.sys(
+						"DEVICE WHICH ARE ACCESSING, CONNECT API BEFORE BLE POWERED OFF",
+						this.BLEConnectAccess,
 					);
 					this.BLEConnectAccess.forEach((ele, ind) => {
 						let serial = ele;
@@ -1432,12 +1088,7 @@ class CreateConnection {
 							this.pushInDisconnectedDevice(serial);
 							this.updateConnectionStatus(serial);
 						} else {
-							saveConsole(
-								LOG_TYPE[2],
-								CONSOLE_MODE.COMMUNICATION,
-								MODULE_NUMBER.communication + 65,
-								"DIDN'T RETRY CONNECTIVITY AS DEVICE NOT FOUND IN DEVICE ARRAY: " + serial,
-							);
+							log.sys("DIDN'T RETRY CONNECTIVITY AS DEVICE NOT FOUND IN DEVICE ARRAY", serial);
 						}
 					});
 					this.BLEConnectAccess = [];
@@ -1445,21 +1096,11 @@ class CreateConnection {
 				}
 			}
 		} catch (err) {
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 66,
-				"ERROR OCCURED IN BLE DISCONNECT HANDLE " + err,
-			);
+			log.err("OCCURED IN BLE DISCONNECT HANDLE", err);
 		}
 	};
 	demolishConnection = async () => {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE.COMMUNICATION,
-			MODULE_NUMBER.communication + 123,
-			"PRE CONDITION: DEMOLISH EXISTING CONNECTIVITY ",
-		);
+		log.sys("DEMOLISH EXISTING CONNECTIVITY");
 		if (this.ALLDEVICE?.length) {
 			let alldevice = this.ALLDEVICE;
 			this.ALLDEVICE = [];
@@ -1495,12 +1136,7 @@ class CreateConnection {
 				}
 			});
 		} else {
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 125,
-				"FIRST DEVICE PAIRING",
-			);
+			log.sys("FIRST DEVICE PAIRING");
 		}
 	};
 
@@ -1508,67 +1144,33 @@ class CreateConnection {
 	proceedMDNS_Communication = (step) => {
 		switch (step) {
 			case MDNS_COMMUNICATION.PERMISSONCHECK_MDNS:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 67,
-					"PROCEED MDNS COMMUNICATION STEP-" + step + " INITIATE THE MDNS PERMISSION CHECK",
-				);
+				log.sys("PROCEED MDNS COMMUNICATION INITIATE THE MDNS PERMISSION CHECK STEP", step);
 				this.checkPermissions("MDNS");
 				break;
 			case MDNS_COMMUNICATION.initilizeMDNS:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 70,
-					"PROCEED MDNS COMMUNICATION STEP-" + step + " INITIATE THE MDNS INITIALIZATION",
-				);
+				log.sys("PROCEED MDNS COMMUNICATION INITIATE THE MDNS INITIALIZATION STEP", step);
 				this.intialize_MDNS();
 				break;
 			case MDNS_COMMUNICATION.checkRouterForMdns:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 72,
-					"PROCEED MDNS COMMUNICATION STEP-" + step + " CHECK ROUTER FOR CONECTIVITY",
-				);
+				log.sys("PROCEED MDNS COMMUNICATION  CHECK ROUTER FOR CONECTIVITY STEP", step);
 				this.checkRouter_MDNS();
 				break;
 			case MDNS_COMMUNICATION.AUTOCONNECT:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 77,
-					"PROCEED MDNS COMMUNICATION STEP-" + step + " INITIATE MDNS AUTO CONNECT",
-				);
+				log.sys("PROCEED MDNS COMMUNICATION  INITIATE MDNS AUTO CONNECT STEP", step);
 				this.mdnsAutoConnect();
 				break;
 			case MDNS_COMMUNICATION.startMDNSscan:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 84,
-					"PROCEED MDNS COMMUNICATION STEP-" + step + " INITIATE THE MDNS SCAN",
-				);
+				log.sys("PROCEED MDNS COMMUNICATION INITIATE THE MDNS SCAN STEP", step);
 				this.scan_MDNS();
 				break;
 			case MDNS_COMMUNICATION.getMDNSservice:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 86,
-					"PROCEED MDNS COMMUNICATION STEP-" + step + " INITIATE GET MDNS SERVICE",
-				);
+				log.sys("PROCEED MDNS COMMUNICATION  INITIATE GET MDNS SERVICE STEP", step);
 				this.getService();
 				break;
 			case MDNS_COMMUNICATION.sendMessage_Through_socket:
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 124,
-					"PROCEED MDNS COMMUNICATION STEP-" +
-						step +
-						" INITIATE THE MDNS CONNECTIVITY ESTABLISHMENT",
+				log.sys(
+					"PROCEED MDNS COMMUNICATION INITIATE THE MDNS CONNECTIVITY ESTABLISHMENT STEP",
+					step,
 				);
 				this.sendMessage_Localsocket();
 				break;
@@ -1580,12 +1182,7 @@ class CreateConnection {
 		// this.disconnectedDevice = []; //need to handle
 		// this.zeroconfinstance = await intializeMDNS();
 		this.mdns_MappedDevices = new Map();
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.COMMUNICATION,
-			MODULE_NUMBER.communication + 71,
-			"TRYING TO INITIALIZE ZEROCONFIG",
-		);
+		log.sys("TRYING TO INITIALIZE ZEROCONFIG");
 		if (this.disconnectedDevice.length) {
 			// this.addDevice_toConnectArray();
 			this.proceedMDNS_Communication(MDNS_COMMUNICATION.checkRouterForMdns);
@@ -1598,11 +1195,9 @@ class CreateConnection {
 		this.ALLDEVICE?.forEach((element) => {
 			if (element?.serial_no && element?.router_ssid) {
 				this.mdns_ssid.includes(element.router_ssid)
-					? saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE.COMMUNICATION,
-							MODULE_NUMBER.communication + 125,
-							"THE ROUTER IS ALREADY ADDED FOR ROUTER CHECKING, ROUTER NAME: " + element.router_ssid,
+					? log.sys(
+							"THE ROUTER IS ALREADY ADDED FOR ROUTER CHECKING, ROUTER NAME",
+							element.router_ssid,
 					  )
 					: this.mdns_ssid.push(element.router_ssid);
 			}
@@ -1613,12 +1208,7 @@ class CreateConnection {
 					this.serialnumber_to_router[element?.serial_no] = element?.router_ssid;
 				}
 			}
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 126,
-				"SERIAL NO. TO ROUTER MAPPING " + JSON.stringify(this.serialnumber_to_router),
-			);
+			log.sys("SERIAL NO. TO ROUTER MAPPING", this.serialnumber_to_router);
 			if (element?.serial_no) {
 				if (element?.IP_add === "" || element?.IP_add == undefined) {
 					this.device_ip_address[element?.serial_no] = "";
@@ -1627,12 +1217,7 @@ class CreateConnection {
 				}
 			}
 		});
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.COMMUNICATION,
-			MODULE_NUMBER.communication + 128,
-			"ALL ROUTERS TO VERIFY FOR COMMUNICATION: " + JSON.stringify(this.mdns_ssid),
-		);
+		log.sys("ALL ROUTERS TO VERIFY FOR COMMUNICATION", this.mdns_ssid);
 	};
 
 	checkRouter_MDNS = async () => {
@@ -1640,22 +1225,12 @@ class CreateConnection {
 		if (this.disconnectedDevice.length && this.mdns_ssid) {
 			checkRouterForMdns(this.mdns_ssid)
 				.then((resultforRouterCheck) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.COMMUNICATION,
-						MODULE_NUMBER.communication + 73,
-						"RESULT OF ROUTER CHECK: " + JSON.stringify(resultforRouterCheck),
-					);
+					log.sys("RESULT OF ROUTER CHECK", resultforRouterCheck);
 					if (resultforRouterCheck?.status) {
 						this.current_router_ssid = resultforRouterCheck.SSID;
 						this.proceedMDNS_Communication(MDNS_COMMUNICATION.AUTOCONNECT);
 					} else {
-						saveConsole(
-							LOG_TYPE[1],
-							CONSOLE_MODE.COMMUNICATION,
-							MODULE_NUMBER.communication + 74,
-							"RESULT OF ROUTER CHECK INDICATE IT IS NOT A SUITABLE ROUTER ",
-						);
+						log.sys("RESULT OF ROUTER CHECK INDICATE IT IS NOT A SUITABLE ROUTER");
 						this.current_router_ssid = "";
 						clearTimeout(this.MdnsTimeOut);
 						this.MdnsTimeOut = setTimeout(() => {
@@ -1664,68 +1239,36 @@ class CreateConnection {
 					}
 				})
 				.catch((err) => {
-					saveConsole(
-						LOG_TYPE[1],
-						CONSOLE_MODE.COMMUNICATION,
-						MODULE_NUMBER.communication + 75,
-						"ERROR OCCURED WHILE CHECKING WHETHER WE CAN PERFORM MDNS OR NOT ERROR: " + err,
-					);
+					log.err("OCCURED WHILE CHECKING WHETHER WE CAN PERFORM MDNS OR NOT", err);
 					clearTimeout(this.MdnsTimeOut);
 					this.MdnsTimeOut = setTimeout(() => {
 						this.proceedCommunication(BLE);
 					}, MDNS_SCAN_TIME);
 				});
 		} else {
-			saveConsole(
-				LOG_TYPE[1],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 76,
-				"CAN'T INITIATE MDNS ROUTER CHECK, NO DISCONNECTED DEVICE AVAILABLE OR NO ROUTER AVAILABLE FOR COMMUNICATION; DICONNECTED DEVICE LENGTH: " +
-					this.disconnectedDevice.length +
-					" ROUTER AVAILABILITY: " +
-					JSON.stringify(this.mdns_ssid),
+			log.sys(
+				"CAN'T INITIATE MDNS ROUTER CHECK, NO DISCONNECTED DEVICE AVAILABLE OR NO ROUTER AVAILABLE FOR COMMUNICATION; DICONNECTED DEVICE LENGTH: ROUTER AVAILABILITY",
+				{ length: this.disconnectedDevice.length, mdns_ssid: JSON.stringify(this.mdns_ssid) },
 			);
 		}
 	};
 
 	mdnsAutoConnect = async () => {
 		let proceed_mdns_scan = false;
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.COMMUNICATION,
-			MODULE_NUMBER.communication + 78,
-			"DISCONNECTED DEVICES IN MDNS AUTO CONNECT: " + JSON.stringify(this.disconnectedDevice),
-		);
+		log.sys("DISCONNECTED DEVICES IN MDNS AUTO CONNECT", this.disconnectedDevice);
 		let zerogetservice = this.zeroconfinstance.getServices();
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.COMMUNICATION,
-			MODULE_NUMBER.communication + 79,
-			"ZERO CONFIG GET SERVICES: " + JSON.stringify(zerogetservice),
-		);
+		log.sys("ZERO CONFIG GET SERVICES", zerogetservice);
 		for (let k = 0; k < this.disconnectedDevice.length; k++) {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 80,
-				"AVAILABLE SERIAL NO. TO DEVICE IP MAP " +
-					JSON.stringify(this.device_ip_address) +
-					"CURRENT DEVICE " +
-					this.disconnectedDevice[k] +
-					": " +
-					this.device_ip_address[this.disconnectedDevice[k]],
-			);
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 81,
-				"AVAILABLE SERIAL NO. TO DEVICE ROUTER MAP " +
-					JSON.stringify(this.serialnumber_to_router) +
-					"CURRENT DEVICE " +
-					this.disconnectedDevice[k] +
-					": " +
-					this.serialnumber_to_router[this.disconnectedDevice[k]],
-			);
+			log.sys("AVAILABLE SERIAL NO. TO DEVICE IP MAP CURRENT DEVICE", {
+				device_ip_address: JSON.stringify(this.device_ip_address),
+				k: this.disconnectedDevice[k],
+				k2: this.device_ip_address[this.disconnectedDevice[k]],
+			});
+			log.sys("AVAILABLE SERIAL NO. TO DEVICE ROUTER MAP CURRENT DEVICE", {
+				serialnumber_to_router: JSON.stringify(this.serialnumber_to_router),
+				k: this.disconnectedDevice[k],
+				k2: this.serialnumber_to_router[this.disconnectedDevice[k]],
+			});
 			if (
 				this.serialnumber_to_router[this.disconnectedDevice[k]] != "" &&
 				this.serialnumber_to_router[this.disconnectedDevice[k]] == this.current_router_ssid
@@ -1740,21 +1283,12 @@ class CreateConnection {
 					proceed_mdns_scan = true;
 				}
 			} else {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 82,
-					"NOT PROCEEDING MDNS, SINCE ROUTER DOES NOT MATCH: " +
-						this.disconnectedDevice[k] +
-						JSON.stringify(this.serialnumber_to_router),
-				);
+				log.sys("NOT PROCEEDING MDNS, SINCE ROUTER DOES NOT MATCH", {
+					k: this.disconnectedDevice[k],
+					serialnumber_to_router: JSON.stringify(this.serialnumber_to_router),
+				});
 			}
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 83,
-				"DO WE NEED TO PROCEED WITH MDNS SCAN TO FIND DEVICES: " + proceed_mdns_scan,
-			);
+			log.sys("DO WE NEED TO PROCEED WITH MDNS SCAN TO FIND DEVICES", proceed_mdns_scan);
 			if (proceed_mdns_scan) {
 				this.proceedMDNS_Communication(MDNS_COMMUNICATION.startMDNSscan);
 			}
@@ -1763,12 +1297,7 @@ class CreateConnection {
 
 	scan_MDNS = () => {
 		if (this.disconnectedDevice.length) {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 85,
-				"INITIATE MDNS SCAN ",
-			);
+			log.sys("INITIATE MDNS SCAN");
 			// this.zeroconfinstance.scan();
 			this.proceedMDNS_Communication(MDNS_COMMUNICATION.getMDNSservice);
 		}
@@ -1787,38 +1316,18 @@ class CreateConnection {
 			this.zeroconfinstance.on("stop", this.mdnsStop);
 			this.zeroconfinstance.scan();
 			this.mdnsRescanTimeout();
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 87,
-				"MDNS SCAN STARTED ",
-			);
+			log.sys("getService MDNS SCAN STARTED");
 		} else {
-			saveConsole(
-				LOG_TYPE[1],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 88,
-				"CAN'T INITIATE MDNS SCAN AS NO DISCONNECTED DEVICE AVAILABLE ",
-			);
+			log.sys("CAN'T INITIATE MDNS SCAN AS NO DISCONNECTED DEVICE AVAILABLE");
 		}
 	};
 	resolved = (services) => {
-		saveConsole(
-			LOG_TYPE[1],
-			CONSOLE_MODE.COMMUNICATION,
-			MODULE_NUMBER.communication + 89,
-			"SERVICE RESOLVED IN MDNS " + JSON.stringify(services),
-		);
+		log.sys("SERVICE RESOLVED IN MDNS", services);
 		if (
 			this.disconnectedDevice.includes(services?.name) &&
 			services?.name.startsWith(DEVICE_EXTENSION)
 		) {
-			saveConsole(
-				LOG_TYPE[1],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 90,
-				"DEVICE FOUND IN MDNS " + services.name,
-			);
+			log.sys("DEVICE FOUND IN MDNS", services.name);
 			this.remove_DevicefromConnectArray(services.name);
 			this.search$.next({
 				mode: MDNS,
@@ -1834,12 +1343,7 @@ class CreateConnection {
 			this.zeroconfinstance.stop();
 			clearTimeout(this.mdns_rescan_timeout);
 		} else {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 91,
-				"DEVICE NEED TO BE FOUND " + JSON.stringify(this.disconnectedDevice),
-			);
+			log.sys("DEVICE NEED TO BE FOUND", this.disconnectedDevice);
 		}
 		if (
 			this.serialnumber_to_router[services.name] != "" &&
@@ -1849,46 +1353,21 @@ class CreateConnection {
 				IP_add: services["addresses"][0],
 				name: services.name,
 			};
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 92,
-				"INITIATED TO UPDATE IP ADDRESS IN ASYNC STORAGE " + JSON.stringify(deviceIP_info),
-			);
+			log.sys("INITIATED TO UPDATE IP ADDRESS IN ASYNC STORAGE", deviceIP_info);
 			this.updateAsyncStorageData(deviceIP_info, services.name, 2);
 			this.device_ip_address[services.name] = services["addresses"][0];
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 93,
-				"UPDATED DEVICE SERIAL NO. AND IP ADDRESS " + JSON.stringify(this.device_ip_address),
-			);
+			log.sys("UPDATED DEVICE SERIAL NO. AND IP ADDRESS", this.device_ip_address);
 		}
 	};
 	mdnsError = (error) => {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE.COMMUNICATION,
-			MODULE_NUMBER.communication + 94,
-			"ERROR OCCURED IN MDNS: " + JSON.stringify(error),
-		);
+		log.sys("OCCURED IN MDNS", error);
 		this.proceedCommunication();
 	};
 	mdnsStart = () => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.COMMUNICATION,
-			MODULE_NUMBER.communication + 95,
-			"MDNS SCAN STARTED ",
-		);
+		log.sys("MDNS SCAN STARTED");
 	};
 	mdnsStop = () => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.COMMUNICATION,
-			MODULE_NUMBER.communication + 96,
-			"MDNS SCAN STOPPED ",
-		);
+		log.sys("MDNS SCAN STOPPED");
 	};
 	mdnsRescanTimeout = () => {
 		if (this.disconnectedDevice.length) {
@@ -1899,21 +1378,11 @@ class CreateConnection {
 				this.zeroconfinstance.off("start", this.mdnsStart);
 				this.zeroconfinstance.off("stop", this.mdnsStop);
 				this.zeroconfinstance.stop();
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 129,
-					"INITIATING COMMUNICATION DUE TO MDNS RE-SCAN ",
-				);
+				log.sys("INITIATING COMMUNICATION DUE TO MDNS RE-SCAN");
 				this.proceedCommunication(BLE);
 			}, MDNS_SCAN_TIME);
 		} else {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 130,
-				"NO DEVICE TO INITIATING MDNS RE-SCAN ",
-			);
+			log.sys("NO DEVICE TO INITIATING MDNS RE-SCAN");
 		}
 	};
 	mdnsMapping_function = (services) => {
@@ -1941,14 +1410,9 @@ class CreateConnection {
 		let index = this.disconnectedDevice.indexOf(serial_number);
 		index !== -1
 			? this.disconnectedDevice.splice(index, 1)
-			: saveConsole(
-					LOG_TYPE[1],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 131,
-					"INVALID SERIAL NUMBER FOUND WHILE REMOVING DEVICE FROM CONNECT ARRAY " +
-						serial_number +
-						" DISCONNECTED ARRAY " +
-						JSON.stringify(this.disconnectedDevice),
+			: log.sys(
+					"INVALID SERIAL NUMBER FOUND WHILE REMOVING DEVICE FROM CONNECT ARRAY DISCONNECTED ARRAY",
+					{ serial_number, disconnectedDevice: JSON.stringify(this.disconnectedDevice) },
 			  );
 	};
 
@@ -1956,12 +1420,10 @@ class CreateConnection {
 		if (this.mdns_MappedDevices) {
 			const serial_number = this.mdns_MappedDevices.keys();
 			for (const item of serial_number) {
-				saveConsole(
-					LOG_TYPE[1],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 132,
-					"MDNS MAP DEVICE: " + JSON.stringify(this.mdns_MappedDevices) + " SERIAL NO. " + item,
-				);
+				log.sys("MDNS MAP DEVICE: SERIAL NO.", {
+					mdns_MappedDevices: JSON.stringify(this.mdns_MappedDevices),
+					item,
+				});
 				this.search$.next({
 					mode: MDNS,
 					address: this.mdns_MappedDevices?.get(item),
@@ -1975,7 +1437,7 @@ class CreateConnection {
 
 	proceedWIFICommunication = (step, info, ip) => {
 		if (WIFI_AP_COMMUNICATION) {
-			saveConsole(infoLog, JSFile, "PROCEED WIFI COMMUNICATION", step);
+			log.sys("PROCEED WIFI COMMUNICATION", step);
 			switch (step) {
 				case WIFI_COMMUNICATION.PERMISSONCHECK_WIFI:
 					this.checkPermissions("WIFI");
@@ -2005,24 +1467,19 @@ class CreateConnection {
 						address: ip,
 						serial_no: this.deviceIdToDeviceName[info],
 					});
-					saveConsole(
-						infoLog,
-						JSFile,
-						"CREATE CLIENT " + this.deviceIdToDeviceName,
-						this.deviceIdToDeviceName[info] + info + ip,
-					);
+					log.sys("CREATE CLIENT", {
+						deviceIdToDeviceName: this.deviceIdToDeviceName,
+						data2: this.deviceIdToDeviceName[info] + info + ip,
+					});
 					break;
 				case WIFI_COMMUNICATION.FAILURE:
 					this.wifiCommunicationFailure();
 					break;
 			}
 		} else {
-			saveConsole(
-				warnLog,
-				JSFile,
-				"WIFI AP COMMUNICATION IS CURRENTLY NOT ENABLED BUT TRYING ATTEMPT WHICH IS PROHIBITED " +
-					step,
-				info + ip,
+			log.sys(
+				"WIFI AP COMMUNICATION IS CURRENTLY NOT ENABLED BUT TRYING ATTEMPT WHICH IS PROHIBITED",
+				{ step, data2: info + ip },
 			);
 		}
 	};
@@ -2033,10 +1490,10 @@ class CreateConnection {
 			getCurrentSSID()
 				.then(
 					(SSID) => {
-						saveConsole(infoLog, JSFile, "CURRENT SSID", SSID, this.disconnectedDevice);
+						log.sys("CURRENT SSID", { SSID, disconnectedDevice: this.disconnectedDevice });
 						const intersection = this.disconnectedDevice.includes(SSID);
 						if (intersection) {
-							saveConsole(infoLog, JSFile, "WIFI IP", this.WiFiIP);
+							log.sys("WIFI IP", this.WiFiIP);
 							if (this.WiFiIP) {
 								this.proceedWIFICommunication(WIFI_COMMUNICATION.CREATE_SOCKET, SSID, this.WiFiIP);
 							} else {
@@ -2047,44 +1504,39 @@ class CreateConnection {
 						}
 					},
 					(err) => {
-						saveConsole(errorLog, JSFile, "ERROR IN checkCurrentConnection ", err);
+						log.sys("checkCurrentConnection", err);
 						this.proceedWIFICommunication(WIFI_COMMUNICATION.SCAN);
 					},
 				)
 				.catch((error) => {
-					saveConsole(errorLog, JSFile, "ERROR IN checkCurrentConnection getCurrentSSID", error);
+					log.err("checkCurrentConnection getCurrentSSID", error);
 					this.proceedWIFICommunication(WIFI_COMMUNICATION.FAILURE);
 				});
 		}
 	};
 	scanWiFiDevice = (EXTENSION) => {
 		if (this.disconnectedDevice.length) {
-			saveConsole(infoLog, JSFile, "DISCONNECTED DEVICE IN SCAN", this.disconnectedDevice);
+			log.sys("DISCONNECTED DEVICE IN SCAN", this.disconnectedDevice);
 			if (Platform.OS === "android") {
 				wrapperScanDeviceAPCommunication(EXTENSION)
 					.then(
 						(scanlist) => {
-							saveConsole(infoLog, JSFile, "WIFI SCAN LIST" + scanlist, this.disconnectedDevice);
+							log.sys("WIFI SCAN LIST", { scanlist, disconnectedDevice: this.disconnectedDevice });
 							const intersection = scanlist.filter((element) =>
 								this.disconnectedDevice.includes(element),
 							);
-							saveConsole(infoLog, JSFile, "INTERSECTION", intersection);
+							log.sys("INTERSECTION", intersection);
 							if (intersection.length)
 								this.proceedWIFICommunication(WIFI_COMMUNICATION.CHECK_WIFI_STATUS, intersection[0]);
 							else this.proceedWIFICommunication(WIFI_COMMUNICATION.FAILURE);
 						},
 						(error) => {
-							saveConsole(errorLog, JSFile, "ERROR IN SCAN WIFI DEVICE", error);
+							log.sys("SCAN WIFI DEVICE", error);
 							this.proceedWIFICommunication(WIFI_COMMUNICATION.FAILURE);
 						},
 					)
 					.catch((err) => {
-						saveConsole(
-							errorLog,
-							JSFile,
-							"ERROR IN SCAN WIFI DEVICE wrapperScanDeviceAPCommunication",
-							err,
-						);
+						log.err("SCAN WIFI DEVICE wrapperScanDeviceAPCommunication", err);
 					});
 			} else {
 				clearTimeout(this.wifiTimeOut);
@@ -2100,19 +1552,14 @@ class CreateConnection {
 			wrapperConnectToAPCommunication(SSID, DEVICE_WIFI_PASSWORD, 5000)
 				.then((connectionStatus) => {
 					if (connectionStatus) {
-						saveConsole(infoLog, JSFile, "connectWIFIDevice CONNECTION STATUS", connectionStatus);
+						log.sys("connectWIFIDevice CONNECTION STATUS", connectionStatus);
 						this.proceedWIFICommunication(WIFI_COMMUNICATION.GATEWAY, SSID);
 					} else {
-						saveConsole(
-							warnLog,
-							JSFile,
-							"connectWIFIDevice CONNECTION STATUS FALSE",
-							connectionStatus,
-						);
+						log.sys("connectWIFIDevice CONNECTION STATUS FALSE", connectionStatus);
 					}
 				})
 				.catch((err) => {
-					saveConsole(errorLog, JSFile, "WIFI CONNECT FAILURE", err);
+					log.err("WIFI CONNECT FAILURE", err);
 					this.proceedWIFICommunication(WIFI_COMMUNICATION.CONNECT_MANUALLY, SSID);
 				});
 		}
@@ -2126,7 +1573,7 @@ class CreateConnection {
 			)
 				.then(
 					(value) => {
-						saveConsole(value);
+						log.sys("Please Connect Manually showAlert", value);
 						if (value) {
 							goToWifiSettings();
 							clearTimeout(this.wifiTimeOut);
@@ -2136,22 +1583,22 @@ class CreateConnection {
 						}
 					},
 					(err) => {
-						saveConsole(errorLog, JSFile, "CAN'T CONNECT WITH WIFI ");
+						log.err("CAN'T CONNECT WITH WIFI", err);
 					},
 				)
 				.catch((err) => {
-					saveConsole(errorLog, JSFile, "ERROR IN TURN ON WIFI ALERT", err);
+					log.err("IN TURN ON WIFI ALERT", err);
 				});
 		}
 	};
 
 	checkWiFiStatus = async (SSID) => {
 		if (this.disconnectedDevice.length) {
-			saveConsole(infoLog, JSFile, "CHECK WIFI TURN ON", SSID);
+			log.sys("CHECK WIFI TURN ON", SSID);
 			checkWifiTurnON()
 				.then(
 					(wifiState) => {
-						saveConsole(infoLog, JSFile, "CHECK WIFI TURN ON STATE", wifiState);
+						log.sys("CHECK WIFI TURN ON STATE", wifiState);
 						if (wifiState) {
 							this.proceedWIFICommunication(WIFI_COMMUNICATION.CONNECT, SSID);
 						} else {
@@ -2161,7 +1608,7 @@ class CreateConnection {
 							)
 								.then(
 									(value) => {
-										saveConsole(value);
+										log.sys("CHECK WIFI TURN ON showAlert", value);
 										if (value) {
 											clearTimeout(this.wifiTimeOut);
 											this.wifiTimeOut = setTimeout(() => {
@@ -2173,20 +1620,20 @@ class CreateConnection {
 										}
 									},
 									(err) => {
-										saveConsole(errorLog, JSFile, "NOT HAVING WIFI PERMISSION");
+										log.err("NOT HAVING WIFI PERMISSION", err);
 									},
 								)
 								.catch((err) => {
-									saveConsole(errorLog, JSFile, "ERROR IN TURN ON WIFI ALERT", err);
+									log.err("IN TURN ON WIFI ALERT", err);
 								});
 						}
 					},
 					(err) => {
-						saveConsole(errorLog, JSFile, "ERROR IN checkWiFiStatus wifiState", err);
+						log.sys("IN checkWiFiStatus wifiState", err);
 					},
 				)
 				.catch((error) => {
-					saveConsole(errorLog, JSFile, "ERROR IN checkWiFiStatus", error);
+					log.err("IN checkWiFiStatus", error);
 				});
 		}
 	};
@@ -2201,38 +1648,27 @@ class CreateConnection {
 						this.remove_DevicefromConnectArray(this.deviceIdToDeviceName[SSID]);
 					},
 					(err) => {
-						saveConsole(errorLog, JSFile, "ERROR IN deviceAccessPointIP gateway", err);
+						log.sys("IN deviceAccessPointIP gateway", err);
 						this.proceedWIFICommunication(WIFI_COMMUNICATION.FAILURE, SSID);
 					},
 				)
 				.catch((error) => {
-					saveConsole(errorLog, JSFile, "ERROR IN deviceAccessPointIP", error);
+					log.err("IN deviceAccessPointIP", error);
 				});
 		}
 	};
 	createClient = (ipAddress, serial_number, interFace) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.COMMUNICATION,
-			MODULE_NUMBER.communication + 97,
-			"PARAMS AVAILABLE TO CREATE CLIENT, IP ADDRESS: " +
-				ipAddress +
-				" SERIAL NO: " +
-				serial_number +
-				" INTERFACE: " +
-				interFace,
-		);
+		log.sys("PARAMS AVAILABLE TO CREATE CLIENT, IP ADDRESS: SERIAL NO: INTERFACE", {
+			ipAddress,
+			serial_number,
+			interFace,
+		});
 		if (ipAddress) {
 			wrapperCreateSocket(ipAddress, TCP_SOCKET_CREATION_TIME)
 				.then(
 					(client) => {
 						if (this.deviceArray.includes(serial_number)) {
-							saveConsole(
-								LOG_TYPE[0],
-								CONSOLE_MODE.COMMUNICATION,
-								MODULE_NUMBER.communication + 98,
-								"SOCKET CREATED SUCCESSFUL FOR SERIAL NO: " + serial_number + " CLIENT: " + client,
-							);
+							log.sys("SOCKET CREATED SUCCESSFUL FOR SERIAL NO:", { serial_number, client });
 							client.id = serial_number;
 							client["retry"] = 0;
 							client["interface"] = interFace;
@@ -2243,26 +1679,13 @@ class CreateConnection {
 							localsetConnectionFunc1(data);
 							refreshMessgeStore(serial_number, "SOCKET");
 							createLocalSocket_New(client, serial_number, this.socketClose);
-							saveConsole(
-								LOG_TYPE[0],
-								CONSOLE_MODE.COMMUNICATION,
-								MODULE_NUMBER.communication + 99,
-								"DEVICE TO CONNECT AFTER SOCKET CREATION " + JSON.stringify(this.disconnectedDevice),
-							);
+							log.sys("DEVICE TO CONNECT AFTER SOCKET CREATION", this.disconnectedDevice);
 						} else {
 							destroyParticularClient(serial_number);
 						}
 					},
 					(err) => {
-						saveConsole(
-							LOG_TYPE[2],
-							CONSOLE_MODE.COMMUNICATION,
-							MODULE_NUMBER.communication + 100,
-							"ERROR OCCURED WHILE CREATING SOCKET FOR SERIAL NO: " +
-								serial_number +
-								" " +
-								JSON.stringify(err),
-						);
+						log.sys("OCCURED WHILE CREATING SOCKET FOR SERIAL NO", { serial_number, err });
 						this.device_ip_address[serial_number] = "";
 						let deviceIP_info = {
 							IP_add: "",
@@ -2274,45 +1697,27 @@ class CreateConnection {
 							if (this.deviceArray?.includes(serial_number)) {
 								this.pushInDisconnectedDevice(serial_number);
 								this.updateConnectionStatus(serial_number);
-								saveConsole(
-									LOG_TYPE[0],
-									CONSOLE_MODE.COMMUNICATION,
-									MODULE_NUMBER.communication + 101,
-									"PROCEED BLE COMMUNICATION DUE TO SOCKET ERROR FOR SERIAL NO: " +
-										serial_number +
-										" IP ADDRESS: " +
-										ipAddress,
-								);
+								log.sys("PROCEED BLE COMMUNICATION DUE TO SOCKET FOR SERIAL NO: IP ADDRESS", {
+									serial_number,
+									ipAddress,
+								});
 								this.proceedCommunication(USEBLE);
 							} else {
-								saveConsole(
-									LOG_TYPE[0],
-									CONSOLE_MODE.COMMUNICATION,
-									MODULE_NUMBER.communication + 102,
-									"DIDN'T RETRY CONNECTIVITY AS DEVICE AS DEVICE NOT FOUND IN DEVICE ARRAY: " +
-										serial_number,
+								log.sys(
+									"DIDN'T RETRY CONNECTIVITY AS DEVICE AS DEVICE NOT FOUND IN DEVICE ARRAY",
+									serial_number,
 								);
 							}
 						} else {
-							saveConsole(
-								LOG_TYPE[1],
-								JSFile,
-								"CAN'T PROCEED COMMUNICATION FURTHER AS NO DEVICE FOUND IN COMMUNICATION: ",
+							log.sys(
+								"CAN'T PROCEED COMMUNICATION FURTHER AS NO DEVICE FOUND IN COMMUNICATION",
 								this.ALLDEVICE?.length,
 							);
 						}
 					},
 				)
 				.catch((error) => {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE.COMMUNICATION,
-						MODULE_NUMBER.communication + 104,
-						"ERROR OCCURED WHILE CREATING SOCKET FOR SERIAL NO: " +
-							serial_number +
-							" " +
-							JSON.stringify(error),
-					);
+					log.err("OCCURED WHILE CREATING SOCKET FOR SERIAL NO", { serial_number, error });
 					this.device_ip_address[serial_number] = "";
 					let deviceIP_info = {
 						IP_add: "",
@@ -2324,73 +1729,43 @@ class CreateConnection {
 						if (this.deviceArray?.includes(serial_number)) {
 							this.pushInDisconnectedDevice(serial_number);
 							this.updateConnectionStatus(serial_number);
-							saveConsole(
-								LOG_TYPE[0],
-								CONSOLE_MODE.COMMUNICATION,
-								MODULE_NUMBER.communication + 101,
-								"PROCEED BLE COMMUNICATION DUE TO SOCKET ERROR FOR SERIAL NO: " +
-									serial_number +
-									" IP ADDRESS: " +
-									ipAddress,
-							);
+							log.sys("PROCEED BLE COMMUNICATION DUE TO SOCKET FOR SERIAL NO: IP ADDRESS", {
+								serial_number,
+								ipAddress,
+							});
 							this.proceedCommunication(USEBLE);
 						} else {
-							saveConsole(
-								LOG_TYPE[0],
-								CONSOLE_MODE.COMMUNICATION,
-								MODULE_NUMBER.communication + 102,
-								"DIDN'T RETRY CONECTIVITY AS DEVICE NOT FOUND IN DEVICE ARRAY: " + serial_number,
-							);
+							log.sys("DIDN'T RETRY CONECTIVITY AS DEVICE NOT FOUND IN DEVICE ARRAY", serial_number);
 						}
 					} else {
-						saveConsole(
-							infoLog,
-							JSFile,
-							"CAN'T PROCEED COMMUNICATION FURTHER AS NO DEVICE FOUND IN COMMUNICATION:",
+						log.sys(
+							"CAN'T PROCEED COMMUNICATION FURTHER AS NO DEVICE FOUND IN COMMUNICATION",
 							this.ALLDEVICE?.length,
 						);
 					}
 				});
 		} else {
-			saveConsole(
-				LOG_TYPE[1],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 105,
-				"IP ADDRESS NOT FOUND: " + serial_number,
-			);
+			log.sys("IP ADDRESS NOT FOUND", serial_number);
 		}
 	};
 	socketClose = (remoteAddress, serial_number) => {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE.COMMUNICATION,
-			MODULE_NUMBER.communication + 106,
-			"CLIENT SOCKET CLOSED PROCEEDING TO RETRY FOR SERIAL NO: " +
-				serial_number +
-				" WITH ADDRESS: " +
-				remoteAddress,
-		);
+		log.sys("CLIENT SOCKET CLOSED PROCEEDING TO RETRY FOR SERIAL NO: WITH ADDRESS", {
+			serial_number,
+			remoteAddress,
+		});
 		if (this.ALLDEVICE?.length) {
 			if (this.deviceArray?.includes(serial_number)) {
 				this.pushInDisconnectedDevice(serial_number);
 				this.updateConnectionStatus(serial_number);
 				this.proceedCommunication(USEBLE);
 			} else {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 107,
-					"DIDN'T RETRY CONNECTIVITY AS DEVICE NOT FOUND IN DEVICE ARRAY: " + serial_number,
-				);
+				log.sys("DIDN'T RETRY CONNECTIVITY AS DEVICE NOT FOUND IN DEVICE ARRAY", serial_number);
 			}
 		} else {
 			// saveConsole(infoLog, JSFile, "no device in alldevice of communication", this.ALLDEVICE?.length);
-			saveConsole(
-				LOG_TYPE[1],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 108,
-				"CAN'T PROCEED COMMUNICATION FURTHER AS NO DEVICE FOUND IN COMMUNIATION: " +
-					this.ALLDEVICE?.length,
+			log.sys(
+				"CAN'T PROCEED COMMUNICATION FURTHER AS NO DEVICE FOUND IN COMMUNIATION",
+				this.ALLDEVICE?.length,
 			);
 		}
 	};
@@ -2438,23 +1813,15 @@ class CreateConnection {
 	// }
 	//before implementing addconnection message store must be dropped in remove connection
 	removeConnection = async (serial_Number) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.COMMUNICATION,
-			MODULE_NUMBER.communication + 109,
-			"REMOVE CONNECTION TRIGGERED FOR SERIAL NO: " + serial_Number,
-		);
+		log.sys("REMOVE CONNECTION TRIGGERED FOR SERIAL NO", serial_Number);
 		if (this.ALLDEVICE.length > 1) {
 			let index = this.disconnectedDevice.indexOf(serial_Number);
 			if (index > -1) {
 				this.disconnectedDevice.splice(index, 1);
 			} else {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 110,
-					"THE GIVEN SERIAL NUMBER IS NOT FOUND IN DISCONNECTED DEVICE OF COMMUNICATION " +
-						JSON.stringify(this.disconnectedDevice),
+				log.sys(
+					"THE GIVEN SERIAL NUMBER IS NOT FOUND IN DISCONNECTED DEVICE OF COMMUNICATION",
+					this.disconnectedDevice,
 				);
 			}
 			index = this.deviceArray.indexOf(serial_Number);
@@ -2462,28 +1829,18 @@ class CreateConnection {
 				this.deviceArray.splice(index, 1);
 				updateServerConnection(true, this.deviceArray);
 			} else {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 111,
-					"THE GIVEN SERIAL NUMBER IS NOT FOUND IN DISCONNECTED DEVICE OF COMMUNICATION, INDEX " +
-						index +
-						" CURRENT DEVICE ARRAY: " +
-						JSON.stringify(this.deviceArray),
+				log.sys(
+					"THE GIVEN SERIAL NUMBER IS NOT FOUND IN DISCONNECTED DEVICE OF COMMUNICATION, INDEX CURRENT DEVICE ARRAY",
+					{ index, deviceArray: JSON.stringify(this.deviceArray) },
 				);
 			}
 			index = this.BLEConnectAccess.indexOf(serial_Number);
 			if (index > -1) {
 				this.BLEConnectAccess.splice(index, 1);
 			} else {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 112,
-					"COULDN'T POP BLE CONNECT API ACCESS, SINCE SERIAL NO. ALREADY PRESENT IN BLE CONNECT ACCESS, SERIAL NO: " +
-						serial_Number +
-						" CURRENT BLE ACCESS " +
-						JSON.stringify(this.BLEConnectAccess),
+				log.sys(
+					"COULDN'T POP BLE CONNECT API ACCESS, SINCE SERIAL NO. ALREADY PRESENT IN BLE CONNECT ACCESS, SERIAL NO: CURRENT BLE ACCESS",
+					{ serial_Number, BLEConnectAccess: JSON.stringify(this.BLEConnectAccess) },
 				);
 			}
 			index = this.ALLDEVICE?.findIndex((device) => device.serial_no == serial_Number);
@@ -2501,13 +1858,9 @@ class CreateConnection {
 				// bleMacAddressToDeviceName
 				await this.addDevice_toConnectArray();
 			} else {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 113,
-					"THE GIVEN SERIAL NO. IS NOT FOUND IN this.ALLDEVICE OF COOMUNICATION " +
-						" ALL DEVICE " +
-						this.ALLDEVICE,
+				log.sys(
+					"THE GIVEN SERIAL NO. IS NOT FOUND IN this.ALLDEVICE OF COOMUNICATION ALL DEVICE",
+					this.ALLDEVICE,
 				);
 			}
 		} else {
@@ -2530,12 +1883,7 @@ class CreateConnection {
 		const iterator1 = this.bleMacAddressToDeviceName.keys();
 		for (const item of iterator1) {
 			// saveConsole(item);
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 114,
-				"SERIAL NO. OF REMOVE DEVICE " + serial_Number,
-			);
+			log.sys("SERIAL NO. OF REMOVE DEVICE", serial_Number);
 			if (this.bleMacAddressToDeviceName.get(item) == serial_Number) {
 				try {
 					mac = item;
@@ -2543,35 +1891,19 @@ class CreateConnection {
 					delete this.deviceBLEMacAddresses[serial_Number];
 					// can clear all the required data for particualr device
 				} catch (error) {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE.COMMUNICATION,
-						MODULE_NUMBER.communication + 115,
-						"ERROR OCCURED WHILE DESTROYING COMMUNICATION OF PARTICULAR DEVICE",
-						error,
-					);
+					log.err("OCCURED WHILE DESTROYING COMMUNICATION OF PARTICULAR DEVICE", error);
 				}
 				var data = {};
 				data.data = false;
 				data.serial_no = serial_Number;
 				// saveConsole(infoLog, JSFile, data, serial_Number);
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication + 116,
-					"BLE CONNECTION CLOSED TRIGGERED " + JSON.stringify(data),
-				);
+				log.sys("destroyParticularBLEDevice: BLE CONNECTION CLOSED TRIGGERED", data);
 				localsetConnectionFunc1(data);
 				break;
 			}
 		}
 		if (mac === "") {
-			saveConsole(
-				LOG_TYPE[1],
-				CONSOLE_MODE.COMMUNICATION,
-				MODULE_NUMBER.communication + 117,
-				"MAC ADDRESS NOT FOUND FOR SERIAL NO: " + serial_Number + " MAC: " + mac,
-			);
+			log.sys("MAC ADDRESS NOT FOUND FOR SERIAL NO: MAC", { serial_Number, mac });
 		} else {
 			await disconnect_Bluetooth(mac);
 		}
@@ -2588,40 +1920,22 @@ class CreateConnection {
 					if (!this.BLEConnectAccess?.includes(serial_number)) {
 						this.BLEConnectAccess.push(serial_number);
 					} else {
-						saveConsole(
-							LOG_TYPE[1],
-							CONSOLE_MODE.COMMUNICATION,
-							MODULE_NUMBER.communication +
-								118 +
-								"COULDN'T PUSH IN BLE CONNECT API ACCESS, SINCE SERIAL NO. ALREADY PRESENT IN BLEConnectAPIAccess" +
-								serial_number,
-							JSON.stringify(this.BLEConnectAccess),
-						);
+						log.sys(JSON.stringify(this.BLEConnectAccess));
 					}
 				} else {
 					let index = this.BLEConnectAccess.indexOf(serial_number);
 					if (index != -1) {
 						this.BLEConnectAccess.splice(index, 1);
 					} else {
-						saveConsole(
-							LOG_TYPE[1],
-							CONSOLE_MODE.COMMUNICATION,
-							MODULE_NUMBER.communication +
-								119 +
-								"COULDN'T POP IN BLE CONNECT API ACCESS, SINCE SERIAL NO. IS NOT IN BLEConnectAPIAccess" +
-								serial_number,
+						log.sys(
+							"COULDN'T POP IN BLE CONNECT API ACCESS, SINCE SERIAL NO. IS NOT IN BLEConnectAPIAccess",
 							JSON.stringify(this.BLEConnectAccess),
 						);
 					}
 				}
 			} else {
-				saveConsole(
-					LOG_TYPE[1],
-					CONSOLE_MODE.COMMUNICATION,
-					MODULE_NUMBER.communication +
-						120 +
-						"COULDN't PUSH IN BLE CONNECT API ACCESS, SINCE SERIAL NUMBER NOT PRESENT IN DEVICE ARRAY" +
-						serial_number,
+				log.sys(
+					"COULDN't PUSH IN BLE CONNECT API ACCESS, SINCE SERIAL NUMBER NOT PRESENT IN DEVICE ARRAY",
 					JSON.stringify(this.deviceArray),
 				);
 			}

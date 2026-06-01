@@ -1,17 +1,9 @@
 import axios from "axios";
 import { appEventEmitter } from "../appEventEmitter";
 import { generateUUID } from "../helper";
-// Vite → applicationLog/index.js → console.js (web stub)
-// Metro → applicationLog/index.native.js → console.native.js (full RN logger)
-
-// Vite resolves → index.js → All_Toast.js (react-hot-toast)
-// Metro resolves → index.native.js → All_Toast.native.js (react-native-root-toast)
 import { toastShow } from "../toast";
-// NOTE: import storage from relative path — NOT from "@packages/shared"
-// to avoid circular dependency (interceptor.js is re-exported by @packages/shared)
 import { storage } from "../storage";
-import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
-import { saveConsole } from "../applicationLog";
+import { log } from "../applicationLog";
 
 const showToastError = (msg) => {
 	if (typeof toastShow === "function") {
@@ -22,25 +14,16 @@ const showToastError = (msg) => {
 axios.interceptors.request.use(async (config) => {
 	try {
 		const token = await storage.getItem("userToken");
-		saveConsole("INTERCEPTOR TOKEN", token, "", "");
-		let uuidString1 = generateUUID();
+		const uuidString1 = generateUUID();
 		config.headers["X-Request-Id"] = uuidString1;
 		if (token) {
-			saveConsole("INTERCEPTOR uuidString1", uuidString1, "", "");
 			config.headers.Authorization = `Bearer ${token}`;
 		}
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[3],
-			MODULE_NUMBER[21] + "10",
-			`API REQUEST HEADERS:
-					URL: ${config.baseURL || ""}${config.url}
-					AUTHORIZATION: ${config.headers.Authorization ? "SET" : "NOT SET"}
-					X-Request-Id: ${config.headers["X-Request-Id"]}`,
-		);
+		const url = `${config.baseURL || ""}${config.url}`;
+		const pld = config.data != null ? JSON.stringify(config.data) : "";
+		log.req(url, uuidString1, pld);
 	} catch (e) {
-		//console.error("ERROR in INTERCEPTOR", e);
-		saveConsole("ERROR in INTERCEPTOR", String(e?.message || e), "", "");
+		log.err("INTERCEPTOR REQUEST", e?.message || e);
 	}
 	return config;
 });
@@ -52,16 +35,7 @@ axios.interceptors.response.use(
 		if (res?.status >= 200 && res?.status < 300) {
 			const responseUrl = `${res.config.baseURL || ""}${res.config.url}`;
 			const requestId = res.config.headers["x-request-id"] || res.config.headers["X-Request-Id"];
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[3],
-				MODULE_NUMBER[21] + "11",
-				`API RESPONSE: 
-							STATUS: ${res?.status}
-							URL: ${responseUrl}
-							X-Request-Id: ${requestId}
-							DATA: ${JSON.stringify(res?.data)} `,
-			);
+			log.res(res.status, responseUrl, requestId, res.data);
 			return res;
 		}
 		return null;
@@ -69,9 +43,6 @@ axios.interceptors.response.use(
 	async (error) => {
 		try {
 			const skipToast = error?.config?.skipToast;
-
-			saveConsole("ERROR in axios INTERCEPTOR", String(error?.message || error), "", "");
-
 			const responseUrl = error?.config
 				? `${error.config.baseURL || ""}${error.config.url}`
 				: "UNKNOWN_URL";
@@ -88,16 +59,7 @@ axios.interceptors.response.use(
 					const requestId =
 						error.response?.headers?.["x-request-id"] || error.config?.headers?.["X-Request-Id"];
 
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[3],
-						MODULE_NUMBER[21] + "12",
-						status >= 500 ? "API ERROR" : "API WARN",
-						`STATUS: ${status}
-											URL: ${responseUrl}
-											X-Request-Id: ${requestId}
-											MESSAGE: ${message}`,
-					);
+					log.sys("STS: URL: REQ-ID: MSG", { status, responseUrl, requestId, message });
 
 					if (status >= 400 && status < 500) {
 						if (status === 403) {
@@ -105,28 +67,18 @@ axios.interceptors.response.use(
 							return Promise.reject(error);
 						}
 						showToastError(message);
-
 						return Promise.reject(error);
 					}
 
 					return Promise.reject(error);
 				} else {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[3],
-						MODULE_NUMBER[21] + "13",
-						`API ERROR
-											STATUS: NO RESPONSE
-											URL: ${responseUrl}
-											MESSAGE: ${error.message}`,
-					);
+					log.sys("STS:NO_RESPONSE URL: MSG", { responseUrl, message: error.message });
 
 					const isTimeout =
 						error?.code === "ECONNABORTED" ||
 						(error?.message || "").toLowerCase().includes("timeout");
 
 					if (!isTimeout) {
-						saveConsole("API ERROR", "Please check your internet connection and try again", "", "");
 						toastShow("Please check your internet connection and try again", "error");
 						return Promise.reject(error);
 					}
@@ -134,7 +86,7 @@ axios.interceptors.response.use(
 			}
 			return Promise.reject(error);
 		} catch (e) {
-			saveConsole("CATCH ERROR in axios INTERCEPTOR", String(e?.message || e), "", "");
+			log.err("INTERCEPTOR RESPONSE", e?.message || e);
 			return Promise.reject(e);
 		}
 	},

@@ -3,7 +3,7 @@ import { motion, AnimatePresence, color } from "framer-motion";
 import theme, { useTheme } from "@innomate/theme";
 import { FONT } from "../../../config/fontConfig";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import { apiService, saveConsole, storage, elementProps } from "@packages/shared";
+import { apiService, log, storage, elementProps } from "@packages/shared";
 
 // ── Platform config ────────────────────────────────────────────────────────────
 const PLATFORM_MAP = {
@@ -278,7 +278,7 @@ export default function ActivesessionMobile({ onBack }) {
 				setSessions(response.data?.sessions ?? []);
 			}
 		} catch (err) {
-			saveConsole("Failed to fetch sessions:", err);
+			log.err("Failed to fetch sessions", err);
 		} finally {
 			setLoading(false);
 		}
@@ -337,7 +337,7 @@ export default function ActivesessionMobile({ onBack }) {
 				setIsEditMode(false);
 			}
 		} catch (err) {
-			saveConsole("Failed to remove sessions:", err);
+			log.err("Failed to remove sessions", err);
 		} finally {
 			setShowConfirm(false);
 			// setRemoving(false);

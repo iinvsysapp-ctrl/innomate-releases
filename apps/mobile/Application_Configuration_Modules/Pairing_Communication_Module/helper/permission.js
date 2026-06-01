@@ -15,15 +15,10 @@ import { BLE, MODE } from "../config/pairingConfig";
 const { NativePermissions } = NativeModules;
 //*************Dependent Module change for multi product**************//
 import { singleAlert, toastShow } from "../../screenComponents/All_toast";
-import { setDeviceLocation, getDeviceLocation, saveConsole } from "@packages/shared";
+import { setDeviceLocation, getDeviceLocation, log } from "@packages/shared";
 import DeviceInfo from "react-native-device-info";
 import { APP_NAME } from "../../../config/theme";
 import Globalstrings from "../../Localisation/Localisation";
-import {
-	CONSOLE_MODE,
-	LOG_TYPE,
-	MODULE_NUMBER,
-} from "../../commonConfiguration/commonConstants";
 import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 
 var infoLog = "[info] ";
@@ -83,12 +78,7 @@ export const paringLocation_enable = async () => {
 								interval: 10000,
 								fastInterval: 5000,
 							});
-							saveConsole(
-								LOG_TYPE[0],
-								CONSOLE_MODE.PERMISSION,
-								MODULE_NUMBER.permission,
-								"VERIFIYING LOCATION STATUS " + JSON.stringify(data),
-							);
+							log.sys("VERIFIYING LOCATION STATUS", data);
 							if (data == "already-enabled") {
 								// saveConsole("Permission.js log", "data", data);
 								resolve(true);
@@ -183,6 +173,7 @@ export const storeGeoLocation = async () => {
 							}
 						},
 						(error) => {
+							log.err("storeGeoLocation getCurrentPosition", error);
 							toastShow(Globalstrings.PleaseAllowLocationAndRePairTheDevice);
 							reject(error);
 							//    this.props.navigation.pop();
@@ -234,7 +225,7 @@ export const ios_prePermisssion = async (type) => {
 								resolve(false);
 							}
 						})
-						.catch((err) => {});
+						.catch((err) => log.err("ios_prePermisssion checkLocationAccuracy", err));
 				} else {
 					AlertFunction(
 						"Allow Location Permission",
@@ -463,12 +454,7 @@ export const TurnONLocation = async () => {
 					resolve(true);
 				}
 			} catch (err) {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE.PERMISSION,
-					MODULE_NUMBER.permission,
-					"REASON FOR NOT TURNED ON " + JSON.stringify(err),
-				);
+				log.err("REASON FOR NOT TURNED ON", err);
 				if (err.toString() == "Error: denied") {
 					reject({ status: "Location disabled by user", message: "denied" });
 				} else {
@@ -534,29 +520,14 @@ export const storeCurrentGeoLocation = async () => {
 								};
 
 								setDeviceLocation(DeviceLocation);
-								saveConsole(
-									LOG_TYPE[0],
-									CONSOLE_MODE.PERMISSION,
-									MODULE_NUMBER.permission,
-									"STORING GEO LOCATION " + JSON.stringify(DeviceLocation),
-								);
+								log.sys("STORING GEO LOCATION", DeviceLocation);
 							} catch (e) {
-								saveConsole(
-									LOG_TYPE[2],
-									CONSOLE_MODE.PERMISSION,
-									MODULE_NUMBER.permission,
-									"ERROR NOT ABLE TO STORE THE GEO LOCATION " + JSON.stringify(e),
-								);
+								log.err("NOT ABLE TO STORE THE GEO LOCATION", e);
 								reject(e);
 							}
 						},
 						(error) => {
-							saveConsole(
-								LOG_TYPE[2],
-								CONSOLE_MODE.PERMISSION,
-								MODULE_NUMBER.permission,
-								"ERROR EXCEPTIONAL WHILE STORING GEO LOCATION " + JSON.stringify(error),
-							);
+							log.err("EXCEPTIONAL WHILE STORING GEO LOCATION", error);
 							toastShow(Globalstrings.PleaseAllowLocationAndRePairTheDevice);
 							reject(error);
 							//    this.props.navigation.pop();

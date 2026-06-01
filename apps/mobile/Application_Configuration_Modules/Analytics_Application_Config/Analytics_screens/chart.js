@@ -5,7 +5,7 @@ import { PRIMARY, SECONDARY, SECONDARY_COLOR, width } from "../../../config/them
 import IonIcons from "react-native-vector-icons/Entypo";
 import Svg, { G, Circle } from "react-native-svg";
 import { PRODUCT_TYPE } from "../../../constants";
-import { saveConsole, elementProps } from "@packages/shared";
+import { elementProps, log } from "@packages/shared";
 
 import { formatTimeHMS, formatTimeCompact } from "../../Utility_Layer/timeformatter";
 
@@ -199,7 +199,7 @@ export const WeekChart = ({
 };
 
 export const CustomChart = ({ width, height, data, color, label, units }) => {
-	saveConsole(data, "data====================>");
+	log.sys("Analytics Chart", data);
 	let steps = Math.max(...data);
 	steps = steps > 0 ? steps + Math.trunc(steps) : 1;
 	return (
@@ -298,7 +298,7 @@ export const Progress = ({ step, steps, width, height, color, label, units }) =>
 	};
 
 	const MinuteCalculation = (data) => {
-		saveConsole("Function Name MinuteCalculation", data);
+		log.sys("MinuteCalculation", data);
 		return formatTimeHMS(data);
 		// let data1 =
 		//  data > 60 ? `${Math.trunc(data / 60)}h ${Math.trunc(data % 60)}m` : `${data} mins`;
@@ -306,7 +306,7 @@ export const Progress = ({ step, steps, width, height, color, label, units }) =>
 	};
 
 	const litreCalculation = (data) => {
-		saveConsole("Function Name litreCalculation", data);
+		log.sys("litreCalculation", data);
 		return data + " ltr";
 	};
 

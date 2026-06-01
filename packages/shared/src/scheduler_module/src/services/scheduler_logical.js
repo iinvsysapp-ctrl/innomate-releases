@@ -15,13 +15,10 @@ import {
 	getMinutesInTimezone,
 } from "../utils/schedulerUtils";
 import {
-	CONSOLE_MODE,
-	LOG_TYPE,
-	MODULE_NUMBER,
 	PRODUCT_TYPE,
 } from "../../../commonService/commonConfiguration/commonConstants";
 import { storage } from "../../../commonService/storage";
-import { appEventEmitter, queryAlaram, saveConsole } from "../../../commonService";
+import { appEventEmitter, log, queryAlaram } from "../../../commonService";
 import { sendSocketIOMessage } from "../../../commonService/messageTransfer/sendSocketIOMessage";
 
 export const get_existing_all_index = async (data) => {
@@ -205,7 +202,7 @@ export const adjustDate = (hours, minutes, ampm) => {
 };
 
 export const settime = (currentDate) => {
-	saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[12] + "28", `Data: ${currentDate}`);
+	log.sys("SETTIME", currentDate);
 	let date = new Date();
 	const timeZone = getDeviceTimeZone();
 	var tmin =
@@ -217,8 +214,7 @@ export const settime = (currentDate) => {
 		PRODUCT_TYPE == "5" ? getHoursInTimezone(date, timeZone?.timezone) : date.getHours();
 	var tminnow = HoursValue * 60 + date.getMinutes();
 	if (tmin > tminnow) {
-		saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[12] + "29", `Data: ${currentDate}`);
-		// saveConsole("this day ", currentDate);
+		log.sys("SETTIME TODAY", currentDate);
 		return currentDate;
 	} else {
 		var today = date;
@@ -226,14 +222,7 @@ export const settime = (currentDate) => {
 		tomorrow.setDate(tomorrow.getDate() + 1);
 		tomorrow = tomorrow.getDate();
 		currentDate.setDate(tomorrow);
-		saveConsole(
-			LOG_TYPE[1],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "30",
-			`Data: ${
-				tomorrow + " " + currentDate + " " + currentDate.getDate() + " " + currentDate.getTime()
-			}`,
-		);
+		log.sys("SETTIME TOMORROW", { tomorrow, currentDate, date: currentDate.getDate(), time: currentDate.getTime() });
 		// saveConsole(
 		//   "tomorow",
 		//   tomorrow + " " + currentDate + " " + currentDate.getDate() + " " + currentDate.getTime()
@@ -403,7 +392,9 @@ export const disableAllSchedules = async (serial_no) => {
 		let { frame } = await body(data, 1);
 		return frame;
 		// sendMessage(frame, serial_no);
-	} catch (err) {}
+	} catch (err) {
+		log.err("disableAllSchedules", err);
+	}
 };
 
 export const disableCurrentRunningSchedule = async (serial_no, userId) => {
@@ -455,16 +446,13 @@ export const disableCurrentRunningSchedule = async (serial_no, userId) => {
 		let { frame } = await body(data, 1);
 		// sendMessage(frame, serial_no);
 		return frame;
-	} catch (err) {}
+	} catch (err) {
+		log.err("disableCurrentRunningSchedule", err);
+	}
 };
 
 export const Schedule_update_from_device = async (data) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[12] + "47",
-		`SCHEDULES RECEIVED FROM DEVICE: ${JSON.stringify(data)}`,
-	);
+	log.sys("SCHEDULES RECEIVED FROM DEVICE", data);
 
 	if (data.setorquery === 0) {
 		let lastSynced = getlastSchedule_Synced();
@@ -478,12 +466,7 @@ export const Schedule_update_from_device = async (data) => {
 
 		let scheduleTemp = await storage.getItem("ScheduleConfig");
 
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "48",
-			`LOCAL STORAGE SCHEDULES ${JSON.stringify(scheduleTemp)}`,
-		);
+		log.sys("LOCAL STORAGE SCHEDULES", scheduleTemp);
 
 		scheduleTemp = scheduleTemp ? scheduleTemp : {};
 		let localSchedules = scheduleTemp[data.serial_no] || [];
@@ -521,12 +504,7 @@ export const Schedule_update_from_device = async (data) => {
 		// 🔥 Step 3: Save
 		scheduleTemp[data.serial_no] = merged;
 
-		saveConsole(
-			LOG_TYPE[1],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "49",
-			`BEFORE SAVING THE SCHEDULES TO THE LOCAL STORAGE: ${JSON.stringify(scheduleTemp)}`,
-		);
+		log.sys("BEFORE SAVING THE SCHEDULES TO THE LOCAL STORAGE", scheduleTemp);
 
 		await storage.setItem("ScheduleConfig", scheduleTemp);
 
@@ -540,21 +518,16 @@ export const last_schedule_updated_check = async (data) => {
 	if (data?.last_sched_updt_time) {
 		let get_last_synced = await storage.getItem("Scheduler_last_synced");
 		get_last_synced = get_last_synced ? get_last_synced : {};
-		saveConsole(
-			"INFO",
-			"RETRIEVE THE LAST TIMESTAMP",
-			`LOCAL STORAGE : ${JSON.stringify(get_last_synced)}`,
-			`DEVICE TIMESTAMP : ${JSON.stringify(data)}`,
-		);
+		log.sys("RETRIEVE THE LAST TIMESTAMP", { local: JSON.stringify(get_last_synced), device: JSON.stringify(data) });
 		if (get_last_synced && get_last_synced[data.serial_no]) {
 			get_last_synced[data.serial_no] != data.last_sched_updt_time
 				? (queryschedule(data),
 					(get_last_synced[data.serial_no] = data.last_sched_updt_time),
 					setlastSchedule_Synced(get_last_synced),
 					storage.setItem("Scheduler_last_synced", get_last_synced))
-				: saveConsole("INFO", "BOTH TIMESTAMPS ARE SAME");
+				: log.sys("BOTH TIMESTAMPS ARE SAME");
 		} else {
-			saveConsole("INFO", "NO PREVIOUS SCHEDULE TIMESTAMP FOUND", get_last_synced, "");
+			log.sys("NO PREVIOUS SCHEDULE TIMESTAMP FOUND", get_last_synced);
 			queryschedule(data);
 			get_last_synced[data.serial_no] = data.last_sched_updt_time;
 			setlastSchedule_Synced(get_last_synced);

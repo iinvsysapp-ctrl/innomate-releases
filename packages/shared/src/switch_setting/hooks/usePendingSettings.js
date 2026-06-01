@@ -20,6 +20,7 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
 	apiService,
+	log,
 	removePendingSetting,
 	toastSuccess,
 	updateDeviceSettings,
@@ -76,7 +77,7 @@ export function usePendingSettings({ serial_no, relayId, device_Id } = {}) {
 						}
 					}
 				} catch (err) {
-					console.error("[usePendingSettings] update failed:", err);
+					log.err("[usePendingSettings] update failed", err);
 				} finally {
 					// Always remove from queue so we don't retry forever
 					dispatch(removePendingSetting({ paramId: item.paramId }));

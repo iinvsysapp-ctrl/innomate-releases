@@ -22,7 +22,7 @@ import ConfirmationModal from "../components/model/ConfirmationModal";
 import {
 	apiService,
 	storage,
-	saveConsole,
+	log,
 	elementProps,
 	NetworkErrorScreen,
 	useNetworkFetch,
@@ -89,7 +89,7 @@ const ActiveSessions = ({ navigation }) => {
 				throw new Error("Network error");
 			}
 		} catch (err) {
-			saveConsole("Failed to fetch sessions:", err);
+			log.err("Failed to fetch sessions", err);
 			throw err;
 		}
 	};
@@ -158,7 +158,7 @@ const ActiveSessions = ({ navigation }) => {
 				setIsEditMode(false);
 			}
 		} catch (err) {
-			saveConsole("Failed to remove sessions:", err);
+			log.err("Failed to remove sessions", err);
 		} finally {
 			setShowConfirmation(false);
 			// setRemoving(false);

@@ -1,4 +1,4 @@
-import { saveConsole } from "@packages/shared";
+import { log } from "@packages/shared";
 import { CONSOLE_MODE, LOG_TYPE } from "../commonConfiguration/commonConstants";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -30,12 +30,7 @@ export const setAsyncStorage = async (
 		});
 	} catch (err) {
 		// saveConsole(appStateHandlerLog + ":lineNo setAsyncStorage update error", err);
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[2],
-			Module_Log_Number,
-			`Data: setAsyncStorage update error ${safeStringify(err)}`,
-		);
+		log.err("setAsyncStorage update", err);
 	}
 };
 
@@ -58,12 +53,7 @@ export const getAsyncStorage = async (getItem_key, Module_Log_Number = "") => {
 
 			return associativeDevice_data;
 		} catch (err) {
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE[2],
-				Module_Log_Number,
-				`Data: getAsyncStorage update error ${JSON.stringify(err)}`,
-			);
+			log.err("getAsyncStorage update", err);
 		}
 	} else {
 		// saveConsole(
@@ -79,17 +69,13 @@ export const getAsyncStorage = async (getItem_key, Module_Log_Number = "") => {
  * @example ["userDetails", "associativeDevice"]
  */
 export const removeAsyncStorage = async (removeItem_keys) => {
-	saveConsole(
-		"Common App state handler:lineNo removeAsyncStorage: ",
-		removeItem_keys,
-		removeItem_keys.length,
-	);
+	log.sys("Common App state handler:lineNo removeAsyncStorage", { removeItem_keys, length: removeItem_keys.length });
 	try {
 		removeItem_keys.forEach(async (element, index) => {
 			await AsyncStorage.removeItem(removeItem_keys[index]);
 		});
 	} catch (err) {
-		saveConsole("Common App state handler:lineNo removeAsyncStorage update error", err);
+		log.err("Common App state handler:lineNo removeAsyncStorage update", err);
 	}
 };
 

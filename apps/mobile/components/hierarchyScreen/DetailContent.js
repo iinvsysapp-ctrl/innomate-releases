@@ -11,7 +11,16 @@ import {
 	Platform,
 } from "react-native";
 import { useTheme } from "@innomate/theme";
-import { HierarchyIcon, DeviceIcon, ArrowIcon, useHierarchy, toastShow, VALID_NAME_REGEX, elementProps } from "@packages/shared";
+import {
+	HierarchyIcon,
+	DeviceIcon,
+	ArrowIcon,
+	useHierarchy,
+	toastShow,
+	VALID_NAME_REGEX,
+	elementProps,
+	log,
+} from "@packages/shared";
 import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
 import StatCard from "./StatCard";
 import Breadcrumb from "../BreadCrumb";
@@ -147,7 +156,7 @@ const DetailContent = ({
 						});
 					}
 				} catch (e) {
-					console.warn("DELETE ERROR", e);
+					log.err("Hierarchy Delete", e);
 				} finally {
 					FullscreenLoader.hide();
 					setDeleting(false);
@@ -170,7 +179,9 @@ const DetailContent = ({
 			keyboardVerticalOffset={Platform.OS === "ios" ? 20 : 0}
 		>
 			<View
-          {...elementProps("DetailContent_Container")} style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
+				{...elementProps("DetailContent_Container")}
+				style={[styles.container, { backgroundColor: theme.colors.card1 }]}
+			>
 				{/* HEADER */}
 				<View style={[styles.header, { borderBottomColor: theme.colors.divider1 }]}>
 					<View style={styles.headerTopRow}>
@@ -180,7 +191,11 @@ const DetailContent = ({
 							</Text>
 							{breadcrumb.length > 0 && <Breadcrumb items={breadcrumb} onNavigate={onNavigate} />}
 						</View>
-						<TouchableOpacity {...elementProps("DetailContent_Delete_Button")} onPress={handleDelete} style={styles.deleteButton}>
+						<TouchableOpacity
+							{...elementProps("DetailContent_Delete_Button")}
+							onPress={handleDelete}
+							style={styles.deleteButton}
+						>
 							<DeleteIcon color={theme.colors.redLight} />
 						</TouchableOpacity>
 					</View>
@@ -211,7 +226,11 @@ const DetailContent = ({
 						<View style={styles.sectionHeader}>
 							<Text style={[styles.sectionTitle, { color: theme.colors.text }]}>PROPERTIES</Text>
 							{isDirty && (
-								<TouchableOpacity {...elementProps("DetailContent_Save_Button")} onPress={handleSave} disabled={saving}>
+								<TouchableOpacity
+									{...elementProps("DetailContent_Save_Button")}
+									onPress={handleSave}
+									disabled={saving}
+								>
 									<Text style={[styles.saveLink, { color: theme.colors.primaryBrand }]}>
 										{saving ? "Saving…" : "Save Changes"}
 									</Text>

@@ -48,11 +48,6 @@ const AddSwitchScreen = ({
 			})),
 		);
 	}, [thermostatModels]);
-	console.warn(
-		"thermossssssssssssss",
-		JSON.stringify(thermostatModels),
-		JSON.stringify(mappedThermostatModels),
-	);
 
 	const ProductOneAndTwoSchema = Yup.object().shape({
 		brand_name: Yup.string().required("Brand is required"),

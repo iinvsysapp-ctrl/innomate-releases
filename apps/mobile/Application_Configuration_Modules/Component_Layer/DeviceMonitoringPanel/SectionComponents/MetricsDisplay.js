@@ -9,7 +9,7 @@ import {
 } from "../../../Utility_Layer/home_helper";
 import EventEmitter from "react-native-eventemitter";
 import { useSelector } from "react-redux";
-import { saveConsole, elementProps, store } from "@packages/shared";
+import { log, elementProps, store } from "@packages/shared";
 
 const MetricsDisplay = (props) => {
 	const peri_data = useSelector(
@@ -22,7 +22,7 @@ const MetricsDisplay = (props) => {
 	};
 
 	const periodic_data_update = async (data) => {
-		saveConsole("inside periodic data ");
+		log.sys("periodic_data_update inside periodic", data);
 		await periodic_data_update1(data, props.getLatestState);
 	};
 

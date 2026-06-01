@@ -1,95 +1,24 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import {
-	View,
-	Text,
-	StyleSheet,
-	TouchableOpacity,
-	SafeAreaView,
-	ScrollView,
-	BackHandler,
-	ActivityIndicator,
-	ImageBackground,
-	Modal,
-	Animated,
-} from "react-native";
+import { MODULE_NUMBER, View, Text, StyleSheet, TouchableOpacity, SafeAreaView, ScrollView, BackHandler, ActivityIndicator, ImageBackground, Modal, Animated, } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import { Formik } from "formik";
 import * as Yup from "yup";
 import { AuthContext } from "../Store/context";
 import BACKGROUND_IMAGE from "../assets/images/addDeviceBg.png";
 import {
-	getConnectionSuccess,
-	getcrediantial,
-	getFactoryDefault,
-	getRouterIp,
-	setBluetoothId,
-	setConnectionSuccess,
-	setDeviceIp,
-	setFactoryDefault,
-	setRouterIp,
-	device_config_availbilty,
-	getTempDevice_Id,
-	getTempPanel_Info,
-	setScreenInitalize,
-	getTempBreadCrumb,
-	setTempDevice_Id,
-	getoffline_buffer_api,
-	getAddDevicePayload,
-	getUser,
-	getAppIdConfig,
-	getDeviceTimeZone,
-	setDeviceTimeZone,
-	useTheme,
-	hasEmoji,
-	hasSpecialChar,
-	elementProps,
-	deviceConfig,
-	getDatacentre_info,
-	getNavigation_info,
-	apiService,
-	updateAllRelaysSettings,
-	updateDeviceSettings,
-	updatePanelInfo,
-	store,
-	getEnrgId,
-	saveConsole,
-	uploadFilesApi,
-	setAllDevicesList,
-	getThermoSettingsPayload,
-	setThermoSettingsPayload,
-} from "@packages/shared";
+	getConnectionSuccess, getcrediantial, getFactoryDefault, getRouterIp, setBluetoothId, setConnectionSuccess, setDeviceIp, setFactoryDefault, setRouterIp, device_config_availbilty, getTempDevice_Id, getTempPanel_Info, setScreenInitalize, getTempBreadCrumb, setTempDevice_Id, getoffline_buffer_api, getAddDevicePayload, getUser, getAppIdConfig, getDeviceTimeZone, setDeviceTimeZone, useTheme, hasEmoji, hasSpecialChar, elementProps, deviceConfig, getDatacentre_info, getNavigation_info, apiService, updateAllRelaysSettings, updateDeviceSettings, updatePanelInfo, store, getEnrgId, log, uploadFilesApi, setAllDevicesList, getThermoSettingsPayload, setThermoSettingsPayload, } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
 import {
-	FONT_FAMILY_BOLD,
-	FONT_FAMILY_REGULAR,
-	PRIMARY,
-	PRIMARY_COLOR,
-	SECONDARY,
-	SECONDARY_COLOR,
-} from "../config/theme";
+	FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY, PRIMARY_COLOR, SECONDARY, SECONDARY_COLOR, } from "../config/theme";
 import {
-	Default_Duration_OFF,
-	Default_Duration_ON,
-	Default_HighTemperature,
-	Default_Infinity_Toggle,
-	DEFAULT_LIGHT_DIMMER,
-	Default_LowTemperature,
-	FAN_CONTROL,
-	FAN_CONTROL_CONFIG,
-	LIGHT_DIMMER,
-} from "../constants";
+	Default_Duration_OFF, Default_Duration_ON, Default_HighTemperature, Default_Infinity_Toggle, DEFAULT_LIGHT_DIMMER, Default_LowTemperature, FAN_CONTROL, FAN_CONTROL_CONFIG, LIGHT_DIMMER, } from "../constants";
 import EventEmitter from "react-native-eventemitter";
 import { offline_buffer_storage } from "../Application_Configuration_Modules/commonFunctions/offlineBuffer.js";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import {
-	CONSOLE_MODE,
-	DEFAULT_SWITCHBOARD,
-	LOG_TYPE,
-	MODULE_NUMBER,
-	THREE_PHASE,
-} from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
+	DEFAULT_SWITCHBOARD, THREE_PHASE } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass.js";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -166,7 +95,6 @@ const AddDevices = ({ route, navigation }) => {
 	});
 	const [switchList, setSwitchList] = useState([]);
 	const [sensorType, setSensorType] = useState(0);
-	console.warn("switchList", JSON.stringify(switchList));
 
 	// const getSenseSupportBySwitch = (panel, switchIds = []) => {
 	// 	const sensorId = Number(panel?.sens_connected ?? panel?.sense_connected);
@@ -314,7 +242,6 @@ const AddDevices = ({ route, navigation }) => {
 	}
 
 	let productTypeinString = serial.hardware_type;
-	console.warn("productTypeinString", JSON.stringify(productTypeinString));
 	productTypeinString = String(productTypeinString);
 	var data = {
 		id: _id,
@@ -524,7 +451,7 @@ const AddDevices = ({ route, navigation }) => {
 			if (message == `${name} already exists for the user`) {
 				await popUpFunction();
 			}
-			saveConsole("ERROR IN DEVICENAME UPDATE", error?.response?.data);
+			log.err("IN DEVICENAME UPDATE", error);
 		}
 	};
 
@@ -623,16 +550,10 @@ const AddDevices = ({ route, navigation }) => {
 	};
 
 	const onSubmit = async (values) => {
-		console.warn("valuesssssssssssss", JSON.stringify(values));
 		setIsapicall(true);
 		let panelInfo = getTempPanel_Info();
 		var All_Device = [...associative_devices];
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[10] + "2",
-			`Data: ${JSON.stringify(All_Device)}`,
-		);
+		log.sys("Data", All_Device);
 
 		let switchesWithAppLock = [];
 
@@ -794,7 +715,7 @@ const AddDevices = ({ route, navigation }) => {
 					ele.serial_no != serial.serial_no &&
 					ele.name == DEFAULT_SWITCHBOARD + associative_devices.length,
 			);
-			saveConsole("Same device_Name found or not", deviceName_exists_Check, "", "");
+			log.sys("Same device_Name found or not", deviceName_exists_Check);
 			if (deviceName_exists_Check == -1) {
 				device_name_Create = DEFAULT_SWITCHBOARD + associative_devices.length;
 			} else {
@@ -816,7 +737,7 @@ const AddDevices = ({ route, navigation }) => {
 
 	const asynchrousGoBack = async (nextState, res, device_index) => {
 		try {
-			saveConsole("ASYNCHROUSGOBACK", nextState, res, device_index);
+			log.sys("ASYNCHROUSGOBACK", { nextState, res, device_index });
 			var loadingState;
 			loadingState = nextState;
 			let payloadData = getAddDevicePayload();
@@ -870,7 +791,7 @@ const AddDevices = ({ route, navigation }) => {
 					let buffer = await getoffline_buffer_api();
 					setAllDevicesList([]);
 					serialNumberUnauthorisedByServer(data?.serial_no, buffer, 0);
-					saveConsole("serialNumber Unauthorised By Server called by API ", data?.serial_no);
+					log.sys("serialNumber Unauthorised By Server called by API", data?.serial_no);
 				} else {
 					if (response?.data?.message === "Device maximum connection count reached") {
 						toastShow(response?.data?.message);
@@ -930,12 +851,7 @@ const AddDevices = ({ route, navigation }) => {
 				} else {
 					if (isVerifySuccessRef.current) {
 						toastShow(Globalstrings.verifyComplete);
-						saveConsole(
-							LOG_TYPE[1],
-							CONSOLE_MODE[6],
-							MODULE_NUMBER[10] + "6",
-							"Authentication success in background",
-						);
+						log.sys("Authentication success in background");
 						return false;
 					} else {
 						ConnectionHandler.demolishConnection();
@@ -965,10 +881,10 @@ const AddDevices = ({ route, navigation }) => {
 			const message = error?.response?.data?.message || error?.message;
 			if (message == `User already mapped with this device`) {
 				toastShow("User already mapped with this device");
-				saveConsole("User already mapped with this device", data?.serial_no);
+				log.sys("User already mapped with this device", data?.serial_no);
 				navigation.navigate("initalScreen", { screen: "DashBoard" });
 			}
-			saveConsole("ERROR IN ASYNCHROUSGOBACK", error, "", "");
+			log.err("IN ASYNCHROUSGOBACK", error);
 		}
 	};
 
@@ -977,7 +893,7 @@ const AddDevices = ({ route, navigation }) => {
 			if (isVerifySuccessRef.current) {
 				if (serial_no == serial.serial_no) {
 					if (hasShownDialogRef.current) {
-						saveConsole("Dialog already shown, skipping...", "", "", "");
+						log.sys("Dialog already shown, skipping...");
 						return;
 					}
 					clearTimeout(authTimeoutRef.current);
@@ -1098,7 +1014,7 @@ const AddDevices = ({ route, navigation }) => {
 											// dispatch(settingInfoUpdate(updateData));
 										}
 									} catch (error) {
-										saveConsole("ERROR IN TIMEZONE UPDATE", error, "", "");
+										log.err("IN TIMEZONE UPDATE", error);
 									}
 
 									const response = await apiService(payloadData);
@@ -1130,7 +1046,7 @@ const AddDevices = ({ route, navigation }) => {
 										let buffer = await getoffline_buffer_api();
 										setAllDevicesList([]);
 										serialNumberUnauthorisedByServer(data?.serial_no, buffer, 0);
-										saveConsole("serialNumber Unauthorised By Server called by API ", data?.serial_no);
+										log.sys("serialNumber Unauthorised By Server called by API", data?.serial_no);
 										setLoader(false);
 									} else {
 										if (response?.data?.message === "Device maximum connection count reached") {
@@ -1153,12 +1069,12 @@ const AddDevices = ({ route, navigation }) => {
 									const message = error?.response?.data?.message || error?.message;
 									if (message == `User already mapped with this device`) {
 										toastShow("User already mapped with this device");
-										saveConsole("User already mapped with this device", data?.serial_no);
+										log.sys("User already mapped with this device", data?.serial_no);
 										navigation.navigate("initalScreen", { screen: "DashBoard" });
 										setLoader(false);
 									} else {
 										isSavingRef.current = false;
-										saveConsole("ERROR IN ADDDEVICE FUNCTION", error, "", "");
+										log.err("IN ADDDEVICE FUNCTION", error);
 										setLoader(false);
 										toastShow("Something went wrong. Please try again.");
 									}
@@ -1198,7 +1114,7 @@ const AddDevices = ({ route, navigation }) => {
 		if (authTimeoutRef.current) {
 			clearTimeout(authTimeoutRef.current);
 		}
-		saveConsole("auth_res_not_received Outside", authTimeoutRef.current);
+		log.sys("auth_res_not_received Outside", authTimeoutRef.current);
 		authTimeoutRef.current = setTimeout(() => {
 			let details = associative_devices;
 
@@ -1243,12 +1159,7 @@ const AddDevices = ({ route, navigation }) => {
 
 	useEffect(() => {
 		setScreenInitalize(true);
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[10] + "1",
-			`ENTERING ADD_DEVICE SCREEN: ${JSON.stringify(serial)}`,
-		);
+		log.sys("ENTERING ADD_DEVICE SCREEN", serial);
 		getSwitchTypes();
 		auth_res_not_received();
 		EventEmitter.on("Un_registered_serial_number", Un_registered_serial_number_fun);
