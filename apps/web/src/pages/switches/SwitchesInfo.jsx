@@ -1808,6 +1808,7 @@ export default function SwitchInfoScreen() {
 				currentTemp={switchSetting?.setpoint_sts ?? 24}
 				theme={theme}
 				serial_no={serial_no}
+				deviceId={deviceItem?.device_Id}
 			/>
 		</div>
 	);

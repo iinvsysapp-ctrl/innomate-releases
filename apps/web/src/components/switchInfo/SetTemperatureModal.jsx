@@ -23,6 +23,7 @@ import {
 	TemperatureIcon,
 	thermoStatSettings,
 	elementProps,
+	setSettingsInfo,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 
@@ -324,6 +325,7 @@ export default function SetTemperatureModal({
 	currentTemp = 24,
 	theme,
 	serial_no,
+	deviceId,
 }) {
 	const dispatch = useDispatch();
 	const isMobile = useIsMobile();
@@ -365,15 +367,12 @@ export default function SetTemperatureModal({
 			const frameData = { room_temp_setpoint: rounded, paramId: 2 };
 			const frame = await thermoStatSettings(frameData);
 			sendSocketIOMessage(frame, serial_no, SERVER, undefined, undefined, [84], "", "");
-			dispatch(clearPendingSettings());
-			dispatch(
-				addPendingSetting({
-					paramId: 2,
-					key: SETTINGS_KEY.SET_TEMP,
-					value: rounded,
-					status: "success",
-				}),
-			);
+			setSettingsInfo({
+				deviceId: deviceId,
+				paramId: 2,
+				key: SETTINGS_KEY.SET_TEMP,
+				value: rounded,
+			});
 		} catch (e) {
 			console.error("[SetTemperatureModal]", e);
 		}
