@@ -336,8 +336,14 @@ const TreeNode = ({
 									device={device}
 									parentName={node.name}
 									theme={theme}
-									onSelect={() => onDeviceSelect?.(device, node)}
-									onInfoClick={() => onDeviceSelect?.(device, node)}
+									onSelect={() => {
+										onSelect(node);
+										onDeviceSelect?.(device, node);
+									}}
+									onInfoClick={() => {
+										onSelect(node);
+										onDeviceSelect?.(device, node);
+									}}
 									isRelocateMode={!!checkedIds}
 									isChecked={deviceCheckedIds?.has(deviceId)}
 									onCheck={() => onDeviceCheck?.(deviceId, nodeId)}
