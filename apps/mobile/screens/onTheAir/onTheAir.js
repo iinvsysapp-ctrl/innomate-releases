@@ -3,7 +3,6 @@ import { useNavigation } from "@react-navigation/native";
 import { SafeAreaView, StyleSheet, Text, View } from "react-native";
 import HeaderComponent from "../../components/header_component";
 import FirmwareDownloadSVG from "../../assets/Svg/FirmwareDownloadSVG";
-import ReloadSVG from "../../Application_Configuration_Modules/commonAssets/svg/reload_svg";
 import FirmwareTagSVG from "../../assets/Svg/FirmwareTagSVG";
 
 const OnTheAir = () => {

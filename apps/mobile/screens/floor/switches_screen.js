@@ -299,9 +299,13 @@ const Switches_Screen = (props) => {
 		);
 	};
 
-	const communicationUpdate = (serial_no, allDevice) => {
-		destroyParticularClient(serial_no);
-		updateCommuniation(allDevice);
+	const communicationUpdate = (serial_no, allDevice, destroyClient) => {
+		if (destroyClient) {
+			updateCommuniation(allDevice);
+		} else {
+			destroyParticularClient(serial_no);
+			updateCommuniation(allDevice);
+		}
 	};
 
 	useEffect(() => {

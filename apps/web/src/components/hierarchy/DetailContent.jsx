@@ -11,12 +11,12 @@ import {
  useHierarchy,
  toastSuccess,
  elementProps,
+ DialogService,
 } from "@packages/shared";
 import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
 import TransparentButton from "../../utils/TransparentButton";
 import { useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
-import DialogService from "../PopUpComponent/popUpClass";
 
 export default function DetailContent({
  node,

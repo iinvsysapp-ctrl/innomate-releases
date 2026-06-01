@@ -23,6 +23,7 @@ import {
 	getDeviceTimeZone,
 	getlastSchedule_Synced,
 	setlastSchedule_Synced,
+	DialogService,
 } from "@packages/shared";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import { toastShow } from "../screenComponents/All_toast";
@@ -35,7 +36,6 @@ import ScheduleList from "./Schedule_list";
 import ScheduleNav from "./Schedule_Navbar";
 import YourSchedules from "./YourSchedules";
 import SyncDevice from "./SyncDevice";
-import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import { useSelector } from "react-redux";
 import { PRODUCT_TYPE } from "../../constants";
 import SwitchScheduleComponent from "./scheduler_component/switch_schedule_component";
@@ -245,8 +245,9 @@ const Scheduler = ({ route, navigation }) => {
 	const setSchedule_device = async () => {
 		setSyncdevice(true);
 		var scheduleTemp = scheduledata ? [...scheduledata] : [];
+		console.error("setSchedule_device scheduleTemp", JSON.stringify(scheduleTemp));
 		var schedules = scheduleTemp.filter(function (element) {
-			return element.appid == app_id && element.synced == false;
+			return element.synced == false;
 		});
 		saveConsole(
 			LOG_TYPE[0],
@@ -286,10 +287,7 @@ const Scheduler = ({ route, navigation }) => {
 
 		if (data.setorquery === 1) {
 			if (data?.schedule[0]?.set_response == 1) {
-				var scheduleTemp =
-					loginState.userToken == ""
-						? await getAsyncStorage("guestScheduleConfig")
-						: await getAsyncStorage("ScheduleConfig");
+				var scheduleTemp = await getAsyncStorage("ScheduleConfig");
 				scheduleTemp = scheduleTemp[allDevices?.serial_no];
 				if (scheduleTemp) {
 					scheduleTemp.map(function (element) {
@@ -373,23 +371,15 @@ const Scheduler = ({ route, navigation }) => {
 	const Storetime = async () => {
 		if (scheduledata != null) {
 			try {
-				var scheduleconfig =
-					loginState.userToken == ""
-						? await getAsyncStorage("guestScheduleConfig")
-						: await getAsyncStorage("ScheduleConfig");
+				var scheduleconfig = await getAsyncStorage("ScheduleConfig");
 				scheduleconfig = scheduleconfig ? scheduleconfig : {};
 				scheduleconfig[allDevices?.serial_no] = scheduledata;
-				loginState.userToken == ""
-					? await setAsyncStorage(
-							["guestScheduleConfig"],
-							[scheduleconfig],
-							"Storetime Scheduler.android.js",
-					  )
-					: await setAsyncStorage(
-							["ScheduleConfig"],
-							[scheduleconfig],
-							"Storetime Scheduler.android.js",
-					  );
+
+				await setAsyncStorage(
+					["ScheduleConfig"],
+					[scheduleconfig],
+					"Storetime Scheduler.android.js",
+				);
 			} catch (e) {
 				saveConsole(
 					LOG_TYPE[2],
@@ -405,10 +395,7 @@ const Scheduler = ({ route, navigation }) => {
 
 	//gets the data from local storage
 	async function fetchData() {
-		var scheduleconfig =
-			loginState.userToken == ""
-				? await getAsyncStorage("guestScheduleConfig")
-				: await getAsyncStorage("ScheduleConfig");
+		var scheduleconfig = await getAsyncStorage("ScheduleConfig");
 		scheduleconfig = scheduleconfig;
 		saveConsole(
 			LOG_TYPE[0],
@@ -528,7 +515,7 @@ const Scheduler = ({ route, navigation }) => {
 		saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[12] + "41", `Data: ${ind}`);
 		let scheduleTemp = scheduledata ? [...scheduledata] : [];
 		var position = scheduleTemp?.findIndex(function (ele) {
-			return ele.appid == app_id && ele.index == ind && ele.id == id;
+			return ele.index == ind;
 		});
 		saveConsole(
 			LOG_TYPE[0],

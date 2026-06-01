@@ -24,6 +24,7 @@ import {
 	test_Message,
 	device_info_query,
 	appEventEmitter,
+	DialogService,
 } from "@packages/shared";
 import EventEmitter from "react-native-eventemitter";
 import {
@@ -46,7 +47,6 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../commonConfiguration/commonConstants";
-import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import Siri_Shortcuts from "../Component_Layer/SIRI-Shortcuts/SiriHelper";
 import { findIndexConfig } from "../Logic_Layer/logicMethod";
 const infoLog = "[info] ";
@@ -124,7 +124,7 @@ export const appIdResponce = async (data, serial_no) => {
 							?.serverConnection;
 
 					if (PRODUCT_TYPE == "5" && currentConnection == true) {
-						initial_ServerConnection_Data(
+						initial_ServerConnection_Data1(
 							serial_no,
 							token_key,
 							app_id,
@@ -931,8 +931,8 @@ export const initial_ServerConnection_Data = (serial_no, token_key, app_id, prod
 	}
 };
 
-export const initial_ServerConnection_Data1 = async (data) => {
-	let { serial_no, token_key, app_id, product_id } = data;
+export const initial_ServerConnection_Data1 = async (serial_no, token_key, app_id, product_id) => {
+	// let { serial_no, token_key, app_id, product_id } = data;
 	// isauth_done = true;
 	appEventEmitter.emit("AuthenticationSuccessCheck", serial_no);
 	appEventEmitter.emit("device_schedule_updated");
@@ -1028,48 +1028,48 @@ export const deviceAuthSuccess = async (serial_no, inter_face) => {
 export const serialNumberUnauthorisedByServer = async (serial_no, buffer, i) => {
 	saveConsole(infoLog, JSFile, "No matching serial number found on the server.", serial_no);
 	setAuthStatus(serial_no, 0);
-	var all_device_data = getAllDeviceList() || [];
-	setAllDevicesList([]);
-	var index = all_device_data?.findIndex((ele) => ele.serial_no == serial_no);
-	if (index != -1) {
-		DialogService.show({
-			model: 3,
-			title: Globalstrings.serialNumberUnauthorisedByServerTitle,
-			desc: Globalstrings.serialNumberUnauthorisedByServermessage,
+	// var all_device_data = getAllDeviceList();
+	// setAllDevicesList([]);
+	// var index = all_device_data?.findIndex((ele) => ele.serial_no == serial_no);
+	// if (index != -1) {
+	DialogService.show({
+		model: 3,
+		title: Globalstrings.serialNumberUnauthorisedByServerTitle,
+		desc: Globalstrings.serialNumberUnauthorisedByServermessage,
 
-			but2Text: Globalstrings.ok,
-			but2Func: async () => {
-				appEventEmitter.emit("removeDevice_redirection", {
-					device_redirected: true,
-					serial_no: serial_no,
-					alertType: 4,
-				});
-				EventEmitter.emit("Un_registered_serial_number");
-				if (buffer) {
-					await remove_API_Buffer(buffer, i);
-					remove_api_buffer(0);
-				}
-			},
-		});
+		but2Text: Globalstrings.ok,
+		but2Func: async () => {
+			EventEmitter.emit("removeDevice_redirection", {
+				device_redirected: true,
+				serial_no: serial_no,
+				alertType: 4,
+			});
+			EventEmitter.emit("Un_registered_serial_number");
+			if (buffer) {
+				await remove_API_Buffer(buffer, i);
+				remove_api_buffer(0);
+			}
+		},
+	});
 
-		// Alert.alert(
-		//  Globalstrings.serialNumberUnauthorisedByServerTitle,
-		//  Globalstrings.serialNumberUnauthorisedByServermessage,
-		//  [
-		//   {
-		//    text: Globalstrings.ok,
-		//    onPress: async () => {
-		//     appEventEmitter.emit("removeDevice_redirection", {
-		//      device_redirected: true,
-		//      serial_no: serial_no,
-		//      alertType: 4,
-		//     });
-		//     EventEmitter.emit("Un_registered_serial_number");
-		//    },
-		//   },
-		//  ]
-		// );
-	}
+	// Alert.alert(
+	//  Globalstrings.serialNumberUnauthorisedByServerTitle,
+	//  Globalstrings.serialNumberUnauthorisedByServermessage,
+	//  [
+	//   {
+	//    text: Globalstrings.ok,
+	//    onPress: async () => {
+	//     EventEmitter.emit("removeDevice_redirection", {
+	//      device_redirected: true,
+	//      serial_no: serial_no,
+	//      alertType: 4,
+	//     });
+	//     EventEmitter.emit("Un_registered_serial_number");
+	//    },
+	//   },
+	//  ]
+	// );
+	// }
 };
 
 export const updateDeviceIPFromDevice = async (payload, serial_no) => {

@@ -17,7 +17,7 @@ import EventEmitter from "react-native-eventemitter";
 import BackIcon from "../Application_Configuration_Modules/screenComponents/BackIcon";
 import Dialog from "react-native-dialog";
 import { sendMessage } from "../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
-import { malfunction_recovery, elementProps, store, saveConsole } from "@packages/shared";
+import { malfunction_recovery, elementProps, store, saveConsole , DialogService } from "@packages/shared";
 import { AuthContext } from "../Store/context";
 import LottieView from "lottie-react-native";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
@@ -33,7 +33,6 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 const Maintenance = ({ props, navigation, selectedDevice }) => {
 	const [from_local, setLocal] = useState([]);
 	const [view, setView] = useState(false);

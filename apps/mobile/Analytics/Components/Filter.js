@@ -17,12 +17,16 @@ import {
 	safeGetCountLabel,
 	toBadgeText,
 	elementProps,
+	useTheme,
+	setStatisticsFilterData,
 } from "@packages/shared";
 import InfoIcon_SVG from "../SvgIcon/infoIcon_Svg";
 import BackIcon_SVG from "../SvgIcon/BackIcon";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
-import { rfFromPx } from "../../config/responsiveConvert";
+import { hpFromPx, rfFromPx } from "../../config/responsiveConvert";
 import HeaderComponent from "../../components/header_component";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { useSelector } from "react-redux";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
 	UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -336,12 +340,14 @@ function TreeNodeRow({
 
 // ─── FilterScreen ─────────────────────────────────────────────────────────────
 export default function FilterScreen({
-	initialFilter = null,
-	onFilterSubmit = () => {},
-	onClose = () => {},
-	onResetFilter = null,
-	theme,
-	isTablet,
+	route,
+	navigation,
+	// initialFilter = null,
+	// onFilterSubmit = () => {},
+	// onClose = () => {},
+	// onResetFilter = null,
+	// theme,
+	// isTablet,
 }) {
 	const {
 		roots,
@@ -360,7 +366,10 @@ export default function FilterScreen({
 		handleSelectSwitch,
 		buildResult,
 		resetSelection,
-	} = useFilterTree({ initialFilter });
+	} = useFilterTree({ initialFilter: route?.params?.initialFilter });
+	const { theme } = useTheme();
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
+
 	const textButton = theme?.colors?.textButton || "#ffffff";
 	const [showResetConfirm, setShowResetConfirm] = useState(false);
 
@@ -449,7 +458,9 @@ export default function FilterScreen({
 
 	const handleApply = () => {
 		const result = buildResult();
-		if (result) onFilterSubmit(result);
+		if (!result) return;
+		setStatisticsFilterData(result);
+		navigation.goBack();
 	};
 
 	const swipeAnim = useRef(new Animated.Value(0)).current;
@@ -483,7 +494,7 @@ export default function FilterScreen({
 				<View />
 			</View> */}
 			<HeaderComponent
-				onBackPress={onClose}
+				onBackPress={() => navigation.goBack()}
 				title={"Filter"}
 				theme={theme}
 				{...elementProps("Filter_CloseButton")}
@@ -551,7 +562,8 @@ export default function FilterScreen({
 					</View>
 
 					<View style={styles.bottomActions}>
-						<View style={[styles.barWrapper, { borderRadius: 12 }]}>
+						<View style={[styles.barWrapper, { borderRadius: 24 }]}>
+							{/* Reset row revealed on swipe */}
 							<View style={styles.resetRow}>
 								<TouchableOpacity
 									{...elementProps("Filter_Button4")}
@@ -570,13 +582,21 @@ export default function FilterScreen({
 								style={[
 									styles.bar,
 									{
-										backgroundColor: "#FFFFFF",
-										borderRadius: 12,
+										backgroundColor: "#FCF4E4", // ← matches Viewdevices, no white
+										borderRadius: BORDER_RADIUS.md,
 										transform: [{ translateX: swipeAnim }],
 									},
 								]}
 							>
-								{/* Next button */}
+								{/* Labels on the left — mirrors Viewdevices barLabels */}
+								<View style={styles.barLabels}>
+									<Text numberOfLines={1} style={styles.selectionLabel}>
+										{/* reuse your existing label or breadcrumb here */}
+										{breadcrumbStr || "Filter Applied"}
+									</Text>
+								</View>
+
+								{/* Apply button */}
 								<TouchableOpacity
 									{...elementProps("Filter_Button5")}
 									onPress={() => {
@@ -587,9 +607,9 @@ export default function FilterScreen({
 									activeOpacity={0.8}
 								>
 									<Text style={[styles.nextBtnText, { color: textButton }]}>Apply</Text>
-									<Text style={[styles.nextArrow, { color: textButton }]}>»</Text>
 								</TouchableOpacity>
 
+								{/* ✕ toggles swipe-reveal (same as Viewdevices) */}
 								<TouchableOpacity
 									{...elementProps("Filter_Button6")}
 									onPress={() => setShowResetConfirm((prev) => !prev)}
@@ -612,6 +632,7 @@ const styles = StyleSheet.create({
 	screen: {
 		flex: 1,
 		backgroundColor: T.bg,
+		// marginBottom: hpFromPx(10),
 	},
 
 	headerBar: {
@@ -656,13 +677,13 @@ const styles = StyleSheet.create({
 		flex: 1,
 		marginHorizontal: 12,
 		backgroundColor: T.card,
-		borderRadius: 24,
+		borderRadius: BORDER_RADIUS.md,
 		overflow: "hidden",
-		shadowColor: "#F1EBE6",
-		shadowOffset: { width: 0, height: 2 },
-		shadowOpacity: 0.06,
-		shadowRadius: 12,
-		elevation: 4,
+		// shadowColor: "#F1EBE6",
+		// shadowOffset: { width: 0, height: 2 },
+		// shadowOpacity: 0.06,
+		// shadowRadius: 12,
+		// elevation: 4,
 	},
 	cardHeader: {
 		paddingHorizontal: 20,
@@ -880,10 +901,10 @@ const styles = StyleSheet.create({
 		width: "90%",
 
 		backgroundColor: "#FFF5E3",
-		borderRadius: 48,
+		borderRadius: BORDER_RADIUS.lg,
 		paddingHorizontal: 20,
-		paddingTop: 14,
-		paddingBottom: Platform.OS === "ios" ? 36 : 20,
+		paddingTop: 2,
+		paddingBottom: Platform.OS === "ios" ? 10 : 2,
 
 		flexDirection: "row",
 		alignItems: "center",
@@ -907,7 +928,6 @@ const styles = StyleSheet.create({
 		fontWeight: "700",
 		// textTransform: "uppercase",
 		letterSpacing: 0.6,
-		marginBottom: 2,
 	},
 	bottomBreadcrumb: {
 		fontSize: 12,
@@ -965,7 +985,7 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		paddingHorizontal: 16,
 		paddingVertical: 10,
-		gap: 12,
+		gap: 8,
 	},
 
 	// ── Labels ────────────────────────────────────────────────────────────
@@ -1007,7 +1027,7 @@ const styles = StyleSheet.create({
 	closeBarBtn: {
 		width: 32,
 		height: 32,
-		borderRadius: 16,
+		borderRadius: BORDER_RADIUS.md,
 		alignItems: "center",
 		justifyContent: "center",
 		flexShrink: 0,

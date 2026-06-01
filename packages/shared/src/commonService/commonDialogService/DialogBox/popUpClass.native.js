@@ -1,4 +1,5 @@
 // popUpClass.js
+import React from "react";
 import RootSiblings from "react-native-root-siblings";
 import GlobalCustomDialog from "./popUpConfiguration.native";
 
@@ -7,6 +8,7 @@ class DialogService {
 	static _dialogs = [];
 
 	static show(params) {
+		console.log("Showing dialog with params:");
 		this._dialogs = [
 			...this._dialogs,
 			{
@@ -24,6 +26,7 @@ class DialogService {
 	}
 
 	static _render() {
+		console.log("Rendering Dialogs:");
 		const element = (
 			<GlobalCustomDialog dialogs={this._dialogs} onHide={() => DialogService.hide()} />
 		);
@@ -42,4 +45,4 @@ class DialogService {
 	}
 }
 
-export default DialogService;
+export { DialogService };

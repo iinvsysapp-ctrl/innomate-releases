@@ -37,13 +37,13 @@ import {
 	setProfileInfo,
 	elementProps,
 	capitalizeFirstLetter,
+	DialogService,
 } from "@packages/shared";
 import {
 	toastShow,
 	toastShowONOFF,
 } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import { AuthContext } from "../Store/context";
-import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import FastImage from "react-native-fast-image";
 

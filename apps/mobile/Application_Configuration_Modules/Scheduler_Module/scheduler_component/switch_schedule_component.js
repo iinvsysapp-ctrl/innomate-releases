@@ -1,11 +1,3 @@
-// ─── ONLY CHANGES from original SwitchScheduleComponent ──────────────────────
-// 1. Import IRRemoteModal
-// 2. Add [irModalVisible, setIrModalVisible] state
-// 3. IR button renders only when irsupport == 1 (replaces old static IR_ControlSvg view)
-// 4. <IRRemoteModal> added at the bottom of the main return, above FAB
-// Everything else is UNTOUCHED.
-// ─────────────────────────────────────────────────────────────────────────────
-
 import {
 	SafeAreaView,
 	View,
@@ -24,7 +16,6 @@ import { useNavigation } from "@react-navigation/native";
 import SchedulePopUpComponent from "./schedule_pop_up_component";
 import Globalstrings from "../../Localisation/Localisation";
 import { useDispatch, useSelector } from "react-redux";
-import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import EditIconSVG from "../../commonAssets/svg/edit_svg";
 import MenuBarComponent from "../../Component_Layer/Menu/menu_component";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, height } from "../../common_constants";
@@ -77,6 +68,9 @@ import {
 	updatePanelInfo,
 	apiService,
 	hasSpecialChar,
+	setSettingsInfo,
+	SETTINGS_KEY,
+	DialogService,
 } from "@packages/shared";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
 import ActiveTodayCard from "../../../components/switchInfoScreen/ActiveTodayCard.js";
@@ -225,6 +219,10 @@ const SwitchScheduleComponent = (props) => {
 			.test("no-special-char", "Special characters are not allowed", (value) => {
 				if (!value) return true;
 				return !hasSpecialChar(value);
+			})
+			.test("no-emoji", "Emojis are not allowed", (value) => {
+				if (!value) return true;
+				return !/[\p{Extended_Pictographic}]/u.test(value);
 			}),
 		switch_type: Yup.string().required("Switch type is required"),
 	});
@@ -245,56 +243,56 @@ const SwitchScheduleComponent = (props) => {
 			setAppLockOn(switchSetting.app_switch_lock);
 	}, [switchSetting?.app_switch_lock]);
 
-	useEffect(() => {
-		const processSettings = async () => {
-			for (const item of pendingSettings) {
-				if (item.status !== "success") continue;
+	// useEffect(() => {
+	// 	const processSettings = async () => {
+	// 		for (const item of pendingSettings) {
+	// 			if (item.status !== "success") continue;
 
-				try {
-					const hasValue = item.value !== undefined;
-					const hasToggle = item.toggle !== undefined;
-					const setting_value =
-						hasValue && hasToggle
-							? { value: item.value, status: item.toggle }
-							: hasValue
-							? item.value
-							: item.toggle;
+	// 			try {
+	// 				const hasValue = item.value !== undefined;
+	// 				const hasToggle = item.toggle !== undefined;
+	// 				const setting_value =
+	// 					hasValue && hasToggle
+	// 						? { value: item.value, status: item.toggle }
+	// 						: hasValue
+	// 						? item.value
+	// 						: item.toggle;
 
-					let payload = {
-						device_id: props.associativeDevice?.device_Id,
-						setting_key: item.key,
-						switch_id: props?.switchData?.switch_id,
-						setting_value: setting_value,
-					};
-					const response = await apiService({
-						url: "devices/update-thermo-info",
-						data: payload,
-					});
-					if (response?.status >= 200 && response?.status <= 299) {
-						let updateData = {
-							serial_no: props?.serial_no,
-							relayId: relayId,
-							settings: {
-								[item.key]: setting_value,
-							},
-						};
-						Dispatch(updateDeviceSettings(updateData));
-						if (item.paramId == 2) {
-							toastShow("Temperature updated successfully");
-						}
-					}
+	// 				let payload = {
+	// 					device_id: props.associativeDevice?.device_Id,
+	// 					setting_key: item.key,
+	// 					switch_id: props?.switchData?.switch_id,
+	// 					setting_value: setting_value,
+	// 				};
+	// 				const response = await apiService({
+	// 					url: "devices/update-thermo-info",
+	// 					data: payload,
+	// 				});
+	// 				if (response?.status >= 200 && response?.status <= 299) {
+	// 					let updateData = {
+	// 						serial_no: props?.serial_no,
+	// 						relayId: relayId,
+	// 						settings: {
+	// 							[item.key]: setting_value,
+	// 						},
+	// 					};
+	// 					Dispatch(updateDeviceSettings(updateData));
+	// 					if (item.paramId == 2) {
+	// 						toastShow("Temperature updated successfully");
+	// 					}
+	// 				}
 
-					Dispatch(removePendingSetting({ paramId: item.paramId }));
-				} catch (err) {
-					console.error("Update failed:", err);
-				}
-			}
-		};
+	// 				Dispatch(removePendingSetting({ paramId: item.paramId }));
+	// 			} catch (err) {
+	// 				console.error("Update failed:", err);
+	// 			}
+	// 		}
+	// 	};
 
-		if (pendingSettings.length) {
-			processSettings();
-		}
-	}, [pendingSettings]);
+	// 	if (pendingSettings.length) {
+	// 		processSettings();
+	// 	}
+	// }, [pendingSettings]);
 
 	useEffect(() => {
 		if (connectivity && onOffStatus !== undefined) {
@@ -426,6 +424,8 @@ const SwitchScheduleComponent = (props) => {
 	const debouncedOnOff = useRef(withPreventDoubleClickFunc(OnOffControl, 300)).current;
 
 	const onSliderValueChange = async (value) => {
+		console.warn("uuuuuuuuuuuuuuuuu", JSON.stringify(value));
+
 		if (!INSTANT_DIMMER_FLAG) return;
 		const data = {
 			rly_id: currentSwitch?.switch_id,
@@ -470,18 +470,38 @@ const SwitchScheduleComponent = (props) => {
 				}
 			}
 			const relayIdLocal = props?.switchData?.switch_id;
-			Dispatch(
-				updateDeviceSettings({
-					serial_no: props?.serial_no,
-					relayId: relayIdLocal,
-					settings: { current_level: value },
-				}),
-			);
+
 			if (productId != 9) {
+				Dispatch(
+					updateDeviceSettings({
+						serial_no: props?.serial_no,
+						relayId: relayIdLocal,
+						settings: { current_level: value },
+					}),
+				);
+
 				dimmerControlUpdate({ rly_id: selectedSwitch?.switch_id, current_level: value });
+			} else {
+				setSettingsInfo({
+					deviceId: props.associativeDevice?.device_Id,
+					paramId: 1,
+					key: SETTINGS_KEY.FAN_SPEED,
+					value: value,
+				});
+				Dispatch(
+					updateDeviceSettings({
+						serial_no: props?.serial_no,
+						relayId: relayIdLocal,
+						settings: { fan_speed_sts: value },
+					}),
+				);
 			}
 		} catch (e) {
-			console.error("Error in dimmer value update", JSON.stringify(e));
+			console.error("Error in dimmer value update", {
+				message: e?.message,
+				stack: e?.stack,
+				name: e?.name,
+			});
 		}
 	};
 
@@ -999,6 +1019,33 @@ const SwitchScheduleComponent = (props) => {
 										hpFromPx={hpFromPx}
 										rfFromPx={rfFromPx}
 										isTablet={isTablet}
+										onPress={async () => {
+											if (item.appid == props.appid) {
+												await props?.setOnCreate(false);
+												await props?.schedule_edit(item, true);
+												await props?.setScheduleType(item.endAction ? "OFF" : "ON");
+												setSchedulePopUp(true);
+											} else toastShow(Globalstrings.CanModifyOtherUserSchedule);
+										}}
+										onToggle={async () => {
+											if (item.appid == props.appid)
+												handleToggleSwitch(item.hh, item.mm, index, item.toggle, item);
+											else toastShow(Globalstrings.CanModifyOtherUserSchedule);
+										}}
+										onDelete={async () => {
+											if (props?.devRole == null && item.appid != null) {
+												DialogService.show({
+													model: 3,
+													title: "Delete Schedule",
+													desc: "Are you sure you want to delete this schedule?",
+													but1Text: "Cancel",
+													but2Text: "Delete",
+													but1Func: () => {},
+													but2Func: () => handleDelete(item.index, item.id),
+												});
+											} else toastShow(Globalstrings.CanModifyOtherUserSchedule);
+										}}
+										access={props?.devRole}
 									/>
 
 									{filteredSchedule.length === 0 ? (

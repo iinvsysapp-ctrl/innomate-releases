@@ -21,6 +21,9 @@ import {
 	setRouter_status,
 	elementProps,
 	saveConsole,
+	setTransaction_info,
+	setFactoryParams,
+	DialogService,
 } from "@packages/shared";
 
 import { FONT_FAMILY_BOLD, height, SECONDARY } from "../../config/theme";
@@ -33,7 +36,6 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import DialogService from "../../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import Entypo from "react-native-vector-icons/Entypo";
 import LottieView from "lottie-react-native";
 import {
@@ -255,6 +257,7 @@ const SettingsIndex = (props) => {
 									const hasEmojiInSSID =
 										hasEmoji(state.details?.bssid) || hasEmoji(state.details?.ssid);
 									if (!hasEmojiInSSID) {
+										console.log("hasEmojiInSSIDDDDD");
 										DialogService.show({
 											model: 1,
 											title: Globalstrings.toProvideInternet,
@@ -549,6 +552,8 @@ const SettingsIndex = (props) => {
 
 	const hideResetDialog = () => {
 		setShowResetAlert(false);
+		setTransaction_info({});
+		setFactoryParams({});
 	};
 
 	const handleRemoveItem = () => {
