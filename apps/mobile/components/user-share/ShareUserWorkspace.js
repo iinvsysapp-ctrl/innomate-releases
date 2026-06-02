@@ -1204,7 +1204,7 @@ export default function ShareUserWorkspace({
 				</View>
 
 				{/* ── Right: Panel (xl only) ── */}
-				{isXl && (
+				{isXl && ( // need to check with the large screen
 					<View style={styles.sidePanelXl}>
 						{isStatistics ? (
 							<ExportStatisticsPanel
