@@ -53,7 +53,12 @@ const Home = () => {
 					toastShow(result.message ?? "Failed to acknowledge alert.");
 				}
 			} catch (err) {
-				toastShow("Network error while acknowledging.");
+				const msg =
+					err?.response?.data?.message ??
+					err?.response?.data?.error ??
+					err?.message ??
+					"Network error while acknowledging.";
+				toastShow(msg);
 			} finally {
 				setAcknowledging(null);
 			}

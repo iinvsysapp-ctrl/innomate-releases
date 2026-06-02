@@ -1,115 +1,82 @@
-import { getStatusPill } from "@packages/shared";
-
 // ─── Device Card ─────────────────────────────────────────────────────────────
 const DeviceCard = ({ device, isCriticalAlert, t, isDark }) => {
-	const statusPill = getStatusPill(device.status, t);
-	const isWarning = device.status === "warning";
-	const metricColor = isWarning ? t.yellow : t.green;
-
 	return (
 		<div
 			style={{
-				margin: "6px 12px",
+				margin: "5px 12px",
 				borderRadius: 8,
-				border: isCriticalAlert ? `1px solid ${t.red}44` : `1px solid ${t.divider1}`,
-				padding: "10px 12px",
+				border: isCriticalAlert
+					? `1px solid ${t.red}33`
+					: `1px solid ${t.divider1}`,
+				padding: "9px 12px",
 				background: isCriticalAlert
-					? isDark
-						? `${t.redVeryLight}`
-						: `${t.redSubtleBg}`
-					: isDark
-						? "#2A2A2A"
-						: t.card2,
-				transition: "border-color 0.15s",
+					? isDark ? `${t.red}10` : t.redSubtleBg
+					: isDark ? "#2A2A2A" : t.card2,
+				display: "flex",
+				alignItems: "center",
+				gap: 10,
 			}}
 		>
-			<div
+			{/* Status dot */}
+			<span
 				style={{
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "space-between",
-					marginBottom: 6,
+					width: 7,
+					height: 7,
+					borderRadius: "50%",
+					flexShrink: 0,
+					background: isCriticalAlert ? t.red : t.green,
 				}}
-			>
-				<span style={{ fontSize: 13, fontWeight: 700, color: t.text }}>{device.id}</span>
-				<span
-					style={{
-						fontSize: 10,
-						fontWeight: 600,
-						padding: "2px 8px",
-						borderRadius: 20,
-						...statusPill,
-					}}
-				>
-					{device.status.toUpperCase()}
-				</span>
-			</div>
+			/>
 
-			<div style={{ fontSize: 10, color: t.textSecondary, marginBottom: 6 }}>📍 {device.loc}</div>
-
-			{isCriticalAlert ? (
-				<div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 6 }}>
-					{[
-						["Type", device.type, t.text],
-						["Last seen", device.lastSeen, t.primaryBrand],
-					].map(([lbl, val, color]) => (
-						<div
-							key={lbl}
-							style={{
-								background: isDark ? "#1A1A1A" : t.card1,
-								border: `1px solid ${t.divider1}`,
-								borderRadius: 6,
-								padding: "6px 8px",
-							}}
-						>
-							<div style={{ fontSize: 9, color: t.textSecondary, marginBottom: 2 }}>{lbl}</div>
-							<div style={{ fontSize: 11, fontWeight: 600, color }}>{val}</div>
-						</div>
-					))}
-				</div>
-			) : (
-				<div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 6 }}>
-					{[
-						["Voltage", device.voltage],
-						["Current", device.current],
-					].map(([lbl, val]) => (
-						<div
-							key={lbl}
-							style={{
-								background: isDark ? "#1A1A1A" : t.card1,
-								border: `1px solid ${t.divider1}`,
-								borderRadius: 6,
-								padding: "6px 8px",
-							}}
-						>
-							<div style={{ fontSize: 9, color: t.textSecondary, marginBottom: 2 }}>{lbl}</div>
-							<div style={{ fontSize: 11, fontWeight: 600, color: metricColor }}>{val}</div>
-						</div>
-					))}
-				</div>
-			)}
-
-			{isCriticalAlert ? (
+			{/* Name + location */}
+			<div style={{ flex: 1, minWidth: 0 }}>
 				<div
 					style={{
-						display: "flex",
-						alignItems: "center",
-						gap: 6,
-						background: isDark ? `${t.red}15` : t.redVeryLight,
-						border: `1px dashed ${t.red}44`,
-						borderRadius: 6,
-						padding: "4px 8px",
-						fontSize: 10,
-						color: t.red,
-						marginTop: 6,
+						fontSize: 12,
+						fontWeight: 700,
+						color: t.text,
+						overflow: "hidden",
+						textOverflow: "ellipsis",
+						whiteSpace: "nowrap",
 					}}
 				>
-					📡 No heartbeat — device data unavailable
+					{device.id}
 				</div>
-			) : (
-				<div style={{ fontSize: 10, color: t.textSecondary }}>🕐 Last seen: {device.lastSeen}</div>
+				{device.loc && (
+					<div
+						style={{
+							fontSize: 10,
+							color: t.textSecondary,
+							overflow: "hidden",
+							textOverflow: "ellipsis",
+							whiteSpace: "nowrap",
+							marginTop: 2,
+						}}
+					>
+						{device.loc}
+					</div>
+				)}
+			</div>
+
+			{/* Type chip */}
+			{device.type && device.type !== "Device" && (
+				<span
+					style={{
+						fontSize: 9,
+						fontWeight: 600,
+						padding: "2px 7px",
+						borderRadius: 99,
+						background: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)",
+						color: t.textSecondary,
+						flexShrink: 0,
+						whiteSpace: "nowrap",
+					}}
+				>
+					{device.type}
+				</span>
 			)}
 		</div>
 	);
 };
+
 export default DeviceCard;

@@ -252,7 +252,7 @@ export default function RecentAlertsScreen() {
 			setLoading(true);
 			setError(null);
 			try {
-				const res = await getAlertsAPI(LIMIT, pageNum, userId);
+				const res = await getAlertsAPI({ userId, limit: LIMIT, page: pageNum });
 				if (res?.status >= 200 && res?.status <= 299) {
 					const raw = res.data?.data ?? res.data ?? {};
 					const rawList = Array.isArray(raw) ? raw : (raw.alerts ?? []);

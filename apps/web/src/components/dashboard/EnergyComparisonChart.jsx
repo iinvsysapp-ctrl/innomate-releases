@@ -210,7 +210,6 @@ const EnergyComparisonChart = ({
 	subtitle = "Location-wise energy usage",
 }) => {
 	const { theme } = useTheme();
-
 	// Map normalised locations → recharts-ready rows
 	const chartData = useMemo(() => {
 		if (!Array.isArray(data?.locations)) return [];
@@ -220,7 +219,7 @@ const EnergyComparisonChart = ({
 			unit: loc.energy?.unit || data?.unit || "Units",
 		}));
 	}, [data]);
-
+	const hasMultipleLocations = chartData.length > 1;
 	const hasLocations = chartData.length > 0;
 	const hasData = data?.hasData === true;
 
@@ -272,19 +271,27 @@ const EnergyComparisonChart = ({
 					/>
 				</>
 			)}
-
 			{/* ── Empty state ── */}
-			{!isLoading && (!hasLocations || !hasData) && (
+			{!isLoading && (!hasLocations || !hasData || !hasMultipleLocations) && (
 				<div
 					className={stretch ? "flex-1 flex" : ""}
 					style={stretch ? { minHeight: 0 } : undefined}
 				>
-					<EmptyState theme={theme} message={emptyMessage} />
+					<EmptyState
+						theme={theme}
+						message={
+							!hasLocations
+								? "No location hierarchy found. Add locations to start comparing energy usage."
+								: !hasMultipleLocations
+									? "Only one location is available. Add more locations to compare energy consumption."
+									: "No energy data recorded for these locations yet."
+						}
+					/>
 				</div>
 			)}
 
 			{/* ── Chart ── */}
-			{!isLoading && hasLocations && hasData && (
+			{!isLoading && hasLocations && hasData && hasMultipleLocations && (
 				<>
 					{/* Total energy summary pill */}
 					{data?.totalEnergy > 0 && (

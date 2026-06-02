@@ -2,61 +2,17 @@ import { getAlertStyles, useTheme } from "@packages/shared";
 import DeviceCard from "./DeviceCard";
 
 // ─── helpers ──────────────────────────────────────────────────────────────
-const getInfoKind = (alert) => {
-	if (alert.type === "critical") return "critical";
-	const sub = (alert.subtype || "").toLowerCase();
-	if (sub.includes("voltage")) return "voltage";
-	if (sub.includes("current")) return "current";
-	return "default";
+const buildInfoCells = (alert) => {
+	const deviceCount = alert.devices?.length ?? (alert.device && alert.device !== "—" ? 1 : 0);
+	const location    = alert.loc?.split(">")[0]?.trim() || alert.loc || "—";
+	return [
+		{ label: "Devices Affected", value: deviceCount },
+		{ label: "Location",         value: location    },
+	];
 };
-
-const buildInfoCells = (alert, kind) => {
-	const firstDevice = alert.devices?.[0];
-	const region = alert.loc?.split(">")[0]?.trim() ?? "—";
-	const deviceCount = alert.devices?.length ?? 0;
-
-	switch (kind) {
-		case "critical":
-			return [
-				{ label: "Device", value: firstDevice?.id ?? alert.device, accent: true },
-				{
-					label: "Switches",
-					value: firstDevice?.switches ?? deviceCount,
-				},
-				{ label: "Location", value: firstDevice?.loc ?? alert.loc },
-				{ label: "Last Connected", value: firstDevice?.lastSeen ?? "—", accent: true },
-			];
-		case "voltage":
-			return [
-				{ label: "Voltage", value: alert.info.voltage, accent: true },
-				{ label: "Devices Affected", value: deviceCount },
-				{ label: "Location", value: region },
-			];
-		case "current":
-			return [
-				{ label: "Current", value: alert.info.current, accent: true },
-				{ label: "Devices Affected", value: deviceCount },
-				{ label: "Location", value: region },
-			];
-		default:
-			return [
-				{ label: "Voltage", value: alert.info.voltage, accent: true },
-				{ label: "Current", value: alert.info.current, accent: true },
-				{ label: "Duration", value: alert.info.duration },
-			];
-	}
-};
-
-const getSectionTitle = (kind) =>
-	({
-		critical: "Device Details",
-		voltage: "Voltage Reading",
-		current: "Current Reading",
-		default: "Alert Info",
-	})[kind];
 
 // ─── Detail Panel ──────────────────────────────────────────────────────────
-const DetailPanel = ({ alert, t, isDark }) => {
+const DetailPanel = ({ alert, t, isDark, onAcknowledge, acknowledging }) => {
 	const { theme } = useTheme();
 
 	if (!alert) {
@@ -83,9 +39,7 @@ const DetailPanel = ({ alert, t, isDark }) => {
 		getAlertStyles(theme, isDark)[alert.type.toUpperCase()] ??
 		getAlertStyles(theme, isDark).RESOLVED;
 	const isCritical = alert.type === "critical";
-	const infoKind = getInfoKind(alert);
-	const infoCells = buildInfoCells(alert, infoKind);
-	const sectionTitle = getSectionTitle(infoKind);
+	const infoCells  = buildInfoCells(alert);
 
 	return (
 		<div
@@ -138,6 +92,59 @@ const DetailPanel = ({ alert, t, isDark }) => {
 				>
 					{alert.type}
 				</span>
+
+				{/* Acknowledge button in header */}
+				{alert.type !== "acknowledged" && (
+					<button
+						onClick={() => onAcknowledge?.(alert.id)}
+						disabled={!!acknowledging}
+						style={{
+							marginLeft: 8,
+							flexShrink: 0,
+							display: "inline-flex",
+							alignItems: "center",
+							gap: 5,
+							fontSize: 11,
+							fontWeight: 700,
+							padding: "5px 14px",
+							borderRadius: 20,
+							border: "none",
+							background: acknowledging === alert.id
+								? `${theme.colors.primaryBrand}99`
+								: theme.colors.primaryBrand,
+							color: "#fff",
+							cursor: acknowledging ? "not-allowed" : "pointer",
+							opacity: acknowledging && acknowledging !== alert.id ? 0.5 : 1,
+							transition: "all 0.15s",
+						}}
+					>
+						{acknowledging === alert.id ? (
+							<>
+								<svg width="9" height="9" viewBox="0 0 24 24" fill="none"
+									stroke="#fff" strokeWidth="2.5" strokeLinecap="round"
+									style={{ animation: "dpSpin 0.7s linear infinite" }}>
+									<style>{`@keyframes dpSpin { to { transform: rotate(360deg); } }`}</style>
+									<path d="M12 2a10 10 0 0 1 10 10" />
+								</svg>
+								Acknowledging…
+							</>
+						) : "Acknowledge"}
+					</button>
+				)}
+
+				{alert.type === "acknowledged" && (
+					<span
+						style={{
+							marginLeft: 8, flexShrink: 0,
+							fontSize: 11, fontWeight: 600,
+							padding: "5px 14px", borderRadius: 20,
+							border: `1px solid ${theme.colors.green}44`,
+							color: theme.colors.green,
+						}}
+					>
+						✓ Acknowledged
+					</span>
+				)}
 			</div>
 
 			{/* Type-aware info section (replaces the old fixed grid) */}
@@ -152,15 +159,9 @@ const DetailPanel = ({ alert, t, isDark }) => {
 						marginBottom: 10,
 					}}
 				>
-					{sectionTitle}
+					Alert Info
 				</div>
-				<div
-					style={{
-						display: "grid",
-						gridTemplateColumns: `repeat(${infoCells.length === 3 ? 3 : 2}, 1fr)`,
-						gap: 8,
-					}}
-				>
+				<div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
 					{infoCells.map(({ label, value, accent }) => (
 						<div
 							key={label}

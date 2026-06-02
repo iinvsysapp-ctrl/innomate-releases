@@ -109,6 +109,7 @@ const getInsightStyles = (type, isDark, theme) => {
 const InsightCard = ({ insight, theme }) => {
 	const isDark = theme.mode == "dark";
 	const s = getInsightStyles(insight.color, isDark, theme);
+	const IconComponent = insight.icon;
 	const iconClass = ICON_MAP[insight.icon] || "ti-info-circle";
 	const hasBar = typeof insight.progress === "number";
 
@@ -123,11 +124,7 @@ const InsightCard = ({ insight, theme }) => {
 					className="shrink-0 flex items-center justify-center rounded-[8px]"
 					style={{ width: 28, height: 28, background: s.bg }}
 				>
-					<i
-						className={`ti ${iconClass}`}
-						style={{ fontSize: 13, color: s.color }}
-						aria-hidden="true"
-					/>
+					<IconComponent color={s.color} height={14} />
 				</div>
 
 				<div className="flex-1 min-w-0">

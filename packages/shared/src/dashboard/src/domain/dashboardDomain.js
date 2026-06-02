@@ -62,11 +62,20 @@ const SECTION_REGISTRY = {
 		normalize: normalizePowerChart,
 	},
 	[DASHBOARD_SECTIONS.ALERTS]: {
-		api: (signal, ctx) => getAlertsAPI(signal),
+		api: (signal, ctx) => getAlertsAPI({ userId: ctx.userId, limit: 4, page: 1 }, signal),
 		normalize: normalizeAlerts,
 	},
 	[DASHBOARD_SECTIONS.COST_SAVINGS]: {
-		api: (signal, ctx) => getCostSavingsAPI(ctx.userId, ctx.startMonth, ctx.endMonth, signal),
+		api: (signal, ctx) =>
+			getCostSavingsAPI(
+				ctx.userId,
+				ctx.startMonth,
+				ctx.endMonth,
+				ctx.timezone,
+				ctx.sharedInfo,
+				false, // include_weeks — dashboard cards don't need weekly breakdown
+				signal,
+			),
 		normalize: normalizeCostSavings,
 	},
 	// [DASHBOARD_SECTIONS.ENERGY_COST]: {
@@ -230,17 +239,26 @@ export const updateAlert = async (alertId) => {
 			};
 		}
 
-		return { success: false, message: response?.data?.message };
-	} catch {
-		return { success: false, message: "Network error" };
+		return {
+			success: false,
+			message: response?.data?.message ?? response?.data?.error ?? "Request failed",
+		};
+	} catch (e) {
+		// Axios throws on 4xx/5xx — extract the real server message if available
+		const msg =
+			e?.response?.data?.message ??
+			e?.response?.data?.error ??
+			e?.message ??
+			"Network error";
+		return { success: false, message: msg };
 	}
 };
 export const addCostConfig = async ({
 	userId,
 	currency,
 	locationId, // → parent_location_id
-	slabs,      // [{ from, to, rate }] → mapped to API shape below
-	billMonth,  // "YYYY-MM" → split into year + month
+	slabs, // [{ from, to, rate }] → mapped to API shape below
+	billMonth, // "YYYY-MM" → split into year + month
 }) => {
 	const [year, month] = billMonth
 		? billMonth.split("-").map(Number)
@@ -300,7 +318,10 @@ export const deleteEnergyCost = async ({ parentLocationId, year, month } = {}) =
 
 		return { success: false, message: response?.data?.message ?? "Request failed" };
 	} catch (e) {
-		return { success: false, message: e?.response?.data?.message || e?.message || "Network error" };
+		return {
+			success: false,
+			message: e?.response?.data?.message || e?.message || "Network error",
+		};
 	}
 };
 
@@ -318,6 +339,9 @@ export const backfillEnergyCost = async ({ year, month }) => {
 
 		return { success: false, message: response?.data?.message ?? "Request failed" };
 	} catch (e) {
-		return { success: false, message: e?.response?.data?.message || e?.message || "Network error" };
+		return {
+			success: false,
+			message: e?.response?.data?.message || e?.message || "Network error",
+		};
 	}
 };

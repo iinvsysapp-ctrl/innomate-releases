@@ -9,45 +9,29 @@ const fmt = (n) => {
 
 const getTokens = (state, selected, theme) => {
 	const isDark = theme.mode === "dark";
-
 	if (state === "first") return {
-		accentBar:    selected ? theme.colors.primaryBrand : "#C9A35F",
-		labelColor:   selected ? theme.colors.primaryBrand : (isDark ? "#E2C27D" : "#92620A"),
-		amountColor:  isDark ? "rgba(255,255,255,0.9)" : "#1C1208",
-		pillBg:       isDark ? "rgba(201,163,95,0.15)" : "rgba(201,163,95,0.12)",
-		pillFg:       isDark ? "#E2C27D"               : "#92620A",
-		statusBg:     isDark ? "rgba(201,163,95,0.1)"  : "rgba(201,163,95,0.08)",
-		statusBorder: isDark ? "rgba(201,163,95,0.2)"  : "rgba(201,163,95,0.2)",
-		statusFg:     isDark ? "#E2C27D"               : "#92620A",
-		statusDot:    "#C9A35F",
-		statusText:   "Baseline month",
-		subColor:     theme.colors.textSecondary,
+		accentBar:  selected ? theme.colors.primaryBrand : "#C9A35F",
+		labelColor: selected ? theme.colors.primaryBrand : (isDark ? "#E2C27D" : "#92620A"),
+		amountColor:isDark ? "rgba(255,255,255,0.9)" : "#1C1208",
+		pillBg:     isDark ? "rgba(201,163,95,0.15)" : "rgba(201,163,95,0.1)",
+		pillFg:     isDark ? "#E2C27D"               : "#92620A",
+		subColor:   theme.colors.textSecondary,
 	};
 	if (state === "up") return {
-		accentBar:    selected ? theme.colors.primaryBrand : (isDark ? "#10b981" : "#059669"),
-		labelColor:   selected ? theme.colors.primaryBrand : (isDark ? "#6ee7b7" : "#047857"),
-		amountColor:  isDark ? "rgba(255,255,255,0.9)" : "#064e3b",
-		pillBg:       isDark ? "rgba(16,185,129,0.15)" : "rgba(16,185,129,0.1)",
-		pillFg:       isDark ? "#6ee7b7"               : "#047857",
-		statusBg:     isDark ? "rgba(16,185,129,0.08)" : "rgba(16,185,129,0.07)",
-		statusBorder: isDark ? "rgba(16,185,129,0.2)"  : "rgba(16,185,129,0.2)",
-		statusFg:     isDark ? "#6ee7b7"               : "#047857",
-		statusDot:    isDark ? "#10b981" : "#059669",
-		statusText:   "Lower than prev month",
-		subColor:     theme.colors.textSecondary,
+		accentBar:  selected ? theme.colors.primaryBrand : (isDark ? "#10b981" : "#059669"),
+		labelColor: selected ? theme.colors.primaryBrand : (isDark ? "#6ee7b7" : "#047857"),
+		amountColor:isDark ? "rgba(255,255,255,0.9)" : "#064e3b",
+		pillBg:     isDark ? "rgba(16,185,129,0.15)" : "rgba(16,185,129,0.1)",
+		pillFg:     isDark ? "#6ee7b7"               : "#047857",
+		subColor:   theme.colors.textSecondary,
 	};
 	return {
-		accentBar:    selected ? theme.colors.primaryBrand : (isDark ? "#ef4444" : "#dc2626"),
-		labelColor:   selected ? theme.colors.primaryBrand : (isDark ? "#fca5a5" : "#991b1b"),
-		amountColor:  isDark ? "rgba(255,255,255,0.9)" : "#450a0a",
-		pillBg:       isDark ? "rgba(239,68,68,0.15)"  : "rgba(239,68,68,0.08)",
-		pillFg:       isDark ? "#fca5a5"               : "#dc2626",
-		statusBg:     isDark ? "rgba(239,68,68,0.08)"  : "rgba(239,68,68,0.05)",
-		statusBorder: isDark ? "rgba(239,68,68,0.2)"   : "rgba(239,68,68,0.18)",
-		statusFg:     isDark ? "#fca5a5"               : "#dc2626",
-		statusDot:    isDark ? "#ef4444" : "#dc2626",
-		statusText:   "Higher than prev month",
-		subColor:     theme.colors.textSecondary,
+		accentBar:  selected ? theme.colors.primaryBrand : (isDark ? "#ef4444" : "#dc2626"),
+		labelColor: selected ? theme.colors.primaryBrand : (isDark ? "#fca5a5" : "#991b1b"),
+		amountColor:isDark ? "rgba(255,255,255,0.9)" : "#450a0a",
+		pillBg:     isDark ? "rgba(239,68,68,0.15)"  : "rgba(239,68,68,0.08)",
+		pillFg:     isDark ? "#fca5a5"               : "#dc2626",
+		subColor:   theme.colors.textSecondary,
 	};
 };
 
@@ -66,40 +50,38 @@ const MonthCard = ({ month, selected, onClick }) => {
 			}}
 			style={{
 				position: "relative",
-				borderRadius: 14,
-				padding: "13px 13px 13px 18px",
+				borderRadius: 12,
+				padding: "10px 12px 10px 16px",
 				cursor: "pointer",
 				background: selected
 					? (isDark ? "rgba(201,163,95,0.1)" : "rgba(201,163,95,0.06)")
 					: (isDark ? theme.colors.card1 : "#fff"),
-				border: `1.5px solid ${selected
+				border: `1px solid ${selected
 					? theme.colors.primaryBrand
 					: (isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)")}`,
-				boxShadow: selected
-					? "0 4px 18px rgba(196,154,26,0.14)"
-					: "0 1px 5px rgba(0,0,0,0.05)",
-				transition: "all 0.18s ease",
+				boxShadow: selected ? "0 2px 12px rgba(196,154,26,0.12)" : "0 1px 4px rgba(0,0,0,0.05)",
+				transition: "all 0.15s ease",
 				overflow: "hidden",
 				display: "flex",
-				alignItems: "stretch",
+				alignItems: "center",
 				gap: 10,
 			}}
 		>
 			{/* Left accent bar */}
 			<div style={{
-				position: "absolute", left: 0, top: 6, bottom: 6,
+				position: "absolute", left: 0, top: 5, bottom: 5,
 				width: 3, borderRadius: 99, background: t.accentBar,
-				transition: "background 0.18s ease",
+				transition: "background 0.15s ease",
 			}} />
 
 			{/* Content */}
-			<div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 7 }}>
+			<div style={{ flex: 1, minWidth: 0 }}>
 
 				{/* Row 1 — label + pill */}
-				<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+				<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, marginBottom: 4 }}>
 					<span style={{
 						fontSize: 10, fontWeight: 700,
-						letterSpacing: "0.09em", textTransform: "uppercase",
+						letterSpacing: "0.08em", textTransform: "uppercase",
 						color: t.labelColor, transition: "color 0.15s ease",
 					}}>
 						{month.label}
@@ -107,39 +89,39 @@ const MonthCard = ({ month, selected, onClick }) => {
 
 					{isFirst ? (
 						<span style={{
-							display: "inline-flex", alignItems: "center", gap: 4,
-							fontSize: 9, fontWeight: 700, padding: "3px 8px", borderRadius: 99,
+							display: "inline-flex", alignItems: "center", gap: 3,
+							fontSize: 9, fontWeight: 700, padding: "2px 7px", borderRadius: 99,
 							background: t.pillBg, color: t.pillFg,
 							letterSpacing: "0.05em", textTransform: "uppercase", flexShrink: 0,
 						}}>
-							<span style={{ width: 5, height: 5, borderRadius: "50%", background: t.pillFg }} />
+							<span style={{ width: 4, height: 4, borderRadius: "50%", background: t.pillFg }} />
 							Baseline
 						</span>
 					) : (
 						<span style={{
 							display: "inline-flex", alignItems: "center", gap: 3,
-							fontSize: 10, fontWeight: 700, padding: "3px 8px", borderRadius: 99,
+							fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: 99,
 							background: t.pillBg, color: t.pillFg, flexShrink: 0,
 						}}>
 							{month.delta >= 0
-								? <TrendUpIcon size={10} color={t.pillFg} />
-								: <TrendDownIcon size={10} color={t.pillFg} />}
+								? <TrendUpIcon size={9} color={t.pillFg} />
+								: <TrendDownIcon size={9} color={t.pillFg} />}
 							{month.delta >= 0 ? "+" : ""}{month.delta}%
 						</span>
 					)}
 				</div>
 
 				{/* Row 2 — amount + kWh + vs */}
-				<div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 6 }}>
-					<div style={{ display: "flex", alignItems: "baseline", gap: 7, minWidth: 0 }}>
+				<div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 6 }}>
+					<div style={{ display: "flex", alignItems: "baseline", gap: 5, minWidth: 0 }}>
 						<span style={{
-							fontSize: 22, fontWeight: 900, letterSpacing: "-0.6px",
+							fontSize: 17, fontWeight: 900, letterSpacing: "-0.4px",
 							lineHeight: 1, color: t.amountColor, fontVariantNumeric: "tabular-nums",
 						}}>
 							{fmt(month.amount)}
 						</span>
 						{month.total_kwh != null && (
-							<span style={{ fontSize: 10, fontWeight: 500, color: theme.colors.textSecondary, whiteSpace: "nowrap" }}>
+							<span style={{ fontSize: 9.5, fontWeight: 500, color: theme.colors.textSecondary, whiteSpace: "nowrap" }}>
 								{Number(month.total_kwh ?? 0).toFixed(2)} kWh
 							</span>
 						)}
@@ -150,16 +132,6 @@ const MonthCard = ({ month, selected, onClick }) => {
 						</span>
 					)}
 				</div>
-
-				{/* Row 3 — status strip */}
-				<div style={{
-					display: "inline-flex", alignItems: "center", alignSelf: "flex-start",
-					gap: 5, padding: "4px 9px", borderRadius: 7,
-					background: t.statusBg, border: `1px solid ${t.statusBorder}`,
-				}}>
-					<span style={{ width: 6, height: 6, borderRadius: "50%", background: t.statusDot, flexShrink: 0 }} />
-					<span style={{ fontSize: 10, fontWeight: 600, color: t.statusFg }}>{t.statusText}</span>
-				</div>
 			</div>
 
 			{/* Open icon — mobile/tablet */}
@@ -168,11 +140,11 @@ const MonthCard = ({ month, selected, onClick }) => {
 				title="View details"
 				style={{
 					alignSelf: "center", flexShrink: 0,
-					width: 28, height: 28, borderRadius: "50%",
+					width: 24, height: 24, borderRadius: "50%",
 					display: "flex", alignItems: "center", justifyContent: "center",
-					border: `1px solid ${isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)"}`,
-					background: isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)",
-					cursor: "pointer", transition: "all 0.15s ease",
+					border: `1px solid ${isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.07)"}`,
+					background: "transparent",
+					cursor: "pointer",
 				}}
 				className="lg:hidden"
 			>

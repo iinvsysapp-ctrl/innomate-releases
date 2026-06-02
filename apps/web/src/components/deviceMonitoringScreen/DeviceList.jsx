@@ -280,8 +280,8 @@ const DeviceList = ({ devices, selected, onSelect }) => {
 					backgroundColor: theme.colors.card1,
 					borderTopLeftRadius: 16,
 					borderTopRightRadius: 16,
-					borderBottom: `1px solid ${theme.colors.divider1}`,
-					boxShadow: "inset 0 -1px 0 rgba(196, 154, 26, 0.04)",
+					// borderBottom: `1px solid ${theme.colors.divider1}`,
+					// boxShadow: "inset 0 -1px 0 rgba(196, 154, 26, 0.04)",
 				}}
 			>
 				{COLUMNS.map((col) => {

@@ -83,24 +83,43 @@ export const getPowerChartAPI = (filter = "all", signal) => {
 		skipToast: true,
 	});
 };
-export const getAlertsAPI = (signal) =>
-	apiService({
+export const getAlertsAPI = ({ userId, limit = 10, page = 1 } = {}, signal) => {
+	let qs = `limit=${limit}&page=${page}`;
+	if (userId) qs += `&user_id=${userId}`;
+	return apiService({
 		method: "get",
-		url: DASHBOARD_SUB_URL.ALERTS,
+		baseUrl: APP_CONFIG.BASEURL,
+		url: `${DASHBOARD_SUB_URL.ALERTS}?${qs}`,
 		signal,
 		skipToast: true,
 	});
+};
 
-export const getCostSavingsAPI = (userId, startMonth, endMonth, signal) =>
+export const getCostSavingsAPI = (
+	userId,
+	startMonth,
+	endMonth,
+	timezone,
+	shared,
+	include_weeks,
+	signal,
+) =>
 	apiService({
 		method: "get",
 		baseUrl: APP_CONFIG.BASEURL1,
-		url: `${DASHBOARD_SUB_URL.COST_SAVINGS}?user_id=${userId}&start=${startMonth}&end=${endMonth}`,
+		url: `${DASHBOARD_SUB_URL.COST_SAVINGS}?user_id=${userId}&start=${startMonth}&end=${endMonth}&timezone=${timezone}&shared=${!!shared?.isShared}&include_weeks=${!!include_weeks}`,
 		signal,
 		skipToast: true,
 	});
 
-export const addCostSavingsAPI = ({ userId, currency, slabs, parent_location_id, year, month }) => {
+export const addCostSavingsAPI = ({
+	userId,
+	currency,
+	slabs,
+	parent_location_id,
+	year,
+	month,
+}) => {
 	const payload = {
 		user_id: userId,
 		currency,
@@ -151,8 +170,8 @@ export const backfillEnergyCostAPI = ({ year, month }) =>
 
 export const updateAlertAPI = (alert_id) =>
 	apiService({
-		method: "get",
-		baseUrl: APP_CONFIG.BASEURL1,
+		method: "patch",
+		baseUrl: APP_CONFIG.BASEURL,
 		url: `${DASHBOARD_SUB_URL.ALERTS}/${alert_id}/ack`,
 		skipToast: true,
 	});

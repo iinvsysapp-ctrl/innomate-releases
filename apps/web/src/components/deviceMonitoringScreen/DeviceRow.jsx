@@ -19,8 +19,8 @@ const DeviceRow = ({ device, selected, onClick }) => {
 				padding: "10px 12px",
 				borderRadius: 10,
 				cursor: "pointer",
-				background: selected ? theme.colors.primaryActive : theme.colors.card5,
-				boxShadow: selected ? "0 3px 12px rgba(196,154,26,0.12)" : "none",
+				background: selected ? theme.colors.primaryLight : theme.colors.card5,
+				// boxShadow: selected ? "0 3px 12px rgba(196,154,26,0.12)" : "none",
 				transition: "all 0.18s",
 				marginBottom: 3,
 			}}

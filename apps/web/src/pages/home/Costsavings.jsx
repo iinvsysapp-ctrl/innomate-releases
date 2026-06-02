@@ -11,6 +11,7 @@ import {
 	getCostSavingsAPI,
 	getEnergyCost,
 	getLast12MonthsRange,
+	getDeviceTimeZone,
 } from "@packages/shared";
 
 import Button from "../../utils/Button";
@@ -20,8 +21,18 @@ import { useSelector } from "react-redux";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const MONTH_NAMES = [
-	"January", "February", "March", "April", "May", "June",
-	"July", "August", "September", "October", "November", "December",
+	"January",
+	"February",
+	"March",
+	"April",
+	"May",
+	"June",
+	"July",
+	"August",
+	"September",
+	"October",
+	"November",
+	"December",
 ];
 
 const MONTH_TO_NUM = Object.fromEntries(MONTH_NAMES.map((m, i) => [m, i + 1]));
@@ -37,20 +48,34 @@ const normalizeMonthItem = (item) => {
 			? `Dec ${item.year - 1}`
 			: `${MONTH_NAMES[monthIdx - 1].slice(0, 3)} ${item.year}`;
 
+	// Map weekly objects from API into the shape InspectorPanel expects.
+	// API: { label, week_start, week_end, total_kwh, amount, percentage_change }
+	const weeks =
+		Array.isArray(item.weekly) && item.weekly.length > 0
+			? item.weekly.map((w) => ({
+					label:             w.label ?? "",
+					shortLabel:        (w.label ?? "").split(" ").slice(0, 2).join(" "), // "Week 1"
+					week_start:        w.week_start ?? "",
+					week_end:          w.week_end ?? "",
+					total_kwh:         w.total_kwh ?? 0,
+					amount:            w.amount ?? 0,
+					percentage_change: w.percentage_change ?? 0,
+			  }))
+			: null;
+
 	return {
-		label: `${item.month} ${item.year}`,
-		amount: item.amount ?? 0,
+		label:      `${item.month} ${item.year}`,
+		amount:     item.amount ?? 0,
 		amount_raw: item.amount ?? 0,
-		kwh_raw: item.total_kwh ?? 0,
-		currency: item.currency ?? "INR",
-		saved: pct >= 0,
-		delta: Number(pct.toFixed(1)),
-		vs: prevLabel,
-		weeks: null,          // weekly breakdown not available from API
-		// raw fields kept for filtering
-		month: item.month,
-		year: item.year,
-		total_kwh: item.total_kwh ?? 0,
+		kwh_raw:    item.total_kwh ?? 0,
+		currency:   item.currency ?? "INR",
+		saved:      pct >= 0,
+		delta:      Number(pct.toFixed(1)),
+		vs:         prevLabel,
+		weeks,
+		month:             item.month,
+		year:              item.year,
+		total_kwh:         item.total_kwh ?? 0,
 		percentage_change: pct,
 	};
 };
@@ -68,11 +93,7 @@ const buildConfiguredKeys = (configs) => {
 const applyFilter = (items, configuredKeys) => {
 	const filtered = items.filter((item) => {
 		const key = `${item.year}-${MONTH_TO_NUM[item.month]}`;
-		return (
-			configuredKeys.has(key) ||
-			(item.kwh_raw ?? 0) > 0 ||
-			(item.amount_raw ?? 0) > 0
-		);
+		return configuredKeys.has(key) || (item.kwh_raw ?? 0) > 0 || (item.amount_raw ?? 0) > 0;
 	});
 
 	// Mark the first visible month — no prior data to compare against,
@@ -183,7 +204,7 @@ export default function CostSavings() {
 	const { theme } = useTheme();
 	const [width, setWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 1024);
 	const userId = useSelector((s) => s.user_state.user_id);
-
+	const sharedInfo = useSelector((s) => s.user_state.shareScreen);
 	const { configOpen, openConfig, closeConfig, saveTariff, saving, saveError } = useCostConfig({
 		userId,
 	});
@@ -211,18 +232,16 @@ export default function CostSavings() {
 		setError(null);
 		try {
 			const { start, end } = getLast12MonthsRange();
-
+			let timezone = getDeviceTimeZone();
 			// Fetch monthly cost data + saved configs in parallel
 			const [costRes, configRes] = await Promise.allSettled([
-				getCostSavingsAPI(userId, start, end),
+				getCostSavingsAPI(userId, start, end, timezone, sharedInfo, true),
 				getEnergyCost(userId),
 			]);
 
 			// Build configured keys set
 			const configs =
-				configRes.status === "fulfilled" && configRes.value?.success
-					? configRes.value.data
-					: [];
+				configRes.status === "fulfilled" && configRes.value?.success ? configRes.value.data : [];
 			const keys = buildConfiguredKeys(configs);
 			setConfiguredKeys(keys);
 
@@ -408,18 +427,18 @@ export default function CostSavings() {
 						{selectedMonth ? (
 							<InspectorPanel month={selectedMonth} />
 						) : (
-							<EmptyState theme={theme} type={noConfig ? "noConfig" : "noData"} onConfigure={openConfig} />
+							<EmptyState
+								theme={theme}
+								type={noConfig ? "noConfig" : "noData"}
+								onConfigure={openConfig}
+							/>
 						)}
 					</div>
 				)}
 			</div>
 
 			{(isMobile || isTablet) && selectedMonth && (
-				<BottomSheet
-					month={selectedMonth}
-					open={sheetOpen}
-					onClose={() => setSheetOpen(false)}
-				/>
+				<BottomSheet month={selectedMonth} open={sheetOpen} onClose={() => setSheetOpen(false)} />
 			)}
 
 			<CostConfigModal

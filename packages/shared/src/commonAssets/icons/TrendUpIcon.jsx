@@ -1,5 +1,5 @@
 import * as React from "react";
-const TrendUpIcon = ({ width = 20, height = 12, color = "#4CAF50" }) => (
+const TrendUpIcon = ({ width = 12, height = 12, color = "#4CAF50" }) => (
 	<svg
 		width={width}
 		height={height}

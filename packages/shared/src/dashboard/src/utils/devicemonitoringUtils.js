@@ -1,6 +1,8 @@
 // computeInsights.js
 // Derives dynamic insights for a single device given all devices (for fleet-wide context)
 
+import { TimerIcon, TrendUpIcon } from "../../../commonAssets";
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 /** Parse "168h 12m" or "Inactive" → total minutes (null if inactive) */
@@ -53,7 +55,7 @@ export function computeInsights(device, allDevices = []) {
 
 		insights.push({
 			type: isAlwaysOn ? "danger" : isHeavy ? "warn" : "ok",
-			icon: "clock",
+			icon: TimerIcon,
 			title: isAlwaysOn
 				? "Running almost continuously"
 				: isHeavy
@@ -67,7 +69,7 @@ export function computeInsights(device, allDevices = []) {
 	} else {
 		insights.push({
 			type: "ok",
-			icon: "clock",
+			icon: TimerIcon,
 			title: "Device inactive",
 			desc: "No runtime recorded — device is currently off",
 			meta: "—",
@@ -88,7 +90,7 @@ export function computeInsights(device, allDevices = []) {
 
 		insights.push({
 			type: "warn",
-			icon: "trend",
+			icon: TrendUpIcon,
 			title: isHigh ? "High average weekly runtime" : "Average weekly runtime",
 			desc: `~${avgHrsPerWeek}h/week — based on ${dayOfMonth} day${dayOfMonth !== 1 ? "s" : ""} elapsed this period`,
 			meta: `${avgHrsPerWeek}h/wk`,
