@@ -2,12 +2,13 @@ import React, { useEffect, useRef, useState } from "react";
 import {
  ActivityIndicator,
  Alert,
+ Image,
+ InteractionManager,
  StyleSheet,
  Text,
  TouchableOpacity,
  View,
 } from "react-native";
-import FastImage from "react-native-fast-image";
 import { deleteImage, getImage, pickAndSaveImage, warmCache } from "../helper/imageStorage";
 
 // ─── Screen-level helper ──────────────────────────────────────────────────────
@@ -31,17 +32,30 @@ export { warmCache };
  *   onImageDeleted {function}  Called after a successful delete
  *   style          {object}    Extra style applied to the outer container
  */
-const RoomImagePicker = ({ imageId, size = 120, onImageSaved, onImageDeleted, style, placeholderTextColor }) => {
+const RoomImagePicker = ({
+ imageId,
+ size = 120,
+ onImageSaved,
+ onImageDeleted,
+ style,
+ placeholderTextColor,
+}) => {
  const [imageUri, setImageUri] = useState(null);
  const [loading, setLoading] = useState(false);
  const [error, setError] = useState(null);
  const mountedRef = useRef(true);
 
- // Load stored image on mount / imageId change
+ // Load stored image on mount / imageId change.
+ // Deferred via InteractionManager so the async RNFS call doesn't race
+ // the BottomSheet measurement-pass onLayout on iOS (which can cause the
+ // sheet height to read as 0 and the popup to never animate in).
  useEffect(() => {
   mountedRef.current = true;
-  loadStoredImage();
+  const task = InteractionManager.runAfterInteractions(() => {
+   if (mountedRef.current) loadStoredImage();
+  });
   return () => {
+   task.cancel();
    mountedRef.current = false;
   };
  }, [imageId]);
@@ -79,6 +93,13 @@ const RoomImagePicker = ({ imageId, size = 120, onImageSaved, onImageDeleted, st
   if (result.success) {
    setImageUri(result.uri);
    onImageSaved?.({ path: result.path, uri: result.uri });
+  } else if (result.error?.startsWith("IMAGE_TOO_LARGE:")) {
+   const [, actual, limit] = result.error.split(":");
+   Alert.alert(
+    "Image Too Large",
+    `This image is ${actual} MB after compression. Maximum allowed size is ${limit} MB. Please choose a smaller image.`,
+    [{ text: "OK" }],
+   );
   } else {
    setError(result.error ?? "Failed to save image");
   }
@@ -124,15 +145,16 @@ const RoomImagePicker = ({ imageId, size = 120, onImageSaved, onImageDeleted, st
    style={containerStyle}
   >
    {imageUri ? (
-    <FastImage
-     source={{ uri: imageUri, priority: FastImage.priority.normal }}
-     style={StyleSheet.absoluteFill}
-     resizeMode={FastImage.resizeMode.cover}
-    />
+    <Image source={{ uri: imageUri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
    ) : (
     <View style={styles.placeholder}>
      <Text style={styles.placeholderIcon}>🏠</Text>
-     <Text style={[styles.placeholderText, placeholderTextColor ? { color: placeholderTextColor } : null]}>
+     <Text
+      style={[
+       styles.placeholderText,
+       placeholderTextColor ? { color: placeholderTextColor } : null,
+      ]}
+     >
       Tap to add
      </Text>
     </View>
@@ -194,29 +216,3 @@ const styles = StyleSheet.create({
   textAlign: "center",
  },
 });
-
-//  <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-//        {["room_001", "room_002", "room_003", "room_004"].map((roomId) => (
-//         <View key={roomId} style={{ marginRight: 10, alignItems: "center" }}>
-//          <RoomImagePicker
-//           imageId={roomId}
-//           size={80}
-//           onImageSaved={({ uri }) =>
-//            console.log("[RoomImage] saved", roomId, uri)
-//           }
-//           onImageDeleted={() =>
-//            console.log("[RoomImage] deleted", roomId)
-//           }
-//          />
-//          <Text
-//           style={{
-//            color: mode === "dark" ? "#666" : "#999",
-//            fontSize: 9,
-//            marginTop: 4,
-//           }}
-//          >
-//           {roomId}
-//          </Text>
-//         </View>
-//        ))}
-//       </ScrollView>

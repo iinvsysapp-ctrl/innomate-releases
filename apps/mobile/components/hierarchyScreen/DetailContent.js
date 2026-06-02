@@ -45,7 +45,7 @@ const DetailContent = ({
  nodeDepth: nodeDepthProp,
  onClose,
 }) => {
- console.error("Node ID ==========================>", node._id);
+ //  console.error("Node ID ==========================>", node._id);
  const { theme } = useTheme();
  const { editNode } = useHierarchy();
  const navigation = useNavigation();
@@ -64,7 +64,7 @@ const DetailContent = ({
 
  const nodeDepth = nodeDepthProp ?? (breadcrumb.length > 0 ? breadcrumb.length - 1 : 0);
  const isLastLevel = !levelHierarchy[nodeDepth + 1];
- console.error("Set selection option in during ", selectedOption);
+ //  console.error("Set selection option in during ", selectedOption);
  // Reset all state when the selected node changes
  useEffect(() => {
   setCommitted(null);
@@ -325,7 +325,7 @@ const DetailContent = ({
              onPress={() => {
               setSelectedOption(opt);
               setCatOpen(false);
-              console.error("Room seletect option ===>", opt);
+              // console.error("Room seletect option ===>", opt);
              }}
              style={[
               styles.inlineOption,

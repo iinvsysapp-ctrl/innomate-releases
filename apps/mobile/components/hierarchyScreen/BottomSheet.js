@@ -90,8 +90,10 @@ const BottomSheet = ({
  }
 
  // ── Open animation ─────────────────────────────────────────────────────────
+ // fullHeight=true skips the measurement pass entirely, so the animation
+ // must fire on visibility change alone (sheetHeight stays 0 in that path).
  useEffect(() => {
-  if (visible && sheetHeight > 0) {
+  if (visible && (sheetHeight > 0 || fullHeight)) {
    translateY.setValue(SCREEN_HEIGHT);
    Animated.parallel([
     Animated.spring(translateY, {
@@ -107,7 +109,7 @@ const BottomSheet = ({
     }),
    ]).start();
   }
- }, [visible, sheetHeight]);
+ }, [visible, sheetHeight, fullHeight]);
 
  function close() {
   Keyboard.dismiss();
@@ -151,11 +153,18 @@ const BottomSheet = ({
       <Animated.View style={[styles.backdrop, { opacity: backdropOpacity }]} />
      </TouchableWithoutFeedback>
 
-     {/* Invisible measurement pass */}
-     {sheetHeight === 0 && (
+     {/* Invisible measurement pass — skipped when fullHeight=true because
+         flex:1 content (e.g. KeyboardAvoidingView) collapses to 0 in a
+         container with no explicit height on iOS, keeping sheetHeight at 0
+         and preventing the animation from ever starting. */}
+     {!fullHeight && sheetHeight === 0 && (
       <View
+       pointerEvents="none"
        style={styles.measureContainer}
-       onLayout={(e) => setSheetHeight(e.nativeEvent.layout.height)}
+       onLayout={(e) => {
+        const h = e.nativeEvent.layout.height;
+        if (h > 0) setSheetHeight(h);
+       }}
       >
        <View style={styles.pillWrapper}>
         <View style={[styles.pill, { backgroundColor: theme.colors.divider1 }]} />
