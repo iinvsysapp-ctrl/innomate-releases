@@ -28,15 +28,15 @@ const _MAX_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024;
 // is only ONE compression pass. This also makes asset.fileSize the TRUE original
 // size on both Android and iOS (fixes the "original unavailable on iOS" issue).
 const _PICKER_OPTIONS = {
- mediaType    : "photo",
+ mediaType: "photo",
  includeBase64: false,
- includeExtra : true,   // iOS: exposes originalPath so true original size is logged
+ includeExtra: true, // iOS: exposes originalPath so true original size is logged
 };
 
 // ─── Crop size limits (configurable) ─────────────────────────────────────────
-export const CROP_MAX_WIDTH  = 1280;  // output px — change as needed
+export const CROP_MAX_WIDTH = 1280; // output px — change as needed
 export const CROP_MAX_HEIGHT = 1280;
-export const CROP_MIN_WIDTH  = 100;   // reject crop if output is smaller than this
+export const CROP_MIN_WIDTH = 100; // reject crop if output is smaller than this
 export const CROP_MIN_HEIGHT = 100;
 
 // ─── Crop + compression options ───────────────────────────────────────────────
@@ -49,27 +49,27 @@ export const CROP_MIN_HEIGHT = 100;
 //
 const _CROP_OPTIONS = {
  // ── disable preset ratio buttons ────────────────────────────────────────
- hideBottomControls     : true,   // Android: removes 1:1 / 3:4 / 16:9 toolbar
- aspectRatioLockEnabled : false,  // iOS: no locked aspect ratio
- aspectRatioX           : 0,      // 0 = free on both platforms
- aspectRatioY           : 0,
+ hideBottomControls: true, // Android: removes 1:1 / 3:4 / 16:9 toolbar
+ aspectRatioLockEnabled: false, // iOS: no locked aspect ratio
+ aspectRatioX: 0, // 0 = free on both platforms
+ aspectRatioY: 0,
 
  // ── enable freestyle crop ────────────────────────────────────────────────
- freeStyleCropEnabled   : true,   // drag any corner/edge freely
+ freeStyleCropEnabled: true, // drag any corner/edge freely
 
  // ── output compression (single pass) ────────────────────────────────────
- compressImageQuality   : 0.8,
- compressImageMaxWidth  : CROP_MAX_WIDTH,
- compressImageMaxHeight : CROP_MAX_HEIGHT,
+ compressImageQuality: 0.8,
+ compressImageMaxWidth: CROP_MAX_WIDTH,
+ compressImageMaxHeight: CROP_MAX_HEIGHT,
 
  // ── UI ───────────────────────────────────────────────────────────────────
- mediaType              : "photo",
- includeExif            : false,
- cropperToolbarTitle    : "Crop Image",
- cropperChooseText      : "Use Photo",
- cropperCancelText      : "Cancel",
- showCropGuidelines     : true,
- showCropFrame          : true,
+ mediaType: "photo",
+ includeExif: false,
+ cropperToolbarTitle: "Crop Image",
+ cropperChooseText: "Use Photo",
+ cropperCancelText: "Cancel",
+ showCropGuidelines: true,
+ showCropFrame: true,
 };
 
 // ─── In-memory path cache ─────────────────────────────────────────────────────
@@ -319,9 +319,22 @@ const _ensurePermission = async (type) => {
  *
  * Returns the absolute path of the cropped file, or null if the user cancelled.
  */
-// Returns { path, width, height } or null if the user cancelled.
 const _cropImage = async (sourceUri) => {
  const uri = sourceUri.startsWith("file://") ? sourceUri : `file://${sourceUri}`;
+
+ // ── iOS gallery timing fix ────────────────────────────────────────────────
+ // react-native-image-picker fires the JS callback DURING the
+ // PHPickerViewController dismissal animation, before it finishes.
+ // Calling openCropper immediately causes iOS to see the previous VC still
+ // mid-transition and silently drop the crop presentation — the promise
+ // never resolves and the UI shows infinite loading.
+ // 600 ms gives the dismissal animation time to fully complete.
+ // Camera (UIImagePickerController) dismisses faster so it works without
+ // the delay, but the delay is harmless for camera too.
+ if (Platform.OS === "ios") {
+  await new Promise((r) => setTimeout(r, 600));
+ }
+
  try {
   const cropped = await ImageCropPicker.openCropper({ path: uri, ..._CROP_OPTIONS });
   return { path: cropped.path, width: cropped.width, height: cropped.height };
@@ -332,18 +345,20 @@ const _cropImage = async (sourceUri) => {
 };
 
 const _handleAsset = async (source, asset, resolve, reject) => {
- const sep     = "─".repeat(65);
+ const sep = "─".repeat(62);
  const origSize = asset.fileSize ?? 0;
- const origKb  = (origSize / 1024).toFixed(1);
- const origMb  = (origSize / 1024 / 1024).toFixed(3);
+ const origKb = (origSize / 1024).toFixed(1);
+ const origMb = (origSize / 1024 / 1024).toFixed(3);
  const origDim = `${asset.width ?? "?"}×${asset.height ?? "?"}`;
+
+ console.log(`\n[RoomImage] ${sep}`);
+ console.log(`[RoomImage] 📂 SOURCE    : ${source}`);
+ console.log(`[RoomImage] 📁 ORIGINAL  : ${origDim} px  |  ${origKb} KB  (${origMb} MB)`);
 
  // Prefer originalPath (Android) so the cropper works on the true original;
  // fall back to the processed URI returned by the picker (iOS).
  const sourceUri =
-  Platform.OS === "android" && asset.originalPath
-   ? `file://${asset.originalPath}`
-   : asset.uri;
+  Platform.OS === "android" && asset.originalPath ? `file://${asset.originalPath}` : asset.uri;
 
  // ── Show crop UI ─────────────────────────────────────────────────────────
  let croppedPath;
@@ -355,54 +370,59 @@ const _handleAsset = async (source, asset, resolve, reject) => {
  }
 
  if (!croppedPath) {
-  console.log(`[RoomImage] Crop cancelled by user`);
+  console.log(`[RoomImage] ✂️  CROP : cancelled by user`);
   resolve(null);
   return;
  }
 
+ // _cropImage returns { path, width, height }
  const { path: croppedFilePath, width: cropW, height: cropH } = croppedPath;
 
  // ── Stat the cropped output for file size ─────────────────────────────────
  const croppedStat = await RNFS.stat(croppedFilePath);
- const cropSize    = croppedStat.size;
- const cropKb      = (cropSize / 1024).toFixed(1);
- const cropMb      = (cropSize / 1024 / 1024).toFixed(3);
+ const cropSize = croppedStat.size;
+ const cropKb = (cropSize / 1024).toFixed(1);
+ const cropMb = (cropSize / 1024 / 1024).toFixed(3);
+ const savedKb = ((origSize - cropSize) / 1024).toFixed(1);
+ const reductionPct = origSize > 0 ? ((1 - cropSize / origSize) * 100).toFixed(1) : "?";
+ const ratio = origSize > 0 ? (origSize / cropSize).toFixed(2) : "?";
 
- const savedKb     = ((origSize - cropSize) / 1024).toFixed(1);
- const reductionPct = origSize > 0
-  ? ((1 - cropSize / origSize) * 100).toFixed(1)
-  : "?";
- const ratio       = origSize > 0 ? (origSize / cropSize).toFixed(2) : "?";
- const cropDim     = `${cropW || "?"}×${cropH || "?"}`;
-
- // ── Full compression summary (printed after crop, both sizes together) ────
+ // ── Full compression summary ──────────────────────────────────────────────
  console.log(`\n[RoomImage] ${sep}`);
  console.log(`[RoomImage] 📂 SOURCE        : ${source}`);
  console.log(`[RoomImage] ${sep}`);
- console.log(`[RoomImage] 📁 ORIGINAL      : ${origDim} px   |  ${origKb} KB  (${origMb} MB)`);
- console.log(`[RoomImage] ✂️  AFTER CROP    : ${cropDim} px  |  ${cropKb} KB  (${cropMb} MB)`);
+ console.log(`[RoomImage] 📁 ORIGINAL      : ${origDim} px  |  ${origKb} KB  (${origMb} MB)`);
+ console.log(
+  `[RoomImage] ✂️  AFTER CROP    : ${cropW || "?"}×${
+   cropH || "?"
+  } px  |  ${cropKb} KB  (${cropMb} MB)`,
+ );
  console.log(`[RoomImage] ${sep}`);
- console.log(`[RoomImage] 📉 SIZE REDUCED  : ${origKb} KB  →  ${cropKb} KB   |  saved ${savedKb} KB  |  ${reductionPct}% smaller`);
+ console.log(
+  `[RoomImage] 📉 SIZE REDUCED  : ${origKb} KB → ${cropKb} KB  |  saved ${savedKb} KB  |  ${reductionPct}% smaller`,
+ );
  console.log(`[RoomImage] 🔁 RATIO         : ${ratio}×  (original ÷ compressed)`);
- console.log(`[RoomImage] ⚙️  SETTINGS      : quality=0.8  |  max ${CROP_MAX_WIDTH}×${CROP_MAX_HEIGHT} px  |  min ${CROP_MIN_WIDTH}×${CROP_MIN_HEIGHT} px`);
- console.log(`[RoomImage] 🔒 SIZE LIMIT    : ${MAX_IMAGE_SIZE_MB} MB  ← checked on compressed output`);
+ console.log(
+  `[RoomImage] ⚙️  SETTINGS      : quality=0.8  |  max ${CROP_MAX_WIDTH}×${CROP_MAX_HEIGHT} px  |  min ${CROP_MIN_WIDTH}×${CROP_MIN_HEIGHT} px`,
+ );
+ console.log(`[RoomImage] 🔒 SIZE LIMIT    : ${MAX_IMAGE_SIZE_MB} MB`);
 
  // ── Min dimension check ───────────────────────────────────────────────────
- if (cropW > 0 && cropH > 0) {
-  if (cropW < CROP_MIN_WIDTH || cropH < CROP_MIN_HEIGHT) {
-   const msg = `Cropped area is too small (${cropW}×${cropH} px). Minimum is ${CROP_MIN_WIDTH}×${CROP_MIN_HEIGHT} px.`;
-   console.log(`[RoomImage] ❌ REJECTED     : ${msg}`);
-   console.log(`[RoomImage] ${sep}\n`);
-   Alert.alert("Crop Too Small", msg, [{ text: "OK" }]);
-   resolve(null);
-   return;
-  }
+ if (cropW > 0 && cropH > 0 && (cropW < CROP_MIN_WIDTH || cropH < CROP_MIN_HEIGHT)) {
+  const msg = `Cropped area is too small (${cropW}×${cropH} px). Minimum is ${CROP_MIN_WIDTH}×${CROP_MIN_HEIGHT} px.`;
+  console.log(`[RoomImage] ❌ REJECTED     : ${msg}`);
+  console.log(`[RoomImage] ${sep}\n`);
+  Alert.alert("Crop Too Small", msg, [{ text: "OK" }]);
+  resolve(null);
+  return;
  }
 
  // ── Max file-size check ───────────────────────────────────────────────────
  if (cropSize > _MAX_BYTES) {
   const actual = (cropSize / 1024 / 1024).toFixed(1);
-  console.log(`[RoomImage] ❌ REJECTED     : ${actual} MB exceeds ${MAX_IMAGE_SIZE_MB} MB limit`);
+  console.log(
+   `[RoomImage] ❌ REJECTED     : ${actual} MB exceeds ${MAX_IMAGE_SIZE_MB} MB limit`,
+  );
   console.log(`[RoomImage] ${sep}\n`);
   reject(new Error(`IMAGE_TOO_LARGE:${actual}:${MAX_IMAGE_SIZE_MB}`));
   return;
