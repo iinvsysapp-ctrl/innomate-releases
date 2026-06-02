@@ -10,6 +10,7 @@ import {
  View,
 } from "react-native";
 import { deleteImage, getImage, pickAndSaveImage, warmCache } from "../helper/imageStorage";
+import { DialogService } from "@packages/shared";
 
 // ─── Screen-level helper ──────────────────────────────────────────────────────
 // Call this once on mount when a screen renders 100+ room images.
@@ -76,11 +77,31 @@ const RoomImagePicker = ({
 
  const handlePress = () => {
   if (loading) return;
-  Alert.alert("Room Image", "Choose a source", [
-   { text: "Gallery", onPress: () => pick("gallery") },
-   { text: "Camera", onPress: () => pick("camera") },
-   { text: "Cancel", style: "cancel" },
-  ]);
+  //   Alert.alert("Room Image", "Choose a source", [
+  //    { text: "Gallery", onPress: () => pick("gallery") },
+  //    { text: "Camera", onPress: () => pick("camera") },
+  //    { text: "Cancel", style: "cancel" },
+  //   ]);
+
+  DialogService.show({
+   model: 3,
+   title: "Room Image",
+
+   desc: "Choose a source",
+   but1Text: "Gallery",
+   but1Func: () => {
+    pick("gallery");
+   },
+   but2Text: "Camera",
+   but2Func: () => {
+    // openSettings();
+    pick("camera");
+   },
+   but3Text: "Cancel",
+   but3Func: () => {
+    DialogService.hide();
+   },
+  });
  };
 
  const pick = async (source) => {
@@ -95,11 +116,25 @@ const RoomImagePicker = ({
    onImageSaved?.({ path: result.path, uri: result.uri });
   } else if (result.error?.startsWith("IMAGE_TOO_LARGE:")) {
    const [, actual, limit] = result.error.split(":");
-   Alert.alert(
-    "Image Too Large",
-    `This image is ${actual} MB after compression. Maximum allowed size is ${limit} MB. Please choose a smaller image.`,
-    [{ text: "OK" }],
-   );
+   //    Alert.alert(
+   //     "Image Too Large",
+   //     `This image is ${actual} MB after compression. Maximum allowed size is ${limit} MB. Please choose a smaller image.`,
+   //     [{ text: "OK" }],
+   //    );
+   DialogService.show({
+    model: 3,
+    title: "Image Too Large",
+
+    desc: `This image is ${actual} MB after compression. Maximum allowed size is ${limit} MB. Please choose a smaller image.`,
+    but2Text: "OK",
+    but2Func: () => {
+     DialogService.hide();
+    },
+    // but2Text: "Open Settings",
+    // but2Func: () => {
+    //  openSettings();
+    // },
+   });
   } else {
    setError(result.error ?? "Failed to save image");
   }
@@ -109,10 +144,25 @@ const RoomImagePicker = ({
 
  const handleLongPress = () => {
   if (loading || !imageUri) return;
-  Alert.alert("Delete Image", "Remove the image for this room?", [
-   { text: "Delete", style: "destructive", onPress: confirmDelete },
-   { text: "Cancel", style: "cancel" },
-  ]);
+  //   Alert.alert("Delete Image", "Remove the image for this room?", [
+  //    { text: "Delete", style: "destructive", onPress: confirmDelete },
+  //    { text: "Cancel", style: "cancel" },
+  //   ]);
+  DialogService.show({
+   model: 3,
+   title: "Delete Image",
+
+   desc: "Remove the image for this room?",
+   but1Text: "OK",
+   but1Func: () => {
+    confirmDelete();
+   },
+   but2Text: "Cancel",
+   but2Func: () => {
+    // openSettings();
+    DialogService.hide();
+   },
+  });
  };
 
  const confirmDelete = async () => {

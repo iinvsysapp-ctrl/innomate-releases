@@ -431,7 +431,7 @@ const TreeNode = ({
      setSheetMode("detail");
      setCreateContext(null);
     }}
-    fullHeight={sheetMode === "create" || !!sheetNode}
+    fullHeight={sheetMode === "create"} // ← taller for create form
    >
     {sheetMode === "create" && createContext ? (
      <CreateHierarchy

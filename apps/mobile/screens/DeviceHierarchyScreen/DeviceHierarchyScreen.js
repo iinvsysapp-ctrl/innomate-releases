@@ -46,8 +46,8 @@ import EditIconSVG from "../../assets/Svg/edit_svg";
 import { TAB_BAR_HEIGHT } from "../../Application_Configuration_Modules/common_constants";
 import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
-import { getImage } from "../../helper/imageStorage";
 import { frim_Update_Info_Handler } from "../../Application_Configuration_Modules/OTA/binFileDownload";
+import { getImage } from "../../helper/imageStorage";
 
 const DeviceHierarchyScreen = (props) => {
  const dispatch = useDispatch();
@@ -362,7 +362,12 @@ const DeviceHierarchyScreen = (props) => {
      <ImageBackground source={{ uri: imageUri }} style={styles.card} resizeMode="cover" />
     )}
     <View style={{ alignSelf: "center" }}>
-     <Text style={[styles.popUpTitle, { fontSize: 16, color: theme.colors.textSecondary }]}>
+     <Text
+      style={[
+       //  styles.popUpTitle,
+       { fontSize: 16, color: theme.colors.textSecondary, padding: 10 },
+      ]}
+     >
       {item?.name}
      </Text>
     </View>
@@ -812,7 +817,7 @@ const DeviceHierarchyScreen = (props) => {
           onPress={handleShowPopup}
           style={styles.chooseHierarchyView}
          >
-          <Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
+          <Text style={[styles.chooseHierarchyText, { textAlign: "center", width: 100 }]}>
            Select {hierarchyLevel[hierarchyStage]} +
           </Text>
          </TouchableOpacity>
@@ -844,7 +849,7 @@ const DeviceHierarchyScreen = (props) => {
            >
             <Text
              numberOfLines={1}
-             style={{ textAlign: "center", color: theme.colors.textSecondary }}
+             style={{ textAlign: "center", color: theme.colors.textSecondary, width: 100 }}
             >
              {item?.name}
             </Text>
