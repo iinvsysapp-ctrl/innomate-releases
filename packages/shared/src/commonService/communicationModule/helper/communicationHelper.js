@@ -29,9 +29,7 @@ import {
 import { sendSocketIOMessage } from "../../messageTransfer/sendSocketIOMessage";
 import { setConnection, setLoader, setPeriodicData, store } from "../../redux";
 import { appid_availability } from "./communicationAppIdHelper";
-import {
-	initial_ServerConnection_Data1,
-} from "./communicationCallback";
+import { initial_ServerConnection_Data1 } from "./communicationCallback";
 import { SERVER } from "./communicationConfig";
 
 let eventQueue1 = [];
@@ -608,7 +606,7 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 			case 13:
 				PeriodicData = {
 					...PeriodicData,
-					1: {
+					0: {
 						room_temp: isFinite(data.data.room_temp)
 							? parseFloat((parseFloat(data.data.room_temp) / 1000).toFixed(2))
 							: 0,

@@ -309,35 +309,6 @@ const PanelInfoUpdate = async (panelDetails) => {
 		appEventEmitter.emit("panel_info", panelDetails);
 		setTempPanel_Info(panelDetails);
 
-		if (pairedSerialNo?.hardware_type == "9") {
-			const { frame, data, trancact } = await queryThermoSettings();
-			const isReactNative =
-				typeof navigator !== "undefined" && navigator.product === "ReactNative";
-			if (isReactNative) {
-				appEventEmitter.emit(
-					"SendBLEMessage",
-					frame,
-					panelDetails?.serialNo,
-					undefined,
-					undefined,
-					undefined,
-					84,
-					trancact,
-					data,
-				);
-			} else {
-				sendSocketIOMessage(
-					frame,
-					panelDetails?.serialNo,
-					undefined,
-					undefined,
-					undefined,
-					84,
-					trancact,
-					data,
-				);
-			}
-		}
 		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, pairedSerialNo?.hardware_type);
 	}
 
