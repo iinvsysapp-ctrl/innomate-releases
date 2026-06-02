@@ -6,9 +6,11 @@ import { saveConsole } from "../applicationLog";
 import {
 	CONSOLE_MODE,
 	DEFAULT_LIGHT_DIMMER,
+	DEVICE_TYPE,
 	LIGHT_DIMMER,
 	LOG_TYPE,
 	MODULE_NUMBER,
+	SWITCH_TYPE,
 } from "../commonConfiguration/commonConstants";
 import { DialogService } from "../commonDialogService";
 import {
@@ -261,45 +263,13 @@ const Periodic_SetMsg = async (panel_info, serial_no, productId) => {
 		saveConsole("ERROR IN SENDING MSG 49", JSON.stringify(e), "", "");
 	}
 };
+
 const dimerControlUpdateFromDevice = (data) => {
-	// const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
-	// const settings_Switches = { ...prevSettingInfo?.settings_Switches };
-
-	// const serialNo = data.serial_no;
-	// const relayId = String(data.rly_id); // ensure same type
-
-	// if (!settings_Switches?.[serialNo]) return;
-
-	// settings_Switches[serialNo] = {
-	// 	...settings_Switches[serialNo],
-	// 	switches: settings_Switches[serialNo]?.switches.map((switchItem) =>
-	// 		switchItem.switch_id == relayId && switchItem?.is_dimmer_supported
-	// 			? {
-	// 					...switchItem,
-	// 					current_level: data?.current_level,
-	// 			  }
-	// 			: switchItem,
-	// 	),
-	// };
-
-	// store.dispatch(settingInfoUpdate(settings_Switches));
-	// setQueryDimmerControlValue(data);
-
-	// const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
-	// const settings_Switches = { ...prevSettingInfo?.settings_Switches };
-
 	const serialNo = data.serial_no;
-	const relayId = String(data.rly_id); // ensure same type
-
-	// const prevDevice = settings_Switches?.[serialNo];
-	// if (!prevDevice) return;
+	const relayId = String(data.rly_id);
 	const deviceDetails_editedData = {
 		current_level: data?.current_level,
 	};
-
-	// const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
-	// 	sw.switch_id == relayId ? { ...sw, ...deviceDetails_editedData } : sw,
-	// );
 
 	let updateData = {
 		serial_no: serialNo,
@@ -1248,6 +1218,35 @@ const offline_index_sync_wait1 = async (data1) => {
 	}
 };
 
+/**
+ * Filters switch types based on required switch type(s)
+ * @param {Array} allSwitches - All available switch type objects
+ * @param {string|string[]|null|undefined} requiredSwitchType - Single or multiple switch types to filter by
+ * @returns {Array} - Filtered array with matched switches or all switches if no match
+ */
+const getFilteredSwitchType = (allSwitches = [], requiredTypes) => {
+	if (!Array.isArray(allSwitches) || !allSwitches.length) return [];
+	if (!requiredTypes?.length) return allSwitches;
+
+	const typeSet = new Set(requiredTypes);
+	const matched = allSwitches.filter(({ switch_type }) => typeSet.has(switch_type));
+
+	return matched.length ? matched : allSwitches;
+};
+
+const SWITCH_TYPE_MAP = {
+	[DEVICE_TYPE.DIMMER]: [SWITCH_TYPE.LIGHT_DIMMER, SWITCH_TYPE.FAN_CONTROL],
+	[DEVICE_TYPE.SMAMP_MAX]: [SWITCH_TYPE.SMAMPMAX],
+	[DEVICE_TYPE.SMAZER]: [SWITCH_TYPE.SMAZER],
+	[DEVICE_TYPE.SZEPHYR]: [SWITCH_TYPE.SZEPHYR],
+	[DEVICE_TYPE.IR_SENSOR]: [SWITCH_TYPE.IR_TELEVISION, SWITCH_TYPE.IR_AIR_CONDITIONER],
+	[DEVICE_TYPE.MOTION_SENSOR]: [SWITCH_TYPE.MOTION_SENSOR],
+	[DEVICE_TYPE.MULTI_SENSOR]: [SWITCH_TYPE.MULTI_SENSOR],
+	[DEVICE_TYPE.WATER_SENSOR]: [SWITCH_TYPE.WATER_LEVEL],
+};
+
+const getRequiredSwitchTypes = (type) => SWITCH_TYPE_MAP[type] ?? null;
+
 export {
 	PanelInfoUpdate,
 	deviceLoadingControl_Panel,
@@ -1262,4 +1261,6 @@ export {
 	getEnrgId,
 	panelSettingsUpdate1,
 	offline_index_sync_wait1,
+	getFilteredSwitchType,
+	getRequiredSwitchTypes,
 };
