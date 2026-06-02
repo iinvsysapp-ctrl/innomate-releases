@@ -186,8 +186,6 @@ const SwitchScheduleComponent = (props) => {
 		energy_id != "" &&
 		energy_id != "undefined";
 
-	const showOnOff = !(productId == "9" && selectedSwitch?.onOff === undefined);
-
 	const baseMenu = getMenuConfig(productId);
 
 	const menuConfig =
@@ -209,7 +207,6 @@ const SwitchScheduleComponent = (props) => {
 
 	// Node type (thermostat check)
 	const isThermostat = productId == "9";
-	const pendingSettings = useSelector((state) => state.ui_state.pendingSetting);
 
 	// Slider connectivity — thermostat has its own 5-step slider; keep same logic otherwise
 	const isValidSwitchType = [LIGHT_DIMMER, FAN_CONTROL, THERMOSTAT].includes(
@@ -218,7 +215,8 @@ const SwitchScheduleComponent = (props) => {
 
 	const isValidRole = [1, 2].includes(Number(props?.devRole)) || props?.devRole == null;
 	let showOnoff = !isThermostat ? onOffStatus : true;
-	const sliderConnectivity = connectivity && showOnoff && isValidSwitchType && isValidRole;
+	const sliderConnectivity =
+		connectivity && !loadingStatus && showOnoff && isValidSwitchType && isValidRole;
 
 	const RegistrationvalidationSchema = Yup.object().shape({
 		switch_name: Yup.string()
@@ -913,7 +911,11 @@ const SwitchScheduleComponent = (props) => {
 							theme={theme}
 							toggleFadeAnim={toggleFadeAnim}
 							sliderConnectivity={sliderConnectivity}
-							onTempBadgePress={() => setSetTempModalVisible(true)}
+							onTempBadgePress={() => {
+								if (sliderConnectivity) {
+									setSetTempModalVisible(true);
+								}
+							}}
 							sensType={sense_type}
 							switch_index={switch_index}
 						/>
@@ -997,6 +999,8 @@ const SwitchScheduleComponent = (props) => {
 									settingsDetails={settingsDetails}
 									serial_no={props.serial_no}
 									switchData={panelInfo?.switches?.[switch_index]}
+									connectivity={sliderConnectivity}
+									deviceId={props.associativeDevice?.device_Id}
 								/>
 							)}
 
