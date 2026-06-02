@@ -373,6 +373,15 @@ export const encodeMessageSwitch = async (data) => {
 			metadata.push(msg_id);
 			metadata.push(msg_len_in_word);
 			break;
+		// case "Periodic_notify_set_msg":
+		// 	var payload = await Periodic_notify_set_msg_func(data);
+		// 	var msg_id = 49;
+		// 	msg_id = await mergeBit(data.setorquery, msg_id, 7);
+		// 	var msg_len_in_word = payload.length / length_in_word;
+		// 	metadata.push(msg_id);
+		// 	metadata.push(msg_len_in_word);
+		// 	break;
+
 		case "Periodic_notify_set_msg":
 			var payload = await Periodic_notify_set_msg_func(data);
 			var msg_id = 49;

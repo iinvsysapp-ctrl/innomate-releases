@@ -1,11 +1,3 @@
-// ─── ONLY CHANGES from original SwitchScheduleComponent ──────────────────────
-// 1. Import IRRemoteModal
-// 2. Add [irModalVisible, setIrModalVisible] state
-// 3. IR button renders only when irsupport == 1 (replaces old static IR_ControlSvg view)
-// 4. <IRRemoteModal> added at the bottom of the main return, above FAB
-// Everything else is UNTOUCHED.
-// ─────────────────────────────────────────────────────────────────────────────
-
 import {
 	SafeAreaView,
 	View,
@@ -76,9 +68,11 @@ import {
 	updatePanelInfo,
 	apiService,
 	hasSpecialChar,
-	DialogService,
 	setSettingsInfo,
 	SETTINGS_KEY,
+	DialogService,
+	getFilteredSwitchType,
+	getRequiredSwitchTypes,
 } from "@packages/shared";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
 import ActiveTodayCard from "../../../components/switchInfoScreen/ActiveTodayCard.js";
@@ -104,6 +98,7 @@ import MotionSensorCard from "../../../components/switchInfoScreen/motionSensorC
 import MultiSensorCard from "../../../components/switchInfoScreen/multiSensorCard.js";
 import { MOBILE_SCREEN_PADDING } from "../../../utils/Utils.js";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing.js";
+import { DEVICE_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants.js";
 
 // ═════════════════════════════════════════════════════════════════════════════
 //  MAIN COMPONENT
@@ -134,6 +129,8 @@ const SwitchScheduleComponent = (props) => {
 	const [dimmerValue, setDimmerValue] = useState(
 		selectedSwitch?.current_level ?? DEFAULT_LIGHT_DIMMER,
 	);
+
+	console.log("selectedSwitch?.current_level", JSON.stringify(selectedSwitch));
 
 	// ── NEW STATE: IR modal visibility ────────────────────────────────────────
 	const [irModalVisible, setIrModalVisible] = useState(false);
@@ -645,7 +642,24 @@ const SwitchScheduleComponent = (props) => {
 				const bc = br.data?.data;
 				bc.push(selectedSwitch?.switch_name);
 				setDeviceLocationBreadCrumb(bc);
-				setFilterList([...res.data.SwitchTypes]);
+				const requiredTypes =
+					productId == "5" && selectedSwitch?.is_dimmer_supported
+						? getRequiredSwitchTypes(DEVICE_TYPE.DIMMER)
+						: panelInfo?.switches?.[switch_index]?.is_sense_sup &&
+						  panelInfo?.switches?.[switch_index]?.sense_type?.includes(3)
+						? getRequiredSwitchTypes(DEVICE_TYPE.IR_SENSOR)
+						: panelInfo?.switches?.[switch_index]?.is_sense_sup &&
+						  panelInfo?.switches?.[switch_index]?.sense_type?.includes(2)
+						? getRequiredSwitchTypes(DEVICE_TYPE.MOTION_SENSOR)
+						: panelInfo?.switches?.[switch_index]?.is_sense_sup &&
+						  panelInfo?.switches?.[switch_index]?.sense_type?.includes(4)
+						? getRequiredSwitchTypes(DEVICE_TYPE.MULTI_SENSOR)
+						: panelInfo?.switches?.[switch_index]?.is_sense_sup &&
+						  panelInfo?.switches?.[switch_index]?.sense_type?.includes(1)
+						? getRequiredSwitchTypes(DEVICE_TYPE.WATER_SENSOR)
+						: null;
+
+				setFilterList(getFilteredSwitchType(res?.data?.SwitchTypes, requiredTypes));
 				setLoader(false);
 				setShowMenu(false);
 			}
@@ -1031,6 +1045,33 @@ const SwitchScheduleComponent = (props) => {
 										hpFromPx={hpFromPx}
 										rfFromPx={rfFromPx}
 										isTablet={isTablet}
+										onPress={async () => {
+											if (item.appid == props.appid) {
+												await props?.setOnCreate(false);
+												await props?.schedule_edit(item, true);
+												await props?.setScheduleType(item.endAction ? "OFF" : "ON");
+												setSchedulePopUp(true);
+											} else toastShow(Globalstrings.CanModifyOtherUserSchedule);
+										}}
+										onToggle={async () => {
+											if (item.appid == props.appid)
+												handleToggleSwitch(item.hh, item.mm, index, item.toggle, item);
+											else toastShow(Globalstrings.CanModifyOtherUserSchedule);
+										}}
+										onDelete={async () => {
+											if (props?.devRole == null && item.appid != null) {
+												DialogService.show({
+													model: 3,
+													title: "Delete Schedule",
+													desc: "Are you sure you want to delete this schedule?",
+													but1Text: "Cancel",
+													but2Text: "Delete",
+													but1Func: () => {},
+													but2Func: () => handleDelete(item.index, item.id),
+												});
+											} else toastShow(Globalstrings.CanModifyOtherUserSchedule);
+										}}
+										access={props?.devRole}
 									/>
 
 									{filteredSchedule.length === 0 ? (

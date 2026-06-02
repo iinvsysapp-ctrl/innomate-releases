@@ -359,7 +359,7 @@ const SettingConfiguration = () => {
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection[serial_no]?.connection,
 	);
-	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
+	const settingsDetails = useSelector((state) => state.settings_state?.settings_data?.[serial_no]);
 	// console.log("settingsDetails", JSON.stringify(settingsDetails));
 
 	const panel_details = useSelector((state) => state.deviceDetails_state.panel_info[serial_no]);

@@ -16,6 +16,8 @@ const BreadcrumbWithFilter = ({ breadcrumb = [], theme }) => {
 			paddingHorizontal: 16,
 			paddingVertical: 10,
 			gap: 3,
+			flexWrap: "wrap",
+			width: "75%",
 		},
 		breadcrumbText: {
 			fontSize: rfFromPx(12),

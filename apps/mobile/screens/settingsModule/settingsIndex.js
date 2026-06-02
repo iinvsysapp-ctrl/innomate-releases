@@ -21,6 +21,8 @@ import {
 	setRouter_status,
 	elementProps,
 	saveConsole,
+	setTransaction_info,
+	setFactoryParams,
 	DialogService,
 } from "@packages/shared";
 
@@ -550,6 +552,8 @@ const SettingsIndex = (props) => {
 
 	const hideResetDialog = () => {
 		setShowResetAlert(false);
+		setTransaction_info({});
+		setFactoryParams({});
 	};
 
 	const handleRemoveItem = () => {

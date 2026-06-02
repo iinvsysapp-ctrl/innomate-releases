@@ -69,6 +69,7 @@ let UserMonitor = false;
 let socketInfo = null;
 let factoryResetParams = {};
 let thermoSettingsPayload = {};
+let statisticsFilterData = "";
 let settingsInfo = {};
 
 export const getThermoSettingsPayload = () => {
@@ -664,3 +665,13 @@ export const setFactoryParams = (data) => {
 export const getFactoryParams = () => {
 	return factoryResetParams;
 };
+
+const setStatisticsFilterData = (data) => {
+	statisticsFilterData = data;
+};
+
+const getStatisticsFilterData = () => {
+	return statisticsFilterData;
+};
+
+export { setStatisticsFilterData, getStatisticsFilterData };
