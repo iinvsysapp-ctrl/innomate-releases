@@ -27,6 +27,7 @@ import com.facebook.react.modules.core.DeviceEventManagerModule;
 
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -110,6 +111,7 @@ public class NetworkStatusModule extends ReactContextBaseJavaModule {
     private volatile boolean lastInternet     = false;
     private volatile boolean lastWifiInternet = false;
     private volatile String  lastType         = "none";
+    private volatile String  lastSSID         = null;
 
     public NetworkStatusModule(ReactApplicationContext reactContext) {
         super(reactContext);
@@ -404,7 +406,7 @@ public class NetworkStatusModule extends ReactContextBaseJavaModule {
         cachedSSID = null;
         // Reset dedup state so the next subscription fires a fresh initial event
         lastWifi = false; lastInternet = false;
-        lastWifiInternet = false; lastType = "none";
+        lastWifiInternet = false; lastType = "none"; lastSSID = null;
     }
 
     /**
@@ -437,6 +439,7 @@ public class NetworkStatusModule extends ReactContextBaseJavaModule {
             boolean internet    = false;
             boolean wifiInternet = false;
             String  type        = "none";
+            String  ssid        = cachedSSID; // volatile read; proxy for SSID dedup
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 for (Network n : cm.getAllNetworks()) {
@@ -462,9 +465,13 @@ public class NetworkStatusModule extends ReactContextBaseJavaModule {
                 }
             }
 
-            // Deduplicate — skip if all four key values are unchanged
+            // Deduplicate — skip if nothing changed, including SSID.
+            // SSID must be in the check: onCapabilitiesChanged can populate cachedSSID
+            // after the first doEmit() already fired, and without this guard the SSID
+            // update would be silently dropped.
             if (wifi == lastWifi && internet == lastInternet
-                    && wifiInternet == lastWifiInternet && type.equals(lastType)) {
+                    && wifiInternet == lastWifiInternet && type.equals(lastType)
+                    && Objects.equals(ssid, lastSSID)) {
                 Log.d(TAG, "doEmit: no change, skipping");
                 return;
             }
@@ -473,6 +480,7 @@ public class NetworkStatusModule extends ReactContextBaseJavaModule {
             lastInternet     = internet;
             lastWifiInternet = wifiInternet;
             lastType         = type;
+            lastSSID         = ssid;
 
             ctx.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)
                .emit(EVENT_NETWORK_CHANGED, buildCurrentStatus());
