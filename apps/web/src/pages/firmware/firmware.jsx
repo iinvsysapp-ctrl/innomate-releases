@@ -1,4 +1,11 @@
-import { apiService, ArrowIcon, elementProps, FirmwareUptoDateSVG, sendFirmwareScheduledTimeToDevice,useTheme } from "@packages/shared";
+import {
+	apiService,
+	ArrowIcon,
+	elementProps,
+	FirmwareUptoDateSVG,
+	sendFirmwareScheduledTimeToDevice,
+	useTheme,
+} from "@packages/shared";
 import { useEffect, useState } from "react";
 
 const Firmware_Screen = () => {
@@ -32,7 +39,7 @@ const Firmware_Screen = () => {
 		if (Array.isArray(deviceArray) && deviceArray.length !== 0) {
 			const updatedDeviceArray = deviceArray.map((device) => {
 				const matchedDevice = associative_devices_Array.find(
-					(assoc) => assoc.serial_no === device?.deviceId
+					(assoc) => assoc.serial_no === device?.deviceId,
 				);
 				if (matchedDevice?.cur_firm_vrs) {
 					setCurr_firm_ver((prev) => [...prev, matchedDevice.cur_firm_vrs]);
@@ -70,8 +77,6 @@ const Firmware_Screen = () => {
 	const scheduleFirmwareUpdate = async (time) => {
 		// if (access == null || access == "1") {
 		// let serial_Array = devicesToUpdate.map((device) => device.deviceId);
-		// await room_Join(serial_Array);
-		// allowToListenFunc(true);
 		devicesToUpdate.forEach((device) => {
 			const serial_no = device?.deviceId;
 			const app_id = device?.app_id;
@@ -87,7 +92,7 @@ const Firmware_Screen = () => {
 				time == "Now" ? 0 : 1,
 				url,
 				url_length,
-				bin_file_size
+				bin_file_size,
 			);
 		});
 		// } else {
@@ -102,22 +107,26 @@ const Firmware_Screen = () => {
 				<div className="flex flex-row items-start gap-3">
 					<button
 						className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
-						 style={{
+						style={{
 							border: `1px solid ${theme.colors.textSecondary}`,
 							backgroundColor: theme.colors.card1,
 						}}
 						onClick={() => window.history.back()}
 						{...elementProps("Firmware_BackButton")}
 					>
-						<ArrowIcon color={theme.colors.textPrimary}/>
+						<ArrowIcon color={theme.colors.textPrimary} />
 					</button>
 					<div className="flex flex-col">
-						<h2 className="text-[22px] font-bold leading-tight"
-						 style={{ color: theme.colors.textPrimary }}>
+						<h2
+							className="text-[22px] font-bold leading-tight"
+							style={{ color: theme.colors.textPrimary }}
+						>
 							{"Firmware Update"}
 						</h2>
-						<p className="max-[800px]:hidden text-[13px]  mt-0.5"
-						style={{ color: theme.colors.textSecondary }}>
+						<p
+							className="max-[800px]:hidden text-[13px]  mt-0.5"
+							style={{ color: theme.colors.textSecondary }}
+						>
 							Manage and update firmware for your connected devices across the building.
 						</p>
 					</div>
@@ -144,16 +153,17 @@ const Firmware_Screen = () => {
 								key={device?.deviceId || idx}
 								className="flex flex-col gap-3 px-5 py-4 bg-white rounded-xl"
 								style={{
-									backgroundColor: theme.colors.card1
+									backgroundColor: theme.colors.card1,
 								}}
 							>
 								<div className="flex flex-col gap-1 flex-1">
-									<p className="text-[14px] text-[#323232] m-0"
-										style={{ color: theme.colors.textSecondary }}>
+									<p
+										className="text-[14px] text-[#323232] m-0"
+										style={{ color: theme.colors.textSecondary }}
+									>
 										Name: <span className="font-medium">{device?.name}</span>
 									</p>
-									<p className="text-[14px]  m-0"
-										style={{ color: theme.colors.textSecondary }}>
+									<p className="text-[14px]  m-0" style={{ color: theme.colors.textSecondary }}>
 										Current Firmware Version: <span className="font-medium">{curr_firm_ver[idx]}</span>
 									</p>
 								</div>
@@ -161,21 +171,31 @@ const Firmware_Screen = () => {
 						))}
 					</div>
 					<div className="flex self-center items-center gap-3 w-[50%] justify-center mt-10">
-						<p className="flex text-center text-[12px]" style={{ color: theme.colors.textSecondary }}>
-							<span className="font-semibold mr-1" style={{ color: theme.colors.primaryBrand }}>Note:</span>
-							Firmware update will be triggered only for devices with active connectivity. Devices without connectivity will not be updated.
+						<p
+							className="flex text-center text-[12px]"
+							style={{ color: theme.colors.textSecondary }}
+						>
+							<span className="font-semibold mr-1" style={{ color: theme.colors.primaryBrand }}>
+								Note:
+							</span>
+							Firmware update will be triggered only for devices with active connectivity. Devices
+							without connectivity will not be updated.
 						</p>
 					</div>
 				</div>
 			) : (
 				<div className="flex flex-col flex-1 items-center justify-center">
 					<FirmwareUptoDateSVG />
-					<p className="max-[800px]:hidden text-[13px] mt-0.5"
-						style={{ color: theme.colors.textSecondary }}>
+					<p
+						className="max-[800px]:hidden text-[13px] mt-0.5"
+						style={{ color: theme.colors.textSecondary }}
+					>
 						Your device is up to date.
 					</p>
-					<p className="max-[800px]:hidden text-[13px] mt-0.5"
-					style={{ color: theme.colors.textSecondary }}>
+					<p
+						className="max-[800px]:hidden text-[13px] mt-0.5"
+						style={{ color: theme.colors.textSecondary }}
+					>
 						Check again later for new firmware improvements.
 					</p>
 				</div>

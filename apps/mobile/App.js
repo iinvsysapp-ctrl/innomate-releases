@@ -737,7 +737,7 @@ const App = () => {
 
 	useEffect(() => {
 		NotificationHandler();
-		socketIntialize_Func();
+		// socketIntialize_Func();
 		// common socket initial module need to work
 		socketioIntialize_Func();
 		// Listen for multi-session termination event to force logout

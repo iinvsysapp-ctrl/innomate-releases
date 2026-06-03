@@ -29,9 +29,7 @@ import {
 import { sendSocketIOMessage } from "../../messageTransfer/sendSocketIOMessage";
 import { setConnection, setLoader, setPeriodicData, store } from "../../redux";
 import { appid_availability } from "./communicationAppIdHelper";
-import {
-	initial_ServerConnection_Data1,
-} from "./communicationCallback";
+import { initial_ServerConnection_Data1 } from "./communicationCallback";
 import { SERVER } from "./communicationConfig";
 
 let eventQueue1 = [];
@@ -83,16 +81,8 @@ const setconnectionCommonFunc1 = async (
 	updateAllDeviceStatus,
 	isListenerActive,
 ) => {
-	// let {
-	// 	data,
-	// 	getLatestState,
-	// 	loginState,
-	// 	setAllDevices,
-	// 	updateAllDeviceStatus,
-	// 	isListenerActive,
-	// } = eventData;
 	let associative_devices = await getAllDeviceList();
-	console.log(associative_devices, "associative_devices");
+
 	if (!associative_devices?.length) {
 		const deviceData = await getDeviceDataFromURL();
 		if (!deviceData) {
@@ -103,9 +93,9 @@ const setconnectionCommonFunc1 = async (
 		setAllDevicesList(associative_devices);
 	}
 	saveConsole(
-		// LOG_TYPE[0],
-		// CONSOLE_MODE.COMMUNICATION,
-		// MODULE_NUMBER.communication + 0,
+		LOG_TYPE[0],
+		CONSOLE_MODE.COMMUNICATION,
+		MODULE_NUMBER.communication + 0,
 		"ENTERING SETCONNECTION" + JSON.stringify(data) + JSON.stringify(associative_devices),
 	);
 	try {
@@ -147,11 +137,7 @@ const setconnectionCommonFunc1 = async (
 
 						if (data.data) {
 							deviceLoadingControl_Panel(data.serial_no, data.data, undefined, "setconnectionFunc");
-							console.log(
-								associative_devices[index].token_key,
-								associative_devices[index].app_id,
-								"deviceLoadingControl_Panel",
-							);
+
 							if (associative_devices[index].token_key && associative_devices[index].app_id) {
 								let associative_devices_latest = await getAllDeviceList();
 								saveConsole("setconnectionFunc ALLDEVICE LIST", associative_devices_latest);
@@ -212,7 +198,7 @@ const setconnectionCommonFunc1 = async (
 							};
 
 							store.dispatch(setPeriodicData(final));
-							EventEmitter.emit("periodic_data_reset", data?.serial_no);
+							appEventEmitter.emit("periodic_data_reset", data?.serial_no);
 							if (associative_devices[index]?.product_id === "5") {
 								reset_periodic_electrical_data1_ProductType_five(
 									data?.serial_no,

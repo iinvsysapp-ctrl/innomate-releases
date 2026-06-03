@@ -47,6 +47,8 @@ import {
 	uploadFilesApi,
 	logs,
 	DialogService,
+	socketioEmit_Events,
+	socketio_room_Join,
 } from "@packages/shared";
 import { BASEURL_COMMON } from "../api/base_url";
 import Globalstrings from "../Localisation/Localisation.js";
@@ -59,10 +61,6 @@ import {
 } from "../../constants.js";
 import LocalStrings from "../../config/localization.js";
 import EventEmitter from "react-native-eventemitter";
-import {
-	createSocket,
-	socketDisconnect,
-} from "../Pairing_Communication_Module/Communication_Module/socketIo/socketio";
 import {
 	decode,
 	deviceVersionUpdateAPI,
@@ -3848,7 +3846,7 @@ const localsetConnectionFunc2 = async (eventData) => {
 							current_data?.connection,
 						);
 						if (data.data) {
-							await socketDisconnect(data?.serial_no);
+							socketioEmit_Events(data?.serial_no, "9");
 							device_connection_table(
 								{
 									conn_sts_time: Math.round(new Date().getTime() / 1000),
@@ -3892,7 +3890,7 @@ const localsetConnectionFunc2 = async (eventData) => {
 							setAuthStatus(data?.serial_no, 0);
 							EventEmitter.emit("periodic_data_reset", data?.serial_no);
 							//  reset_periodic_electrical_data1(data?.serial_no, getLatestState, setAllDevices);
-							await createSocket(data?.serial_no, false);
+							await socketio_room_Join([data?.serial_no]);
 							ota_connectionLostUpdate();
 							device_app_disconnect({
 								serial_no: data?.serial_no,

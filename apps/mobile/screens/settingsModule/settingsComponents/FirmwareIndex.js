@@ -10,13 +10,14 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useResponsive } from "../../../config/responsiveConvert";
 import ButtonComponent from "../../../components/btn_Component";
 import EventEmitter from "react-native-eventemitter";
-import { allowToListenFunc, room_Join } from "../../../InstantSocket/InstantSocketIntialize";
 import {
 	apiService,
 	useTheme,
 	elementProps,
 	getAllDeviceList,
 	setAllDevicesList,
+	socketio_room_Join,
+	socketio_allowToListenFunc,
 } from "@packages/shared";
 import FirmwareUptoDateSVG from "../settingsAssets/FirmwareUptoDateSVG";
 import HeaderComponent from "../../../components/header_component";
@@ -112,8 +113,8 @@ const FirmwareIndex = (props) => {
 	const scheduleFirmwareUpdate = async (time) => {
 		// if (access == null || access == "1") {
 		let serial_Array = devicesToUpdate.map((device) => device.deviceId);
-		await room_Join(serial_Array);
-		allowToListenFunc(true);
+		await socketio_room_Join(serial_Array);
+		socketio_allowToListenFunc(true);
 		devicesToUpdate.forEach((device) => {
 			const serial_no = device?.deviceId;
 			const app_id = device?.app_id;

@@ -35,7 +35,6 @@ import {
 	getlastSchedule_Synced,
 	createNotify,
 	toastSuccess,
-	ensureRoomJoined,
 	setAllDevicesList,
 	ENERGY,
 	updateDeviceSettings,
@@ -53,6 +52,7 @@ import {
 	elementProps,
 	getMenuConfig,
 	DialogService,
+	socketio_room_Join,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import {
@@ -448,7 +448,7 @@ export default function SwitchInfoScreen() {
 				setAllDevicesList([data]);
 			}
 			setPageLoading(false);
-			await ensureRoomJoined(serial_no);
+			await socketio_room_Join([serial_no]);
 		};
 		init();
 	}, [serial_no, switch_id]);

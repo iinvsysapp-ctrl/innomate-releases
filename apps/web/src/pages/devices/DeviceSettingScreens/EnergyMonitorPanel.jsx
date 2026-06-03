@@ -8,10 +8,10 @@ import {
 	useTheme,
 	apiService,
 	elementProps,
+	socketioEmit_Events,
 } from "@packages/shared";
 import { toastShow } from "@packages/shared/src/commonService/toast";
 import { PRODUCT_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
-import { socketEmit_Events } from "../../../InstantSocket/InstantSocketIntialize";
 import { FONT } from "../../../config/fontConfig";
 
 const EnergyMonitorPanel = ({
@@ -113,8 +113,7 @@ const EnergyMonitorPanel = ({
 
 					showToast("Energy Monitor setting updated successfully!", "success");
 					toastShownRef.current = true;
-
-					socketEmit_Events(
+					socketioEmit_Events(
 						{
 							product_type: PRODUCT_TYPE,
 							serial_no: serial_no,
