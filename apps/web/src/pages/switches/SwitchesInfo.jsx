@@ -766,10 +766,10 @@ export default function SwitchInfoScreen() {
 		setIsProcessing(true);
 		refreshAnalytics(getUserBasedPayload());
 		appEventEmitter.on("refresh_analytics_update_status", scheduleRefresh);
-		appEventEmitter.on("dimmer_control_update", dimmerControlUpdate);
+		// appEventEmitter.on("dimmer_control_update", dimmerControlUpdate);
 		return () => {
 			appEventEmitter.off("refresh_analytics_update_status", scheduleRefresh);
-			appEventEmitter.off("dimmer_control_update", dimmerControlUpdate);
+			// appEventEmitter.off("dimmer_control_update", dimmerControlUpdate);
 			clearTimeout(refreshTimerRef.current);
 		};
 	}, []);

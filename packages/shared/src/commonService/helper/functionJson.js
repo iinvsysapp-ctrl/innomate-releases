@@ -300,6 +300,10 @@ const productTypeDataMap = {
 			setorquery: 0,
 			message: "lock_mode",
 		},
+		{
+			setorquery: 0,
+			message: "dimmer_fan_control_feature",
+		},
 	],
 	6: [
 		{

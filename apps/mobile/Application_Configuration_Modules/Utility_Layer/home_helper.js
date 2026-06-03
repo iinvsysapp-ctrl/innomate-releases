@@ -25,7 +25,6 @@ import {
 	setDeviceTimeZone,
 	setDimmerControlValue,
 	getDimmerControlValue,
-	setQueryDimmerControlValue,
 	app_id_encode,
 	appid_status_query,
 	authenticationVerify,
