@@ -14,6 +14,7 @@
 		0D071F8524AF42D093246473 /* Montserrat-Italic-VariableFont_wght.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B7CDE4B7144345A59D7D19B6 /* Montserrat-Italic-VariableFont_wght.ttf */; };
 		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
+		AABB001100AABB0011000001 /* NetworkStatusModule.m in Sources */ = {isa = PBXBuildFile; fileRef = AABB001100AABB0011000002 /* NetworkStatusModule.m */; };
 		1537D4504E3045A295EA8A22 /* Apercu Pro Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = ACADD971C536431387283CBE /* Apercu Pro Regular.ttf */; };
 		181D0987E46D4A72883C47ED /* Lato-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8D512876089E434A909EB64F /* Lato-Regular.ttf */; };
 		1CA62E06C440465481B40A7D /* OpenSans-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7159668103574C688CB3083B /* OpenSans-Light.ttf */; };
@@ -87,6 +88,8 @@
 		13B07F961A680F5B00A75B9A /* Geezer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Geezer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = Geezer/AppDelegate.h; sourceTree = "<group>"; };
 		13B07FB01A68108700A75B9A /* AppDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = Geezer/AppDelegate.mm; sourceTree = "<group>"; };
+		AABB001100AABB0011000003 /* NetworkStatusModule.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = NetworkStatusModule.h; path = Geezer/NetworkStatusModule.h; sourceTree = "<group>"; };
+		AABB001100AABB0011000002 /* NetworkStatusModule.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = NetworkStatusModule.m; path = Geezer/NetworkStatusModule.m; sourceTree = "<group>"; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = Geezer/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = Geezer/Info.plist; sourceTree = "<group>"; };
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = Geezer/main.m; sourceTree = "<group>"; };
@@ -230,6 +233,8 @@
 				7FABEB8F2837A6D800C9E7FB /* Geezer.entitlements */,
 				008F07F21AC5B25A0029DE68 /* main.jsbundle */,
 				13B07FAF1A68108700A75B9A /* AppDelegate.h */,
+				AABB001100AABB0011000003 /* NetworkStatusModule.h */,
+				AABB001100AABB0011000002 /* NetworkStatusModule.m */,
 				7F95E6322935F7BF0035F467 /* Native Permissions */,
 				7F7D33112859B2DF000C1F57 /* SSL */,
 				13B07FB01A68108700A75B9A /* AppDelegate.mm */,
@@ -809,6 +814,7 @@
 				7FD559672930E08B00F4B8B3 /* NativePermissions.swift in Sources */,
 				F25309B22D22D64500BD8C4D /* TcpSocketClient.m in Sources */,
 				13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */,
+				AABB001100AABB0011000001 /* NetworkStatusModule.m in Sources */,
 				7F3B97A3292BABDB00447A61 /* RCTAes.m in Sources */,
 				7F72F3C9286B0BFC0035C981 /* mCastBrowser.swift in Sources */,
 				13B07FC11A68108700A75B9A /* main.m in Sources */,
