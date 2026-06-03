@@ -539,7 +539,7 @@ const socketioListener = (socket) => {
    data: status?.connection,
    serial_no: status?.serial_no,
   };
-  socketInformation[serial_no] = status?.serial_no;
+  socketInformation[status?.serial_no] = status?.serial_no;
   serial_no_Local = status?.serial_no;
   saveConsole(
    LOG_TYPE[0],
@@ -792,6 +792,7 @@ const socketioEmit_Events = async (data, id) => {
     socketInformation.emit("message", data);
     break;
    case "9":
+    console.log("room data========> leave", JSON.stringify(socketInformation[data]));
     delete socketInformation[data];
     socketInformation.emit("leave", data);
     break;
@@ -806,6 +807,7 @@ const socketioEmit_Events = async (data, id) => {
 };
 
 const socketio_room_Join = async (Devices) => {
+ console.log("join room=========>");
  for (let i = 0; i < Devices.length; i++) {
   if (!socketInformation[Devices[i]]) {
    socketioEmit_Events(Devices[i], "7");
