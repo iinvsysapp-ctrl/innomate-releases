@@ -4696,55 +4696,55 @@ const getDeviceZone = async (payloadData) => {
 	}
 };
 
-const dimerControlUpdateFromDevice = (data) => {
-	// const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
-	// const settings_Switches = { ...prevSettingInfo?.settings_Switches };
+// const dimerControlUpdateFromDevice = (data) => {
+// 	// const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
+// 	// const settings_Switches = { ...prevSettingInfo?.settings_Switches };
 
-	// const serialNo = data.serial_no;
-	// const relayId = String(data.rly_id); // ensure same type
+// 	// const serialNo = data.serial_no;
+// 	// const relayId = String(data.rly_id); // ensure same type
 
-	// if (!settings_Switches?.[serialNo]) return;
+// 	// if (!settings_Switches?.[serialNo]) return;
 
-	// settings_Switches[serialNo] = {
-	// 	...settings_Switches[serialNo],
-	// 	switches: settings_Switches[serialNo]?.switches.map((switchItem) =>
-	// 		switchItem.switch_id == relayId && switchItem?.is_dimmer_supported
-	// 			? {
-	// 					...switchItem,
-	// 					current_level: data?.current_level,
-	// 			  }
-	// 			: switchItem,
-	// 	),
-	// };
+// 	// settings_Switches[serialNo] = {
+// 	// 	...settings_Switches[serialNo],
+// 	// 	switches: settings_Switches[serialNo]?.switches.map((switchItem) =>
+// 	// 		switchItem.switch_id == relayId && switchItem?.is_dimmer_supported
+// 	// 			? {
+// 	// 					...switchItem,
+// 	// 					current_level: data?.current_level,
+// 	// 			  }
+// 	// 			: switchItem,
+// 	// 	),
+// 	// };
 
-	// store.dispatch(settingInfoUpdate(settings_Switches));
-	// setQueryDimmerControlValue(data);
+// 	// store.dispatch(settingInfoUpdate(settings_Switches));
+// 	// setQueryDimmerControlValue(data);
 
-	// const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
-	// const settings_Switches = { ...prevSettingInfo?.settings_Switches };
+// 	// const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
+// 	// const settings_Switches = { ...prevSettingInfo?.settings_Switches };
 
-	const serialNo = data.serial_no;
-	const relayId = String(data.rly_id); // ensure same type
+// 	const serialNo = data.serial_no;
+// 	const relayId = String(data.rly_id); // ensure same type
 
-	// const prevDevice = settings_Switches?.[serialNo];
-	// if (!prevDevice) return;
-	const deviceDetails_editedData = {
-		current_level: data?.current_level,
-	};
+// 	// const prevDevice = settings_Switches?.[serialNo];
+// 	// if (!prevDevice) return;
+// 	const deviceDetails_editedData = {
+// 		current_level: data?.current_level,
+// 	};
 
-	// const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
-	// 	sw.switch_id == relayId ? { ...sw, ...deviceDetails_editedData } : sw,
-	// );
+// 	// const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
+// 	// 	sw.switch_id == relayId ? { ...sw, ...deviceDetails_editedData } : sw,
+// 	// );
 
-	let updateData = {
-		serial_no: serialNo,
-		relayId: relayId,
-		settings: { ...deviceDetails_editedData },
-	};
+// 	let updateData = {
+// 		serial_no: serialNo,
+// 		relayId: relayId,
+// 		settings: { ...deviceDetails_editedData },
+// 	};
 
-	store.dispatch(updateDeviceSettings(updateData));
-	setQueryDimmerControlValue(data);
-};
+// 	store.dispatch(updateDeviceSettings(updateData));
+// 	setQueryDimmerControlValue(data);
+// };
 
 export {
 	checkCertVersCompareAPI,
@@ -4797,6 +4797,6 @@ export {
 	deviceLoadingControl_Panel,
 	remove_device_func_panel,
 	getDeviceZone,
-	dimerControlUpdateFromDevice,
+	// dimerControlUpdateFromDevice,
 	binVersionNewAllUpdate,
 };
