@@ -288,7 +288,8 @@ export default function SwitchInfoScreen() {
 		[1, 2].includes(Number(deviceItem?.dev_role)) || deviceItem?.dev_role == null;
 	let showOnoff = !isThermostat ? onOffStatus : true;
 
-	const sliderConnectivity = connectivity && showOnoff && isValidSwitchType && isValidRole;
+	const sliderConnectivity =
+		connectivity && !isLoading && showOnoff && isValidSwitchType && isValidRole;
 	const switch_index = panelInfo?.switches?.findIndex(
 		(i) => i.switch_id === selectedSwitch?.switch_id,
 	);
@@ -1601,7 +1602,11 @@ export default function SwitchInfoScreen() {
 						activeMode={activeMode}
 						showMetrics={settingsDetails?.periodic_on_off}
 						settingsDetails={settingsDetails}
-						onTempBadgePress={() => setSetTempModalVisible(true)}
+						onTempBadgePress={() => {
+							if (sliderConnectivity) {
+								setSetTempModalVisible(true);
+							}
+						}}
 					/>
 
 					{SliderComponent}
@@ -1614,6 +1619,8 @@ export default function SwitchInfoScreen() {
 							serial_no={serial_no}
 							settingsDetails={settingsDetails}
 							switchData={panelInfo?.switches?.[switch_index]}
+							connectivity={sliderConnectivity}
+							deviceId={deviceData?.device_Id || deviceItem?.device_Id}
 						/>
 					)}
 
@@ -1808,6 +1815,7 @@ export default function SwitchInfoScreen() {
 				currentTemp={switchSetting?.setpoint_sts ?? 24}
 				theme={theme}
 				serial_no={serial_no}
+				deviceId={deviceItem?.device_Id}
 			/>
 		</div>
 	);
