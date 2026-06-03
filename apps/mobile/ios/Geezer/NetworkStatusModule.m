@@ -13,6 +13,11 @@ static NSTimeInterval     kProbeInterval = 3.0;   // re-probe cadence (s)
 static NSTimeInterval     kDebounceDelay = 0.25;  // 250 ms debounce window
 // ─────────────────────────────────────────────────────────────────────────────
 
+// CLLocationManagerDelegate conformance is declared in this class extension
+// (not in the public header) so the protocol is satisfied without exposing it.
+@interface NetworkStatusModule () <CLLocationManagerDelegate>
+@end
+
 @implementation NetworkStatusModule {
     // ── Path monitors ─────────────────────────────────────────────────────────
     nw_path_monitor_t  _allMonitor;   // watches every transport
@@ -45,8 +50,9 @@ static NSTimeInterval     kDebounceDelay = 0.25;  // 250 ms debounce window
     BOOL               _lastWifiInternet;
     NSString          *_lastType;
 
-    // ── SSID ──────────────────────────────────────────────────────────────────
+    // ── SSID + location permission ────────────────────────────────────────────
     NSString          *_cachedSSID;
+    CLLocationManager *_locationManager;  // requests WhenInUse auth for SSID access
 }
 
 RCT_EXPORT_MODULE()
@@ -93,6 +99,7 @@ RCT_EXPORT_METHOD(getConnectionStatus:(RCTPromiseResolveBlock)resolve
     [self startAllMonitor];
     [self startWifiMonitor];
     [self startProbeTimer];
+    [self requestLocationPermissionForSSID];
 }
 
 - (void)stopMonitoring {
@@ -304,6 +311,52 @@ RCT_EXPORT_METHOD(getConnectionStatus:(RCTPromiseResolveBlock)resolve
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+//  Location permission — required to read SSID on iOS 13+
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// iOS requires "WhenInUse" (or Always) location authorization before
+/// NEHotspotNetwork.fetchCurrent() returns a real SSID instead of nil.
+/// We request it here so the module is self-contained; if already granted
+/// we skip the dialog entirely.
+- (void)requestLocationPermissionForSSID {
+    CLAuthorizationStatus status = [CLLocationManager authorizationStatus];
+    if (status == kCLAuthorizationStatusAuthorizedWhenInUse ||
+        status == kCLAuthorizationStatusAuthorizedAlways) {
+        // Already granted — fetch SSID right away
+        [self fetchSSIDThenEmit];
+        return;
+    }
+    if (status != kCLAuthorizationStatusNotDetermined) {
+        // Denied or restricted — cannot request again; SSID stays nil
+        return;
+    }
+    // First time — show the system permission dialog (must be on main thread)
+    dispatch_async(dispatch_get_main_queue(), ^{
+        self->_locationManager = [[CLLocationManager alloc] init];
+        self->_locationManager.delegate = self;
+        [self->_locationManager requestWhenInUseAuthorization];
+    });
+}
+
+// Called on iOS 14+
+- (void)locationManagerDidChangeAuthorization:(CLLocationManager *)manager
+    API_AVAILABLE(ios(14.0)) {
+    if (manager.authorizationStatus == kCLAuthorizationStatusAuthorizedWhenInUse ||
+        manager.authorizationStatus == kCLAuthorizationStatusAuthorizedAlways) {
+        [self fetchSSIDThenEmit];
+    }
+}
+
+// Called on iOS < 14
+- (void)locationManager:(CLLocationManager *)manager
+    didChangeAuthorizationStatus:(CLAuthorizationStatus)status {
+    if (status == kCLAuthorizationStatusAuthorizedWhenInUse ||
+        status == kCLAuthorizationStatusAuthorizedAlways) {
+        [self fetchSSIDThenEmit];
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 //  Debounce + deduplication
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -321,22 +374,39 @@ RCT_EXPORT_METHOD(getConnectionStatus:(RCTPromiseResolveBlock)resolve
 }
 
 - (void)doEmit {
-    BOOL wifi         = _wifiPath &&
-                        nw_path_get_status(_wifiPath) == nw_path_status_satisfied;
-    BOOL wifiInternet = wifi && (_hasProbe ? _probeResult : YES);
-    BOOL internet     = NO;
-    NSString *type    = @"none";
+    // isWifiConnected: WiFi radio associated with an AP (path exists locally)
+    BOOL wifi = _wifiPath &&
+                nw_path_get_status(_wifiPath) == nw_path_status_satisfied;
+
+    // isWifiWithInternet: WiFi path + probe confirms 8.8.8.8:53 reachable via WiFi.
+    // Default to NO until the first probe result arrives — this prevents the false
+    // positive where WiFi is connected to a router with no upstream internet and
+    // nw_path_status_satisfied incorrectly suggests internet is available.
+    BOOL wifiInternet = wifi && (_hasProbe ? _probeResult : NO);
+
+    // isInternetConnected:
+    //   • WiFi active   → require probe confirmation (same as wifiInternet)
+    //   • Cellular/Ethernet active → trust the OS; these are validated at the
+    //     system level and nw_path_status_satisfied reliably means internet.
+    //   WiFi's nw_path_status_satisfied is NOT sufficient — a router with no
+    //   upstream still reports satisfied for local network access.
+    BOOL internet  = NO;
+    NSString *type = @"none";
 
     if (_allPath && nw_path_get_status(_allPath) == nw_path_status_satisfied) {
-        internet = YES;
-        if      (nw_path_uses_interface_type(_allPath, nw_interface_type_wifi))
-            type = @"wifi";
-        else if (nw_path_uses_interface_type(_allPath, nw_interface_type_cellular))
-            type = @"cellular";
-        else if (nw_path_uses_interface_type(_allPath, nw_interface_type_wired))
-            type = @"ethernet";
-        else
-            type = @"other";
+        if (nw_path_uses_interface_type(_allPath, nw_interface_type_wifi)) {
+            type     = @"wifi";
+            internet = wifiInternet;      // probe-verified only
+        } else if (nw_path_uses_interface_type(_allPath, nw_interface_type_cellular)) {
+            type     = @"cellular";
+            internet = YES;               // OS validates cellular
+        } else if (nw_path_uses_interface_type(_allPath, nw_interface_type_wired)) {
+            type     = @"ethernet";
+            internet = YES;               // OS validates ethernet
+        } else {
+            type     = @"other";
+            internet = YES;
+        }
     }
 
     // Deduplication — skip emission if the 4 key fields are unchanged
@@ -359,22 +429,39 @@ RCT_EXPORT_METHOD(getConnectionStatus:(RCTPromiseResolveBlock)resolve
 // ─────────────────────────────────────────────────────────────────────────────
 
 - (NSDictionary *)buildCurrentStatus {
-    BOOL wifi         = _wifiPath &&
-                        nw_path_get_status(_wifiPath) == nw_path_status_satisfied;
-    BOOL wifiInternet = wifi && (_hasProbe ? _probeResult : YES);
-    BOOL internet     = NO;
-    NSString *type    = @"none";
+    // isWifiConnected: WiFi radio associated with an AP (path exists locally)
+    BOOL wifi = _wifiPath &&
+                nw_path_get_status(_wifiPath) == nw_path_status_satisfied;
+
+    // isWifiWithInternet: WiFi path + probe confirms 8.8.8.8:53 reachable via WiFi.
+    // Default to NO until the first probe result arrives — this prevents the false
+    // positive where WiFi is connected to a router with no upstream internet and
+    // nw_path_status_satisfied incorrectly suggests internet is available.
+    BOOL wifiInternet = wifi && (_hasProbe ? _probeResult : NO);
+
+    // isInternetConnected:
+    //   • WiFi active   → require probe confirmation (same as wifiInternet)
+    //   • Cellular/Ethernet active → trust the OS; these are validated at the
+    //     system level and nw_path_status_satisfied reliably means internet.
+    //   WiFi's nw_path_status_satisfied is NOT sufficient — a router with no
+    //   upstream still reports satisfied for local network access.
+    BOOL internet  = NO;
+    NSString *type = @"none";
 
     if (_allPath && nw_path_get_status(_allPath) == nw_path_status_satisfied) {
-        internet = YES;
-        if      (nw_path_uses_interface_type(_allPath, nw_interface_type_wifi))
-            type = @"wifi";
-        else if (nw_path_uses_interface_type(_allPath, nw_interface_type_cellular))
-            type = @"cellular";
-        else if (nw_path_uses_interface_type(_allPath, nw_interface_type_wired))
-            type = @"ethernet";
-        else
-            type = @"other";
+        if (nw_path_uses_interface_type(_allPath, nw_interface_type_wifi)) {
+            type     = @"wifi";
+            internet = wifiInternet;      // probe-verified only
+        } else if (nw_path_uses_interface_type(_allPath, nw_interface_type_cellular)) {
+            type     = @"cellular";
+            internet = YES;               // OS validates cellular
+        } else if (nw_path_uses_interface_type(_allPath, nw_interface_type_wired)) {
+            type     = @"ethernet";
+            internet = YES;               // OS validates ethernet
+        } else {
+            type     = @"other";
+            internet = YES;
+        }
     }
 
     // CLLocationManager.authorizationStatus — class method works on all versions
