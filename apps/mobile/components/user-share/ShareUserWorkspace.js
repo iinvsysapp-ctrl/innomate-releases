@@ -1,5 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Dimensions, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+	Animated,
+	Dimensions,
+	Platform,
+	ScrollView,
+	StyleSheet,
+	Text,
+	View,
+} from "react-native";
 import { MARGIN, useTheme } from "@innomate/theme";
 import {
 	collectSelectedDevicesBfs,
@@ -58,30 +66,46 @@ const permissionDefaults = [
 
 // ─── File download helper (React Native) ─────────────────────────────────────
 async function downloadFileRN(downloadUrl, filename) {
-	// On React Native use react-native-blob-util or expo-file-system.
-	// This is a thin wrapper — swap the implementation for your project's file lib.
 	try {
-		// Option A – react-native-blob-util (most common in RN)
 		const RNFetchBlob = require("react-native-blob-util").default;
 		const { dirs } = RNFetchBlob.fs;
-		const destPath = `${dirs.DownloadDir}/${filename}`;
+		const isIOS = Platform.OS === "ios";
+
+		// iOS: DocumentDir is accessible & shareable; DownloadDir is Android-only
+		const destPath = `${isIOS ? dirs.DocumentDir : dirs.DownloadDir}/${filename}`;
 
 		await RNFetchBlob.config({
 			path: destPath,
-			addAndroidDownloads: {
-				useDownloadManager: true,
-				notification: true,
-				path: destPath,
-				description: "Statistics report",
-			},
+			fileCache: true,
+			// iOS: opens share sheet so user can save to Files, Mail, etc.
+			...(isIOS
+				? {
+						ios_mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+				  }
+				: {
+						addAndroidDownloads: {
+							useDownloadManager: true,
+							notification: true,
+							path: destPath,
+							description: "Statistics report",
+							mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+						},
+				  }),
 		}).fetch("GET", downloadUrl, {
 			"Content-Type": "application/json",
 			"X-Request-Id": String(Date.now()),
 		});
 
+		// iOS requires explicitly triggering the share sheet to let the user
+		// save the file to the Files app / other destinations
+		if (isIOS) {
+			await RNFetchBlob.ios.openDocument(destPath);
+		}
+
 		return destPath;
-	} catch {
-		// Option B – expo-file-system fallback
+	} catch (err) {
+		saveConsole("downloadFileRN error:", err);
+		throw err;
 	}
 }
 
@@ -1028,7 +1052,7 @@ export default function ShareUserWorkspace({
 					...(shareScreenInfo?.isSharedScreen && { shared_user_id: shareScreenInfo?.user_id }),
 				};
 
-				saveConsole("Export statistics payload", payload);
+				saveConsole("Export statistics payload", JSON.stringify(payload));
 				const filename = await getExportFile(payload);
 				if (!filename) throw new Error("No filename returned from server");
 
@@ -1037,7 +1061,6 @@ export default function ShareUserWorkspace({
 
 				await downloadFileRN(downloadUrl, safeFileName);
 				toastShow("File downloaded successfully");
-				console.log("333____");
 
 				onSubmit?.();
 			} catch (error) {
