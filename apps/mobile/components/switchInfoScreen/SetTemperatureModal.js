@@ -89,8 +89,6 @@ export default function SetTemperatureModal({
 				key: SETTINGS_KEY.SET_TEMP,
 				value: tempValue,
 			});
-			// Dispatch(clearPendingSettings());
-			// Dispatch(addPendingSetting({ paramId: 2, key: SETTINGS_KEY.SET_TEMP, value: tempValue }));
 		} catch (e) {
 			console.error(e);
 		}
