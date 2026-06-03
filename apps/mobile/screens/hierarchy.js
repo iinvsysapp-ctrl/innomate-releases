@@ -16,6 +16,7 @@ import {
 import { useSelector } from "react-redux";
 import {
 	CirclePlusIcon,
+	NetworkErrorScreen,
 	toastShow,
 	useHierarchy,
 	useMinLoader,
@@ -87,6 +88,7 @@ const HierarchySetup = ({ navigation, route }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { rfFromPx, hpFromPx } = useResponsive();
 	const [initialHierarchy, setInitialHierarchy] = useState([]);
+	const [networkError, setNetworkError] = useState(null);
 
 	const hierarchy =
 		rawHierarchy?.length > 0 ? rawHierarchy : [{ id: Date.now().toString(), value: "" }];
@@ -113,17 +115,27 @@ const HierarchySetup = ({ navigation, route }) => {
 		return hierarchy.some((item, idx) => item.value !== saved[idx]?.value);
 	}, [hierarchy]);
 
-	useFocusEffect(
-		useCallback(() => {
-			getHierarchyLevels().then((res) => {
+	const loadHierarchy = useCallback(() => {
+		setNetworkError(null);
+		getHierarchyLevels()
+			.then((res) => {
+				if (!res?.success) throw new Error("Network error");
 				const data = res?.data ?? [];
 				savedHierarchyRef.current = data.map((item) => ({ ...item }));
 				setInitialHierarchy(data);
 				if (data.length > 0) {
 					setHierarchy(data.map((item) => ({ ...item, _isSaved: true })));
 				}
+			})
+			.catch((err) => {
+				setNetworkError(err instanceof Error ? err : new Error("Network error"));
 			});
-		}, []),
+	}, []);
+
+	useFocusEffect(
+		useCallback(() => {
+			loadHierarchy();
+		}, [loadHierarchy]),
 	);
 
 	useEffect(() => () => clearTimeout(errorTimerRef.current), []);
@@ -410,6 +422,16 @@ const HierarchySetup = ({ navigation, route }) => {
 							showBack={auth ? false : true}
 						/>
 
+						{networkError ? (
+							<NetworkErrorScreen
+								loading={false}
+								error={networkError}
+								onRetry={loadHierarchy}
+								theme={app_theme}
+								style={{ flex: 1 }}
+							/>
+						) : (
+							<>
 						<ScrollView
 							{...elementProps("CreateHierarchy_ScrollView")}
 							ref={scrollViewRef}
@@ -531,6 +553,8 @@ const HierarchySetup = ({ navigation, route }) => {
 								</TouchableOpacity>
 							)}
 						</View>
+						</>
+						)}
 					</View>
 				</KeyboardAvoidingView>
 			</TouchableWithoutFeedback>

@@ -8,6 +8,7 @@ import {
 	KebabMenuIcon,
 	useHierarchy,
 	elementProps,
+	NetworkErrorScreen,
 } from "@packages/shared";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import TreePanel from "../components/hierarchyScreen/TreePanel";
@@ -36,8 +37,23 @@ export default function ManageHierarchy(props) {
 	const [checkedIds, setCheckedIds] = useState(new Set());
 	const [deviceCheckedIds, setDeviceCheckedIds] = useState(new Set());
 	const [relocateMode, setRelocateMode] = useState(false);
+	const [error, setError] = useState(null);
 
 	const deviceListeners = useRef({});
+	const loadingRef = useRef(false);
+	const hierarchyApiRef = useRef({
+		getHierarchyLevels,
+		getDescendantHierarchy,
+		getRoomTypes,
+	});
+
+	useEffect(() => {
+		hierarchyApiRef.current = {
+			getHierarchyLevels,
+			getDescendantHierarchy,
+			getRoomTypes,
+		};
+	}, [getHierarchyLevels, getDescendantHierarchy, getRoomTypes]);
 
 	// ── Sync hierarchy → nodeMap ──────────────────────────────────────────
 	useEffect(() => {
@@ -73,34 +89,43 @@ export default function ManageHierarchy(props) {
 		setRootLoading(false);
 	}, [hierarchy]);
 	// ── Initial load ──────────────────────────────────────────────────────
+	const loadInitial = useCallback(async () => {
+		if (loadingRef.current) return;
+		loadingRef.current = true;
+		setError(null);
+		setRootLoading(true);
+		try {
+			const { getHierarchyLevels, getDescendantHierarchy, getRoomTypes } =
+				hierarchyApiRef.current;
+			const levelsRes = await getHierarchyLevels();
+			if (levelsRes?.data) {
+				const normalised = levelsRes.data.map((item) =>
+					typeof item === "string" ? { value: item, type: item.toLowerCase() } : item,
+				);
+				setLevelHierarchy(normalised);
+			}
+			await getDescendantHierarchy(null);
+			try {
+				const res = await getRoomTypes(userId);
+				const options = (res?.data ?? []).map((item) => ({
+					label: item.room_type,
+					value: item._id,
+					image: item.room_image,
+				}));
+				setRoomTypes(options);
+			} catch {}
+		} catch (err) {
+			console.warn("Initial load failed", err);
+			setError(err instanceof Error ? err : new Error("Network error"));
+		} finally {
+			loadingRef.current = false;
+			setRootLoading(false);
+		}
+	}, [userId]);
 	useFocusEffect(
 		useCallback(() => {
-			setRootLoading(true);
-			getHierarchyLevels()
-				.then(async (levelsRes) => {
-					if (levelsRes?.data) {
-						const normalised = levelsRes.data.map((item) =>
-							typeof item === "string" ? { value: item, type: item.toLowerCase() } : item,
-						);
-						setLevelHierarchy(normalised);
-					}
-					await getDescendantHierarchy(null);
-					getRoomTypes(userId)
-						.then((res) => {
-							const options = (res?.data ?? []).map((item) => ({
-								label: item.room_type,
-								value: item._id,
-								image: item.room_image,
-							}));
-							setRoomTypes(options);
-						})
-						.catch(() => {});
-				})
-				.catch((err) => {
-					console.warn("getHierarchyLevels FAILED", err);
-					setRootLoading(false);
-				});
-		}, []),
+			loadInitial();
+		}, [loadInitial]),
 	);
 
 	const updateNode = useCallback((id, patch) => {
@@ -464,81 +489,82 @@ export default function ManageHierarchy(props) {
 				menuIcon={KebabMenuIcon}
 				showBack={auth ? false : true}
 			/>
-
-			<TreePanel
-				theme={theme}
-				rootLoading={rootLoading}
-				rootIds={rootIds}
-				firstLevelLabel={firstLevelLabel}
-				levelHierarchy={levelHierarchy}
-				nodeMap={nodeMap}
-				childMap={childMap}
-				ancestorIds={ancestorIds}
-				selectedId={selectedId}
-				selectedDevice={null}
-				handleSelect={handleSelect}
-				handleToggle={handleToggle}
-				openAddPopup={openAddPopup}
-				onDeviceSelect={handleDeviceSelect}
-				onStoreDevices={handleStoreDevices}
-				deviceListeners={deviceListeners}
-				refreshNode={refreshNode}
-				checkedIds={relocateMode ? checkedIds : null}
-				deviceCheckedIds={relocateMode ? deviceCheckedIds : null}
-				onCheck={relocateMode ? handleCheck : null}
-				onDeviceCheck={relocateMode ? handleDeviceCheck : null}
-				relocateMode={relocateMode}
-				onRelocateToggle={handleRelocateToggle}
-				removeNode={handleRemoveNode}
-				updateNode={updateNode}
-				roomTypes={roomTypes}
-				onUpdateDevice={handleUpdateDevice}
-				deviceVersion={deviceVersion}
-				onRefreshDevice={() =>
-					selectedDevice
-						? handleRefreshDevice(
-								selectedDevice.locationId,
-								selectedDevice.device_Id ?? selectedDevice._id,
-						  )
-						: undefined
-				}
-				onNavigate={handleBreadcrumbNavigate}
-				auth={auth}
-			/>
-			{auth && rootIds.length === 0 ? null : (
-				<View style={{ paddingVertical: 12 }}>
-					<ButtonComponent
-						{...elementProps("hierarchy_next_btn")}
-						disabled={false}
-						buttonName={"Continue"}
-						onPress={() => {
-							if (auth) {
-								navigation.dispatch(
-									CommonActions.reset({
-										index: 0,
-										routes: [
-											{
-												name: "initalScreen",
-												state: {
-													routes: [
-														{
-															name: "DashBoard",
-															params: { auth: true },
-														},
-													],
+			<NetworkErrorScreen error={error} onRetry={loadInitial} theme={theme} loading={rootLoading}>
+				<TreePanel
+					theme={theme}
+					rootLoading={rootLoading}
+					rootIds={rootIds}
+					firstLevelLabel={firstLevelLabel}
+					levelHierarchy={levelHierarchy}
+					nodeMap={nodeMap}
+					childMap={childMap}
+					ancestorIds={ancestorIds}
+					selectedId={selectedId}
+					selectedDevice={null}
+					handleSelect={handleSelect}
+					handleToggle={handleToggle}
+					openAddPopup={openAddPopup}
+					onDeviceSelect={handleDeviceSelect}
+					onStoreDevices={handleStoreDevices}
+					deviceListeners={deviceListeners}
+					refreshNode={refreshNode}
+					checkedIds={relocateMode ? checkedIds : null}
+					deviceCheckedIds={relocateMode ? deviceCheckedIds : null}
+					onCheck={relocateMode ? handleCheck : null}
+					onDeviceCheck={relocateMode ? handleDeviceCheck : null}
+					relocateMode={relocateMode}
+					onRelocateToggle={handleRelocateToggle}
+					removeNode={handleRemoveNode}
+					updateNode={updateNode}
+					roomTypes={roomTypes}
+					onUpdateDevice={handleUpdateDevice}
+					deviceVersion={deviceVersion}
+					onRefreshDevice={() =>
+						selectedDevice
+							? handleRefreshDevice(
+									selectedDevice.locationId,
+									selectedDevice.device_Id ?? selectedDevice._id,
+							  )
+							: undefined
+					}
+					onNavigate={handleBreadcrumbNavigate}
+					auth={auth}
+				/>
+				{auth && rootIds.length === 0 ? null : (
+					<View style={{ paddingVertical: 12 }}>
+						<ButtonComponent
+							{...elementProps("hierarchy_next_btn")}
+							disabled={false}
+							buttonName={"Continue"}
+							onPress={() => {
+								if (auth) {
+									navigation.dispatch(
+										CommonActions.reset({
+											index: 0,
+											routes: [
+												{
+													name: "initalScreen",
+													state: {
+														routes: [
+															{
+																name: "DashBoard",
+																params: { auth: true },
+															},
+														],
+													},
 												},
-											},
-										],
-									}),
-								);
-							} else {
-								navigation.goBack();
-							}
-						}}
-						loader={false}
-					/>
-				</View>
-			)}
+											],
+										}),
+									);
+								} else {
+									navigation.goBack();
+								}
+							}}
+							loader={false}
+						/>
+					</View>
+				)}
+			</NetworkErrorScreen>
 		</SafeAreaView>
 	);
 }

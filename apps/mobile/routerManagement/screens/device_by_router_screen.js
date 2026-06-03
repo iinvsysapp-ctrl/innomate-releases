@@ -19,7 +19,7 @@ import SkeletonLoader from "../../Application_Configuration_Modules/Component_La
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import {
 	getDevicesByRouter, getUserBasedPayload, useTheme,
-	elementProps
+	elementProps, NetworkErrorScreen
 } from "@packages/shared";
 
 const DevicesByRouter_Screen = ({ navigation, route }) => {
@@ -29,26 +29,34 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 
 	const [allDeviceList, setAllDeviceList] = useState([]);
 	const [loader, setLoader] = useState(false);
+	const [networkError, setNetworkError] = useState(null);
 
 	const [show, setShow] = useState({ routerSelectAll: false });
 
+	const fetchDevices = () => {
+		setNetworkError(null);
+		setLoader(true);
+		const payloadData = [
+			{
+				// router_mac: routerDetails?.router_mac,
+				router_ssid: routerDetails?.router_ssid,
+			},
+		];
+		getDevicesByRouter(payloadData, getUserBasedPayload())
+			.then((res) => {
+				if (!res) throw new Error("Network error");
+				setAllDeviceList(res[0]?.dev_list);
+				setLoader(false);
+			})
+			.catch((err) => {
+				setNetworkError(err instanceof Error ? err : new Error("Network error"));
+				setLoader(false);
+			});
+	};
+
 	useLayoutEffect(() => {
 		if (screen == "routList" && selectedDevice.length == 0) {
-			setLoader(true);
-			const payloadData = [
-				{
-					// router_mac: routerDetails?.router_mac,
-					router_ssid: routerDetails?.router_ssid,
-				},
-			];
-			getDevicesByRouter(payloadData, getUserBasedPayload())
-				.then((res) => {
-					setAllDeviceList(res[0]?.dev_list);
-					setLoader(false);
-				})
-				.catch((err) => {
-					setLoader(false);
-				});
+			fetchDevices();
 		} else {
 			if (routerDetails?.selectAllFlag) {
 				setShow((prev) => {
@@ -168,6 +176,16 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 				{...elementProps("DeviceByRouterScreen_BackIcon")}
 			/>
 			{loader && <SkeletonLoader type="skeletonlist" />}
+			{networkError ? (
+				<NetworkErrorScreen
+					loading={false}
+					error={networkError}
+					onRetry={fetchDevices}
+					theme={theme}
+					style={{ flex: 1 }}
+				/>
+			) : (
+			<>
 			<View style={{ paddingHorizontal: wpFromPx(22), flex: 1 }}>
 				<View
 					style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
@@ -333,6 +351,8 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 					</TouchableOpacity>
 				)}
 			</View>
+			</>
+			)}
 		</SafeAreaView>
 	);
 };

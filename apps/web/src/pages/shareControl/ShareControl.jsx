@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Share, Trash, ChevronRight, Share2 } from "lucide-react";
-import { APP_CONFIG, deleteSharedUser, getSharedUsers, toastSuccess, elementProps } from "@packages/shared";
+import { APP_CONFIG, deleteSharedUser, getSharedUsers, NetworkErrorScreen, toastSuccess, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import { useNavigate } from "react-router-dom";
 import ConfirmationModal from "../../components/common/ConformationModel";
@@ -217,6 +217,7 @@ export default function ShareControl() {
 	const [usersData, setUsersData] = useState([]);
 	const [showConfirmation, setShowConfirmation] = useState(false);
 	const [userId, setUserId] = useState(null);
+	const [networkError, setNetworkError] = useState(null);
 	const navigate = useNavigate();
 	const { theme } = useTheme();
 
@@ -226,13 +227,21 @@ export default function ShareControl() {
 		return () => document.removeEventListener("click", close);
 	}, []);
 
-	useEffect(() => {
-		(async () => {
-			const users = await getSharedUsers();
-			console.log("Fetched shared users:", users.data.users);
+	const fetchSharedUsers = async () => {
+		const users = await getSharedUsers();
+		if (!users) throw new Error("Network error");
+		setUsersData(users.data.users || []);
+	};
 
-			setUsersData(users.data.users || []);
-		})();
+	const runInitialFetch = () => {
+		setNetworkError(null);
+		fetchSharedUsers().catch((err) => {
+			setNetworkError(err instanceof Error ? err : new Error("Network error"));
+		});
+	};
+
+	useEffect(() => {
+		runInitialFetch();
 	}, []);
 
 	const removeSharedUser = async (id) => {
@@ -304,36 +313,46 @@ export default function ShareControl() {
 			/>
 
 			<div className=" pb-24 pt-2 flex-1 min-h-0 overflow-y-auto">
-				<motion.div
-					variants={containerVariants}
-					initial="hidden"
-					animate="visible"
-					className="grid gap-4
-						grid-cols-2
-						sm:grid-cols-3
-						md:grid-cols-4
-						lg:grid-cols-5
-						xl:grid-cols-6"
-				>
-					<AnimatePresence mode="popLayout">
-						{usersData.length === 0 ? (
-							<EmptyState primaryBrand={theme.colors.primaryBrand} />
-						) : (
-							usersData.map((user, index) => (
-								<UserCard
-									key={user.user_id}
-									user={user}
-									index={index}
-									openMenu={openMenu}
-									onToggleMenu={(id) => setOpenMenu((prev) => (prev === id ? null : id))}
-									onAction={handleAction}
-									onViewDetails={handleViewDetails}
-									theme={theme}
-								/>
-							))
-						)}
-					</AnimatePresence>
-				</motion.div>
+				{networkError ? (
+					<NetworkErrorScreen
+						loading={false}
+						error={networkError}
+						onRetry={runInitialFetch}
+						theme={theme}
+						style={{ minHeight: 320 }}
+					/>
+				) : (
+					<motion.div
+						variants={containerVariants}
+						initial="hidden"
+						animate="visible"
+						className="grid gap-4
+							grid-cols-2
+							sm:grid-cols-3
+							md:grid-cols-4
+							lg:grid-cols-5
+							xl:grid-cols-6"
+					>
+						<AnimatePresence mode="popLayout">
+							{usersData.length === 0 ? (
+								<EmptyState primaryBrand={theme.colors.primaryBrand} />
+							) : (
+								usersData.map((user, index) => (
+									<UserCard
+										key={user.user_id}
+										user={user}
+										index={index}
+										openMenu={openMenu}
+										onToggleMenu={(id) => setOpenMenu((prev) => (prev === id ? null : id))}
+										onAction={handleAction}
+										onViewDetails={handleViewDetails}
+										theme={theme}
+									/>
+								))
+							)}
+						</AnimatePresence>
+					</motion.div>
+				)}
 			</div>
 		</div>
 	);
