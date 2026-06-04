@@ -1,13 +1,22 @@
-import { apiService, ArrowIcon, elementProps, FirmwareUptoDateSVG, sendFirmwareScheduledTimeToDevice,useTheme } from "@packages/shared";
+import { apiService, ArrowIcon, elementProps, FirmwareUptoDateSVG, NetworkErrorScreen, sendFirmwareScheduledTimeToDevice,useTheme } from "@packages/shared";
 import { useEffect, useState } from "react";
 
 const Firmware_Screen = () => {
 	const { theme } = useTheme();
 	const [devicesToUpdate, setDevicesToUpdate] = useState([]);
 	const [curr_firm_ver, setCurr_firm_ver] = useState([]);
+	const [networkError, setNetworkError] = useState(null);
+
+	const runInitialFetch = () => {
+		setNetworkError(null);
+		setCurr_firm_ver([]);
+		getListOfDeviceAPI().catch((err) => {
+			setNetworkError(err instanceof Error ? err : new Error("Network error"));
+		});
+	};
 
 	useEffect(() => {
-		getListOfDeviceAPI();
+		runInitialFetch();
 	}, []);
 
 	const checkFirmwareAPI = async (allDevice) => {
@@ -27,6 +36,7 @@ const Firmware_Screen = () => {
 		};
 
 		const response = await apiService(payload);
+		if (!response) throw new Error("Network error");
 
 		const deviceArray = response?.deviceList || response?.data?.deviceList;
 		if (Array.isArray(deviceArray) && deviceArray.length !== 0) {
@@ -60,6 +70,7 @@ const Firmware_Screen = () => {
 			data: "",
 		};
 		const response = await apiService(payload);
+		if (!response) throw new Error("Network error");
 		if (response?.status >= 200 && response?.status <= 299) {
 			const deviceList = response.data.data;
 			const device = deviceList.flatMap((item) => item.devices);
@@ -136,7 +147,17 @@ const Firmware_Screen = () => {
 			</div>
 
 			{/* Content */}
-			{devicesToUpdate.length > 0 ? (
+			{networkError ? (
+				<div style={{ flex: 1, position: "relative", minHeight: 0 }}>
+					<NetworkErrorScreen
+						loading={false}
+						error={networkError}
+						onRetry={runInitialFetch}
+						theme={theme}
+						style={{ position: "absolute", inset: 0 }}
+					/>
+				</div>
+			) : devicesToUpdate.length > 0 ? (
 				<div className="flex flex-col flex-1 justify-between">
 					<div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
 						{devicesToUpdate.map((device, idx) => (

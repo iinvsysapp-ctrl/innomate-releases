@@ -32,6 +32,8 @@ import {
 	appEventEmitter,
 	toastShowONOFF,
 	elementProps,
+	NetworkErrorScreen,
+	useNetworkFetch,
 } from "@packages/shared";
 import { AUTH_REGEX, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@repo/auth";
 import TreeNodeRow from "./TreeNodeRow";
@@ -41,8 +43,6 @@ import Viewdevices from "./Viewdevices";
 import { SUB_URL } from "../../constants";
 import ExportStatisticsPanel from "../../Analytics/Components/exportStatisticsPanel";
 import { useSelector } from "react-redux";
-import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
-import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const BREAKPOINT_XL = 1280;
 
@@ -140,7 +140,6 @@ export default function ShareUserWorkspace({
 	onSubmit,
 	username,
 	deviceTimeZone,
-	treePanelMarginBottom = 0,
 }) {
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 
@@ -180,7 +179,6 @@ export default function ShareUserWorkspace({
 	const [users, setUsers] = useState("");
 	const [userNameTouched, setUserNameTouched] = useState(false);
 	const [selectedRole, setSelectedRole] = useState(permissionOptions[1]?.role_id || "2");
-	const [loadingTop, setLoadingTop] = useState(false);
 	const [subLoadingId, setSubLoadingId] = useState("");
 	const [sharing, setSharing] = useState(false);
 	const [shareLocked, setShareLocked] = useState(false);
@@ -272,23 +270,26 @@ export default function ShareUserWorkspace({
 
 	// ── Fetch top hierarchy ────────────────────────────────────────────────────
 	const fetchTopHierarchy = useCallback(async () => {
-		setLoadingTop(true);
 		try {
 			const result = await getHierarchyDetails(null, module == "statistics");
+			if (!result || !(result?.status >= 200 && result?.status <= 499)) {
+				throw new Error("Network error");
+			}
 			const topData = normalizeTopHierarchy(result?.data);
 			setRoots(topData.map((item) => item._id));
 			mergeNodes(topData, 0, null);
 		} catch (error) {
 			saveConsole(error);
 			toastError("Unable to load hierarchy");
-		} finally {
-			setLoadingTop(false);
+			throw error;
 		}
-	}, [mergeNodes]);
+	}, [mergeNodes, module]);
 
-	useEffect(() => {
-		fetchTopHierarchy();
-	}, [fetchTopHierarchy]);
+	const {
+		loading: loadingTop,
+		error: topError,
+		retry: retryTop,
+	} = useNetworkFetch(fetchTopHierarchy, [module]);
 
 	// ── Fetch children ─────────────────────────────────────────────────────────
 	const fetchChildren = useCallback(
@@ -904,7 +905,7 @@ export default function ShareUserWorkspace({
 					return;
 				}
 				console.warn(error);
-				toastShow(error?.message || "Unable to share access. Please try again.");
+				toastError(error?.message || "Unable to share access. Please try again.");
 			} finally {
 				setSharing(false);
 			}
@@ -1152,82 +1153,85 @@ export default function ShareUserWorkspace({
 				]}
 			>
 				{/* ── Left: Hierarchy Tree ── */}
-				<View
-					style={[
-						styles.treePanel,
-						isXl && styles.treePanelXl,
-						!isXl && { marginBottom: treePanelMarginBottom },
-						{ backgroundColor: theme.colors.card1, borderColor: theme.colors.divider1 },
-					]}
+				<NetworkErrorScreen
+					loading={loadingTop}
+					error={topError}
+					onRetry={retryTop}
+					theme={theme}
+					style={{ flex: 1 }}
 				>
-					<View style={[styles.treeHeader, { borderBottomColor: theme.colors.divider1 }]}>
-						<Text style={[styles.treeTitle, { color: theme.colors.textPrimary }]}>
-							Hierarchy Tree
-						</Text>
-					</View>
-
-					<ScrollView
-						style={styles.treeScroll}
-						contentContainerStyle={styles.treeScrollContent}
-						showsVerticalScrollIndicator={false}
-						removeClippedSubviews={false}
+					<View
+						style={[
+							styles.treePanel,
+							isXl && styles.treePanelXl,
+							{ backgroundColor: theme.colors.card1, borderColor: theme.colors.divider1 },
+						]}
 					>
-						{/* Section badge */}
-						<View style={styles.sectionDivider}>
-							<View style={[styles.dividerLine, { backgroundColor: theme.colors.divider1 }]} />
-							<View style={[styles.sectionBadge, { backgroundColor: "#FFF5E3" }]}>
-								<Text style={[styles.sectionBadgeText, { color: theme.colors.primaryBrand }]}>
-									{topHeading.label}
-								</Text>
-								<View style={styles.dotContainer}>
-									<View style={[styles.dotCircle, { backgroundColor: theme.colors.primaryBrand }]} />
-								</View>
-								<Text style={[styles.sectionBadgeText, { color: theme.colors.primaryBrand }]}>
-									{topHeading.count}
-								</Text>
-							</View>
-							<View style={[styles.dividerLine, { backgroundColor: theme.colors.divider1 }]} />
+						<View style={[styles.treeHeader, { borderBottomColor: theme.colors.divider1 }]}>
+							<Text style={[styles.treeTitle, { color: theme.colors.textPrimary }]}>
+								Hierarchy Tree
+							</Text>
 						</View>
 
-						{loadingTop ? (
-							<Text style={styles.loadingText}>Loading hierarchy...</Text>
-						) : (
-							roots.map((rootId) => renderNode(rootId))
-						)}
-					</ScrollView>
+						<View style={{ flex: 1 }}>
+							<ScrollView
+								style={styles.treeScroll}
+								contentContainerStyle={styles.treeScrollContent}
+								showsVerticalScrollIndicator={false}
+								removeClippedSubviews={false}
+							>
+								{/* Section badge */}
+								<View style={styles.sectionDivider}>
+									<View style={[styles.dividerLine, { backgroundColor: theme.colors.divider1 }]} />
+									<View style={[styles.sectionBadge, { backgroundColor: "#FFF5E3" }]}>
+										<Text style={[styles.sectionBadgeText, { color: theme.colors.primaryBrand }]}>
+											{topHeading.label} * {topHeading.count}
+										</Text>
+									</View>
+									<View style={[styles.dividerLine, { backgroundColor: theme.colors.divider1 }]} />
+								</View>
 
-					{/* Mobile footer — Viewdevices handles both share and statistics */}
-					<Viewdevices
-						selectedDevices={selectedDevices}
-						selectedHierarchyCount={selectedHierarchyIds.size}
-						onRemove={removeSelectedDevice}
-						onResetSelection={resetSelectedDevices}
-						users={users}
-						onUsersChange={handleUsersChange}
-						userNameError={userNameError}
-						selectedRole={selectedRole}
-						onRoleChange={setSelectedRole}
-						permissionOptions={permissionOptions}
-						onShare={shareSelectedDevices}
-						sharing={sharing}
-						shareLocked={shareLocked}
-						onCancel={handleCloseSharePanel}
-						onPanelClosed={() => setShareLocked(false)}
-						module={module}
-						// QR-specific
-						showQRCode={showQRCode}
-						setShowQRCode={setShowQRCode}
-						onGenerateQR={handleGenerateQR}
-						// Statistics-specific
-						downloadTabs={downloadTabs}
-						onDownload={handleStatisticsDownload}
-						downloading={downloading}
-						deviceTimeZone={deviceTimeZone}
-					/>
-				</View>
+								{loadingTop ? (
+									<Text style={styles.loadingText}>Loading hierarchy...</Text>
+								) : (
+									roots.map((rootId) => renderNode(rootId))
+								)}
+							</ScrollView>
+
+							{/* Mobile footer — Viewdevices handles both share and statistics */}
+							<Viewdevices
+								selectedDevices={selectedDevices}
+								selectedHierarchyCount={selectedHierarchyIds.size}
+								onRemove={removeSelectedDevice}
+								onResetSelection={resetSelectedDevices}
+								users={users}
+								onUsersChange={handleUsersChange}
+								userNameError={userNameError}
+								selectedRole={selectedRole}
+								onRoleChange={setSelectedRole}
+								permissionOptions={permissionOptions}
+								onShare={shareSelectedDevices}
+								sharing={sharing}
+								shareLocked={shareLocked}
+								onCancel={handleCloseSharePanel}
+								onPanelClosed={() => setShareLocked(false)}
+								module={module}
+								// QR-specific
+								showQRCode={showQRCode}
+								setShowQRCode={setShowQRCode}
+								onGenerateQR={handleGenerateQR}
+								// Statistics-specific
+								downloadTabs={downloadTabs}
+								onDownload={handleStatisticsDownload}
+								downloading={downloading}
+								deviceTimeZone={deviceTimeZone}
+							/>
+						</View>
+					</View>
+				</NetworkErrorScreen>
 
 				{/* ── Right: Panel (xl only) ── */}
-				{isXl && ( // need to check with the large screen
+				{isXl && (
 					<View style={styles.sidePanelXl}>
 						{isStatistics ? (
 							<ExportStatisticsPanel
@@ -1282,7 +1286,7 @@ export default function ShareUserWorkspace({
 const styles = StyleSheet.create({
 	outerContainer: {
 		flex: 1,
-		paddingHorizontal: MOBILE_SCREEN_PADDING,
+		paddingHorizontal: 6,
 		paddingBottom: 2,
 	},
 	animatedWrapper: {
@@ -1293,13 +1297,12 @@ const styles = StyleSheet.create({
 	columnLayout: { flexDirection: "column" },
 	treePanel: {
 		flex: 1,
-		borderRadius: BORDER_RADIUS.md,
-		// borderWidth: 1,
+		borderRadius: 24,
+		borderWidth: 1,
 		// borderColor: "#E7E5E4",
 		// backgroundColor: "#FFFFFF",
 		padding: 16,
-		minHeight: "95%",
-		marginTop: MARGIN,
+		minHeight: "68%",
 	},
 	treePanelXl: { flex: 1 },
 	treeHeader: {
@@ -1327,13 +1330,10 @@ const styles = StyleSheet.create({
 	},
 	dividerLine: { flex: 1, height: 1 },
 	sectionBadge: {
-		flexDirection: "row",
-		alignItems: "center",
 		paddingHorizontal: 12,
 		paddingVertical: 4,
 		borderRadius: 999,
 	},
-
 	sectionBadgeText: {
 		fontSize: 11,
 		fontWeight: "600",
@@ -1343,14 +1343,4 @@ const styles = StyleSheet.create({
 	loadingText: { fontSize: 14, color: "#78716C" },
 	nodeWrapper: { marginTop: 8 },
 	sidePanelXl: { width: 420 },
-	dotContainer: {
-		width: 14,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	dotCircle: {
-		width: 3,
-		height: 3,
-		borderRadius: 2,
-	},
 });
