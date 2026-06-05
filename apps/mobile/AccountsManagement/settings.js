@@ -25,6 +25,7 @@ import {
 	setIsOnboarding,
 	apiService,
 	NetworkErrorScreen,
+	saveConsole,
 } from "@packages/shared";
 import { AuthContext } from "../Store/context";
 import { getFirstLetter } from "./Config/Config";
@@ -207,32 +208,36 @@ const Setting_Screen = ({ navigation }) => {
 	};
 
 	const handleDisconnect = async () => {
-		// Add your disconnect logic here
+		try {
+			const SessionId = await storage.getItem("session_id");
 
-		const SessionId = await storage.getItem("session_id");
+			var payload = {
+				url: SUB_URL.LOGOUT_SESSION(SessionId),
+				method: "get",
+			};
+			const response = await apiService(payload);
 
-		var payload = {
-			url: SUB_URL.LOGOUT_SESSION(SessionId),
-			method: "get",
-		};
-		const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				//    reducerDispatch(profileInfoAction(response.data.user));
 
-		if (response?.status >= 200 && response?.status <= 299) {
-			//    reducerDispatch(profileInfoAction(response.data.user));
+				signOut();
+				reducerDispatch(clearProfileInfo());
+				reducerDispatch(removeUserToken());
+				removeAsyncStorage(["SCREEN_SHARED"]);
+				reducerDispatch(clearShareScreen());
+				await storage.multiRemove([
+					"userToken",
+					"session_id",
+					USERID,
+					"socket_id",
+					"app",
+					"user_id",
+				]);
+			}
+		} catch (error) {
+			saveConsole("Error handleDisconnect", error);
+		} finally {
 			setShowAlert(false);
-			signOut();
-			reducerDispatch(clearProfileInfo());
-			reducerDispatch(removeUserToken());
-			removeAsyncStorage(["SCREEN_SHARED"]);
-			reducerDispatch(clearShareScreen());
-			await storage.multiRemove([
-				"userToken",
-				"session_id",
-				USERID,
-				"socket_id",
-				"app",
-				"user_id",
-			]);
 		}
 	};
 	const getProfileApi = async () => {
