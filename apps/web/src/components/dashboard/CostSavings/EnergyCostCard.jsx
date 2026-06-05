@@ -92,12 +92,21 @@ const SkeletonRow = ({ theme }) => (
 // ─── Single tariff card ───────────────────────────────────────────────────────
 const TariffCard = ({ item, theme }) => {
 	const [expanded, setExpanded] = useState(false);
-	const { currency, slabs = [], location_name, location_path, createdAt, updatedAt } = item;
+	const { currency, slabs = [], location_name, location_path, month, year, createdAt, updatedAt } = item;
 
-	const dateStr = (() => {
-		const d = new Date(updatedAt ?? createdAt);
-		return isNaN(d) ? "—" : d.toLocaleDateString(undefined, { month: "short", year: "numeric" });
-	})();
+	// location_path may be an array ["Vhh"] or a string "Vhh"
+	const locationDisplay = Array.isArray(location_path)
+		? location_path.join(" › ")
+		: (location_path ?? location_name ?? null);
+
+	// Show billing month (e.g. "May 2026") — not the updatedAt date
+	const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+	const billingMonth = (month && year)
+		? `${MONTH_NAMES[(month - 1) % 12]} ${year}`
+		: (() => {
+			const d = new Date(updatedAt ?? createdAt);
+			return isNaN(d) ? "—" : d.toLocaleDateString(undefined, { month: "short", year: "numeric" });
+		  })();
 
 	// Preview: first slab only, collapsed; all slabs when expanded
 	const visibleSlabs = expanded ? slabs : slabs.slice(0, 1);
@@ -145,22 +154,8 @@ const TariffCard = ({ item, theme }) => {
 							whiteSpace: "nowrap",
 						}}
 					>
-						{location_name ?? "All locations"}
+						{locationDisplay ?? "All locations"}
 					</div>
-					{location_path && (
-						<div
-							style={{
-								fontSize: 10.5,
-								color: theme.colors.textSecondary,
-								overflow: "hidden",
-								textOverflow: "ellipsis",
-								whiteSpace: "nowrap",
-								marginTop: 1,
-							}}
-						>
-							{location_path}
-						</div>
-					)}
 					{/* Meta row */}
 					<div
 						style={{
@@ -200,7 +195,7 @@ const TariffCard = ({ item, theme }) => {
 							}}
 						>
 							<Calendar size={11} color={theme.colors.textSecondary} />
-							{dateStr}
+							{billingMonth}
 						</span>
 
 						{/* Slab count */}

@@ -211,9 +211,40 @@ const NoDataState = ({ isDark, onViewConfig }) => (
 	</div>
 );
 
+// ─── Skeleton ─────────────────────────────────────────────────────────────────
+
+const CostSavingsSkeleton = ({ theme }) => {
+	const isDark = theme.mode === "dark";
+	const base = isDark ? "#2a2a2a" : "#e5e7eb";
+	const shine = isDark ? "#3a3a3a" : "#f3f4f6";
+	const anim = "skCSPulse 1.5s ease-in-out infinite";
+	const sk = (w = "100%", h = 12, r = 6, delay = "0s") => (
+		<div style={{ width: w, height: h, borderRadius: r, background: `linear-gradient(90deg,${base} 25%,${shine} 50%,${base} 75%)`, backgroundSize: "200% 100%", animation: anim, animationDelay: delay }} />
+	);
+	return (
+		<>
+			<style>{`@keyframes skCSPulse{0%,100%{background-position:200% 0}100%{background-position:-200% 0}}`}</style>
+			<div style={{ display:"flex", flexDirection:"column", gap:14 }}>
+				{/* summary row */}
+				<div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"10px 14px", borderRadius:12, background: isDark?"rgba(255,255,255,0.03)":"rgba(0,0,0,0.02)" }}>
+					<div style={{ display:"flex", flexDirection:"column", gap:6 }}>{sk("60%",10)}{sk("40%",20,6)}</div>
+					{sk(44,44,12)}
+				</div>
+				{/* rows */}
+				{Array.from({ length: 3 }).map((_, i) => (
+					<div key={i} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:12 }}>
+						<div style={{ display:"flex", flexDirection:"column", gap:5, flex:1 }}>{sk("55%",10,5,`${i*0.1}s`)}{sk("40%",9,4,`${i*0.1}s`)}</div>
+						<div style={{ display:"flex", flexDirection:"column", gap:5, alignItems:"flex-end" }}>{sk("50px",16,6,`${i*0.1}s`)}{sk("36px",9,4,`${i*0.1}s`)}</div>
+					</div>
+				))}
+			</div>
+		</>
+	);
+};
+
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
-export default function CostSavings({ data, onConfigSaved }) {
+export default function CostSavings({ data, onConfigSaved, loading }) {
 	const { theme } = useTheme();
 	const navigate = useNavigate();
 	const isDark = theme.mode === "dark";
@@ -257,12 +288,30 @@ export default function CostSavings({ data, onConfigSaved }) {
 		: data;
 
 	const isLoading = data === undefined;
-	// noConfig: API returned null (empty response) AND no configs saved
-	const noConfig = data === null && configuredKeys.size === 0;
-	// noData: we have data rows but after filtering nothing visible AND configs exist
-	const noData =
-		(data === null && configuredKeys.size > 0) ||
+	const noConfig  = data === null && configuredKeys.size === 0;
+	const noData    = (data === null && configuredKeys.size > 0) ||
 		(Array.isArray(visibleData) && visibleData.length === 0 && configuredKeys.size > 0);
+
+	// ── Compute header stats from visible data ──────────────────────────────
+	const fmt = (n) => n != null && !isNaN(n)
+		? "₹" + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+		: "—";
+
+	const monthsWithData = Array.isArray(visibleData)
+		? visibleData.filter((m) => (m.amount_raw ?? 0) > 0)
+		: [];
+
+	const avgPerMonth = monthsWithData.length > 0
+		? fmt(monthsWithData.reduce((s, m) => s + (m.amount_raw ?? 0), 0) / monthsWithData.length)
+		: "—";
+
+	const bestMonthItem = monthsWithData.length > 0
+		? monthsWithData.reduce((best, m) => (m.amount_raw ?? 0) < (best.amount_raw ?? 0) ? m : best)
+		: null;
+	const bestMonth = bestMonthItem ? (bestMonthItem.month?.slice(0, 3) ?? "—") : "—";
+
+	// Show max 3 items in the dashboard widget
+	const listData = Array.isArray(visibleData) ? visibleData.slice(0, 3) : [];
 
 	return (
 		<>
@@ -276,20 +325,21 @@ export default function CostSavings({ data, onConfigSaved }) {
 			>
 				<CostSavingsHeader
 					totalSaved="—"
-					avgPerMonth="—"
-					bestMonth="—"
+					avgPerMonth={avgPerMonth}
+					bestMonth={bestMonth}
 					showViewMore={!noConfig && !noData && !isLoading}
 					onViewMore={() => navigate(ROUTE_PATHS.COST_SAVINGS)}
 				/>
 
-				{isLoading ? null : noConfig ? (
+				{loading ? (
+					<div style={{ padding: "14px 16px 18px" }}><CostSavingsSkeleton theme={theme} /></div>
+				) : isLoading ? null : noConfig ? (
 					<NoConfigState isDark={isDark} onConfigure={openConfig} theme={theme} />
 				) : noData ? (
 					<NoDataState isDark={isDark} onViewConfig={openConfig} />
 				) : (
-					<div className="p-3.5 flex flex-col gap-2.5 h-82.5">
-						{Array.isArray(visibleData) &&
-							visibleData.map((item, i) => <SavingsRow key={i} item={item} theme={theme} />)}
+					<div style={{ padding: "14px", display: "flex", flexDirection: "column", gap: 10, height: 252 }}>
+						{listData.map((item, i) => <SavingsRow key={i} item={item} theme={theme} />)}
 					</div>
 				)}
 			</div>

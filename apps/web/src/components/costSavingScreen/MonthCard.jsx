@@ -9,24 +9,41 @@ const fmt = (n) => {
 
 const getTokens = (state, selected, theme) => {
 	const isDark = theme.mode === "dark";
+
 	if (state === "first") return {
-		accentBar:  selected ? theme.colors.primaryBrand : "#C9A35F",
+		// First / baseline → white neutral
+		cardBg:     selected ? (isDark ? "rgba(201,163,95,0.1)" : "rgba(201,163,95,0.06)") : (isDark ? theme.colors.card1 : "#fff"),
+		cardBorder: selected ? theme.colors.primaryBrand : (isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)"),
 		labelColor: selected ? theme.colors.primaryBrand : (isDark ? "#E2C27D" : "#92620A"),
 		amountColor:isDark ? "rgba(255,255,255,0.9)" : "#1C1208",
 		pillBg:     isDark ? "rgba(201,163,95,0.15)" : "rgba(201,163,95,0.1)",
 		pillFg:     isDark ? "#E2C27D"               : "#92620A",
 		subColor:   theme.colors.textSecondary,
 	};
+
 	if (state === "up") return {
-		accentBar:  selected ? theme.colors.primaryBrand : (isDark ? "#10b981" : "#059669"),
+		// Lower than previous → green tinted bg
+		cardBg:     selected
+			? (isDark ? "rgba(201,163,95,0.1)" : "rgba(201,163,95,0.06)")
+			: (isDark ? "rgba(16,185,129,0.08)" : "#F0FDF4"),
+		cardBorder: selected
+			? theme.colors.primaryBrand
+			: (isDark ? "rgba(16,185,129,0.25)" : "#BBF7D0"),
 		labelColor: selected ? theme.colors.primaryBrand : (isDark ? "#6ee7b7" : "#047857"),
 		amountColor:isDark ? "rgba(255,255,255,0.9)" : "#064e3b",
 		pillBg:     isDark ? "rgba(16,185,129,0.15)" : "rgba(16,185,129,0.1)",
 		pillFg:     isDark ? "#6ee7b7"               : "#047857",
 		subColor:   theme.colors.textSecondary,
 	};
+
+	// Higher than previous → red tinted bg
 	return {
-		accentBar:  selected ? theme.colors.primaryBrand : (isDark ? "#ef4444" : "#dc2626"),
+		cardBg:     selected
+			? (isDark ? "rgba(201,163,95,0.1)" : "rgba(201,163,95,0.06)")
+			: (isDark ? "rgba(239,68,68,0.08)" : "#FFF5F5"),
+		cardBorder: selected
+			? theme.colors.primaryBrand
+			: (isDark ? "rgba(239,68,68,0.25)" : "#FECACA"),
 		labelColor: selected ? theme.colors.primaryBrand : (isDark ? "#fca5a5" : "#991b1b"),
 		amountColor:isDark ? "rgba(255,255,255,0.9)" : "#450a0a",
 		pillBg:     isDark ? "rgba(239,68,68,0.15)"  : "rgba(239,68,68,0.08)",
@@ -51,14 +68,10 @@ const MonthCard = ({ month, selected, onClick }) => {
 			style={{
 				position: "relative",
 				borderRadius: 12,
-				padding: "10px 12px 10px 16px",
+				padding: "10px 12px",
 				cursor: "pointer",
-				background: selected
-					? (isDark ? "rgba(201,163,95,0.1)" : "rgba(201,163,95,0.06)")
-					: (isDark ? theme.colors.card1 : "#fff"),
-				border: `1px solid ${selected
-					? theme.colors.primaryBrand
-					: (isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)")}`,
+				background: t.cardBg,
+				border: `1px solid ${t.cardBorder}`,
 				boxShadow: selected ? "0 2px 12px rgba(196,154,26,0.12)" : "0 1px 4px rgba(0,0,0,0.05)",
 				transition: "all 0.15s ease",
 				overflow: "hidden",
@@ -67,13 +80,6 @@ const MonthCard = ({ month, selected, onClick }) => {
 				gap: 10,
 			}}
 		>
-			{/* Left accent bar */}
-			<div style={{
-				position: "absolute", left: 0, top: 5, bottom: 5,
-				width: 3, borderRadius: 99, background: t.accentBar,
-				transition: "background 0.15s ease",
-			}} />
-
 			{/* Content */}
 			<div style={{ flex: 1, minWidth: 0 }}>
 
@@ -134,19 +140,19 @@ const MonthCard = ({ month, selected, onClick }) => {
 				</div>
 			</div>
 
-			{/* Open icon — mobile/tablet */}
+			{/* Open icon — tablet/mobile only (hidden on desktop via lg:hidden) */}
 			<button
 				onClick={onClick}
 				title="View details"
 				style={{
 					alignSelf: "center", flexShrink: 0,
 					width: 24, height: 24, borderRadius: "50%",
-					display: "flex", alignItems: "center", justifyContent: "center",
+					alignItems: "center", justifyContent: "center",
 					border: `1px solid ${isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.07)"}`,
 					background: "transparent",
 					cursor: "pointer",
 				}}
-				className="lg:hidden"
+				className="flex lg:hidden"
 			>
 				<OpenIcon color={theme.colors.textSecondary} />
 			</button>

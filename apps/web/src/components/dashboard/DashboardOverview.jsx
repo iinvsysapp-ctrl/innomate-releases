@@ -693,7 +693,7 @@ const StatCard = ({ chip, theme, palette, data }) => {
 			className="rounded-2xl p-4 sm:p-5 flex flex-col justify-between cursor-default"
 			style={{
 				backgroundColor: theme.colors.card1,
-				minHeight: 116,
+				height: 152,
 				boxShadow: tooltip.visible
 					? isDark
 						? CARD_SHADOW_DARK_HOVER
@@ -744,11 +744,11 @@ const StatCard = ({ chip, theme, palette, data }) => {
 				</div>
 			</div>
 
-			<div className="flex items-center gap-2 mt-3 flex-wrap">
+			<div className="flex items-center gap-1.5 overflow-hidden">
 				<ChangeBadge isUp={chip.isUp} changeText={chip.changeText} theme={theme} />
 				<span
-					className="font-medium"
-					style={{ fontSize: 11, color: theme.colors.textSecondary, lineHeight: 1.3 }}
+					className="font-medium truncate"
+					style={{ fontSize: 11, color: theme.colors.textSecondary, lineHeight: 1.3, minWidth: 0 }}
 				>
 					{chip.contextText}
 				</span>
@@ -757,13 +757,27 @@ const StatCard = ({ chip, theme, palette, data }) => {
 	);
 };
 
-const buildChips = (overview, energy) => {
+const buildChips = (overview, energy, costSavings) => {
 	const d = overview ?? {};
 	const fmt = (v) => (v === null || v === undefined ? "--" : v);
 	const pct = (v) => (v === null || v === undefined ? "--" : `${v}%`);
 
 	const energyUnit = energy?.unit === "Units" ? "kWh" : (energy?.unit ?? "");
 	const energyImprovement = energy?.direction === "down";
+
+	// Derive energy cost from the cost savings data (most recent month first after sort)
+	const costMonths  = Array.isArray(costSavings) ? costSavings.filter((m) => (m.amount_raw ?? 0) > 0) : [];
+	const latestCost  = costMonths[0];  // newest month (sorted desc by our earlier fix)
+	const prevCost    = costMonths[1];
+	const costValue   = latestCost ? latestCost.amount_raw ?? 0 : (d.energyCost ?? 0);
+	const prevCostVal = prevCost   ? prevCost.amount_raw   ?? 0 : (d.energyCostLastMonth ?? 0);
+	const costIsDown  = costValue < prevCostVal && prevCostVal > 0;
+	const costPct     = prevCostVal > 0
+		? `${Math.abs(((costValue - prevCostVal) / prevCostVal) * 100).toFixed(1)}%`
+		: "—";
+	const costFmt     = costValue > 0
+		? `₹ ${costValue.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`
+		: "--";
 
 	return [
 		{
@@ -819,14 +833,14 @@ const buildChips = (overview, energy) => {
 		},
 		{
 			label: "Energy Cost",
-			value: d.energyCost ? `₹ ${d.energyCost.toLocaleString("en-IN")}` : "--",
+			value: costFmt,
 			Icon: CostIcon,
-			colorToken: "blue",
-			isUp: (d.energyCost ?? 0) < (d.energyCostLastMonth ?? 0),
-			changeText: "—",
-			contextText: "vs last month",
+			colorToken: "amber",
+			isUp: costIsDown,
+			changeText: costPct,
+			contextText: costIsDown ? "less than last month" : prevCostVal > 0 ? "more than last month" : "this month",
 			TooltipContent: EnergyCostTooltipContent,
-			tooltipData: d,
+			tooltipData: { ...d, energyCost: costValue, energyCostLastMonth: prevCostVal },
 		},
 		{
 			label: "Connectivity",
@@ -842,15 +856,59 @@ const buildChips = (overview, energy) => {
 	];
 };
 
+// ─── Skeleton ───────────────────────────────────────────────────────────────
+const OverviewSkeleton = ({ theme }) => {
+	const isDark = theme.mode === "dark";
+	const base = isDark ? "#2a2a2a" : "#e5e7eb";
+	const shine = isDark ? "#3a3a3a" : "#f3f4f6";
+	const sk = (w = "100%", h = 14, r = 7) => (
+		<div style={{
+			width: w, height: h, borderRadius: r,
+			background: `linear-gradient(90deg,${base} 25%,${shine} 50%,${base} 75%)`,
+			backgroundSize: "200% 100%",
+			animation: "skOvPulse 1.5s ease-in-out infinite",
+		}} />
+	);
+	return (
+		<>
+			<style>{`@keyframes skOvPulse{0%,100%{background-position:200% 0}100%{background-position:-200% 0}}`}</style>
+			<div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-4">
+				{/* TotalDevicesCard skeleton */}
+				<div className="rounded-2xl p-5" style={{ height: 176, backgroundColor: theme.colors.card1, display:"flex", flexDirection:"column", justifyContent:"space-between" }}>
+					{sk("60%", 12)}
+					{sk("40%", 44, 10)}
+					{sk("80%", 12)}
+				</div>
+				{/* StatCards skeleton */}
+				<div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+					{Array.from({ length: 6 }).map((_, i) => (
+						<div key={i} className="rounded-2xl p-4 sm:p-5" style={{ height: 152, backgroundColor: theme.colors.card1, display:"flex", flexDirection:"column", justifyContent:"space-between" }}>
+							<div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
+								<div style={{ display:"flex", flexDirection:"column", gap: 8, flex:1 }}>
+									{sk("55%", 10)}
+									{sk("45%", 22, 6)}
+								</div>
+								{sk(40, 40, 12)}
+							</div>
+							{sk("70%", 10)}
+						</div>
+					))}
+				</div>
+			</div>
+		</>
+	);
+};
+
 // ─── Root ───────────────────────────────────────────────────────────────────
 const DashboardOverview = ({ data, loading, refreshing, lastUpdated, onRefresh, error }) => {
 	const { theme } = useTheme();
 	const palette = getTooltipPalette(theme);
 
-	const overview = data?.overview;
-	const energy = data?.energy;
+	const overview    = data?.overview;
+	const energy      = data?.energy;
+	const costSavings = data?.costSavings;
 
-	const chips = buildChips(overview, energy);
+	const chips = buildChips(overview, energy, costSavings);
 
 	return (
 		<div className="mb-4" {...elementProps("DashboardOverview_Container")}>
@@ -866,26 +924,30 @@ const DashboardOverview = ({ data, loading, refreshing, lastUpdated, onRefresh, 
 				/>
 			</div>
 
-			<div
-				className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-4"
-				style={{ overflow: "visible" }}
-			>
-				<TotalDevicesCard theme={theme} palette={palette} data={overview} />
+			{loading ? (
+				<OverviewSkeleton theme={theme} />
+			) : (
 				<div
-					className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3 sm:gap-4"
+					className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-4"
 					style={{ overflow: "visible" }}
 				>
-					{chips.map((chip) => (
-						<StatCard
-							key={chip.label}
-							chip={chip}
-							theme={theme}
-							palette={palette}
-							data={chip.tooltipData} // ← per-chip data
-						/>
-					))}
+					<TotalDevicesCard theme={theme} palette={palette} data={overview} />
+					<div
+						className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3 sm:gap-4"
+						style={{ overflow: "visible" }}
+					>
+						{chips.map((chip) => (
+							<StatCard
+								key={chip.label}
+								chip={chip}
+								theme={theme}
+								palette={palette}
+								data={chip.tooltipData}
+							/>
+						))}
+					</div>
 				</div>
-			</div>
+			)}
 		</div>
 	);
 };

@@ -1,7 +1,13 @@
 // components/dashboard/CostSavings/CostConfigModal.jsx
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useTheme, elementProps, useHierarchy, getEnergyCost } from "@packages/shared";
+import {
+	useTheme,
+	elementProps,
+	useHierarchy,
+	getEnergyCost,
+	LocationIcon,
+} from "@packages/shared";
 import SectionLabel from "../../hierarchy/SectionLabel";
 import TreeNode from "../../hierarchy/TreeNode";
 import { useSelector } from "react-redux";
@@ -322,15 +328,25 @@ const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey, onEditTariff })
 							slabs = [],
 							location_name,
 							location_path,
+							month: tariffMonth,
+							year:  tariffYear,
 							createdAt,
 							updatedAt,
 						} = item;
-						const dateStr = (() => {
-							const d = new Date(updatedAt ?? createdAt);
-							return isNaN(d)
-								? "—"
-								: d.toLocaleDateString(undefined, { month: "short", year: "numeric" });
-						})();
+
+						// location_path may be an array ["Vhh"] or a string
+						const locationDisplay = Array.isArray(location_path)
+							? location_path.join(" › ")
+							: (location_path ?? location_name ?? null);
+
+						// Billing month from month/year fields — not updatedAt
+						const MONTH_NAMES_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+						const dateStr = (tariffMonth && tariffYear)
+							? `${MONTH_NAMES_SHORT[(tariffMonth - 1) % 12]} ${tariffYear}`
+							: (() => {
+								const d = new Date(updatedAt ?? createdAt);
+								return isNaN(d) ? "—" : d.toLocaleDateString(undefined, { month: "short", year: "numeric" });
+							  })();
 
 						return (
 							<div
@@ -369,22 +385,37 @@ const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey, onEditTariff })
 
 									{/* Info */}
 									<div style={{ flex: 1, minWidth: 0 }}>
-										{/* Location name — hidden but space preserved */}
-										<div
-											style={{
-												fontSize: 12,
-												fontWeight: 700,
-												color: "transparent", // ← hide text
-												overflow: "hidden",
-												textOverflow: "ellipsis",
-												whiteSpace: "nowrap",
-												userSelect: "none",
-												pointerEvents: "none",
-											}}
-											aria-hidden="true"
-										>
-											{location_name ?? "All locations"} {/* keeps the height/space */}
-										</div>
+										{/* Location — shown when available */}
+										{locationDisplay && (
+											<div
+												style={{
+													display: "flex",
+													alignItems: "center",
+													flexDirection: "row",
+
+													gap: 4,
+													marginTop: 10,
+													fontSize: 11,
+													color: theme.colors.textPrimary,
+												}}
+											>
+												<LocationIcon size={12} color={theme.colors.textPrimary} />
+
+												<div
+													style={{
+														fontSize: 12,
+														fontWeight: 700,
+														color: theme.colors.textPrimary,
+														overflow: "hidden",
+														textOverflow: "ellipsis",
+														whiteSpace: "nowrap",
+														marginBottom: 2,
+													}}
+												>
+													{locationDisplay}
+												</div>
+											</div>
+										)}
 										<div
 											style={{
 												display: "flex",
@@ -446,12 +477,23 @@ const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey, onEditTariff })
 											flexShrink: 0,
 											transition: "background 0.15s",
 										}}
-										onMouseEnter={(e) => { e.currentTarget.style.background = `${theme.colors.primaryBrand}22`; }}
-										onMouseLeave={(e) => { e.currentTarget.style.background = `${theme.colors.primaryBrand}12`; }}
+										onMouseEnter={(e) => {
+											e.currentTarget.style.background = `${theme.colors.primaryBrand}22`;
+										}}
+										onMouseLeave={(e) => {
+											e.currentTarget.style.background = `${theme.colors.primaryBrand}12`;
+										}}
 									>
-										<svg width="11" height="11" viewBox="0 0 24 24" fill="none"
-											stroke={theme.colors.primaryBrand} strokeWidth="2.2"
-											strokeLinecap="round" strokeLinejoin="round">
+										<svg
+											width="11"
+											height="11"
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke={theme.colors.primaryBrand}
+											strokeWidth="2.2"
+											strokeLinecap="round"
+											strokeLinejoin="round"
+										>
 											<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
 											<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
 										</svg>
@@ -1387,17 +1429,23 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 					: slabs.every((s) => s.from !== "" && s.to !== "" && s.rate !== "");
 
 	const handlePrimary = () => {
-		if (step === 0) { setStep(1); return; }
-		if (step < 3)   { setStep(step + 1); return; }
+		if (step === 0) {
+			setStep(1);
+			return;
+		}
+		if (step < 3) {
+			setStep(step + 1);
+			return;
+		}
 		// Step 3 → save (same upsert endpoint works for both add & edit)
 		onSave?.({
-			levelType:    selectedLevel?.value ?? null,
-			levelIndex:   selectedLevel?.index ?? null,
-			locationId:   selectedNode?.id,
-			levelRootId:  selectedNode?.levelRootId ?? null,
+			levelType: selectedLevel?.value ?? null,
+			levelIndex: selectedLevel?.index ?? null,
+			locationId: selectedNode?.id,
+			levelRootId: selectedNode?.levelRootId ?? null,
 			locationName: selectedNode?.name,
 			locationPath: selectedNode?.path,
-			applyToAll:   selectedNode?.applyToAll ?? false,
+			applyToAll: selectedNode?.applyToAll ?? false,
 			billMonth,
 			currency,
 			slabs: slabs.map((s) => ({ from: Number(s.from), to: Number(s.to), rate: Number(s.rate) })),
@@ -1406,7 +1454,11 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 	};
 
 	const handleBack = () => {
-		if (step === 1 || step === 3) { setStep(0); setIsEditMode(false); return; }
+		if (step === 1 || step === 3) {
+			setStep(0);
+			setIsEditMode(false);
+			return;
+		}
 		setStep(step - 1);
 	};
 
@@ -1414,24 +1466,27 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 	const handleEditTariff = (item) => {
 		setIsEditMode(true);
 		// Pre-fill bill month from the config's year + month fields
-		const yr  = item.year  ?? new Date().getFullYear();
-		const mon = item.month ?? (new Date().getMonth() + 1);
+		const yr = item.year ?? new Date().getFullYear();
+		const mon = item.month ?? new Date().getMonth() + 1;
 		setBillMonth(`${yr}-${String(mon).padStart(2, "0")}`);
 		setCurrency(item.currency ?? "INR");
 		setSlabs(
 			(item.slabs ?? []).length > 0
 				? item.slabs.map((s, i) => ({
-						id:   Date.now() + i,
+						id: Date.now() + i,
 						from: s.from_kwh ?? 0,
-						to:   s.to_kwh === null ? "" : (s.to_kwh ?? ""),
+						to: s.to_kwh === null ? "" : (s.to_kwh ?? ""),
 						rate: s.cost_per_kwh ?? "",
-				  }))
+					}))
 				: [{ id: Date.now(), from: 1, to: 100, rate: "" }],
 		);
+		const locPath = Array.isArray(item.location_path)
+			? item.location_path.join(" › ")
+			: (item.location_path ?? "");
 		setSelectedNode({
-			id:         item.parent_location_id,
-			name:       item.location_name ?? "Selected location",
-			path:       item.location_path ?? "",
+			id: item.parent_location_id,
+			name: locPath || item.location_name || "Selected location",
+			path: locPath,
 			applyToAll: false,
 		});
 		setStep(3);
@@ -1482,8 +1537,12 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 			>
 				{/* ── Drag handle (mobile / tablet only) ── */}
 				{!isDesktop && (
-					<div style={{ display: "flex", justifyContent: "center", padding: "12px 0 0", flexShrink: 0 }}>
-						<div style={{ width: 40, height: 4, borderRadius: 2, background: theme.colors.divider1 }} />
+					<div
+						style={{ display: "flex", justifyContent: "center", padding: "12px 0 0", flexShrink: 0 }}
+					>
+						<div
+							style={{ width: 40, height: 4, borderRadius: 2, background: theme.colors.divider1 }}
+						/>
 					</div>
 				)}
 
@@ -1502,7 +1561,11 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 						<h2
 							style={{ fontSize: 16, fontWeight: 700, color: theme.colors.textPrimary, margin: 0 }}
 						>
-							{step === 0 ? "Electricity Tariffs" : isEditMode ? "Edit electricity tariff" : "Set electricity tariff"}
+							{step === 0
+								? "Electricity Tariffs"
+								: isEditMode
+									? "Edit electricity tariff"
+									: "Set electricity tariff"}
 						</h2>
 						<p style={{ fontSize: 11.5, color: theme.colors.textSecondary, marginTop: 3 }}>
 							{subtitle}
@@ -1582,12 +1645,14 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 					}
 				`}</style>
 				<div style={{ flex: 1, overflowY: "auto", padding: "0 20px 14px" }}>
-					<div
-						key={step}
-						style={{ animation: "ccmStepIn 0.22s cubic-bezier(0.22,1,0.36,1) both" }}
-					>
+					<div key={step} style={{ animation: "ccmStepIn 0.22s cubic-bezier(0.22,1,0.36,1) both" }}>
 						{step === 0 ? (
-							<TariffReviewStep theme={theme} userId={userId} refreshKey={refreshKey} onEditTariff={handleEditTariff} />
+							<TariffReviewStep
+								theme={theme}
+								userId={userId}
+								refreshKey={refreshKey}
+								onEditTariff={handleEditTariff}
+							/>
 						) : step === 1 ? (
 							<LevelPicker
 								theme={theme}

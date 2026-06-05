@@ -26,35 +26,38 @@ const resolveLabel = (label = "", acknowledged = false) => {
 
 // ─── Style tokens per alert type ──────────────────────────────────────────────
 
-const ALERT_STYLES = {
+const getAlertStyles = (isDark) => ({
 	CRITICAL: {
-		cardBg: "#FFF5F5",
-		border: "#FECACA",
-		iconColor: "#DC2626",
-		iconBg: "#FEE2E2",
-		dot: "#DC2626",
-		typeBg: "#FEE2E2",
-		typeColor: "#DC2626",
+		cardBg: isDark ? "rgba(239,68,68,0.08)" : "#FFF5F5",
+		border: isDark ? "rgba(239,68,68,0.28)" : "#FECACA",
+		iconColor: isDark ? "#fca5a5" : "#DC2626",
+		iconBg: isDark ? "rgba(239,68,68,0.18)" : "#FEE2E2",
+		dot: isDark ? "#f87171" : "#DC2626",
+		typeBg: isDark ? "rgba(239,68,68,0.22)" : "#FEE2E2",
+		typeColor: isDark ? "#fca5a5" : "#DC2626",
+		titleBadgeBg: isDark ? "rgba(239,68,68,0.15)" : "#FEE2E2",
 	},
 	WARNING: {
-		cardBg: "#FFFBEB",
-		border: "#FDE68A",
-		iconColor: "#D97706",
-		iconBg: "#FEF3C7",
-		dot: "#D97706",
-		typeBg: "#FEF3C7",
-		typeColor: "#D97706",
+		cardBg: isDark ? "rgba(234,179,8,0.07)" : "#FFFBEB",
+		border: isDark ? "rgba(234,179,8,0.25)" : "#FDE68A",
+		iconColor: isDark ? "#fde047" : "#D97706",
+		iconBg: isDark ? "rgba(234,179,8,0.15)" : "#FEF3C7",
+		dot: isDark ? "#facc15" : "#D97706",
+		typeBg: isDark ? "rgba(234,179,8,0.2)" : "#FEF3C7",
+		typeColor: isDark ? "#fde047" : "#D97706",
+		titleBadgeBg: isDark ? "rgba(234,179,8,0.12)" : "#FEF3C7",
 	},
 	RESOLVED: {
-		cardBg: "#F9FAFB",
-		border: "#E5E7EB",
-		iconColor: "#9CA3AF",
-		iconBg: "#F3F4F6",
-		dot: "#9CA3AF",
-		typeBg: "#F3F4F6",
-		typeColor: "#6B7280",
+		cardBg: isDark ? "rgba(156,163,175,0.06)" : "#F9FAFB",
+		border: isDark ? "rgba(156,163,175,0.22)" : "#E5E7EB",
+		iconColor: isDark ? "#9ca3af" : "#9CA3AF",
+		iconBg: isDark ? "rgba(156,163,175,0.14)" : "#F3F4F6",
+		dot: isDark ? "#6b7280" : "#9CA3AF",
+		typeBg: isDark ? "rgba(156,163,175,0.18)" : "#F3F4F6",
+		typeColor: isDark ? "#9ca3af" : "#6B7280",
+		titleBadgeBg: isDark ? "rgba(156,163,175,0.12)" : "#F3F4F6",
 	},
-};
+});
 
 // ─── Timestamp formatter ──────────────────────────────────────────────────────
 
@@ -91,108 +94,93 @@ const formatTime = (ts) => {
 
 const AlertCard = ({ alert, onAcknowledge, acknowledging }) => {
 	const { theme } = useTheme();
+	const isDark = theme.mode === "dark";
 	const { type, subtype, styleKey } = resolveLabel(alert.label, alert.acknowledged);
-	const s = ALERT_STYLES[styleKey] ?? ALERT_STYLES.RESOLVED;
-	const { full, ago } = formatTime(alert.timestamp);
-
+	const STYLES = getAlertStyles(isDark);
+	const s = STYLES[styleKey] ?? STYLES.RESOLVED;
+	const { full } = formatTime(alert.timestamp);
 	const isLoading = acknowledging === alert.id;
 
 	return (
-		<></>
-		// <View
-		// 	{...elementProps(`RecentAlert_${alert.id}`)}
-		// 	style={[styles.card, { backgroundColor: s.cardBg, borderColor: s.border }]}
-		// >
-		// 	{/* Row 1: icon | badges + time */}
-		// 	<View style={styles.row1}>
-		// 		<View style={[styles.iconCircle, { backgroundColor: s.iconBg }]}>
-		// 			<WarningIcon color={s.iconColor} width={20} height={20} />
-		// 		</View>
+		<View
+			{...elementProps(`RecentAlert_${alert.id}`)}
+			style={[styles.card, { backgroundColor: s.cardBg, borderColor: s.border }]}
+		>
+			{/* Row 1: badges + time */}
+			<View style={styles.row1}>
+				<View style={styles.badgeRow}>
+					<View style={[styles.typeBadge, { backgroundColor: s.typeBg }]}>
+						<Text style={[styles.typeText, { color: s.typeColor }]}>{type}</Text>
+					</View>
+					<View style={[styles.titleBadge, { backgroundColor: s.titleBadgeBg }]}>
+						<Text
+							style={[styles.titleText, { color: theme.colors.textSecondary }]}
+							numberOfLines={1}
+						>
+							{subtype}
+						</Text>
+					</View>
+				</View>
+				<Text style={[styles.timeText, { color: theme.colors.textSecondary }]} numberOfLines={1}>
+					{full}
+				</Text>
+			</View>
 
-		// 		<View style={styles.row1Right}>
-		// 			<View style={styles.badgeRow}>
-		// 				<View style={[styles.typeBadge, { backgroundColor: s.typeBg }]}>
-		// 					<Text style={[styles.typeText, { color: s.typeColor }]}>{type}</Text>
-		// 				</View>
-		// 				<View style={[styles.titleBadge, { backgroundColor: theme.colors.card1 }]}>
-		// 					<Text style={[styles.titleText, { color: theme.colors.textPrimary }]}>{subtype}</Text>
-		// 				</View>
-		// 			</View>
+			{/* Row 2: icon + description */}
+			<View style={styles.row2}>
+				<View style={[styles.iconCircle, { backgroundColor: s.iconBg }]}>
+					<WarningIcon color={s.iconColor} width={13} height={13} />
+				</View>
+				<Text style={[styles.desc, { color: theme.colors.textPrimary }]} numberOfLines={3}>
+					{alert.content ?? "—"}
+				</Text>
+			</View>
 
-		// 			<View style={styles.timeCol}>
-		// 				<Text style={[styles.timeText, { color: theme.colors.textSecondary }]}>{full}</Text>
-		// 				<Text style={[styles.timeAgo, { color: theme.colors.textSecondary }]}>{ago}</Text>
-		// 			</View>
-		// 		</View>
-		// 	</View>
+			{/* Row 3: location + acknowledge */}
+			<View style={styles.footerRow}>
+				{alert.location?.path ? (
+					<View style={styles.locationRow}>
+						<Text style={[styles.locationDot, { color: s.dot }]}>⦁</Text>
+						<Text style={[styles.location, { color: theme.colors.textSecondary }]} numberOfLines={1}>
+							{alert.location.path}
+						</Text>
+					</View>
+				) : (
+					<View style={{ flex: 1 }} />
+				)}
 
-		// 	{/* Row 2: description */}
-		// 	<Text style={[styles.desc, { color: theme.colors.textPrimary }]}>
-		// 		{alert.content ?? "—"}
-		// 	</Text>
-
-		// 	{/* Row 3: location */}
-		// 	{!!alert.location?.path && (
-		// 		<Text style={[styles.location, { color: theme.colors.textSecondary }]}>
-		// 			{alert.location.path}
-		// 		</Text>
-		// 	)}
-
-		// 	{/* Row 4: device + voltage/current chips + action */}
-		// 	<View style={styles.footerRow}>
-		// 		<View style={styles.footerLeft}>
-		// 			<View style={styles.deviceRow}>
-		// 				<View style={[styles.deviceDot, { backgroundColor: s.dot }]} />
-		// 				<Text style={[styles.deviceId, { color: theme.colors.textSecondary }]}>
-		// 					{alert.device?.name ?? "—"}
-		// 				</Text>
-		// 			</View>
-
-		// 			{alert.lastVoltage != null && (
-		// 				<View style={[styles.chip, { backgroundColor: s.typeBg }]}>
-		// 					<Text style={[styles.chipText, { color: s.typeColor }]}>{alert.lastVoltage}V</Text>
-		// 				</View>
-		// 			)}
-
-		// 			{alert.lastCurrent != null && (
-		// 				<View style={[styles.chip, { backgroundColor: s.typeBg }]}>
-		// 					<Text style={[styles.chipText, { color: s.typeColor }]}>{alert.lastCurrent}A</Text>
-		// 				</View>
-		// 			)}
-		// 		</View>
-
-		// 		{alert.acknowledged ? (
-		// 			<View
-		// 				style={[styles.ackBadge, { backgroundColor: theme.colors.greenLight ?? "#DCFCE7" }]}
-		// 			>
-		// 				<Text style={styles.ackText}>✓ Acknowledged</Text>
-		// 			</View>
-		// 		) : (
-		// 			<TouchableOpacity
-		// 				{...elementProps(`RecentAlert_AckBtn_${alert.id}`)}
-		// 				style={[
-		// 					styles.ackBtn,
-		// 					{
-		// 						backgroundColor: theme.colors.primaryBrand,
-		// 						opacity: isLoading || acknowledging ? 0.6 : 1,
-		// 					},
-		// 				]}
-		// 				activeOpacity={0.85}
-		// 				disabled={isLoading || !!acknowledging}
-		// 				onPress={() => onAcknowledge?.(alert.id)}
-		// 			>
-		// 				{isLoading ? (
-		// 					<View style={styles.ackBtnLoading}>
-		// 						<ActivityIndicator size="small" color="#FFFFFF" />
-		// 						<Text style={styles.ackBtnText}>Acknowledging…</Text>
-		// 					</View>
-		// 				) : (
-		// 					<Text style={styles.ackBtnText}>Acknowledge</Text>
-		// 				)}
-		// 			</TouchableOpacity>
-		// 		)}
-		// 	</View>
-		// </View>
+				{alert.acknowledged ? (
+					<View
+						style={[styles.ackBadge, { backgroundColor: theme.colors.greenLight ?? "#DCFCE7" }]}
+					>
+						<Text style={styles.ackText}>✓ Acknowledged</Text>
+					</View>
+				) : (
+					<TouchableOpacity
+						{...elementProps(`RecentAlert_AckBtn_${alert.id}`)}
+						style={[
+							styles.ackBtn,
+							{
+								backgroundColor: theme.colors.primaryBrand,
+								opacity: isLoading || acknowledging ? 0.6 : 1,
+							},
+						]}
+						activeOpacity={0.85}
+						disabled={isLoading || !!acknowledging}
+						onPress={() => onAcknowledge?.(alert.id)}
+					>
+						{isLoading ? (
+							<View style={styles.ackBtnLoading}>
+								<ActivityIndicator size="small" color="#FFFFFF" />
+								<Text style={styles.ackBtnText}>Acknowledging…</Text>
+							</View>
+						) : (
+							<Text style={styles.ackBtnText}>Acknowledge</Text>
+						)}
+					</TouchableOpacity>
+				)}
+			</View>
+		</View>
 	);
 };
 
@@ -226,19 +214,21 @@ export default function RecentAlerts({
 	alertsData,
 	onAcknowledge,
 	acknowledging,
-	onViewMore,
+	acknowledgedIds,
 }) {
 	const { theme } = useTheme();
 	const navigation = useNavigation();
 
-	const list = alertsData?.alerts ?? [];
+	const list = (alertsData?.alerts ?? []).map((a) =>
+		acknowledgedIds?.has(a.id) ? { ...a, acknowledged: true } : a,
+	);
 	const visibleList = list.slice(0, 3);
 	const total = alertsData?.total ?? list.length;
+	const hiddenCount = total - visibleList.length;
 	const isEmpty = visibleList.length === 0;
 
 	const handleViewMore = () => {
-		if (onViewMore) onViewMore();
-		else navigation.navigate("AlertScreen");
+		navigation.navigate("AlertScreen");
 	};
 
 	return (
@@ -250,24 +240,29 @@ export default function RecentAlerts({
 						Recent Alerts
 					</Text>
 					<Text style={[styles.sectionSub, { color: theme.colors.textSecondary }]}>
-						{isEmpty
-							? "Stay informed, stay in control"
-							: `${total} active alert${total !== 1 ? "s" : ""} requiring attention`}
+						Stay informed, stay in control
 					</Text>
 				</View>
-				{!isEmpty && (
-					<TouchableOpacity
-						{...elementProps("RecentAlerts_AlertScreen_Button")}
-						style={styles.viewMoreBtn}
-						activeOpacity={0.7}
-						onPress={handleViewMore}
-					>
-						<Text style={[styles.viewMoreText, { color: theme.colors.primaryBrand }]}>
-							View More
+				<View style={styles.headerRight}>
+					{hiddenCount > 0 && (
+						<Text style={[styles.hiddenCount, { color: theme.colors.textSecondary }]}>
+							+{hiddenCount} more
 						</Text>
-						<ArrowIcon direction="right" color={theme.colors.primaryBrand} height={10} />
-					</TouchableOpacity>
-				)}
+					)}
+					{visibleList.length > 0 && (
+						<TouchableOpacity
+							{...elementProps("RecentAlerts_AlertScreen_Button")}
+							style={styles.viewMoreBtn}
+							activeOpacity={0.7}
+							onPress={handleViewMore}
+						>
+							<Text style={[styles.viewMoreText, { color: theme.colors.primaryBrand }]}>
+								View More
+							</Text>
+							<ArrowIcon direction="right" color={theme.colors.primaryBrand} height={10} />
+						</TouchableOpacity>
+					)}
+				</View>
 			</View>
 
 			{isEmpty ? (
@@ -311,11 +306,20 @@ const styles = StyleSheet.create({
 		fontSize: rfFromPx(11),
 		marginTop: hpFromPx(2),
 	},
+	headerRight: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: wpFromPx(6),
+		paddingTop: hpFromPx(2),
+	},
+	hiddenCount: {
+		fontSize: rfFromPx(11),
+		fontWeight: "500",
+	},
 	viewMoreBtn: {
 		flexDirection: "row",
 		alignItems: "center",
 		gap: wpFromPx(4),
-		paddingTop: hpFromPx(2),
 	},
 	viewMoreText: {
 		fontSize: rfFromPx(12),
@@ -331,25 +335,12 @@ const styles = StyleSheet.create({
 		gap: hpFromPx(8),
 	},
 
-	// Row 1
+	// Row 1 — badges + time
 	row1: {
 		flexDirection: "row",
-		alignItems: "flex-start",
-		gap: wpFromPx(10),
-	},
-	iconCircle: {
-		width: wpFromPx(40),
-		height: wpFromPx(40),
-		borderRadius: wpFromPx(20),
-		justifyContent: "center",
 		alignItems: "center",
-		flexShrink: 0,
-	},
-	row1Right: {
-		flex: 1,
-		flexDirection: "row",
 		justifyContent: "space-between",
-		alignItems: "flex-start",
+		gap: wpFromPx(6),
 	},
 	badgeRow: {
 		flexDirection: "row",
@@ -359,113 +350,103 @@ const styles = StyleSheet.create({
 		flexWrap: "wrap",
 	},
 	typeBadge: {
-		paddingHorizontal: wpFromPx(7),
-		paddingVertical: hpFromPx(3),
-		borderRadius: wpFromPx(5),
+		paddingHorizontal: wpFromPx(6),
+		paddingVertical: hpFromPx(2),
+		borderRadius: wpFromPx(6),
 	},
 	typeText: {
 		fontSize: rfFromPx(9),
 		fontWeight: "800",
-		letterSpacing: 0.4,
+		letterSpacing: 0.5,
+		textTransform: "uppercase",
 	},
 	titleBadge: {
 		paddingHorizontal: wpFromPx(8),
-		paddingVertical: hpFromPx(3),
+		paddingVertical: hpFromPx(2),
 		borderRadius: wpFromPx(5),
+		flexShrink: 1,
 	},
 	titleText: {
-		fontSize: rfFromPx(11),
+		fontSize: rfFromPx(10),
 		fontWeight: "600",
-	},
-	timeCol: {
-		alignItems: "flex-end",
-		flexShrink: 0,
-		marginLeft: wpFromPx(8),
+		textTransform: "capitalize",
 	},
 	timeText: {
 		fontSize: rfFromPx(9),
-		lineHeight: rfFromPx(13),
-	},
-	timeAgo: {
-		fontSize: rfFromPx(9),
-		lineHeight: rfFromPx(13),
+		flexShrink: 0,
 	},
 
-	// Description / location
+	// Row 2 — icon + description
+	row2: {
+		flexDirection: "row",
+		alignItems: "flex-start",
+		gap: wpFromPx(8),
+	},
+	iconCircle: {
+		width: wpFromPx(28),
+		height: wpFromPx(28),
+		borderRadius: wpFromPx(14),
+		justifyContent: "center",
+		alignItems: "center",
+		flexShrink: 0,
+		marginTop: hpFromPx(1),
+	},
 	desc: {
-		fontSize: rfFromPx(13),
+		fontSize: rfFromPx(11),
 		fontWeight: "600",
-		lineHeight: rfFromPx(19),
-	},
-	location: {
-		fontSize: rfFromPx(10),
-		lineHeight: rfFromPx(15),
+		lineHeight: rfFromPx(16),
+		flex: 1,
 	},
 
-	// Footer
+	// Footer — location + ack
 	footerRow: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "space-between",
-		marginTop: hpFromPx(2),
-		flexWrap: "wrap",
-		gap: hpFromPx(8),
-	},
-	footerLeft: {
-		flexDirection: "row",
-		alignItems: "center",
 		gap: wpFromPx(8),
-		flexWrap: "wrap",
-		flexShrink: 1,
 	},
-	deviceRow: {
+	locationRow: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: wpFromPx(6),
+		gap: wpFromPx(3),
+		flex: 1,
+		minWidth: 0,
 	},
-	deviceDot: {
-		width: wpFromPx(9),
-		height: wpFromPx(9),
-		borderRadius: wpFromPx(5),
+	locationDot: {
+		fontSize: rfFromPx(10),
+		flexShrink: 0,
 	},
-	deviceId: {
-		fontSize: rfFromPx(12),
+	location: {
+		fontSize: rfFromPx(10),
 		fontWeight: "600",
-	},
-	chip: {
-		paddingHorizontal: wpFromPx(7),
-		paddingVertical: hpFromPx(2),
-		borderRadius: wpFromPx(5),
-	},
-	chipText: {
-		fontSize: rfFromPx(9),
-		fontWeight: "600",
+		flex: 1,
 	},
 	ackBadge: {
-		paddingHorizontal: wpFromPx(14),
-		paddingVertical: hpFromPx(6),
+		paddingHorizontal: wpFromPx(10),
+		paddingVertical: hpFromPx(4),
 		borderRadius: wpFromPx(36),
+		flexShrink: 0,
 	},
 	ackText: {
-		fontSize: rfFromPx(12),
+		fontSize: rfFromPx(10),
 		fontWeight: "600",
 		color: "#16A34A",
 	},
 	ackBtn: {
-		paddingHorizontal: wpFromPx(16),
-		paddingVertical: hpFromPx(8),
+		paddingHorizontal: wpFromPx(12),
+		paddingVertical: hpFromPx(6),
 		borderRadius: wpFromPx(36),
-		minWidth: wpFromPx(110),
 		alignItems: "center",
+		flexShrink: 0,
 	},
 	ackBtnLoading: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: wpFromPx(6),
+		gap: wpFromPx(5),
 	},
 	ackBtnText: {
-		fontSize: rfFromPx(12),
-		fontWeight: "600",
+		fontSize: rfFromPx(10),
+		fontWeight: "700",
 		color: "#FFFFFF",
 	},
 

@@ -1,7 +1,15 @@
 // components/dashBoard/OverallEnergyChart.jsx
 
 import React, { useMemo } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Dimensions, Animated } from "react-native";
+import {
+	View,
+	Text,
+	TouchableOpacity,
+	StyleSheet,
+	Dimensions,
+	Animated,
+	ScrollView,
+} from "react-native";
 import { LineChart } from "react-native-chart-kit";
 import Svg, { Path, Circle, Defs, LinearGradient, Stop } from "react-native-svg";
 import { useTheme, elementProps, EnergyIcon } from "@packages/shared";
@@ -47,7 +55,7 @@ const ChartSkeleton = ({ theme }) => {
 					style={{
 						flex: 1,
 						height: `${h}%`,
-						backgroundColor: theme.colors.cardPassive,
+						backgroundColor: "rgba(201,163,95,0.2)",
 						marginHorizontal: wpFromPx(2),
 						borderTopLeftRadius: 4,
 						borderTopRightRadius: 4,
@@ -180,7 +188,7 @@ export default function OverallEnergyChart({ data, loading, error, onRetry }) {
 		backgroundColor: theme.colors.card1,
 		backgroundGradientFrom: theme.colors.card1,
 		backgroundGradientTo: theme.colors.card1,
-		decimalPlaces: 0,
+		decimalPlaces: 2, // must be 2 so tick values aren't rounded to 0 before formatYLabel
 		color: (opacity = 1) => `rgba(200, 146, 42, ${opacity})`,
 		labelColor: () => theme.colors.textSecondary,
 		fillShadowGradient: "#C8922A",
@@ -195,8 +203,14 @@ export default function OverallEnergyChart({ data, loading, error, onRetry }) {
 			strokeDasharray: "",
 		},
 		propsForLabels: {
-			fontSize: rfFromPx(10),
+			fontSize: rfFromPx(8), // small enough so all 12 X-axis month labels fit
 		},
+		propsForHorizontalLabels: {
+			fontSize: rfFromPx(9),
+			fontWeight: "600",
+		},
+		paddingRight: 0,
+		paddingLeft: 0,
 	};
 
 	const renderBody = () => {
@@ -207,11 +221,15 @@ export default function OverallEnergyChart({ data, loading, error, onRetry }) {
 			return <EmptyState theme={theme} message="All readings are 0 for this period." />;
 		}
 
+		// Screen - dashboard horizontal padding (~32px) + extra for Y-axis area
+		const yAxisWidth = wpFromPx(36);
+		const chartWidth = SCREEN_WIDTH - wpFromPx(20);
+
 		return (
 			<LineChart
 				data={chartData}
-				width={SCREEN_WIDTH - wpFromPx(48)}
-				height={hpFromPx(220)}
+				width={chartWidth}
+				height={hpFromPx(240)}
 				chartConfig={chartConfig}
 				bezier
 				withInnerLines
@@ -221,14 +239,44 @@ export default function OverallEnergyChart({ data, loading, error, onRetry }) {
 				withVerticalLabels
 				fromZero
 				yAxisInterval={1}
-				style={{
-					marginLeft: -wpFromPx(8),
-					paddingRight: 0,
-				}}
+				yAxisSuffix=""
+				segments={4}
+				yAxisWidth={yAxisWidth}
+				style={{ marginLeft: -wpFromPx(14) }}
 				formatYLabel={(v) => {
 					const n = Number(v);
+					if (n === 0) return "0";
 					if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
-					return Math.round(n).toString();
+					if (n >= 1) return Math.round(n).toString();
+					// small decimal values (e.g. 0.05, 0.1) — show 2 sig figures
+					return n.toPrecision(2).replace(/\.?0+$/, "");
+				}}
+				formatXLabel={(label) => label?.slice(0, 3) ?? ""}
+				renderDotContent={({ x, y, index, indexData }) => {
+					if (!indexData || indexData === 0) return null;
+					const label =
+						indexData >= 1000
+							? `${(indexData / 1000).toFixed(1)}k`
+							: indexData % 1 === 0
+							? String(Math.round(indexData))
+							: indexData.toFixed(1);
+					return (
+						<Text
+							key={index}
+							style={{
+								position: "absolute",
+								top: y - 18,
+								left: x - 14,
+								width: 28,
+								fontSize: rfFromPx(7),
+								fontWeight: "700",
+								color: "#C8922A",
+								textAlign: "center",
+							}}
+						>
+							{label}
+						</Text>
+					);
 				}}
 			/>
 		);
@@ -239,7 +287,9 @@ export default function OverallEnergyChart({ data, loading, error, onRetry }) {
 			{...elementProps("OverallEnergyChart_Container")}
 			style={[styles.card, { backgroundColor: theme.colors.card1 }]}
 		>
-			<ChartHeader />
+			<View style={{ paddingHorizontal: wpFromPx(16) }}>
+				<ChartHeader />
+			</View>
 			{renderBody()}
 		</View>
 	);
@@ -251,7 +301,9 @@ const styles = StyleSheet.create({
 	card: {
 		marginBottom: hpFromPx(16),
 		borderRadius: wpFromPx(20),
-		padding: wpFromPx(16),
+		paddingTop: wpFromPx(16),
+		paddingBottom: wpFromPx(8),
+		overflow: "hidden",
 	},
 
 	// Header

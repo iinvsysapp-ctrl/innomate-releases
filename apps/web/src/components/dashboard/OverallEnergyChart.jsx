@@ -1,5 +1,5 @@
 // components/dashboard/OverallEnergyChart/OverallEnergyChart.jsx
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import {
@@ -10,6 +10,7 @@ import {
 	YAxis,
 	CartesianGrid,
 	Tooltip,
+	LabelList,
 } from "recharts";
 import { elementProps, EnergyIcon } from "@packages/shared";
 import AreaTooltip from "./OverallEnergyChart/AreaTooltip";
@@ -240,6 +241,14 @@ const ErrorState = ({ theme, onRetry }) => (
 const OverallEnergyChart = ({ data, loading, error, onRetry }) => {
 	const { theme } = useTheme();
 
+	const [width, setWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 1280);
+	useEffect(() => {
+		const handler = () => setWidth(window.innerWidth);
+		window.addEventListener("resize", handler);
+		return () => window.removeEventListener("resize", handler);
+	}, []);
+	const isMobileOrTablet = width < 1024;
+
 	const series = data?.series ?? [];
 	const hasData = data?.hasData;
 	const unit = data?.unit ?? "Units";
@@ -253,8 +262,8 @@ const OverallEnergyChart = ({ data, loading, error, onRetry }) => {
 		}
 
 		return (
-			<ResponsiveContainer width="100%" height={220}>
-				<AreaChart data={series} margin={{ top: 16, right: 8, left: -20, bottom: 0 }}>
+			<ResponsiveContainer width="100%" height={isMobileOrTablet ? 240 : 220}>
+				<AreaChart data={series} margin={{ top: isMobileOrTablet ? 20 : 16, right: 8, left: -30, bottom: 0 }}>
 					<defs>
 						<linearGradient id="energyGrad" x1="0" y1="0" x2="0" y2="1">
 							<stop offset="5%" stopColor="#C8922A" stopOpacity={0.3} />
@@ -291,7 +300,26 @@ const OverallEnergyChart = ({ data, loading, error, onRetry }) => {
 						fill="url(#energyGrad)"
 						dot={{ r: 3, fill: "#C8922A", strokeWidth: 0 }}
 						activeDot={{ r: 4, fill: "#C8922A" }}
-					/>
+					>
+						{/* Value labels above dots — tablet/mobile only */}
+						{isMobileOrTablet && (
+							<LabelList
+								dataKey="value"
+								position="top"
+								formatter={(v) => {
+									if (!v || v === 0) return "";
+									if (v >= 1000) return `${(v / 1000).toFixed(1)}k`;
+									if (v >= 1) return Math.round(v);
+									return v.toPrecision(2).replace(/\.?0+$/, "");
+								}}
+								style={{
+									fontSize: 9,
+									fontWeight: 700,
+									fill: "#C8922A",
+								}}
+							/>
+						)}
+					</Area>
 				</AreaChart>
 			</ResponsiveContainer>
 		);

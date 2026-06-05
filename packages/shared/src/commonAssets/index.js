@@ -93,9 +93,11 @@ export { default as ShieldAlertIcon } from "./icons/ShieldAlertIcon";
 export { default as VoltageFluctuationIcon } from "./icons/VoltageFluctuationIcon";
 export { default as PeakEnergyIcon } from "./icons/PeakEnergyIcon";
 export { default as TrendIcon } from "./icons/TrendIcon";
+export { default as LocationIcon } from "./icons/LocationIcon";
 // import { default as OpenIcon } from "./icons/OpenIcon";
 
 import { default as CostSavingsIllustration } from "./illustrations/CostSavingsIllustration";
+export { default as CostSavingsIllustrationIcon } from "./illustrations/CostSavingsIllustration";
 
 export { default as WaterIcon } from "./icons/water_svg";
 export { default as ThunderIcon } from "./icons/thunder_svg";

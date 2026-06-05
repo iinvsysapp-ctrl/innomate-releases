@@ -2,7 +2,7 @@
 
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
-import { ArrowIcon, elementProps } from "@packages/shared";
+import { ArrowIcon, elementProps, LocationIcon } from "@packages/shared";
 import { useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 
@@ -63,38 +63,38 @@ const resolveLabel = (label = "", acknowledged = false) => {
 
 // ─── Shared style tokens ──────────────────────────────────────────────────────
 
-const ALERT_STYLES = {
+const getAlertStyles = (isDark) => ({
 	CRITICAL: {
-		typeBg: "#FEE2E2",
-		typeColor: "#DC2626",
-		cardBg: "#FFF5F5",
-		border: "#FECACA",
-		iconColor: "#DC2626",
-		iconBg: "#FEE2E2",
-		titleBadgeBg: "#FEE2E2",
-		dot: "#DC2626",
+		typeBg:       isDark ? "rgba(239,68,68,0.22)"   : "#FEE2E2",
+		typeColor:    isDark ? "#fca5a5"                : "#DC2626",
+		cardBg:       isDark ? "rgba(239,68,68,0.08)"   : "#FFF5F5",
+		border:       isDark ? "rgba(239,68,68,0.28)"   : "#FECACA",
+		iconColor:    isDark ? "#fca5a5"                : "#DC2626",
+		iconBg:       isDark ? "rgba(239,68,68,0.18)"   : "#FEE2E2",
+		titleBadgeBg: isDark ? "rgba(239,68,68,0.15)"   : "#FEE2E2",
+		dot:          isDark ? "#f87171"                : "#DC2626",
 	},
 	WARNING: {
-		typeBg: "#FEF3C7",
-		typeColor: "#D97706",
-		cardBg: "#FFFBEB",
-		border: "#FDE68A",
-		iconColor: "#D97706",
-		iconBg: "#FEF3C7",
-		titleBadgeBg: "#FEF3C7",
-		dot: "#D97706",
+		typeBg:       isDark ? "rgba(234,179,8,0.2)"    : "#FEF3C7",
+		typeColor:    isDark ? "#fde047"                : "#D97706",
+		cardBg:       isDark ? "rgba(234,179,8,0.07)"   : "#FFFBEB",
+		border:       isDark ? "rgba(234,179,8,0.25)"   : "#FDE68A",
+		iconColor:    isDark ? "#fde047"                : "#D97706",
+		iconBg:       isDark ? "rgba(234,179,8,0.15)"   : "#FEF3C7",
+		titleBadgeBg: isDark ? "rgba(234,179,8,0.12)"   : "#FEF3C7",
+		dot:          isDark ? "#facc15"                : "#D97706",
 	},
 	RESOLVED: {
-		typeBg: "#F3F4F6",
-		typeColor: "#6B7280",
-		cardBg: "#F9FAFB",
-		border: "#E5E7EB",
-		iconColor: "#9CA3AF",
-		iconBg: "#F3F4F6",
-		titleBadgeBg: "#F3F4F6",
-		dot: "#9CA3AF",
+		typeBg:       isDark ? "rgba(156,163,175,0.18)" : "#F3F4F6",
+		typeColor:    isDark ? "#9ca3af"                : "#6B7280",
+		cardBg:       isDark ? "rgba(156,163,175,0.06)" : "#F9FAFB",
+		border:       isDark ? "rgba(156,163,175,0.22)" : "#E5E7EB",
+		iconColor:    isDark ? "#9ca3af"                : "#9CA3AF",
+		iconBg:       isDark ? "rgba(156,163,175,0.14)" : "#F3F4F6",
+		titleBadgeBg: isDark ? "rgba(156,163,175,0.12)" : "#F3F4F6",
+		dot:          isDark ? "#6b7280"                : "#9CA3AF",
 	},
-};
+});
 
 // ─── Timestamp formatter ──────────────────────────────────────────────────────
 
@@ -217,106 +217,74 @@ const AlertCard = ({ alert, onAcknowledge, acknowledging }) => {
 	const { theme } = useTheme();
 
 	const { type, subtype, styleKey } = resolveLabel(alert.label, alert.acknowledged);
-	const styles = ALERT_STYLES[styleKey] ?? ALERT_STYLES.RESOLVED;
+	const isDark = theme.mode === "dark";
+	const STYLES = getAlertStyles(isDark);
+	const styles = STYLES[styleKey] ?? STYLES.RESOLVED;
 	const { full, ago } = formatTime(alert.timestamp);
 
 	return (
 		<div
-			className="rounded-2xl p-3.5 flex flex-col justify-between"
+			className="rounded-2xl p-3.5 flex flex-col"
 			style={{
 				backgroundColor: styles.cardBg,
 				border: `1px solid ${styles.border}`,
 				minWidth: 0,
+				height: 168,
+				overflow: "hidden",
+				gap: 0,
 			}}
 			{...elementProps(`RecentAlert_${alert.id}`)}
 		>
-			{/* Top */}
-			<div>
-				{/* Badges + timestamp */}
-				<div className="flex items-start justify-between gap-1.5 mb-2">
-					<div className="flex items-center gap-1.5 flex-wrap">
-						<AlertTypeBadge type={type} typeBg={styles.typeBg} typeColor={styles.typeColor} />
-						<span
-							className="text-[10px] font-semibold px-2 py-0.5 rounded-[5px] capitalize"
-							style={{ color: theme.colors.textSecondary, backgroundColor: styles.titleBadgeBg }}
-						>
-							{subtype}
-						</span>
-					</div>
-					<div className="flex flex-col items-end flex-shrink-0">
-						<span
-							className="text-[9px] whitespace-nowrap"
-							style={{ color: theme.colors.textSecondary }}
-						>
-							{full}
-						</span>
-						<span className="text-[9px]" style={{ color: theme.colors.textSecondary }}>
-							{ago}
-						</span>
-					</div>
-				</div>
-
-				{/* Icon + content */}
-				<div className="flex items-start gap-2 mb-2">
-					<AlertIcon
-						styleKey={styleKey}
-						iconColor={styles.iconColor}
-						iconBg={styles.iconBg}
-						size={14}
-					/>
-					<p
-						className="text-[11px] font-semibold leading-snug"
-						style={{ color: theme.colors.textPrimary }}
+			{/* Row 1 — badges + time-ago */}
+			<div className="flex items-center justify-between gap-1.5 mb-2">
+				<div className="flex items-center gap-1.5 min-w-0">
+					<AlertTypeBadge type={type} typeBg={styles.typeBg} typeColor={styles.typeColor} />
+					<span
+						className="text-[10px] font-semibold px-2 py-0.5 rounded-[5px] capitalize truncate"
+						style={{ color: theme.colors.textSecondary, backgroundColor: styles.titleBadgeBg }}
 					>
-						{alert.content}
-					</p>
+						{subtype}
+					</span>
 				</div>
-
-				{/* Location path */}
-				{alert.location?.path && (
-					<p
-						className="text-[10px] mb-2 leading-tight"
-						style={{ color: theme.colors.textSecondary }}
-					>
-						{alert.location.path}
-					</p>
-				)}
+				<span className="text-[9px] whitespace-nowrap flex-shrink-0" style={{ color: theme.colors.textSecondary }}>
+					{full}
+				</span>
 			</div>
 
-			{/* Bottom: device dot + voltage/current chips + action */}
-			<div className="flex items-center justify-between mt-1.5 gap-2 flex-wrap">
-				<div className="flex items-center gap-2 flex-wrap">
-					<div className="flex items-center gap-1.5">
+			{/* Row 2 — icon + content (2 lines) */}
+			<div className="flex items-start gap-2 mb-2">
+				<AlertIcon styleKey={styleKey} iconColor={styles.iconColor} iconBg={styles.iconBg} size={13} />
+				<p
+					className="text-[11px] font-semibold leading-snug flex-1 min-w-0"
+					style={{
+						color: theme.colors.textPrimary,
+						overflow: "hidden",
+						display: "-webkit-box",
+						WebkitLineClamp: 3,
+						WebkitBoxOrient: "vertical",
+						margin: 0,
+					}}
+					title={alert.content}
+				>
+					{alert.content}
+				</p>
+			</div>
+
+			{/* Row 3 — location (prominent) + acknowledge right */}
+			<div className="flex items-center justify-between gap-2 mt-auto">
+				{alert.location?.path ? (
+					<div className="flex items-center gap-1 min-w-0 flex-1">
+						<LocationIcon color={styles.dot} size={10} />
 						<span
-							className="w-2 h-2 rounded-full flex-shrink-0"
-							style={{ backgroundColor: styles.dot }}
-						/>
-						<span
-							className="text-[11px] font-semibold"
+							className="text-[10px] font-semibold truncate"
 							style={{ color: theme.colors.textSecondary }}
 						>
-							{(typeof alert.device?.name === "object" ? alert.device?.name?.name : alert.device?.name) ?? "—"}
+							{alert.location.path}
 						</span>
 					</div>
-
-					{alert.lastVoltage != null && (
-						<span
-							className="text-[9px] font-medium px-1.5 py-0.5 rounded-md"
-							style={{ backgroundColor: styles.typeBg, color: styles.typeColor }}
-						>
-							{alert.lastVoltage} V
-						</span>
-					)}
-
-					{alert.lastCurrent != null && (
-						<span
-							className="text-[9px] font-medium px-1.5 py-0.5 rounded-md"
-							style={{ backgroundColor: styles.typeBg, color: styles.typeColor }}
-						>
-							{alert.lastCurrent} A
-						</span>
-					)}
-				</div>
+				) : (
+					<div className="flex-1" />
+				)}
 
 				<AlertActionBadge
 					alertId={alert.id}
@@ -331,9 +299,34 @@ const AlertCard = ({ alert, onAcknowledge, acknowledging }) => {
 	);
 };
 
+// ─── Skeleton ─────────────────────────────────────────────────────────────────
+
+const RecentAlertsSkeleton = ({ theme }) => {
+	const isDark = theme.mode === "dark";
+	const base = isDark ? "#2a2a2a" : "#e5e7eb";
+	const shine = isDark ? "#3a3a3a" : "#f3f4f6";
+	const sk = (w = "100%", h = 12, r = 6) => (
+		<div style={{ width: w, height: h, borderRadius: r, background: `linear-gradient(90deg,${base} 25%,${shine} 50%,${base} 75%)`, backgroundSize: "200% 100%", animation: "skRAPulse 1.5s ease-in-out infinite" }} />
+	);
+	return (
+		<>
+			<style>{`@keyframes skRAPulse{0%,100%{background-position:200% 0}100%{background-position:-200% 0}}`}</style>
+			<div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+				{Array.from({ length: 3 }).map((_, i) => (
+					<div key={i} style={{ borderRadius: 14, padding: "14px", height: 168, display: "flex", flexDirection: "column", justifyContent: "space-between", backgroundColor: isDark ? "#1e1e1e" : "#f9fafb", border: `1px solid ${isDark ? "#2e2e2e" : "#e5e7eb"}`, animationDelay: `${i * 0.1}s` }}>
+						<div style={{ display: "flex", gap: 8, alignItems: "center" }}>{sk("22%", 20, 6)}{sk("28%", 20, 6)}<div style={{ flex:1 }}/>{sk("15%", 10)}</div>
+						<div style={{ display:"flex", flexDirection:"column", gap:6, flex:1, margin:"10px 0" }}>{sk("95%", 11)}{sk("75%", 11)}</div>
+						<div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>{sk("35%", 10)}{sk("22%", 28, 99)}</div>
+					</div>
+				))}
+			</div>
+		</>
+	);
+};
+
 // ─── RecentAlerts ─────────────────────────────────────────────────────────────
 
-const RecentAlerts = ({ alertsData, onAcknowledge, acknowledging, acknowledgedIds }) => {
+const RecentAlerts = ({ alertsData, onAcknowledge, acknowledging, acknowledgedIds, loading }) => {
 	const { theme } = useTheme();
 	const navigate = useNavigate();
 
@@ -356,10 +349,7 @@ const RecentAlerts = ({ alertsData, onAcknowledge, acknowledging, acknowledgedId
 			{/* Header */}
 			<div className="flex items-start justify-between mb-4">
 				<div>
-					<h2
-						className="font-bold"
-						style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
-					>
+					<h2 className="font-bold" style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}>
 						Recent Alerts
 					</h2>
 					<p className="mt-0.5" style={{ color: theme.colors.textSecondary, fontSize: FONT.SMALL }}>
@@ -385,8 +375,10 @@ const RecentAlerts = ({ alertsData, onAcknowledge, acknowledging, acknowledgedId
 				</div>
 			</div>
 
-			{/* Empty state */}
-			{visibleList.length === 0 ? (
+			{/* Skeleton / Empty state / Cards */}
+			{loading ? (
+				<RecentAlertsSkeleton theme={theme} />
+			) : visibleList.length === 0 ? (
 				<div
 					style={{
 						display: "flex",

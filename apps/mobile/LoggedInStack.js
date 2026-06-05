@@ -79,7 +79,7 @@ import Active_Duration_Screen from "./Analytics/active_duration.js";
 import HierarchySetup from "./screens/hierarchy.js";
 import DashboardScreen from "./screens/dashBoard.js";
 import CostSavings from "./screens/CostSavings.js";
-import AlertsScreen from "./screens/AlertScreen.js";
+import RecentAlertScreen from "./screens/RecentAlertScreen.js";
 import DeviceMonitoringScreen from "./screens/DeviceMonitoringScreen.js";
 import Scene_Home from "./sceneManagement/screens/Scene_Home.js";
 import SceneSVG from "./assets/Svg/SceneSVG.js";
@@ -315,7 +315,7 @@ export function LoggedInStack() {
 			<Stack.Screen name="QRScanner" component={QRScanner_Screen} />
 			<Stack.Screen name="CostSavings" component={CostSavings} />
 			<Stack.Screen name="DeviceMonitoring" component={DeviceMonitoringScreen} />
-			<Stack.Screen name="AlertScreen" component={AlertsScreen} />
+			<Stack.Screen name="AlertScreen" component={RecentAlertScreen} />
 			<Stack.Screen name="SharedScreen" component={SharedScreen} />
 			<Stack.Screen name="TokenEntry" component={TokenEntry} />
 			<Stack.Screen name="PairedDevice" component={PairedDevice} />

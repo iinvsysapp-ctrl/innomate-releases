@@ -156,6 +156,35 @@ export default function CostConfigSheet({ onClose, onSaved }) {
 	const primaryLabel =
 		step === 0 ? "+ Set up tariff" : step < 3 ? "Continue" : saving ? "Saving…" : "Save tariff";
 
+	// ── Edit existing tariff — jump to step 3 pre-filled ─────────────────────
+	const handleEditTariff = useCallback((item) => {
+		const yr  = item.year  ?? new Date().getFullYear();
+		const mon = item.month ?? (new Date().getMonth() + 1);
+		setBillMonth(`${yr}-${String(mon).padStart(2, "0")}`);
+		setCurrency(item.currency ?? "INR");
+		setSlabs(
+			(item.slabs ?? []).length > 0
+				? item.slabs.map((s, i) => ({
+						id:   Date.now() + i,
+						from: s.from_kwh ?? 0,
+						to:   s.to_kwh === null ? "" : (s.to_kwh ?? ""),
+						rate: s.cost_per_kwh ?? "",
+				  }))
+				: [{ id: Date.now(), from: 1, to: 100, rate: "" }],
+		);
+		const locPath = Array.isArray(item.location_path)
+			? item.location_path.join(" › ")
+			: (item.location_path ?? "");
+		setSelectedNode({
+			id:         item.parent_location_id,
+			name:       locPath || item.location_name || "Selected location",
+			path:       locPath,
+			applyToAll: false,
+		});
+		setSelectedLevel(null);
+		setStep(3);
+	}, []);
+
 	// ── Handlers ─────────────────────────────────────────────────────────────
 	const handleClose = useCallback(() => {
 		if (saving) return;
@@ -164,7 +193,8 @@ export default function CostConfigSheet({ onClose, onSaved }) {
 	}, [saving, onClose]);
 
 	const handleBack = () => {
-		if (step === 1) {
+		// Step 3 always returns to review list (covers both add and edit flows)
+		if (step === 1 || step === 3) {
 			setStep(0);
 			return;
 		}
@@ -227,7 +257,14 @@ export default function CostConfigSheet({ onClose, onSaved }) {
 					keyboardShouldPersistTaps="handled"
 					showsVerticalScrollIndicator={false}
 				>
-					{step === 0 && <TariffReviewStep theme={theme} userId={userId} refreshKey={refreshKey} />}
+					{step === 0 && (
+						<TariffReviewStep
+							theme={theme}
+							userId={userId}
+							refreshKey={refreshKey}
+							onEditTariff={handleEditTariff}
+						/>
+					)}
 					{step === 1 && (
 						<LevelPicker
 							theme={theme}
@@ -331,22 +368,10 @@ export default function CostConfigSheet({ onClose, onSaved }) {
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
+	// Container — no border radius or handle; BottomPopup owns those
 	container: {
-		height: SCREEN_HEIGHT * 0.85, // ← real number, not percentage
-		borderTopLeftRadius: wpFromPx(28),
-		borderTopRightRadius: wpFromPx(28),
+		flex: 1,
 		overflow: "hidden",
-	},
-
-	// Drag handle (visual cue at the top)
-	handle: {
-		alignSelf: "center",
-		width: wpFromPx(40),
-		height: hpFromPx(4),
-		borderRadius: 2,
-		backgroundColor: "rgba(0,0,0,0.2)",
-		marginTop: hpFromPx(8),
-		marginBottom: hpFromPx(4),
 	},
 
 	header: {

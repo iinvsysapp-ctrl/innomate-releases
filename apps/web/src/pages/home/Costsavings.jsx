@@ -69,7 +69,7 @@ const normalizeMonthItem = (item) => {
 		amount_raw: item.amount ?? 0,
 		kwh_raw:    item.total_kwh ?? 0,
 		currency:   item.currency ?? "INR",
-		saved:      pct >= 0,
+		saved:      pct < 0, // cost decreased = good → green
 		delta:      Number(pct.toFixed(1)),
 		vs:         prevLabel,
 		weeks,
@@ -96,11 +96,19 @@ const applyFilter = (items, configuredKeys) => {
 		return configuredKeys.has(key) || (item.kwh_raw ?? 0) > 0 || (item.amount_raw ?? 0) > 0;
 	});
 
-	// Mark the first visible month — no prior data to compare against,
-	// so "saved / overspent" is meaningless for it.
-	return filtered.map((item, idx) => ({
+	// Sort descending — current/newest month first
+	const sorted = [...filtered].sort((a, b) => {
+		if (b.year !== a.year) return b.year - a.year;
+		return (MONTH_TO_NUM[b.month] ?? 0) - (MONTH_TO_NUM[a.month] ?? 0);
+	});
+
+	// isFirstMonth = chronologically earliest (now displayed last after sort)
+	const minYear  = Math.min(...sorted.map((m) => m.year));
+	const minMonth = Math.min(...sorted.filter((m) => m.year === minYear).map((m) => MONTH_TO_NUM[m.month] ?? 0));
+
+	return sorted.map((item) => ({
 		...item,
-		isFirstMonth: idx === 0,
+		isFirstMonth: item.year === minYear && (MONTH_TO_NUM[item.month] ?? 0) === minMonth,
 	}));
 };
 
@@ -279,8 +287,14 @@ export default function CostSavings() {
 	// ── Handlers ──────────────────────────────────────────────────────────────
 	const handleSelect = useCallback(
 		(i) => {
-			setSelected(i);
-			if (!isDesktop) setSheetOpen(true);
+			if (isDesktop) {
+				// Desktop: select card → highlight + show in right panel
+				setSelected(i);
+			} else {
+				// Tablet/mobile: no highlight, but store the month and open sheet
+				setSelected(i);          // keep index for selectedMonth derivation
+				setSheetOpen(true);
+			}
 		},
 		[isDesktop],
 	);
@@ -405,7 +419,7 @@ export default function CostSavings() {
 						) : noData ? (
 							<EmptyState theme={theme} type="noData" />
 						) : (
-							<MonthList selected={selected} onSelect={handleSelect} months={months} />
+							<MonthList selected={isDesktop ? selected : null} onSelect={handleSelect} months={months} />
 						)}
 					</div>
 				</div>

@@ -53,7 +53,39 @@ const devices = [
 	},
 ];
 
-const DeviceMonitoring = ({ stretch = false, data = [] }) => {
+const DeviceMonitoringSkeleton = ({ theme, stretch }) => {
+	const isDark = theme.mode === "dark";
+	const base = isDark ? "#2a2a2a" : "#e5e7eb";
+	const shine = isDark ? "#3a3a3a" : "#f3f4f6";
+	const anim = "skDMPulse 1.5s ease-in-out infinite";
+	const sk = (w = "100%", h = 12, r = 6, delay = "0s") => (
+		<div style={{ width: w, height: h, borderRadius: r, background: `linear-gradient(90deg,${base} 25%,${shine} 50%,${base} 75%)`, backgroundSize: "200% 100%", animation: anim, animationDelay: delay, flexShrink: 0 }} />
+	);
+	return (
+		<>
+			<style>{`@keyframes skDMPulse{0%,100%{background-position:200% 0}100%{background-position:-200% 0}}`}</style>
+			{/* Header row skeleton */}
+			<div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom: 16 }}>
+				{sk("28%", 10)}{sk("20%", 28, 99)}
+			</div>
+			{/* Table header */}
+			<div style={{ display:"grid", gridTemplateColumns:"2fr 1fr 1fr 1fr", gap: 12, marginBottom: 10, paddingBottom: 8, borderBottom: `1px solid ${isDark?"#2e2e2e":"#e5e7eb"}` }}>
+				{["40%","30%","30%","30%"].map((w,i) => sk(w, 9, 4, `${i*0.05}s`))}
+			</div>
+			{/* Rows */}
+			{Array.from({ length: 4 }).map((_, i) => (
+				<div key={i} style={{ display:"grid", gridTemplateColumns:"2fr 1fr 1fr 1fr", gap: 12, marginBottom: 14, animationDelay:`${i*0.1}s` }}>
+					<div style={{ display:"flex", flexDirection:"column", gap:6 }}>{sk("70%", 11, 5)}{sk("55%", 9, 4)}</div>
+					{sk("50%", 22, 99, `${i*0.1}s`)}
+					{sk("60%", 11, 5, `${i*0.1}s`)}
+					{sk("55%", 11, 5, `${i*0.1}s`)}
+				</div>
+			))}
+		</>
+	);
+};
+
+const DeviceMonitoring = ({ stretch = false, data = [], loading = false }) => {
 	const { theme } = useTheme();
 	const navigation = useNavigate();
 
@@ -89,7 +121,9 @@ const DeviceMonitoring = ({ stretch = false, data = [] }) => {
 				)}
 			</div>
 
-			{isEmpty ? (
+			{loading ? (
+				<DeviceMonitoringSkeleton theme={theme} stretch={stretch} />
+			) : isEmpty ? (
 				<div
 					style={{
 						display: "flex",

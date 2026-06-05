@@ -9,98 +9,127 @@ import {
 	ScrollView,
 	ActivityIndicator,
 } from "react-native";
+import Svg, { Path, Polyline, Rect } from "react-native-svg";
 import { useHierarchy } from "@packages/shared";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../../config/responsiveConvert";
 
+// ─── Small SVG icons ──────────────────────────────────────────────────────────
+const ChevronDown = ({ color, size = 12 }) => (
+	<Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+		<Polyline points="6 9 12 15 18 9" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+	</Svg>
+);
+const ChevronRight = ({ color, size = 12 }) => (
+	<Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+		<Polyline points="9 18 15 12 9 6" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+	</Svg>
+);
+const GridIcon = ({ color, size = 16 }) => (
+	<Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+		<Rect x="3" y="3" width="7" height="7" stroke={color} strokeWidth="2" strokeLinecap="round" />
+		<Rect x="14" y="3" width="7" height="7" stroke={color} strokeWidth="2" strokeLinecap="round" />
+		<Rect x="3" y="14" width="7" height="7" stroke={color} strokeWidth="2" strokeLinecap="round" />
+		<Rect x="14" y="14" width="7" height="7" stroke={color} strokeWidth="2" strokeLinecap="round" />
+	</Svg>
+);
+
 // ─── A single node row (recursive) ────────────────────────────────────────────
 
-const NodeRow = ({
-	node,
-	depth,
-	nodeMap,
-	childMap,
-	selectedId,
-	onSelect,
-	onToggle,
-	disabled,
-	theme,
-}) => {
+const NodeRow = ({ node, depth, nodeMap, childMap, selectedId, onSelect, onToggle, disabled, theme }) => {
 	const hasChildren = (node.children_count ?? 0) > 0;
-	const isSelected = !disabled && selectedId === node._id;
-	const children = childMap[node._id] ?? [];
+	const isSelected  = !disabled && selectedId === node._id;
+	const isExpanded  = node.expanded === true;
+	const children    = childMap[node._id] ?? [];
+	const initials    = (node.name ?? "?").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+
+	// Avatar colour — matches web: primaryBrand when selected or expanded, primaryActive otherwise
+	const avatarBg    = isSelected || isExpanded
+		? theme.colors.primaryBrand
+		: theme.colors.primaryActive ?? "rgba(201,163,95,0.2)";
+	const avatarColor = isSelected || isExpanded
+		? "#fff"
+		: theme.colors.textSecondary;
 
 	return (
 		<View>
+			{/* Pill row — no border, transparent bg unless selected */}
 			<TouchableOpacity
 				onPress={() => !disabled && onSelect(node)}
 				disabled={disabled}
 				activeOpacity={0.7}
-				style={[
-					styles.row,
-					{
-						paddingLeft: wpFromPx(8 + depth * 18),
-						backgroundColor: isSelected ? "rgba(201,146,42,0.08)" : theme.colors.card1,
-						borderColor: isSelected ? theme.colors.primaryBrand : theme.colors.divider1,
-						borderWidth: isSelected ? 1.5 : 1,
-						opacity: disabled ? 0.5 : 1,
-					},
-				]}
+				style={[styles.row, {
+					backgroundColor: isSelected
+						? theme.colors.primaryActive ?? "rgba(201,163,95,0.18)"
+						: "transparent",
+					opacity: disabled ? 0.45 : 1,
+				}]}
 			>
-				{/* Expand/collapse chevron */}
-				{hasChildren ? (
-					<TouchableOpacity
-						onPress={() => onToggle(node._id)}
-						hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-						style={styles.chevBtn}
-					>
-						{node.loading ? (
-							<ActivityIndicator size="small" color={theme.colors.textSecondary} />
-						) : (
-							<Text style={{ color: theme.colors.textSecondary, fontSize: rfFromPx(11) }}>
-								{node.expanded ? "▼" : "▶"}
-							</Text>
-						)}
-					</TouchableOpacity>
-				) : (
-					<View style={styles.chevBtn} />
-				)}
+				{/* Expand arrow — matches web's small ArrowIcon */}
+				<TouchableOpacity
+					onPress={hasChildren ? (e) => { onToggle(node._id); } : undefined}
+					hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+					style={[styles.chevBtn, { opacity: hasChildren ? 1 : 0 }]}
+					activeOpacity={0.6}
+				>
+					{node.loading ? (
+						<ActivityIndicator size="small" color={theme.colors.primaryBrand} />
+					) : (
+						isExpanded
+							? <ChevronDown  color={theme.colors.textSecondary} size={10} />
+							: <ChevronRight color={theme.colors.textSecondary} size={10} />
+					)}
+				</TouchableOpacity>
 
-				<View style={{ flex: 1 }}>
-					<Text style={[styles.nodeName, { color: theme.colors.textPrimary }]} numberOfLines={1}>
+				{/* Round avatar circle — matches web's rounded-full */}
+				<View style={[styles.avatar, { backgroundColor: avatarBg }]}>
+					<Text style={[styles.avatarText, { color: avatarColor }]}>{initials}</Text>
+				</View>
+
+				{/* Name + type */}
+				<View style={{ flex: 1, minWidth: 0 }}>
+					<Text
+						style={[styles.nodeName, {
+							color: isSelected ? theme.colors.primaryBrand : theme.colors.text,
+						}]}
+						numberOfLines={1}
+					>
 						{node.name}
 					</Text>
 					{!!node.type && (
-						<Text style={[styles.nodeType, { color: theme.colors.textSecondary }]}>{node.type}</Text>
+						<Text style={[styles.nodeType, { color: theme.colors.textSecondary }]}>
+							{node.type}
+						</Text>
 					)}
 				</View>
-
-				{isSelected && (
-					<View style={[styles.checkBadge, { backgroundColor: theme.colors.primaryBrand }]}>
-						<Text style={{ color: "#fff", fontSize: rfFromPx(10), fontWeight: "700" }}>✓</Text>
-					</View>
-				)}
 			</TouchableOpacity>
 
-			{/* Children */}
-			{node.expanded &&
-				children.map((childId) => {
-					const childNode = nodeMap.get(childId);
-					if (!childNode) return null;
-					return (
-						<NodeRow
-							key={childId}
-							node={childNode}
-							depth={depth + 1}
-							nodeMap={nodeMap}
-							childMap={childMap}
-							selectedId={selectedId}
-							onSelect={onSelect}
-							onToggle={onToggle}
-							disabled={disabled}
-							theme={theme}
-						/>
-					);
-				})}
+			{/* Children — indented with vertical connector line, matching web's ml-5 + hz-children */}
+			{isExpanded && children.length > 0 && (
+				<View style={styles.childrenWrap}>
+					{/* Vertical connector line */}
+					<View style={[styles.connectorLine, { backgroundColor: theme.colors.divider1 }]} />
+					<View style={{ flex: 1 }}>
+						{children.map((childId) => {
+							const childNode = nodeMap.get(childId);
+							if (!childNode) return null;
+							return (
+								<NodeRow
+									key={childId}
+									node={childNode}
+									depth={depth + 1}
+									nodeMap={nodeMap}
+									childMap={childMap}
+									selectedId={selectedId}
+									onSelect={onSelect}
+									onToggle={onToggle}
+									disabled={disabled}
+									theme={theme}
+								/>
+							);
+						})}
+					</View>
+				</View>
+			)}
 		</View>
 	);
 };
@@ -298,14 +327,10 @@ export default function HierarchyPickerForLevel({ theme, targetLevel, selected, 
 						},
 					]}
 				>
-					<Text
-						style={{
-							color: isAllSelected ? theme.colors.primaryBrand : theme.colors.textSecondary,
-							fontSize: rfFromPx(14),
-						}}
-					>
-						▦
-					</Text>
+					<GridIcon
+						color={isAllSelected ? theme.colors.primaryBrand : theme.colors.textSecondary}
+						size={16}
+					/>
 				</View>
 				<View style={{ flex: 1 }}>
 					<Text style={[styles.applyAllTitle, { color: theme.colors.textPrimary }]}>
@@ -435,19 +460,35 @@ const styles = StyleSheet.create({
 		letterSpacing: 0.6,
 	},
 
+	// Pill row — matches web's rounded-[36px] pill
 	row: {
 		flexDirection: "row",
 		alignItems: "center",
-		paddingVertical: hpFromPx(10),
-		paddingRight: wpFromPx(10),
-		borderRadius: wpFromPx(10),
+		paddingVertical: hpFromPx(8),
+		paddingHorizontal: wpFromPx(8),
+		borderRadius: wpFromPx(36),
 		gap: wpFromPx(6),
+		marginBottom: hpFromPx(2),
 	},
 	chevBtn: {
-		width: wpFromPx(24),
-		height: wpFromPx(24),
+		width: wpFromPx(18),
+		height: wpFromPx(18),
 		alignItems: "center",
 		justifyContent: "center",
+		flexShrink: 0,
+	},
+	// Round avatar — matches web's rounded-full
+	avatar: {
+		width: wpFromPx(32),
+		height: wpFromPx(32),
+		borderRadius: wpFromPx(16),   // perfect circle
+		alignItems: "center",
+		justifyContent: "center",
+		flexShrink: 0,
+	},
+	avatarText: {
+		fontSize: rfFromPx(10),
+		fontWeight: "700",
 	},
 	nodeName: {
 		fontSize: rfFromPx(13),
@@ -456,5 +497,17 @@ const styles = StyleSheet.create({
 	nodeType: {
 		fontSize: rfFromPx(10),
 		marginTop: hpFromPx(1),
+	},
+	// Children container with vertical connector line
+	childrenWrap: {
+		flexDirection: "row",
+		marginLeft: wpFromPx(20),
+	},
+	connectorLine: {
+		width: 1,
+		marginRight: wpFromPx(8),
+		marginVertical: hpFromPx(4),
+		marginBottom: hpFromPx(16),
+		borderRadius: 1,
 	},
 });

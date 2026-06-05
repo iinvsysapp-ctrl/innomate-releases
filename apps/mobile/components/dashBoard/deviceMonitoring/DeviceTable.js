@@ -1,227 +1,191 @@
-// components/dashBoard/DeviceMonitoring/DeviceTable.jsx
+// components/dashboard/DeviceMonitoring/components/DeviceTable.jsx
 
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { useTheme } from "@packages/shared";
-import { hpFromPx, rfFromPx, wpFromPx } from "../../../config/responsiveConvert";
+import { useTheme, WaveIcon } from "@packages/shared";
+import StatusBadge from "./StatusBadge";
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+const COL_FLEX = [2, 2.5, 1, 1.3, 1.3];
+const TABLE_HEADERS = ["Appliance", "Location", "Status", "Energy", "Runtime"];
 
-const formatRuntime = (rt) => {
-	if (!rt) return "Inactive";
-	if (typeof rt === "string") return rt;
-	const { hr = 0, min = 0, sec = 0 } = rt;
-	if (hr === 0 && min === 0 && sec === 0) return "Inactive";
-	if (hr === 0) return `${min}m ${sec}s`;
-	return `${hr}h ${min}m`;
-};
+// ✅ Row height constants for predictable sizing
+const HEADER_HEIGHT = 38; // paddingVertical(10*2) + fontSize(11) + margin(8)
+const ROW_HEIGHT = 52; // paddingVertical(12*2) + content(~16) + gap(4)
+const DEFAULT_ROWS = 3;
 
-const formatEnergy = (en) => {
-	if (en == null) return "—";
-	if (typeof en === "number") return `${en}`;
-	const { value, unit, magnitude } = en;
-	if (value == null) return "—";
-	return `${value}${magnitude || ""} ${unit || ""}`.trim();
-};
+// ✅ Total reserved height = header + 3 rows
+const TABLE_MIN_HEIGHT = HEADER_HEIGHT + ROW_HEIGHT * DEFAULT_ROWS;
 
-const formatLocation = (loc) => {
-	if (!loc) return "—";
-	if (typeof loc === "string") return loc;
-	if (Array.isArray(loc)) return loc.join(" › ");
-	if (typeof loc === "object") {
-		const parts = [loc.apt, loc.floor, loc.home].filter(Boolean);
-		return parts.length ? parts.join(" › ") : "—";
-	}
-	return "—";
-};
-
-const getStatusColor = (status, theme) => {
-	const s = String(status ?? "").toUpperCase();
-	if (s === "ON" || s === "1") return theme.colors.green ?? "#16A34A";
-	if (s === "OFF" || s === "0") return theme.colors.textSecondary;
-	return theme.colors.textSecondary;
-};
-
-const getStatusBg = (status) => {
-	const s = String(status ?? "").toUpperCase();
-	if (s === "ON" || s === "1") return "rgba(34,197,94,0.12)";
-	return "rgba(156,163,175,0.15)";
-};
-
-// ─── Single device card ───────────────────────────────────────────────────────
-
-const DeviceCard = ({ device, theme }) => {
-	const statusColor = getStatusColor(device.status, theme);
-	const statusBg = getStatusBg(device.status);
-	const statusLabel = String(device.status ?? "OFF").toUpperCase();
-
+function HeaderRow({ theme }) {
 	return (
-		<View
-			style={[
-				styles.card,
-				{
-					backgroundColor: theme.colors.card2,
-					borderColor: theme.colors.divider1,
-				},
-			]}
-		>
-			{/* Top row: name + status */}
-			<View style={styles.cardTop}>
-				<View style={{ flex: 1 }}>
-					<Text style={[styles.deviceName, { color: theme.colors.textPrimary }]} numberOfLines={1}>
-						{device.applianceName ?? device.name ?? device.model ?? "Device"}
-					</Text>
-					{!!device.id && (
-						<Text style={[styles.deviceId, { color: theme.colors.textSecondary }]} numberOfLines={1}>
-							{device.id}
-						</Text>
-					)}
-				</View>
-
-				<View style={[styles.statusPill, { backgroundColor: statusBg }]}>
-					<View style={[styles.statusDot, { backgroundColor: statusColor }]} />
-					<Text style={[styles.statusText, { color: statusColor }]}>{statusLabel}</Text>
-				</View>
-			</View>
-
-			{/* Location */}
-			{!!device.location && (
-				<Text style={[styles.location, { color: theme.colors.textSecondary }]} numberOfLines={1}>
-					{formatLocation(device.location)}
+		<View style={[styles.row, styles.headerRow, { backgroundColor: theme.colors.background }]}>
+			{TABLE_HEADERS.map((h, i) => (
+				<Text
+					key={h}
+					numberOfLines={1}
+					style={[styles.headerCell, { flex: COL_FLEX[i], color: theme.colors.textSecondary }]}
+				>
+					{h}
 				</Text>
-			)}
-
-			{/* Metrics row */}
-			<View style={[styles.metricsRow, { borderTopColor: theme.colors.divider1 }]}>
-				<View style={styles.metric}>
-					<Text style={[styles.metricLabel, { color: theme.colors.textSecondary }]}>Energy</Text>
-					<Text style={[styles.metricValue, { color: theme.colors.textPrimary }]}>
-						{formatEnergy(device.energy)}
-					</Text>
-				</View>
-				<View style={[styles.metricDivider, { backgroundColor: theme.colors.divider1 }]} />
-				<View style={styles.metric}>
-					<Text style={[styles.metricLabel, { color: theme.colors.textSecondary }]}>Runtime</Text>
-					<Text style={[styles.metricValue, { color: theme.colors.textPrimary }]}>
-						{formatRuntime(device.runtime)}
-					</Text>
-				</View>
-			</View>
-
-			{/* Alert badge (if any) */}
-			{device.overtimeWarn && (
-				<View style={styles.alertBadge}>
-					<Text style={styles.alertText}>⚠ Sustained Usage</Text>
-				</View>
-			)}
-		</View>
-	);
-};
-
-// ─── Main table ───────────────────────────────────────────────────────────────
-
-export default function DeviceTable({ devices = [] }) {
-	const { theme } = useTheme();
-
-	return (
-		<View style={styles.list}>
-			{devices.map((device, idx) => (
-				<DeviceCard
-					key={device.id ?? `${device.deviceId}-${device.swtId ?? idx}`}
-					device={device}
-					theme={theme}
-				/>
 			))}
 		</View>
 	);
 }
 
-// ─── Styles ───────────────────────────────────────────────────────────────────
+function DeviceRow({ device, isLast, theme }) {
+	const { name, device_name, status, alert, energy, runtime, location } = device;
+
+	const locStr = Array.isArray(location)
+		? location.join(" > ")
+		: [location?.apt, location?.floor, location?.home].filter(Boolean).join(" > ");
+
+	const badgeStatus = status === "OFF" ? "OFF" : alert ? "WARN" : "ON";
+
+	return (
+		<View
+			style={[
+				styles.row,
+				styles.dataRow,
+				{ backgroundColor: theme.colors.card5 },
+				!isLast && styles.rowGap,
+			]}
+		>
+			{/* Appliance */}
+			<View style={[styles.cell, styles.applianceCell, { flex: COL_FLEX[0] }]}>
+				<View style={[styles.iconWrap, { backgroundColor: theme.colors.greenHierarchy1 }]}>
+					<WaveIcon color={theme.colors.green} />
+				</View>
+				<View style={styles.applianceText}>
+					<Text numberOfLines={1} style={[styles.applianceName, { color: theme.colors.text }]}>
+						{name}
+					</Text>
+					<Text
+						numberOfLines={1}
+						style={[styles.applianceSub, { color: theme.colors.textSecondary }]}
+					>
+						{device_name}
+					</Text>
+				</View>
+			</View>
+
+			{/* Location */}
+			<Text
+				numberOfLines={2}
+				style={[
+					styles.cell,
+					styles.locationText,
+					{ flex: COL_FLEX[1], color: theme.colors.textSecondary },
+				]}
+			>
+				{locStr}
+			</Text>
+
+			{/* Status */}
+			<View style={[styles.cell, { flex: COL_FLEX[2] }]}>
+				<StatusBadge status={badgeStatus} label={status} />
+			</View>
+
+			{/* Energy */}
+			<Text
+				numberOfLines={1}
+				style={[styles.cell, styles.valueText, { flex: COL_FLEX[3], color: theme.colors.text }]}
+			>
+				{energy !== null && energy !== undefined ? `${energy} kWh` : "—"}
+			</Text>
+
+			{/* Runtime */}
+			<Text
+				numberOfLines={1}
+				style={[styles.cell, styles.valueText, { flex: COL_FLEX[4], color: theme.colors.text }]}
+			>
+				{runtime}
+			</Text>
+		</View>
+	);
+}
+
+const DeviceTable = ({ devices = [] }) => {
+	const { theme } = useTheme();
+
+	const visibleDevices = devices.slice(0, DEFAULT_ROWS);
+
+	return (
+		// ✅ minHeight always reserves space for 3 rows even with fewer items
+		<View style={[styles.tableWrapper, { minHeight: TABLE_MIN_HEIGHT }]}>
+			<HeaderRow theme={theme} />
+			{visibleDevices.map((device, i) => (
+				<DeviceRow
+					key={device.id ?? i}
+					device={device}
+					isLast={i === visibleDevices.length - 1}
+					theme={theme}
+				/>
+			))}
+		</View>
+	);
+};
+
+export default DeviceTable;
 
 const styles = StyleSheet.create({
-	list: {
-		gap: hpFromPx(10),
+	tableWrapper: {
+		width: "100%",
 	},
-
-	card: {
-		padding: wpFromPx(12),
-		borderRadius: wpFromPx(14),
-		borderWidth: 1,
-	},
-	cardTop: {
-		flexDirection: "row",
-		alignItems: "flex-start",
-		gap: wpFromPx(8),
-		marginBottom: hpFromPx(6),
-	},
-	deviceName: {
-		fontSize: rfFromPx(13),
-		fontWeight: "700",
-	},
-	deviceId: {
-		fontSize: rfFromPx(10.5),
-		marginTop: hpFromPx(1),
-	},
-
-	statusPill: {
+	row: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: wpFromPx(4),
-		paddingHorizontal: wpFromPx(8),
-		paddingVertical: hpFromPx(3),
-		borderRadius: wpFromPx(999),
 	},
-	statusDot: {
-		width: wpFromPx(6),
-		height: wpFromPx(6),
-		borderRadius: wpFromPx(3),
+	headerRow: {
+		borderRadius: 12,
+		paddingHorizontal: 16,
+		paddingVertical: 10,
+		marginBottom: 8,
 	},
-	statusText: {
-		fontSize: rfFromPx(10),
+	headerCell: {
+		fontSize: 11,
 		fontWeight: "700",
-		letterSpacing: 0.4,
 	},
-
-	location: {
-		fontSize: rfFromPx(10.5),
-		marginBottom: hpFromPx(10),
+	dataRow: {
+		borderRadius: 10,
+		paddingHorizontal: 16,
+		paddingVertical: 12,
 	},
-
-	metricsRow: {
+	rowGap: {
+		marginBottom: 4,
+	},
+	cell: {
+		paddingRight: 6,
+	},
+	applianceCell: {
 		flexDirection: "row",
 		alignItems: "center",
-		paddingTop: hpFromPx(10),
-		borderTopWidth: 1,
+		gap: 8,
 	},
-	metric: {
+	iconWrap: {
+		width: 30,
+		height: 30,
+		borderRadius: 15,
+		justifyContent: "center",
+		alignItems: "center",
+		flexShrink: 0,
+	},
+	applianceText: {
 		flex: 1,
 	},
-	metricDivider: {
-		width: 1,
-		alignSelf: "stretch",
-		marginHorizontal: wpFromPx(10),
+	applianceName: {
+		fontSize: 12,
+		fontWeight: "600",
 	},
-	metricLabel: {
-		fontSize: rfFromPx(10),
-		marginBottom: hpFromPx(2),
-		letterSpacing: 0.3,
+	applianceSub: {
+		fontSize: 10,
+		marginTop: 1,
 	},
-	metricValue: {
-		fontSize: rfFromPx(13),
-		fontWeight: "700",
+	locationText: {
+		fontSize: 11,
+		lineHeight: 15,
 	},
-
-	alertBadge: {
-		marginTop: hpFromPx(8),
-		paddingHorizontal: wpFromPx(8),
-		paddingVertical: hpFromPx(4),
-		borderRadius: wpFromPx(6),
-		backgroundColor: "rgba(217,119,6,0.1)",
-		alignSelf: "flex-start",
-	},
-	alertText: {
-		fontSize: rfFromPx(10.5),
-		color: "#D97706",
+	valueText: {
+		fontSize: 12,
 		fontWeight: "600",
 	},
 });

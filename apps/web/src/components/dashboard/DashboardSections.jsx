@@ -218,7 +218,7 @@ function AppliancesStatus() {
 
 // ─── Root ─────────────────────────────────────────────────────────────────────
 
-const DashboardSections = ({ data, onAcknowledge, acknowledging, acknowledgedIds }) => {
+const DashboardSections = ({ data, loading, onAcknowledge, acknowledging, acknowledgedIds }) => {
 	return (
 		<div
 			className="flex flex-col lg:flex-row lg:items-stretch gap-4"
@@ -231,17 +231,24 @@ const DashboardSections = ({ data, onAcknowledge, acknowledging, acknowledgedIds
 					onAcknowledge={onAcknowledge}
 					acknowledging={acknowledging}
 					acknowledgedIds={acknowledgedIds}
+					loading={loading}
 				/>
-				<OverallEnergyChart data={data?.energy} />
-				<VoltageMonitoring data={data?.powerChart} />
-				<DeviceMonitoring stretch data={data?.deviceMonitoring} />
+				<OverallEnergyChart data={data?.energy} loading={loading} />
+				<VoltageMonitoring data={data?.powerChart} loading={loading} />
+				<DeviceMonitoring stretch data={data?.deviceMonitoring} loading={loading} />
 			</div>
 
 			{/* ── RIGHT SIDEBAR ── */}
 			<div className="flex-1 min-w-0 lg:max-w-100 flex flex-col">
-				<CostSavings data={data?.costSavings} />
-				<EnergyComparisonChart data={data?.energyComparison} stretch />
-				<DeviceHealth data={data} />
+				<div className="flex flex-col cost-energy-row mb-4">
+					<div className="flex-1 min-w-0">
+						<CostSavings data={data?.costSavings} loading={loading} />
+					</div>
+					<div className="flex-1 min-w-0">
+						<EnergyComparisonChart data={data?.energyComparison} isLoading={loading} />
+					</div>
+				</div>
+				<DeviceHealth data={data} stretch loading={loading} />
 			</div>
 		</div>
 	);

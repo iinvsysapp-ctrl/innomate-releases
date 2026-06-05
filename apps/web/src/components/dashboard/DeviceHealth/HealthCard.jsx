@@ -7,7 +7,7 @@ import InfoButton from "./InfoButton";
 const CARD_SHADOW = "0 4px 16px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.05)";
 const CARD_SHADOW_HOVER = "0 8px 28px rgba(0,0,0,0.13), 0 2px 8px rgba(0,0,0,0.07)";
 
-const HealthCard = ({ item, theme, palette, tooltipData }) => {
+const HealthCard = ({ item, theme, palette, tooltipData, compact = false }) => {
 	const tooltip = useTooltipState();
 
 	const color =
@@ -37,8 +37,8 @@ const HealthCard = ({ item, theme, palette, tooltipData }) => {
 					transform: tooltip.visible ? "translateY(-2px)" : "translateY(0)",
 					transition: "all 0.22s ease",
 					overflow: "hidden",
-					padding: "18px",
-					minHeight: 170,
+					padding: compact ? "12px 16px" : "18px",
+					minHeight: compact ? 100 : 170,
 				}}
 			>
 				{/* Top accent stripe */}
@@ -55,23 +55,23 @@ const HealthCard = ({ item, theme, palette, tooltipData }) => {
 				/>
 
 				{/* Icon + count row */}
-				<div className="flex items-center justify-between mb-4 gap-3">
+				<div className={`flex items-center justify-between gap-3 ${compact ? "mb-2" : "mb-4"}`}>
 					<div
 						className="rounded-2xl flex items-center justify-center flex-shrink-0"
 						style={{
-							width: 48,
-							height: 48,
+							width: compact ? 36 : 48,
+							height: compact ? 36 : 48,
 							backgroundColor: bg,
 							boxShadow: "0 2px 10px rgba(0,0,0,0.06)",
 						}}
 					>
-						<item.Icon size={22} color={color} />
+						<item.Icon size={compact ? 18 : 22} color={color} />
 					</div>
 
 					<div className="flex flex-col items-end text-right min-w-0">
 						<p
 							className="font-bold leading-none"
-							style={{ fontSize: 34, color, letterSpacing: "-1.2px" }}
+							style={{ fontSize: compact ? 26 : 34, color, letterSpacing: "-1.2px" }}
 						>
 							{item.count}
 						</p>

@@ -2,7 +2,16 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from "react-native";
-import { getEnergyCost } from "@packages/shared";
+import { getEnergyCost, LocationIcon } from "@packages/shared";
+import Svg, { Path } from "react-native-svg";
+
+const EditPencilIcon = ({ color = "#C9A35F", size = 11 }) => (
+	<Svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+		stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+		<Path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+		<Path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+	</Svg>
+);
 import { hpFromPx, rfFromPx, wpFromPx } from "../../../config/responsiveConvert";
 
 const CURRENCY_SYMBOL = { INR: "₹", USD: "$", EUR: "€", AED: "د.إ" };
@@ -17,9 +26,20 @@ const formatDate = (val) => {
 
 // ─── Tariff card ──────────────────────────────────────────────────────────────
 
-const TariffCard = ({ item, expanded, onToggle, theme }) => {
-	const { currency, slabs = [], location_name, createdAt, updatedAt } = item;
-	const dateStr = formatDate(updatedAt ?? createdAt);
+const MONTH_NAMES_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+const TariffCard = ({ item, expanded, onToggle, onEdit, theme }) => {
+	const { currency, slabs = [], location_name, location_path, month: tariffMonth, year: tariffYear, createdAt, updatedAt } = item;
+
+	// Billing month from month/year — not updatedAt (which causes all tariffs to show the same month)
+	const dateStr = (tariffMonth && tariffYear)
+		? `${MONTH_NAMES_SHORT[(tariffMonth - 1) % 12]} ${tariffYear}`
+		: formatDate(updatedAt ?? createdAt);
+
+	// location_path may be an array ["Vhh"] or a string — join with " › "
+	const locationDisplay = Array.isArray(location_path)
+		? location_path.join(" › ")
+		: (location_path ?? location_name ?? null);
 
 	return (
 		<View
@@ -38,12 +58,12 @@ const TariffCard = ({ item, expanded, onToggle, theme }) => {
 				</View>
 
 				<View style={{ flex: 1 }}>
-					<Text
-						style={[styles.locationName, { color: theme.colors.textPrimary }]}
-						numberOfLines={1}
-					>
-						{location_name ?? "All locations"}
-					</Text>
+					<View style={styles.locationRow}>
+						<LocationIcon color={theme.colors.primaryBrand} size={11} />
+						<Text style={[styles.locationName, { color: theme.colors.textPrimary }]} numberOfLines={1}>
+							{locationDisplay ?? "All locations"}
+						</Text>
+					</View>
 					<View style={styles.metaRow}>
 						<View style={[styles.currencyPill, { backgroundColor: "rgba(201,146,42,0.1)" }]}>
 							<Text style={[styles.currencyText, { color: theme.colors.primaryBrand }]}>
@@ -57,6 +77,22 @@ const TariffCard = ({ item, expanded, onToggle, theme }) => {
 					</View>
 				</View>
 
+				{/* Edit button */}
+				<TouchableOpacity
+					onPress={() => onEdit?.(item)}
+					hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+					style={[
+						styles.expandBtn,
+						{
+							borderColor: `${theme.colors.primaryBrand}55`,
+							backgroundColor: `${theme.colors.primaryBrand}12`,
+						},
+					]}
+				>
+					<EditPencilIcon size={11} color={theme.colors.primaryBrand} />
+				</TouchableOpacity>
+
+				{/* Expand button */}
 				<TouchableOpacity
 					onPress={onToggle}
 					hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -111,7 +147,7 @@ const TariffCard = ({ item, expanded, onToggle, theme }) => {
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
-export default function TariffReviewStep({ theme, userId, refreshKey }) {
+export default function TariffReviewStep({ theme, userId, refreshKey, onEditTariff }) {
 	const [tariffs, setTariffs] = useState([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);
@@ -207,6 +243,7 @@ export default function TariffReviewStep({ theme, userId, refreshKey }) {
 							item={item}
 							expanded={expandedId === item._id}
 							onToggle={() => setExpandedId(expandedId === item._id ? null : item._id)}
+							onEdit={onEditTariff}
 							theme={theme}
 						/>
 					))}
@@ -310,9 +347,16 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 	},
+	locationRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: wpFromPx(4),
+		marginBottom: hpFromPx(1),
+	},
 	locationName: {
 		fontSize: rfFromPx(12),
 		fontWeight: "700",
+		flex: 1,
 	},
 	metaRow: {
 		flexDirection: "row",

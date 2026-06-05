@@ -61,6 +61,7 @@ import EnergyComparisonChart from "../components/dashBoard/EnergyComparison";
 import OverallEnergyChart from "../components/dashBoard/OverallEnergyChart";
 import VoltageMonitoring from "../components/dashBoard/voltageMonitoring/VoltageMonitoring";
 import DeviceMonitoring from "../components/dashBoard/DeviceMonitoring";
+import DeviceHealth from "../components/dashBoard/DeviceHealth";
 
 export default function DashboardScreen({ navigation }) {
 	const { theme } = useTheme();
@@ -80,7 +81,7 @@ export default function DashboardScreen({ navigation }) {
 	const userId = profile?._id;
 	const sharedInfo = useSelector((s) => s.user_state.shareScreen);
 
-	const { data, loading, refreshing, refresh, sectionErrors } = useDashboardData({
+	const { data, loading, refreshing, refresh, lastUpdated, sectionErrors } = useDashboardData({
 		userId,
 		sharedInfo,
 		deviceMonitoringConfig: {
@@ -235,12 +236,17 @@ export default function DashboardScreen({ navigation }) {
 				<TopCardsSection userShared={{}} navigation={navigation} />
 				<EnableScreenSharing usersShared={{}} />
 				{/* ── New: Overview stat cards ── */}
-				<DashboardOverview data={data} loading={loading} refreshing={refreshing} />
+				<DashboardOverview
+					data={data}
+					loading={loading}
+					refreshing={refreshing}
+					onRefresh={refresh}
+					lastUpdated={lastUpdated}
+				/>
 				<RecentAlerts
 					alertsData={data?.alerts}
 					onAcknowledge={handleAcknowledge}
 					acknowledging={acknowledging}
-					onViewMore={() => navigation.navigate("RecentAlerts")}
 				/>
 				<OverallEnergyChart
 					data={data?.energy}
@@ -266,8 +272,8 @@ export default function DashboardScreen({ navigation }) {
 				{/* <CostSavingsCard costSavings={data?.costSavings} loading={loading} /> */}
 				{/* ── New: Energy comparison by location ── */}
 				{/* <EnergyComparisonCard energyComparison={data?.energyComparison} loading={loading} /> */}
-				{/* ── New: Device health summary ── */}
-				{/* <DeviceHealthCard data={data} loading={loading} /> */}
+				{/* ── Device Health Summary ── */}
+				<DeviceHealth data={data} />
 				{/* ── Existing: AI Insights (kept at bottom) ── */}
 				<AIInsights />
 			</AppScrollView>

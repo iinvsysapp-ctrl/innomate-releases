@@ -1,5 +1,6 @@
 import {
 	AiEfficiencyicon,
+	CostIcon,
 	PeakEnergyIcon,
 	TrendDownIcon,
 	TrendIcon,
@@ -10,7 +11,10 @@ import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 
 
 const fmt = (n) => {
 	if (n == null || isNaN(n)) return "—";
-	return "₹" + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+	return (
+		"₹" +
+		Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+	);
 };
 
 // ─── Rich tooltip showing amount + kWh + % change ──────────────────────────
@@ -30,7 +34,15 @@ function CustomTooltip({ active, payload }) {
 				minWidth: 160,
 			}}
 		>
-			<div style={{ color: "rgba(255,255,255,0.55)", marginBottom: 6, fontSize: 10, fontWeight: 700, letterSpacing: "0.05em" }}>
+			<div
+				style={{
+					color: "rgba(255,255,255,0.55)",
+					marginBottom: 6,
+					fontSize: 10,
+					fontWeight: 700,
+					letterSpacing: "0.05em",
+				}}
+			>
 				{d.fullLabel}
 			</div>
 			<div style={{ fontWeight: 800, fontSize: 15, marginBottom: 3 }}>{fmt(d.value)}</div>
@@ -48,47 +60,49 @@ function CustomTooltip({ active, payload }) {
 
 // ─── Insights derived from week objects ────────────────────────────────────
 function getInsights(m) {
-	const weeks    = m.weeks;
+	const weeks = m.weeks;
 	const peakWeek = weeks.reduce((a, b) => (a.amount >= b.amount ? a : b));
-	const lowWeek  = weeks.reduce((a, b) => (a.amount <= b.amount ? a : b));
-	const spread   = peakWeek.amount > 0
-		? Math.round(((peakWeek.amount - lowWeek.amount) / peakWeek.amount) * 100)
-		: 0;
-	const midIdx  = Math.floor(weeks.length / 2);
+	const lowWeek = weeks.reduce((a, b) => (a.amount <= b.amount ? a : b));
+	const spread =
+		peakWeek.amount > 0
+			? Math.round(((peakWeek.amount - lowWeek.amount) / peakWeek.amount) * 100)
+			: 0;
+	const midIdx = Math.floor(weeks.length / 2);
 	const lastAmt = weeks[weeks.length - 1]?.amount ?? 0;
-	const midAmt  = weeks[midIdx]?.amount ?? 0;
-	const trend   = lastAmt < midAmt ? "eased toward month-end" : "stayed elevated through month-end";
+	const midAmt = weeks[midIdx]?.amount ?? 0;
+	const trend =
+		lastAmt < midAmt ? "eased toward month-end" : "stayed elevated through month-end";
 
 	const insights = [];
 
 	// Peak week — always show
 	insights.push({
-		type:  "warn",
+		type: "warn",
 		title: `Peak — ${peakWeek.shortLabel}`,
-		icon:  PeakEnergyIcon,
-		text:  `${fmt(peakWeek.amount)} was highest (${Number(peakWeek.total_kwh).toFixed(2)} kWh), ${Math.round((peakWeek.amount / m.amount) * 100)}% of monthly spend.`,
+		icon: PeakEnergyIcon,
+		text: `${fmt(peakWeek.amount)} was highest (${Number(peakWeek.total_kwh).toFixed(2)} kWh), ${Math.round((peakWeek.amount / m.amount) * 100)}% of monthly spend.`,
 	});
 
 	// Efficient week — skip if it's Week 1 (no prior week context to make it meaningful)
 	// and skip if it's the same week as the peak (all weeks equal)
-	const isFirstWeek   = lowWeek.shortLabel === "Week 1";
-	const isSameAsPeak  = lowWeek.shortLabel === peakWeek.shortLabel;
+	const isFirstWeek = lowWeek.shortLabel === "Week 1";
+	const isSameAsPeak = lowWeek.shortLabel === peakWeek.shortLabel;
 	if (!isFirstWeek && !isSameAsPeak) {
 		insights.push({
-			type:  "ok",
+			type: "ok",
 			title: `Efficient — ${lowWeek.shortLabel}`,
-			icon:  AiEfficiencyicon,
-			text:  `${fmt(lowWeek.amount)} lowest (${Number(lowWeek.total_kwh).toFixed(2)} kWh). ${spread}% gap vs peak week shows scheduling room.`,
+			icon: AiEfficiencyicon,
+			text: `${fmt(lowWeek.amount)} lowest (${Number(lowWeek.total_kwh).toFixed(2)} kWh). ${spread}% gap vs peak week shows scheduling room.`,
 		});
 	}
 
 	// Trend — only for non-first months (first month has no prior comparison)
 	if (!m.isFirstMonth) {
 		insights.push({
-			type:  "info",
+			type: "info",
 			title: "Trend",
-			icon:  TrendIcon,
-			text:  `Costs ${trend}. ${m.saved ? `Lower than previous by ${m.delta}% vs ${m.vs}.` : `Higher than previous by ${Math.abs(m.delta)}% vs ${m.vs}.`}`,
+			icon: TrendUpIcon,
+			text: `Costs ${trend}. ${m.saved ? `Lower than previous by ${m.delta}% vs ${m.vs}.` : `Higher than previous by ${Math.abs(m.delta)}% vs ${m.vs}.`}`,
 		});
 	}
 
@@ -122,7 +136,9 @@ const NoWeeklyData = ({ theme }) => (
 			<rect x="17" y="4" width="4" height="16" rx="1" opacity="0.3" />
 			<line x1="2" y1="22" x2="22" y2="22" />
 		</svg>
-		<p style={{ fontSize: 11, color: theme.colors.textSecondary, margin: 0, textAlign: "center" }}>
+		<p
+			style={{ fontSize: 11, color: theme.colors.textSecondary, margin: 0, textAlign: "center" }}
+		>
 			Weekly breakdown not available
 		</p>
 		<p
@@ -143,29 +159,44 @@ const NoWeeklyData = ({ theme }) => (
 
 const InspectorPanel = ({ month }) => {
 	const { theme } = useTheme();
-	const isFirst   = month.isFirstMonth === true;
+	const isFirst = month.isFirstMonth === true;
 	const hasWeekly = Array.isArray(month.weeks) && month.weeks.length > 0;
 
 	// Derived from week objects
-	const peakWeek = hasWeekly ? month.weeks.reduce((a, b) => (a.amount >= b.amount ? a : b)) : null;
-	const avgAmt   = hasWeekly
+	const peakWeek = hasWeekly
+		? month.weeks.reduce((a, b) => (a.amount >= b.amount ? a : b))
+		: null;
+	const avgAmt = hasWeekly
 		? Math.round(month.weeks.reduce((s, w) => s + w.amount, 0) / month.weeks.length)
 		: 0;
-	const insights  = hasWeekly ? getInsights(month) : [];
+	const insights = hasWeekly ? getInsights(month) : [];
 
 	// Chart data — each week becomes a bar: name (short), value (amount), plus extras for tooltip
 	const chartData = hasWeekly
 		? month.weeks.map((w) => ({
-				name:              w.shortLabel,
-				value:             w.amount,
-				kwh:               w.total_kwh,
+				name: w.shortLabel,
+				value: w.amount,
+				kwh: w.total_kwh,
 				percentage_change: w.percentage_change,
-				fullLabel:         w.label,
-		  }))
+				fullLabel: w.label,
+			}))
 		: [];
 
-	const insightIcon = { warn: "⚠️", ok: "⚡", info: "ℹ️" };
-	const insightBg   = { warn: "#FAEEDA", ok: "#EAF3DE", info: "#E6F1FB" };
+	const isDark = theme.mode === "dark";
+
+	// Icon colour — passed to SVG components
+	const insightColor = {
+		warn: isDark ? "#fbbf24" : "#D97706", // amber
+		ok: isDark ? "#34d399" : "#059669", // green
+		info: isDark ? "#60a5fa" : "#2563EB", // blue
+	};
+
+	// Background for each insight card — theme-aware
+	const insightBg = {
+		warn: isDark ? "rgba(251,191,36,0.1)" : "#FEF3C7",
+		ok: isDark ? "rgba(52,211,153,0.1)" : "#D1FAE5",
+		info: isDark ? "rgba(96,165,250,0.1)" : "#DBEAFE",
+	};
 
 	return (
 		/*
@@ -230,8 +261,15 @@ const InspectorPanel = ({ month }) => {
 							border: `1px solid ${theme.colors.divider1}`,
 						}}
 					>
-						<svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-							stroke={theme.colors.textSecondary} strokeWidth="2" strokeLinecap="round">
+						<svg
+							width="13"
+							height="13"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke={theme.colors.textSecondary}
+							strokeWidth="2"
+							strokeLinecap="round"
+						>
 							<circle cx="12" cy="12" r="10" />
 							<line x1="12" y1="8" x2="12" y2="12" />
 							<line x1="12" y1="16" x2="12.01" y2="16" />
@@ -298,9 +336,21 @@ const InspectorPanel = ({ month }) => {
 				{/* Stats row */}
 				<div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
 					{[
-						{ label: "Total",       value: fmt(month.amount),                             sub: `${Number(month.total_kwh ?? 0).toFixed(2)} kWh` },
-						{ label: "Peak week",   value: hasWeekly ? fmt(peakWeek.amount) : "—",        sub: hasWeekly ? peakWeek.shortLabel : "no data" },
-						{ label: "Weekly avg",  value: hasWeekly ? fmt(avgAmt) : "—",                 sub: hasWeekly ? `${month.weeks.length}-week mean` : "no data" },
+						{
+							label: "Total",
+							value: fmt(month.amount),
+							sub: `${Number(month.total_kwh ?? 0).toFixed(2)} kWh`,
+						},
+						{
+							label: "Peak week",
+							value: hasWeekly ? fmt(peakWeek.amount) : "—",
+							sub: hasWeekly ? peakWeek.shortLabel : "no data",
+						},
+						{
+							label: "Weekly avg",
+							value: hasWeekly ? fmt(avgAmt) : "—",
+							sub: hasWeekly ? `${month.weeks.length}-week mean` : "no data",
+						},
 					].map((s) => (
 						<div
 							key={s.label}
@@ -363,9 +413,7 @@ const InspectorPanel = ({ month }) => {
 									/>
 									<YAxis
 										tickFormatter={(v) =>
-											v >= 1000
-												? "₹" + (v / 1000).toFixed(1) + "k"
-												: "₹" + Math.round(v)
+											v >= 1000 ? "₹" + (v / 1000).toFixed(1) + "k" : "₹" + Math.round(v)
 										}
 										tick={{ fontSize: 10, fill: theme.colors.textSecondary }}
 										axisLine={false}
@@ -436,9 +484,11 @@ const InspectorPanel = ({ month }) => {
 											}}
 										>
 											{ins.icon ? (
-												<ins.icon size={16} color={insightIcon[ins.type]} />
+												<ins.icon size={16} width={16} color={insightColor[ins.type]} />
 											) : (
-												insightIcon[ins.type]
+												<span style={{ fontSize: 14 }}>
+													{{ warn: "⚠️", ok: "⚡", info: "ℹ️" }[ins.type]}
+												</span>
 											)}
 										</div>
 										<div>
@@ -453,9 +503,7 @@ const InspectorPanel = ({ month }) => {
 											>
 												{ins.title}
 											</strong>
-											<span
-												style={{ fontSize: 11, color: theme.colors.textSecondary, lineHeight: 1.5 }}
-											>
+											<span style={{ fontSize: 11, color: theme.colors.textSecondary, lineHeight: 1.5 }}>
 												{ins.text}
 											</span>
 										</div>

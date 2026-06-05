@@ -247,36 +247,137 @@ export const getLast12MonthsRange = () => {
 };
 
 export const normalizeAlerts = (raw = {}) => {
-	const list = Array.isArray(raw) ? raw : (raw.alerts ?? []);
+	const arr = Array.isArray(raw) ? raw : (raw.alerts ?? []);
 
-	return {
-		total: raw.total ?? list.length,
-		page: raw.page ?? 1,
-		totalPages: raw.totalPages ?? 1,
-		alerts: list.map((a) => ({
-			id: a.id ?? a._id,
-			label: a.label ?? "",
-			content: a.content ?? a.message ?? "",
-			timestamp: a.timestamp ?? a.created_at,
+	// Flatten: some items are grouped { root_location, alerts:[...] },
+	// others are direct alert objects with an id field.
+	const list = arr.flatMap((item) =>
+		Array.isArray(item.alerts)
+			? item.alerts
+			: item.id || item._id ? [item] : [],
+	);
+
+	// ── Label → type/subtype/why/actions config ──
+	const ALERT_LABEL_CFG = {
+		device_downtime: {
+			type: "critical", subtype: "Device Downtime",
+			why:     ["Power or hardware failure", "Network interruption", "Device not responding"],
+			actions: ["Check device power supply", "Verify network connectivity", "Reset device"],
+		},
+		low_voltage: {
+			type: "warning", subtype: "Low Voltage",
+			why:     ["Voltage fluctuation in circuit", "Temporary sensor issue", "Load variation on phase"],
+			actions: ["Monitor the voltage levels", "Check wiring and connections", "Ensure stable power supply"],
+		},
+		high_voltage: {
+			type: "warning", subtype: "High Voltage",
+			why:     ["Grid surge from utility", "Faulty voltage regulator", "Load imbalance in circuit"],
+			actions: ["Isolate affected circuit", "Inspect voltage regulator", "Contact utility provider if sustained"],
+		},
+		high_current: {
+			type: "warning", subtype: "High Current",
+			why:     ["Overcurrent condition detected", "Short circuit possible", "Load exceeded rated capacity"],
+			actions: ["Check connected load", "Inspect breaker and wiring", "Reduce circuit load immediately"],
+		},
+		low_current: {
+			type: "warning", subtype: "Low Current",
+			why:     ["Load disconnected", "Wiring or sensor fault", "Reduced demand on circuit"],
+			actions: ["Verify load is connected", "Inspect wiring continuity", "Confirm sensor reading is accurate"],
+		},
+	};
+	const FALLBACK_WHY_ACTIONS = {
+		why:     ["Unknown cause"],
+		actions: ["Inspect device and report"],
+	};
+
+	const fmtTimestamp = (ts) => {
+		if (!ts) return { time: "—", ago: "", dateGroup: "Earlier" };
+		const date = new Date(typeof ts === "number" ? ts : ts);
+		if (isNaN(date)) return { time: String(ts), ago: "", dateGroup: "Earlier" };
+
+		const time = date
+			.toLocaleString("en-GB", {
+				day: "2-digit", month: "2-digit", year: "numeric",
+				hour: "2-digit", minute: "2-digit", hour12: true,
+			})
+			.replace(",", "");
+
+		const diffMin = Math.floor((Date.now() - date.getTime()) / 60000);
+		const ago =
+			diffMin < 1    ? "just now"
+			: diffMin < 60 ? `${diffMin}m ago`
+			: diffMin < 1440 ? `${Math.floor(diffMin / 60)}h ago`
+			: `${Math.floor(diffMin / 1440)}d ago`;
+
+		const now       = new Date();
+		const today     = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+		const yesterday = today - 86_400_000;
+		const alertDay  = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+		const dateGroup = alertDay === today ? "Today" : alertDay === yesterday ? "Yesterday" : "Earlier";
+
+		return { time, ago, dateGroup };
+	};
+
+	const mapAlert = (a) => {
+		// device.name can be null — fall back to switch.name
+		const deviceName = a.device?.name ?? a.switch?.name ?? "";
+		const ts = a.timestamp ?? a.created_at;
+		const { time, ago, dateGroup } = fmtTimestamp(ts);
+		const label = a.label ?? "";
+		const cfg   = ALERT_LABEL_CFG[label] ?? { type: "warning", subtype: label.replace(/_/g, " "), ...FALLBACK_WHY_ACTIONS };
+		const type  = (a.acknowledged ?? false) ? "acknowledged" : cfg.type;
+		const isAcknowledged = a.acknowledged ?? false;
+
+		return {
+			// ── Core raw fields ──
+			id:           a.id ?? a._id,
+			label,
+			content:      a.content ?? a.message ?? "",
+			timestamp:    ts,
 			acknowledged: a.acknowledged ?? false,
 			location: {
-				id: a.location?.id ?? null,
+				id:   a.location?.id ?? null,
 				path: a.location?.path ?? "",
 			},
 			device: {
-				id: a.device?.id ?? null,
-				name: a.device?.name ?? a.device ?? "",
+				id:   a.device?.id ?? null,
+				name: deviceName,
 			},
 			switchInfo: {
-				id: a.switch?.id ?? null,
+				id:   a.switch?.id ?? null,
 				name: a.switch?.name ?? "",
 				type: a.switch?.type ?? "",
 			},
-			lastVoltage: a.last_voltage ?? null,
-			lastCurrent: a.last_current ?? null,
-			disconTime: a.discon_time ?? null,
+			lastVoltage:      a.last_voltage ?? null,
+			lastCurrent:      a.last_current ?? null,
+			disconTime:       a.discon_time ?? null,
 			notifiedUserCount: a.notified_user_count ?? 0,
-		})),
+			// ── UI-ready fields (used by web screen & mobile) ──
+			type,
+			subtype:    cfg.subtype,
+			time,
+			ago,
+			dateGroup,
+			msg:  a.content ?? a.message ?? "",
+			loc:  a.location?.path ?? "",
+			info: {
+				voltage: a.last_voltage  != null ? `${a.last_voltage}V`  : null,
+				current: a.last_current  != null ? `${a.last_current}A`  : null,
+			},
+			why:     isAcknowledged
+				? ["Issue has been reviewed and resolved", "Equipment tested and cleared"]
+				: (cfg.why     ?? FALLBACK_WHY_ACTIONS.why),
+			actions: isAcknowledged
+				? ["Device restarted", "Connection restored", "System functioning normal"]
+				: (cfg.actions ?? FALLBACK_WHY_ACTIONS.actions),
+		};
+	};
+
+	return {
+		total:      raw.total ?? list.length,
+		page:       raw.page ?? 1,
+		totalPages: raw.totalPages ?? 1,
+		alerts:     list.map(mapAlert),
 	};
 };
 const CURRENCY_SYMBOL_MAP = { INR: "₹", USD: "$", EUR: "€", AED: "د.إ" };
@@ -293,12 +394,21 @@ const normalizeCostMonth = (item) => {
 		// raw numerics preserved for config-aware filtering in the UI layer
 		amount_raw: amountNum,
 		kwh_raw: kwhNum,
-		// ── UI shape consumed by SavingsRow ──
-		trendUp: pct >= 0,
-		trend: pct !== 0 ? `${Math.abs(pct).toFixed(1)}%` : "—",
-		amount: `${sym}${amountNum.toFixed(2)}`,
-		label: `${kwhNum.toFixed(2)} kWh`,
-		vs: "vs prev month",
+		// ── UI shape consumed by SavingsRow & MonthCard ──
+		trendUp: pct < 0, // cost decreased = good → green + TrendUp icon
+		trend:   pct !== 0 ? `${Math.abs(pct).toFixed(1)}%` : "—",
+		amount:  `${sym}${amountNum.toFixed(2)}`,
+		// label = "June 2026" — used as the card heading in mobile MonthCard
+		label:   item.month && item.year ? `${item.month} ${item.year}` : `${kwhNum.toFixed(2)} kWh`,
+		// "vs May 2026" — previous month label for mobile MonthCard
+		vs: (() => {
+			const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+			const idx = MONTHS.indexOf(item.month ?? "");
+			if (idx < 0) return "vs prev";
+			const prevName = idx === 0 ? "December" : MONTHS[idx - 1];
+			const prevYear = idx === 0 ? (item.year ?? 0) - 1 : item.year;
+			return `${prevName.slice(0, 3)} ${prevYear}`;
+		})(),
 	};
 };
 

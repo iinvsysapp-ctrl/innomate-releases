@@ -1,7 +1,7 @@
 // screens/RecentAlertsScreen.jsx
 
 import { useTheme } from "@innomate/theme";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useSelector } from "react-redux";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import { elementProps, updateAlert, getAlertsAPI } from "@packages/shared";
@@ -111,35 +111,55 @@ const formatTime = (ts) => {
 	return { time, ago };
 };
 
+const getDateGroup = (ts) => {
+	if (!ts) return "Earlier";
+	const date = new Date(typeof ts === "number" ? ts : ts);
+	if (isNaN(date)) return "Earlier";
+	const now = new Date();
+	const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+	const yesterday = today - 86_400_000;
+	const alertDay = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+	if (alertDay === today) return "Today";
+	if (alertDay === yesterday) return "Yesterday";
+	return "Earlier";
+};
+
 const normalizeAlert = (a) => {
 	const { type, subtype } = resolveLabel(a.label, a.acknowledged);
 	const { time, ago } = formatTime(a.timestamp ?? a.created_at);
 
+	// Device display name: prefer device.name, fall back to switch.name
+	const deviceName = a.device?.name ?? a.switch?.name ?? "—";
+	const switchType = a.switch?.type ?? "Device";
+	const locationPath = a.location?.path ?? "";
+
+	// discon_time from API is in seconds → convert to ms for formatTime
+	const disconAgo = a.discon_time
+		? formatTime(a.discon_time * 1000).ago
+		: a.acknowledged
+			? "Resolved"
+			: "N/A";
+
 	const info = {
-		voltage: a.last_voltage != null ? `${a.last_voltage}V` : "N/A",
-		current: a.last_current != null ? `${a.last_current}A` : "N/A",
-		threshold: "N/A",
-		duration: a.discon_time
-			? formatTime(a.discon_time).ago
-			: a.acknowledged
-				? "Resolved"
-				: "N/A",
+		voltage: a.last_voltage != null ? `${a.last_voltage}V` : null,
+		current: a.last_current != null ? `${a.last_current}A` : null,
+		duration: disconAgo,
 	};
 
-	const deviceRow = a.device?.name
-		? [
-				{
-					id: a.device.name,
-					status: a.acknowledged ? "online" : type === "critical" ? "offline" : "warning",
-					loc: a.location?.path ?? "",
-					voltage: info.voltage,
-					current: info.current,
-					lastSeen: ago,
-					critical: type === "critical",
-					type: a.switch?.type ?? "Device",
-				},
-			]
-		: [];
+	// Build device row (shown in DetailPanel devices section)
+	const deviceRow =
+		deviceName !== "—"
+			? [
+					{
+						id: deviceName,
+						status: a.acknowledged ? "online" : type === "critical" ? "offline" : "warning",
+						loc: locationPath,
+						lastSeen: ago,
+						critical: type === "critical",
+						type: switchType,
+					},
+				]
+			: [];
 
 	const { why, actions } = WHY_ACTIONS[a.label] ?? FALLBACK_WHY_ACTIONS;
 
@@ -150,8 +170,8 @@ const normalizeAlert = (a) => {
 		time,
 		ago,
 		msg: a.content ?? a.message ?? "",
-		loc: a.location?.path ?? "",
-		device: a.device?.name ?? "—",
+		loc: locationPath,
+		device: deviceName,
 		why: a.acknowledged
 			? ["Issue has been reviewed and resolved", "Equipment tested and cleared"]
 			: why,
@@ -160,6 +180,8 @@ const normalizeAlert = (a) => {
 			: actions,
 		info,
 		devices: deviceRow,
+		notifiedCount: a.notified_user_count ?? 0,
+		dateGroup: getDateGroup(a.timestamp ?? a.created_at),
 		_raw: a,
 	};
 };
@@ -229,7 +251,9 @@ export default function RecentAlertsScreen() {
 	const { theme } = useTheme();
 	const t = theme.colors;
 	const isDark = theme.mode === "dark";
-	const userId = useSelector((s) => s.user_state.profileInfo?._id);
+	const userId = useSelector(
+		(s) => s.user_state?.user_id || s.user_state?.profileInfo?._id || null,
+	);
 
 	const [alerts, setAlerts] = useState([]);
 	const [total, setTotal] = useState(0);
@@ -239,23 +263,38 @@ export default function RecentAlertsScreen() {
 	const [error, setError] = useState(null);
 	const [selectedId, setSelectedId] = useState(null);
 	const [filter, setFilter] = useState("all");
-	const [width, setWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 1024);
+	const [width, setWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 1280);
 	const [acknowledging, setAcknowledging] = useState(null);
 	const [ackError, setAckError] = useState(null);
 
+	useEffect(() => {
+		const handler = () => setWidth(window.innerWidth);
+		window.addEventListener("resize", handler);
+		return () => window.removeEventListener("resize", handler);
+	}, []);
 	const isDesktop = width >= 1024;
+
+	// Bottom sheet state for tablet/mobile detail view
+	const [sheetAlert, setSheetAlert] = useState(null);
 
 	// ── Fetch ─────────────────────────────────────────────────────────────────
 	const fetchAlerts = useCallback(
 		async (pageNum = 1) => {
-			if (!userId) return;
+			if (!userId) { setLoading(false); return; }
 			setLoading(true);
 			setError(null);
 			try {
 				const res = await getAlertsAPI({ userId, limit: LIMIT, page: pageNum });
 				if (res?.status >= 200 && res?.status <= 299) {
 					const raw = res.data?.data ?? res.data ?? {};
-					const rawList = Array.isArray(raw) ? raw : (raw.alerts ?? []);
+					const rawArr = Array.isArray(raw) ? raw : (raw.alerts ?? []);
+
+					// Flatten: some items are grouped { root_location, alerts:[...] },
+					// others are direct alert objects with an `id` field.
+					const rawList = rawArr.flatMap((item) =>
+						Array.isArray(item.alerts) ? item.alerts : item.id || item._id ? [item] : [],
+					);
+
 					const normalized = rawList.map(normalizeAlert);
 
 					setAlerts(normalized);
@@ -343,7 +382,6 @@ export default function RecentAlertsScreen() {
 
 	const selectedAlert =
 		filteredAlerts.find((a) => a.id === selectedId) ?? filteredAlerts[0] ?? null;
-
 	// ── Render ────────────────────────────────────────────────────────────────
 	return (
 		<div
@@ -393,29 +431,95 @@ export default function RecentAlertsScreen() {
 					<ErrorBanner message={error} onRetry={() => fetchAlerts(page)} />
 				) : (
 					<>
+						{/* Alert list — full width on mobile/tablet, 42% on desktop */}
 						<AlertsPanel
 							alerts={filteredAlerts}
-							selectedId={selectedAlert?.id ?? null}
-							onSelect={setSelectedId}
-							filter={filter}
+							selectedId={isDesktop ? (selectedAlert?.id ?? null) : null}
+							onSelect={(id) => {
+								if (isDesktop) {
+									setSelectedId(id);
+								} else {
+									const a = filteredAlerts.find((x) => x.id === id);
+									setSheetAlert(a ?? null);
+								}
+							}}
 							t={t}
 							isDark={isDark}
 							onAcknowledge={handleAcknowledge}
 							acknowledging={acknowledging}
-							page={page}
-							totalPages={totalPages}
-							onPageChange={fetchAlerts}
+							fullWidth={!isDesktop}
+							showOpenIcon={!isDesktop}
 						/>
-						<DetailPanel
-							alert={selectedAlert}
-							t={t}
-							isDark={isDark}
-							onAcknowledge={handleAcknowledge}
-							acknowledging={acknowledging}
-						/>
+
+						{/* Right detail panel — desktop only */}
+						{isDesktop && (
+							<DetailPanel
+								alert={selectedAlert}
+								t={t}
+								isDark={isDark}
+								onAcknowledge={handleAcknowledge}
+								acknowledging={acknowledging}
+							/>
+						)}
 					</>
 				)}
 			</div>
+
+			{/* Bottom sheet detail — tablet / mobile only */}
+			{!isDesktop && sheetAlert && (
+				<>
+					{/* Dim overlay */}
+					<div
+						onClick={() => setSheetAlert(null)}
+						style={{
+							position: "fixed", inset: 0,
+							background: "rgba(0,0,0,0.45)", zIndex: 40,
+						}}
+					/>
+					{/* Sheet */}
+					<div
+						style={{
+							position: "fixed", bottom: 0, left: 0, right: 0,
+							height: "85%",
+							background: t.card1,
+							borderRadius: "20px 20px 0 0",
+							boxShadow: "0 -8px 40px rgba(0,0,0,0.2)",
+							zIndex: 50,
+							display: "flex", flexDirection: "column",
+							overflow: "hidden",
+							animation: "sheetUp 0.3s cubic-bezier(0.4,0,0.2,1)",
+						}}
+					>
+						<style>{`@keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }`}</style>
+						{/* Drag handle */}
+						<div style={{ display: "flex", justifyContent: "center", padding: "10px 0 4px" }}>
+							<div style={{ width: 40, height: 4, borderRadius: 2, background: t.divider1 }} />
+						</div>
+						{/* Close button */}
+						<button
+							onClick={() => setSheetAlert(null)}
+							style={{
+								position: "absolute", top: 14, right: 16,
+								background: "none", border: "none",
+								fontSize: 18, cursor: "pointer", color: t.textSecondary,
+							}}
+						>
+							✕
+						</button>
+						<DetailPanel
+							alert={sheetAlert}
+							t={t}
+							isDark={isDark}
+							onAcknowledge={(id) => {
+								handleAcknowledge(id);
+								// Optimistically update sheet alert
+								setSheetAlert((prev) => prev?.id === id ? { ...prev, type: "acknowledged", acknowledged: true } : prev);
+							}}
+							acknowledging={acknowledging}
+						/>
+					</div>
+				</>
+			)}
 		</div>
 	);
 }

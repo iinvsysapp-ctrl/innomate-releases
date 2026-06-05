@@ -5,7 +5,7 @@ import { TimerIcon, TrendUpIcon } from "../../../commonAssets";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-/** Parse "168h 12m" or "Inactive" → total minutes (null if inactive) */
+/** Parse "168h 12m" or "6m 0s" or "Inactive" → total minutes (null if inactive) */
 export function parseRuntimeMinutes(str) {
 	if (!str || str === "Inactive") return null;
 	const h = parseInt(str.match(/(\d+)h/)?.[1] ?? 0);
@@ -19,6 +19,19 @@ export function parseRuntimeParts(str) {
 	const h = parseInt(str.match(/(\d+)h/)?.[1] ?? 0);
 	const m = parseInt(str.match(/(\d+)m/)?.[1] ?? 0);
 	return { hours: h, minutes: m };
+}
+
+/**
+ * Format minutes into a human-readable duration.
+ * Preserves sub-hour precision: "6m", "1h 6m", "24h"
+ */
+function fmtMins(totalMins) {
+	if (totalMins === null || totalMins === undefined) return "—";
+	const h = Math.floor(totalMins / 60);
+	const m = Math.round(totalMins % 60);
+	if (h === 0) return `${m}m`;
+	if (m === 0) return `${h}h`;
+	return `${h}h ${m}m`;
 }
 
 // ─── Main function ─────────────────────────────────────────────────────────────
@@ -61,7 +74,7 @@ export function computeInsights(device, allDevices = []) {
 				: isHeavy
 					? "Heavy runtime this period"
 					: "Normal runtime this period",
-			desc: `${Math.round(runtimeMins / 60)}h of ${Math.round(periodMins / 60)}h possible this period`,
+			desc: `${fmtMins(runtimeMins)} of ${fmtMins(periodMins)} possible this period`,
 			meta: `${utilizationPct}%`,
 			progress: utilizationPct,
 			color: "blue",
@@ -82,18 +95,18 @@ export function computeInsights(device, allDevices = []) {
 	if (runtimeMins !== null) {
 		const dayOfMonth = new Date().getDate();
 		const weeksElapsed = Math.max(1, dayOfMonth / 7); // fractional weeks OK
-		const avgHrsPerWeek = Math.round(runtimeMins / 60 / weeksElapsed);
+		const avgMinsPerWeek = runtimeMins / weeksElapsed;
+		const avgHrsPerWeek = avgMinsPerWeek / 60; // keep as float for percentage
 		const maxPossibleHrsPerWeek = 168; // 24h × 7 days
 		const avgPct = Math.min(100, Math.round((avgHrsPerWeek / maxPossibleHrsPerWeek) * 100));
 		const isHigh = avgHrsPerWeek >= 100;
-		const isMod = avgHrsPerWeek >= 60;
 
 		insights.push({
-			type: "warn",
+			type: isHigh ? "warn" : "ok",
 			icon: TrendUpIcon,
 			title: isHigh ? "High average weekly runtime" : "Average weekly runtime",
-			desc: `~${avgHrsPerWeek}h/week — based on ${dayOfMonth} day${dayOfMonth !== 1 ? "s" : ""} elapsed this period`,
-			meta: `${avgHrsPerWeek}h/wk`,
+			desc: `~${fmtMins(avgMinsPerWeek)}/week — based on ${dayOfMonth} day${dayOfMonth !== 1 ? "s" : ""} elapsed this period`,
+			meta: `${fmtMins(avgMinsPerWeek)}/wk`,
 			progress: avgPct,
 			sub: `${avgPct}% of max 168h/week`,
 			color: "primary",
