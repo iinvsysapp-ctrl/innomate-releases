@@ -372,7 +372,7 @@ const productTypeDataMap = {
 			panel_status: 6,
 			no_load_status: 7,
 			three_phase_panel_status: 8,
-			thermo_stat_status: 9,
+			thermo_stat_status: 10,
 			multisensor_status: 0,
 		},
 		{

@@ -13,18 +13,13 @@ import {
 	TouchableOpacity,
 	View,
 } from "react-native";
-import theme, { useTheme } from "@innomate/theme";
-import {
-	getCountLabel,
-	getUserDetails,
-	SearchIcon,
-	toBadge,
-	elementProps,
-} from "@packages/shared";
+import { useTheme } from "@innomate/theme";
+import { SearchIcon, toBadge, elementProps } from "@packages/shared";
 import QRCodeModal_Component from "./QRCodeModal_Component";
 import { useSelector } from "react-redux";
 import Octicons from "react-native-vector-icons/Octicons";
 import { RootSiblingParent } from "react-native-root-siblings";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const BREAKPOINT_XL = 1280; // mirrors Tailwind xl:
@@ -380,6 +375,7 @@ export default function SelectedDevicesPanel({
 	const { profileInfo, user_id } = useSelector((state) => state.user_state);
 	const { theme } = useTheme();
 	const [showAllDevices, setShowAllDevices] = useState(false);
+	const insets = useSafeAreaInsets();
 
 	// ── Responsive breakpoint ────────────────────────────────────────────────
 	const [screenWidth, setScreenWidth] = useState(Dimensions.get("window").width);
@@ -551,7 +547,13 @@ export default function SelectedDevicesPanel({
 
 				{/* ── Footer ──────────────────────────────────────────────────────── */}
 				<View style={[styles.divider, styles.dividerMx]} />
-				<View style={[styles.footer, isMobileSheet ? styles.footerMobile : styles.footerDesktop]}>
+				<View
+					style={[
+						styles.footer,
+						isMobileSheet ? styles.footerMobile : styles.footerDesktop,
+						{ paddingBottom: Math.max(insets.bottom + 12, 16) },
+					]}
+				>
 					{/* Cancel – mirrors `md:hidden` (only visible on non-xl / mobile sheet) */}
 					{/* {(!isXl || isMobileSheet) && (
 					<TouchableOpacity
@@ -860,10 +862,10 @@ const styles = StyleSheet.create({
 		paddingTop: 12,
 	},
 	footerMobile: {
-		paddingBottom: 16,
+		// paddingBottom: 16,
 	},
 	footerDesktop: {
-		paddingBottom: 80, // mirrors pb-20
+		// paddingBottom: 80, // mirrors pb-20
 	},
 	cancelBtn: {
 		flex: 1,
