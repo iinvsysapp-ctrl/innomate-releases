@@ -11,6 +11,7 @@ import {
 	elementProps,
 	FirmwareIcon,
 	InfoRoundIcon,
+	NetworkErrorScreen,
 	RelocateIcon,
 	ResetIcon,
 	SearchOutlineIcon,
@@ -44,6 +45,8 @@ const Devices = () => {
 	const [selectedValue, setSelectedValue] = useState("");
 	const [childHierarchyList, setChildHierarchyList] = useState([]);
 
+	const [networkError, setNetworkError] = useState(null);
+
 	// ── Manage Device mode ──
 	const [manageMode, setManageMode] = useState(false);
 	const [selectedDevices, setSelectedDevices] = useState([]); // [{deviceItem, hierarchyPath}]
@@ -60,14 +63,14 @@ const Devices = () => {
 					method: "get",
 					url: `v3/shared/location?assignedFrom=${userState?.shareScreen?.user_id}`,
 					data: "",
-			  }
+				}
 			: { method: "get", url: "users/get-hierarchy-level", data: "" };
 		const response = await apiService(payload);
+		if (!response) throw new Error("Network error");
 		if (response?.status >= 200 && response?.status <= 299) {
 			const hl = userState?.shareScreen?.isSharedScreen
 				? response?.data?.data?.level
 				: response?.data?.hierarchy_level;
-			console.error(hl, "hl");
 			setHierarchyLevel(hl);
 			hl?.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
 		}
@@ -76,7 +79,6 @@ const Devices = () => {
 	};
 
 	const getListOfDeviceAPI = async (location_id = null, pageNumber = 1) => {
-		console.log(userState, "getListOfDeviceAPI");
 		const payload = {
 			method: "get",
 			url: `v3/devices/list-of-device?location_id=${location_id}&shared_user_id=${
@@ -85,20 +87,35 @@ const Devices = () => {
 			data: "",
 		};
 		const response = await apiService(payload);
+		if (!response) throw new Error("Network error");
 		if (response?.status >= 200 && response?.status <= 299) {
 			const deviceList = response.data.data;
-			console.log(deviceList, "deviceList");
 			setDevices(deviceList);
 			const total = response.data?.total || 0;
 			setTotalPages(Math.ceil(total / 10));
 		}
 	};
 
+	const runInitialFetch = () => {
+		setNetworkError(null);
+		setSkeleton(true);
+		setDevices([]);
+		getHierarchyLevel().catch((err) => {
+			setNetworkError(err instanceof Error ? err : new Error("Network error"));
+			setSkeleton(false);
+		});
+	};
+
 	useEffect(() => {
-		getHierarchyLevel();
+		runInitialFetch();
 	}, []);
+
 	useEffect(() => {
-		if (hierarchyLevel?.length > 0) getListOfDeviceAPI(null, page);
+		if (hierarchyLevel?.length > 0) {
+			getListOfDeviceAPI(null, page).catch((err) => {
+				setNetworkError(err instanceof Error ? err : new Error("Network error"));
+			});
+		}
 	}, [page, hierarchyLevel]);
 
 	const handleChildNode = () => {
@@ -351,6 +368,39 @@ const Devices = () => {
 	);
 
 	// ─────────────────────────────────────────────────────────────────────────
+	// Skeleton card
+	// ─────────────────────────────────────────────────────────────────────────
+	const DeviceCardSkeleton = () => (
+		<div
+			className="rounded-[1.25rem] p-4 animate-pulse"
+			style={{ backgroundColor: theme.colors.secondary }}
+		>
+			<div className="flex items-center gap-3 mb-4">
+				<div
+					className="w-11 h-11 rounded-full shrink-0"
+					style={{ backgroundColor: "rgba(0,0,0,0.08)" }}
+				/>
+				<div className="flex-1">
+					<div
+						className="h-4 rounded-lg mb-2 w-3/4"
+						style={{ backgroundColor: "rgba(0,0,0,0.08)" }}
+					/>
+					<div className="h-3 rounded-lg w-1/2" style={{ backgroundColor: "rgba(0,0,0,0.06)" }} />
+				</div>
+			</div>
+			<div
+				className="h-3 rounded-lg mb-2 w-full"
+				style={{ backgroundColor: "rgba(0,0,0,0.06)" }}
+			/>
+			<div
+				className="h-3 rounded-lg mb-4 w-4/5"
+				style={{ backgroundColor: "rgba(0,0,0,0.05)" }}
+			/>
+			<div className="h-9 rounded-full w-full" style={{ backgroundColor: "rgba(0,0,0,0.08)" }} />
+		</div>
+	);
+
+	// ─────────────────────────────────────────────────────────────────────────
 	// Render
 	// ─────────────────────────────────────────────────────────────────────────
 	return (
@@ -553,97 +603,117 @@ const Devices = () => {
 			)}
 
 			{/* ── MAIN CONTENT ── */}
-			{devices.length > 0 && hierarchyLevel.length > 0 ? (
-				<>
-					{/* Location card (normal mode only) */}
-					{childHierarchyList.length > 0 &&
-						childHierarchyList[childHierarchyList.length - 1]?.catagory_image &&
-						!manageMode && (
-							<div
-								className="w-full rounded-[1.25rem] flex items-center gap-4 px-4 py-3 mb-3 border"
-								style={{
-									borderColor: theme.colors.divider1,
-									backgroundColor: theme.colors.secondary,
-								}}
-							>
-								<div className="w-[120px] h-[120px] rounded-[12px] overflow-hidden flex-shrink-0">
-									<img
-										src={`${BASEURL}users/v2/download-room-images?user_id=${
-											userState?.shareScreen?.isSharedScreen
-												? userState?.shareScreen?.user_id
-												: userState?.user_id
-										}&file_name=${encodeURIComponent(
-											childHierarchyList[childHierarchyList.length - 1]?.catagory_image,
-										)}`}
-										alt={childHierarchyList[childHierarchyList.length - 1]?.name}
-										className="w-full h-full object-cover"
-										onError={(e) => {
-											e.currentTarget.parentElement.parentElement.style.display = "none";
-										}}
-									/>
-								</div>
-								<div className="flex flex-col gap-1 min-w-0">
-									<h3
-										className="text-[18px] font-bold leading-tight truncate"
-										style={{ color: theme.colors.textPrimary }}
-									>
-										{childHierarchyList[childHierarchyList.length - 1]?.name}
-									</h3>
-									<div className="flex items-center gap-1 flex-wrap">
-										{childHierarchyList.map((node, idx) => (
-											<span key={idx} className="flex items-center gap-1">
-												<span
-													style={{
-														color:
-															idx === childHierarchyList.length - 1
-																? theme.colors.primaryBrand
-																: theme.colors.textSecondary,
-														fontWeight: idx === childHierarchyList.length - 1 ? "500" : "400",
-													}}
-													className="text-[13px]"
-												>
-													{node?.name}
+			<div style={{ flex: 1, position: "relative", minHeight: 0 }}>
+				{networkError ? (
+					<NetworkErrorScreen
+						loading={false}
+						error={networkError}
+						onRetry={runInitialFetch}
+						theme={theme}
+						style={{ position: "absolute", inset: 0 }}
+					/>
+				) : skeleton ? (
+					<div
+						style={{ position: "absolute", inset: 0, overflowY: "auto" }}
+						className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 pb-4 content-start"
+					>
+						{Array.from({ length: 10 }).map((_, i) => (
+							<DeviceCardSkeleton key={i} />
+						))}
+					</div>
+				) : devices.length > 0 && hierarchyLevel.length > 0 ? (
+					<div style={{ position: "absolute", inset: 0, overflowY: "auto" }}>
+						{childHierarchyList.length > 0 &&
+							childHierarchyList[childHierarchyList.length - 1]?.catagory_image &&
+							!manageMode && (
+								<div
+									className="w-full rounded-[1.25rem] flex items-center gap-4 px-4 py-3 mb-3 border"
+									style={{
+										borderColor: theme.colors.divider1,
+										backgroundColor: theme.colors.secondary,
+									}}
+								>
+									<div className="w-[120px] h-[120px] rounded-[12px] overflow-hidden flex-shrink-0">
+										<img
+											src={`${BASEURL}users/v2/download-room-images?user_id=${
+												userState?.shareScreen?.isSharedScreen
+													? userState?.shareScreen?.user_id
+													: userState?.user_id
+											}&file_name=${encodeURIComponent(
+												childHierarchyList[childHierarchyList.length - 1]?.catagory_image,
+											)}`}
+											alt={childHierarchyList[childHierarchyList.length - 1]?.name}
+											className="w-full h-full object-cover"
+											onError={(e) => {
+												e.currentTarget.parentElement.parentElement.style.display = "none";
+											}}
+										/>
+									</div>
+									<div className="flex flex-col gap-1 min-w-0">
+										<h3
+											className="text-[18px] font-bold leading-tight truncate"
+											style={{ color: theme.colors.textPrimary }}
+										>
+											{childHierarchyList[childHierarchyList.length - 1]?.name}
+										</h3>
+										<div className="flex items-center gap-1 flex-wrap">
+											{childHierarchyList.map((node, idx) => (
+												<span key={idx} className="flex items-center gap-1">
+													<span
+														style={{
+															color:
+																idx === childHierarchyList.length - 1
+																	? theme.colors.primaryBrand
+																	: theme.colors.textSecondary,
+															fontWeight: idx === childHierarchyList.length - 1 ? "500" : "400",
+														}}
+														className="text-[13px]"
+													>
+														{node?.name}
+													</span>
+													{idx < childHierarchyList.length - 1 && (
+														<span className="text-[13px]" style={{ color: theme.colors.textSecondary }}>
+															{">"}
+														</span>
+													)}
 												</span>
-												{idx < childHierarchyList.length - 1 && (
-													<span className="text-[13px] text-[rgba(107,107,107,0.5)]">{">"}</span>
-												)}
-											</span>
-										))}
+											))}
+										</div>
 									</div>
 								</div>
-							</div>
-						)}
+							)}
 
-					<DeviceGrid
-						devices={devices}
-						manageMode={manageMode}
-						selectedDevices={selectedDevices}
-						onToggleSelect={toggleDeviceSelect}
-						page={page}
-						totalPages={totalPages}
-						onPageChange={setPage}
-						showPagination={!manageMode}
-						flat={false}
-						childHierarchyList={childHierarchyList}
-						onDeviceNameUpdate={handleDeviceNameUpdate}
-					/>
-				</>
-			) : (
-				<div className="flex flex-col gap-4 text-center items-center justify-center flex-1">
-					<InfoRoundIcon />
-					<div>
-						<h3
-							style={{ color: theme.colors.textPrimary }}
-							className="text-[18px]  font-semibold mb-1"
-						>
-							No Devices Found
-						</h3>
-						<p className="text-[13px] text-[rgba(107,107,107,1)]">
-							Start by adding your first smart device
-						</p>
+						<DeviceGrid
+							devices={devices}
+							manageMode={manageMode}
+							selectedDevices={selectedDevices}
+							onToggleSelect={toggleDeviceSelect}
+							page={page}
+							totalPages={totalPages}
+							onPageChange={setPage}
+							showPagination={!manageMode}
+							flat={false}
+							childHierarchyList={childHierarchyList}
+							onDeviceNameUpdate={handleDeviceNameUpdate}
+						/>
 					</div>
-				</div>
-			)}
+				) : (
+					<div className="absolute inset-0 flex flex-col gap-4 text-center items-center justify-center">
+						<InfoRoundIcon />
+						<div>
+							<h3
+								style={{ color: theme.colors.textPrimary }}
+								className="text-[18px] font-semibold mb-1"
+							>
+								No Devices Found
+							</h3>
+							<p className="text-[13px] text-[rgba(107,107,107,1)]">
+								Start by adding your first smart device
+							</p>
+						</div>
+					</div>
+				)}
+			</div>
 
 			{/* ── MANAGE MODE BOTTOM BAR ── */}
 			{manageMode && selectedCount > 0 && !actionSidebar && (

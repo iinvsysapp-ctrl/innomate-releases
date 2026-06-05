@@ -24,7 +24,11 @@ import {
 	useTheme,
 	elementProps,
 	updateAlert,
+	getUnackCountAPI,
 	DialogService,
+	getUserInfo,
+	setProfileInfo,
+	NetworkErrorScreen,
 } from "@packages/shared";
 import TopCardsSection from "../components/TopCardsSection";
 import EnableScreenSharing from "../components/EnableScreenSharing";
@@ -42,6 +46,7 @@ import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_cons
 import AppScrollView from "../utils/AppScrollview";
 import { sendMessage } from "../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import { MOBILE_SCREEN_PADDING } from "../utils/Utils";
+import { useFocusEffect } from "@react-navigation/native";
 
 // ── New dashboard data hook ────────────────────────────────────────────────────
 
@@ -75,6 +80,7 @@ export default function DashboardScreen({ navigation }) {
 	const userState = useSelector((state) => state.user_state);
 	const [acknowledging, setAcknowledging] = useState(null);
 	const [costSheetOpen, setCostSheetOpen] = useState(false);
+	const [unackCount, setUnackCount] = useState(0);
 
 	// ── New dashboard data ──────────────────────────────────────────────────────
 	const profile = useSelector((s) => s.user_state.profileInfo);
@@ -96,6 +102,19 @@ export default function DashboardScreen({ navigation }) {
 		powerChart: { filter: "all" },
 	});
 	// ───────────────────────────────────────────────────────────────────────────
+	const [error, setError] = useState(null);
+	const [loader, setloader] = useState(false);
+	/**
+  @description 
+  This hook manages side effects related to the component's lifecycle. It checks if there are associative devices available; if so, it calls the `localNetworkPermission` function to request local network permissions. 
+  It sets up an event listener for hardware back button presses to invoke the `goBack` function. Additionally, it subscribes to network connectivity changes using the `NetInfo` listener. 
+  If the internet is reachable and there are associative devices, it triggers multiple API calls: `api_buffer_call`, `Offline_Data_Trigger_Func_Call`, and `Geyser_session_data_sync_with_server` with the list of associative devices. 
+  The hook logs the length and content of `associative_devices` for debugging purposes. 
+  Upon component unmounting, it cleans up the event listeners to prevent memory leaks.
+  @copyright Last modified 22/10/2024 prasanthi 
+  @param {Object} associative_devices - An array of devices associated with the user
+  @returns void
+ */
 
 	useEffect(() => {
 		localNetworkPermission();
@@ -210,6 +229,36 @@ export default function DashboardScreen({ navigation }) {
 		},
 		[acknowledging, refresh],
 	);
+
+	const fetchUserDetails = useCallback(async () => {
+		setError(null);
+		setloader(true);
+		try {
+			const result = await getUserInfo();
+			reducerDispatch(setProfileInfo(result));
+		} catch (err) {
+			setError(err);
+		} finally {
+			setloader(false);
+		}
+	});
+
+	const fetchUnackCount = useCallback(async () => {
+		try {
+			const res = await getUnackCountAPI();
+			if (res?.status >= 200 && res?.status <= 299) {
+				setUnackCount(res.data?.data?.unacknowledged_count ?? 0);
+			}
+		} catch {}
+	}, []);
+
+	useFocusEffect(
+		useCallback(() => {
+			fetchUserDetails();
+			fetchUnackCount();
+		}, [reducerDispatch, setProfileInfo, fetchUnackCount]),
+	);
+
 	return (
 		<SafeAreaView
 			{...elementProps("dashBoard_Container")}
@@ -247,6 +296,7 @@ export default function DashboardScreen({ navigation }) {
 					alertsData={data?.alerts}
 					onAcknowledge={handleAcknowledge}
 					acknowledging={acknowledging}
+					unackCount={unackCount}
 				/>
 				<OverallEnergyChart
 					data={data?.energy}
@@ -296,12 +346,15 @@ export default function DashboardScreen({ navigation }) {
 			{!userState?.shareScreen?.role && (
 				<TouchableOpacity
 					{...elementProps("DashBoard_AddNewDevice_Button")}
-					onPress={() => navigation.navigate("AddNewDevice")}
-					style={styles.fab}
+					onPress={() => {
+						navigation.navigate("AddNewDevice");
+					}}
+					style={{ position: "absolute", bottom: 100, right: 20 }}
 				>
 					<AddIconRoundSVG />
 				</TouchableOpacity>
 			)}
+			<NetworkErrorScreen />
 		</SafeAreaView>
 	);
 }

@@ -120,10 +120,14 @@ export default function ExportStatisticsPanel({
 		let resolvedTo = toDate;
 
 		if (intervalMode == "month") {
-			// First day of the selected from-month
 			resolvedFrom = new Date(fromDate.getFullYear(), fromDate.getMonth(), 1);
-			// Last day of the selected to-month (day 0 of next month = last day of current month)
-			resolvedTo = new Date(toDate.getFullYear(), toDate.getMonth() + 1, 0);
+
+			const lastDayOfMonth = new Date(toDate.getFullYear(), toDate.getMonth() + 1, 0);
+			const today = new Date();
+			today.setHours(23, 59, 59, 999); // include full today
+
+			// Cap to today if the selected to-month is the current month
+			resolvedTo = lastDayOfMonth > today ? today : lastDayOfMonth;
 		}
 
 		onDownload?.({
@@ -133,7 +137,6 @@ export default function ExportStatisticsPanel({
 			interval: intervalMode,
 		});
 	}, [isReady, downloading, onDownload, fromDate, toDate, activeTab, intervalMode]);
-
 	// ─── Render ───────────────────────────────────────────────────────────────
 	return (
 		<View

@@ -20,7 +20,6 @@ import {
 	getSettingsInfo,
 	getSwitchesDetails_Temp,
 	setAllDevicesList,
-	setQueryDimmerControlValue,
 	setSwitchesDetails_Temp,
 	setTempPanel_Info,
 	setThermoSettingsPayload,
@@ -265,8 +264,14 @@ const Periodic_SetMsg = async (panel_info, serial_no, productId) => {
 };
 
 const dimerControlUpdateFromDevice = (data) => {
-	const serialNo = data.serial_no;
-	const relayId = String(data.rly_id);
+	saveConsole("dimmer control update from device", JSON.stringify(data));
+	let associative_devices = getAllDeviceList() || [];
+
+	let index = associative_devices?.findIndex(
+		(asso_device) => asso_device?.serial_no == data?.serial_no,
+	);
+	const serialNo = data?.serial_no;
+	const relayId = String(data?.rly_id);
 	const deviceDetails_editedData = {
 		current_level: data?.current_level,
 	};
@@ -277,8 +282,20 @@ const dimerControlUpdateFromDevice = (data) => {
 		settings: { ...deviceDetails_editedData },
 	};
 
-	store.dispatch(updateDeviceSettings(updateData));
-	setQueryDimmerControlValue(data);
+	if (associative_devices[index]?.app_id != data?.app_id) {
+		store.dispatch(updateDeviceSettings(updateData));
+	}
+	if (data?.qry_not == 0) {
+		apiService({
+			url: "users/dimmer_controller_update",
+			data: {
+				device_id: associative_devices[index]?.device_Id,
+				switch_id: relayId,
+				is_dimmer_supported: true,
+				current_level: data?.current_level,
+			},
+		});
+	}
 };
 
 /**
