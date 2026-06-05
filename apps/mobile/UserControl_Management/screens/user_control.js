@@ -83,6 +83,7 @@ const UserControl_Screen = ({ navigation }) => {
 	};
 
 	const handleRemoveAccess = async () => {
+		setShowAlert(false);
 		const result = await deleteSharedUser(selectedId);
 
 		if (result === "success" || result?.status === "success" || result?.success === true) {

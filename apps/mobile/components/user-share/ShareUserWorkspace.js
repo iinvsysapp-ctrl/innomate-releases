@@ -886,12 +886,11 @@ export default function ShareUserWorkspace({
 						type: "smart_panel",
 					},
 				});
-				setShareLocked(true);
-				toastShowONOFF("Share access updated successfully", () => {
-					setUsers("");
-					setUserNameTouched(false);
-					resetSelectedDevices();
-				});
+				setUsers("");
+				setUserNameTouched(false);
+				resetSelectedDevices();
+				// setShareLocked(true);
+				toastShow("Share access updated successfully");
 			} catch (error) {
 				const status = Number(error?.status || error?.response?.status);
 				if (status === 409 && !forceFlag) {
