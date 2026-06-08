@@ -71,6 +71,8 @@ import {
 	setSettingsInfo,
 	SETTINGS_KEY,
 	DialogService,
+	getFilteredSwitchType,
+	getRequiredSwitchTypes,
 } from "@packages/shared";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
 import ActiveTodayCard from "../../../components/switchInfoScreen/ActiveTodayCard.js";
@@ -96,6 +98,7 @@ import MotionSensorCard from "../../../components/switchInfoScreen/motionSensorC
 import MultiSensorCard from "../../../components/switchInfoScreen/multiSensorCard.js";
 import { MOBILE_SCREEN_PADDING } from "../../../utils/Utils.js";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing.js";
+import { DEVICE_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants.js";
 
 // ═════════════════════════════════════════════════════════════════════════════
 //  MAIN COMPONENT
@@ -126,6 +129,8 @@ const SwitchScheduleComponent = (props) => {
 	const [dimmerValue, setDimmerValue] = useState(
 		selectedSwitch?.current_level ?? DEFAULT_LIGHT_DIMMER,
 	);
+
+	console.log("selectedSwitch?.current_level", JSON.stringify(selectedSwitch));
 
 	// ── NEW STATE: IR modal visibility ────────────────────────────────────────
 	const [irModalVisible, setIrModalVisible] = useState(false);
@@ -178,8 +183,6 @@ const SwitchScheduleComponent = (props) => {
 		energy_id != "" &&
 		energy_id != "undefined";
 
-	const showOnOff = !(productId == "9" && selectedSwitch?.onOff === undefined);
-
 	const baseMenu = getMenuConfig(productId);
 
 	const menuConfig =
@@ -201,7 +204,6 @@ const SwitchScheduleComponent = (props) => {
 
 	// Node type (thermostat check)
 	const isThermostat = productId == "9";
-	const pendingSettings = useSelector((state) => state.ui_state.pendingSetting);
 
 	// Slider connectivity — thermostat has its own 5-step slider; keep same logic otherwise
 	const isValidSwitchType = [LIGHT_DIMMER, FAN_CONTROL, THERMOSTAT].includes(
@@ -210,7 +212,8 @@ const SwitchScheduleComponent = (props) => {
 
 	const isValidRole = [1, 2].includes(Number(props?.devRole)) || props?.devRole == null;
 	let showOnoff = !isThermostat ? onOffStatus : true;
-	const sliderConnectivity = connectivity && showOnoff && isValidSwitchType && isValidRole;
+	const sliderConnectivity =
+		connectivity && !loadingStatus && showOnoff && isValidSwitchType && isValidRole;
 
 	const RegistrationvalidationSchema = Yup.object().shape({
 		switch_name: Yup.string()
@@ -639,7 +642,24 @@ const SwitchScheduleComponent = (props) => {
 				const bc = br.data?.data;
 				bc.push(selectedSwitch?.switch_name);
 				setDeviceLocationBreadCrumb(bc);
-				setFilterList([...res.data.SwitchTypes]);
+				const requiredTypes =
+					productId == "5" && selectedSwitch?.is_dimmer_supported
+						? getRequiredSwitchTypes(DEVICE_TYPE.DIMMER)
+						: panelInfo?.switches?.[switch_index]?.is_sense_sup &&
+						  panelInfo?.switches?.[switch_index]?.sense_type?.includes(3)
+						? getRequiredSwitchTypes(DEVICE_TYPE.IR_SENSOR)
+						: panelInfo?.switches?.[switch_index]?.is_sense_sup &&
+						  panelInfo?.switches?.[switch_index]?.sense_type?.includes(2)
+						? getRequiredSwitchTypes(DEVICE_TYPE.MOTION_SENSOR)
+						: panelInfo?.switches?.[switch_index]?.is_sense_sup &&
+						  panelInfo?.switches?.[switch_index]?.sense_type?.includes(4)
+						? getRequiredSwitchTypes(DEVICE_TYPE.MULTI_SENSOR)
+						: panelInfo?.switches?.[switch_index]?.is_sense_sup &&
+						  panelInfo?.switches?.[switch_index]?.sense_type?.includes(1)
+						? getRequiredSwitchTypes(DEVICE_TYPE.WATER_SENSOR)
+						: null;
+
+				setFilterList(getFilteredSwitchType(res?.data?.SwitchTypes, requiredTypes));
 				setLoader(false);
 				setShowMenu(false);
 			}
@@ -905,7 +925,11 @@ const SwitchScheduleComponent = (props) => {
 							theme={theme}
 							toggleFadeAnim={toggleFadeAnim}
 							sliderConnectivity={sliderConnectivity}
-							onTempBadgePress={() => setSetTempModalVisible(true)}
+							onTempBadgePress={() => {
+								if (sliderConnectivity) {
+									setSetTempModalVisible(true);
+								}
+							}}
 							sensType={sense_type}
 							switch_index={switch_index}
 						/>
@@ -989,6 +1013,8 @@ const SwitchScheduleComponent = (props) => {
 									settingsDetails={settingsDetails}
 									serial_no={props.serial_no}
 									switchData={panelInfo?.switches?.[switch_index]}
+									connectivity={sliderConnectivity}
+									deviceId={props.associativeDevice?.device_Id}
 								/>
 							)}
 
@@ -1130,6 +1156,7 @@ const SwitchScheduleComponent = (props) => {
 				hpFromPx={hpFromPx}
 				wpFromPx={wpFromPx}
 				serial_no={props.serial_no}
+				deviceId={props.associativeDevice?.device_Id}
 			/>
 		</SafeAreaView>
 	);

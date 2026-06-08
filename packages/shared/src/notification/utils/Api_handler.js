@@ -14,6 +14,7 @@ const markAsReadAPI = async (ids, sourceFlag = 0) => {
 	const payload = {
 		method: "post",
 		url: "users/notifications/mark-read",
+		skipToast: true,
 		data: {
 			notification_ids: ids,
 			source_flag: sourceFlag,

@@ -200,17 +200,30 @@ const IRModal = memo(({ visible, product, onSave, onClose, theme, initialData = 
 
 	return (
 		<Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-			<Pressable {...elementProps("SwitchName_Close_Button")} style={styles.overlay} onPress={onClose}>
-				<Pressable {...elementProps("SwitchName_Button2")} style={[styles.sheet, { backgroundColor: theme.colors.card1 }]}>
+			<Pressable
+				{...elementProps("SwitchName_Close_Button")}
+				style={styles.overlay}
+				onPress={onClose}
+			>
+				<Pressable
+					{...elementProps("SwitchName_Button2")}
+					style={[styles.sheet, { backgroundColor: theme.colors.card1 }]}
+				>
 					<View
-          {...elementProps("SwitchName_Container")} style={[styles.handle, { backgroundColor: theme.colors.divider1 }]} />
+						{...elementProps("SwitchName_Container")}
+						style={[styles.handle, { backgroundColor: theme.colors.divider1 }]}
+					/>
 
 					{/* Header */}
 					<View style={styles.modalHeader}>
 						<Text style={[styles.modalTitle, { color: theme.colors.textPrimary }]}>
 							{product.label} Details
 						</Text>
-						<TouchableOpacity {...elementProps("SwitchName_Close_Button")} style={styles.closeBtn} onPress={onClose}>
+						<TouchableOpacity
+							{...elementProps("SwitchName_Close_Button")}
+							style={styles.closeBtn}
+							onPress={onClose}
+						>
 							<AntDesign name="close" size={14} color={theme.colors.textSecondary} />
 						</TouchableOpacity>
 					</View>
@@ -338,12 +351,7 @@ const SwitchName = ({
 
 	// ── Derived values (memoized) ───────────────────────────────────────────
 	const switchTypeOptions = useMemo(
-		() =>
-			Array.isArray(filterList?.SwitchTypes)
-				? filterList.SwitchTypes
-				: Array.isArray(filterList)
-				? filterList
-				: [],
+		() => (Array.isArray(filterList) ? filterList : []),
 		[filterList],
 	);
 

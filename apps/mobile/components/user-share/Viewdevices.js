@@ -123,12 +123,12 @@ export default function Viewdevices({
 	// ── Hidden on xl screens (mirrors xl:hidden) ─────────────────────────────
 	if (isXl) return null;
 
+	const isStatistics = module === "statistics";
+
 	const closeSheet = () => {
 		setIsPanelOpen(false);
-		onCancel();
+		!isStatistics && onCancel();
 	};
-
-	const isStatistics = module === "statistics";
 
 	return (
 		<>
