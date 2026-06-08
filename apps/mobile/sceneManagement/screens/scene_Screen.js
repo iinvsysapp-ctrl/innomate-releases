@@ -27,6 +27,7 @@ import {
 	sceneListCreation,
 	groupDataByUsername,
 	NetworkErrorScreen,
+	saveConsole,
 } from "@packages/shared";
 import { Menu, MenuOptions, MenuOption, MenuTrigger } from "react-native-popup-menu";
 import Icon from "react-native-vector-icons/Feather";
@@ -150,11 +151,16 @@ const Scene_Screen = ({ route, navigation }) => {
 	};
 
 	const handleRemoveScene = async () => {
-		const result = await removeScene(scene_id);
-		if (result?.status >= 200 && result?.status <= 299) {
+		try {
+			const result = await removeScene(scene_id);
+			if (result?.status >= 200 && result?.status <= 299) {
+				navigation.goBack();
+				toastShow("Scene remove successfully");
+			}
+		} catch (error) {
+			saveConsole("Error removing scene:", error);
+		} finally {
 			setShowAlert(false);
-			navigation.goBack();
-			toastShow("Scene remove successfully");
 		}
 	};
 

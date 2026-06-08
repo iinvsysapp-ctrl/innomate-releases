@@ -83,13 +83,17 @@ const UserControl_Screen = ({ navigation }) => {
 	};
 
 	const handleRemoveAccess = async () => {
-		setShowAlert(false);
-		const result = await deleteSharedUser(selectedId);
+		try {
+			const result = await deleteSharedUser(selectedId);
 
-		if (result === "success" || result?.status === "success" || result?.success === true) {
-			getSharedUsersDtata();
+			if (result === "success" || result?.status === "success" || result?.success === true) {
+				getSharedUsersDtata();
+				toastShow(result?.message);
+			}
+		} catch (error) {
+			console.error("Error removing user access:", error);
+		} finally {
 			setShowAlert(false);
-			toastShow(result?.message);
 		}
 	};
 
