@@ -271,36 +271,80 @@ const EnergyComparisonChart = ({
 			)}
 			{/* ── No data / no locations ── */}
 			{!isLoading && (!hasLocations || !hasData) && (
-				<EmptyState theme={theme} message={!hasLocations ? "No location hierarchy found." : "No energy data recorded yet."} />
+				<EmptyState
+					theme={theme}
+					message={!hasLocations ? "No location hierarchy found." : "No energy data recorded yet."}
+				/>
 			)}
 
 			{/* ── Single location — show summary card instead of comparison ── */}
-			{!isLoading && hasLocations && hasData && !hasMultipleLocations && (() => {
-				const loc = chartData[0];
-				const fmtVal = loc.value >= 1000 ? `${(loc.value / 1000).toFixed(2)}k` : loc.value;
-				return (
-					<div style={{ padding: "12px 0" }}>
-						<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-							<div>
-								<p style={{ fontSize: 11, color: theme.colors.textSecondary, marginBottom: 2 }}>Location</p>
-								<p style={{ fontSize: 16, fontWeight: 700, color: theme.colors.textPrimary }}>{loc.name}</p>
+			{!isLoading &&
+				hasLocations &&
+				hasData &&
+				!hasMultipleLocations &&
+				(() => {
+					const loc = chartData[0];
+					const fmtVal = loc.value >= 1000 ? `${(loc.value / 1000).toFixed(2)}k` : loc.value;
+					return (
+						<div style={{ padding: "12px 0" }}>
+							<div
+								style={{
+									display: "flex",
+									alignItems: "center",
+									justifyContent: "space-between",
+									marginBottom: 12,
+								}}
+							>
+								<div>
+									<p style={{ fontSize: 11, color: theme.colors.textSecondary, marginBottom: 2 }}>
+										Location
+									</p>
+									<p style={{ fontSize: 16, fontWeight: 700, color: theme.colors.textPrimary }}>
+										{loc.name}
+									</p>
+								</div>
+								<div style={{ textAlign: "right" }}>
+									<p style={{ fontSize: 11, color: theme.colors.textSecondary, marginBottom: 2 }}>
+										Energy consumed
+									</p>
+									<p
+										style={{
+											fontSize: 28,
+											fontWeight: 900,
+											color: "#C8922A",
+											letterSpacing: "-1px",
+											lineHeight: 1,
+										}}
+									>
+										{fmtVal}
+									</p>
+									<p style={{ fontSize: 11, color: theme.colors.textSecondary }}>{loc.unit}</p>
+								</div>
 							</div>
-							<div style={{ textAlign: "right" }}>
-								<p style={{ fontSize: 11, color: theme.colors.textSecondary, marginBottom: 2 }}>Energy consumed</p>
-								<p style={{ fontSize: 28, fontWeight: 900, color: "#C8922A", letterSpacing: "-1px", lineHeight: 1 }}>{fmtVal}</p>
-								<p style={{ fontSize: 11, color: theme.colors.textSecondary }}>{loc.unit}</p>
+							{/* Single bar visual */}
+							<div
+								style={{
+									height: 10,
+									borderRadius: 99,
+									backgroundColor: theme.colors.divider1,
+									overflow: "hidden",
+								}}
+							>
+								<div
+									style={{
+										height: "100%",
+										width: "100%",
+										background: "linear-gradient(90deg,#C8922A,#E8B84B)",
+										borderRadius: 99,
+									}}
+								/>
 							</div>
+							<p style={{ fontSize: 10, color: theme.colors.textSecondary, marginTop: 6 }}>
+								Add more locations to compare energy consumption across your hierarchy.
+							</p>
 						</div>
-						{/* Single bar visual */}
-						<div style={{ height: 10, borderRadius: 99, backgroundColor: theme.colors.divider1, overflow: "hidden" }}>
-							<div style={{ height: "100%", width: "100%", background: "linear-gradient(90deg,#C8922A,#E8B84B)", borderRadius: 99 }} />
-						</div>
-						<p style={{ fontSize: 10, color: theme.colors.textSecondary, marginTop: 6 }}>
-							Add more locations to compare energy consumption across your hierarchy.
-						</p>
-					</div>
-				);
-			})()}
+					);
+				})()}
 
 			{/* ── Multi-location comparison chart ── */}
 			{!isLoading && hasLocations && hasData && hasMultipleLocations && (
@@ -339,7 +383,7 @@ const EnergyComparisonChart = ({
 								width={32}
 								axisLine={false}
 								tickLine={false}
-								domain={[0, "dataMax + 20"]}
+								domain={[0, (dataMax) => Math.ceil(dataMax * 1.15) || 10]}
 								tick={{ fontSize: 10, fill: theme.colors.textSecondary }}
 								tickFormatter={(v) => (v === 0 ? "0" : v)}
 							/>

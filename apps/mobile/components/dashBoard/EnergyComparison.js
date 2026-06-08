@@ -6,6 +6,7 @@ import { BarChart } from "react-native-chart-kit";
 import Svg, { Path } from "react-native-svg";
 import { useTheme, elementProps } from "@packages/shared";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
+import EnergyInsight from "./EnergyComparison/EnergyInsight";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -51,17 +52,20 @@ const EmptyState = ({ theme, message }) => (
 
 // ─── Shimmer skeleton ─────────────────────────────────────────────────────────
 
-const Skeleton = ({ theme }) => (
-	<SkeletonPrimary theme={theme} />
-);
+const Skeleton = ({ theme }) => <SkeletonPrimary theme={theme} />;
 
 // Amber-toned skeleton matching primary brand
 const SkeletonPrimary = ({ theme }) => {
 	const isDark = theme.mode === "dark";
 	return (
-		<View style={[styles.skeleton, {
-			backgroundColor: isDark ? "rgba(201,163,95,0.15)" : "rgba(201,163,95,0.2)",
-		}]} />
+		<View
+			style={[
+				styles.skeleton,
+				{
+					backgroundColor: isDark ? "rgba(201,163,95,0.15)" : "rgba(201,163,95,0.2)",
+				},
+			]}
+		/>
 	);
 };
 
@@ -85,31 +89,37 @@ export default function EnergyComparisonChart({
 }) {
 	const { theme } = useTheme();
 
-	// Map locations → chart-kit data shape
-	const chartData = useMemo(() => {
-		if (!Array.isArray(data?.locations)) return null;
-		const locations = data.locations;
-		if (locations.length === 0) return null;
+	// Map locations → chart-kit data shape, normalised so max bar fills the chart
+	const { chartData, formatYLabel } = useMemo(() => {
+		if (!Array.isArray(data?.locations) || data.locations.length === 0)
+			return { chartData: null, formatYLabel: (v) => v };
+
+		const locs = data.locations;
+		const rawVals = locs.map((loc) => loc.energy?.value ?? 0);
+		const maxVal = Math.max(...rawVals, 0.001);
+		const scale = 100 / maxVal;
+		const dp = maxVal < 1 ? 2 : maxVal < 10 ? 1 : 0;
 
 		return {
-			labels: locations.map((loc) => {
-				const name = loc.name ?? "Unknown";
-				// Truncate long labels to keep the chart readable
-				return name.length > 8 ? name.slice(0, 8) + "…" : name;
-			}),
-			datasets: [
-				{
-					data: locations.map((loc) => loc.energy?.value ?? 0),
-				},
-			],
+			chartData: {
+				labels: locs.map((loc) => {
+					const name = loc.name ?? "Unknown";
+					return name.length > 8 ? name.slice(0, 8) + "…" : name;
+				}),
+				datasets: [{ data: rawVals.map((v) => Math.round(v * scale * 100) / 100) }],
+			},
+			formatYLabel: (scaled) => {
+				const real = parseFloat(scaled) / scale;
+				return isNaN(real) ? "0" : real.toFixed(dp);
+			},
 		};
 	}, [data]);
 
-	const locations       = Array.isArray(data?.locations) ? data.locations : [];
-	const hasLocations    = locations.length > 0;
-	const hasData         = data?.hasData === true;
-	const hasMultiple     = locations.length > 1;
-	const singleLocation  = hasLocations && !hasMultiple ? locations[0] : null;
+	const locations = Array.isArray(data?.locations) ? data.locations : [];
+	const hasLocations = locations.length > 0;
+	const hasData = data?.hasData === true;
+	const hasMultiple = locations.length > 1;
+	const singleLocation = hasLocations && !hasMultiple ? locations[0] : null;
 
 	const emptyMessage = !hasLocations
 		? "No location hierarchy found. Add locations to start comparing energy usage."
@@ -118,7 +128,7 @@ export default function EnergyComparisonChart({
 	// Chart width: scrollable if many locations
 	const chartWidth = Math.max(
 		SCREEN_WIDTH - wpFromPx(48), // card padding accounted for
-		chartData ? chartData.labels.length * wpFromPx(80) : SCREEN_WIDTH - wpFromPx(48),
+		chartData ? chartData.labels.length * wpFromPx(110) : SCREEN_WIDTH - wpFromPx(48),
 	);
 
 	const chartConfig = {
@@ -128,7 +138,7 @@ export default function EnergyComparisonChart({
 		decimalPlaces: 0,
 		color: (opacity = 1) => `rgba(200, 146, 42, ${opacity})`,
 		labelColor: () => theme.colors.textSecondary,
-		barPercentage: 0.6,
+		barPercentage: 0.85,
 		fillShadowGradient: "#C8922A",
 		fillShadowGradientOpacity: 1,
 		propsForBackgroundLines: {
@@ -138,7 +148,13 @@ export default function EnergyComparisonChart({
 		propsForLabels: {
 			fontSize: rfFromPx(10),
 		},
+		propsForVerticalLabels: {
+			fontSize: rfFromPx(10),
+		},
 		barRadius: wpFromPx(6),
+		paddingLeft: wpFromPx(20),
+		paddingRight: wpFromPx(8),
+		formatYLabel,
 	};
 
 	return (
@@ -164,34 +180,103 @@ export default function EnergyComparisonChart({
 			)}
 
 			{/* Single location — summary card instead of comparison */}
-			{!isLoading && hasLocations && hasData && !hasMultiple && singleLocation && (() => {
-				const val  = singleLocation.energy?.value ?? 0;
-				const unit = singleLocation.energy?.unit  ?? data?.unit ?? "Units";
-				const fmtVal = val >= 1000 ? `${(val / 1000).toFixed(2)}k` : String(val);
-				const isDark = theme.mode === "dark";
-				return (
-					<View style={{ paddingVertical: wpFromPx(4) }}>
-						<View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-							<View>
-								<Text style={{ fontSize: rfFromPx(10), color: theme.colors.textSecondary, marginBottom: 2 }}>Location</Text>
-								<Text style={{ fontSize: rfFromPx(16), fontWeight: "700", color: theme.colors.textPrimary }}>{singleLocation.name ?? "—"}</Text>
+			{!isLoading &&
+				hasLocations &&
+				hasData &&
+				!hasMultiple &&
+				singleLocation &&
+				(() => {
+					const val = singleLocation.energy?.value ?? 0;
+					const unit = singleLocation.energy?.unit ?? data?.unit ?? "Units";
+					const fmtVal = val >= 1000 ? `${(val / 1000).toFixed(2)}k` : String(val);
+					const isDark = theme.mode === "dark";
+					return (
+						<View style={{ paddingVertical: wpFromPx(4) }}>
+							<View
+								style={{
+									flexDirection: "row",
+									alignItems: "center",
+									justifyContent: "space-between",
+									marginBottom: 14,
+								}}
+							>
+								<View>
+									<Text
+										style={{
+											fontSize: rfFromPx(10),
+											color: theme.colors.textSecondary,
+											marginBottom: 2,
+										}}
+									>
+										Location
+									</Text>
+									<Text
+										style={{
+											fontSize: rfFromPx(16),
+											fontWeight: "700",
+											color: theme.colors.textPrimary,
+										}}
+									>
+										{singleLocation.name ?? "—"}
+									</Text>
+								</View>
+								<View style={{ alignItems: "flex-end" }}>
+									<Text
+										style={{
+											fontSize: rfFromPx(10),
+											color: theme.colors.textSecondary,
+											marginBottom: 2,
+										}}
+									>
+										Energy consumed
+									</Text>
+									<Text
+										style={{
+											fontSize: rfFromPx(28),
+											fontWeight: "900",
+											color: "#C8922A",
+											letterSpacing: -1,
+											lineHeight: rfFromPx(32),
+										}}
+									>
+										{fmtVal}
+									</Text>
+									<Text style={{ fontSize: rfFromPx(11), color: theme.colors.textSecondary }}>
+										{unit}
+									</Text>
+								</View>
 							</View>
-							<View style={{ alignItems: "flex-end" }}>
-								<Text style={{ fontSize: rfFromPx(10), color: theme.colors.textSecondary, marginBottom: 2 }}>Energy consumed</Text>
-								<Text style={{ fontSize: rfFromPx(28), fontWeight: "900", color: "#C8922A", letterSpacing: -1, lineHeight: rfFromPx(32) }}>{fmtVal}</Text>
-								<Text style={{ fontSize: rfFromPx(11), color: theme.colors.textSecondary }}>{unit}</Text>
+							{/* Full-width amber bar */}
+							<View
+								style={{
+									height: 10,
+									borderRadius: 99,
+									backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "#F3E8D4",
+									overflow: "hidden",
+								}}
+							>
+								<View
+									style={{
+										height: "100%",
+										width: "100%",
+										backgroundColor: "#C8922A",
+										borderRadius: 99,
+									}}
+								/>
 							</View>
+							<Text
+								style={{
+									fontSize: rfFromPx(10),
+									color: theme.colors.textSecondary,
+									marginTop: 8,
+									lineHeight: rfFromPx(14),
+								}}
+							>
+								Add more locations to compare energy consumption across your hierarchy.
+							</Text>
 						</View>
-						{/* Full-width amber bar */}
-						<View style={{ height: 10, borderRadius: 99, backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "#F3E8D4", overflow: "hidden" }}>
-							<View style={{ height: "100%", width: "100%", backgroundColor: "#C8922A", borderRadius: 99 }} />
-						</View>
-						<Text style={{ fontSize: rfFromPx(10), color: theme.colors.textSecondary, marginTop: 8, lineHeight: rfFromPx(14) }}>
-							Add more locations to compare energy consumption across your hierarchy.
-						</Text>
-					</View>
-				);
-			})()}
+					);
+				})()}
 
 			{/* Multi-location comparison chart */}
 			{!isLoading && hasLocations && hasData && hasMultiple && (
@@ -213,13 +298,13 @@ export default function EnergyComparisonChart({
 							withHorizontalLabels
 							showValuesOnTopOfBars
 							yAxisSuffix=""
-							style={{ marginLeft: -wpFromPx(8) }}
+							yLabelsOffset={4}
+							segments={4}
+							style={{ marginLeft: 0 }}
 						/>
 					</ScrollView>
 
-					<Text style={[styles.footnote, { color: theme.colors.textSecondary }]}>
-						{locations.length} locations compared
-					</Text>
+					<EnergyInsight locations={data?.locations ?? []} />
 				</>
 			)}
 		</View>

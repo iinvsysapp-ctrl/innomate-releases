@@ -16,7 +16,13 @@ import {
 } from "@packages/shared";
 import LinearGradient from "react-native-linear-gradient";
 import TooltipShell from "./TooltipShell";
-import { TooltipFootnote, TooltipRow, TooltipTitle, TooltipStatGrid, TooltipBar } from "./TooltipPrimitive";
+import {
+	TooltipFootnote,
+	TooltipRow,
+	TooltipTitle,
+	TooltipStatGrid,
+	TooltipBar,
+} from "./TooltipPrimitive";
 import useTooltipState from "../../hooks/useTooltipState";
 import RefreshIndicator from "./RefreshIndicator";
 
@@ -54,59 +60,128 @@ const buildChips = (overview, energy, costSavings) => {
 	const energyDir = energy?.direction ?? "flat";
 
 	// Derive energy cost from cost savings API data (most recent month first)
-	const costMonths  = Array.isArray(costSavings) ? costSavings.filter((m) => (m.amount_raw ?? 0) > 0) : [];
-	const latestCost  = costMonths[0];
-	const prevCost    = costMonths[1];
-	const costValue   = latestCost ? (latestCost.amount_raw ?? 0) : (d.energyCost ?? 0);
-	const prevCostVal = prevCost   ? (prevCost.amount_raw   ?? 0) : (d.energyCostLastMonth ?? 0);
-	const costIsDown  = costValue < prevCostVal && prevCostVal > 0;
-	const costPct     = prevCostVal > 0
-		? `${Math.abs(((costValue - prevCostVal) / prevCostVal) * 100).toFixed(1)}%`
-		: "—";
-	const costFmt     = costValue > 0
-		? `₹${costValue.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`
-		: "--";
+	const costMonths = Array.isArray(costSavings)
+		? costSavings.filter((m) => (m.amount_raw ?? 0) > 0)
+		: [];
+	const latestCost = costMonths[0];
+	const prevCost = costMonths[1];
+	const costValue = latestCost ? latestCost.amount_raw ?? 0 : d.energyCost ?? 0;
+	const prevCostVal = prevCost ? prevCost.amount_raw ?? 0 : d.energyCostLastMonth ?? 0;
+	const costIsDown = costValue < prevCostVal && prevCostVal > 0;
+	const costPct =
+		prevCostVal > 0
+			? `${Math.abs(((costValue - prevCostVal) / prevCostVal) * 100).toFixed(1)}%`
+			: "—";
+	const costFmt =
+		costValue > 0 ? `₹${costValue.toLocaleString("en-IN", { maximumFractionDigits: 2 })}` : "--";
 
 	return [
 		{
-			key: "poweredOn", label: "Powered ON",
-			value: fmt(d.poweredOn), Icon: PowerOnIcon,
-			badge: fmtPct(d.percentages?.on), context: "of total appliances",
-			colorToken: "green", direction: "up",
-			tooltipData: { on: d.poweredOn, off: d.poweredOff, total: d.totalAppliances, pct: d.percentages?.on },
+			key: "poweredOn",
+			label: "Powered ON",
+			value: fmt(d.poweredOn),
+			Icon: PowerOnIcon,
+			badge: fmtPct(d.percentages?.on),
+			context: "of total appliances",
+			colorToken: "green",
+			direction: "up",
+			tooltipData: {
+				on: d.poweredOn,
+				off: d.poweredOff,
+				total: d.totalAppliances,
+				pct: d.percentages?.on,
+			},
 		},
 		{
-			key: "poweredOff", label: "Powered OFF",
-			value: fmt(d.poweredOff), badge: fmtPct(d.percentages?.off),
-			context: "of total appliances", colorToken: "red", direction: "down", Icon: PowerOffIcon,
-			tooltipData: { on: d.poweredOn, off: d.poweredOff, total: d.totalAppliances, pct: d.percentages?.off },
+			key: "poweredOff",
+			label: "Powered OFF",
+			value: fmt(d.poweredOff),
+			badge: fmtPct(d.percentages?.off),
+			context: "of total appliances",
+			colorToken: "red",
+			direction: "down",
+			Icon: PowerOffIcon,
+			tooltipData: {
+				on: d.poweredOn,
+				off: d.poweredOff,
+				total: d.totalAppliances,
+				pct: d.percentages?.off,
+			},
 		},
 		{
-			key: "critical", label: "Critical Devices",
-			value: fmt(d.critical), badge: fmtPct(d.percentages?.critical),
-			context: "of total devices", colorToken: "yellow", direction: "down", Icon: ShieldAlertIcon,
-			tooltipData: { critical: d.critical, total: d.totalDevices, pct: d.percentages?.critical, connected: d.connected },
+			key: "critical",
+			label: "Critical Devices",
+			value: fmt(d.critical),
+			badge: fmtPct(d.percentages?.critical),
+			context: "of total devices",
+			colorToken: "yellow",
+			direction: "down",
+			Icon: ShieldAlertIcon,
+			tooltipData: {
+				critical: d.critical,
+				total: d.totalDevices,
+				pct: d.percentages?.critical,
+				connected: d.connected,
+			},
 		},
 		{
-			key: "energy", label: "Energy Consumed",
+			key: "energy",
+			label: "Energy Consumed",
 			value: energy?.thisMonth != null ? `${energy.thisMonth} ${energyUnit}` : "--",
 			badge: energy?.changePct != null ? `${energy.changePct}%` : "—",
-			context: energyDir === "flat" ? "no change vs last month" : energyDir === "down" ? "less than last month" : "more than last month",
-			colorToken: "green", direction: energyDir, Icon: EnergyIcon,
-			tooltipData: { thisMonth: energy?.thisMonth, lastMonth: energy?.lastMonth, unit: energyUnit, direction: energyDir, changePct: energy?.changePct },
+			context:
+				energyDir === "flat"
+					? "no change vs last month"
+					: energyDir === "down"
+					? "less than last month"
+					: "more than last month",
+			colorToken: "green",
+			direction: energyDir,
+			Icon: EnergyIcon,
+			tooltipData: {
+				thisMonth: energy?.thisMonth,
+				lastMonth: energy?.lastMonth,
+				unit: energyUnit,
+				direction: energyDir,
+				changePct: energy?.changePct,
+			},
 		},
 		{
-			key: "cost", label: "Energy Cost",
-			value: costFmt, badge: costPct,
-			context: costIsDown ? "less than last month" : prevCostVal > 0 ? "more than last month" : "this month",
-			colorToken: "amber", direction: costIsDown ? "down" : prevCostVal > 0 ? "up" : "flat", Icon: CostIcon,
-			tooltipData: { current: costValue, prev: prevCostVal, isDown: costIsDown, pct: costPct, month: latestCost?.label ?? latestCost?.month },
+			key: "cost",
+			label: "Energy Cost",
+			value: costFmt,
+			badge: costPct,
+			context: costIsDown
+				? "less than last month"
+				: prevCostVal > 0
+				? "more than last month"
+				: "this month",
+			colorToken: "amber",
+			direction: costIsDown ? "down" : prevCostVal > 0 ? "up" : "flat",
+			Icon: CostIcon,
+			tooltipData: {
+				current: costValue,
+				prev: prevCostVal,
+				isDown: costIsDown,
+				pct: costPct,
+				month: latestCost?.label ?? latestCost?.month,
+			},
 		},
 		{
-			key: "connectivity", label: "Connectivity",
-			value: fmt(d.connected), badge: fmtPct(d.percentages?.connectivity),
-			context: "connected to server", colorToken: "green", direction: "up", Icon: ConnectivityIcon,
-			tooltipData: { connected: d.connected, total: d.totalDevices, pct: d.percentages?.connectivity, notConnected: (d.totalDevices ?? 0) - (d.connected ?? 0) },
+			key: "connectivity",
+			label: "Connectivity",
+			value: fmt(d.connected),
+			badge: fmtPct(d.percentages?.connectivity),
+			context: "connected to server",
+			colorToken: "green",
+			direction: "up",
+			Icon: ConnectivityIcon,
+			tooltipData: {
+				connected: d.connected,
+				total: d.totalDevices,
+				pct: d.percentages?.connectivity,
+				notConnected: (d.totalDevices ?? 0) - (d.connected ?? 0),
+			},
 		},
 	];
 };
@@ -321,13 +396,23 @@ const RichTooltipContent = ({ chip, palette, c }) => {
 					<TooltipTitle title={`Power state — ${d.total ?? 0} appliances`} palette={palette} />
 					<TooltipStatGrid
 						stats={[
-							{ value: fmt(d.on),  label: "Powered ON",  color: "#4CAF50" },
+							{ value: fmt(d.on), label: "Powered ON", color: "#4CAF50" },
 							{ value: fmt(d.off), label: "Powered OFF", color: "#D92D20" },
 						]}
 						palette={palette}
 					/>
-					<TooltipBar label={isOn ? "ON ratio" : "OFF ratio"} pct={d.pct ?? 0} color={isOn ? "#4CAF50" : "#D92D20"} palette={palette} />
-					<TooltipFootnote text={`${isOn ? d.on : d.off} out of ${d.total ?? 0} appliances are ${isOn ? "active" : "switched off"}`} palette={palette} />
+					<TooltipBar
+						label={isOn ? "ON ratio" : "OFF ratio"}
+						pct={d.pct ?? 0}
+						color={isOn ? "#4CAF50" : "#D92D20"}
+						palette={palette}
+					/>
+					<TooltipFootnote
+						text={`${isOn ? d.on : d.off} out of ${d.total ?? 0} appliances are ${
+							isOn ? "active" : "switched off"
+						}`}
+						palette={palette}
+					/>
 				</>
 			);
 		}
@@ -337,13 +422,16 @@ const RichTooltipContent = ({ chip, palette, c }) => {
 					<TooltipTitle title="Device health" palette={palette} />
 					<TooltipStatGrid
 						stats={[
-							{ value: fmt(d.critical),  label: "Critical",   color: "#D97706" },
-							{ value: fmt(d.connected), label: "Connected",  color: "#4CAF50" },
+							{ value: fmt(d.critical), label: "Critical", color: "#D97706" },
+							{ value: fmt(d.connected), label: "Connected", color: "#4CAF50" },
 						]}
 						palette={palette}
 					/>
 					<TooltipBar label="Critical ratio" pct={d.pct ?? 0} color="#D97706" palette={palette} />
-					<TooltipFootnote text={`${d.critical ?? 0} out of ${d.total ?? 0} devices need attention`} palette={palette} />
+					<TooltipFootnote
+						text={`${d.critical ?? 0} out of ${d.total ?? 0} devices need attention`}
+						palette={palette}
+					/>
 				</>
 			);
 		case "energy":
@@ -352,13 +440,27 @@ const RichTooltipContent = ({ chip, palette, c }) => {
 					<TooltipTitle title="Energy consumption" palette={palette} />
 					<TooltipStatGrid
 						stats={[
-							{ value: d.thisMonth != null ? `${d.thisMonth} ${d.unit}` : "--", label: "This month",  color: "#4CAF50" },
-							{ value: d.lastMonth != null ? `${d.lastMonth} ${d.unit}` : "--", label: "Last month",  color: palette.mute },
+							{
+								value: d.thisMonth != null ? `${d.thisMonth} ${d.unit}` : "--",
+								label: "This month",
+								color: "#4CAF50",
+							},
+							{
+								value: d.lastMonth != null ? `${d.lastMonth} ${d.unit}` : "--",
+								label: "Last month",
+								color: palette.mute,
+							},
 						]}
 						palette={palette}
 					/>
 					<TooltipFootnote
-						text={d.direction === "down" ? `↓ ${d.changePct ?? 0}% less than last month` : d.direction === "up" ? `↑ ${d.changePct ?? 0}% more than last month` : "No change vs last month"}
+						text={
+							d.direction === "down"
+								? `↓ ${d.changePct ?? 0}% less than last month`
+								: d.direction === "up"
+								? `↑ ${d.changePct ?? 0}% more than last month`
+								: "No change vs last month"
+						}
 						palette={palette}
 					/>
 				</>
@@ -369,12 +471,35 @@ const RichTooltipContent = ({ chip, palette, c }) => {
 					<TooltipTitle title="Energy cost" palette={palette} />
 					<TooltipStatGrid
 						stats={[
-							{ value: d.current > 0 ? `₹${d.current.toLocaleString("en-IN", { maximumFractionDigits: 2 })}` : "--", label: d.month ?? "This month", color: "#C8922A" },
-							{ value: d.prev > 0   ? `₹${d.prev.toLocaleString("en-IN",    { maximumFractionDigits: 2 })}` : "--", label: "Last month",  color: palette.mute },
+							{
+								value:
+									d.current > 0
+										? `₹${d.current.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`
+										: "--",
+								label: d.month ?? "This month",
+								color: "#C8922A",
+							},
+							{
+								value:
+									d.prev > 0
+										? `₹${d.prev.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`
+										: "--",
+								label: "Last month",
+								color: palette.mute,
+							},
 						]}
 						palette={palette}
 					/>
-					<TooltipFootnote text={d.prev > 0 ? (d.isDown ? `Cost decreased by ${d.pct}` : `Cost increased by ${d.pct}`) : "First month of tracking"} palette={palette} />
+					<TooltipFootnote
+						text={
+							d.prev > 0
+								? d.isDown
+									? `Cost decreased by ${d.pct}`
+									: `Cost increased by ${d.pct}`
+								: "First month of tracking"
+						}
+						palette={palette}
+					/>
 				</>
 			);
 		case "connectivity":
@@ -383,13 +508,16 @@ const RichTooltipContent = ({ chip, palette, c }) => {
 					<TooltipTitle title={`Connectivity — ${d.total ?? 0} devices`} palette={palette} />
 					<TooltipStatGrid
 						stats={[
-							{ value: fmt(d.connected),    label: "Online",  color: "#4CAF50" },
+							{ value: fmt(d.connected), label: "Online", color: "#4CAF50" },
 							{ value: fmt(d.notConnected), label: "Offline", color: "#D92D20" },
 						]}
 						palette={palette}
 					/>
 					<TooltipBar label="Connected ratio" pct={d.pct ?? 0} color="#4CAF50" palette={palette} />
-					<TooltipFootnote text={`${d.connected ?? 0} out of ${d.total ?? 0} devices are reachable`} palette={palette} />
+					<TooltipFootnote
+						text={`${d.connected ?? 0} out of ${d.total ?? 0} devices are reachable`}
+						palette={palette}
+					/>
 				</>
 			);
 		default:
@@ -411,7 +539,12 @@ const StatChip = ({ chip, theme, isDark, chipW }) => {
 
 	return (
 		<>
-			<TooltipShell visible={tooltip.visible} position={tooltip.position} onClose={tooltip.hide} palette={palette}>
+			<TooltipShell
+				visible={tooltip.visible}
+				position={tooltip.position}
+				onClose={tooltip.hide}
+				palette={palette}
+			>
 				<RichTooltipContent chip={chip} palette={palette} c={c} />
 			</TooltipShell>
 
@@ -428,7 +561,14 @@ const StatChip = ({ chip, theme, isDark, chipW }) => {
 			>
 				{/* ── Top group: icon row + value + label ── */}
 				<View>
-					<View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+					<View
+						style={{
+							flexDirection: "row",
+							alignItems: "center",
+							justifyContent: "space-between",
+							marginBottom: 8,
+						}}
+					>
 						<View style={[styles.statIconBg, { backgroundColor: c.bg, marginBottom: 0 }]}>
 							<chip.Icon height={16} color={c.icon} />
 						</View>
@@ -436,13 +576,19 @@ const StatChip = ({ chip, theme, isDark, chipW }) => {
 							ref={tooltip.ref}
 							onPress={tooltip.toggle}
 							hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-							style={[styles.infoBtn, { backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)" }]}
+							style={[
+								styles.infoBtn,
+								{ backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)" },
+							]}
 						>
 							<InfoIcon />
 						</TouchableOpacity>
 					</View>
 
-					<Text style={[styles.statValue, { color: isDark ? "#FFFFFF" : "#1A1A1A" }]} numberOfLines={1}>
+					<Text
+						style={[styles.statValue, { color: isDark ? "#FFFFFF" : "#1A1A1A" }]}
+						numberOfLines={1}
+					>
 						{chip.value}
 					</Text>
 					<Text style={[styles.statLabel, { color: theme.colors.textSecondary }]} numberOfLines={1}>
@@ -453,7 +599,10 @@ const StatChip = ({ chip, theme, isDark, chipW }) => {
 				{/* ── Bottom group: badge + context — pinned to bottom ── */}
 				<View style={styles.statFooter}>
 					<ChangeBadge param={chip.key} direction={chip.direction} text={chip.badge} />
-					<Text style={[styles.statContext, { color: theme.colors.textSecondary }]} numberOfLines={1}>
+					<Text
+						style={[styles.statContext, { color: theme.colors.textSecondary }]}
+						numberOfLines={1}
+					>
 						{chip.context}
 					</Text>
 				</View>
@@ -485,14 +634,56 @@ const SkeletonCard = ({ height = 100 }) => {
 		/>
 	);
 };
+// ─── Shimmer atom ─────────────────────────────────────────────────────────────
+const ShimmerBox = ({ width, height, radius = 12, delay = 0, style }) => {
+	const anim = useRef(new Animated.Value(0.4)).current;
+	useEffect(() => {
+		Animated.loop(
+			Animated.sequence([
+				Animated.timing(anim, { toValue: 0.9, duration: 700, delay, useNativeDriver: true }),
+				Animated.timing(anim, { toValue: 0.4, duration: 700, useNativeDriver: true }),
+			]),
+		).start();
+	}, []);
+	return (
+		<Animated.View
+			style={[
+				{ width, height, borderRadius: radius, backgroundColor: "rgba(160,110,30,0.14)" },
+				{ opacity: anim },
+				style,
+			]}
+		/>
+	);
+};
 
+// ─── Full skeleton matching the real layout exactly ───────────────────────────
+const DashboardOverviewSkeleton = ({ chipW }) => (
+	<View style={styles.container}>
+		{/* Header row */}
+		<View style={[styles.header, { marginBottom: 12 }]}>
+			<ShimmerBox width={160} height={18} delay={0} />
+			<ShimmerBox width={80} height={18} delay={80} />
+		</View>
+
+		{/* Hero card — matches heroCard height ~148px */}
+		<ShimmerBox width="100%" height={148} radius={18} delay={100} style={{ marginBottom: 10 }} />
+
+		{/* 3 rows × 2 chips — each chip matches statChip height 152px */}
+		{[0, 1, 2].map((row) => (
+			<View key={row} style={[styles.chipRow, { marginBottom: 10 }]}>
+				<ShimmerBox width={chipW} height={152} radius={16} delay={150 + row * 60} />
+				<ShimmerBox width={chipW} height={152} radius={16} delay={180 + row * 60} />
+			</View>
+		))}
+	</View>
+);
 // ─── Main component ───────────────────────────────────────────────────────────
 const DashboardOverview = ({ data, loading, refreshing, onRefresh, lastUpdated }) => {
 	const { theme } = useTheme();
 	const isDark = theme.mode === "dark";
 
-	const overview    = data?.overview;
-	const energy      = data?.energy;
+	const overview = data?.overview;
+	const energy = data?.energy;
 	const costSavings = data?.costSavings;
 	const chips = buildChips(overview, energy, costSavings);
 
@@ -505,22 +696,7 @@ const DashboardOverview = ({ data, loading, refreshing, onRefresh, lastUpdated }
 	for (let i = 0; i < chips.length; i += 2) rows.push(chips.slice(i, i + 2));
 
 	if (loading && !data) {
-		return (
-			<View style={styles.container} {...elementProps("DashboardOverview_Container")}>
-				<View style={styles.header}>
-					<Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
-						Dashboard Overview
-					</Text>
-					<RefreshIndicator onRefresh={onRefresh} refreshing={refreshing} lastUpdated={lastUpdated} />
-				</View>
-				<SkeletonCard height={170} />
-				<View style={styles.skeletonGrid}>
-					{[1, 2, 3, 4, 5, 6].map((i) => (
-						<SkeletonCard key={i} height={110} />
-					))}
-				</View>
-			</View>
-		);
+		return <DashboardOverviewSkeleton chipW={chipW} />;
 	}
 
 	return (
@@ -529,7 +705,11 @@ const DashboardOverview = ({ data, loading, refreshing, onRefresh, lastUpdated }
 				<Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
 					Dashboard Overview
 				</Text>
-				<RefreshIndicator onRefresh={onRefresh} refreshing={refreshing} lastUpdated={lastUpdated} />
+				<RefreshIndicator
+					onRefresh={onRefresh}
+					refreshing={refreshing}
+					lastUpdated={lastUpdated}
+				/>
 			</View>
 
 			<TotalDevicesCard overview={overview} isDark={isDark} />

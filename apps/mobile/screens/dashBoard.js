@@ -300,20 +300,7 @@ export default function DashboardScreen({ navigation }) {
 				/>
 				<EnergyComparisonChart data={data?.energyComparison} loading={loading} />
 
-				{/* ── New: Energy 12-month chart ── */}
-				{/* <EnergyCard energy={data?.energy} loading={loading} /> */}
-				{/* ── New: Voltage & current monitoring ── */}
-				{/* <PowerChartCard powerChart={data?.powerChart} loading={loading} /> */}
-				{/* ── New: Device monitoring table ── */}
-				{/* <DeviceMonitoringCard deviceMonitoring={data?.deviceMonitoring} loading={loading} /> */}
-				{/* ── New: Cost savings ── */}
-				{/* <CostSavingsCard costSavings={data?.costSavings} loading={loading} /> */}
-				{/* ── New: Energy comparison by location ── */}
-				{/* <EnergyComparisonCard energyComparison={data?.energyComparison} loading={loading} /> */}
-				{/* ── Device Health Summary ── */}
 				<DeviceHealth data={data} />
-				{/* ── Existing: AI Insights (kept at bottom) ── */}
-				<AIInsights />
 			</AppScrollView>
 			{costSheetOpen && (
 				<BottomPopup

@@ -64,18 +64,23 @@ const SECTION_REGISTRY = {
 	},
 	[DASHBOARD_SECTIONS.DEVICE_HEALTH]: {
 		api: async (signal, ctx) => {
-			const [healthRes, unackRes] = await Promise.all([
+			const [healthRes, unackRes] = await Promise.allSettled([
 				getDeviceHealthAPI(signal),
 				getUnackCountAPI(signal),
 			]);
-			const base = healthRes?.data?.data ?? healthRes?.data ?? {};
+			const healthData =
+				healthRes.status === "fulfilled" && ok(healthRes.value)
+					? (healthRes.value?.data?.data ?? healthRes.value?.data ?? {})
+					: {};
 			const unacknowledgedCount =
-				unackRes?.data?.data?.unacknowledged_count ??
-				unackRes?.data?.unacknowledged_count ??
-				0;
+				unackRes.status === "fulfilled"
+					? (unackRes.value?.data?.data?.unacknowledged_count ??
+					   unackRes.value?.data?.unacknowledged_count ??
+					   0)
+					: 0;
 			return {
-				status: healthRes?.status ?? 200,
-				data: { data: { ...base, unacknowledged_count: unacknowledgedCount } },
+				status: 200,
+				data: { data: { ...healthData, unacknowledged_count: unacknowledgedCount } },
 			};
 		},
 		normalize: normalizeDeviceHealth,

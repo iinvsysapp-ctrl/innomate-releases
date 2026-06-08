@@ -25,6 +25,7 @@ import {
 	PeakEnergyIcon,
 	AiEfficiencyicon,
 	TrendIcon,
+	KebabMenuIcon,
 } from "@packages/shared";
 import { useSelector } from "react-redux";
 import useDashboardData from "@packages/shared/src/dashboard/src/hooks/useDashboardData";
@@ -124,9 +125,12 @@ const HeroBanner = ({ months }) => {
 			? monthsWithData.reduce((s, m) => s + (m.amount_raw ?? 0), 0) / monthsWithData.length
 			: 0;
 	// Best month = lowest cost
-	const bestMonth = monthsWithData.length > 0
-		? monthsWithData.reduce((best, m) => (m.amount_raw ?? 0) < (best.amount_raw ?? 0) ? m : best)
-		: null;
+	const bestMonth =
+		monthsWithData.length > 0
+			? monthsWithData.reduce((best, m) =>
+					(m.amount_raw ?? 0) < (best.amount_raw ?? 0) ? m : best,
+			  )
+			: null;
 
 	return (
 		<View style={hero.wrap}>
@@ -159,9 +163,7 @@ const HeroBanner = ({ months }) => {
 							</Text>
 							{/* Amount as small amber chip */}
 							<View style={hero.bestChip}>
-								<Text style={hero.bestChipText}>
-									{fmtAmount(bestMonth.amount_raw ?? 0)}
-								</Text>
+								<Text style={hero.bestChipText}>{fmtAmount(bestMonth.amount_raw ?? 0)}</Text>
 							</View>
 						</View>
 					</>
@@ -219,56 +221,74 @@ const hero = StyleSheet.create({
 		letterSpacing: -0.5,
 		marginBottom: 10,
 	},
-	statsRow:    { flexDirection: "row", alignItems: "center", gap: 16 },
-	divider:     { width: 1, backgroundColor: "rgba(255,255,255,0.2)", alignSelf: "stretch" },
-	statLabel:   { fontSize: 10, color: "rgba(255,255,255,0.55)", marginBottom: 0 },
-	statValue:   { fontSize: 14, fontWeight: "800", color: "#FFE57A" },
-	bestLabel:   { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 4 },
-	bestMonth:   { fontSize: 18, fontWeight: "900", color: "#fff", letterSpacing: -0.4, lineHeight: 22, marginBottom: 5 },
-	bestChip:    { flexDirection: "row", alignSelf: "flex-start", backgroundColor: "rgba(255,228,122,0.18)", borderWidth: 1, borderColor: "rgba(255,228,122,0.35)", borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2 },
-	bestChipText:{ fontSize: 10, fontWeight: "700", color: "#FFE57A" },
+	statsRow: { flexDirection: "row", alignItems: "center", gap: 16 },
+	divider: { width: 1, backgroundColor: "rgba(255,255,255,0.2)", alignSelf: "stretch" },
+	statLabel: { fontSize: 10, color: "rgba(255,255,255,0.55)", marginBottom: 0 },
+	statValue: { fontSize: 14, fontWeight: "800", color: "#FFE57A" },
+	bestLabel: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 4 },
+	bestMonth: {
+		fontSize: 18,
+		fontWeight: "900",
+		color: "#fff",
+		letterSpacing: -0.4,
+		lineHeight: 22,
+		marginBottom: 5,
+	},
+	bestChip: {
+		flexDirection: "row",
+		alignSelf: "flex-start",
+		backgroundColor: "rgba(255,228,122,0.18)",
+		borderWidth: 1,
+		borderColor: "rgba(255,228,122,0.35)",
+		borderRadius: 99,
+		paddingHorizontal: 8,
+		paddingVertical: 2,
+	},
+	bestChipText: { fontSize: 10, fontWeight: "700", color: "#FFE57A" },
 });
 
 // ─── MonthCard tokens ─────────────────────────────────────────────────────────
 
 const getTokens = (month, selected, theme) => {
-	const isDark  = theme.mode === "dark";
+	const isDark = theme.mode === "dark";
 	const isFirst = month.isFirstMonth === true;
-	const saved   = month.trendUp ?? month.delta < 0; // cost decreased = good
-	const selBg   = isDark ? "rgba(201,163,95,0.1)"  : "rgba(201,163,95,0.06)";
-	const selBdr  = theme.colors.primaryBrand;
+	const saved = month.trendUp ?? month.delta < 0; // cost decreased = good
+	const selBg = isDark ? "rgba(201,163,95,0.1)" : "rgba(201,163,95,0.06)";
+	const selBdr = theme.colors.primaryBrand;
 
-	if (isFirst) return {
-		// Baseline / only month → white neutral
-		cardBg:     selected ? selBg : (isDark ? theme.colors.card1 : "#fff"),
-		cardBorder: selected ? selBdr : (isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)"),
-		labelColor: selected ? selBdr : (isDark ? "#E2C27D" : "#92620A"),
-		amountColor:isDark ? "rgba(255,255,255,0.9)" : "#1C1208",
-		pillBg:     isDark ? "rgba(201,163,95,0.15)" : "rgba(201,163,95,0.1)",
-		pillFg:     isDark ? "#E2C27D" : "#92620A",
-		subColor:   theme.colors.textSecondary,
-		isFirst: true,
-	};
-	if (saved) return {
-		// Lower than previous → green bg
-		cardBg:     selected ? selBg : (isDark ? "rgba(16,185,129,0.08)" : "#F0FDF4"),
-		cardBorder: selected ? selBdr : (isDark ? "rgba(16,185,129,0.25)" : "#BBF7D0"),
-		labelColor: selected ? selBdr : (isDark ? "#6ee7b7" : "#047857"),
-		amountColor:isDark ? "rgba(255,255,255,0.9)" : "#064e3b",
-		pillBg:     isDark ? "rgba(16,185,129,0.15)" : "rgba(16,185,129,0.1)",
-		pillFg:     isDark ? "#6ee7b7" : "#047857",
-		subColor:   theme.colors.textSecondary,
-		saved: true,
-	};
+	if (isFirst)
+		return {
+			// Baseline / only month → white neutral
+			cardBg: selected ? selBg : isDark ? theme.colors.card1 : "#fff",
+			cardBorder: selected ? selBdr : isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)",
+			labelColor: selected ? selBdr : isDark ? "#E2C27D" : "#92620A",
+			amountColor: isDark ? "rgba(255,255,255,0.9)" : "#1C1208",
+			pillBg: isDark ? "rgba(201,163,95,0.15)" : "rgba(201,163,95,0.1)",
+			pillFg: isDark ? "#E2C27D" : "#92620A",
+			subColor: theme.colors.textSecondary,
+			isFirst: true,
+		};
+	if (saved)
+		return {
+			// Lower than previous → green bg
+			cardBg: selected ? selBg : isDark ? "rgba(16,185,129,0.08)" : "#F0FDF4",
+			cardBorder: selected ? selBdr : isDark ? "rgba(16,185,129,0.25)" : "#BBF7D0",
+			labelColor: selected ? selBdr : isDark ? "#6ee7b7" : "#047857",
+			amountColor: isDark ? "rgba(255,255,255,0.9)" : "#064e3b",
+			pillBg: isDark ? "rgba(16,185,129,0.15)" : "rgba(16,185,129,0.1)",
+			pillFg: isDark ? "#6ee7b7" : "#047857",
+			subColor: theme.colors.textSecondary,
+			saved: true,
+		};
 	// Higher than previous → red bg
 	return {
-		cardBg:     selected ? selBg : (isDark ? "rgba(239,68,68,0.08)" : "#FFF5F5"),
-		cardBorder: selected ? selBdr : (isDark ? "rgba(239,68,68,0.25)" : "#FECACA"),
-		labelColor: selected ? selBdr : (isDark ? "#fca5a5" : "#991b1b"),
-		amountColor:isDark ? "rgba(255,255,255,0.9)" : "#450a0a",
-		pillBg:     isDark ? "rgba(239,68,68,0.15)" : "rgba(239,68,68,0.08)",
-		pillFg:     isDark ? "#fca5a5" : "#dc2626",
-		subColor:   theme.colors.textSecondary,
+		cardBg: selected ? selBg : isDark ? "rgba(239,68,68,0.08)" : "#FFF5F5",
+		cardBorder: selected ? selBdr : isDark ? "rgba(239,68,68,0.25)" : "#FECACA",
+		labelColor: selected ? selBdr : isDark ? "#fca5a5" : "#991b1b",
+		amountColor: isDark ? "rgba(255,255,255,0.9)" : "#450a0a",
+		pillBg: isDark ? "rgba(239,68,68,0.15)" : "rgba(239,68,68,0.08)",
+		pillFg: isDark ? "#fca5a5" : "#dc2626",
+		subColor: theme.colors.textSecondary,
 		saved: false,
 	};
 };
@@ -561,23 +581,25 @@ const MonthDetailSheet = ({ month, userId, sharedInfo, t, isDark, theme }) => {
 
 	// API weekly items don't have shortLabel — derive it from label ("Week 1 (...)" → "Week 1")
 	const shortLabel = (w) => (w?.label ?? "").split("(")[0].trim() || (w?.label ?? "");
-	const peakShort  = shortLabel(peakWeek);
-	const lowShort   = shortLabel(lowWeek);
+	const peakShort = shortLabel(peakWeek);
+	const lowShort = shortLabel(lowWeek);
 
 	// Spread % between peak and low week
-	const spread = peakWeek?.amount > 0
-		? Math.round(((peakWeek.amount - (lowWeek?.amount ?? 0)) / peakWeek.amount) * 100)
-		: 0;
+	const spread =
+		peakWeek?.amount > 0
+			? Math.round(((peakWeek.amount - (lowWeek?.amount ?? 0)) / peakWeek.amount) * 100)
+			: 0;
 
 	// Month-end trend direction
-	const midIdx   = Math.floor(weeks.length / 2);
-	const lastAmt  = weeks[weeks.length - 1]?.amount ?? 0;
-	const midAmt   = weeks[midIdx]?.amount ?? 0;
-	const trendDir = lastAmt < midAmt ? "eased toward month-end" : "stayed elevated through month-end";
+	const midIdx = Math.floor(weeks.length / 2);
+	const lastAmt = weeks[weeks.length - 1]?.amount ?? 0;
+	const midAmt = weeks[midIdx]?.amount ?? 0;
+	const trendDir =
+		lastAmt < midAmt ? "eased toward month-end" : "stayed elevated through month-end";
 
 	const isFirst = month?.isFirstMonth === true;
-	const pct     = month?.percentage_change ?? 0;   // raw % from API
-	const saved   = !isFirst && (month?.trendUp ?? pct < 0); // cost decreased = good
+	const pct = month?.percentage_change ?? 0; // raw % from API
+	const saved = !isFirst && (month?.trendUp ?? pct < 0); // cost decreased = good
 
 	// Build insights matching web getInsights() logic exactly
 	const insights = (() => {
@@ -591,21 +613,25 @@ const MonthDetailSheet = ({ month, userId, sharedInfo, t, isDark, theme }) => {
 		// PeakEnergyIcon: size + color
 		list.push({
 			renderIcon: (color) => <PeakEnergyIcon size={SZ} color={color} />,
-			type:  "warn",
+			type: "warn",
 			label: `Peak — ${peakShort}`,
-			text:  `${fmtAmount(peakWeek.amount, sym)} was highest (${Number(peakWeek.total_kwh).toFixed(2)} kWh), ${Math.round((peakWeek.amount / amountNum) * 100)}% of monthly spend.`,
+			text: `${fmtAmount(peakWeek.amount, sym)} was highest (${Number(peakWeek.total_kwh).toFixed(
+				2,
+			)} kWh), ${Math.round((peakWeek.amount / amountNum) * 100)}% of monthly spend.`,
 		});
 
 		// 2. Efficient — skip if Week 1 or same as peak  (type:"ok" → green)
 		// AiEfficiencyicon native: width + height + color
-		const isFirstWeek  = lowShort === "Week 1";
+		const isFirstWeek = lowShort === "Week 1";
 		const isSameAsPeak = lowShort === peakShort;
 		if (!isFirstWeek && !isSameAsPeak) {
 			list.push({
 				renderIcon: (color) => <AiEfficiencyicon width={SZ} height={SZ} color={color} />,
-				type:  "ok",
+				type: "ok",
 				label: `Efficient — ${lowShort}`,
-				text:  `${fmtAmount(lowWeek.amount, sym)} lowest (${Number(lowWeek.total_kwh).toFixed(2)} kWh). ${spread}% gap vs peak week shows scheduling room.`,
+				text: `${fmtAmount(lowWeek.amount, sym)} lowest (${Number(lowWeek.total_kwh).toFixed(
+					2,
+				)} kWh). ${spread}% gap vs peak week shows scheduling room.`,
 			});
 		}
 
@@ -614,9 +640,13 @@ const MonthDetailSheet = ({ month, userId, sharedInfo, t, isDark, theme }) => {
 		if (!isFirst) {
 			list.push({
 				renderIcon: (color) => <TrendIcon size={SZ} arrowColor={color} barColor={color} />,
-				type:  "info",
+				type: "info",
 				label: "Trend",
-				text:  `Costs ${trendDir}. ${saved ? `Lower by ${Math.abs(pct).toFixed(1)}% vs ${month?.vs ?? "prev"}.` : `Higher by ${Math.abs(pct).toFixed(1)}% vs ${month?.vs ?? "prev"}.`}`,
+				text: `Costs ${trendDir}. ${
+					saved
+						? `Lower by ${Math.abs(pct).toFixed(1)}% vs ${month?.vs ?? "prev"}.`
+						: `Higher by ${Math.abs(pct).toFixed(1)}% vs ${month?.vs ?? "prev"}.`
+				}`,
 			});
 		}
 
@@ -681,7 +711,8 @@ const MonthDetailSheet = ({ month, userId, sharedInfo, t, isDark, theme }) => {
 						]}
 					>
 						<Text style={[detailS.badgeText, { color: accentColor }]}>
-							{pct < 0 ? "" : "+"}{Number(pct).toFixed(1)}%
+							{pct < 0 ? "" : "+"}
+							{Number(pct).toFixed(1)}%
 						</Text>
 					</View>
 				)}
@@ -784,20 +815,37 @@ const MonthDetailSheet = ({ month, userId, sharedInfo, t, isDark, theme }) => {
 					<Text style={[detailS.sectionLabel, { color: t.textSecondary }]}>KEY INSIGHTS</Text>
 					{insights.map((ins, i) => {
 						// Same bg+colour map as web insightBg / insightColor
-						const iconBg = ins.type === "warn"
-							? (isDark ? "rgba(251,191,36,0.12)" : "#FEF3C7")
-							: ins.type === "ok"
-							? (isDark ? "rgba(52,211,153,0.12)"  : "#D1FAE5")
-							: (isDark ? "rgba(96,165,250,0.12)"  : "#DBEAFE");
+						const iconBg =
+							ins.type === "warn"
+								? isDark
+									? "rgba(251,191,36,0.12)"
+									: "#FEF3C7"
+								: ins.type === "ok"
+								? isDark
+									? "rgba(52,211,153,0.12)"
+									: "#D1FAE5"
+								: isDark
+								? "rgba(96,165,250,0.12)"
+								: "#DBEAFE";
 
-						const iconColor = ins.type === "warn"
-							? (isDark ? "#fbbf24" : "#D97706")
-							: ins.type === "ok"
-							? (isDark ? "#34d399" : "#059669")
-							: (isDark ? "#60a5fa" : "#2563EB");
+						const iconColor =
+							ins.type === "warn"
+								? isDark
+									? "#fbbf24"
+									: "#D97706"
+								: ins.type === "ok"
+								? isDark
+									? "#34d399"
+									: "#059669"
+								: isDark
+								? "#60a5fa"
+								: "#2563EB";
 
 						return (
-							<View key={i} style={[detailS.insightRow, { backgroundColor: t.background ?? t.card2 }]}>
+							<View
+								key={i}
+								style={[detailS.insightRow, { backgroundColor: t.background ?? t.card2 }]}
+							>
 								<View style={[detailS.insightIcon, { backgroundColor: iconBg }]}>
 									{ins.renderIcon?.(iconColor)}
 								</View>
@@ -897,13 +945,28 @@ export default function CostSavings({ navigation }) {
 	const [selected, setSelected] = useState(null);
 	const [selectedMonth, setSelectedMonth] = useState(null);
 
-	const MONTH_NAMES_ORDER = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+	const MONTH_NAMES_ORDER = [
+		"January",
+		"February",
+		"March",
+		"April",
+		"May",
+		"June",
+		"July",
+		"August",
+		"September",
+		"October",
+		"November",
+		"December",
+	];
 
 	const months = useMemo(() => {
 		if (!Array.isArray(costData)) return [];
 
 		const filtered = costData.filter(
-			(item) => (item.amount_raw ?? parseFloat(String(item.amount ?? "0").replace(/[^0-9.]/g, "")) ?? 0) > 0,
+			(item) =>
+				(item.amount_raw ?? parseFloat(String(item.amount ?? "0").replace(/[^0-9.]/g, "")) ?? 0) >
+				0,
 		);
 
 		// Sort descending — current/newest month first
@@ -915,8 +978,12 @@ export default function CostSavings({ navigation }) {
 		});
 
 		// isFirstMonth = chronologically earliest month (displayed last)
-		const minYear  = Math.min(...sorted.map((m) => m.year ?? 0));
-		const minMonth = Math.min(...sorted.filter((m) => m.year === minYear).map((m) => MONTH_NAMES_ORDER.indexOf(m.month ?? "") + 1));
+		const minYear = Math.min(...sorted.map((m) => m.year ?? 0));
+		const minMonth = Math.min(
+			...sorted
+				.filter((m) => m.year === minYear)
+				.map((m) => MONTH_NAMES_ORDER.indexOf(m.month ?? "") + 1),
+		);
 
 		return sorted.map((item) => {
 			const mIdx = MONTH_NAMES_ORDER.indexOf(item.month ?? "") + 1;
@@ -925,25 +992,6 @@ export default function CostSavings({ navigation }) {
 	}, [costData]);
 
 	const noConfig = costData === null;
-
-	// Configure icon for header right slot
-	const ConfigureHeaderBtn = () => (
-		<TouchableOpacity
-			{...elementProps("CostSavings_ConfigureHeader_Button")}
-			onPress={() => setConfigOpen(true)}
-			activeOpacity={0.75}
-			hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-			style={[
-				styles.headerConfigBtn,
-				{
-					borderColor: isDark ? "rgba(201,163,95,0.4)" : "rgba(201,163,95,0.55)",
-					backgroundColor: isDark ? "rgba(201,163,95,0.12)" : "rgba(201,163,95,0.1)",
-				},
-			]}
-		>
-			<SettingsIcon color={isDark ? "rgba(255,220,130,0.9)" : "#7a500a"} height={14} />
-		</TouchableOpacity>
-	);
 
 	const openDetail = useCallback((item, i) => {
 		setSelected(i);
@@ -959,8 +1007,15 @@ export default function CostSavings({ navigation }) {
 			<HeaderComponent
 				navigation={navigation}
 				title="Cost Savings"
-				menuAvailable={false}
-				Component={ConfigureHeaderBtn}
+				menuAvailable={true}
+				menuItems={[
+					{
+						label: "Manage Cost",
+						icon: SettingsIcon,
+						onPress: () => setConfigOpen(true),
+					},
+				]}
+				menuIcon={KebabMenuIcon}
 			/>
 
 			{/* Fixed layout — hero on top, card fills the rest */}
@@ -972,12 +1027,22 @@ export default function CostSavings({ navigation }) {
 				)}
 
 				{/* Card fills remaining height */}
-				<View style={[styles.listCard, {
-					backgroundColor: t.card1,
-					borderColor: isDark ? "rgba(201,163,95,0.22)" : "rgba(201,163,95,0.18)",
-				}]}>
+				<View
+					style={[
+						styles.listCard,
+						{
+							backgroundColor: t.card1,
+							borderColor: isDark ? "rgba(201,163,95,0.22)" : "rgba(201,163,95,0.18)",
+						},
+					]}
+				>
 					{/* Card header — fixed */}
-					<View style={[styles.listCardHeader, { borderBottomColor: isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.07)" }]}>
+					<View
+						style={[
+							styles.listCardHeader,
+							{ borderBottomColor: isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.07)" },
+						]}
+					>
 						<Text style={[styles.listCardTitle, { color: t.textPrimary ?? t.text }]}>
 							Monthly Records
 						</Text>
@@ -1070,7 +1135,13 @@ export default function CostSavings({ navigation }) {
 
 const styles = StyleSheet.create({
 	safe: { flex: 1 },
-	body: { flex: 1, paddingHorizontal: 16, paddingTop: 8, display: "flex", flexDirection: "column" },
+	body: {
+		flex: 1,
+		paddingHorizontal: 16,
+		paddingTop: 8,
+		display: "flex",
+		flexDirection: "column",
+	},
 	heroPad: { marginBottom: 10 },
 	list: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32, gap: 10 }, // kept for reference
 	headerConfigBtn: {
@@ -1081,9 +1152,9 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	emptyWrap:  { alignItems: "center", paddingTop: 48, gap: 8 },
+	emptyWrap: { alignItems: "center", paddingTop: 48, gap: 8 },
 	emptyTitle: { fontSize: 15, fontWeight: "700" },
-	emptyDesc:  { fontSize: 12, textAlign: "center", lineHeight: 18, paddingHorizontal: 32 },
+	emptyDesc: { fontSize: 12, textAlign: "center", lineHeight: 18, paddingHorizontal: 32 },
 	// Card wrapper for month list — matches web's card1 background
 	listCard: {
 		flex: 1,
@@ -1100,5 +1171,5 @@ const styles = StyleSheet.create({
 		borderBottomColor: "rgba(0,0,0,0.08)",
 	},
 	listCardTitle: { fontSize: 13, fontWeight: "700", letterSpacing: -0.2 },
-	listCardSub:   { fontSize: 10, marginTop: 1 },
+	listCardSub: { fontSize: 10, marginTop: 1 },
 });

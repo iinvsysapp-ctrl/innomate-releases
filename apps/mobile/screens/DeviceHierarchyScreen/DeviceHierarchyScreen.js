@@ -41,6 +41,7 @@ import {
 	DialogService,
 	useNetworkFetch,
 	NetworkErrorScreen,
+	resetPeriodic,
 } from "@packages/shared";
 import { MARGIN, useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
@@ -213,6 +214,7 @@ const DeviceHierarchyScreen = (props) => {
 
 	useFocusEffect(
 		useCallback(() => {
+			dispatch(resetPeriodic()); // Reset periodic data when the screen is focused
 			if (firstFocus.current) {
 				firstFocus.current = false;
 				return;
