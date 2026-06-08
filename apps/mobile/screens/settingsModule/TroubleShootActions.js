@@ -10,27 +10,6 @@ import HeaderComponent from "../../components/header_component";
 import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 import { MARGIN } from "@packages/shared/theme";
 
-const ACTIONS = [
-	{
-		id: "firmware",
-		title: "Firmware Update",
-		desc: "Check and install the latest firmware for your smart panel",
-		icon: "chip",
-		iconBg: "#E6F1FB",
-		iconColor: "#185FA5",
-		route: "TroubleShootFirmware",
-	},
-	{
-		id: "report",
-		title: "Report Diagnose",
-		desc: "Generate and send a diagnostic report to support",
-		icon: "clipboard-text-outline",
-		iconBg: "#FAEEDA",
-		iconColor: "#854F0B",
-		route: "helpSupport",
-	},
-];
-
 const TroubleShootActions = (props) => {
 	const navigation = useNavigation();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
@@ -39,6 +18,27 @@ const TroubleShootActions = (props) => {
 
 	const serial_no = props?.route?.params?.serial_no;
 	const Access = props?.route?.params?.Access;
+
+	const ACTIONS = [
+		{
+			id: "firmware",
+			title: "Firmware Update",
+			desc: "Check and install the latest firmware for your smart panel",
+			icon: "cloud-upload-outline",
+			iconBg: theme.colors.blueVeryLight,
+			iconColor: theme.colors.blueIcon,
+			route: "TroubleShootFirmware",
+		},
+		{
+			id: "report",
+			title: "Report Diagnose",
+			desc: "Generate and send a diagnostic report to support",
+			icon: "file-document-outline",
+			iconBg: theme.colors.primaryLight,
+			iconColor: theme.colors.primaryBrand,
+			route: "helpSupport",
+		},
+	];
 
 	const styles = StyleSheet.create({
 		container: { flex: 1, backgroundColor: theme.colors.background },
@@ -51,19 +51,29 @@ const TroubleShootActions = (props) => {
 		headerWrap: {
 			alignItems: "center",
 			marginTop: hpFromPx(MARGIN),
-			marginBottom: hpFromPx(32),
+			marginBottom: hpFromPx(36),
 		},
-		headerIconWrap: {
-			width: 76,
-			height: 76,
-			borderRadius: 38,
-			backgroundColor: "#E1F5EE",
+		// Outer glow ring
+		headerGlowRing: {
+			width: 96,
+			height: 96,
+			borderRadius: 48,
+			backgroundColor: theme.colors.greenLight,
 			alignItems: "center",
 			justifyContent: "center",
-			marginBottom: 16,
+			marginBottom: 20,
+		},
+		// Inner filled circle
+		headerIconInner: {
+			width: 72,
+			height: 72,
+			borderRadius: 36,
+			backgroundColor: theme.colors.green,
+			alignItems: "center",
+			justifyContent: "center",
 		},
 		headerTitle: {
-			fontSize: rfFromPx(isTablet ? 22 : 19),
+			fontSize: rfFromPx(isTablet ? 24 : 20),
 			fontFamily: FONT_FAMILY_BOLD,
 			color: theme.colors.text,
 			textAlign: "center",
@@ -72,8 +82,8 @@ const TroubleShootActions = (props) => {
 			fontSize: rfFromPx(isTablet ? 15 : 13),
 			color: theme.colors.textSecondary,
 			textAlign: "center",
-			marginTop: 6,
-			lineHeight: 19,
+			marginTop: 8,
+			lineHeight: 20,
 			marginHorizontal: 16,
 		},
 		actionCard: {
@@ -81,10 +91,10 @@ const TroubleShootActions = (props) => {
 			alignItems: "center",
 			gap: 14,
 			padding: 18,
-			borderRadius: 16,
+			borderRadius: 18,
 			borderWidth: 0.5,
-			borderColor: theme.colors.border || "#E0E0E0",
-			backgroundColor: theme.colors.card || theme.colors.surface || "#FFFFFF",
+			borderColor: theme.colors.border,
+			backgroundColor: theme.colors.card1,
 			marginBottom: hpFromPx(14),
 		},
 		actionIconWrap: {
@@ -99,12 +109,12 @@ const TroubleShootActions = (props) => {
 			fontSize: rfFromPx(isTablet ? 17 : 15),
 			fontFamily: FONT_FAMILY_BOLD,
 			color: theme.colors.text,
-			marginBottom: 3,
+			marginBottom: 4,
 		},
 		actionDesc: {
 			fontSize: rfFromPx(isTablet ? 13 : 12),
 			color: theme.colors.textSecondary,
-			lineHeight: 17,
+			lineHeight: 18,
 		},
 	});
 
@@ -123,22 +133,26 @@ const TroubleShootActions = (props) => {
 				navigation={navigation}
 				showMenu={false}
 				toggleMenu={() => {}}
-				title="Troubleshoot"
+				title="Troubleshooting"
 				menuItems={[]}
 				showBack={true}
 			/>
 
 			<View style={styles.inner}>
+				{/* Success header */}
 				<View style={styles.headerWrap}>
-					<View style={styles.headerIconWrap}>
-						<MaterialCommunityIcons name="check-decagram" size={40} color="#0F6E56" />
+					<View style={styles.headerGlowRing}>
+						<View style={styles.headerIconInner}>
+							<MaterialCommunityIcons name="check" size={38} color="#FFFFFF" />
+						</View>
 					</View>
 					<Text style={styles.headerTitle}>Diagnostics Complete</Text>
 					<Text style={styles.headerSubtitle}>
-						Your smart panel is connected. Choose an action to continue.
+						Your smart panel is connected.{"\n"}Choose an action to continue.
 					</Text>
 				</View>
 
+				{/* Action cards */}
 				{ACTIONS.map((action) => (
 					<TouchableOpacity
 						key={action.id}

@@ -49,6 +49,7 @@ import {
 	three_phase_user_number_config_decode,
 	three_phase_device_sim_config_decode,
 	periodic_notify_set_msg_decode,
+	device_log_msg,
 } from "./decodeMessageFunction";
 
 export const decodeMessageSwitch = async (msg, isPairing) => {
@@ -98,6 +99,9 @@ export const decodeMessageSwitch = async (msg, isPairing) => {
 			break;
 		case 14:
 			var data = await wifi_config_decode(msg.data, msg.set_query);
+			break;
+		case 15:
+			var data = await device_log_msg(msg.data);
 			break;
 		case 16:
 			var data = await device_Power_On(msg.data);

@@ -2,23 +2,11 @@
  * TroubleShootFirmware.js
  *
  * Full navigation screen that hosts the existing OTA_Screen component.
- * Identical pattern to devices.js — resolves `deviceIndex` from `serial_no`
- * via AuthContext, then hands it to OTA_Screen unchanged.
- *
- * BLE is already established at this point (TroubleShootProgress ensures it),
- * so ConnectionHandler.connectionStatus.get(serial_no) === BLE when OTA_Screen
- * mounts, which allows updateBinFunc() to proceed with the BLE OTA flow.
+ * BLE is already established at this point (TroubleShootProgress ensures it).
  */
 
 import React from "react";
-import {
-	View,
-	Text,
-	StyleSheet,
-	ScrollView,
-	SafeAreaView,
-	ActivityIndicator,
-} from "react-native";
+import { View, Text, StyleSheet, ScrollView, SafeAreaView } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useSelector } from "react-redux";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
@@ -29,8 +17,6 @@ import { FONT_FAMILY_BOLD } from "../../config/theme";
 import HeaderComponent from "../../components/header_component";
 import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 import { MARGIN } from "@packages/shared/theme";
-
-// Same imports as devices.js
 import { AuthContext } from "../../Store/context";
 import OTA_Screen from "../../Application_Configuration_Modules/OTA/OTA_Screen";
 
@@ -43,45 +29,40 @@ const TroubleShootFirmware = (props) => {
 	const serial_no = props?.route?.params?.serial_no;
 	const Access = props?.route?.params?.Access;
 
-	// ── Resolve deviceIndex the same way devices.js does ─────────────────────
-	// AuthContext holds loginState.associative_devices — the same array that
-	// OTA_Screen reads internally. We find the index here and pass it down.
 	const { loginState } = React.useContext(AuthContext);
 	const { associative_devices } = loginState;
 
-	const deviceIndex = associative_devices?.findIndex(
-		(d) => d?.serial_no === serial_no,
-	);
-
+	const deviceIndex = associative_devices?.findIndex((d) => d?.serial_no === serial_no);
 	const deviceFound = deviceIndex !== undefined && deviceIndex >= 0;
 	const deviceName = deviceFound ? associative_devices[deviceIndex]?.name : "";
 
-	// ── Styles ────────────────────────────────────────────────────────────────
 	const styles = StyleSheet.create({
 		container: { flex: 1, backgroundColor: theme.colors.background },
+		// BLE connected info banner — primary brand (amber/gold) themed
 		infoCard: {
 			flexDirection: "row",
 			alignItems: "center",
 			gap: 12,
-			marginHorizontal: isTablet ? wpFromPx(TAB_SCREEN_PADDING) : wpFromPx(MOBILE_SCREEN_PADDING),
+			marginHorizontal: isTablet
+				? wpFromPx(TAB_SCREEN_PADDING)
+				: wpFromPx(MOBILE_SCREEN_PADDING),
 			marginTop: hpFromPx(MARGIN),
 			marginBottom: hpFromPx(6),
 			padding: 14,
 			borderRadius: 14,
-			borderWidth: 0.5,
-			borderColor: "#185FA5",
-			backgroundColor: "#E6F1FB",
+			backgroundColor: theme.colors.primaryLight,
 		},
 		infoCardText: {
 			flex: 1,
 			fontSize: rfFromPx(isTablet ? 14 : 12),
-			color: "#0C447C",
+			color: theme.colors.primaryBrand,
 			lineHeight: 18,
 		},
 		infoCardBold: {
 			fontFamily: FONT_FAMILY_BOLD,
-			color: "#0C447C",
+			color: theme.colors.primaryBrand,
 		},
+		// Error / device-not-found state
 		errorWrap: {
 			flex: 1,
 			alignItems: "center",
@@ -91,14 +72,22 @@ const TroubleShootFirmware = (props) => {
 				? wpFromPx(TAB_SCREEN_PADDING)
 				: wpFromPx(MOBILE_SCREEN_PADDING),
 		},
-		errorIconWrap: {
-			width: 72,
-			height: 72,
-			borderRadius: 36,
-			backgroundColor: "#FCEBEB",
+		errorGlowRing: {
+			width: 90,
+			height: 90,
+			borderRadius: 45,
+			backgroundColor: theme.colors.redSubtleBg,
 			alignItems: "center",
 			justifyContent: "center",
-			marginBottom: 16,
+			marginBottom: 18,
+		},
+		errorIconInner: {
+			width: 68,
+			height: 68,
+			borderRadius: 34,
+			backgroundColor: theme.colors.red,
+			alignItems: "center",
+			justifyContent: "center",
 		},
 		errorTitle: {
 			fontSize: rfFromPx(isTablet ? 18 : 16),
@@ -134,12 +123,12 @@ const TroubleShootFirmware = (props) => {
 					style={{ flex: 1 }}
 					contentContainerStyle={{ paddingBottom: 40 }}
 				>
-					{/* BLE connected banner */}
+					{/* BLE connected banner — amber/gold brand colors */}
 					<View style={styles.infoCard}>
 						<MaterialCommunityIcons
 							name="bluetooth-connect"
 							size={20}
-							color="#185FA5"
+							color={theme.colors.primaryBrand}
 						/>
 						<Text style={styles.infoCardText}>
 							BLE connected to{" "}
@@ -149,25 +138,19 @@ const TroubleShootFirmware = (props) => {
 					</View>
 
 					{/*
-					 * OTA_Screen — exactly as used in devices.js.
-					 * It reads AuthContext internally (loginState, deviceStateUpdate,
-					 * userDetailUpdate) and uses deviceIndex to identify the device.
-					 *
-					 * Since BLE was already established by TroubleShootProgress,
-					 * ConnectionHandler.connectionStatus.get(serial_no) === BLE (1)
-					 * at mount time, so updateBinFunc() will take the BLE OTA path.
+					 * OTA_Screen — reads AuthContext internally (loginState,
+					 * deviceStateUpdate, userDetailUpdate) and uses deviceIndex.
+					 * BLE already established by TroubleShootProgress.
 					 */}
-					<OTA_Screen deviceIndex={deviceIndex} />
+					<OTA_Screen deviceIndex={deviceIndex} overrideAdmin={true} />
 				</ScrollView>
 			) : (
-				/* Safety fallback — should not happen in normal flow */
+				/* Safety fallback */
 				<View style={styles.errorWrap}>
-					<View style={styles.errorIconWrap}>
-						<MaterialCommunityIcons
-							name="alert-circle-outline"
-							size={36}
-							color="#A32D2D"
-						/>
+					<View style={styles.errorGlowRing}>
+						<View style={styles.errorIconInner}>
+							<MaterialCommunityIcons name="alert-circle-outline" size={34} color="#FFFFFF" />
+						</View>
 					</View>
 					<Text style={styles.errorTitle}>Device Not Found</Text>
 					<Text style={styles.errorSubtitle}>

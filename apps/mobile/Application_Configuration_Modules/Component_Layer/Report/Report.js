@@ -46,6 +46,7 @@ import {
 	IssueReportDescription,
 	LOG_TYPE,
 	MODULE_NUMBER,
+	DEVICE_LOG_NAME,
 } from "../../commonConfiguration/commonConstants";
 import { checkPermission } from "../../Pairing_Communication_Module/helper/permission";
 import NetInfo from "@react-native-community/netinfo";
@@ -216,6 +217,9 @@ const Report = ({ navigation }) => {
 			RNFS.unlink(UploadApplogpathUnlink);
 		} catch (e) {}
 		try {
+			RNFS.unlink(RNFS.DocumentDirectoryPath + "/uploadDeviceLogs.txt");
+		} catch (e) {}
+		try {
 			loaderFun(true);
 
 			var UploadApplogpath =
@@ -228,6 +232,19 @@ const Report = ({ navigation }) => {
 				const formattedLogs = logs.join("\n");
 				await RNFS.writeFile(UploadApplogpath, formattedLogs, "utf8");
 			} catch (error) {}
+
+			// Snapshot device log to a temp file so it won't change size during upload
+			var deviceLogSnapshotPath = null;
+			try {
+				const deviceLogSrc = RNFS.DocumentDirectoryPath + "/" + DEVICE_LOG_NAME + ".txt";
+				const exists = await RNFS.exists(deviceLogSrc);
+				if (exists) {
+					deviceLogSnapshotPath = RNFS.DocumentDirectoryPath + "/uploadDeviceLogs.txt";
+					await RNFS.copyFile(deviceLogSrc, deviceLogSnapshotPath);
+				}
+			} catch (e) {
+				deviceLogSnapshotPath = null;
+			}
 
 			let path =
 				Platform.select({
@@ -305,6 +322,15 @@ const Report = ({ navigation }) => {
 				},
 			];
 
+			if (deviceLogSnapshotPath) {
+				files.push({
+					name: "devicelog_file",
+					filename: DEVICE_LOG_NAME + ".txt",
+					filepath: deviceLogSnapshotPath,
+					filetype: "text/plain",
+				});
+			}
+
 			imageSources.forEach((imageSource, index) => {
 				const profilePictureFilename =
 					Platform.OS === "ios"
@@ -342,9 +368,11 @@ const Report = ({ navigation }) => {
 							.then(() => {})
 							.catch((error) => {
 								RNFS.unlink(path);
-
 								saveConsole("Error deleting file:", error);
 							});
+						if (deviceLogSnapshotPath) {
+							RNFS.unlink(deviceLogSnapshotPath).catch(() => {});
+						}
 						loaderFun(false);
 						if (response.statusCode == 200) {
 							setIsThanksReport(true);
@@ -354,6 +382,9 @@ const Report = ({ navigation }) => {
 					})
 					.catch((err) => {
 						saveConsole("Detailed error: ", JSON.stringify(err));
+						if (deviceLogSnapshotPath) {
+							RNFS.unlink(deviceLogSnapshotPath).catch(() => {});
+						}
 						if (
 							err.message ===
 							'Unable to resolve host "ftp.iinvsys.com": No address associated with hostname'

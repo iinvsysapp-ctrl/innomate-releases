@@ -281,14 +281,48 @@ export const Bluetooth_connect = async (mac_address, service_UUIDS, TIMEOUT) => 
 													// await Ble_Manager.requestMTU(mac_address, BLE_MTU_SIZE);
 													await Ble_Manager.startNotification(mac_address, service_UUIDS, CHAR_UUID_NOTIFY)
 														.then(
-															() => {
+															async () => {
 																saveConsole(
 																	LOG_TYPE[0],
 																	CONSOLE_MODE[7],
 																	HARDWARE_TYPE.BLE,
 																	"BLE NOTIFICATION LISTENER RESOLVED " + mac_address,
 																);
-																resolve({ listner: "Listener", mtu: 178 });
+																// Start second notification channel for BLE device logging (msg ID 15)
+																await Ble_Manager.startNotification(
+																	mac_address,
+																	service_UUIDS,
+																	CHAR_UUID_NOTIFY_BLE_LOGGING,
+																)
+																	.then(
+																		() => {
+																			saveConsole(
+																				LOG_TYPE[0],
+																				CONSOLE_MODE[7],
+																				HARDWARE_TYPE.BLE,
+																				"BLE NOTIFICATION LISTENER RESOLVED FOR BLE LOGGING CHANNEL " + mac_address,
+																			);
+																			resolve({ listner: "Listener", mtu: 178 });
+																		},
+																		(err) => {
+																			saveConsole(
+																				LOG_TYPE[0],
+																				CONSOLE_MODE[7],
+																				HARDWARE_TYPE.BLE,
+																				"ERROR FAILED TO NOTIFICATION LISTENER FOR BLE LOGGING CHANNEL " + mac_address,
+																			);
+																			reject("BLE Connect Start Notification Failed for logging channel", err);
+																		},
+																	)
+																	.catch((err) => {
+																		saveConsole(
+																			LOG_TYPE[2],
+																			CONSOLE_MODE[7],
+																			HARDWARE_TYPE.BLE,
+																			"ERROR FAILED TO CONNECT BLE LOGGING CHANNEL MAC " + mac_address + " ERROR " + JSON.stringify(err),
+																		);
+																		return err;
+																	});
 															},
 															(err) => {
 																saveConsole(

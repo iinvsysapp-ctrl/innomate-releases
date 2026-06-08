@@ -24,69 +24,74 @@ import HeaderComponent from "../../components/header_component";
 import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 import { MARGIN } from "@packages/shared/theme";
 
-// ── BLE / Connection imports (same as routerOptions.js) ────────────────────────
+// ── BLE / Connection imports ───────────────────────────────────────────────────
 import ConnectionHandler from "../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
 import { BLE } from "../../Application_Configuration_Modules/Pairing_Communication_Module/config/pairingConfig";
 import { PRODUCT_TYPE } from "../../constants";
 
-// ── Step definitions (Router check BEFORE Establish BLE Connectivity) ──────────
+// ── Step definitions ───────────────────────────────────────────────────────────
 const STEPS = [
 	{
 		id: 1,
 		title: "Start Troubleshoot",
 		desc: "Initializing device diagnostics",
 		icon: "play-circle-outline",
-		iconBg: "#E1F5EE",
-		iconColor: "#0F6E56",
+		semantic: "green",
 	},
 	{
 		id: 2,
 		title: "Troubleshooting Device",
 		desc: "Scanning device hardware and services",
 		icon: "stethoscope",
-		iconBg: "#E6F1FB",
-		iconColor: "#185FA5",
+		semantic: "blue",
 	},
 	{
 		id: 3,
 		title: "Enabling BLE",
 		desc: "Activating Bluetooth Low Energy module",
 		icon: "bluetooth",
-		iconBg: "#E6F1FB",
-		iconColor: "#185FA5",
+		semantic: "primary",
 	},
 	{
 		id: 4,
 		title: "Checking Router",
 		desc: "Validating gateway and server connection",
 		icon: "wifi",
-		iconBg: "#FAEEDA",
-		iconColor: "#854F0B",
+		semantic: "amber",
 	},
 	{
 		id: 5,
 		title: "Establish BLE Connectivity",
 		desc: "Synchronizing secure device communication",
 		icon: "bluetooth-connect",
-		iconBg: "#E6F1FB",
-		iconColor: "#185FA5",
+		semantic: "primary",
 	},
 ];
 
-// Total visual animation: 30 s  |  BLE attempt: 22 s (2 s delay + 20 s wait)
-// Both start together so BLE resolves at ~22 s, well before animation ends at 30 s.
+// ── Semantic → theme-aware colors ─────────────────────────────────────────────
+const getStepColors = (semantic, theme) => {
+	switch (semantic) {
+		case "red":
+			return { iconBg: theme.colors.redSubtleBg, iconColor: theme.colors.red };
+		case "blue":
+			return { iconBg: theme.colors.blueVeryLight, iconColor: theme.colors.blueIcon };
+		case "green":
+			return { iconBg: theme.colors.greenLight, iconColor: theme.colors.green };
+		case "amber":
+		case "primary":
+		default:
+			return { iconBg: theme.colors.primaryLight, iconColor: theme.colors.primaryBrand };
+	}
+};
+
+// ── Timing constants ───────────────────────────────────────────────────────────
 const TOTAL_DURATION = 30000;
 const STEP_COUNT = STEPS.length;
 const STEP_DURATION = TOTAL_DURATION / STEP_COUNT;
 
-// ── Helpers (mirrors AbstractForceConnection in routerOptions.js) ──────────────
+// ── Helpers ────────────────────────────────────────────────────────────────────
 const retryDelay = (ms) => new Promise((res) => setTimeout(res, ms));
 
-/**
- * Mirrors AbstractForceConnection from routerOptions.js exactly.
- * Demolishes the current connection, then forces a BLE reconnect and waits
- * 20 seconds for it to establish (same flow as the router module).
- */
 const performBLEConnection = async (deviceObj) => {
 	switch (PRODUCT_TYPE) {
 		case "5":
@@ -96,80 +101,107 @@ const performBLEConnection = async (deviceObj) => {
 			await retryDelay(20000);
 			break;
 		default:
-			// For other product types the BLE force-connect path is not used;
-			// treat as immediately resolved so the animation can still complete.
 			break;
 	}
 };
 
-// ── Circular progress (SVG 270° arc) ──────────────────────────────────────────
-const CircularProgress = ({ progress, theme, rfFromPx, isTablet }) => {
+// ── Percentage label ───────────────────────────────────────────────────────────
+const ProgressLabel = ({ progressAnim, theme, rfFromPx, isTablet }) => {
+	const [display, setDisplay] = useState(0);
+
+	useEffect(() => {
+		const id = progressAnim.addListener(({ value }) => {
+			const rounded = Math.round(value);
+			setDisplay((prev) => (prev !== rounded ? rounded : prev));
+		});
+		return () => progressAnim.removeListener(id);
+	}, [progressAnim]);
+
+	return (
+		<View style={{ alignItems: "center" }}>
+			<Text
+				style={{
+					fontSize: rfFromPx(isTablet ? 28 : 24),
+					fontFamily: FONT_FAMILY_BOLD,
+					color: theme.colors.text,
+				}}
+			>
+				{display}%
+			</Text>
+			<Text
+				style={{
+					fontSize: rfFromPx(isTablet ? 11 : 9),
+					color: theme.colors.textSecondary,
+					letterSpacing: 1.5,
+					marginTop: 2,
+				}}
+			>
+				COMPLETE
+			</Text>
+		</View>
+	);
+};
+
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+
+// ── Circular progress ──────────────────────────────────────────────────────────
+const CircularProgress = ({ progressAnim, theme, rfFromPx, isTablet }) => {
 	const size = isTablet ? 180 : 150;
 	const strokeWidth = isTablet ? 13 : 11;
 	const radius = (size - strokeWidth) / 2;
 	const circumference = 2 * Math.PI * radius;
 	const maxArc = (270 / 360) * circumference;
-	const progressArc = maxArc * (progress / 100);
+
+	const strokeDashoffset = progressAnim.interpolate({
+		inputRange: [0, 100],
+		outputRange: [circumference, circumference - maxArc],
+		extrapolate: "clamp",
+	});
 
 	return (
 		<View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
 			<Svg width={size} height={size} style={{ position: "absolute" }}>
-				{/* Grey track */}
+				{/* Track */}
 				<Circle
 					cx={size / 2}
 					cy={size / 2}
 					r={radius}
-					stroke={theme.colors.border || "#E0E0E0"}
+					stroke={theme.colors.border}
 					strokeWidth={strokeWidth}
 					fill="none"
-					strokeDasharray={[maxArc, circumference - maxArc]}
+					strokeDasharray={`${maxArc} ${circumference - maxArc}`}
 					strokeDashoffset={0}
 					rotation={135}
 					origin={`${size / 2}, ${size / 2}`}
 					strokeLinecap="round"
 				/>
-				{/* Gold progress arc */}
-				<Circle
+				{/* Progress arc — primary brand color */}
+				<AnimatedCircle
 					cx={size / 2}
 					cy={size / 2}
 					r={radius}
-					stroke="#C9952A"
+					stroke={theme.colors.primaryBrand}
 					strokeWidth={strokeWidth}
 					fill="none"
-					strokeDasharray={[progressArc || 0.01, circumference - (progressArc || 0.01)]}
-					strokeDashoffset={0}
+					strokeDasharray={`${circumference} ${circumference}`}
+					strokeDashoffset={strokeDashoffset}
 					rotation={135}
 					origin={`${size / 2}, ${size / 2}`}
 					strokeLinecap="round"
 				/>
 			</Svg>
-			<View style={{ alignItems: "center" }}>
-				<Text
-					style={{
-						fontSize: rfFromPx(isTablet ? 28 : 24),
-						fontFamily: FONT_FAMILY_BOLD,
-						color: theme.colors.text,
-					}}
-				>
-					{Math.round(progress)}%
-				</Text>
-				<Text
-					style={{
-						fontSize: rfFromPx(isTablet ? 11 : 9),
-						color: theme.colors.textSecondary,
-						letterSpacing: 1.5,
-						marginTop: 2,
-					}}
-				>
-					COMPLETE
-				</Text>
-			</View>
+			<ProgressLabel
+				progressAnim={progressAnim}
+				theme={theme}
+				rfFromPx={rfFromPx}
+				isTablet={isTablet}
+			/>
 		</View>
 	);
 };
 
-// ── BLE Connected Successfully sheet ─────────────────────────────────────────
-const SuccessPopup = ({ visible, onProceed, theme, rfFromPx, isTablet }) => {
+// ── BLE Connected Successfully sheet ──────────────────────────────────────────
+const SuccessPopup = ({ visible, onClose, onProceed, theme, rfFromPx, isTablet }) => {
 	const slideAnim = useRef(new Animated.Value(500)).current;
 
 	useEffect(() => {
@@ -182,42 +214,78 @@ const SuccessPopup = ({ visible, onProceed, theme, rfFromPx, isTablet }) => {
 	}, [visible]);
 
 	const s = StyleSheet.create({
-		overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.50)", justifyContent: "flex-end" },
+		overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "flex-end" },
 		sheet: {
-			backgroundColor: theme.colors.background,
-			borderTopLeftRadius: 24,
-			borderTopRightRadius: 24,
-			paddingBottom: Platform.OS === "ios" ? 40 : 32,
+			backgroundColor: theme.colors.card1,
+			borderTopLeftRadius: 28,
+			borderTopRightRadius: 28,
+			paddingBottom: Platform.OS === "ios" ? 44 : 36,
 		},
 		handle: {
-			width: 36, height: 4,
-			backgroundColor: theme.colors.border || "#E0E0E0",
-			borderRadius: 2, alignSelf: "center", marginTop: 12,
+			width: 40,
+			height: 4,
+			backgroundColor: theme.colors.border,
+			borderRadius: 2,
+			alignSelf: "center",
+			marginTop: 14,
 		},
-		iconWrap: {
-			width: 72, height: 72, borderRadius: 36,
-			backgroundColor: "#E1F5EE",
-			alignItems: "center", justifyContent: "center",
-			alignSelf: "center", marginTop: 26,
+		closeRow: {
+			alignItems: "flex-end",
+			paddingHorizontal: 20,
+			paddingTop: 10,
+		},
+		closeBtn: {
+			width: 34,
+			height: 34,
+			borderRadius: 17,
+			backgroundColor: theme.colors.card2,
+			alignItems: "center",
+			justifyContent: "center",
+		},
+		iconGlowWrap: {
+			alignSelf: "center",
+			marginTop: 8,
+			width: 90,
+			height: 90,
+			borderRadius: 45,
+			backgroundColor: theme.colors.greenLight,
+			alignItems: "center",
+			justifyContent: "center",
+		},
+		iconInner: {
+			width: 72,
+			height: 72,
+			borderRadius: 36,
+			backgroundColor: theme.colors.green,
+			alignItems: "center",
+			justifyContent: "center",
 		},
 		title: {
-			fontSize: rfFromPx(isTablet ? 20 : 17),
+			fontSize: rfFromPx(isTablet ? 20 : 18),
 			fontFamily: FONT_FAMILY_BOLD,
 			color: theme.colors.text,
-			textAlign: "center", marginTop: 14, marginHorizontal: 24,
+			textAlign: "center",
+			marginTop: 16,
+			marginHorizontal: 24,
 		},
 		body: {
 			fontSize: rfFromPx(isTablet ? 15 : 13),
 			color: theme.colors.textSecondary,
-			textAlign: "center", lineHeight: 20,
-			marginTop: 8, marginHorizontal: 24,
+			textAlign: "center",
+			lineHeight: 20,
+			marginTop: 8,
+			marginHorizontal: 28,
 		},
 		btn: {
-			marginHorizontal: 20, marginTop: 24,
-			paddingVertical: 15, borderRadius: 14,
-			backgroundColor: "#0F6E56",
-			alignItems: "center", justifyContent: "center",
-			flexDirection: "row", gap: 8,
+			marginHorizontal: 20,
+			marginTop: 24,
+			paddingVertical: 16,
+			borderRadius: 30,
+			backgroundColor: theme.colors.green,
+			alignItems: "center",
+			justifyContent: "center",
+			flexDirection: "row",
+			gap: 8,
 		},
 		btnText: {
 			fontSize: rfFromPx(isTablet ? 16 : 15),
@@ -232,16 +300,33 @@ const SuccessPopup = ({ visible, onProceed, theme, rfFromPx, isTablet }) => {
 				<TouchableWithoutFeedback onPress={() => {}}>
 					<Animated.View style={[s.sheet, { transform: [{ translateY: slideAnim }] }]}>
 						<View style={s.handle} />
-						<View style={s.iconWrap}>
-							<MaterialCommunityIcons name="check-circle" size={42} color="#0F6E56" />
+
+						{/* Close button */}
+						<View style={s.closeRow}>
+							<TouchableOpacity style={s.closeBtn} activeOpacity={0.7} onPress={onClose}>
+								<MaterialCommunityIcons
+									name="close"
+									size={18}
+									color={theme.colors.textSecondary}
+								/>
+							</TouchableOpacity>
 						</View>
+
+						{/* Icon with glow ring */}
+						<View style={s.iconGlowWrap}>
+							<View style={s.iconInner}>
+								<MaterialCommunityIcons name="check" size={36} color="#FFFFFF" />
+							</View>
+						</View>
+
 						<Text style={s.title}>BLE Connected Successfully!</Text>
 						<Text style={s.body}>
-							Now you can proceed with troubleshooting your smart panel.
+							Your device is now connected and communicating securely.
 						</Text>
+
 						<TouchableOpacity style={s.btn} activeOpacity={0.8} onPress={onProceed}>
-							<MaterialCommunityIcons name="arrow-right-circle-outline" size={20} color="#FFFFFF" />
 							<Text style={s.btnText}>Proceed with Troubleshoot</Text>
+							<MaterialCommunityIcons name="arrow-right" size={18} color="#FFFFFF" />
 						</TouchableOpacity>
 					</Animated.View>
 				</TouchableWithoutFeedback>
@@ -250,7 +335,7 @@ const SuccessPopup = ({ visible, onProceed, theme, rfFromPx, isTablet }) => {
 	);
 };
 
-// ── BLE Connection Failed sheet ───────────────────────────────────────────────
+// ── BLE Connection Failed sheet ────────────────────────────────────────────────
 const FailurePopup = ({ visible, onRetry, onCancel, theme, rfFromPx, isTablet }) => {
 	const slideAnim = useRef(new Animated.Value(500)).current;
 
@@ -264,67 +349,81 @@ const FailurePopup = ({ visible, onRetry, onCancel, theme, rfFromPx, isTablet })
 	}, [visible]);
 
 	const s = StyleSheet.create({
-		overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.50)", justifyContent: "flex-end" },
+		overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "flex-end" },
 		sheet: {
-			backgroundColor: theme.colors.background,
-			borderTopLeftRadius: 24,
-			borderTopRightRadius: 24,
-			paddingBottom: Platform.OS === "ios" ? 40 : 32,
+			backgroundColor: theme.colors.card1,
+			borderTopLeftRadius: 28,
+			borderTopRightRadius: 28,
+			paddingBottom: Platform.OS === "ios" ? 44 : 36,
 		},
 		handle: {
-			width: 36, height: 4,
-			backgroundColor: theme.colors.border || "#E0E0E0",
-			borderRadius: 2, alignSelf: "center", marginTop: 12,
+			width: 40,
+			height: 4,
+			backgroundColor: theme.colors.border,
+			borderRadius: 2,
+			alignSelf: "center",
+			marginTop: 14,
 		},
-		iconWrap: {
-			width: 72, height: 72, borderRadius: 36,
-			backgroundColor: "#FCEBEB",
-			alignItems: "center", justifyContent: "center",
-			alignSelf: "center", marginTop: 26,
+		closeRow: {
+			alignItems: "flex-end",
+			paddingHorizontal: 20,
+			paddingTop: 10,
+		},
+		closeBtn: {
+			width: 34,
+			height: 34,
+			borderRadius: 17,
+			backgroundColor: theme.colors.card2,
+			alignItems: "center",
+			justifyContent: "center",
+		},
+		iconGlowWrap: {
+			alignSelf: "center",
+			marginTop: 8,
+			width: 90,
+			height: 90,
+			borderRadius: 45,
+			backgroundColor: theme.colors.redSubtleBg,
+			alignItems: "center",
+			justifyContent: "center",
+		},
+		iconInner: {
+			width: 72,
+			height: 72,
+			borderRadius: 36,
+			backgroundColor: theme.colors.red,
+			alignItems: "center",
+			justifyContent: "center",
 		},
 		title: {
-			fontSize: rfFromPx(isTablet ? 20 : 17),
+			fontSize: rfFromPx(isTablet ? 20 : 18),
 			fontFamily: FONT_FAMILY_BOLD,
 			color: theme.colors.text,
-			textAlign: "center", marginTop: 14, marginHorizontal: 24,
+			textAlign: "center",
+			marginTop: 16,
+			marginHorizontal: 24,
 		},
 		body: {
 			fontSize: rfFromPx(isTablet ? 15 : 13),
 			color: theme.colors.textSecondary,
-			textAlign: "center", lineHeight: 20,
-			marginTop: 8, marginHorizontal: 24,
-		},
-		infoNote: {
-			flexDirection: "row", gap: 8, alignItems: "flex-start",
-			marginHorizontal: 20, marginTop: 16,
-			backgroundColor: "#FFF3CD",
-			borderRadius: 10, padding: 12,
-		},
-		infoNoteText: {
-			flex: 1,
-			fontSize: rfFromPx(isTablet ? 13 : 12),
-			color: "#856404",
-			lineHeight: 18,
-		},
-		btnRow: { flexDirection: "row", gap: 10, marginHorizontal: 20, marginTop: 20 },
-		cancelBtn: {
-			flex: 1, paddingVertical: 13, borderRadius: 12,
-			alignItems: "center", justifyContent: "center",
-			borderWidth: 0.5, borderColor: theme.colors.border || "#E0E0E0",
-		},
-		cancelText: {
-			fontSize: rfFromPx(isTablet ? 15 : 14),
-			fontFamily: FONT_FAMILY_BOLD,
-			color: theme.colors.textSecondary,
+			textAlign: "center",
+			lineHeight: 20,
+			marginTop: 8,
+			marginHorizontal: 28,
 		},
 		retryBtn: {
-			flex: 2, paddingVertical: 13, borderRadius: 12,
-			flexDirection: "row", alignItems: "center",
-			justifyContent: "center", gap: 8,
-			backgroundColor: "#A32D2D",
+			marginHorizontal: 20,
+			marginTop: 24,
+			paddingVertical: 16,
+			borderRadius: 30,
+			backgroundColor: theme.colors.red,
+			alignItems: "center",
+			justifyContent: "center",
+			flexDirection: "row",
+			gap: 8,
 		},
 		retryText: {
-			fontSize: rfFromPx(isTablet ? 15 : 14),
+			fontSize: rfFromPx(isTablet ? 16 : 15),
 			fontFamily: FONT_FAMILY_BOLD,
 			color: "#FFFFFF",
 		},
@@ -336,33 +435,34 @@ const FailurePopup = ({ visible, onRetry, onCancel, theme, rfFromPx, isTablet })
 				<TouchableWithoutFeedback onPress={() => {}}>
 					<Animated.View style={[s.sheet, { transform: [{ translateY: slideAnim }] }]}>
 						<View style={s.handle} />
-						<View style={s.iconWrap}>
-							<MaterialCommunityIcons name="bluetooth-off" size={38} color="#A32D2D" />
+
+						{/* Close button */}
+						<View style={s.closeRow}>
+							<TouchableOpacity style={s.closeBtn} activeOpacity={0.7} onPress={onCancel}>
+								<MaterialCommunityIcons
+									name="close"
+									size={18}
+									color={theme.colors.textSecondary}
+								/>
+							</TouchableOpacity>
 						</View>
+
+						{/* Icon with glow ring */}
+						<View style={s.iconGlowWrap}>
+							<View style={s.iconInner}>
+								<MaterialCommunityIcons name="bluetooth-off" size={34} color="#FFFFFF" />
+							</View>
+						</View>
+
 						<Text style={s.title}>BLE Connection Failed</Text>
 						<Text style={s.body}>
-							Unable to establish Bluetooth connection with the smart panel.
+							Unable to establish a secure BLE connection with the device.
 						</Text>
-						<View style={s.infoNote}>
-							<MaterialCommunityIcons
-								name="alert-outline" size={16} color="#856404"
-								style={{ marginTop: 1 }}
-							/>
-							<Text style={s.infoNoteText}>
-								Make sure Bluetooth is ON and your phone is within{" "}
-								<Text style={{ fontFamily: FONT_FAMILY_BOLD }}>5 metres</Text>{" "}
-								of the smart panel, then retry.
-							</Text>
-						</View>
-						<View style={s.btnRow}>
-							<TouchableOpacity style={s.cancelBtn} activeOpacity={0.7} onPress={onCancel}>
-								<Text style={s.cancelText}>Cancel</Text>
-							</TouchableOpacity>
-							<TouchableOpacity style={s.retryBtn} activeOpacity={0.8} onPress={onRetry}>
-								<MaterialCommunityIcons name="refresh" size={18} color="#FFFFFF" />
-								<Text style={s.retryText}>Retry</Text>
-							</TouchableOpacity>
-						</View>
+
+						<TouchableOpacity style={s.retryBtn} activeOpacity={0.8} onPress={onRetry}>
+							<MaterialCommunityIcons name="refresh" size={18} color="#FFFFFF" />
+							<Text style={s.retryText}>Retry</Text>
+						</TouchableOpacity>
 					</Animated.View>
 				</TouchableWithoutFeedback>
 			</View>
@@ -370,7 +470,7 @@ const FailurePopup = ({ visible, onRetry, onCancel, theme, rfFromPx, isTablet })
 	);
 };
 
-// ── Main screen ───────────────────────────────────────────────────────────────
+// ── Main screen ────────────────────────────────────────────────────────────────
 const TroubleShootProgress = (props) => {
 	const navigation = useNavigation();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
@@ -380,132 +480,150 @@ const TroubleShootProgress = (props) => {
 	const serial_no = props?.route?.params?.serial_no;
 	const Access = props?.route?.params?.Access;
 
-	// ── UI state ─────────────────────────────────────────────────────────────
-	const [progress, setProgress] = useState(0);
+	const progressAnim = useRef(new Animated.Value(0)).current;
+
 	const [currentStep, setCurrentStep] = useState(0);
 	const [completedSteps, setCompletedSteps] = useState(new Set());
 	const [dotsCount, setDotsCount] = useState(1);
 	const [successVisible, setSuccessVisible] = useState(false);
 	const [failureVisible, setFailureVisible] = useState(false);
-
-	// retryCount increment re-triggers the main useEffect (restart everything)
 	const [retryCount, setRetryCount] = useState(0);
 
-	// ── Refs ──────────────────────────────────────────────────────────────────
-	const timerRef = useRef(null);
+	const stepTimerRef = useRef(null);
 	const dotsRef = useRef(null);
-	const startTimeRef = useRef(Date.now());
+	const animRef = useRef(null);
 
-	// ── Core effect: runs on mount and on every retry ─────────────────────────
 	useEffect(() => {
 		let isCancelled = false;
 
-		// Reset visual state at start of each run (including retry)
-		setProgress(0);
+		progressAnim.setValue(0);
 		setCurrentStep(0);
 		setCompletedSteps(new Set());
 		setSuccessVisible(false);
 		setFailureVisible(false);
-		startTimeRef.current = Date.now();
 
-		// Flags to synchronise the two async paths (animation + BLE).
-		// Both must complete before we decide the result.
 		const flags = { bleFinished: false, animFinished: false };
 
-		/**
-		 * Called when both paths have finished.
-		 * Mirrors the connection check in routerOptions.onEntering():
-		 *   connectionStatus.get(serial_no) === BLE  →  success
-		 *   otherwise                                 →  failure
-		 */
 		const resolveResult = () => {
 			if (isCancelled) return;
 			const connection = ConnectionHandler.connectionStatus.get(serial_no);
 			const isConnected = connection === BLE;
 			setTimeout(() => {
 				if (isCancelled) return;
-				if (isConnected) {
-					setSuccessVisible(true);
-				} else {
-					setFailureVisible(true);
-				}
+				if (isConnected) setSuccessVisible(true);
+				else setFailureVisible(true);
 			}, 600);
 		};
 
-		// ── Path 1: Actual BLE connection (mirrors AbstractForceConnection) ───
-		// Get the full device object so establishCommunication has BLE_mac etc.
 		const deviceList = getAllDeviceList() || [];
-		const deviceObj =
-			deviceList.find((d) => d?.serial_no === serial_no) ||
-			{ serial_no, BLE_mac: "" }; // safe fallback (empty BLE_mac uses serial_no as identifier)
+		const deviceObj = deviceList.find((d) => d?.serial_no === serial_no) || {
+			serial_no,
+			BLE_mac: "",
+		};
 
 		performBLEConnection(deviceObj).then(() => {
 			flags.bleFinished = true;
 			if (flags.animFinished) resolveResult();
 		});
 
-		// ── Path 2: 30-second visual animation ───────────────────────────────
+		animRef.current = Animated.timing(progressAnim, {
+			toValue: 100,
+			duration: TOTAL_DURATION,
+			useNativeDriver: false,
+		});
+
+		animRef.current.start(({ finished }) => {
+			if (!finished || isCancelled) return;
+			setCurrentStep(-1);
+			setCompletedSteps(new Set(STEPS.map((_, i) => i)));
+			flags.animFinished = true;
+			if (flags.bleFinished) resolveResult();
+		});
+
+		const startTime = Date.now();
+
+		stepTimerRef.current = setInterval(() => {
+			if (isCancelled) {
+				clearInterval(stepTimerRef.current);
+				return;
+			}
+			const elapsed = Date.now() - startTime;
+			if (elapsed >= TOTAL_DURATION) {
+				clearInterval(stepTimerRef.current);
+				return;
+			}
+
+			const stepIndex = Math.min(Math.floor(elapsed / STEP_DURATION), STEP_COUNT - 1);
+
+			setCurrentStep((prev) => {
+				if (prev === stepIndex) return prev;
+				const completed = new Set();
+				for (let i = 0; i < stepIndex; i++) completed.add(i);
+				setCompletedSteps(completed);
+				return stepIndex;
+			});
+		}, 500);
+
 		dotsRef.current = setInterval(() => {
 			setDotsCount((prev) => (prev >= 3 ? 1 : prev + 1));
 		}, 400);
 
-		timerRef.current = setInterval(() => {
-			if (isCancelled) {
-				clearInterval(timerRef.current);
-				clearInterval(dotsRef.current);
-				return;
-			}
-			const elapsed = Date.now() - startTimeRef.current;
-			const rawProgress = Math.min((elapsed / TOTAL_DURATION) * 100, 100);
-			setProgress(rawProgress);
-
-			const stepIndex = Math.min(
-				Math.floor(elapsed / STEP_DURATION),
-				STEP_COUNT - 1,
-			);
-			setCurrentStep(stepIndex);
-
-			const completed = new Set();
-			for (let i = 0; i < stepIndex; i++) completed.add(i);
-			setCompletedSteps(completed);
-
-			if (elapsed >= TOTAL_DURATION) {
-				clearInterval(timerRef.current);
-				clearInterval(dotsRef.current);
-				setProgress(100);
-				setCurrentStep(-1);
-				setCompletedSteps(new Set(STEPS.map((_, i) => i)));
-				flags.animFinished = true;
-				if (flags.bleFinished) resolveResult();
-			}
-		}, 80);
-
 		return () => {
 			isCancelled = true;
-			clearInterval(timerRef.current);
+			animRef.current?.stop();
+			clearInterval(stepTimerRef.current);
 			clearInterval(dotsRef.current);
 		};
 	}, [retryCount]); // eslint-disable-line react-hooks/exhaustive-deps
 
-	// ── Handlers ──────────────────────────────────────────────────────────────
+	const backHandler = async () => {
+		const deviceList = getAllDeviceList() || [];
+		const deviceObj = deviceList.find((d) => d?.serial_no === serial_no) || {
+			serial_no,
+			BLE_mac: "",
+		};
+		AbstractForceServerConnection(deviceObj);
+	};
+
+	const AbstractForceServerConnection = async (deviceObj) => {
+		switch (PRODUCT_TYPE) {
+			case "5":
+				await ConnectionHandler.demolishConnection();
+				await retryDelay(2000);
+				ConnectionHandler.establishCommunication([deviceObj], false);
+				break;
+			default:
+				break;
+		}
+	};
+
+	useEffect(() => {
+		const unsubscribe = navigation.addListener("beforeRemove", backHandler);
+		return unsubscribe;
+	}, []);
+
 	const handleSuccessProceed = () => {
 		setSuccessVisible(false);
 		navigation.navigate("TroubleShootActions", { serial_no, Access });
 	};
 
 	const handleRetry = () => {
-		// Hiding failure popup + incrementing retryCount re-runs the effect above,
-		// which resets all state and starts the BLE + animation from scratch.
 		setFailureVisible(false);
 		setRetryCount((prev) => prev + 1);
 	};
 
 	const handleCancel = () => {
+		const deviceList = getAllDeviceList() || [];
+		const deviceObj = deviceList.find((d) => d?.serial_no === serial_no) || {
+			serial_no,
+			BLE_mac: "",
+		};
+		AbstractForceServerConnection(deviceObj);
 		setFailureVisible(false);
 		navigation.goBack();
 	};
 
-	// ── Styles ────────────────────────────────────────────────────────────────
+	// ── Styles ──────────────────────────────────────────────────────────────────
 	const styles = StyleSheet.create({
 		container: { flex: 1, backgroundColor: theme.colors.background },
 		inner: {
@@ -537,17 +655,17 @@ const TroubleShootProgress = (props) => {
 			flexDirection: "row",
 			alignItems: "center",
 			gap: 10,
-			backgroundColor: theme.colors.surface || "#F5F5F5",
-			borderRadius: 12,
+			backgroundColor: theme.colors.primaryLight,
+			borderRadius: 14,
 			padding: 14,
 			marginTop: hpFromPx(16),
-			borderWidth: 0.5,
-			borderColor: theme.colors.border || "#E0E0E0",
 		},
+		estimatedLabelWrap: { flex: 1 },
 		estimatedLabel: {
 			fontSize: rfFromPx(isTablet ? 11 : 10),
-			color: theme.colors.textSecondary,
+			color: theme.colors.primaryBrand,
 			letterSpacing: 1,
+			fontFamily: FONT_FAMILY_BOLD,
 		},
 		estimatedValue: {
 			fontSize: rfFromPx(isTablet ? 15 : 14),
@@ -561,18 +679,21 @@ const TroubleShootProgress = (props) => {
 			alignItems: "center",
 			gap: 13,
 			padding: 14,
-			borderRadius: 14,
+			borderRadius: 16,
 			borderWidth: 0.5,
-			borderColor: theme.colors.border || "#E0E0E0",
-			backgroundColor: theme.colors.card || theme.colors.surface || "#FFFFFF",
+			borderColor: theme.colors.border,
+			backgroundColor: theme.colors.card1,
 		},
 		stepCardActive: {
-			borderColor: "#C9952A",
-			backgroundColor: "#FFFBF2",
+			borderColor: theme.colors.primaryBrand,
+			backgroundColor: theme.colors.activeCard,
 		},
 		stepIconWrap: {
-			width: 44, height: 44, borderRadius: 12,
-			alignItems: "center", justifyContent: "center",
+			width: 44,
+			height: 44,
+			borderRadius: 12,
+			alignItems: "center",
+			justifyContent: "center",
 		},
 		stepBody: { flex: 1 },
 		stepTitle: {
@@ -589,55 +710,57 @@ const TroubleShootProgress = (props) => {
 		},
 		stepRight: { flexDirection: "row", alignItems: "center", gap: 6 },
 		doneBadge: {
-			flexDirection: "row", alignItems: "center", gap: 4,
-			backgroundColor: "#E1F5EE",
-			borderRadius: 20, paddingVertical: 3, paddingHorizontal: 10,
+			flexDirection: "row",
+			alignItems: "center",
+			gap: 4,
+			backgroundColor: theme.colors.greenLight,
+			borderRadius: 20,
+			paddingVertical: 4,
+			paddingHorizontal: 10,
 		},
 		doneBadgeText: {
 			fontSize: rfFromPx(isTablet ? 12 : 11),
 			fontFamily: FONT_FAMILY_BOLD,
-			color: "#0F6E56",
+			color: theme.colors.green,
 		},
 		dotsText: {
 			fontSize: rfFromPx(isTablet ? 18 : 16),
 			fontFamily: FONT_FAMILY_BOLD,
-			color: "#C9952A",
+			color: theme.colors.primaryBrand,
 			letterSpacing: 2,
 			width: 28,
 		},
 	});
 
-	// ── Step card renderer ────────────────────────────────────────────────────
+	// ── Step card renderer ──────────────────────────────────────────────────────
 	const renderStep = (step, index) => {
 		const isDone = completedSteps.has(index);
 		const isActive = currentStep === index;
 		const isPending = !isDone && !isActive;
 		const dots = ".".repeat(dotsCount);
+		const sc = getStepColors(step.semantic, theme);
 
 		return (
-			<View
-				key={step.id}
-				style={[styles.stepCard, isActive && styles.stepCardActive]}
-			>
+			<View key={step.id} style={[styles.stepCard, isActive && styles.stepCardActive]}>
 				<View
 					style={[
 						styles.stepIconWrap,
 						{
 							backgroundColor: isDone
-								? "#E1F5EE"
+								? theme.colors.greenLight
 								: isPending
-								? theme.colors.surface || "#F0F0F0"
-								: step.iconBg,
+								? theme.colors.card2
+								: sc.iconBg,
 						},
 					]}
 				>
 					{isDone ? (
-						<MaterialCommunityIcons name="check-circle" size={24} color="#0F6E56" />
+						<MaterialCommunityIcons name="check-circle" size={24} color={theme.colors.green} />
 					) : (
 						<MaterialCommunityIcons
 							name={step.icon}
 							size={22}
-							color={isPending ? theme.colors.border || "#C0C0C0" : step.iconColor}
+							color={isPending ? theme.colors.textSecondary : sc.iconColor}
 						/>
 					)}
 				</View>
@@ -661,15 +784,17 @@ const TroubleShootProgress = (props) => {
 		);
 	};
 
-	// ── Render ────────────────────────────────────────────────────────────────
+	// ── Render ──────────────────────────────────────────────────────────────────
 	return (
 		<SafeAreaView style={styles.container}>
 			<HeaderComponent
-				onPressTrigger={() => {}}
+				onPressTrigger={() => {
+					backHandler();
+				}}
 				navigation={navigation}
 				showMenu={false}
 				toggleMenu={() => {}}
-				title="Troubleshoot"
+				title="BLE Troubleshooting"
 				menuItems={[]}
 				showBack={true}
 			/>
@@ -684,7 +809,7 @@ const TroubleShootProgress = (props) => {
 					{/* Circular progress */}
 					<View style={styles.progressWrap}>
 						<CircularProgress
-							progress={progress}
+							progressAnim={progressAnim}
 							theme={theme}
 							rfFromPx={rfFromPx}
 							isTablet={isTablet}
@@ -692,14 +817,16 @@ const TroubleShootProgress = (props) => {
 					</View>
 
 					<Text style={styles.titleText}>Checking Device Connectivity</Text>
-					<Text style={styles.subtitleText}>
-						Verifying Bluetooth and network communication.
-					</Text>
+					<Text style={styles.subtitleText}>Verifying Bluetooth and network communication.</Text>
 
 					{/* Estimated time */}
 					<View style={styles.estimatedCard}>
-						<MaterialCommunityIcons name="clock-outline" size={24} color="#C9952A" />
-						<View>
+						<MaterialCommunityIcons
+							name="clock-outline"
+							size={26}
+							color={theme.colors.primaryBrand}
+						/>
+						<View style={styles.estimatedLabelWrap}>
 							<Text style={styles.estimatedLabel}>ESTIMATED TIME</Text>
 							<Text style={styles.estimatedValue}>Approximately 30 secs</Text>
 						</View>
@@ -712,16 +839,17 @@ const TroubleShootProgress = (props) => {
 				</ScrollView>
 			</View>
 
-			{/* Success sheet — shown when BLE connection established */}
+			{/* Success sheet */}
 			<SuccessPopup
 				visible={successVisible}
+				onClose={() => setSuccessVisible(false)}
 				onProceed={handleSuccessProceed}
 				theme={theme}
 				rfFromPx={rfFromPx}
 				isTablet={isTablet}
 			/>
 
-			{/* Failure sheet — shown when BLE connection could not be established */}
+			{/* Failure sheet */}
 			<FailurePopup
 				visible={failureVisible}
 				onRetry={handleRetry}

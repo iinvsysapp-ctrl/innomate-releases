@@ -29,11 +29,8 @@ const CONNECTIVITY_ITEMS = [
 		title: "Server connectivity issue",
 		desc: "Device cannot reach the cloud server",
 		icon: "server-network-off",
-		iconBg: "#FCEBEB",
-		iconColor: "#A32D2D",
+		semantic: "red",
 		badge: "Action needed",
-		badgeBg: "#FCEBEB",
-		badgeColor: "#791F1F",
 		showBLEPopup: true,
 	},
 	{
@@ -41,8 +38,7 @@ const CONNECTIVITY_ITEMS = [
 		title: "Device offline",
 		desc: "Panel is not syncing with the app",
 		icon: "cloud-off-outline",
-		iconBg: "#E6F1FB",
-		iconColor: "#185FA5",
+		semantic: "blue",
 		badge: null,
 		showBLEPopup: false,
 	},
@@ -54,11 +50,8 @@ const NETWORK_ITEMS = [
 		title: "No internet connection",
 		desc: "Device connected but internet unreachable",
 		icon: "wifi-off",
-		iconBg: "#FAEEDA",
-		iconColor: "#854F0B",
+		semantic: "amber",
 		badge: "Common",
-		badgeBg: "#FAEEDA",
-		badgeColor: "#633806",
 		showBLEPopup: false,
 	},
 	{
@@ -66,8 +59,7 @@ const NETWORK_ITEMS = [
 		title: "Router or Wi-Fi issue",
 		desc: "Cannot connect to router or DHCP failed",
 		icon: "router-wireless",
-		iconBg: "#E1F5EE",
-		iconColor: "#0F6E56",
+		semantic: "green",
 		badge: null,
 		showBLEPopup: false,
 	},
@@ -76,12 +68,46 @@ const NETWORK_ITEMS = [
 		title: "Weak or unstable signal",
 		desc: "Frequent drops or slow Wi-Fi speed",
 		icon: "wifi-strength-2",
-		iconBg: "#FAEEDA",
-		iconColor: "#854F0B",
+		semantic: "amber",
 		badge: null,
 		showBLEPopup: false,
 	},
 ];
+
+// ─── Helper: semantic → theme-aware icon/badge colors ─────────────────────────
+const getSemanticColors = (semantic, theme) => {
+	switch (semantic) {
+		case "red":
+			return {
+				iconBg: theme.colors.redSubtleBg,
+				iconColor: theme.colors.red,
+				badgeBg: theme.colors.redSubtleBg,
+				badgeColor: theme.colors.red,
+			};
+		case "blue":
+			return {
+				iconBg: theme.colors.blueVeryLight,
+				iconColor: theme.colors.blueIcon,
+				badgeBg: theme.colors.blueVeryLight,
+				badgeColor: theme.colors.blueIcon,
+			};
+		case "amber":
+			return {
+				iconBg: theme.colors.primaryLight,
+				iconColor: theme.colors.primaryBrand,
+				badgeBg: theme.colors.primaryLight,
+				badgeColor: theme.colors.primaryBrand,
+			};
+		case "green":
+		default:
+			return {
+				iconBg: theme.colors.greenLight,
+				iconColor: theme.colors.green,
+				badgeBg: theme.colors.greenLight,
+				badgeColor: theme.colors.green,
+			};
+	}
+};
 
 // ─── BLE Info Popup ────────────────────────────────────────────────────────────
 const BLEInfoPopup = ({ visible, onCancel, onProceed, theme, rfFromPx, isTablet }) => {
@@ -107,35 +133,35 @@ const BLEInfoPopup = ({ visible, onCancel, onProceed, theme, rfFromPx, isTablet 
 	const s = StyleSheet.create({
 		overlay: {
 			flex: 1,
-			backgroundColor: "rgba(0,0,0,0.50)",
+			backgroundColor: "rgba(0,0,0,0.55)",
 			justifyContent: "flex-end",
 		},
 		sheet: {
-			backgroundColor: theme.colors.background,
-			borderTopLeftRadius: 24,
-			borderTopRightRadius: 24,
-			paddingBottom: Platform.OS === "ios" ? 36 : 28,
+			backgroundColor: theme.colors.card1,
+			borderTopLeftRadius: 28,
+			borderTopRightRadius: 28,
+			paddingBottom: Platform.OS === "ios" ? 40 : 32,
 		},
 		handle: {
-			width: 36,
+			width: 40,
 			height: 4,
-			backgroundColor: theme.colors.border || "#E0E0E0",
+			backgroundColor: theme.colors.border,
 			borderRadius: 2,
 			alignSelf: "center",
-			marginTop: 12,
+			marginTop: 14,
 		},
 		iconWrap: {
-			width: 64,
-			height: 64,
-			borderRadius: 18,
-			backgroundColor: "#E6F1FB",
+			width: 72,
+			height: 72,
+			borderRadius: 36,
+			backgroundColor: theme.colors.primaryLight,
 			alignItems: "center",
 			justifyContent: "center",
 			alignSelf: "center",
-			marginTop: 22,
+			marginTop: 24,
 		},
 		title: {
-			fontSize: rfFromPx(isTablet ? 20 : 17),
+			fontSize: rfFromPx(isTablet ? 20 : 18),
 			fontFamily: FONT_FAMILY_BOLD,
 			color: theme.colors.text,
 			textAlign: "center",
@@ -148,42 +174,42 @@ const BLEInfoPopup = ({ visible, onCancel, onProceed, theme, rfFromPx, isTablet 
 			textAlign: "center",
 			lineHeight: 20,
 			marginTop: 10,
-			marginHorizontal: 24,
+			marginHorizontal: 28,
 		},
 		infoNote: {
 			flexDirection: "row",
 			gap: 8,
 			alignItems: "flex-start",
 			marginHorizontal: 20,
-			marginTop: 16,
-			backgroundColor: "#E6F1FB",
-			borderRadius: 10,
-			padding: 12,
+			marginTop: 18,
+			backgroundColor: theme.colors.primaryLight,
+			borderRadius: 12,
+			padding: 14,
 		},
 		infoNoteText: {
 			flex: 1,
 			fontSize: rfFromPx(isTablet ? 13 : 12),
-			color: "#0C447C",
+			color: theme.colors.primaryBrand,
 			lineHeight: 18,
 		},
 		infoNoteTextBold: {
 			fontFamily: FONT_FAMILY_BOLD,
-			color: "#0C447C",
+			color: theme.colors.primaryBrand,
 		},
 		btnRow: {
 			flexDirection: "row",
 			gap: 10,
 			marginHorizontal: 20,
-			marginTop: 20,
+			marginTop: 22,
 		},
 		cancelBtn: {
 			flex: 1,
-			paddingVertical: 13,
-			borderRadius: 12,
+			paddingVertical: 14,
+			borderRadius: 30,
 			alignItems: "center",
 			justifyContent: "center",
-			borderWidth: 0.5,
-			borderColor: theme.colors.border || "#E0E0E0",
+			borderWidth: 1,
+			borderColor: theme.colors.border,
 		},
 		cancelText: {
 			fontSize: rfFromPx(isTablet ? 15 : 14),
@@ -192,18 +218,18 @@ const BLEInfoPopup = ({ visible, onCancel, onProceed, theme, rfFromPx, isTablet 
 		},
 		proceedBtn: {
 			flex: 2,
-			paddingVertical: 13,
-			borderRadius: 12,
+			paddingVertical: 14,
+			borderRadius: 30,
 			flexDirection: "row",
 			alignItems: "center",
 			justifyContent: "center",
 			gap: 8,
-			backgroundColor: "#185FA5",
+			backgroundColor: theme.colors.primaryBrand,
 		},
 		proceedText: {
 			fontSize: rfFromPx(isTablet ? 15 : 14),
 			fontFamily: FONT_FAMILY_BOLD,
-			color: "#E6F1FB",
+			color: "#FFFFFF",
 		},
 	});
 
@@ -223,7 +249,11 @@ const BLEInfoPopup = ({ visible, onCancel, onProceed, theme, rfFromPx, isTablet 
 
 							{/* Icon */}
 							<View style={s.iconWrap}>
-								<MaterialCommunityIcons name="bluetooth" size={32} color="#185FA5" />
+								<MaterialCommunityIcons
+									name="bluetooth"
+									size={34}
+									color={theme.colors.primaryBrand}
+								/>
 							</View>
 
 							{/* Title */}
@@ -240,14 +270,14 @@ const BLEInfoPopup = ({ visible, onCancel, onProceed, theme, rfFromPx, isTablet 
 								<MaterialCommunityIcons
 									name="information-outline"
 									size={16}
-									color="#185FA5"
+									color={theme.colors.primaryBrand}
 									style={{ marginTop: 1 }}
 								/>
 								<Text style={s.infoNoteText}>
 									If Bluetooth is not enabled,{" "}
 									<Text style={s.infoNoteTextBold}>it will be turned on automatically</Text> when you
-									tap Proceed. Keep your phone within <Text style={s.infoNoteTextBold}>5 metres</Text>{" "}
-									of the smart panel.
+									tap Proceed. Keep your phone within{" "}
+									<Text style={s.infoNoteTextBold}>5 metres</Text> of the smart panel.
 								</Text>
 							</View>
 
@@ -258,7 +288,7 @@ const BLEInfoPopup = ({ visible, onCancel, onProceed, theme, rfFromPx, isTablet 
 								</TouchableOpacity>
 
 								<TouchableOpacity style={s.proceedBtn} activeOpacity={0.8} onPress={onProceed}>
-									<MaterialCommunityIcons name="bluetooth" size={18} color="#E6F1FB" />
+									<MaterialCommunityIcons name="bluetooth" size={18} color="#FFFFFF" />
 									<Text style={s.proceedText}>Proceed</Text>
 								</TouchableOpacity>
 							</View>
@@ -282,7 +312,6 @@ const TroubleShootIndex = (props) => {
 
 	const [blePopupVisible, setBlePopupVisible] = useState(false);
 
-	// ── Called when user taps Proceed ──────────────────────────────────────────
 	const handleProceed = () => {
 		setBlePopupVisible(false);
 		navigation.navigate("TroubleShootProgress", { serial_no, Access });
@@ -292,7 +321,6 @@ const TroubleShootIndex = (props) => {
 		if (item.showBLEPopup) {
 			setBlePopupVisible(true);
 		}
-		// add other item navigation here if needed
 	};
 
 	const styles = StyleSheet.create({
@@ -313,33 +341,32 @@ const TroubleShootIndex = (props) => {
 			flexDirection: "row",
 			alignItems: "flex-start",
 			gap: 10,
-			backgroundColor: theme.colors.surface || "#F5F5F5",
-			borderRadius: 12,
-			padding: 12,
+			backgroundColor: theme.colors.primaryLight,
+			borderRadius: 14,
+			padding: 14,
 			marginTop: hpFromPx(MARGIN),
-			marginBottom: hpFromPx(20),
-			borderWidth: 0.5,
-			borderColor: theme.colors.border || "#E0E0E0",
+			marginBottom: hpFromPx(24),
 		},
 		infoBannerText: {
 			flex: 1,
-			fontSize: rfFromPx(isTablet ? 15 : 12),
+			fontSize: rfFromPx(isTablet ? 14 : 13),
 			color: theme.colors.textSecondary,
-			lineHeight: 18,
+			lineHeight: 20,
 		},
 		sectionLabel: {
-			fontSize: rfFromPx(isTablet ? 18 : 13),
+			fontSize: rfFromPx(isTablet ? 13 : 11),
 			fontFamily: FONT_FAMILY_BOLD,
 			color: theme.colors.textSecondary,
+			letterSpacing: 0.8,
 			marginBottom: hpFromPx(10),
 		},
 		cardGroup: {
-			backgroundColor: theme.colors.card || theme.colors.surface || "#FFFFFF",
-			borderRadius: 14,
+			backgroundColor: theme.colors.card1,
+			borderRadius: 16,
 			borderWidth: 0.5,
-			borderColor: theme.colors.border || "#E0E0E0",
+			borderColor: theme.colors.border,
 			overflow: "hidden",
-			marginBottom: hpFromPx(20),
+			marginBottom: hpFromPx(24),
 		},
 		item: {
 			flexDirection: "row",
@@ -350,24 +377,24 @@ const TroubleShootIndex = (props) => {
 		},
 		itemBorder: {
 			borderBottomWidth: 0.5,
-			borderBottomColor: theme.colors.border || "#E0E0E0",
+			borderBottomColor: theme.colors.border,
 		},
 		itemIcon: {
-			width: 40,
-			height: 40,
-			borderRadius: 11,
+			width: 44,
+			height: 44,
+			borderRadius: 12,
 			alignItems: "center",
 			justifyContent: "center",
 		},
 		itemBody: { flex: 1 },
 		itemTitle: {
-			fontSize: rfFromPx(isTablet ? 17 : 14),
+			fontSize: rfFromPx(isTablet ? 16 : 14),
 			fontFamily: FONT_FAMILY_BOLD,
 			color: theme.colors.text,
-			marginBottom: 2,
+			marginBottom: 3,
 		},
 		itemDesc: {
-			fontSize: rfFromPx(isTablet ? 14 : 12),
+			fontSize: rfFromPx(isTablet ? 13 : 12),
 			color: theme.colors.textSecondary,
 			lineHeight: 17,
 		},
@@ -378,44 +405,47 @@ const TroubleShootIndex = (props) => {
 		},
 		badge: {
 			borderRadius: 20,
-			paddingVertical: 2,
-			paddingHorizontal: 8,
+			paddingVertical: 3,
+			paddingHorizontal: 10,
 		},
 		badgeText: {
-			fontSize: rfFromPx(isTablet ? 12 : 10),
+			fontSize: rfFromPx(isTablet ? 11 : 10),
 			fontFamily: FONT_FAMILY_BOLD,
 		},
 	});
 
 	const renderGroup = (items) =>
-		items.map((item, index) => (
-			<TouchableOpacity
-				key={item.id}
-				activeOpacity={0.7}
-				onPress={() => handleItemPress(item)}
-				style={[styles.item, index < items.length - 1 && styles.itemBorder]}
-			>
-				<View style={[styles.itemIcon, { backgroundColor: item.iconBg }]}>
-					<MaterialCommunityIcons name={item.icon} size={22} color={item.iconColor} />
-				</View>
-				<View style={styles.itemBody}>
-					<Text style={styles.itemTitle}>{item.title}</Text>
-					<Text style={styles.itemDesc}>{item.desc}</Text>
-				</View>
-				<View style={styles.itemRight}>
-					{item.badge && (
-						<View style={[styles.badge, { backgroundColor: item.badgeBg }]}>
-							<Text style={[styles.badgeText, { color: item.badgeColor }]}>{item.badge}</Text>
-						</View>
-					)}
-					<MaterialCommunityIcons
-						name="chevron-right"
-						size={20}
-						color={theme.colors.textSecondary}
-					/>
-				</View>
-			</TouchableOpacity>
-		));
+		items.map((item, index) => {
+			const sc = getSemanticColors(item.semantic, theme);
+			return (
+				<TouchableOpacity
+					key={item.id}
+					activeOpacity={0.7}
+					onPress={() => handleItemPress(item)}
+					style={[styles.item, index < items.length - 1 && styles.itemBorder]}
+				>
+					<View style={[styles.itemIcon, { backgroundColor: sc.iconBg }]}>
+						<MaterialCommunityIcons name={item.icon} size={22} color={sc.iconColor} />
+					</View>
+					<View style={styles.itemBody}>
+						<Text style={styles.itemTitle}>{item.title}</Text>
+						<Text style={styles.itemDesc}>{item.desc}</Text>
+					</View>
+					<View style={styles.itemRight}>
+						{item.badge && (
+							<View style={[styles.badge, { backgroundColor: sc.badgeBg }]}>
+								<Text style={[styles.badgeText, { color: sc.badgeColor }]}>{item.badge}</Text>
+							</View>
+						)}
+						<MaterialCommunityIcons
+							name="chevron-right"
+							size={20}
+							color={theme.colors.textSecondary}
+						/>
+					</View>
+				</TouchableOpacity>
+			);
+		});
 
 	return (
 		<SafeAreaView style={styles.container}>
@@ -424,7 +454,7 @@ const TroubleShootIndex = (props) => {
 				navigation={navigation}
 				showMenu={false}
 				toggleMenu={() => {}}
-				title="Troubleshoot"
+				title="Troubleshooting"
 				menuItems={[]}
 				showBack={true}
 			/>
@@ -436,21 +466,23 @@ const TroubleShootIndex = (props) => {
 					style={{ flex: 1 }}
 					contentContainerStyle={styles.content}
 				>
+					{/* Info banner */}
 					<View style={styles.infoBanner}>
 						<MaterialCommunityIcons
 							name="information-outline"
 							size={18}
-							color={theme.colors.textSecondary}
+							color={theme.colors.primaryBrand}
+							style={{ marginTop: 1 }}
 						/>
 						<Text style={styles.infoBannerText}>
 							Select an issue below. The app will guide you step by step to restore your smart panel.
 						</Text>
 					</View>
 
-					<Text style={styles.sectionLabel}>Connectivity</Text>
+					<Text style={styles.sectionLabel}>CONNECTIVITY</Text>
 					<View style={styles.cardGroup}>{renderGroup(CONNECTIVITY_ITEMS)}</View>
 
-					<Text style={styles.sectionLabel}>Network</Text>
+					<Text style={styles.sectionLabel}>NETWORK</Text>
 					<View style={styles.cardGroup}>{renderGroup(NETWORK_ITEMS)}</View>
 				</ScrollView>
 			</View>
