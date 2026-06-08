@@ -160,10 +160,12 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 			});
 
 			toastShow(response?.message || response?.data?.message || "Access removed successfully");
-			setShowRemoveAlert(false);
+
 			setSelectedLocationForRemove(null);
 		} catch (error) {
 			// toastShow(error?.message || "Failed to remove access");
+		} finally {
+			setShowRemoveAlert(false);
 		}
 	};
 
