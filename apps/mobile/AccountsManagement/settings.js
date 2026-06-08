@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View, TouchableOpacity, Image, Appearance } from "react-native";
 
 import { useDispatch, useSelector } from "react-redux";
@@ -24,6 +24,8 @@ import {
 	clearProfileInfo,
 	setIsOnboarding,
 	apiService,
+	NetworkErrorScreen,
+	saveConsole,
 } from "@packages/shared";
 import { AuthContext } from "../Store/context";
 import { getFirstLetter } from "./Config/Config";
@@ -63,6 +65,7 @@ const Setting_Screen = ({ navigation }) => {
 	const [loader, setLoader] = useState(false);
 	const [themePreference, setThemePreference] = useState("auto");
 	const { theme, mode, setMode } = useTheme();
+	const [error, setError] = useState(null);
 
 	const normalizeThemePreference = (value) => {
 		if (value == "light" || value == "dark" || value == "auto") return value;
@@ -152,43 +155,6 @@ const Setting_Screen = ({ navigation }) => {
 
 	const [menuItems, setMenuItems] = useState(CONSOLE ? baseMenuItems_Dev : baseMenuItems_Prod);
 
-	useFocusEffect(
-		useCallback(() => {
-			getHierarchyFunc();
-		}, []),
-	);
-
-	const getHierarchyFunc = async () => {
-		setLoader(true);
-		var payload = {
-			url: SUB_URL.GET_HIERARCHY,
-			method: "get",
-		};
-		const response = await apiService(payload);
-
-		if (response?.status >= 200 && response?.status <= 299) {
-			if (response?.data?.hierarchy_level?.length === 0) {
-				setMenuItems((prev) => {
-					const alreadyAdded = prev.some((item) => item.key === "hierarchy");
-					if (alreadyAdded) return prev;
-
-					return [
-						{
-							key: "hierarchy",
-							label: "Hierarchy",
-							icon: <HierarchyIcon />,
-							showArrow: true,
-						},
-						...prev,
-					];
-				});
-			} else {
-				setMenuItems(CONSOLE ? baseMenuItems_Dev : baseMenuItems_Prod);
-			}
-		}
-		setLoader(false);
-	};
-
 	const navigateFun = (key) => {
 		if (key === "logout") {
 			setShowAlert(true);
@@ -242,62 +208,73 @@ const Setting_Screen = ({ navigation }) => {
 	};
 
 	const handleDisconnect = async () => {
-		// Add your disconnect logic here
+		try {
+			const SessionId = await storage.getItem("session_id");
 
-		const SessionId = await storage.getItem("session_id");
+			var payload = {
+				url: SUB_URL.LOGOUT_SESSION(SessionId),
+				method: "get",
+			};
+			const response = await apiService(payload);
 
-		var payload = {
-			url: SUB_URL.LOGOUT_SESSION(SessionId),
-			method: "get",
-		};
-		const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				//    reducerDispatch(profileInfoAction(response.data.user));
 
-		if (response?.status >= 200 && response?.status <= 299) {
-			//    reducerDispatch(profileInfoAction(response.data.user));
+				signOut();
+				reducerDispatch(clearProfileInfo());
+				reducerDispatch(removeUserToken());
+				removeAsyncStorage(["SCREEN_SHARED"]);
+				reducerDispatch(clearShareScreen());
+				await storage.multiRemove([
+					"userToken",
+					"session_id",
+					USERID,
+					"socket_id",
+					"app",
+					"user_id",
+				]);
+			}
+		} catch (error) {
+			saveConsole("Error handleDisconnect", error);
+		} finally {
 			setShowAlert(false);
-			signOut();
-			reducerDispatch(clearProfileInfo());
-			reducerDispatch(removeUserToken());
-			removeAsyncStorage(["SCREEN_SHARED"]);
-			reducerDispatch(clearShareScreen());
-			await storage.multiRemove([
-				"userToken",
-				"session_id",
-				USERID,
-				"socket_id",
-				"app",
-				"user_id",
-			]);
 		}
 	};
-
 	const getProfileApi = async () => {
 		const storedTheme = normalizeThemePreference(await storage.getItem("appTheme"));
 		const profileThemeValue = preferenceToProfileCode(storedTheme);
 		setThemePreference(storedTheme);
+		try {
+			var payload = {
+				url: SUB_URL.PROFILE,
+				method: "get",
+			};
 
-		var payload = {
-			url: SUB_URL.PROFILE,
-			method: "get",
-		};
+			const response = await apiService(payload);
 
-		const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				var tempProfileData = response.data.data;
 
-		if (response?.status >= 200 && response?.status <= 299) {
-			var tempProfileData = response.data.user;
-
-			reducerDispatch(setProfileInfo(tempProfileData));
-		} else {
-			reducerDispatch(setProfileInfo({ app_theme: profileThemeValue }));
+				reducerDispatch(setProfileInfo(tempProfileData));
+			} else {
+				reducerDispatch(setProfileInfo({ app_theme: profileThemeValue }));
+			}
+		} catch (error) {
+			setError(error);
 		}
 	};
-
-	//  useFocusEffect(() => {
-
-	//  }, []);
+	const fetchSettingsData = async () => {
+		setError(null);
+		setLoader(true);
+		try {
+			await getProfileApi();
+		} finally {
+			setLoader(false);
+		}
+	};
 	useFocusEffect(
 		useCallback(() => {
-			getProfileApi();
+			fetchSettingsData();
 		}, []),
 	);
 	// const updateTheme = (res) => {
@@ -436,7 +413,13 @@ const Setting_Screen = ({ navigation }) => {
 			{loader ? (
 				<SkeletonLoader type={"settings"} itemCount={menuItems?.length} />
 			) : (
-				<>
+				<NetworkErrorScreen
+					loading={false}
+					error={error}
+					onRetry={fetchSettingsData}
+					theme={theme}
+					{...elementProps("SettingScreen_NetworkError")}
+				>
 					<ScrollView
 						showsVerticalScrollIndicator={false}
 						contentContainerStyle={styles.menuScrollContent}
@@ -585,7 +568,7 @@ const Setting_Screen = ({ navigation }) => {
 					<Text style={[styles.versionText, { color: app_theme.text }]}>
 						App Version : {appVersion}
 					</Text>
-				</>
+				</NetworkErrorScreen>
 			)}
 		</View>
 	);

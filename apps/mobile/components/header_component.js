@@ -17,6 +17,7 @@ const HeaderComponent = ({
 	menuAvailable = true,
 	menuItems = [],
 	showBack = true,
+	error = null,
 }) => {
 	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
@@ -115,23 +116,26 @@ const HeaderComponent = ({
 				</View>
 
 				{/* RIGHT — Menu */}
-				<View style={styles.right}>
-					{menuAvailable && menuItems.length > 0 && (
-						<TouchableOpacity
-							{...elementProps("HeaderComponent_OpenMenu_Button")}
-							ref={menuIconRef}
-							onPress={openMenu}
-							hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-						>
-							{menuIcon ? (
-								<MenuIconComponent color={theme.colors.text} />
-							) : (
-								<MenuIconSVG color={theme.colors.text} />
-							)}
-						</TouchableOpacity>
-					)}
-					{Component ? <Component /> : null}
-				</View>
+
+				{error == null && (
+					<View style={styles.right}>
+						{menuAvailable && menuItems.length > 0 && (
+							<TouchableOpacity
+								{...elementProps("HeaderComponent_OpenMenu_Button")}
+								ref={menuIconRef}
+								onPress={openMenu}
+								hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+							>
+								{menuIcon ? (
+									<MenuIconComponent color={theme.colors.text} />
+								) : (
+									<MenuIconSVG color={theme.colors.text} />
+								)}
+							</TouchableOpacity>
+						)}
+						{Component ? <Component /> : null}
+					</View>
+				)}
 			</View>
 
 			{/* ── Global Menu Modal ───────────────────────────── */}

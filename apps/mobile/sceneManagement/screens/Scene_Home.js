@@ -1,4 +1,11 @@
-import { sceneListCreation, useTheme, elementProps, getAllScene } from "@packages/shared";
+import {
+	sceneListCreation,
+	useTheme,
+	elementProps,
+	getAllScene,
+	NetworkErrorScreen,
+	useNetworkFetch,
+} from "@packages/shared";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import {
 	StyleSheet,
@@ -360,7 +367,6 @@ const MenuObj = [{ label: "edit", icon: EditIconSVG }];
 const Scene_Home = () => {
 	const [showMenu, setShowMenu] = useState(false);
 	const [scenes, setScenes] = useState([]);
-	const [loading, setLoading] = useState(true);
 	const [editMode, setEditMode] = useState(false);
 	const [selectedIds, setSelectedIds] = useState([]);
 	const [selectAll, setSelectAll] = useState(false);
@@ -368,6 +374,7 @@ const Scene_Home = () => {
 	const userDetails = useSelector((state) => state.user_state.profileInfo);
 
 	const shimmerAnim = useRef(new Animated.Value(0)).current;
+	const firstFocus = useRef(true);
 	const navigation = useNavigation();
 	const dispatch = useDispatch();
 	const { theme } = useTheme();
@@ -394,23 +401,24 @@ const Scene_Home = () => {
 		return () => loop.stop();
 	}, [shimmerAnim]);
 
-	// Fetch scenes
+	// fetchData only calls this page's API — hook owns loading/error/retry
+	const fetchData = useCallback(async () => {
+		const result = await getAllScene();
+		setScenes(result ?? []);
+	}, []);
+
+	const { loading, error, retry } = useNetworkFetch(fetchData, []);
+
+	// Re-fetch when navigating back to this screen; skip the initial focus
+	// so mount fetch and focus fetch don't both fire on first render
 	useFocusEffect(
 		useCallback(() => {
-			const getSceneList = async () => {
-				try {
-					const result = await getAllScene();
-					setScenes(result ?? []);
-				} catch (error) {
-					console.error("Error fetching scene list:", error);
-					setScenes([]);
-				} finally {
-					setLoading(false);
-				}
-			};
-
-			getSceneList();
-		}, []),
+			if (firstFocus.current) {
+				firstFocus.current = false;
+				return;
+			}
+			retry();
+		}, [retry]),
 	);
 
 	const handleNavigateMenu = (index) => {
@@ -536,68 +544,73 @@ const Scene_Home = () => {
 				</View>
 			)}
 
-			{!loading && scenes.length === 0 && (
-				<EmptyState
+			{!loading && (
+				<NetworkErrorScreen
+					loading={false}
+					error={error}
+					onRetry={retry}
 					theme={theme}
-					onCreatePress={() => navigation.navigate("createScene", { mode: "create" })}
-				/>
-			)}
+					style={{ flex: 1 }}
+				>
+					{scenes.length === 0 ? (
+						<EmptyState
+							theme={theme}
+							onCreatePress={() => navigation.navigate("createScene", { mode: "create" })}
+						/>
+					) : (
+						<>
+							{editMode && (
+								<View style={styles.selectAllRow}>
+									<TouchableOpacity onPress={handleSelectAll}>
+										<Text style={styles.selectAllText}>{selectAll ? "Deselect All" : "Select All"}</Text>
+									</TouchableOpacity>
+								</View>
+							)}
 
-			{!loading && scenes.length > 0 && (
-				<>
-					{editMode && (
-						<View style={styles.selectAllRow}>
-							<TouchableOpacity
-								{...elementProps("SceneHome_SelectAll_Button")}
-								onPress={handleSelectAll}
-							>
-								<Text style={styles.selectAllText}>{selectAll ? "Deselect All" : "Select All"}</Text>
-							</TouchableOpacity>
-						</View>
-					)}
-
-					<FlatList
-						data={scenes}
-						keyExtractor={(item) => item._id}
-						contentContainerStyle={styles.listContainer}
-						renderItem={({ item }) => (
-							<SceneCard
-								item={item}
-								editMode={editMode}
-								selected={selectedIds.includes(item._id)}
-								onToggleSelect={handleToggleSelect}
-								onStartPress={handleStartPress}
-								isTriggering={triggeringSceneId === item._id}
-								navigation={navigation}
-								theme={theme}
+							<FlatList
+								data={scenes}
+								keyExtractor={(item) => item._id}
+								contentContainerStyle={styles.listContainer}
+								renderItem={({ item }) => (
+									<SceneCard
+										item={item}
+										editMode={editMode}
+										selected={selectedIds.includes(item._id)}
+										onToggleSelect={handleToggleSelect}
+										onStartPress={handleStartPress}
+										isTriggering={triggeringSceneId === item._id}
+										navigation={navigation}
+										theme={theme}
+									/>
+								)}
+								showsVerticalScrollIndicator={false}
 							/>
-						)}
-						showsVerticalScrollIndicator={false}
-					/>
 
-					<View style={styles.footer}>
-						{editMode ? (
-							<TouchableOpacity
-								{...elementProps("SceneHome_DeleteSelected_Button")}
-								style={[styles.deleteBtn, { backgroundColor: theme.colors.primaryBrand }]}
-								onPress={handleDeleteSelected}
-								disabled={selectedIds.length === 0}
-								activeOpacity={0.85}
-							>
-								<Text style={[styles.deleteBtnText]}>Delete Selected</Text>
-							</TouchableOpacity>
-						) : (
-							<TouchableOpacity
-								{...elementProps("SceneHome_createScene_Button")}
-								style={[styles.addBtn, { backgroundColor: theme.colors.primaryBrand }]}
-								onPress={() => navigation.navigate("createScene", { mode: "create" })}
-								activeOpacity={0.85}
-							>
-								<Text style={[styles.addBtnText]}>Add Scenes</Text>
-							</TouchableOpacity>
-						)}
-					</View>
-				</>
+							<View style={styles.footer}>
+								{editMode ? (
+									<TouchableOpacity
+										{...elementProps("SceneHome_DeleteSelected_Button")}
+										style={[styles.deleteBtn, { backgroundColor: theme.colors.primaryBrand }]}
+										onPress={handleDeleteSelected}
+										disabled={selectedIds.length === 0}
+										activeOpacity={0.85}
+									>
+										<Text style={[styles.deleteBtnText]}>Delete Selected</Text>
+									</TouchableOpacity>
+								) : (
+									<TouchableOpacity
+										{...elementProps("SceneHome_createScene_Button")}
+										style={[styles.addBtn, { backgroundColor: theme.colors.primaryBrand }]}
+										onPress={() => navigation.navigate("createScene", { mode: "create" })}
+										activeOpacity={0.85}
+									>
+										<Text style={[styles.addBtnText]}>Add Scenes</Text>
+									</TouchableOpacity>
+								)}
+							</View>
+						</>
+					)}
+				</NetworkErrorScreen>
 			)}
 		</View>
 	);
