@@ -7,10 +7,12 @@ import {
 	CONSOLE_MODE,
 	DEFAULT_LIGHT_DIMMER,
 	DEVICE_TYPE,
+	ENERGY_ID_PARAM,
 	LIGHT_DIMMER,
 	LOG_TYPE,
 	MODULE_NUMBER,
 	SWITCH_TYPE,
+	THREEPHASE_ENRGY_ID_PARAM,
 } from "../commonConfiguration/commonConstants";
 import { DialogService } from "../commonDialogService";
 import {
@@ -49,6 +51,7 @@ import {
 	queryThermoSettings,
 	offline_msg_info_json,
 	panelSetMsg,
+	queryPeriodic,
 } from "./functionJson";
 
 var LoaderSettimeoutObject = {};
@@ -1235,6 +1238,26 @@ const SWITCH_TYPE_MAP = {
 
 const getRequiredSwitchTypes = (type) => SWITCH_TYPE_MAP[type] ?? null;
 
+const queryMetricsData = async (enrg_id, serial_no, node_type = 1, productId) => {
+	try {
+		let enrg_desired_ID =
+			productId == "6" || productId == "1"
+				? 1
+				: node_type == 4
+					? THREEPHASE_ENRGY_ID_PARAM[enrg_id] || THREEPHASE_ENRGY_ID_PARAM[1]
+					: ENERGY_ID_PARAM[enrg_id] || ENERGY_ID_PARAM[0];
+		const { frame, trancact, data } = await queryPeriodic(enrg_desired_ID, productId);
+
+		sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 47, trancact, data);
+	} catch (error) {
+		saveConsole(
+			"queryMetricsData Error",
+			{ enrg_id, serial_no, node_type, error: error },
+			"",
+			"",
+		);
+	}
+};
 export {
 	PanelInfoUpdate,
 	deviceLoadingControl_Panel,
@@ -1251,4 +1274,5 @@ export {
 	offline_index_sync_wait1,
 	getFilteredSwitchType,
 	getRequiredSwitchTypes,
+	queryMetricsData,
 };
