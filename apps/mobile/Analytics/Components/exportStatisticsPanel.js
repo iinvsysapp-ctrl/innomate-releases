@@ -19,7 +19,7 @@ import StatisticsTabSelector from "./statisticsTabSelector";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import { rfFromPx } from "../../config/responsiveConvert";
 import { ViewAllDrawer } from "../../components/user-share/SelectedDevicesPanel";
-import { ENERGY, elementProps } from "@packages/shared";
+import { ENERGY, elementProps, getDayEndEpoch } from "@packages/shared";
 
 // ─── Device Badge Row ─────────────────────────────────────────────────────────
 function DeviceBadgeRow({ device, onRemove, theme }) {
@@ -123,9 +123,7 @@ export default function ExportStatisticsPanel({
 			resolvedFrom = new Date(fromDate.getFullYear(), fromDate.getMonth(), 1);
 
 			const lastDayOfMonth = new Date(toDate.getFullYear(), toDate.getMonth() + 1, 0);
-			const today = new Date();
-			today.setHours(23, 59, 59, 999); // include full today
-
+			const today = getDayEndEpoch(Date.now(), deviceTimeZone?.timezone);
 			// Cap to today if the selected to-month is the current month
 			resolvedTo = lastDayOfMonth > today ? today : lastDayOfMonth;
 		}
@@ -269,7 +267,11 @@ export default function ExportStatisticsPanel({
 										? new Date(deviceTimeZone.installationEpoch)
 										: undefined
 								}
-								maxDate={new Date()}
+								maxDate={
+									new Date(
+										new Date().toLocaleDateString("en-CA", { timeZone: deviceTimeZone?.timezone }),
+									)
+								}
 								theme={theme}
 							/>
 						</View>
@@ -288,7 +290,11 @@ export default function ExportStatisticsPanel({
 								placeholder={intervalMode === "month" ? "End month" : "End date"}
 								intervalMode={intervalMode}
 								minDate={fromDate || undefined}
-								maxDate={new Date()}
+								maxDate={
+									new Date(
+										new Date().toLocaleDateString("en-CA", { timeZone: deviceTimeZone?.timezone }),
+									)
+								}
 								theme={theme}
 							/>
 						</View>
