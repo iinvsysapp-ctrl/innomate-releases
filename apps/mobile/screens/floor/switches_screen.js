@@ -50,6 +50,7 @@ import {
 	removeOnOff,
 	resetConnection,
 	saveConsole,
+	queryMetricsData,
 } from "@packages/shared";
 import {
 	binVersionNewAllUpdate,
@@ -141,29 +142,29 @@ const Switches_Screen = (props) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
-	const fetchAndSendData = async (enrg_id, serial_no, node_type = 1) => {
-		try {
-			let enrg_desired_ID =
-				product_id == "6" || product_id == "1"
-					? 1
-					: node_type == 4
-					? threePhase_energy_id_Param[enrg_id] || threePhase_energy_id_Param[1]
-					: energy_id_Param[enrg_id] || energy_id_Param[0];
-			const { frame, trancact, data } = await queryPeriodic(
-				enrg_desired_ID,
-				product_id,
-				node_type,
-			);
-			sendMessage(frame, serial_no, undefined, undefined, undefined, 47, trancact, data);
-		} catch (error) {
-			saveConsole(
-				"fetchAndSendData Error",
-				{ enrg_id, serial_no, node_type, error: error.message },
-				"",
-				"",
-			);
-		}
-	};
+	// const fetchAndSendData = async (enrg_id, serial_no, node_type = 1) => {
+	// 	try {
+	// 		let enrg_desired_ID =
+	// 			product_id == "6" || product_id == "1"
+	// 				? 1
+	// 				: node_type == 4
+	// 				? threePhase_energy_id_Param[enrg_id] || threePhase_energy_id_Param[1]
+	// 				: energy_id_Param[enrg_id] || energy_id_Param[0];
+	// 		const { frame, trancact, data } = await queryPeriodic(
+	// 			enrg_desired_ID,
+	// 			product_id,
+	// 			node_type,
+	// 		);
+	// 		sendMessage(frame, serial_no, undefined, undefined, undefined, 47, trancact, data);
+	// 	} catch (error) {
+	// 		saveConsole(
+	// 			"fetchAndSendData Error",
+	// 			{ enrg_id, serial_no, node_type, error: error.message },
+	// 			"",
+	// 			"",
+	// 		);
+	// 	}
+	// };
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);
 
@@ -183,8 +184,7 @@ const Switches_Screen = (props) => {
 			if (deviceSettings?.periodic_on_off) {
 				const panelInfo = store.getState().deviceDetails_state?.panel_info?.[serial_no];
 				const node_type = panelInfo?.node_type ?? 1;
-
-				fetchAndSendData(item.enrg_id, serial_no, node_type);
+				queryMetricsData(item.enrg_id, serial_no, node_type, product_id);
 			}
 			const timeZoneInfo = await getDeviceInstallation(listofSwithces[0]?.device_Id);
 			navigation.navigate("Scheduler", {
