@@ -176,6 +176,14 @@ export const updateAlertAPI = (alert_id) =>
 		skipToast: true,
 	});
 
+export const getUnackCountAPI = (signal) =>
+	apiService({
+		method: "get",
+		url: DASHBOARD_SUB_URL.ALERTS_UNACK_COUNT,
+		signal,
+		skipToast: true,
+	});
+
 export const getDeviceMonitoringAPI = (payload, signal) =>
 	apiService({
 		method: "post",

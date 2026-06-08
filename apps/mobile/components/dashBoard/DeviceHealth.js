@@ -17,9 +17,9 @@ import useTooltipState from "../../hooks/useTooltipState";
 
 // ─── Build health items (same logic as web) ──────────────────────────────────
 const buildHealthItems = ({ overview, deviceHealth, powerChart, alerts, deviceMonitoring }) => {
-	// Needs attention = unacknowledged alerts
+	// Needs attention — prefer server-side total from deviceHealth batch, fall back to local filter
 	const unackedAlerts  = (alerts?.alerts ?? []).filter((a) => !a.acknowledged);
-	const unackedCount   = unackedAlerts.length;
+	const unackedCount   = deviceHealth?.unacknowledgedCount ?? unackedAlerts.length;
 	const voltageAlerts  = unackedAlerts.filter((a) => ["high_voltage","low_voltage"].includes(a.label)).length;
 	const currentAlerts  = unackedAlerts.filter((a) => ["high_current","low_current"].includes(a.label)).length;
 	const criticalAlerts = unackedAlerts.filter((a) => a.label === "device_downtime").length;

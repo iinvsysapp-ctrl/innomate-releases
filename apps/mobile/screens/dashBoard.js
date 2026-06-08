@@ -24,7 +24,6 @@ import {
 	useTheme,
 	elementProps,
 	updateAlert,
-	getUnackCountAPI,
 	DialogService,
 	getUserInfo,
 	setProfileInfo,
@@ -80,7 +79,6 @@ export default function DashboardScreen({ navigation }) {
 	const userState = useSelector((state) => state.user_state);
 	const [acknowledging, setAcknowledging] = useState(null);
 	const [costSheetOpen, setCostSheetOpen] = useState(false);
-	const [unackCount, setUnackCount] = useState(0);
 
 	// ── New dashboard data ──────────────────────────────────────────────────────
 	const profile = useSelector((s) => s.user_state.profileInfo);
@@ -243,20 +241,10 @@ export default function DashboardScreen({ navigation }) {
 		}
 	});
 
-	const fetchUnackCount = useCallback(async () => {
-		try {
-			const res = await getUnackCountAPI();
-			if (res?.status >= 200 && res?.status <= 299) {
-				setUnackCount(res.data?.data?.unacknowledged_count ?? 0);
-			}
-		} catch {}
-	}, []);
-
 	useFocusEffect(
 		useCallback(() => {
 			fetchUserDetails();
-			fetchUnackCount();
-		}, [reducerDispatch, setProfileInfo, fetchUnackCount]),
+		}, [reducerDispatch, setProfileInfo]),
 	);
 
 	return (
@@ -296,7 +284,7 @@ export default function DashboardScreen({ navigation }) {
 					alertsData={data?.alerts}
 					onAcknowledge={handleAcknowledge}
 					acknowledging={acknowledging}
-					unackCount={unackCount}
+					unackCount={data?.deviceHealth?.unacknowledgedCount ?? 0}
 				/>
 				<OverallEnergyChart
 					data={data?.energy}

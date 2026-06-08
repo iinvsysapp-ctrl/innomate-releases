@@ -2,6 +2,7 @@
 import { ALL_DASHBOARD_SECTIONS, DASHBOARD_SECTIONS } from "../constants/urls";
 import {
 	getDeviceHealthAPI,
+	getUnackCountAPI,
 	getPowerChartAPI,
 	getAlertsAPI,
 	getCostSavingsAPI,
@@ -61,6 +62,25 @@ const SECTION_REGISTRY = {
 		},
 		normalize: normalizePowerChart,
 	},
+	[DASHBOARD_SECTIONS.DEVICE_HEALTH]: {
+		api: async (signal, ctx) => {
+			const [healthRes, unackRes] = await Promise.all([
+				getDeviceHealthAPI(signal),
+				getUnackCountAPI(signal),
+			]);
+			const base = healthRes?.data?.data ?? healthRes?.data ?? {};
+			const unacknowledgedCount =
+				unackRes?.data?.data?.unacknowledged_count ??
+				unackRes?.data?.unacknowledged_count ??
+				0;
+			return {
+				status: healthRes?.status ?? 200,
+				data: { data: { ...base, unacknowledged_count: unacknowledgedCount } },
+			};
+		},
+		normalize: normalizeDeviceHealth,
+	},
+
 	[DASHBOARD_SECTIONS.ALERTS]: {
 		api: (signal, ctx) => getAlertsAPI({ userId: ctx.userId, limit: 4, page: 1 }, signal),
 		normalize: normalizeAlerts,

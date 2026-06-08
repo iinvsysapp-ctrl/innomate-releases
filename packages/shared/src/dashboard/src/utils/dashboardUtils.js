@@ -54,6 +54,7 @@ export const normalizeDeviceHealth = (d = {}) => ({
 	needsAttention: num(d.needs_attention ?? d.needsAttention),
 	powerFluctuations: num(d.power_fluctuations ?? d.powerFluctuations),
 	runtimeAlerts: num(d.runtime_alerts ?? d.runtimeAlerts),
+	unacknowledgedCount: num(d.unacknowledged_count ?? d.unacknowledgedCount),
 });
 
 export const normalizeEnergy = (e = {}) => {

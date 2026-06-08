@@ -6,6 +6,7 @@ export const DASHBOARD_SUB_URL = {
 	ENERGY: "/dashboard/energy",
 	VOLTAGE: "/dashboard/voltage",
 	ALERTS: "v3/alerts",
+	ALERTS_UNACK_COUNT: "v3/alerts/unack-count",
 	COST_SAVINGS: "v3/session/monthly-energy-cost",
 	ENERGY_COST: "v3/session/energy-cost-config",
 	ENERGY_COST_BACKFILL: "v3/session/energy-cost-config/backfill",
