@@ -142,7 +142,6 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 	};
 
 	const handleConfirmRemoveAccess = async () => {
-		setShowRemoveAlert(false);
 		if (!selectedLocationForRemove?.location_id) return;
 
 		try {
@@ -163,7 +162,7 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 
 			setSelectedLocationForRemove(null);
 		} catch (error) {
-			// toastShow(error?.message || "Failed to remove access");
+			saveConsole("Error removing access:", error);
 		} finally {
 			setShowRemoveAlert(false);
 		}
