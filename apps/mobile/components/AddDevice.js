@@ -61,6 +61,7 @@ import {
 	DialogService,
 	getRequiredSwitchTypes,
 	getFilteredSwitchType,
+	setTempPanel_Info,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
@@ -624,6 +625,7 @@ const AddDevices = ({ route, navigation }) => {
 		ConnectionHandler.demolishConnection();
 		SuccessNavigation();
 		setFactoryDefault({});
+		setTempPanel_Info({});
 	};
 
 	const onSubmit = async (values) => {
@@ -922,6 +924,7 @@ const AddDevices = ({ route, navigation }) => {
 						setBluetoothId("0");
 						setConnectionSuccess(false);
 						setFactoryDefault({});
+						setTempPanel_Info({});
 					}, 3000);
 					return true;
 				} else {
