@@ -5,7 +5,6 @@ import { FONT_FAMILY_BOLD } from "../config/theme";
 import MenuIconSVG from "../assets/Svg/MenuIconSVG";
 import { rfFromPx } from "../config/responsiveConvert";
 import { ArrowIcon, useTheme, elementProps } from "@packages/shared";
-import { certStorageURL } from "../constants";
 
 const HeaderComponent = ({
 	navigation,
@@ -18,7 +17,9 @@ const HeaderComponent = ({
 	menuItems = [],
 	showBack = true,
 	error = null,
-	onClickMenu = false,
+	onClickMenu = () => {
+		return false;
+	},
 }) => {
 	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
