@@ -934,6 +934,14 @@ const Switches_Screen = (props) => {
 						navigation={navigation}
 						title={listOfSwitch[0]?.name}
 						menuIcon={KebabMenuIcon}
+						onClickMenu={() => {
+							const isAnyLoading = loading_status && Object.values(loading_status).some(Boolean);
+							if (isAnyLoading) {
+								toastShow("Loading in progress. Please try again in a moment.");
+								return true;
+							}
+							return false;
+						}}
 						menuItems={
 							listOfSwitch?.length > 0
 								? [

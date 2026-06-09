@@ -159,11 +159,12 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 			});
 
 			toastShow(response?.message || response?.data?.message || "Access removed successfully");
+
+			setSelectedLocationForRemove(null);
 		} catch (error) {
-			toastShow(error?.message || "Failed to remove access");
+			saveConsole("Error removing access:", error);
 		} finally {
 			setShowRemoveAlert(false);
-			setSelectedLocationForRemove(null);
 		}
 	};
 
@@ -250,7 +251,7 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 				setShowConflictAlert(true);
 				return;
 			}
-			toastShow(error?.message || "Failed to save access changes");
+			// toastShow(error?.message || "Failed to save access changes");
 		} finally {
 			setSaveLoading(false);
 		}

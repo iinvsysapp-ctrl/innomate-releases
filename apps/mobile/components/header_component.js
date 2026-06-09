@@ -18,6 +18,7 @@ const HeaderComponent = ({
 	menuItems = [],
 	showBack = true,
 	error = null,
+	onClickMenu = false,
 }) => {
 	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
@@ -31,6 +32,10 @@ const HeaderComponent = ({
 
 	const openMenu = () => {
 		if (!menuIconRef.current) return;
+
+		if (onClickMenu?.()) {
+			return;
+		}
 
 		menuIconRef.current.measureInWindow((x, y, width, height) => {
 			setMenuPos({
