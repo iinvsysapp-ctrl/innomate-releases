@@ -53,6 +53,7 @@ import {
 	getMenuConfig,
 	DialogService,
 	socketio_room_Join,
+	queryMetricsData,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import {
@@ -75,7 +76,11 @@ import SwitchLock from "./settings/SwitchLock";
 import SimManagement from "./settings/Simmanagement";
 import TemperatureSettings from "./settings/Temperaturesettings";
 import EnergyMonitoring from "./settings/Energymonitoring";
-import { DEVICEID_SECRET_KEY } from "../../constant";
+import {
+	DEVICEID_SECRET_KEY,
+	energy_id_Param,
+	threePhase_energy_id_Param,
+} from "../../constant";
 import { AnimatePresence } from "framer-motion";
 import {
 	ChevronDown,
@@ -239,6 +244,7 @@ export default function SwitchInfoScreen() {
 	// ── Local state ───────────────────────────────────────────────────────────
 	const [selectedSwitch, setSelectedSwitch] = useState(null);
 	const [deviceData, setDeviceData] = useState();
+
 	const [pageLoading, setPageLoading] = useState(true);
 	const [localLevel, setLocalLevel] = useState(
 		switchSetting?.current_level ?? DEFAULT_LIGHT_DIMMER,
@@ -287,6 +293,7 @@ export default function SwitchInfoScreen() {
 	const isValidRole =
 		[1, 2].includes(Number(deviceItem?.dev_role)) || deviceItem?.dev_role == null;
 	let showOnoff = !isThermostat ? onOffStatus : true;
+	const isLoading = loading_status || false;
 
 	const sliderConnectivity =
 		connectivity && !isLoading && showOnoff && isValidSwitchType && isValidRole;
@@ -306,7 +313,6 @@ export default function SwitchInfoScreen() {
 	const variant = getSwitchVariant(selectedSwitch);
 	const isFan = variant === "fan";
 	const isDimmer = variant === "dimmer";
-	const isLoading = loading_status || false;
 	const canControl = devRole == null || devRole === 1 || devRole === 2;
 	const isIRSwitch = selectedSwitch?.sense_type?.[0] == 3;
 
@@ -333,56 +339,7 @@ export default function SwitchInfoScreen() {
 			documentElement.style.overflow = prevHtmlOverflow;
 		};
 	}, [activeSettings]);
-	useEffect(() => {
-		const processSettings = async () => {
-			for (const item of pendingSettings) {
-				if (item.status !== "success") continue;
 
-				try {
-					const hasValue = item.value !== undefined;
-					const hasToggle = item.toggle !== undefined;
-					const setting_value =
-						hasValue && hasToggle
-							? { value: item.value, status: item.toggle }
-							: hasValue
-								? item.value
-								: item.toggle;
-
-					let payload = {
-						device_id: deviceItem?.device_Id,
-						setting_key: item.key,
-						switch_id: switch_id,
-						setting_value: setting_value,
-					};
-					const response = await apiService({
-						url: "devices/update-thermo-info",
-						data: payload,
-					});
-					if (response?.status >= 200 && response?.status <= 299) {
-						let updateData = {
-							serial_no: serial_no,
-							relayId: switch_id || 1,
-							settings: {
-								[item.key]: setting_value,
-							},
-						};
-						dispatch(updateDeviceSettings(updateData));
-						if (item.paramId == 2) {
-							toastSuccess("Temperature updated successfully");
-						}
-					}
-
-					dispatch(removePendingSetting({ paramId: item.paramId }));
-				} catch (err) {
-					console.error("Update failed:", err);
-				}
-			}
-		};
-
-		if (pendingSettings.length) {
-			processSettings();
-		}
-	}, [pendingSettings]);
 	// ── IR Remote ─────────────────────────────────────────────────────────────
 	const sendIrCommand = useCallback(
 		async (command) => {
@@ -408,6 +365,7 @@ export default function SwitchInfoScreen() {
 				let settingsList = {},
 					panelInfoList = {},
 					dataArray = {};
+
 				[data].forEach((item) => {
 					if (item?.switches?.length) {
 						dataArray[item.serial_no] = {
@@ -453,6 +411,12 @@ export default function SwitchInfoScreen() {
 		};
 		init();
 	}, [serial_no, switch_id]);
+
+	useEffect(() => {
+		if (!connectivity) return;
+
+		queryMetricsData(energy_id, serial_no, deviceData?.node_type, deviceData?.product_id);
+	}, [connectivity, deviceData?.serial_no]);
 
 	useEffect(() => {
 		if (currentSwitch) {
@@ -676,6 +640,7 @@ export default function SwitchInfoScreen() {
 	useEffect(() => {
 		const run = async () => {
 			await fetchData();
+
 			if (productId == "6") {
 				const { frame } = await queryTemperature();
 				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 47);
@@ -767,10 +732,10 @@ export default function SwitchInfoScreen() {
 		setIsProcessing(true);
 		refreshAnalytics(getUserBasedPayload());
 		appEventEmitter.on("refresh_analytics_update_status", scheduleRefresh);
-		appEventEmitter.on("dimmer_control_update", dimmerControlUpdate);
+		// appEventEmitter.on("dimmer_control_update", dimmerControlUpdate);
 		return () => {
 			appEventEmitter.off("refresh_analytics_update_status", scheduleRefresh);
-			appEventEmitter.off("dimmer_control_update", dimmerControlUpdate);
+			// appEventEmitter.off("dimmer_control_update", dimmerControlUpdate);
 			clearTimeout(refreshTimerRef.current);
 		};
 	}, []);
@@ -916,7 +881,7 @@ export default function SwitchInfoScreen() {
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[12] + "43",
 				`SCHEDULE TO BE SAVED: ${JSON.stringify(data)} INDEX: ${index} ONCREATE: ${
-					id + " " + onCreate
+					index?.id + " " + onCreate
 				}`,
 			);
 

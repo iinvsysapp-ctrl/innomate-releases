@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
 	SafeAreaView,
 	ScrollView,
@@ -30,6 +30,9 @@ import {
 	useTheme,
 	elementProps,
 	DialogService,
+	getUserInfo,
+	setProfileInfo,
+	NetworkErrorScreen,
 } from "@packages/shared";
 import TopCardsSection from "../components/TopCardsSection";
 import EnableScreenSharing from "../components/EnableScreenSharing";
@@ -47,6 +50,7 @@ import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_cons
 import AppScrollView from "../utils/AppScrollview";
 import { sendMessage } from "../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import { MOBILE_SCREEN_PADDING } from "../utils/Utils";
+import { useFocusEffect } from "@react-navigation/native";
 
 // Components
 
@@ -60,7 +64,8 @@ export default function DashboardScreen({ navigation }) {
 	const { signOut } = React.useContext(AuthContext);
 	const reducerDispatch = useDispatch();
 	const userState = useSelector((state) => state.user_state);
-
+	const [error, setError] = useState(null);
+	const [loader, setloader] = useState(false);
 	/**
   @description 
   This hook manages side effects related to the component's lifecycle. It checks if there are associative devices available; if so, it calls the `localNetworkPermission` function to request local network permissions. 
@@ -187,44 +192,65 @@ export default function DashboardScreen({ navigation }) {
 		return true;
 	};
 
+	const fetchUserDetails = useCallback(async () => {
+		setError(null);
+		setloader(true);
+		try {
+			const result = await getUserInfo();
+			reducerDispatch(setProfileInfo(result));
+		} catch (err) {
+			setError(err);
+		} finally {
+			setloader(false);
+		}
+	});
+
+	useFocusEffect(
+		useCallback(() => {
+			fetchUserDetails();
+		}, [reducerDispatch, setProfileInfo]),
+	);
+
 	return (
 		<SafeAreaView
 			{...elementProps("dashBoard_Container")}
 			style={[styles.safe, { backgroundColor: theme.colors.background }]}
 		>
-			{/* Fixed Header */}
-			<Header />
+			<NetworkErrorScreen loading={loader} error={error} onRetry={fetchUserDetails} theme={theme}>
+				{/* Fixed Header */}
+				<Header />
 
-			{/* Scrollable content */}
-			<AppScrollView
-				style={styles.scroll}
-				contentContainerStyle={styles.content}
-				showsVerticalScrollIndicator={false}
-			>
-				{/* <UsersSection /> */}
-				<TopCardsSection userShared={{}} navigation={navigation} />
-				<EnableScreenSharing usersShared={{}} />
-
-				<DashboardOverview />
-				{/* <RecentAlerts /> */}
-				{/* <AnnualEnergyChart /> */}
-				{/* <EnergyComparisonChart /> */}
-				{/* <ApplianceStatus /> */}
-				{/* <CostSavings /> */}
-				{/* <DeviceMonitoring /> */}
-				<AIInsights />
-			</AppScrollView>
-			{!userState?.shareScreen?.role && (
-				<TouchableOpacity
-					{...elementProps("DashBoard_AddNewDevice_Button")}
-					onPress={() => {
-						navigation.navigate("AddNewDevice");
-					}}
-					style={{ position: "absolute", bottom: 100, right: 20 }}
+				{/* Scrollable content */}
+				<AppScrollView
+					style={styles.scroll}
+					contentContainerStyle={styles.content}
+					showsVerticalScrollIndicator={false}
 				>
-					<AddIconRoundSVG />
-				</TouchableOpacity>
-			)}
+					{/* <UsersSection /> */}
+					<TopCardsSection userShared={{}} navigation={navigation} />
+					<EnableScreenSharing usersShared={{}} />
+
+					<DashboardOverview />
+					{/* <RecentAlerts /> */}
+					{/* <AnnualEnergyChart /> */}
+					{/* <EnergyComparisonChart /> */}
+					{/* <ApplianceStatus /> */}
+					{/* <CostSavings /> */}
+					{/* <DeviceMonitoring /> */}
+					<AIInsights />
+				</AppScrollView>
+				{!userState?.shareScreen?.role && (
+					<TouchableOpacity
+						{...elementProps("DashBoard_AddNewDevice_Button")}
+						onPress={() => {
+							navigation.navigate("AddNewDevice");
+						}}
+						style={{ position: "absolute", bottom: 100, right: 20 }}
+					>
+						<AddIconRoundSVG />
+					</TouchableOpacity>
+				)}
+			</NetworkErrorScreen>
 		</SafeAreaView>
 	);
 }

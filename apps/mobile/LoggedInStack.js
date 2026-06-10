@@ -46,7 +46,7 @@ import EditUserControl_Screen from "./UserControl_Management/screens/edit_user_c
 import SettingsIndex from "./screens/settingsModule/settingsIndex.js";
 import SettingConfiguration from "./screens/settingsModule/settingsComponents/SettingsConfiguration.js";
 import Notification from "./components/Notification.js";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useResponsive } from "./config/responsiveConvert.js";
 // import Apartment_screen from "./screens/floor/apartment.js";
 import FirmwareIndex from "./screens/settingsModule/settingsComponents/FirmwareIndex.js";
@@ -56,7 +56,12 @@ import Create_Scene_Screen from "./sceneManagement/screens/create_scene_screen.j
 import Scene_Screen from "./sceneManagement/screens/scene_Screen.js";
 // import RegionList from "./components/RegionList.js";
 // import TimezoneList from "./components/TimeZoneList.js";
-import { elementProps, setStatisticsFilterData } from "@packages/shared";
+import {
+	elementProps,
+	ENERGY,
+	setAnalyticsCard,
+	setStatisticsFilterData,
+} from "@packages/shared";
 import UserGuide from "./screens/userGuide/user_guide.js";
 import RegionList from "./components/RegionList.js";
 import TimezoneList from "./components/TimeZoneList.js";
@@ -96,6 +101,7 @@ const BottomTabNavigator = () => {
 	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx } = useResponsive();
+	const Dispatch = useDispatch();
 
 	return (
 		<Tab.Navigator
@@ -201,6 +207,7 @@ const BottomTabNavigator = () => {
 				component={AnalyticsMain}
 				listeners={({ navigation, route }) => ({
 					tabPress: (e) => {
+						Dispatch(setAnalyticsCard({ cardData: ENERGY }));
 						setStatisticsFilterData("");
 					},
 				})}

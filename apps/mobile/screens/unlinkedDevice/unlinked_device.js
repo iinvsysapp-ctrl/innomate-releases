@@ -19,7 +19,7 @@ import SearchIcon from "../../assets/Svg/SearchIcon";
 import { useEffect, useRef, useState } from "react";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import StartPairDeviceComp from "../../components/StartPairDeviceComp";
-import { apiService, useTheme, elementProps, KebabMenuIcon, MARGIN } from "@packages/shared";
+import { apiService, useTheme, elementProps, KebabMenuIcon, MARGIN, NetworkErrorScreen } from "@packages/shared";
 import CautionSVG from "../../assets/Svg/CautionSVG";
 import { DropdownField } from "../../components/dropDownComp/drop_down_comp";
 import HeaderComponent from "../../components/header_component";
@@ -49,6 +49,7 @@ const Unlinked_Device = (props) => {
 	const [hasMore, setHasMore] = useState(true);
 	const [pageLoader, setPageLoader] = useState(true);
 	const [noDevice, setNoDevice] = useState(false);
+	const [networkError, setNetworkError] = useState(null);
 	const [unlink, setUnlink] = useState(false);
 	const [hierarchyLevel, setHierarchyLevel] = useState([]);
 	const [step, setStep] = useState(0);
@@ -201,6 +202,7 @@ const Unlinked_Device = (props) => {
 	});
 
 	const getListOfDeviceAPI = async (location_id = null) => {
+		setNetworkError(null);
 		const payload = {
 			method: "get",
 			url: `v3/devices/list-of-device?location_id=${location_id}&shared_user_id=${
@@ -208,7 +210,19 @@ const Unlinked_Device = (props) => {
 			}&is_recursive=${true}`,
 			data: "",
 		};
-		const response = await apiService(payload);
+		let response;
+		try {
+			response = await apiService(payload);
+		} catch (err) {
+			setNetworkError(err instanceof Error ? err : new Error("Network error"));
+			setPageLoader(false);
+			return;
+		}
+		if (!response) {
+			setNetworkError(new Error("Network error"));
+			setPageLoader(false);
+			return;
+		}
 		if (response?.status >= 200 && response?.status <= 299) {
 			const deviceList = response.data.data;
 			const device = deviceList.flatMap((item) => item.devices);
@@ -220,6 +234,7 @@ const Unlinked_Device = (props) => {
 		} else {
 			// setSkeleton(false);
 		}
+		setPageLoader(false);
 	};
 
 	const handleSelectDevice = (device) => {
@@ -318,12 +333,30 @@ const Unlinked_Device = (props) => {
 			if (loading || !hasMore) return;
 		}
 		setLoading(true);
+		if (pageNumber === 1) setNetworkError(null);
 		const payload = {
 			method: "get",
 			url: `v3/devices/unlinked-devices?page=${pageNumber}&limit=${limit}`,
 			data: "",
 		};
-		const response = await apiService(payload);
+		let response;
+		try {
+			response = await apiService(payload);
+		} catch (err) {
+			// Only the initial page surfaces the retry screen; pagination fails silently.
+			if (pageNumber === 1) {
+				setNetworkError(err instanceof Error ? err : new Error("Network error"));
+			}
+			setLoading(false);
+			setPageLoader(false);
+			return;
+		}
+		if (!response) {
+			if (pageNumber === 1) setNetworkError(new Error("Network error"));
+			setLoading(false);
+			setPageLoader(false);
+			return;
+		}
 		if (response?.status >= 200 && response?.status <= 299) {
 			const newDevices = response?.data?.data?.devices || [];
 			if (pageNumber === 1) {
@@ -355,12 +388,20 @@ const Unlinked_Device = (props) => {
 		}
 	};
 
-	useEffect(() => {
+	const runInitialFetch = () => {
+		setNetworkError(null);
+		setNoDevice(false);
+		setPageLoader(true);
 		if (linkedDevices) {
 			getListOfDeviceAPI();
 		} else {
+			setHasMore(true);
 			getAllUnlinkedDeviceList(1);
 		}
+	};
+
+	useEffect(() => {
+		runInitialFetch();
 	}, []);
 
 	const loadMore = () => {
@@ -527,6 +568,16 @@ const Unlinked_Device = (props) => {
 						: wpFromPx(MOBILE_SCREEN_PADDING),
 				}}
 			>
+				{networkError ? (
+					<NetworkErrorScreen
+						loading={false}
+						error={networkError}
+						onRetry={runInitialFetch}
+						theme={theme}
+						style={{ flex: 1 }}
+					/>
+				) : (
+					<>
 				{!noDevice && !pageLoader && !linkedDevices && (
 					<View style={styles.searchOverallView}>
 						<SearchIcon />
@@ -674,6 +725,8 @@ const Unlinked_Device = (props) => {
 					<View style={{ height: hpFromPx(isTablet ? 800 : 700) }}>
 						<StartPairDeviceComp />
 					</View>
+				)}
+					</>
 				)}
 			</View>
 

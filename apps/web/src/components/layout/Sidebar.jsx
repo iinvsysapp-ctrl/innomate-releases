@@ -107,12 +107,12 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 	// 	}
 	// };
 	return (
-    <>
-        {/* Mobile overlay */}
-        {isOpen && <div className="fixed inset-0 bg-black/20 z-40 lg:hidden" onClick={onClose} />}
+		<>
+			{/* Mobile overlay */}
+			{isOpen && <div className="fixed inset-0 bg-black/20 z-40 lg:hidden" onClick={onClose} />}
 
-        <aside
-            className={`
+			<aside
+				className={`
             flex flex-col shrink-0
             fixed top-0 left-0 h-full z-50
             lg:static lg:h-screen
@@ -120,36 +120,35 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
             ${collapsed ? "w-18" : "w-52.5"}
             ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
         `}
-            style={{
-                background: theme.colors.secondary,
-                borderRight: `1px solid ${theme.colors.divider1}`,
-            }}
-        >
-            {/* Logo + Collapse */}
-            {collapsed ? (
-            <div className="flex items-center justify-center px-4 py-5">
-                <button
-                    {...elementProps("Sidebar_Collapse_Button")}
-                    onClick={onCollapse}
-                    className="flex items-center justify-center rounded-xl px-3 py-2.5 cursor-pointer hover:bg-[#C9A35F14]"
-                >
-                     <CollapseIcon collapsed={collapsed} color={theme.colors.textSecondary} />
-                </button>
-            </div>
-            ) : (
-                // ── EXPANDED: logo left, collapse icon right ──
-                <div className="relative flex items-center justify-between px-4 py-5">
-                    <img
-                        src={theme.mode === "dark" ? darkLogo : logo}
-                        alt="Innomate Logo"
-                        className={`${collapsed ? "w-10 h-10" : "w-36 h-auto"} object-contain`}
-                    />
-                    <div className="flex-1 flex justify-end">
-					<button
-						{...elementProps("Sidebar_Collapse_Button")}
-						onClick={onCollapse}
-						
-						className="
+				style={{
+					background: theme.colors.secondary,
+					borderRight: `1px solid ${theme.colors.divider1}`,
+				}}
+			>
+				{/* Logo + Collapse */}
+				{collapsed ? (
+					<div className="flex items-center justify-center px-4 py-5">
+						<button
+							{...elementProps("Sidebar_Collapse_Button")}
+							onClick={onCollapse}
+							className="flex items-center justify-center rounded-xl px-3 py-2.5 cursor-pointer hover:bg-[#C9A35F14]"
+						>
+							<CollapseIcon collapsed={collapsed} color={theme.colors.textSecondary} />
+						</button>
+					</div>
+				) : (
+					// ── EXPANDED: logo left, collapse icon right ──
+					<div className="relative flex items-center justify-between px-4 py-5">
+						<img
+							src={theme.mode === "dark" ? darkLogo : logo}
+							alt="Innomate Logo"
+							className={`${collapsed ? "w-10 h-10" : "w-36 h-auto"} object-contain`}
+						/>
+						<div className="flex-1 flex justify-end">
+							<button
+								{...elementProps("Sidebar_Collapse_Button")}
+								onClick={onCollapse}
+								className="
 						absolute right-2 top-[52%] -translate-y-1/2
 							flex items-center justify-center
 							w-8 h-8 rounded-lg
@@ -157,64 +156,64 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 							hover:bg-[#C9A35F14]
 							transition-colors duration-200
 						"
-					>
-						 <CollapseIcon collapsed={collapsed} color={theme.colors.textSecondary} />
-					</button>
-				</div>
-                </div>
-            )}
+							>
+								<CollapseIcon collapsed={collapsed} color={theme.colors.textSecondary} />
+							</button>
+						</div>
+					</div>
+				)}
 
-            {/* Nav */}
-            <nav className="flex-1 px-2 py-4 flex flex-col gap-1">
-                {navItems.map((item) => {
-                    const Icon = item.icon;
+				{/* Nav */}
+				<nav className="flex-1 px-2 py-4 flex flex-col gap-1">
+					{navItems.map((item) => {
+						const Icon = item.icon;
 
-                    return (
-                        <NavLink
-                            key={item.label}
-                            to={item.path}
-                            onClick={() => onClose?.()}
-                            className={({ isActive }) =>
-                                `
+						return (
+							<NavLink
+								key={item.label}
+								to={item.path}
+								onClick={() => onClose?.()}
+								className={({ isActive }) =>
+									`
                                 group relative
                                 flex items-center
                                 text-sm font-medium transition-all
                                 mb-1
-                                ${collapsed
-                                    ? `w-10 h-10 rounded-full mx-auto justify-center
+                                ${
+																																	collapsed
+																																		? `w-10 h-10 rounded-full mx-auto justify-center
                                     ${isActive ? "bg-[rgb(201,163,95,1)]" : "hover:bg-[#C9A35F14]"}`
-                                    : `gap-3 px-3 py-2.5 rounded-[36px] justify-start
+																																		: `gap-3 px-3 py-2.5 rounded-[36px] justify-start
                                     ${isActive ? "bg-[rgb(201,163,95,1)]" : "hover:bg-[#C9A35F14]"}`
-                                }
+																																}
                                 `
-                            }
-							
-                        >
-                            {({ isActive }) => (
-                                <>
-                                    <div
-										className="flex items-center justify-center"
-										style={{
-											color: isActive ? theme.colors.textButton : theme.colors.textSecondary,
-											filter: isActive ? "brightness(0) invert(1)" : "none",
-										}}
-									>
-										{item.icon}
-									</div>
+								}
+							>
+								{({ isActive }) => (
+									<>
+										<div
+											className="flex items-center justify-center"
+											style={{
+												color: isActive ? theme.colors.textButton : theme.colors.textSecondary,
+												filter: isActive ? "brightness(0) invert(1)" : "none",
+											}}
+										>
+											{item.icon}
+										</div>
 
-                                    {!collapsed && (
-                                        <span
-                                            style={{
-                                                color: isActive ? theme.colors.textButton : theme.colors.textSecondary,
-                                            }}
-                                        >
-                                            {item.label}
-                                        </span>
-                                    )}
+										{!collapsed && (
+											<span
+												style={{
+													color: isActive ? theme.colors.textButton : theme.colors.textSecondary,
+												}}
+											>
+												{item.label}
+											</span>
+										)}
 
-                                    {collapsed && (
-                                        <div
-                                            className="
+										{collapsed && (
+											<div
+												className="
                                                 absolute left-14
                                                 px-3 py-1.5
                                                 rounded-[36px]
@@ -227,23 +226,23 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
                                                 z-50
                                                 shadow-lg
                                             "
-                                            style={{
-                                                background: theme.colors.card1,
-                                                color: theme.colors.textPrimary,
-                                            }}
-                                        >
-                                            {item.label}
-                                        </div>
-                                    )}
-                                </>
-                            )}
-                        </NavLink>
-                    );
-                })}
-            </nav>
+												style={{
+													background: theme.colors.card1,
+													color: theme.colors.textPrimary,
+												}}
+											>
+												{item.label}
+											</div>
+										)}
+									</>
+								)}
+							</NavLink>
+						);
+					})}
+				</nav>
 
-            {/* Logout */}
-            {/* <div className="px-2 pb-4">
+				{/* Logout */}
+				{/* <div className="px-2 pb-4">
     <button
         {...elementProps("Sidebar_Button1")}
         onClick={() => setShowLogoutConfirmation(true)}
@@ -271,9 +270,9 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
         )}
     </button>
 </div> */}
-        </aside>
+			</aside>
 
-        {/* {createPortal(
+			{/* {createPortal(
             <ConfirmationModal
                 visible={showLogoutConfirmation}
                 title="Confirm Logout"
@@ -289,8 +288,8 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
             />,
             document.body,
         )} */}
-    </>
-);
+		</>
+	);
 };
 
 export default Sidebar;
