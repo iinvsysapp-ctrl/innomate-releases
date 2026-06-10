@@ -1037,7 +1037,7 @@ const SwitchScheduleComponent = (props) => {
 							<View style={{ flex: 1 }}>
 								<ScrollView
 									showsVerticalScrollIndicator={false}
-									contentContainerStyle={{ paddingBottom: hpFromPx(20) }}
+									contentContainerStyle={{ paddingBottom: hpFromPx(150) }}
 								>
 									{panelInfo?.switches?.[switch_index]?.sense_type?.includes(4) &&
 										panelInfo?.switches?.[switch_index]?.is_sense_sup && (
