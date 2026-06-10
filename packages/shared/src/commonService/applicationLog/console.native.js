@@ -26,6 +26,7 @@ result.subscribe(() => {
 });
 
 export var logs = [];
+export var deviceLogs = [];
 var fixlength = 0;
 
 const log_crop_hitting = async () => {
@@ -76,14 +77,6 @@ export const saveConsole = async (...args) => {
 	}
 	let TestCase = "";
 	try {
-		// let path =
-		// 	Platform.select({
-		// 		android: RNFS.DocumentDirectoryPath,
-		// 		ios: RNFS.DocumentDirectoryPath,
-		// 	}) +
-		// 	"/" +
-		// 	APPLOG_NAME +
-		// 	".txt";
 		let today = new Date();
 		let date = today.getDate();
 		let month = today.getMonth() + 1;
@@ -156,12 +149,21 @@ export const saveConsole = async (...args) => {
 			"\n";
 		if (!fixlength) {
 			fixlength = 1;
+			let path =
+				Platform.select({
+					android: RNFS.DocumentDirectoryPath,
+					ios: RNFS.DocumentDirectoryPath,
+				}) +
+				"/" +
+				APPLOG_NAME +
+				".txt";
+
 			const stat = await RNFS.stat(path);
 			const fileSize = stat.size;
 			const startPosition = Math.max(0, fileSize - consoleCropSize);
 			const data = await RNFS.read(path, consoleCropSize, startPosition, "utf8");
-			// logs = JSON.parse(data);
-			logs = data.split("\n");
+			logs = JSON.parse(data);
+
 			let platformConfig =
 				"------------- APP CLOSE/OPEN TIME -------------\n" +
 				"OPERATING SYSTEM: " +
@@ -176,6 +178,7 @@ export const saveConsole = async (...args) => {
 				"APPLICATION REVISION NO: " +
 				DeviceInfo.getVersion() +
 				"\n";
+
 			logs.push(platformConfig);
 		} else if (logs.length <= ConsoleStorageSize && fixlength == 1) {
 			logs.push(newLogEntry);
@@ -183,27 +186,6 @@ export const saveConsole = async (...args) => {
 			log_crop();
 		}
 	} catch (err) {}
-};
-
-//upload file***************************
-
-export const uploadFilesApi = async () => {
-	var path =
-		Platform.select({
-			android: "file://" + RNFS.DocumentDirectoryPath,
-			ios: RNFS.DocumentDirectoryPath,
-		}) +
-		"/" +
-		APPLOG_NAME +
-		".txt";
-
-	const formattedLogs = logs.join("\n");
-	await RNFS.writeFile(path, formattedLogs, "utf8");
-
-	let options = {
-		url: path,
-	};
-	Share.open(options).then((res) => {});
 };
 
 export const clear_console = () => {
@@ -247,12 +229,21 @@ const deviceLogResult = device_log_waiting_subject.pipe(
 	throttle(() => interval(15000), { leading: false, trailing: true }),
 );
 deviceLogResult.subscribe(() => {
-	deviceLogCrop();
+	devicelog_crop_hitting();
 });
 
-var newLogPrint1 = 0;
+let newLogStarted = 0;
 
 const deviceLogCrop = async () => {
+	try {
+		if (deviceLogs.length > deviceLogCropSize) {
+			device_log_waiting_subject.next();
+		}
+	} catch (e) {}
+};
+
+const devicelog_crop_hitting = async () => {
+	console.log("cdacjadskdsjkl;fsd");
 	try {
 		let filePath =
 			Platform.select({
@@ -262,41 +253,61 @@ const deviceLogCrop = async () => {
 			"/" +
 			DEVICE_LOG_NAME +
 			".txt";
-		var fileSize = await RNFS.stat(filePath);
-		const startPosition = fileSize.size - deviceLogCropSize;
-		var last1MBContent = await RNFS.read(filePath, deviceLogCropSize, startPosition, "ascii");
-		await RNFS.writeFile(filePath, last1MBContent, "ascii");
-	} catch (e) {}
-};
 
-const deviceLogFileSizeCheck = async (filePath) => {
-	try {
-		var fileSize = await RNFS.stat(filePath);
-		if (fileSize.size > deviceLogCropSize) {
-			device_log_waiting_subject.next();
-		}
+		let slicedData = deviceLogs.slice(deviceLogCropSize);
+		deviceLogs = slicedData;
+		const formattedLogs = deviceLogs.join("\n");
+
+		await RNFS.writeFile(filePath, ...formattedLogs, "utf8");
 	} catch (e) {}
 };
 
 export const deviceLogStorage = async (log) => {
-	let deviceLog =
+	if (!newLogStarted) {
+		newLogStarted = 1;
+		let init =
+			"----------------------------- New Log Started------------------------------------";
+		let deviceLogpath =
+			Platform.select({
+				android: RNFS.DocumentDirectoryPath,
+				ios: RNFS.DocumentDirectoryPath,
+			}) +
+			"/" +
+			DEVICE_LOG_NAME +
+			".txt";
+
+		const stat = await RNFS.stat(deviceLogpath);
+		const fileSize = stat.size;
+		const startPosition = Math.max(0, fileSize - deviceLogCropSize);
+		const data = await RNFS.read(deviceLogpath, deviceLogCropSize, startPosition, "utf8");
+
+		deviceLogs = JSON.parse(data);
+	} else if (deviceLogs?.length <= deviceLogCropSize && newLogStarted == 1) {
+		deviceLogs.push(log);
+	} else {
+		deviceLogCrop();
+	}
+};
+
+//upload file***************************
+
+export const uploadFilesApi = async () => {
+	var path =
 		Platform.select({
-			android: RNFS.DocumentDirectoryPath,
+			android: "file://" + RNFS.DocumentDirectoryPath,
 			ios: RNFS.DocumentDirectoryPath,
 		}) +
 		"/" +
-		DEVICE_LOG_NAME +
+		APPLOG_NAME +
 		".txt";
 
-	deviceLogFileSizeCheck(deviceLog);
+	const formattedLogs = logs.join("\n");
+	await RNFS.writeFile(path, formattedLogs, "utf8");
 
-	if (newLogPrint1 === 0) {
-		let init =
-			"----------------------------- New Log Started------------------------------------";
-		RNFS.appendFile(deviceLog, "\n" + JSON.stringify(init));
-		newLogPrint1 = newLogPrint1 + 1;
-	}
-	RNFS.appendFile(deviceLog, "\n" + log, "ascii");
+	let options = {
+		url: path,
+	};
+	Share.open(options).then((res) => {});
 };
 
 export const uploadDeviceLogApi = async () => {
@@ -308,6 +319,9 @@ export const uploadDeviceLogApi = async () => {
 		"/" +
 		DEVICE_LOG_NAME +
 		".txt";
+
+	const formattedLogs = deviceLogs.join("\n");
+	await RNFS.writeFile(path, formattedLogs, "utf8");
 
 	let options = {
 		url: path,

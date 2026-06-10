@@ -3,6 +3,7 @@
 // All RN-native file I/O, share, and rxjs functionality is no-op on web.
 
 export var logs = [];
+export var deviceLogs = [];
 
 export const saveConsole = async (...args) => {
 	try {

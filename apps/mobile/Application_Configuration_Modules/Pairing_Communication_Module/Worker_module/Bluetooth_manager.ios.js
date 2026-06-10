@@ -13,6 +13,7 @@ import {
 	CHAR_UUID_NOTIFY,
 	CHAR_UUID_WRITE,
 	BLE_MTU_SIZE,
+	CHAR_UUID_NOTIFY_BLE_LOGGING,
 } from "../config/bleConfiguration";
 import { BLE_SCAN_CONFIG, BLE_CONNECT_CONFIG, MODE } from "../config/pairingConfig";
 import {
@@ -300,7 +301,8 @@ export const Bluetooth_connect = async (mac_address, service_UUIDS, TIMEOUT) => 
 																				LOG_TYPE[0],
 																				CONSOLE_MODE[7],
 																				HARDWARE_TYPE.BLE,
-																				"BLE NOTIFICATION LISTENER RESOLVED FOR BLE LOGGING CHANNEL " + mac_address,
+																				"BLE NOTIFICATION LISTENER RESOLVED FOR BLE LOGGING CHANNEL " +
+																					mac_address,
 																			);
 																			resolve({ listner: "Listener", mtu: 178 });
 																		},
@@ -309,7 +311,8 @@ export const Bluetooth_connect = async (mac_address, service_UUIDS, TIMEOUT) => 
 																				LOG_TYPE[0],
 																				CONSOLE_MODE[7],
 																				HARDWARE_TYPE.BLE,
-																				"ERROR FAILED TO NOTIFICATION LISTENER FOR BLE LOGGING CHANNEL " + mac_address,
+																				"ERROR FAILED TO NOTIFICATION LISTENER FOR BLE LOGGING CHANNEL " +
+																					mac_address,
 																			);
 																			reject("BLE Connect Start Notification Failed for logging channel", err);
 																		},
@@ -319,7 +322,10 @@ export const Bluetooth_connect = async (mac_address, service_UUIDS, TIMEOUT) => 
 																			LOG_TYPE[2],
 																			CONSOLE_MODE[7],
 																			HARDWARE_TYPE.BLE,
-																			"ERROR FAILED TO CONNECT BLE LOGGING CHANNEL MAC " + mac_address + " ERROR " + JSON.stringify(err),
+																			"ERROR FAILED TO CONNECT BLE LOGGING CHANNEL MAC " +
+																				mac_address +
+																				" ERROR " +
+																				JSON.stringify(err),
 																		);
 																		return err;
 																	});
