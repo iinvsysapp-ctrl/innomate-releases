@@ -25,7 +25,6 @@ import { useSelector } from "react-redux";
 import { useTheme } from "@innomate/theme";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import { apiService, elementProps } from "@packages/shared";
-import { checkAndRequestPermission } from "../helper/permission_helper";
 import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
 import Fontisto from "react-native-vector-icons/Fontisto";
 import { rfFromPx } from "../config/responsiveConvert";
@@ -39,7 +38,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 	const [type, setType] = useState(route?.params?.Type || "Mobile");
 	const user_id = route?.params?.user_id || "";
 	const { signIn } = route?.params || {};
-	const [SMSPermissionGranted, setSMSPermissionGranted] = useState(false);
+
 	const [isSendingOTP, setIsSendingOTP] = useState(false);
 	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
@@ -73,19 +72,6 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 			handleSendEmailOTP();
 		}
 	};
-
-	const requestSMSPermission = async () => {
-		const result = await checkAndRequestPermission();
-		console.log("SMS Permission Granted:", result);
-		setSMSPermissionGranted(result);
-		return result;
-	};
-
-	useEffect(() => {
-		setTimeout(() => {
-			requestSMSPermission();
-		}, 2000);
-	}, []);
 
 	const handleSendPhoneOTP = async () => {
 		setPhoneError("");
@@ -126,7 +112,6 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 						phoneNumber: selectedCountry.dialCode + phoneNumber,
 						tag: "ForgetPass",
 						user_id: user_id,
-						smsPermissionGranted: SMSPermissionGranted,
 					});
 				}
 			}
@@ -282,7 +267,9 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 	return (
 		<TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
 			<SafeAreaView
-          {...elementProps("ForgetPass_OTP_Container")} style={[styles.container, { backgroundColor: theme.colors.background }]}>
+				{...elementProps("ForgetPass_OTP_Container")}
+				style={[styles.container, { backgroundColor: theme.colors.background }]}
+			>
 				<View style={styles.content}>
 					{type === "Mobile" ? (
 						<View>
