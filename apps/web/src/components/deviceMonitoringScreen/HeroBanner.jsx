@@ -1,10 +1,19 @@
 import React from "react";
+import { SkeletonBox } from "../../utils/skeleton";
+
+const parseEnergy = (e) => {
+	if (e == null) return 0;
+	if (typeof e === "number") return e;
+	const n = parseFloat(String(e));
+	return isNaN(n) ? 0 : n;
+};
 
 const HeroBanner = ({ devices = [], loading = false }) => {
 	const activeCount = devices.filter((d) => d.status === "ON").length;
-	const overtimeCount = devices.filter((d) => d.overtimeWarn).length;
-	const totalEnergy = devices.reduce((sum, d) => sum + (d.energy?.value ?? 0), 0);
-	const energyUnit = devices.length > 0 ? (devices[0].energy?.unit ?? "Units") : "Units";
+	const overtimeCount = devices.filter((d) => d.alert).length;
+	const totalEnergy = devices.reduce((sum, d) => sum + parseEnergy(d.energy), 0);
+	const firstStringEnergy = devices.find((d) => typeof d.energy === "string")?.energy ?? "";
+	const energyUnit = firstStringEnergy.replace(/^[\d.\s]+/, "").trim() || "kWh";
 
 	const formatRuntime = (rt) => {
 		if (!rt) return "—";
@@ -100,24 +109,9 @@ const HeroBanner = ({ devices = [], loading = false }) => {
 						Total Devices
 					</div>
 					<div style={{ fontSize: 14, fontWeight: 800, color: "#FFE57A" }}>
-						{loading ? "—" : devices.length}
-					</div>
-				</div>
-
-				<div style={{ width: 1, background: "rgba(255,255,255,0.2)" }} />
-
-				<div>
-					<div
-						style={{
-							fontSize: 10,
-							color: "rgba(255,255,255,0.55)",
-							marginBottom: 3,
-						}}
-					>
-						Active
-					</div>
-					<div style={{ fontSize: 14, fontWeight: 800, color: "#fff" }}>
-						{loading ? "—" : activeCount}
+						{loading ? (
+							<SkeletonBox width={28} height={16} borderRadius={4} style={{ "--sk-base": "rgba(255,255,255,0.18)", "--sk-shine": "rgba(255,255,255,0.35)" }} />
+						) : devices.length}
 					</div>
 				</div>
 
@@ -134,7 +128,9 @@ const HeroBanner = ({ devices = [], loading = false }) => {
 						Total Energy
 					</div>
 					<div style={{ fontSize: 14, fontWeight: 800, color: "#fff" }}>
-						{loading ? "—" : `${totalEnergy} ${energyUnit}`}
+						{loading ? (
+							<SkeletonBox width={52} height={16} borderRadius={4} style={{ "--sk-base": "rgba(255,255,255,0.18)", "--sk-shine": "rgba(255,255,255,0.35)" }} />
+						) : `${totalEnergy} ${energyUnit}`}
 					</div>
 				</div>
 
@@ -157,7 +153,9 @@ const HeroBanner = ({ devices = [], loading = false }) => {
 							color: overtimeCount > 0 ? "#FFB84A" : "#fff",
 						}}
 					>
-						{loading ? "—" : overtimeCount}
+						{loading ? (
+							<SkeletonBox width={28} height={16} borderRadius={4} style={{ "--sk-base": "rgba(255,255,255,0.18)", "--sk-shine": "rgba(255,255,255,0.35)" }} />
+						) : overtimeCount}
 					</div>
 				</div>
 			</div>

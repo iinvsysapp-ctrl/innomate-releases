@@ -26,7 +26,7 @@ const ChartHeader = () => {
 						fontSize: FONT.SMALL,
 					}}
 				>
-					(+5) more in 2021
+					Last 12 months data
 				</p>
 			</div>
 

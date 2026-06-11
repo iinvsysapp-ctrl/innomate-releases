@@ -151,7 +151,7 @@ const TooltipContent = ({ itemKey, data, palette }) => {
 						palette={palette}
 					/>
 					<TooltipFootnote
-						text={`${data.critical} of ${data.totalDevices} devices offline 24+ hours`}
+						text={`${data.critical} of ${data.totalDevices} devices have been unresponsive for over 24 hours. Check their power supply or connection.`}
 						palette={palette}
 					/>
 				</>

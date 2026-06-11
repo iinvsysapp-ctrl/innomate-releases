@@ -297,7 +297,6 @@ const TotalDevicesCard = ({ overview, isDark }) => {
 				<Text style={[styles.heroLabel, { color: isDark ? "rgba(201,163,95,0.75)" : "#7C5A1E" }]}>
 					Total Devices
 				</Text>
-				<LiveBadge />
 			</View>
 			<View style={styles.heroNumberRow}>
 				<Text style={[styles.heroNumber, { color: isDark ? "#F0D898" : "#3D2A00" }]}>
@@ -429,7 +428,9 @@ const RichTooltipContent = ({ chip, palette, c }) => {
 					/>
 					<TooltipBar label="Critical ratio" pct={d.pct ?? 0} color="#D97706" palette={palette} />
 					<TooltipFootnote
-						text={`${d.critical ?? 0} out of ${d.total ?? 0} devices need attention`}
+						text={`${d.critical ?? 0} of ${
+							d.total ?? 0
+						} devices are unresponsive. They may be powered off or disconnected — consider checking them.`}
 						palette={palette}
 					/>
 				</>
@@ -665,8 +666,29 @@ const DashboardOverviewSkeleton = ({ chipW }) => (
 			<ShimmerBox width={80} height={18} delay={80} />
 		</View>
 
-		{/* Hero card — matches heroCard height ~148px */}
-		<ShimmerBox width="100%" height={148} radius={18} delay={100} style={{ marginBottom: 10 }} />
+		{/* Hero card skeleton — mirrors actual heroCard layout */}
+		<View
+			style={{
+				borderRadius: 18,
+				padding: 18,
+				marginBottom: 10,
+				backgroundColor: "rgba(201,163,95,0.08)",
+				borderWidth: 1,
+				borderColor: "rgba(201,163,95,0.18)",
+			}}
+		>
+			{/* Label row */}
+			<ShimmerBox width="50%" height={13} radius={6} delay={100} style={{ marginBottom: 12 }} />
+			{/* Big number */}
+			<ShimmerBox width="42%" height={60} radius={10} delay={120} style={{ marginBottom: 2 }} />
+			{/* Divider */}
+			<ShimmerBox width="100%" height={1} radius={0} delay={140} style={{ marginVertical: 12 }} />
+			{/* Bottom row */}
+			<View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+				<ShimmerBox width="55%" height={20} radius={6} delay={160} />
+				<ShimmerBox width={56} height={20} radius={6} delay={180} />
+			</View>
+		</View>
 
 		{/* 3 rows × 2 chips — each chip matches statChip height 152px */}
 		{[0, 1, 2].map((row) => (

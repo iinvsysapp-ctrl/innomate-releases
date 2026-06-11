@@ -21,7 +21,7 @@ export default function VoltageMonitoringHeader({ theme, activeTab, setActiveTab
 					Voltage & Current Monitoring
 				</Text>
 				<Text style={[styles.subtitle, { color: theme.colors.primaryBrand }]}>
-					(+5) more events in 2024
+					Last 12 months data
 				</Text>
 			</View>
 

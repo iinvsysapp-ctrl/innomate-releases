@@ -287,7 +287,7 @@ const CriticalTooltipContent = ({ palette, data }) => {
 			/>
 			<TooltipBar label="Critical ratio" pct={criticalPct} color="#D97706" palette={palette} />
 			<TooltipFootnote
-				text="A device is marked critical when it has not sent a heartbeat to the server for more than 24 hours"
+				text="A device is marked critical when it stops responding for more than 24 hours. It may be powered off, disconnected, or need a physical check."
 				palette={palette}
 			/>
 		</>
@@ -351,28 +351,35 @@ const EnergyCostTooltipContent = ({ palette, data }) => {
 	const thisMonth = data?.energyCost ?? 0;
 	const lastMonth = data?.energyCostLastMonth ?? 0;
 	const dailyAvg = thisMonth ? Math.round(thisMonth / 30) : 0;
+	const diff = thisMonth - lastMonth;
+	const footnote =
+		thisMonth > 0 && lastMonth > 0
+			? `Your bill is ₹${Math.abs(diff).toLocaleString("en-IN")} ${diff < 0 ? "lower" : "higher"} than last month`
+			: thisMonth > 0
+			? "No previous month to compare — this is your first recorded billing period"
+			: "No billing data recorded for this period yet";
 	return (
 		<>
 			<TooltipHeader
-				iconBg="rgba(43,127,255,0.18)"
-				iconColor="#2B7FFF"
+				iconBg="rgba(201,146,42,0.18)"
+				iconColor="#C8922A"
 				IconComponent={CostIcon}
 				title="Cost breakdown"
 				palette={palette}
 			/>
 			<TooltipStatGrid
 				stats={[
-					{ value: `₹${thisMonth.toLocaleString("en-IN")}`, label: "This month", color: "#2B7FFF" },
+					{ value: `₹${thisMonth.toLocaleString("en-IN")}`, label: "This month", color: "#C8922A" },
 					{
-						value: `₹${lastMonth.toLocaleString("en-IN")}`,
+						value: lastMonth > 0 ? `₹${lastMonth.toLocaleString("en-IN")}` : "—",
 						label: "Last month",
 						color: palette.mute,
 					},
 				]}
 				palette={palette}
 			/>
-			<TooltipRow noBorder label="Daily avg" value={`₹${dailyAvg}`} palette={palette} />
-			<TooltipFootnote text="Cost data not yet available" palette={palette} />
+			<TooltipRow noBorder label="Daily avg" value={dailyAvg > 0 ? `₹${dailyAvg}` : "—"} palette={palette} />
+			<TooltipFootnote text={footnote} palette={palette} />
 		</>
 	);
 };
@@ -555,17 +562,6 @@ const TotalDevicesCard = ({ theme, palette, data }) => {
 						<InfoButton onClick={tooltip.toggleTap} theme={theme} />
 					</div>
 					<div className="flex items-center gap-2 flex-shrink-0">
-						<div
-							className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold"
-							style={{
-								background: isDark ? "rgba(34,197,94,0.08)" : "rgba(34,197,94,0.12)",
-								border: `1px solid ${isDark ? "rgba(34,197,94,0.18)" : "rgba(34,197,94,0.25)"}`,
-								color: isDark ? "#4ade80" : "#15803d",
-							}}
-						>
-							<span className="w-[5px] h-[5px] rounded-full bg-green-500" />
-							Live
-						</div>
 						<div
 							className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
 							style={{
@@ -873,11 +869,22 @@ const OverviewSkeleton = ({ theme }) => {
 		<>
 			<style>{`@keyframes skOvPulse{0%,100%{background-position:200% 0}100%{background-position:-200% 0}}`}</style>
 			<div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-4">
-				{/* TotalDevicesCard skeleton */}
-				<div className="rounded-2xl p-5" style={{ height: 176, backgroundColor: theme.colors.card1, display:"flex", flexDirection:"column", justifyContent:"space-between" }}>
-					{sk("60%", 12)}
-					{sk("40%", 44, 10)}
-					{sk("80%", 12)}
+				{/* TotalDevicesCard skeleton — mirrors actual card structure */}
+				<div className="rounded-2xl p-5 flex flex-col justify-between" style={{ minHeight: 172, backgroundColor: theme.colors.card1 }}>
+					{/* Top row: label + icon box */}
+					<div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+						{sk("55%", 13)}
+						{sk(40, 40, 10)}
+					</div>
+					{/* Big number */}
+					<div style={{ marginTop: 10 }}>
+						{sk("45%", 52, 10)}
+					</div>
+					{/* Divider + bottom row */}
+					<div>
+						<div style={{ height: 1, margin: "12px 0 10px", background: base }} />
+						{sk("72%", 14)}
+					</div>
 				</div>
 				{/* StatCards skeleton */}
 				<div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
@@ -920,7 +927,7 @@ const DashboardOverview = ({ data, loading, refreshing, lastUpdated, onRefresh, 
 					onRefresh={onRefresh}
 					refreshing={refreshing}
 					lastUpdated={lastUpdated}
-					intervalMs={30000}
+					intervalMs={300000}
 				/>
 			</div>
 

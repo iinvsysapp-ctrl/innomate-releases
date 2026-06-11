@@ -218,7 +218,13 @@ function AppliancesStatus() {
 
 // ─── Root ─────────────────────────────────────────────────────────────────────
 
-const DashboardSections = ({ data, loading, onAcknowledge, acknowledging, acknowledgedIds }) => {
+const DashboardSections = ({
+	data,
+	loading,
+	onAcknowledge,
+	acknowledging,
+	acknowledgedIds,
+}) => {
 	return (
 		<div
 			className="flex flex-col lg:flex-row lg:items-stretch gap-4"
@@ -240,7 +246,7 @@ const DashboardSections = ({ data, loading, onAcknowledge, acknowledging, acknow
 
 			{/* ── RIGHT SIDEBAR ── */}
 			<div className="flex-1 min-w-0 lg:max-w-100 flex flex-col">
-				<div className="flex flex-col cost-energy-row mb-4">
+				<div className="flex flex-col cost-energy-row">
 					<div className="flex-1 min-w-0">
 						<CostSavings data={data?.costSavings} loading={loading} />
 					</div>

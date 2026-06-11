@@ -15,7 +15,7 @@ const ChartHeader = () => {
 					Overall Energy Consumed
 				</Text>
 				<Text style={[styles.subtitle, { color: theme.colors.primaryBrand }]}>
-					(+5) more in 2021
+					Last 12 months data
 				</Text>
 			</View>
 		</View>

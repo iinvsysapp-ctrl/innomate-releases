@@ -123,35 +123,48 @@ const DeviceMonitoring = () => {
 				</div>
 
 				{isDesktop && (
-					<div
-						style={{
-							flex: 1,
-							marginLeft: 16,
-							minHeight: 0,
-							display: "flex",
-							flexDirection: "column",
-							overflow: "hidden",
-							backgroundColor: theme.colors.card1,
-							borderRadius: 16,
-						}}
-					>
-						{filtered.length > 0 ? (
-							<InspectorPanel device={filtered[selected]} allDevices={devices} />
-						) : (
-							<div
-								style={{
-									flex: 1,
-									display: "flex",
-									alignItems: "center",
-									justifyContent: "center",
-									color: "#888",
-									fontSize: 13,
-								}}
-							>
-								No device selected
-							</div>
-						)}
-					</div>
+					<>
+						{/* Standalone vertical divider — independent of both panels */}
+						<div
+							style={{
+								width: 1,
+								margin: "0 10px",
+								alignSelf: "stretch",
+								backgroundColor: theme.colors.divider1 ?? "rgba(0,0,0,0.08)",
+								flexShrink: 0,
+								borderRadius: 1,
+							}}
+						/>
+
+						<div
+							style={{
+								flex: 1,
+								minHeight: 0,
+								display: "flex",
+								flexDirection: "column",
+								overflow: "hidden",
+								backgroundColor: theme.colors.card1,
+								borderRadius: 16,
+							}}
+						>
+							{filtered.length > 0 ? (
+								<InspectorPanel device={filtered[selected]} allDevices={devices} />
+							) : (
+								<div
+									style={{
+										flex: 1,
+										display: "flex",
+										alignItems: "center",
+										justifyContent: "center",
+										color: "#888",
+										fontSize: 13,
+									}}
+								>
+									No device selected
+								</div>
+							)}
+						</div>
+					</>
 				)}
 			</div>
 

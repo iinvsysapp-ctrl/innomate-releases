@@ -193,8 +193,6 @@ const InspectorPanel = ({ device, allDevices = [] }) => {
 		alert,
 		energy,
 		location,
-		firmware_version,
-		hardware_version,
 	} = device;
 	const locStr = location.join(" > ");
 	const badgeStatus = status === "OFF" ? "OFF" : "ON";
@@ -276,8 +274,6 @@ const InspectorPanel = ({ device, allDevices = [] }) => {
 					{[
 						["Type", type],
 						["Location", locStr],
-						["Firmware Version", firmware_version],
-						["Hardware Version", hardware_version],
 					].map(([label, val], i, arr) => (
 						<div
 							key={label}

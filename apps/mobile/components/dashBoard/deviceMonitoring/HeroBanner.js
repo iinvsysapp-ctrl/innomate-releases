@@ -2,29 +2,36 @@
 
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
-import LinearGradient from "react-native-linear-gradient"; // or expo-linear-gradient
+import LinearGradient from "react-native-linear-gradient";
+import SkeletonPlaceholder from "react-native-skeleton-placeholder";
+
+const parseEnergy = (e) => {
+	if (e == null) return 0;
+	if (typeof e === "number") return e;
+	const n = parseFloat(String(e));
+	return isNaN(n) ? 0 : n;
+};
 
 const HeroBanner = ({ devices = [], loading = false }) => {
 	const activeCount = devices.filter((d) => d.status === "ON").length;
-	const overtimeCount = devices.filter((d) => d.overtimeWarn || d.alert).length;
-	const totalEnergy = devices.reduce(
-		(sum, d) => sum + (typeof d.energy === "number" ? d.energy : d.energy?.value ?? 0),
-		0,
-	);
-	const energyUnit = devices.length > 0 ? devices[0].energy?.unit ?? "kWh" : "kWh";
+	const overtimeCount = devices.filter((d) => d.alert).length;
+	const totalEnergy = devices.reduce((sum, d) => sum + parseEnergy(d.energy), 0);
+	const firstStringEnergy = devices.find((d) => typeof d.energy === "string")?.energy ?? "";
+	const energyUnit = firstStringEnergy.replace(/^[\d.\s]+/, "").trim() || "kWh";
 
 	const stats = [
-		{ label: "Total Devices", value: String(devices.length), color: "#FFE57A" },
-		{ label: "Active", value: String(activeCount), color: "#fff" },
+		{ label: "Total Devices", value: String(devices.length), color: "#FFE57A", skeletonWidth: 28 },
 		{
 			label: "Total Energy",
 			value: `${totalEnergy.toFixed(1)} ${energyUnit}`,
 			color: "#fff",
+			skeletonWidth: 52,
 		},
 		{
 			label: "Overtime",
 			value: String(overtimeCount),
 			color: overtimeCount > 0 ? "#FFB84A" : "#fff",
+			skeletonWidth: 28,
 		},
 	];
 
@@ -54,9 +61,17 @@ const HeroBanner = ({ devices = [], loading = false }) => {
 						{i > 0 && <View style={styles.sep} />}
 						<View style={styles.statItem}>
 							<Text style={styles.statLabel}>{s.label}</Text>
-							<Text style={[styles.statValue, { color: loading ? "#fff" : s.color }]}>
-								{loading ? "—" : s.value}
-							</Text>
+							{loading ? (
+								<SkeletonPlaceholder
+									backgroundColor="rgba(255,255,255,0.18)"
+									highlightColor="rgba(255,255,255,0.35)"
+									borderRadius={4}
+								>
+									<SkeletonPlaceholder.Item width={s.skeletonWidth} height={16} borderRadius={4} />
+								</SkeletonPlaceholder>
+							) : (
+								<Text style={[styles.statValue, { color: s.color }]}>{s.value}</Text>
+							)}
 						</View>
 					</React.Fragment>
 				))}

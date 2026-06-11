@@ -44,7 +44,7 @@ export default function VoltageMonitoringHeader({ theme, activeTab, setActiveTab
 						lineHeight: 1.4,
 					}}
 				>
-					(+5) more events in 2024
+					Last 12 months data
 				</p>
 			</div>
 

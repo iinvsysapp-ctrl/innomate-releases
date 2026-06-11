@@ -197,7 +197,7 @@ export const CriticalTooltip = ({ palette, data }) => (
 		/>
 
 		<TooltipFootnote
-			text="Devices with no heartbeat for 24+ consecutive hours this month"
+			text="These devices have been offline or unresponsive for more than 24 hours. Check their power supply or network connection."
 			palette={palette}
 		/>
 	</>
