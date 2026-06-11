@@ -4,10 +4,11 @@ import AiEfficiencyMeter from "./svg/AiEfficiencyMeter";
 import AiForecastLine from "./svg/AiForecastLine";
 import AiUsageScoreMeter from "./svg/AiUsageScoreMeter";
 import HightPowerConsumingIcon from "./svg/HighPowerConsuming";
+import { elementProps } from "@packages/shared";
 
 function HighPowerInsights() {
  return (
-  <div className="hi-power-ai-card">
+  <div className="hi-power-ai-card" {...elementProps("HighPowerInsights_Container")}>
    <div className="ai-card-header">
     <div className="ai-card-high-power-header">
      <div>
@@ -49,7 +50,7 @@ function HighPowerInsights() {
 
 function AIForecast() {
  return (
-  <div className="ai-card">
+  <div className="ai-card" {...elementProps("AIForecast_Container")}>
    <div className="ai-card-divider">
     <div>
      <AiUsageScoreMeter />
@@ -78,7 +79,7 @@ function AIForecast() {
 
 function AIEfficiencyScore() {
  return (
-  <div className="ai-card">
+  <div className="ai-card" {...elementProps("AIEfficiencyScore_Container")}>
    <div className="ai-card-divider">
     <div>
      <AiEffeciencyScoreMeter />
@@ -111,7 +112,7 @@ function AIEfficiencyScore() {
 
 function AIInsights() {
  return (
-  <div className="ai-insights">
+  <div className="ai-insights" {...elementProps("AIInsights_Container")}>
    <HighPowerInsights />
    <AIForecast />
    <AIEfficiencyScore />

@@ -1,10 +1,12 @@
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
+import { elementProps } from "@packages/shared";
 
 export default function StatCard({ icon, label, value }) {
 	const { theme } = useTheme();
 	return (
 		<div
+          {...elementProps("StatCard_Container")}
 			className="flex items-center gap-3 flex-1 rounded-2xl px-4 py-3.5"
 			style={{ backgroundColor: theme.colors.background ?? "#f5f5f3" }}
 		>

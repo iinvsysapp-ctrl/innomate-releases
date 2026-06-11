@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
+import { elementProps } from "@packages/shared";
 import SettingsSidebar from "../../components/layout/Settingssidebar";
 import Profile from "../../components/settingsComponent/Profile";
 import Contactinformation from "../../components/settingsComponent/Contactinformation";
@@ -6,6 +7,12 @@ import Activesessions from "../../components/settingsComponent/Activesessions";
 import Changespass from "../../components/settingsComponent/Changespass";
 import Helpsupport from "../../components/settingsComponent/Helpsupport";
 import ProfilePage from "./MobileSettings";
+import { useNavigate, useSearchParams } from "react-router-dom";
+
+import { apiService, storage } from "@packages/shared";
+import { AUTH_SUB_URL } from "@repo/auth";
+
+import { useTheme } from "@innomate/theme";
 
 /* ─── Main Page ──────────────────────────────────────────── */
 
@@ -38,22 +45,22 @@ export function ProfileGlyph({ size = 20, color = "currentColor", ...props }) {
 }
 
 /** Envelope with @ symbol implied — email/contact */
-export function ContactGlyph({ size = 20, color = "currentColor", ...props }) {
-	return (
-		<svg {...glyphProps} width={size} height={size} {...props}>
-			{/* Envelope body */}
-			<rect x="2.5" y="5" width="15" height="11" rx="1.5" stroke={color} strokeWidth="1.5" />
-			{/* Chevron flap */}
-			<path
-				d="M2.5 6.5L10 12l7.5-5.5"
-				stroke={color}
-				strokeWidth="1.5"
-				strokeLinecap="round"
-				strokeLinejoin="round"
-			/>
-		</svg>
-	);
-}
+// export function ContactGlyph({ size = 20, color = "currentColor", ...props }) {
+// 	return (
+// 		<svg {...glyphProps} width={size} height={size} {...props}>
+// 			{/* Envelope body */}
+// 			<rect x="2.5" y="5" width="15" height="11" rx="1.5" stroke={color} strokeWidth="1.5" />
+// 			{/* Chevron flap */}
+// 			<path
+// 				d="M2.5 6.5L10 12l7.5-5.5"
+// 				stroke={color}
+// 				strokeWidth="1.5"
+// 				strokeLinecap="round"
+// 				strokeLinejoin="round"
+// 			/>
+// 		</svg>
+// 	);
+// }
 
 /** Monitor with a pulse / wifi dot — active session */
 export function SessionGlyph({ size = 20, color = "currentColor", ...props }) {
@@ -121,26 +128,46 @@ export function HelpGlyph({ size = 20, color = "currentColor", ...props }) {
 		</svg>
 	);
 }
+
+export function LogoutGlyph({ size = 20, color = "currentColor", ...props }) {
+	return (
+		<svg {...glyphProps} width={size} height={size} {...props}>
+			<path
+				d="M13 6V4.5C13 3.67 12.33 3 11.5 3H5.5C4.67 3 4 3.67 4 4.5v11c0 .83.67 1.5 1.5 1.5h6c.83 0 1.5-.67 1.5-1.5V14"
+				stroke={color}
+				strokeWidth="1.5"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+			/>
+			<path d="M10 10h7" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+			<path
+				d="M14 7l3 3-3 3"
+				stroke={color}
+				strokeWidth="1.5"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+			/>
+		</svg>
+	);
+}
 const navBlueprint = [
 	{
 		id: "profile",
-		label: "Profile",
+		label: "Profile & Contact",
 		description: "Personal information & visibility",
 		icon: <ProfileGlyph />,
-		badge: "Live",
 	},
-	{
-		id: "contact",
-		label: "Contact Information",
-		description: "Email, phone & addresses",
-		icon: <ContactGlyph />,
-	},
+	// {
+	// 	id: "contact",
+	// 	label: "Contact Information",
+	// 	description: "Email, phone & addresses",
+	// 	icon: <ContactGlyph />,
+	// },
 	{
 		id: "sessions",
 		label: "Active Sessions",
 		description: "Current device logins",
 		icon: <SessionGlyph />,
-		badge: "2",
 	},
 	{
 		id: "password",
@@ -159,7 +186,7 @@ const navBlueprint = [
 /* ---------------- PANEL MAPPING ---------------- */
 const panelComponentById = {
 	profile: Profile,
-	contact: Contactinformation,
+	// contact: Contactinformation,
 	sessions: Activesessions,
 	password: Changespass,
 	help: Helpsupport,
@@ -174,7 +201,10 @@ const ComingSoonPanel = ({ activeLabel = "This section" }) => (
 
 /* ---------------- MAIN COMPONENT ---------------- */
 const Settings = () => {
+	const [searchParams] = useSearchParams();
 	const [activeTab, setActiveTab] = useState(navBlueprint[0].id);
+
+	const { theme } = useTheme();
 
 	const activeMeta = useMemo(
 		() => navBlueprint.find((item) => item.id === activeTab),
@@ -183,16 +213,27 @@ const Settings = () => {
 
 	const ActivePanel = panelComponentById[activeTab] ?? ComingSoonPanel;
 
-	return (
-		<div className="">
-			<div className="hidden md:block ">
-				<div className="relative grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
-					<SettingsSidebar items={navBlueprint} activeItem={activeTab} onSelect={setActiveTab} />
+	useEffect(() => {
+		const tab = searchParams.get("tab");
+		if (tab) setActiveTab(tab);
+	}, [searchParams]);
 
-					<section className="pb-6 border-l-2 border-[#ede8df] h-screen pl-4 overflow-y-scroll ">
+	return (
+		<div {...elementProps("Settings_Container")} className="h-full">
+			<div className="hidden md:block h-full">
+				<div className="relative flex flex-col h-full">
+					<SettingsSidebar
+						items={navBlueprint}
+						activeItem={activeTab}
+						onSelect={(id) => {
+							setActiveTab(id);
+						}}
+					/>
+					<section className="pb-6 h-full overflow-y-auto pt-4 px-4">
 						<ActivePanel activeLabel={activeMeta?.label} />
 					</section>
 				</div>
+				{/* </div> */}
 			</div>
 			<div className="md:hidden">
 				<ProfilePage navItems={navBlueprint} panels={panelComponentById} />

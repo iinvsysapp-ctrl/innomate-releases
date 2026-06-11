@@ -101,6 +101,7 @@ import { toastShowONOFF } from "../../../commonService/toast/All_Toast";
 // } from "../../../commonService/commonConfiguration/commonConstants";
 import { apiService, appEventEmitter, setAsyncStorage, store } from "../../../commonService";
 import { useDispatch, useSelector } from "react-redux";
+import RetrySocketMsg_Timer from "../../../commonService/communicationModule/helper/communicationRetryHelper";
 // import DialogService from "../../../../../../apps/mobile/Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 // import { EventEmitter } from "node:stream";
 
@@ -109,6 +110,7 @@ import { useDispatch, useSelector } from "react-redux";
 var transactionID = null;
 let remove_device_MultiCall = true;
 let factory_params = {};
+let remove_device_var;
 
 const RedirectButtonFunc = async (updatedData, serial_no) => {
 	let associative_devices = getAllDeviceList();
@@ -377,9 +379,6 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 // };
 
 const receiveFrameAck = async (ack, serialNo) => {
-	console.log(ack, serialNo, "receiveFrameAck========================>");
-	let info = getTransaction_info();
-
 	let msg_id = getTransaction_info()?.msg_id;
 	let trans_id = getTransaction_info()?.transId;
 	let serial_no = getTransaction_info()?.serial_no;
@@ -468,7 +467,22 @@ const TimeSyncStatus = async (data, forceSet = 0) => {
 		}
 
 		var { frame } = await time_sync_request(1, data, data.time_zone == 0 ? 0 : 1);
-		sendSocketIOMessage(frame, data.serial_no, undefined, undefined, undefined, 17);
+
+		const isReactNative =
+			typeof navigator !== "undefined" && navigator.product === "ReactNative";
+		if (isReactNative) {
+			appEventEmitter.emit(
+				"SendBLEMessage",
+				frame,
+				data.serial_no,
+				undefined,
+				undefined,
+				undefined,
+				17,
+			);
+		} else {
+			sendSocketIOMessage(frame, data.serial_no, undefined, undefined, undefined, 17);
+		}
 	}
 };
 
@@ -600,6 +614,25 @@ const user_control_params_update2 = async (data) => {
 	} catch (error) {
 		saveConsole("error", "user_control_params_update2", MODULE_NUMBER[8] + "ERR", error);
 	}
+};
+
+const onPeriodicNotify = (datas) => {
+	if (datas?.serial_no !== serial_no) return;
+	if (datas?.setorQuery !== 0) return;
+	const paramID = datas?.data?.[0];
+	const reasonCode = datas?.data?.[1];
+	// reason 17 → Dry Run
+	if (paramID === 7 || reasonCode === 17) {
+		toastShowONOFF("Dry run detected! Device has been auto-shut.");
+	}
+	// Phase fault
+	if (paramID === 8) {
+		if (reasonCode === 19) toastShowONOFF("Phase reverse detected! Check R-Y-B sequence.");
+		else toastShowONOFF("Phase fault detected! Check phase connections.");
+	}
+	// Over/Under current
+	if (paramID === 6 && reasonCode === 20) toastShowONOFF("Higher load protection triggered!");
+	if (paramID === 6 && reasonCode === 21) toastShowONOFF("Lower load protection triggered!");
 };
 
 const updateNewOfflineBuffer = async (storageData) => {
@@ -836,7 +869,7 @@ export const remove_appId = async (data, serial_no) => {
 				},
 				data,
 			);
-			// remove_device_var ? clearTimeout(remove_device_var) : null;
+			remove_device_var ? clearTimeout(remove_device_var) : null;
 		} catch (e) {
 			saveConsole(
 				LOG_TYPE[2],
@@ -989,7 +1022,7 @@ export const remove_appId = async (data, serial_no) => {
 
 export const remove_device_callback = (time, serial_no) => {
 	let remove_device_serial_no = serial_no;
-	setTimeout(() => {
+	remove_device_var = setTimeout(() => {
 		appEventEmitter.emit("removeDevice_redirection", {
 			device_redirected: true,
 			serial_no: remove_device_serial_no,
@@ -1028,7 +1061,6 @@ export const remove_device_func_panel = async (data, data1, _id) => {
 		// 	(state) => state.deviceStatus_state?.connection?.[deviceIDLocal]?.connection,
 		// );
 		// const connectivity = data?.connectivity;
-		console.error("connectivity", deviceIDLocal);
 		if (
 			// connectivity &&
 			alldevice[SELECTED_device].app_id > 0 &&
@@ -1163,7 +1195,16 @@ const sendFactoryResetData = async (
 			// removeDeviceData: removeDeviceData,
 			// navigation: navigation,
 		};
-		await sendSocketIOMessage(frame, deviceIDLocal, undefined, 11, undefined, true, callback);
+		await RetrySocketMsg_Timer.retries_Message_Function(
+			frame,
+			deviceIDLocal,
+			transactionID,
+			11,
+			undefined,
+			true,
+			callback,
+		);
+		// await sendSocketIOMessage(frame, deviceIDLocal, undefined, 11, undefined, true, callback);
 	} else {
 		// toastShow(Globalstrings.ConnectWithYourDeviceAndTryAgain);
 	}
@@ -1183,4 +1224,5 @@ export {
 	Energy_Saving_Update_Func1,
 	sendFactoryResetData,
 	receiveFrameAck,
+	onPeriodicNotify,
 };

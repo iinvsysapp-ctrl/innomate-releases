@@ -1,4 +1,3 @@
-// import { saveConsole } from "../../applicationLog/console";
 // import { getAuthStatus, store, socketioEmit_Events, SERVER } from "@packages/shared";
 // import { MODULE_NUMBER, CONSOLE_MODE, LOG_TYPE } from "../commonConfiguration/commonConstants";
 

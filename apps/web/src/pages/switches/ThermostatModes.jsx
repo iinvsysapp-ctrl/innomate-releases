@@ -11,6 +11,9 @@ import {
 	thermoStatSettings,
 	updateDeviceSettings,
 	VentModeIcon,
+	elementProps,
+	toastShow,
+	setSettingsInfo,
 } from "@packages/shared";
 import { useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -25,6 +28,8 @@ const ThermostatModes = ({
 	onChange,
 	settingsDetails,
 	switchData,
+	connectivity,
+	deviceId,
 }) => {
 	const dispatch = useDispatch();
 	const thermoModes = useSelector(
@@ -50,21 +55,26 @@ const ThermostatModes = ({
 		return THERMOSTAT_MODES.filter((mode) => allowedModes?.includes(mode.key));
 	}, [switchData, THERMOSTAT_MODES]);
 	const handlePress = async (modeKey) => {
+		if (!connectivity) {
+			return toastShow("Device is currently offline", "error");
+		}
 		setActiveMode(modeKey);
 		const Modes = { auto: 0, heat: 1, cool: 2, vent: 3 };
 		const selectedMode = Modes[modeKey];
 
 		dispatch(updateDeviceSettings({ serial_no, settings: { cooling_valve: selectedMode } }));
-		dispatch(clearPendingSettings());
 
 		try {
 			const frameData = { hvac_mode: selectedMode, paramId: 0, setorquery: 1 };
 			const frame = await thermoStatSettings(frameData);
 			sendSocketIOMessage(frame, serial_no, SERVER, undefined, undefined, [84], "", "");
-			dispatch(
-				addPendingSetting({ paramId: 0, key: SETTINGS_KEY.HVAC_MODE, toggle: selectedMode }),
-			);
 			onChange?.(modeKey);
+			setSettingsInfo({
+				deviceId: deviceId,
+				paramId: 0,
+				key: SETTINGS_KEY.HVAC_MODE,
+				value: selectedMode,
+			});
 		} catch (e) {
 			saveConsole("error", "AutoFan Setting Update", e);
 		}
@@ -72,6 +82,7 @@ const ThermostatModes = ({
 
 	return (
 		<div
+			{...elementProps("ThermostatModes_Container")}
 			style={{
 				display: "flex",
 				flexDirection: "column",
@@ -105,6 +116,7 @@ const ThermostatModes = ({
 					return (
 						<button
 							key={mode.key}
+							{...elementProps(`ThermostatModes_Button_${mode.key}`)}
 							onClick={() => handlePress(mode.key)}
 							style={{
 								flex: 1,

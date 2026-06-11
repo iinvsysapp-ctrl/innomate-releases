@@ -13,31 +13,21 @@ import {
 	setProfileInfo,
 	getNotificationCountAPI,
 	APP_CONFIG,
+	elementProps,
 	capitalizeFirstLetter,
 } from "@packages/shared";
 import UnlinkedSVG from "../../assets/Svg/unlinked_svg";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import PushNotification from "react-native-push-notification";
-import { elementProps } from "../../helper/elementid";
 import { isTablet } from "react-native-device-info";
 
 export default function Header() {
-	const [userDetails, setUserDetails] = useState();
-	const dispatch = useDispatch();
 	const { theme } = useTheme();
 	const navigation = useNavigation();
 	const [notificationCount, setNotificationCount] = useState(0);
 	const [unlinkedCount, setUnlinkedCount] = useState(0);
 	const userState = useSelector((state) => state.user_state);
-
-	useEffect(() => {
-		const fetchUserDetails = async () => {
-			const result = await getUserInfo();
-			dispatch(setProfileInfo(result));
-			setUserDetails(result);
-		};
-		fetchUserDetails();
-	}, []);
+	const userDetails = useSelector((state) => state.user_state.profileInfo);
 
 	useFocusEffect(
 		useCallback(() => {
@@ -105,7 +95,15 @@ export default function Header() {
 
 			<View style={styles.actions}>
 				{/* Notification */}
-				<View style={[styles.iconWrapper, { backgroundColor: theme.colors.primarybg }]}>
+				<View
+					style={[
+						styles.iconWrapper,
+						{
+							backgroundColor: theme.colors.card1,
+							overflow: "visible",
+						},
+					]}
+				>
 					<NotificationComponent number={notificationCount} />
 				</View>
 
@@ -113,8 +111,23 @@ export default function Header() {
 				{/* <View style={[styles.iconWrapper, { backgroundColor: theme.colors.primarybg }]}> */}
 				{/* <ManageDeviceIcon /> */}
 				{!userState?.shareScreen?.role && (
-					<TouchableOpacity onPress={() => navigation.navigate("UnlinkedDevice")}>
-						<UnlinkedSVG count={unlinkedCount} />
+					<TouchableOpacity
+						{...elementProps("Header_UnlinkedDevice_Button")}
+						onPress={() => navigation.navigate("UnlinkedDevice")}
+					>
+						<View
+							style={[
+								styles.iconWrapper,
+								{
+									backgroundColor: theme.colors.card1,
+									overflow: "visible",
+								},
+							]}
+						>
+							<View>
+								<UnlinkedSVG count={unlinkedCount} background={theme.colors.card1} />
+							</View>
+						</View>
 					</TouchableOpacity>
 				)}
 				{/* </View> */}
@@ -123,7 +136,9 @@ export default function Header() {
 				<View
 					style={[
 						styles.iconWrapper,
-						{ backgroundColor: theme.colors.primarybg, borderRadius: 100 },
+						{
+							backgroundColor: theme.colors.card1,
+						},
 					]}
 				>
 					{userDetails?.profile_img != null ? (
@@ -192,5 +207,6 @@ const styles = StyleSheet.create({
 		borderRadius: 20,
 		justifyContent: "center",
 		alignItems: "center",
+		overflow: "hidden",
 	},
 });

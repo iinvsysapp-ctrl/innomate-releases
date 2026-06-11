@@ -3,8 +3,7 @@ import { SafeAreaView, StyleSheet, View, Text, FlatList } from "react-native";
 import BackIcon from "../Application_Configuration_Modules/screenComponents/BackIcon";
 import LinearGradient from "react-native-linear-gradient";
 import ToggleSwitch from "toggle-switch-react-native";
-import { elementProps } from "../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 const SingleChoice = ({ route, navigation }) => {
 	let pageTitle = route.params.title;
 	let choices = route.params.value;

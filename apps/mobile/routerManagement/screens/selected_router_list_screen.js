@@ -8,14 +8,12 @@ import {
 	TouchableOpacity,
 	View,
 } from "react-native";
-import { elementProps } from "../../helper/elementid";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import RightArrowSVG from "../../AccountsManagement/HelpSupportSvg/RightArrowSvg";
 import { AuthContext } from "../../Store/context";
 import { useContext, useState, useEffect, useRef } from "react";
 import { paringLocation_enable } from "../../Application_Configuration_Modules/Pairing_Communication_Module/helper/permission";
 import { router_connection_details_new } from "../../Application_Configuration_Modules/Pairing_Communication_Module/Worker_module/Wifi_manager";
-import DialogService from "../../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import Entypo from "react-native-vector-icons/Entypo";
@@ -30,9 +28,11 @@ import {
 	updateRouterStatus,
 	useTheme,
 	wifi_config_encode,
+	elementProps,
+	saveConsole,
+	DialogService,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
-import { saveConsole } from "../../Application_Configuration_Modules/applicationLog/console";
 import { hasEmoji } from "../../Application_Configuration_Modules/Utility_Layer/helperFunction";
 
 const SelectedRouterList_Screen = ({ navigation, route }) => {
@@ -354,6 +354,7 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 	const renderRoomItem = ({ item, index }) => {
 		return (
 			<TouchableOpacity
+				{...elementProps("SelectedRouterListScreen_Button1")}
 				onPress={() => handleNavigate(item)}
 				style={[
 					index === 0 && styles.firstItem,
@@ -486,6 +487,7 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 				}}
 			>
 				<TouchableOpacity
+					{...elementProps("SelectedRouterListScreen_ProceedInnerFunction_Button")}
 					style={{
 						backgroundColor: theme.colors.primaryBrand,
 						width: wpFromPx(isTablet ? 150 : 137),

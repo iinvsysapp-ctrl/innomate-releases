@@ -6,9 +6,11 @@ import {
 	isAnyScheduleEnabled,
 	updateDeviceSettings,
 	useTheme,
+	elementProps,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { settings_API_update_func1 } from "@packages/shared/src/device_settings/src/helper/devicesettingsHelper";
+import { FONT } from "../../../config/fontConfig";
 
 const TemperaturePanel = ({
 	serial_no,
@@ -229,10 +231,13 @@ const TemperaturePanel = ({
 				Math.abs(Number(autoOn) - Number(autoOff)) < 3));
 
 	return (
-		<div className="space-y-6">
+		<div {...elementProps("TemperaturePanel_Container")} className="space-y-6">
 			<div className="flex items-start justify-between">
 				<div>
-					<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold">
+					<h2
+						style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+						className="text-md font-semibold "
+					>
 						Temperature based ON/OFF
 					</h2>
 					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
@@ -241,6 +246,7 @@ const TemperaturePanel = ({
 				</div>
 
 				<button
+					{...elementProps("TemperaturePanel_Save_Button")}
 					onClick={handleSave}
 					disabled={isSaveDisabled}
 					className={`px-6 py-2 rounded-full shadow-md transition font-medium ${
@@ -254,7 +260,7 @@ const TemperaturePanel = ({
 			</div>
 
 			<div
-				style={{ backgroundColor: theme.colors.cardActive }}
+				style={{ backgroundColor: theme.colors.card1 }}
 				className="rounded-3xl p-6 flex items-start justify-between"
 			>
 				<div className="max-w-xl">
@@ -268,12 +274,13 @@ const TemperaturePanel = ({
 				</div>
 
 				<button
+					{...elementProps("TemperaturePanel_Toggleautopoweronoff_Button")}
 					onClick={() => {
 						console.log("Toggle changed:", !enabled);
 						setEnabled((prev) => !prev);
 						setErrors({});
 					}}
-					className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 ${
+					className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 cursor-pointer ${
 						enabled ? "bg-[#c9a35f]" : "bg-gray-300"
 					}`}
 					aria-label="Toggle auto power on/off"
@@ -287,10 +294,7 @@ const TemperaturePanel = ({
 			</div>
 
 			{enabled && (
-				<div
-					style={{ backgroundColor: theme.colors.cardActive }}
-					className="rounded-3xl p-6 space-y-6"
-				>
+				<div style={{ backgroundColor: theme.colors.card1 }} className="rounded-3xl p-6 space-y-6">
 					<div>
 						<h3 style={{ color: theme.colors.textPrimary }} className="text-lg font-semibold mb-1">
 							Auto ON
@@ -301,6 +305,7 @@ const TemperaturePanel = ({
 						</p>
 
 						{/* <input
+							{...elementProps("TemperaturePanel_EG30_Input")}
 							type="number"
 							value={autoOn}
 							onChange={(e) => {
@@ -323,6 +328,7 @@ const TemperaturePanel = ({
 						/> */}
 
 						<input
+							{...elementProps("TemperaturePanel_EG30_Input")}
 							type="text"
 							inputMode="numeric"
 							value={autoOn}
@@ -336,7 +342,7 @@ const TemperaturePanel = ({
 							maxLength={2}
 							style={
 								!errors.autoOn
-									? { backgroundColor: theme.colors.card3, color: theme.colors.textPrimary }
+									? { backgroundColor: theme.colors.card2, color: theme.colors.textPrimary }
 									: {}
 							}
 							className={`w-full rounded-xl px-4 py-3 text-sm outline-none transition ${
@@ -368,6 +374,7 @@ const TemperaturePanel = ({
 						</p>
 
 						{/* <input
+							{...elementProps("TemperaturePanel_EG22_Input")}
 							type="number"
 							value={autoOff}
 							onChange={(e) => {
@@ -390,6 +397,7 @@ const TemperaturePanel = ({
 						/> */}
 
 						<input
+							{...elementProps("TemperaturePanel_EG22_Input")}
 							type="text"
 							inputMode="numeric"
 							value={autoOff}
@@ -403,7 +411,7 @@ const TemperaturePanel = ({
 							maxLength={2}
 							style={
 								!errors.autoOff
-									? { backgroundColor: theme.colors.card3, color: theme.colors.textPrimary }
+									? { backgroundColor: theme.colors.card2, color: theme.colors.textPrimary }
 									: {}
 							}
 							className={`w-full rounded-xl px-4 py-3 text-sm outline-none transition ${

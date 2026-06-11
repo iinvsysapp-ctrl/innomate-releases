@@ -11,19 +11,11 @@ import {
 	Platform,
 } from "react-native";
 import { useTheme } from "@innomate/theme";
-import {
-	HierarchyIcon,
-	DeviceIcon,
-	ArrowIcon,
-	useHierarchy,
-	toastShow,
-	VALID_NAME_REGEX,
-} from "@packages/shared";
+import { HierarchyIcon, DeviceIcon, ArrowIcon, useHierarchy, toastShow, VALID_NAME_REGEX, elementProps , DialogService } from "@packages/shared";
 import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
 import StatCard from "./StatCard";
 import Breadcrumb from "../BreadCrumb";
 import { rfFromPx } from "../../config/responsiveConvert";
-import DialogService from "../../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { useNavigation } from "@react-navigation/native";
 import FullscreenLoader from "../FullScreenLoader";
 import ErrorTooltip from "../ToolTip"; // ← existing shared tooltip
@@ -176,7 +168,8 @@ const DetailContent = ({
 			behavior={Platform.OS === "ios" ? "padding" : "height"}
 			keyboardVerticalOffset={Platform.OS === "ios" ? 20 : 0}
 		>
-			<View style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
+			<View
+          {...elementProps("DetailContent_Container")} style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
 				{/* HEADER */}
 				<View style={[styles.header, { borderBottomColor: theme.colors.divider1 }]}>
 					<View style={styles.headerTopRow}>
@@ -186,7 +179,7 @@ const DetailContent = ({
 							</Text>
 							{breadcrumb.length > 0 && <Breadcrumb items={breadcrumb} onNavigate={onNavigate} />}
 						</View>
-						<TouchableOpacity onPress={handleDelete} style={styles.deleteButton}>
+						<TouchableOpacity {...elementProps("DetailContent_Delete_Button")} onPress={handleDelete} style={styles.deleteButton}>
 							<DeleteIcon color={theme.colors.redLight} />
 						</TouchableOpacity>
 					</View>
@@ -217,7 +210,7 @@ const DetailContent = ({
 						<View style={styles.sectionHeader}>
 							<Text style={[styles.sectionTitle, { color: theme.colors.text }]}>PROPERTIES</Text>
 							{isDirty && (
-								<TouchableOpacity onPress={handleSave} disabled={saving}>
+								<TouchableOpacity {...elementProps("DetailContent_Save_Button")} onPress={handleSave} disabled={saving}>
 									<Text style={[styles.saveLink, { color: theme.colors.primaryBrand }]}>
 										{saving ? "Saving…" : "Save Changes"}
 									</Text>
@@ -237,6 +230,7 @@ const DetailContent = ({
 							/>
 
 							<TextInput
+								{...elementProps("DetailContent_Input")}
 								ref={nameInputRef}
 								value={name}
 								onChangeText={handleNameChange}
@@ -264,6 +258,7 @@ const DetailContent = ({
 							<View style={styles.field}>
 								<Text style={[styles.fieldLabel, { color: theme.colors.textSecondary }]}>Type</Text>
 								<TouchableOpacity
+									{...elementProps("DetailContent_Button3")}
 									onPress={() => roomTypes.length > 0 && setCatOpen((prev) => !prev)}
 									disabled={roomTypes.length === 0}
 									style={[
@@ -303,6 +298,7 @@ const DetailContent = ({
 									>
 										{roomTypes.map((opt, i) => (
 											<TouchableOpacity
+												{...elementProps("DetailContent_Button4")}
 												key={opt.value}
 												onPress={() => {
 													setSelectedOption(opt);
@@ -344,6 +340,7 @@ const DetailContent = ({
 					<View style={[styles.footer, { borderTopColor: theme.colors.divider1 }]}>
 						{!isLastLevel && (
 							<TouchableOpacity
+								{...elementProps("DetailContent_Button5")}
 								onPress={() => openAddPopup?.(node?._id, nodeDepth)}
 								style={[styles.addBtn, { backgroundColor: theme.colors.primaryBrand }]}
 							>
@@ -352,6 +349,7 @@ const DetailContent = ({
 							</TouchableOpacity>
 						)}
 						<TouchableOpacity
+							{...elementProps("DetailContent_Close_Button")}
 							onPress={onClose}
 							style={[styles.cancelBtn, { borderColor: theme.colors.textSecondary }]}
 						>

@@ -1,6 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Dimensions, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useTheme } from "@innomate/theme";
+import {
+	Animated,
+	Dimensions,
+	Platform,
+	ScrollView,
+	StyleSheet,
+	Text,
+	View,
+} from "react-native";
+import { MARGIN, useTheme } from "@innomate/theme";
 import {
 	collectSelectedDevicesBfs,
 	getBreadcrumb,
@@ -23,6 +31,9 @@ import {
 	socketioEmit_Events,
 	appEventEmitter,
 	toastShowONOFF,
+	elementProps,
+	NetworkErrorScreen,
+	useNetworkFetch,
 } from "@packages/shared";
 import { AUTH_REGEX, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@repo/auth";
 import TreeNodeRow from "./TreeNodeRow";
@@ -55,30 +66,46 @@ const permissionDefaults = [
 
 // ─── File download helper (React Native) ─────────────────────────────────────
 async function downloadFileRN(downloadUrl, filename) {
-	// On React Native use react-native-blob-util or expo-file-system.
-	// This is a thin wrapper — swap the implementation for your project's file lib.
 	try {
-		// Option A – react-native-blob-util (most common in RN)
 		const RNFetchBlob = require("react-native-blob-util").default;
 		const { dirs } = RNFetchBlob.fs;
-		const destPath = `${dirs.DownloadDir}/${filename}`;
+		const isIOS = Platform.OS === "ios";
+
+		// iOS: DocumentDir is accessible & shareable; DownloadDir is Android-only
+		const destPath = `${isIOS ? dirs.DocumentDir : dirs.DownloadDir}/${filename}`;
 
 		await RNFetchBlob.config({
 			path: destPath,
-			addAndroidDownloads: {
-				useDownloadManager: true,
-				notification: true,
-				path: destPath,
-				description: "Statistics report",
-			},
+			fileCache: true,
+			// iOS: opens share sheet so user can save to Files, Mail, etc.
+			...(isIOS
+				? {
+						ios_mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+				  }
+				: {
+						addAndroidDownloads: {
+							useDownloadManager: true,
+							notification: true,
+							path: destPath,
+							description: "Statistics report",
+							mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+						},
+				  }),
 		}).fetch("GET", downloadUrl, {
 			"Content-Type": "application/json",
 			"X-Request-Id": String(Date.now()),
 		});
 
+		// iOS requires explicitly triggering the share sheet to let the user
+		// save the file to the Files app / other destinations
+		if (isIOS) {
+			await RNFetchBlob.ios.openDocument(destPath);
+		}
+
 		return destPath;
-	} catch {
-		// Option B – expo-file-system fallback
+	} catch (err) {
+		saveConsole("downloadFileRN error:", err);
+		throw err;
 	}
 }
 
@@ -152,7 +179,6 @@ export default function ShareUserWorkspace({
 	const [users, setUsers] = useState("");
 	const [userNameTouched, setUserNameTouched] = useState(false);
 	const [selectedRole, setSelectedRole] = useState(permissionOptions[1]?.role_id || "2");
-	const [loadingTop, setLoadingTop] = useState(false);
 	const [subLoadingId, setSubLoadingId] = useState("");
 	const [sharing, setSharing] = useState(false);
 	const [shareLocked, setShareLocked] = useState(false);
@@ -244,23 +270,26 @@ export default function ShareUserWorkspace({
 
 	// ── Fetch top hierarchy ────────────────────────────────────────────────────
 	const fetchTopHierarchy = useCallback(async () => {
-		setLoadingTop(true);
 		try {
 			const result = await getHierarchyDetails(null, module == "statistics");
+			if (!result || !(result?.status >= 200 && result?.status <= 499)) {
+				throw new Error("Network error");
+			}
 			const topData = normalizeTopHierarchy(result?.data);
 			setRoots(topData.map((item) => item._id));
 			mergeNodes(topData, 0, null);
 		} catch (error) {
 			saveConsole(error);
 			toastError("Unable to load hierarchy");
-		} finally {
-			setLoadingTop(false);
+			throw error;
 		}
-	}, [mergeNodes]);
+	}, [mergeNodes, module]);
 
-	useEffect(() => {
-		fetchTopHierarchy();
-	}, [fetchTopHierarchy]);
+	const {
+		loading: loadingTop,
+		error: topError,
+		retry: retryTop,
+	} = useNetworkFetch(fetchTopHierarchy, [module]);
 
 	// ── Fetch children ─────────────────────────────────────────────────────────
 	const fetchChildren = useCallback(
@@ -857,12 +886,11 @@ export default function ShareUserWorkspace({
 						type: "smart_panel",
 					},
 				});
-				setShareLocked(true);
-				toastShowONOFF("Share access updated successfully", () => {
-					setUsers("");
-					setUserNameTouched(false);
-					resetSelectedDevices();
-				});
+				setUsers("");
+				setUserNameTouched(false);
+				resetSelectedDevices();
+				// setShareLocked(true);
+				toastShow("Share access updated successfully");
 			} catch (error) {
 				const status = Number(error?.status || error?.response?.status);
 				if (status === 409 && !forceFlag) {
@@ -1024,7 +1052,7 @@ export default function ShareUserWorkspace({
 					...(shareScreenInfo?.isSharedScreen && { shared_user_id: shareScreenInfo?.user_id }),
 				};
 
-				saveConsole("Export statistics payload", payload);
+				saveConsole("Export statistics payload", JSON.stringify(payload));
 				const filename = await getExportFile(payload);
 				if (!filename) throw new Error("No filename returned from server");
 
@@ -1033,7 +1061,6 @@ export default function ShareUserWorkspace({
 
 				await downloadFileRN(downloadUrl, safeFileName);
 				toastShow("File downloaded successfully");
-				console.log("333____");
 
 				onSubmit?.();
 			} catch (error) {
@@ -1089,7 +1116,11 @@ export default function ShareUserWorkspace({
 			].filter((group) => group.count > 0);
 
 			return (
-				<View key={nodeId} style={styles.nodeWrapper}>
+				<View
+					{...elementProps("ShareUserWorkspace_Container")}
+					key={nodeId}
+					style={styles.nodeWrapper}
+				>
 					<TreeNodeRow
 						node={node}
 						level={depth}
@@ -1121,72 +1152,82 @@ export default function ShareUserWorkspace({
 				]}
 			>
 				{/* ── Left: Hierarchy Tree ── */}
-				<View
-					style={[
-						styles.treePanel,
-						isXl && styles.treePanelXl,
-						{ backgroundColor: theme.colors.card1, borderColor: theme.colors.divider1 },
-					]}
+				<NetworkErrorScreen
+					loading={loadingTop}
+					error={topError}
+					onRetry={retryTop}
+					theme={theme}
+					style={{ flex: 1 }}
 				>
-					<View style={[styles.treeHeader, { borderBottomColor: theme.colors.divider1 }]}>
-						<Text style={[styles.treeTitle, { color: theme.colors.textPrimary }]}>
-							Hierarchy Tree
-						</Text>
-					</View>
-
-					<ScrollView
-						style={styles.treeScroll}
-						contentContainerStyle={styles.treeScrollContent}
-						showsVerticalScrollIndicator={false}
-						removeClippedSubviews={false}
+					<View
+						style={[
+							styles.treePanel,
+							isXl && styles.treePanelXl,
+							{ backgroundColor: theme.colors.card1, borderColor: theme.colors.divider1 },
+						]}
 					>
-						{/* Section badge */}
-						<View style={styles.sectionDivider}>
-							<View style={[styles.dividerLine, { backgroundColor: theme.colors.divider1 }]} />
-							<View style={[styles.sectionBadge, { backgroundColor: "#FFF5E3" }]}>
-								<Text style={[styles.sectionBadgeText, { color: theme.colors.primaryBrand }]}>
-									{topHeading.label} * {topHeading.count}
-								</Text>
-							</View>
-							<View style={[styles.dividerLine, { backgroundColor: theme.colors.divider1 }]} />
+						<View style={[styles.treeHeader, { borderBottomColor: theme.colors.divider1 }]}>
+							<Text style={[styles.treeTitle, { color: theme.colors.textPrimary }]}>
+								Hierarchy Tree
+							</Text>
 						</View>
 
-						{loadingTop ? (
-							<Text style={styles.loadingText}>Loading hierarchy...</Text>
-						) : (
-							roots.map((rootId) => renderNode(rootId))
-						)}
-					</ScrollView>
+						<View style={{ flex: 1 }}>
+							<ScrollView
+								style={styles.treeScroll}
+								contentContainerStyle={styles.treeScrollContent}
+								showsVerticalScrollIndicator={false}
+								removeClippedSubviews={false}
+							>
+								{/* Section badge */}
+								<View style={styles.sectionDivider}>
+									<View style={[styles.dividerLine, { backgroundColor: theme.colors.divider1 }]} />
+									<View style={[styles.sectionBadge, { backgroundColor: "#FFF5E3" }]}>
+										<Text style={[styles.sectionBadgeText, { color: theme.colors.primaryBrand }]}>
+											{topHeading.label} * {topHeading.count}
+										</Text>
+									</View>
+									<View style={[styles.dividerLine, { backgroundColor: theme.colors.divider1 }]} />
+								</View>
 
-					{/* Mobile footer — Viewdevices handles both share and statistics */}
-					<Viewdevices
-						selectedDevices={selectedDevices}
-						selectedHierarchyCount={selectedHierarchyIds.size}
-						onRemove={removeSelectedDevice}
-						onResetSelection={resetSelectedDevices}
-						users={users}
-						onUsersChange={handleUsersChange}
-						userNameError={userNameError}
-						selectedRole={selectedRole}
-						onRoleChange={setSelectedRole}
-						permissionOptions={permissionOptions}
-						onShare={shareSelectedDevices}
-						sharing={sharing}
-						shareLocked={shareLocked}
-						onCancel={handleCloseSharePanel}
-						onPanelClosed={() => setShareLocked(false)}
-						module={module}
-						// QR-specific
-						showQRCode={showQRCode}
-						setShowQRCode={setShowQRCode}
-						onGenerateQR={handleGenerateQR}
-						// Statistics-specific
-						downloadTabs={downloadTabs}
-						onDownload={handleStatisticsDownload}
-						downloading={downloading}
-						deviceTimeZone={deviceTimeZone}
-					/>
-				</View>
+								{loadingTop ? (
+									<Text style={styles.loadingText}>Loading hierarchy...</Text>
+								) : (
+									roots.map((rootId) => renderNode(rootId))
+								)}
+							</ScrollView>
+
+							{/* Mobile footer — Viewdevices handles both share and statistics */}
+							<Viewdevices
+								selectedDevices={selectedDevices}
+								selectedHierarchyCount={selectedHierarchyIds.size}
+								onRemove={removeSelectedDevice}
+								onResetSelection={resetSelectedDevices}
+								users={users}
+								onUsersChange={handleUsersChange}
+								userNameError={userNameError}
+								selectedRole={selectedRole}
+								onRoleChange={setSelectedRole}
+								permissionOptions={permissionOptions}
+								onShare={shareSelectedDevices}
+								sharing={sharing}
+								shareLocked={shareLocked}
+								onCancel={handleCloseSharePanel}
+								onPanelClosed={() => setShareLocked(false)}
+								module={module}
+								// QR-specific
+								showQRCode={showQRCode}
+								setShowQRCode={setShowQRCode}
+								onGenerateQR={handleGenerateQR}
+								// Statistics-specific
+								downloadTabs={downloadTabs}
+								onDownload={handleStatisticsDownload}
+								downloading={downloading}
+								deviceTimeZone={deviceTimeZone}
+							/>
+						</View>
+					</View>
+				</NetworkErrorScreen>
 
 				{/* ── Right: Panel (xl only) ── */}
 				{isXl && (

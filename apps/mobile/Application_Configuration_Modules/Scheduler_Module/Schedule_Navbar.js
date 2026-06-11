@@ -2,7 +2,7 @@ import { View, Text } from "react-native";
 import React from "react";
 import { BUTTON_TEXT_COLOR, PRIMARY, SECONDARY } from "../../config/theme";
 import { TouchableOpacity } from "react-native-gesture-handler";
-import { elementProps } from "../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import Globalstrings from "../Localisation/Localisation";
 
 const ScheduleNav = (props) => {
@@ -28,6 +28,7 @@ const ScheduleNav = (props) => {
     }}
    >
     <TouchableOpacity
+    	{...elementProps("ScheduleNavbar_Button1")}
      style={{ width: "100%" }}
      onPress={() => {
       props.setSelectedindex(0);
@@ -49,6 +50,7 @@ const ScheduleNav = (props) => {
    </View>
    <View style={{ width: "50%", alignItems: "center", justifyContent: "center" }}>
     <TouchableOpacity
+    	{...elementProps("ScheduleNavbar_Button2")}
      style={{ width: "100%" }}
      onPress={() => {
       props.Otherschedulesclick();

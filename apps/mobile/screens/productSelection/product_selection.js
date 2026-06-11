@@ -17,8 +17,7 @@ import SmampMaxSVG from "../../assets/Svg/smamp_max_svg";
 import LocalStrings from "../../config/localization";
 import { useState } from "react";
 import ButtonComponent from "../../components/btn_Component";
-import { elementProps } from "../../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 const Product_Selection = () => {
 	const navigation = useNavigation();
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -118,6 +117,7 @@ const Product_Selection = () => {
 					{cardData.map((item, index) => {
 						return (
 							<TouchableOpacity
+								{...elementProps("ProductSelection_Button")}
 								onPress={() => setSelectedProduct(index)}
 								style={[
 									styles.cardView,

@@ -27,7 +27,7 @@ import withPreventDoubleClick from "../Application_Configuration_Modules/commonS
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import * as Yup from "yup";
 import { age_Range } from "../constants";
-import { elementProps } from "../helper/elementid";
+import { elementProps } from "@packages/shared";
 import LocalizedStrings from "react-native-localization";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 

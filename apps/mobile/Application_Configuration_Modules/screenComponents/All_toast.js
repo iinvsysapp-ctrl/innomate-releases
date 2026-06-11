@@ -1,8 +1,8 @@
 import Toast from "react-native-root-toast";
 import { Linking, View, Text, Image, Platform, Dimensions } from "react-native";
 import Globalstrings from "../Localisation/Localisation";
-import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import { PRODUCT_TYPE } from "../../constants";
+import { elementProps , DialogService } from "@packages/shared";
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get("window");
 

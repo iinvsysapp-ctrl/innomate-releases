@@ -7,7 +7,7 @@
  *
  * Fix: slider track fill was invisible on open because the old approach used
  * a useEffect + imperative ref to set background — the effect ran before
- * AnimatePresence had mounted the <input>, so inputRef.current was null.
+ * AnimatePresence had mounted the <input {...elementProps("SetTemperatureModal_Input1")}>, so inputRef.current was null.
  * Now the gradient is computed as an inline style during render so it is
  * applied synchronously on the very first paint.
  */
@@ -22,6 +22,8 @@ import {
 	SETTINGS_KEY,
 	TemperatureIcon,
 	thermoStatSettings,
+	elementProps,
+	setSettingsInfo,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 
@@ -147,6 +149,7 @@ function SheetContent({
 				{/* Close — desktop only */}
 				{!isMobile && (
 					<button
+						{...elementProps("SetTemperatureModal_Close_Button")}
 						onClick={onClose}
 						style={{
 							width: 30,
@@ -236,6 +239,7 @@ function SheetContent({
 
 				{/* ── FIX: background applied as inline style, computed during render ── */}
 				<input
+					{...elementProps("SetTemperatureModal_Range_Input")}
 					type="range"
 					min={16}
 					max={40}
@@ -264,6 +268,7 @@ function SheetContent({
 				style={{ display: "flex", flexDirection: isMobile ? "column" : "row-reverse", gap: 10 }}
 			>
 				<button
+					{...elementProps("SetTemperatureModal_Confirm_Button")}
 					onClick={handleConfirm}
 					style={{
 						flex: isMobile ? undefined : 1,
@@ -287,6 +292,7 @@ function SheetContent({
 					Set Temperature
 				</button>
 				<button
+					{...elementProps("SetTemperatureModal_Close_Button")}
 					onClick={onClose}
 					style={{
 						flex: isMobile ? undefined : 1,
@@ -319,6 +325,7 @@ export default function SetTemperatureModal({
 	currentTemp = 24,
 	theme,
 	serial_no,
+	deviceId,
 }) {
 	const dispatch = useDispatch();
 	const isMobile = useIsMobile();
@@ -329,7 +336,11 @@ export default function SetTemperatureModal({
 	const textPrimary = theme?.colors?.text ?? "#1A1A1A";
 	const textSecondary = theme?.colors?.textSecondary ?? "#888";
 	const divider = theme?.colors?.divider1 ?? "rgba(0,0,0,0.08)";
-
+	useEffect(() => {
+		if (visible) {
+			setTemp(currentTemp);
+		}
+	}, [visible, currentTemp]);
 	// Thumb CSS only — track fill is now inline
 	useEffect(() => {
 		injectThumbCSS(accent);
@@ -356,15 +367,12 @@ export default function SetTemperatureModal({
 			const frameData = { room_temp_setpoint: rounded, paramId: 2 };
 			const frame = await thermoStatSettings(frameData);
 			sendSocketIOMessage(frame, serial_no, SERVER, undefined, undefined, [84], "", "");
-			dispatch(clearPendingSettings());
-			dispatch(
-				addPendingSetting({
-					paramId: 2,
-					key: SETTINGS_KEY.SET_TEMP,
-					value: rounded,
-					status: "success",
-				}),
-			);
+			setSettingsInfo({
+				deviceId: deviceId,
+				paramId: 2,
+				key: SETTINGS_KEY.SET_TEMP,
+				value: rounded,
+			});
 		} catch (e) {
 			console.error("[SetTemperatureModal]", e);
 		}
@@ -426,6 +434,7 @@ export default function SetTemperatureModal({
 					) : (
 						/* ── DESKTOP: centred popup ──────────────────────────── */
 						<div
+							{...elementProps("SetTemperatureModal_Container")}
 							style={{
 								position: "fixed",
 								inset: 0,

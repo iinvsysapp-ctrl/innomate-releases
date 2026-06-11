@@ -1,9 +1,15 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { updateDeviceSettings, useTheme } from "@packages/shared";
-import { panel_energy_id } from "@packages/shared";
+import {
+	updateDeviceSettings,
+	useTheme,
+	elementProps,
+	panel_energy_id,
+} from "@packages/shared";
+
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { toastShow } from "@packages/shared/src/commonService/toast";
+import { FONT } from "../../../config/fontConfig";
 
 const HighVoltagePanel = ({
 	serial_no,
@@ -30,7 +36,7 @@ const HighVoltagePanel = ({
 		setHighVoltageValue(
 			settingsDetails?.high_volt_thrsh !== undefined && settingsDetails?.high_volt_thrsh !== null
 				? String(settingsDetails.high_volt_thrsh)
-				: ""
+				: "",
 		);
 	}, [settingsDetails]);
 
@@ -75,7 +81,7 @@ const HighVoltagePanel = ({
 			console.log("No connectivity");
 			toastShow(
 				"Device lost connectivity. Please try again once the device is reconnected.",
-				"error"
+				"error",
 			);
 			return;
 		}
@@ -109,7 +115,7 @@ const HighVoltagePanel = ({
 			updateDeviceSettings({
 				serial_no,
 				settings: { ...deviceDetails_editedData },
-			})
+			}),
 		);
 
 		const msgData = {
@@ -170,10 +176,13 @@ const HighVoltagePanel = ({
 		saving || (highVoltageToggle && (!highVoltageValue || !!highVoltageError));
 
 	return (
-		<div className="space-y-6">
+		<div {...elementProps("HighVoltagePanel_Container")} className="space-y-6">
 			<div className="flex items-start justify-between">
 				<div>
-					<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold ">
+					<h2
+						style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+						className="text-md font-semibold "
+					>
 						High Voltage Cutoff
 					</h2>
 					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
@@ -183,6 +192,7 @@ const HighVoltagePanel = ({
 				</div>
 
 				<button
+					{...elementProps("HighVoltagePanel_Save_Button")}
 					onClick={handleSave}
 					disabled={isSaveDisabled}
 					className={`px-6 py-2 rounded-full shadow-md transition ${
@@ -196,7 +206,7 @@ const HighVoltagePanel = ({
 			</div>
 
 			<div
-				style={{ backgroundColor: theme.colors.cardActive }}
+				style={{ backgroundColor: theme.colors.card1 }}
 				className="rounded-3xl p-6 flex items-start justify-between gap-4"
 			>
 				<div className="max-w-xl">
@@ -215,9 +225,10 @@ const HighVoltagePanel = ({
 				</div>
 
 				<button
+					{...elementProps("HighVoltagePanel_Toggle_Button")}
 					onClick={handleToggle}
 					aria-pressed={highVoltageToggle}
-					className={`flex-shrink-0 w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 ${
+					className={`flex-shrink-0 w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 cursor-pointer ${
 						highVoltageToggle ? "bg-[#c9a35f]" : "bg-gray-300"
 					}`}
 				>
@@ -231,7 +242,7 @@ const HighVoltagePanel = ({
 
 			{highVoltageToggle && (
 				<div
-					style={{ backgroundColor: theme.colors.cardActive }}
+					style={{ backgroundColor: theme.colors.card1 }}
 					className=" rounded-3xl p-6 transition-all duration-300"
 				>
 					<h3 className="text-lg font-semibold" style={{ color: theme.colors.textPrimary }}>
@@ -239,10 +250,11 @@ const HighVoltagePanel = ({
 					</h3>
 
 					<div
-						style={{ backgroundColor: theme.colors.card3 }}
+						style={{ backgroundColor: theme.colors.card2 }}
 						className="flex items-center rounded-2xl px-3 h-10 mt-2"
 					>
 						<input
+							{...elementProps("HighVoltagePanel_EnterVoltageValue_Input")}
 							type="text"
 							inputMode="numeric"
 							placeholder="Enter voltage value"

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { motion, AnimatePresence } from "framer-motion";
-import { apiService, getUserInfo, setProfileInfo } from "@packages/shared";
+import { apiService, getUserInfo, setProfileInfo, elementProps } from "@packages/shared";
 import {
 	AUTH_SUB_URL,
 	COUNTRIES,
@@ -358,7 +358,8 @@ const ContactField = ({
 	theme,
 }) => {
 	return (
-		<div style={{ padding: "22px 4px" }}>
+		<div
+          {...elementProps("ContactinformationMobile_Container")} style={{ padding: "22px 4px" }}>
 			{/* Header */}
 			<div
 				style={{
@@ -466,6 +467,7 @@ const ContactField = ({
 								<span style={{ color: "#8A8070", fontSize: "14px", flexShrink: 0 }}>{prefix}</span>
 							)}
 							<input
+								{...elementProps("ContactinformationMobile_Input")}
 								autoFocus
 								type={inputType || "text"}
 								value={inputValue}

@@ -12,23 +12,19 @@ import {
 	panel_info_query,
 	routercredential,
 	serverProvisioning,
-} from "@packages/shared";
-import { toastShow } from "../../screenComponents/All_toast";
-import {
 	getTransaction,
 	setConnectionSuccess,
 	setRouterIp,
 	setSecurity_context,
 	getSecurity_context,
 	setExitApp,
+	saveConsole,
+	initilizeMessageStore,
+	messageStore,
 } from "@packages/shared";
-import { saveConsole } from "@packages/shared";
+import { toastShow } from "../../screenComponents/All_toast";
 import { encryptFrameData } from "../messageSender/messageSender";
 import { wrapperCreateSocket } from "../Worker_module/Socket_manager";
-import {
-	messageStore,
-	initilizeMessageStore,
-} from "../../encode_decode_Module/decode/checkFrame";
 import {
 	ROUTER,
 	WIFI,
@@ -48,7 +44,6 @@ import {
 	MODULE_NUMBER,
 	THREE_PHASE,
 } from "../../commonConfiguration/commonConstants";
-import { panel_encode } from "../../encode_decode_Module/encode/encodeMessageFunction";
 
 // const { TcpSockets } = NativeModules;
 const infoLog = "[info] ";
@@ -367,48 +362,49 @@ const pairingActions = async (jsonData, InterFace) => {
 						CONSOLE_MODE.PAIRING,
 						MODULE_NUMBER.pairing + 138,
 						" IS DEVICE ALREADY PAIRED " + deviceAvailability,
+						getAllDevice,
 					);
 					if (!jsonData[i]?.data?.full_status) {
-						if (deviceAvailability == -1) {
-							// let frame;
-							// if (ISUNIFIED) {
-							// 	({ frame } = await panel_info_query());
-							// } else
-							let frame =
-								withorwithoutrouter || THREE_PHASE == jsonData[i]?.data?.hardware_type
-									? await serverProvisioning()
-									: await exitMode();
-							// 	if (withorwithoutrouter) {
-							// 	frame = await serverProvisioning();
-							// } else {
-							// 	frame = await exitMode();
-							// }
-							if (ISUNIFIED) {
-								nextMessageIdTosend = 72;
-							} else {
-								if (withorwithoutrouter || THREE_PHASE == jsonData[i]?.data?.hardware_type) {
-									if (currentDataTransferMode == ROUTER) {
-										nextMessageIdTosend = 9;
-									} else {
-										nextMessageIdTosend = 0;
-									}
-								} else {
-									EventEmitter.emit("exitAlertCrt", { state: "lock" });
-									nextMessageIdTosend = -1;
-								}
-							}
-							console.log("query 72 frame.........", frame);
-							messageSendLoop(frame, BLESECURITY, MESSAGE_RETRY_TIME, MESSAGE_ACK_WAIT_TIME);
+						// if (deviceAvailability == -1) {
+						// let frame;
+						// if (ISUNIFIED) {
+						// 	({ frame } = await panel_info_query());
+						// } else
+						let frame =
+							withorwithoutrouter || THREE_PHASE == jsonData[i]?.data?.hardware_type
+								? await serverProvisioning()
+								: await exitMode();
+						// 	if (withorwithoutrouter) {
+						// 	frame = await serverProvisioning();
+						// } else {
+						// 	frame = await exitMode();
+						// }
+						if (ISUNIFIED) {
+							nextMessageIdTosend = 72;
 						} else {
-							saveConsole(
-								LOG_TYPE[2],
-								CONSOLE_MODE.PAIRING,
-								MODULE_NUMBER.pairing + 138,
-								"THIS DEVICE ALREADY PAIRED ",
-							);
-							EventEmitter.emit("pairingFail", true);
-							toastShow(Globalstrings.ThisDeviceIsAlreadyPairedWithYourMobile);
+							if (withorwithoutrouter || THREE_PHASE == jsonData[i]?.data?.hardware_type) {
+								if (currentDataTransferMode == ROUTER) {
+									nextMessageIdTosend = 9;
+								} else {
+									nextMessageIdTosend = 0;
+								}
+							} else {
+								EventEmitter.emit("exitAlertCrt", { state: "lock" });
+								nextMessageIdTosend = -1;
+							}
 						}
+						console.log("query 72 frame.........", frame);
+						messageSendLoop(frame, BLESECURITY, MESSAGE_RETRY_TIME, MESSAGE_ACK_WAIT_TIME);
+						// } else {
+						// 	saveConsole(
+						// 		LOG_TYPE[2],
+						// 		CONSOLE_MODE.PAIRING,
+						// 		MODULE_NUMBER.pairing + 138,
+						// 		"THIS DEVICE ALREADY PAIRED ",
+						// 	);
+						// 	EventEmitter.emit("pairingFail", true);
+						// 	toastShow(Globalstrings.ThisDeviceIsAlreadyPairedWithYourMobile);
+						// }
 					} else {
 						saveConsole(
 							LOG_TYPE[2],

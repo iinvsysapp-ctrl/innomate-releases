@@ -10,7 +10,6 @@ import {
 	TextInput,
 } from "react-native";
 import BackIcon_Component from "../AccountsManagement/Components/back_icon";
-import { elementProps } from "../helper/elementid";
 import { useDispatch, useSelector } from "react-redux";
 import Entypo from "react-native-vector-icons/Entypo";
 import Fontisto from "react-native-vector-icons/Fontisto";
@@ -23,10 +22,12 @@ import {
 	createPayload,
 	AUTH_SUB_URL,
 } from "@repo/auth";
-import { apiService, saveConsole, setProfileInfo } from "@packages/shared";
+import {
+	apiService, saveConsole, setProfileInfo,
+	elementProps
+} from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
-import { checkAndRequestPermission } from "../helper/permission_helper";
 
 const Contactinformation = ({ navigation }) => {
 	const dispatch = useDispatch();
@@ -44,7 +45,6 @@ const Contactinformation = ({ navigation }) => {
 	const [tempEmail, setTempEmail] = useState("");
 	const [phoneError, setPhoneError] = useState("");
 	const [emailError, setEmailError] = useState("");
-	const [SMSPermissionGranted, setSMSPermissionGranted] = useState(false);
 	const { theme } = useTheme();
 	const normalizeEmail = useCallback((value = "") => value.trim().toLowerCase(), []);
 
@@ -67,20 +67,6 @@ const Contactinformation = ({ navigation }) => {
 			);
 		}
 	};
-
-	const requestSMSPermission = async () => {
-		const result = await checkAndRequestPermission();
-		console.log("SMS Permission Granted:", result);
-		setSMSPermissionGranted(result);
-		return result;
-	};
-
-	useEffect(() => {
-		setTimeout(() => {
-			requestSMSPermission();
-		}, 2000); // Delay to ensure it runs after initial render
-		// Request SMS permission on mount so it's ready before user taps Send OTP
-	}, []);
 
 	// ─── Phone handlers ─────────────────────────────────────────────────────────
 	const handleChangePhone = async () => {
@@ -165,7 +151,6 @@ const Contactinformation = ({ navigation }) => {
 				phoneNumber: fullNumber,
 				user_id,
 				tag: "ContactInfo_EmailVerification",
-				smsPermissionGranted: SMSPermissionGranted, // Pass current permission status
 			});
 		} else {
 			setPhoneError("Failed to send OTP. Please try again.");
@@ -240,6 +225,7 @@ const Contactinformation = ({ navigation }) => {
 							</Text>
 							{isEditingPhone ? (
 								<TextInput
+									{...elementProps("Contactinformation_EnterPhoneNumber_Input")}
 									style={[
 										styles.phoneInput,
 										{
@@ -269,6 +255,7 @@ const Contactinformation = ({ navigation }) => {
 						{phoneError ? <Text style={styles.errorText}>{phoneError}</Text> : null}
 
 						<TouchableOpacity
+							{...elementProps("Contactinformation_ChangePhone_Button")}
 							style={[
 								styles.changeButton,
 								{
@@ -309,6 +296,7 @@ const Contactinformation = ({ navigation }) => {
 					>
 						{isEditingEmail ? (
 							<TextInput
+								{...elementProps("Contactinformation_EnterEmailAddress_Input")}
 								style={[
 									styles.textInput,
 									{
@@ -337,6 +325,7 @@ const Contactinformation = ({ navigation }) => {
 						{emailError ? <Text style={styles.errorText}>{emailError}</Text> : null}
 
 						<TouchableOpacity
+							{...elementProps("Contactinformation_ChangeEmail_Button")}
 							style={[
 								styles.changeButton,
 								{
@@ -386,6 +375,7 @@ const ContactSection = ({ icon, label, isVerified, onVerify, theme, children, ve
 			) : (
 				verify && (
 					<TouchableOpacity
+						{...elementProps("Contactinformation_Verify_Button")}
 						style={[styles.verifyButton, { backgroundColor: theme.colors.blueVeryLight }]}
 						onPress={onVerify}
 					>

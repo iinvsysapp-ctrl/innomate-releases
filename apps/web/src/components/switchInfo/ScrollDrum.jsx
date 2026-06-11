@@ -1,4 +1,4 @@
-import { pad2, useTheme } from "@packages/shared";
+import { pad2, useTheme, elementProps } from "@packages/shared";
 import { useCallback, useEffect, useRef } from "react";
 const ITEM_H = 44;
 const ScrollDrum = ({ items, value, onChange, width = 58, brandColor = "#C9A35F" }) => {
@@ -31,6 +31,7 @@ const ScrollDrum = ({ items, value, onChange, width = 58, brandColor = "#C9A35F"
 
 	return (
 		<div
+          {...elementProps("ScrollDrum_Container")}
 			className="relative select-none shrink-0"
 			style={{ width, height: ITEM_H * 3 }}
 			onMouseMove={(e) => {

@@ -6,11 +6,13 @@ import {
 	setSwitchesDetails_Temp,
 	updateDeviceSettings,
 	useTheme,
+	apiService,
+	elementProps,
 } from "@packages/shared";
-import { apiService } from "@packages/shared";
 import { toastShow } from "@packages/shared/src/commonService/toast";
 import { PRODUCT_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 import { socketEmit_Events } from "../../../InstantSocket/InstantSocketIntialize";
+import { FONT } from "../../../config/fontConfig";
 
 const EnergyMonitorPanel = ({
 	serial_no,
@@ -141,10 +143,13 @@ const EnergyMonitorPanel = ({
 	const isSaveDisabled = saving;
 
 	return (
-		<div className="space-y-6">
+		<div {...elementProps("EnergyMonitorPanel_Container")} className="space-y-6">
 			<div className="flex items-start justify-between">
 				<div>
-					<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold">
+					<h2
+						style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+						className="text-md font-semibold "
+					>
 						Energy Monitor
 					</h2>
 					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
@@ -153,6 +158,7 @@ const EnergyMonitorPanel = ({
 				</div>
 
 				<button
+					{...elementProps("EnergyMonitorPanel_SaveButton")}
 					onClick={handleSave}
 					disabled={isSaveDisabled}
 					className={`px-6 py-2 rounded-full shadow-md transition ${
@@ -166,7 +172,7 @@ const EnergyMonitorPanel = ({
 			</div>
 
 			<div
-				style={{ backgroundColor: theme.colors.cardActive }}
+				style={{ backgroundColor: theme.colors.card1 }}
 				className="rounded-3xl p-6 flex items-start justify-between gap-4"
 			>
 				<div className="max-w-xl">
@@ -187,9 +193,10 @@ const EnergyMonitorPanel = ({
 				</div>
 
 				<button
+					{...elementProps("EnergyMonitorPanel_Toggle_Button")}
 					onClick={handleToggle}
 					aria-pressed={energyMonitorToggle}
-					className={`shrink-0 w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 ${
+					className={`shrink-0 w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 cursor-pointer ${
 						energyMonitorToggle ? "bg-[#c9a35f]" : "bg-gray-300"
 					}`}
 				>

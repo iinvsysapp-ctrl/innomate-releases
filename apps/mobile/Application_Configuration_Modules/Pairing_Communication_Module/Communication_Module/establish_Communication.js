@@ -58,12 +58,6 @@ import {
 import { MODE } from "../config/pairingConfig";
 import { SERVICE_UUID } from "../config/bleConfiguration";
 import {
-	dropMessageStore,
-	initilizeMessageStore,
-	messageStore,
-	refreshMessgeStore,
-} from "../../encode_decode_Module/decode/checkFrame";
-import {
 	createLocalSocket_New,
 	destroyClient,
 	destroyParticularClient,
@@ -73,9 +67,14 @@ import {
 	getConnection_SecurityStatus,
 	setConnection_securityDetails,
 	setAuthStatus,
+	saveConsole,
+	initilizeMessageStore,
+	messageStore,
+	refreshMessgeStore,
+	DialogService,
+	messageDistributer,
 } from "@packages/shared";
-import { messageDistributer } from "../../Common_MessageDistributer/MessageDistributer";
-import { saveConsole } from "@packages/shared";
+// import { messageDistributer } from "../../Common_MessageDistributer/MessageDistributer";
 import {
 	clearSocketTimeout,
 	createSocket,
@@ -93,7 +92,6 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../../commonConfiguration/commonConstants";
-import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import { localsetConnectionFunc1 } from "../../Utility_Layer/home_helper";
 var infoLog = "[info] ";
 var errorLog = "[err] ";
@@ -349,7 +347,13 @@ class CreateConnection {
 
 				if (type == "BLE") {
 					if (state) {
-						this.proceedBLECommunication(BLE_COMMUNICATION.AUTOCONNECT);
+						// Due to ios randomized mac not stored in server even first time then
+						//only resolve it auto connect option until use the scan as first
+						if (Platform.OS === "ios") {
+							this.proceedBLECommunication(BLE_COMMUNICATION.SCAN);
+						} else {
+							this.proceedBLECommunication(BLE_COMMUNICATION.AUTOCONNECT);
+						}
 					} else {
 						this.proceedBLECommunication(BLE_COMMUNICATION.SCAN);
 					}
@@ -771,8 +775,9 @@ class CreateConnection {
 					}
 					if (device && device.localName != null) {
 						if (
-							this.disconnectedDevice.includes(device.localName) &&
-							device.localName.startsWith(DEVICE_EXTENSION)
+							this.disconnectedDevice.includes(device.localName)
+							// && For unified above condition is enough
+							// device.localName.startsWith(DEVICE_EXTENSION)
 						) {
 							if (device.rssi >= -90 || device.rssi == undefined) {
 								let index = this.disconnectedDevice.indexOf(device.localName);

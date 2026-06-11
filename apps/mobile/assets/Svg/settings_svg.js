@@ -8,8 +8,8 @@ function Settings_SVG(props) {
   return (
     <Svg
       xmlns="http://www.w3.org/2000/svg"
-      width={wpFromPx(34)}
-      height={hpFromPx(34)}
+      width={wpFromPx(28)}
+      height={hpFromPx(28)}
       fill="none"
       viewBox="0 0 24 24"
       {...props}

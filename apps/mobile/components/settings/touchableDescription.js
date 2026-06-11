@@ -2,6 +2,7 @@ import React from "react";
 import { width, PADDING, MARGIN } from "../../config/theme";
 import { Text, StyleSheet, Pressable, Touchable, TouchableOpacity } from "react-native";
 import withPreventDoubleClick from "../../Application_Configuration_Modules/commonScreen/withPreventDoubleClick";
+import { elementProps } from "@packages/shared";
 
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 const TouchableDescription = (props) => {

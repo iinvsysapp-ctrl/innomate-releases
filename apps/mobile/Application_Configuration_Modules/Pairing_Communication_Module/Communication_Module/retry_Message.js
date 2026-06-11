@@ -1,6 +1,5 @@
 import { sendMessage } from "../messageSender/messageSender";
-import { saveConsole } from "@packages/shared";
-import { getAllDeviceList } from "@packages/shared";
+import { saveConsole, getAllDeviceList, store } from "@packages/shared";
 import { toastShow } from "../../screenComponents/All_toast";
 import Globalstrings from "../../Localisation/Localisation";
 import { RETRY_MESSAGE_TIMER, MAX_MESSAGE_RETRIES } from "../config/communicationConfig";
@@ -9,8 +8,6 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../../commonConfiguration/commonConstants";
-import { store } from "@packages/shared";
-
 // const RETRY_MESSAGE_TIMER = 7000;
 // const MAX_MESSAGE_RETRIES = 3;
 
@@ -137,6 +134,7 @@ class Retry_Message_Timer {
 	deleteTimer_State = (epoch_Starter) => {
 		clearTimeout(this.retryMessage_Data[epoch_Starter]?.timerID);
 		this.retryMessage_Data[epoch_Starter]?.FailureAction?.();
+		this.retryMessage_Data[epoch_Starter]?.callback?.();
 		delete this.retryMessage_Data[epoch_Starter];
 	};
 

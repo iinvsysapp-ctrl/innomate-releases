@@ -1,4 +1,3 @@
-// import { saveConsole } from "../applicationLog/console";
 // import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 // import Globalstrings from "../Localisation/Localisation";
 // import DialogService from "../Component_Layer/DialogBox/popUpClass";

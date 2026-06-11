@@ -9,8 +9,7 @@ import {
 } from "../../../Utility_Layer/home_helper";
 import EventEmitter from "react-native-eventemitter";
 import { useSelector } from "react-redux";
-import { saveConsole } from "@packages/shared";
-import { store } from "@packages/shared";
+import { saveConsole, elementProps, store } from "@packages/shared";
 
 const MetricsDisplay = (props) => {
 	const peri_data = useSelector(
@@ -38,7 +37,7 @@ const MetricsDisplay = (props) => {
 	}, []);
 
 	return (
-		<View style={styles.infoContainer}>
+		<View style={styles.infoContainer} {...elementProps("MetricsDisplay_Container")}>
 			{Data.map((values, index) => (
 				<Dashboard
 					key={index}

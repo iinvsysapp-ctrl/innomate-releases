@@ -2,7 +2,7 @@ import * as React from "react";
 import Svg, { Path } from "react-native-svg";
 import { useSelector } from "react-redux";
 import { useResponsive } from "../../config/responsiveConvert";
-import { elementProps } from "../../helper/elementid";
+import { elementProps } from "@packages/shared";
 
 function EnergySavingIcon(props) {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);

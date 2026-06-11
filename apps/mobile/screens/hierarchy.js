@@ -16,23 +16,25 @@ import {
 import { useSelector } from "react-redux";
 import {
 	CirclePlusIcon,
+	NetworkErrorScreen,
 	toastShow,
 	useHierarchy,
 	useMinLoader,
 	useTheme,
 	VALID_NAME_REGEX,
+	elementProps,
+	DialogService,
 } from "@packages/shared";
 import { DeleteIcon, InfoIcon } from "@packages/shared/src/commonAssets";
 import { useResponsive } from "../config/responsiveConvert";
 import { FONT_FAMILY_REGULAR, width } from "../config/theme";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
-import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
-import { elementProps } from "../helper/elementid";
 import HierarchyInputRow from "../components/HierarchyInputRow";
 import TransparentButton from "../utils/TransparentBtn";
 import ButtonComponent from "../components/btn_Component";
 import HeaderComponent from "../components/header_component";
 import { useFocusEffect } from "@react-navigation/native";
+import { MOBILE_SCREEN_PADDING } from "../utils/Utils";
 
 export const CONNECTOR_WIDTH = 40;
 export const HORIZONTAL_MARGIN = 16;
@@ -86,6 +88,7 @@ const HierarchySetup = ({ navigation, route }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { rfFromPx, hpFromPx } = useResponsive();
 	const [initialHierarchy, setInitialHierarchy] = useState([]);
+	const [networkError, setNetworkError] = useState(null);
 
 	const hierarchy =
 		rawHierarchy?.length > 0 ? rawHierarchy : [{ id: Date.now().toString(), value: "" }];
@@ -112,17 +115,27 @@ const HierarchySetup = ({ navigation, route }) => {
 		return hierarchy.some((item, idx) => item.value !== saved[idx]?.value);
 	}, [hierarchy]);
 
-	useFocusEffect(
-		useCallback(() => {
-			getHierarchyLevels().then((res) => {
+	const loadHierarchy = useCallback(() => {
+		setNetworkError(null);
+		getHierarchyLevels()
+			.then((res) => {
+				if (!res?.success) throw new Error("Network error");
 				const data = res?.data ?? [];
 				savedHierarchyRef.current = data.map((item) => ({ ...item }));
 				setInitialHierarchy(data);
 				if (data.length > 0) {
 					setHierarchy(data.map((item) => ({ ...item, _isSaved: true })));
 				}
+			})
+			.catch((err) => {
+				setNetworkError(err instanceof Error ? err : new Error("Network error"));
 			});
-		}, []),
+	}, []);
+
+	useFocusEffect(
+		useCallback(() => {
+			loadHierarchy();
+		}, [loadHierarchy]),
 	);
 
 	useEffect(() => () => clearTimeout(errorTimerRef.current), []);
@@ -409,6 +422,16 @@ const HierarchySetup = ({ navigation, route }) => {
 							showBack={auth ? false : true}
 						/>
 
+						{networkError ? (
+							<NetworkErrorScreen
+								loading={false}
+								error={networkError}
+								onRetry={loadHierarchy}
+								theme={app_theme}
+								style={{ flex: 1 }}
+							/>
+						) : (
+							<>
 						<ScrollView
 							{...elementProps("CreateHierarchy_ScrollView")}
 							ref={scrollViewRef}
@@ -530,6 +553,8 @@ const HierarchySetup = ({ navigation, route }) => {
 								</TouchableOpacity>
 							)}
 						</View>
+						</>
+						)}
 					</View>
 				</KeyboardAvoidingView>
 			</TouchableWithoutFeedback>
@@ -552,7 +577,7 @@ const styles = StyleSheet.create({
 		color: "#797979",
 		fontFamily: FONT_FAMILY_REGULAR,
 		textAlign: "center",
-		paddingHorizontal: 24,
+		paddingHorizontal: MOBILE_SCREEN_PADDING,
 		lineHeight: 20,
 	},
 	scrollContent: { paddingBottom: 24 },

@@ -26,6 +26,7 @@ import { formatDisplayDate } from "./exportStatisticsUtilss";
 import CalenderIcon_SVG from "../SvgIcon/calenderIconSvg";
 import { FONT_FAMILY_REGULAR } from "../../config/theme";
 import { rfFromPx } from "../../config/responsiveConvert";
+import { elementProps } from "@packages/shared";
 
 // Tiny inline calendar SVG as text replacement
 const CalendarIcon = ({ color = "#C9A35F", size = 14 }) => (
@@ -83,9 +84,10 @@ export default function DatePickerInput({
 	const displayText = value ? formatDisplayDate(value, intervalMode) : null;
 
 	return (
-		<View style={styles.wrapper}>
+		<View {...elementProps("DatePickerInput_Container")} style={styles.wrapper}>
 			{/* ── Trigger button ── */}
 			<TouchableOpacity
+				{...elementProps("DatePickerInput_TriggerButton")}
 				ref={triggerRef}
 				onPress={handleMeasure}
 				activeOpacity={0.8}
@@ -110,6 +112,7 @@ export default function DatePickerInput({
 			{/* ── Picker Modal ── */}
 			{open && (
 				<Modal
+					{...elementProps("DatePickerInput_Modal")}
 					visible={open}
 					transparent
 					animationType="none"

@@ -3,9 +3,11 @@ import { View, Text, Pressable } from "react-native";
 //*************Dependent Module change for multi product**************//
 import { BLE, WIFI } from "../config/pairingConfig";
 import { PRIMARY, width } from "../../../config/theme";
+import { elementProps } from "@packages/shared";
 export const PairingSelectScreen = (props) => {
   return (
     <View
+          {...elementProps("PairingSelectScreen_Container")}
       style={{
         width: "100%",
         height: "100%",
@@ -33,6 +35,7 @@ export const PairingSelectScreen = (props) => {
         }}
       >
         <Pressable
+        	{...elementProps("PairingSelectScreen_Button1")}
           style={{
             backgroundColor: "#39FFE7",
             height: 50,
@@ -77,6 +80,7 @@ export const PairingSelectScreen = (props) => {
         }}
       >
         <Pressable
+        	{...elementProps("PairingSelectScreen_Button2")}
           style={{
             marginVertical: 5,
             width: width * 0.37,

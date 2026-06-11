@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { elementProps } from "@packages/shared";
 
 // Reusable toggle card used by all setting screens
 const SettingToggleCard = ({
@@ -12,6 +13,7 @@ const SettingToggleCard = ({
 	theme,
 }) => (
 	<motion.div
+		{...elementProps("SettingToggleCard_Container")}
 		initial={{ opacity: 0, y: 10 }}
 		animate={{ opacity: 1, y: 0 }}
 		className="rounded-4xl p-5  mb-4"
@@ -23,6 +25,7 @@ const SettingToggleCard = ({
 			</span>
 
 			<button
+				{...elementProps("SettingToggleCard_Toggle")}
 				type="button"
 				role="switch"
 				aria-checked={isOn}

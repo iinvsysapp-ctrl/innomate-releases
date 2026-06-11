@@ -1,5 +1,8 @@
+import { elementProps } from "@packages/shared";
+
 const TreeCheckbox = ({ checked, indeterminate, onChange }) => (
 	<button
+		{...elementProps("TreeCheckbox_Button")}
 		onClick={(e) => {
 			e.stopPropagation();
 			onChange();

@@ -8,7 +8,6 @@ import {
 	View,
 } from "react-native";
 import { hpFromPx } from "../../Application_Configuration_Modules/Scheduler_Module/scheduler_component/config";
-import { elementProps } from "../../helper/elementid";
 import { useSelector } from "react-redux";
 import BackIcon_Component from "../../UserControl_Management/components/back_icon";
 import { rfFromPx, wpFromPx } from "../../config/responsiveConvert";
@@ -24,8 +23,13 @@ import {
 	getDevicesByRouter,
 	getRouterList,
 	getUserBasedPayload,
+	NetworkErrorScreen,
 	useTheme,
+	elementProps,
+	MARGIN,
 } from "@packages/shared";
+import HeaderComponent from "../../components/header_component";
+import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
 
 const RouterList_Screen = ({ navigation, route }) => {
 	const { theme } = useTheme();
@@ -36,20 +40,30 @@ const RouterList_Screen = ({ navigation, route }) => {
 	const [selectedRouter, setSelectedRouter] = useState({});
 	const [routerList, setRouterList] = useState([]);
 	const [loader, setLoader] = useState(false);
+	const [networkError, setNetworkError] = useState(null);
 	const [show, setShow] = useState({
 		isMultiSelect: false,
 		routerSelectAll: false,
 	});
 
 	const getRouterData = async () => {
-		await getRouterList(getUserBasedPayload())
-			.then((res) => {
-				setRouterList(res || []);
-				setLoader(false);
-			})
-			.catch((err) => {
-				setLoader(false);
-			});
+		try {
+			setLoader(true);
+			setNetworkError(null);
+			await getRouterList(getUserBasedPayload())
+				.then((res) => {
+					if (!res) throw new Error("Network error");
+					setRouterList(res || []);
+					setLoader(false);
+				})
+				.catch((err) => {
+					setNetworkError(err instanceof Error ? err : new Error("Network error"));
+					setLoader(false);
+				});
+		} catch (e) {
+			setNetworkError(e instanceof Error ? e : new Error("Network error"));
+			setLoader(false);
+		}
 	};
 
 	useLayoutEffect(() => {
@@ -150,6 +164,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 
 		return (
 			<TouchableOpacity
+				{...elementProps("RouterListScreen_Button1")}
 				onPress={() => handleRouterClick(item)}
 				disabled={show.isMultiSelect}
 				style={[
@@ -242,16 +257,24 @@ const RouterList_Screen = ({ navigation, route }) => {
 				backgroundColor: theme.colors.background,
 			}}
 		>
-			<BackIcon_Component
+			<HeaderComponent
 				title={"Router Configuration"}
 				navigation={navigation}
 				{...elementProps("RouterScreen_BackIcon")}
 			/>
 			{loader && <SkeletonLoader type="skeletonlist" />}
 
-			{routerList.length > 0 ? (
+			{networkError ? (
+				<NetworkErrorScreen
+					loading={false}
+					error={networkError}
+					onRetry={getRouterData}
+					theme={theme}
+					style={{ flex: 1 }}
+				/>
+			) : routerList.length > 0 ? (
 				<>
-					<View style={{ paddingHorizontal: wpFromPx(22) }}>
+					<View style={{ paddingHorizontal: wpFromPx(MOBILE_SCREEN_PADDING), marginTop: MARGIN }}>
 						<Text
 							style={{
 								fontFamily: FONT_FAMILY_REGULAR,
@@ -264,6 +287,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 						</Text>
 						{!show.isMultiSelect && screen != "deviceList" ? (
 							<TouchableOpacity
+								{...elementProps("RouterListScreen_Button2")}
 								onPress={() => {
 									handleMultiSelect(true),
 										setShow((prev) => {
@@ -288,6 +312,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 						) : (
 							screen != "deviceList" && (
 								<TouchableOpacity
+									{...elementProps("RouterListScreen_Button3")}
 									onPress={() => handleMultiSelect(true)}
 									style={{
 										flexDirection: "row",
@@ -354,6 +379,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 						>
 							{screen != "deviceList" && (
 								<TouchableOpacity
+									{...elementProps("RouterListScreen_Button4")}
 									style={{
 										backgroundColor: theme.colors.card2,
 										width: wpFromPx(isTablet ? 150 : 137),
@@ -380,6 +406,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 								</TouchableOpacity>
 							)}
 							<TouchableOpacity
+								{...elementProps("RouterListScreen_Next_Button")}
 								onPress={handleNext}
 								style={{
 									backgroundColor: theme.colors.primaryBrand,
@@ -442,14 +469,12 @@ const RouterList_Screen = ({ navigation, route }) => {
 
 const styles = StyleSheet.create({
 	lastItem: {
-		// borderBottomLeftRadius: 24,
-		// borderBottomRightRadius: 24,
-		borderRadius: 24,
+		borderBottomLeftRadius: 24,
+		borderBottomRightRadius: 24,
 	},
 	firstItem: {
-		// borderTopStartRadius: 24,
-		// borderTopEndRadius: 24,
-		borderRadius: 24,
+		borderTopStartRadius: 24,
+		borderTopEndRadius: 24,
 	},
 });
 

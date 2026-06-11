@@ -36,12 +36,14 @@ import {
 	SleepIcon,
 	ValveIcon,
 	TemperatureIcon,
-	WarningIcon,
 	thermoStatSettings,
 	addPendingSetting,
 	removePendingSetting,
 	SETTINGS_KEY,
 	clearPendingSettings,
+	elementProps,
+	saveConsole,
+	MARGIN,
 } from "@packages/shared";
 import ToggleSwitch from "toggle-switch-react-native";
 import HeaderComponent from "../../../components/header_component";
@@ -53,18 +55,18 @@ import { FONT_FAMILY_REGULAR, height } from "../../../config/theme";
 import ButtonComponent from "../../../components/btn_Component";
 import TimeZoneDropdown from "../../../components/TimeZoneDropdown";
 import LottieView from "lottie-react-native";
-import { elementProps } from "../../../helper/elementid";
 import RetryMsg_Timer from "../../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/retry_Message";
 import { socketEmit_Events } from "../../../InstantSocket/InstantSocketIntialize";
 import { Energy_Saving_Config, PRODUCT_TYPE } from "../../../constants";
-import { saveConsole } from "../../../Application_Configuration_Modules/applicationLog/console";
 import Globalstrings from "../../../Application_Configuration_Modules/Localisation/Localisation";
 import {
 	Energy_Mode1_svg,
 	Energy_Mode2_svg,
 	Energy_Mode3_svg,
-	Energy_Selected_SVG,
 } from "../../../Application_Configuration_Modules/screenComponents/Energy_Saving_Components";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { MOBILE_SCREEN_PADDING } from "../../../utils/Utils";
+import RetrySocketMsg_Timer from "@packages/shared/src/commonService/communicationModule/helper/communicationRetryHelper";
 
 // ─── Temperature slider width ─────────────────────────────────────────────────
 const SCREEN_WIDTH = Dimensions.get("window").width;
@@ -101,7 +103,7 @@ const ToggleCard = ({
 		style={[
 			{
 				backgroundColor: cardBg,
-				borderRadius: 16,
+				borderRadius: BORDER_RADIUS.sm,
 				paddingVertical: hpFromPx(isTablet ? 22 : 20),
 				paddingHorizontal: wpFromPx(isTablet ? 28 : 20),
 				marginBottom: 20,
@@ -357,7 +359,7 @@ const SettingConfiguration = () => {
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection[serial_no]?.connection,
 	);
-	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
+	const settingsDetails = useSelector((state) => state.settings_state?.settings_data?.[serial_no]);
 	// console.log("settingsDetails", JSON.stringify(settingsDetails));
 
 	const panel_details = useSelector((state) => state.deviceDetails_state.panel_info[serial_no]);
@@ -365,10 +367,6 @@ const SettingConfiguration = () => {
 	const switchData = panel_details.switches.find((item) => item.switch_id == relay_id);
 	const region = settingsDetails?.region || "";
 	const timezone = settingsDetails?.timezone || "";
-	const energyId = Object.keys(settingsDetails ?? {})
-		.filter((key) => !isNaN(key))
-		.map(Number);
-
 	// ─── Existing toggle / value states ───────────────────────────────────────
 	const [highVoltageToggle, setHighVoltageToggle] = useState(
 		!!settingsDetails?.enable_high_volt,
@@ -662,10 +660,11 @@ const SettingConfiguration = () => {
 				enable_low_volt: Number(settingsDetails?.enable_low_volt),
 				enable_high_volt: Number(highVoltageToggle),
 			};
+			let energyId = panel_details?.switches?.map((item) => Number(item?.enrg_id));
 			const { frame, trancact } = await panel_energy_id(energyId, data);
 			setTransaction_info({ transId: trancact, msg_id: 61, serial_no });
 			setLoading(true);
-			await RetryMsg_Timer.retries_Message_Function(
+			await RetrySocketMsg_Timer.retries_Message_Function(
 				frame,
 				serial_no,
 				trancact,
@@ -702,6 +701,7 @@ const SettingConfiguration = () => {
 				enable_low_volt: Number(lowVoltageToggle),
 				enable_high_volt: Number(settingsDetails?.enable_high_volt),
 			};
+			let energyId = panel_details?.switches?.map((item) => Number(item?.enrg_id));
 			const { frame, trancact } = await panel_energy_id(energyId, data);
 			const successActionLowVolt = () => {
 				setLoading(false);
@@ -710,7 +710,7 @@ const SettingConfiguration = () => {
 			};
 			setTransaction_info({ transId: trancact, msg_id: 61, serial_no });
 			setLoading(true);
-			await RetryMsg_Timer.retries_Message_Function(
+			await RetrySocketMsg_Timer.retries_Message_Function(
 				frame,
 				serial_no,
 				trancact,
@@ -1174,13 +1174,13 @@ const SettingConfiguration = () => {
 	// ─── Styles ────────────────────────────────────────────────────────────────
 	const styles = StyleSheet.create({
 		container: { flex: 1 },
-		mainContainer: { flex: 1, width: "100%", alignSelf: "center" },
+		mainContainer: { flex: 1, width: "100%", alignSelf: "center", marginTop: MARGIN },
 		scrollView: { flex: 1 },
 		scrollContent: { paddingBottom: 20 },
 		content: {},
 		toggleContainer: {
 			backgroundColor: "#fff",
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.md,
 			paddingVertical: hpFromPx(isTablet ? 20 : 24),
 			paddingHorizontal: wpFromPx(isTablet ? 30 : 24),
 			marginBottom: 20,
@@ -1211,7 +1211,7 @@ const SettingConfiguration = () => {
 			lineHeight: 20,
 		},
 		inputContainer: {
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.sm,
 			paddingVertical: hpFromPx(isTablet ? 20 : 24),
 			paddingHorizontal: wpFromPx(isTablet ? 30 : 24),
 			marginBottom: 20,
@@ -1226,7 +1226,7 @@ const SettingConfiguration = () => {
 			flexDirection: "row",
 			alignItems: "center",
 			backgroundColor: "#f8f8f8",
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.sm,
 			paddingHorizontal: wpFromPx(24),
 			marginBottom: 5,
 		},
@@ -1266,28 +1266,10 @@ const SettingConfiguration = () => {
 			marginBottom: hpFromPx(isTablet ? 25 : 15),
 			fontFamily: FONT_FAMILY_REGULAR,
 		},
-		// energySavingModeRow: {
-		// 	flexDirection: "row",
-		// 	justifyContent: "space-around",
-		// 	backgroundColor: app_theme?.mode === "dark" ? "#23262A" : "#202020",
-		// 	borderRadius: 8,
-		// 	marginTop: 8,
-		// },
-		// energySavingModeItem: {
-		// 	flexDirection: "column",
-		// 	alignItems: "center",
-		// 	marginBottom: hpFromPx(20),
-		// 	marginTop: hpFromPx(10),
-		// },
-		// energySavingText: {
-		// 	color: "#fff",
-		// 	fontSize: rfFromPx(isTablet ? 16 : 12),
-		// 	fontFamily: FONT_FAMILY_REGULAR,
-		// },
 
 		// ── Energy Saving – new styles ────────────────────────────────────────────
 		esSectionCard: {
-			borderRadius: 16,
+			borderRadius: BORDER_RADIUS.sm,
 			paddingVertical: hpFromPx(isTablet ? 22 : 20),
 			paddingHorizontal: wpFromPx(isTablet ? 28 : 20),
 			marginBottom: 16,
@@ -1588,7 +1570,7 @@ const SettingConfiguration = () => {
 		<>
 			<View style={[styles.toggleContainer, cardBg]}>
 				<View style={styles.toggleRow}>
-					<Text style={[styles.toggleLabel, textColor]}>Enable energy monitoring</Text>
+					<Text style={[styles.toggleLabel, textColor]}>Real-time monitoring</Text>
 					<ToggleSwitch
 						onColor={"#cbaf87"}
 						offColor={"#E6EBEC"}
@@ -1603,8 +1585,8 @@ const SettingConfiguration = () => {
 					/>
 				</View>
 				<Text style={[styles.toggleDescription, { marginVertical: hpFromPx(isTablet ? 20 : 10) }]}>
-					When enabled, the device will automatically collect and update voltage, current, and power
-					readings at regular intervals.
+					When enabled, the device will automatically collect and update real-time readings such as
+					voltage, current, power, and temperature at regular intervals.
 				</Text>
 				{panel_details?.[serial_no]?.node_type != 1 && (
 					<Text style={styles.toggleDescription}>
@@ -2037,7 +2019,7 @@ const SettingConfiguration = () => {
 					<Text style={[styles.toggleLabel, { color: theme.colors.textPrimary }]}>Timer ON</Text>
 					<ToggleSwitch
 						onColor={theme.colors.primaryBrand}
-						offColor={theme.colors.card1}
+						offColor={theme.colors.card2}
 						thumbOnStyle={{ backgroundColor: "white" }}
 						thumbOffStyle={{ backgroundColor: theme.colors.primaryBrand }}
 						size="medium"
@@ -2172,7 +2154,7 @@ const SettingConfiguration = () => {
 		<View
 			style={{
 				backgroundColor: cardBgColor,
-				borderRadius: 16,
+				borderRadius: BORDER_RADIUS.sm,
 				paddingVertical: hpFromPx(isTablet ? 22 : 20),
 				paddingHorizontal: wpFromPx(isTablet ? 28 : 20),
 				marginBottom: 20,
@@ -2233,7 +2215,7 @@ const SettingConfiguration = () => {
 		<View
 			style={{
 				backgroundColor: cardBgColor,
-				borderRadius: 16,
+				borderRadius: BORDER_RADIUS.sm,
 				paddingVertical: hpFromPx(isTablet ? 22 : 20),
 				paddingHorizontal: wpFromPx(isTablet ? 28 : 20),
 				marginBottom: 20,
@@ -2364,7 +2346,7 @@ const SettingConfiguration = () => {
 			case "Time Zone Configuration":
 				return "Time Zone Configuration";
 			case "Energy Monitor":
-				return "Energy Monitor";
+				return "Real-time Monitor";
 			case "AutoONtemperature":
 				return "Temperature Based ON/OFF";
 			case "Energy_Saving":
@@ -2489,7 +2471,7 @@ const SettingConfiguration = () => {
 						showsVerticalScrollIndicator={false}
 						style={[
 							styles.scrollView,
-							{ backgroundColor: theme.colors.background, paddingHorizontal: 20 },
+							{ backgroundColor: theme.colors.background, paddingHorizontal: MOBILE_SCREEN_PADDING },
 						]}
 					>
 						{renderContent()}

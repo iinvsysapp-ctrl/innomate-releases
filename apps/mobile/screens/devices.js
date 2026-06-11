@@ -17,7 +17,6 @@ import { AuthContext } from "../Store/context.js";
 import { device_Specific_details } from "../Application_Configuration_Modules/api/auth/http_api.js";
 import { BUTTON_BACKGROUND_COLOR, BUTTON_TEXT_COLOR, PRIMARY } from "../config/theme";
 import WaterHeater from "react-native-vector-icons/MaterialCommunityIcons";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import GeyserInfo from "../components/GeyserInfo.js";
 import DeviceInfo from "react-native-device-info";
@@ -25,7 +24,7 @@ import withPreventDoubleClick from "../Application_Configuration_Modules/commonS
 
 import OTA_Screen from "../Application_Configuration_Modules/OTA/OTA_Screen.js";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation.js";
-import { elementProps } from "../helper/elementid.js";
+import { elementProps, saveConsole } from "@packages/shared";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 var infoLog = "[info] ";
 var errorLog = "[err ] ";

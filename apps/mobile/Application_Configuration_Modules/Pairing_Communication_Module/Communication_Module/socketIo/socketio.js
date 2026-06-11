@@ -3,11 +3,13 @@ import io from "socket.io-client";
 // const soc = io.connect("http://162.216.141.68:55556")
 let sockets = {};
 // import { AuthContext } from '../Store/context';
-import { decodePayload } from "../../../encode_decode_Module/decode/decode";
-import EventEmitter from "react-native-eventemitter";
-// import { connectMessage } from "./functionJson";
-import { saveConsole } from "@packages/shared";
-import { messageDistributer } from "../../../Common_MessageDistributer/MessageDistributer";
+import {
+	saveConsole,
+	getUserDetails,
+	decodePayload,
+	messageDistributer,
+} from "@packages/shared";
+// import { messageDistributer } from "../../../Common_MessageDistributer/MessageDistributer";
 // import { frimwareUpdateFunc } from "../components/binFileDownload";
 import {
 	SERVER,
@@ -20,7 +22,6 @@ import {
 	LOG_TYPE,
 } from "../../../commonConfiguration/commonConstants";
 import { setconnectionFunc1 } from "../../../Utility_Layer/home_helper";
-import { getUserDetails, spanTrackerOnOffClick } from "@packages/shared";
 import { CONNECTION_TIMEOUT, PRODUCT_TYPE } from "../../../../constants";
 import uuid from "react-native-uuid";
 
@@ -490,7 +491,6 @@ const turnOnSocketListeners = (soc, serial_no) => {
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});
 	soc.on("thermostat_settings", async (data) => {
-		console.warn("frmaaaaaaaaa...", JSON.stringify(data));
 		let Jsondata = await decodePayload(data.payload, data.serial_no);
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});

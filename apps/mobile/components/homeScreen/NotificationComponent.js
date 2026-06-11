@@ -5,8 +5,10 @@ import Notification_withOut_badge from "../../assets/Svg/Notification_without_ba
 import { useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
 import { useResponsive } from "../../config/responsiveConvert";
-import { elementProps } from "../../helper/elementid";
-import { NotificationIcon, useTheme } from "@packages/shared";
+import {
+	NotificationIcon, useTheme,
+	elementProps
+} from "@packages/shared";
 
 const NotificationComponent = ({ number }) => {
 	const navigation = useNavigation();
@@ -36,8 +38,9 @@ const NotificationComponent = ({ number }) => {
 			{...elementProps("Notification_button")}
 			onPress={() => handleNotification()}
 			// style={[styles.container, { backgroundColor: THEME.profileBoxColor }]}
+			 style={{ alignItems: "center", justifyContent: "center", overflow: "visible", }}
 		>
-			<NotificationIcon background={theme.colors.primarybg} count={number} />
+			<NotificationIcon background={theme.colors.card1} count={number} />
 		</TouchableOpacity>
 	);
 };

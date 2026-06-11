@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Image, Platform } from "react-native";
 import Modal from "react-native-modal";
+import { elementProps } from "@packages/shared";
 import { BlurView } from "@react-native-community/blur";
 import Icon from "react-native-vector-icons/Ionicons"; // Optional
 import { hpFromPx, rfFromPx, useResponsive } from "../../config/responsiveConvert";
@@ -105,6 +106,7 @@ export default function ProfileUpdateOption({
 
 	return (
 		<Modal
+			{...elementProps("ProfileUpdateOption_Modal")}
 			isVisible={isModalVisible}
 			onBackdropPress={onClose}
 			backdropOpacity={0.3}
@@ -120,6 +122,7 @@ export default function ProfileUpdateOption({
 			/>
 
 			<View
+				{...elementProps("ProfileUpdateOption_Container")}
 				style={[
 					styles.popup,
 					{
@@ -140,6 +143,7 @@ export default function ProfileUpdateOption({
 				<Text style={styles.subtitle}>Choose an option to add your profile picture</Text>
 
 				<TouchableOpacity
+					{...elementProps("ProfileUpdateOption_GalleryButton")}
 					style={[
 						styles.galleryBtn,
 						{
@@ -165,6 +169,7 @@ export default function ProfileUpdateOption({
 				</TouchableOpacity>
 
 				<TouchableOpacity
+					{...elementProps("ProfileUpdateOption_CameraButton")}
 					style={styles.cameraBtn}
 					onPress={() => {
 						onCamera("camera");
@@ -184,7 +189,7 @@ export default function ProfileUpdateOption({
 					</Text>
 				</TouchableOpacity>
 				{profileImage != null && (
-					<TouchableOpacity style={styles.removeBtn} onPress={onRemove}>
+					<TouchableOpacity {...elementProps("ProfileUpdateOption_RemoveButton")} style={styles.removeBtn} onPress={onRemove}>
 						<DeleteIcon />
 						<Text style={styles.removeText}>Remove Photo</Text>
 					</TouchableOpacity>

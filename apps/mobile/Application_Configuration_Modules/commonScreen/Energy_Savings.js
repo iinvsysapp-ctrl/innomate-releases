@@ -31,7 +31,7 @@ import {
 } from "../../config/theme";
 import LocalStrings from "../../config/localization";
 import Globalstrings from "../Localisation/Localisation";
-import { elementProps } from "../../helper/elementid";
+import { elementProps, auto_OnOff_Temperature , DialogService } from "@packages/shared";
 import { AuthContext } from "../../Store/context";
 import { settingsRedirectPageData } from "../../components/settingsDataHandle";
 import { Energy_Saving_Config, PRODUCT_TYPE } from "../../constants";
@@ -42,8 +42,7 @@ import {
 	Energy_Selected_SVG,
 } from "../screenComponents/Energy_Saving_Components";
 import { useSelector } from "react-redux";
-import DialogService from "../Component_Layer/DialogBox/popUpClass";
-import { auto_OnOff_Temperature } from "@packages/shared";
+
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 const Energy_Savings = ({ navigation, route }) => {
@@ -270,6 +269,7 @@ const Energy_Savings = ({ navigation, route }) => {
 														</Text>
 														<Text style={styles.energy_saving_Text}>Saving</Text>
 														<TouchableOpacity
+															{...elementProps("EnergySavings_Button1")}
 															style={{ alignItems: "center", marginTop: "10%" }}
 															onPress={() => setToggleState(1)}
 														>
@@ -294,6 +294,7 @@ const Energy_Savings = ({ navigation, route }) => {
 														</Text>
 														<Text style={styles.energy_saving_Text}>Saving</Text>
 														<TouchableOpacity
+															{...elementProps("EnergySavings_Button2")}
 															style={{ alignItems: "center", marginTop: "10%" }}
 															onPress={() => setToggleState(2)}
 														>
@@ -318,6 +319,7 @@ const Energy_Savings = ({ navigation, route }) => {
 														</Text>
 														<Text style={styles.energy_saving_Text}>Saving</Text>
 														<TouchableOpacity
+															{...elementProps("EnergySavings_Button3")}
 															style={{ alignItems: "center", marginTop: "10%" }}
 															onPress={() => setToggleState(3)}
 														>

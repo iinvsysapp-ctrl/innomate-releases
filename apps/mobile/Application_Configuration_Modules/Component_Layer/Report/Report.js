@@ -30,11 +30,17 @@ import RNFS from "react-native-fs";
 import Globalstrings from "../../Localisation/Localisation";
 import * as Yup from "yup";
 import { PRODUCT_TYPE } from "../../../constants";
-import { APP_CONFIG, useTheme } from "@packages/shared";
-import { logs } from "../../applicationLog/console";
-import { saveConsole } from "@packages/shared";
+import {
+	APP_CONFIG,
+	useTheme,
+	saveConsole,
+	elementProps,
+	logs,
+	MARGIN,
+} from "@packages/shared";
+
 import ReportCompletedScreen from "./ReportCompletedScreen";
-import { elementProps } from "../../../helper/elementid";
+
 import {
 	CONSOLE_MODE,
 	IssueReportDescription,
@@ -48,6 +54,9 @@ import BackIcon_Component from "../../Scheduler_Module/Components/backIcon_Compo
 import ButtonComponent from "../Button/button_component";
 import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";
 import DeviceInfo from "react-native-device-info";
+import { wpFromPx } from "../../../config/responsiveConvert";
+import { MOBILE_SCREEN_PADDING } from "../../../utils/Utils";
+import HeaderComponent from "../../../components/header_component";
 
 const Report = ({ navigation }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
@@ -409,7 +418,7 @@ const Report = ({ navigation }) => {
 			</View>
 		);
 	}
-	const BORDER_RADUIS = 10;
+	const BORDER_RADUIS = 16;
 	const APP_FONT_FAMILY = FONT_FAMILY_REGULAR;
 
 	const dropDownStyle = {
@@ -487,7 +496,7 @@ const Report = ({ navigation }) => {
 				backgroundColor: theme.colors.background,
 			}}
 		>
-			<BackIcon_Component navigation={navigation} title={Globalstrings.ReportAnIssue} />
+			<HeaderComponent navigation={navigation} title={Globalstrings.ReportAnIssue} />
 
 			{isThanksReport ? (
 				<ReportCompletedScreen />
@@ -496,8 +505,10 @@ const Report = ({ navigation }) => {
 					<View
 						style={{
 							paddingBottom: "5%",
-							width: "90%",
+							width: "100%",
 							alignSelf: "center",
+							paddingHorizontal: wpFromPx(MOBILE_SCREEN_PADDING),
+							marginTop: MARGIN,
 						}}
 					>
 						<Formik
@@ -537,7 +548,11 @@ const Report = ({ navigation }) => {
 											<Text style={{ color: "red" }}>*</Text>
 										</Text>
 
-										<TouchableOpacity accessible={true} testID="select_issue_dropdown">
+										<TouchableOpacity
+											{...elementProps("Report_selectissuedropdown_Button")}
+											accessible={true}
+											testID="select_issue_dropdown"
+										>
 											<SelectDropdown
 												renderDropdownIcon={dropdown}
 												defaultValue={IssueType}
@@ -803,6 +818,7 @@ const Report = ({ navigation }) => {
 												}}
 											>
 												<TouchableOpacity
+													{...elementProps("Report_Button2")}
 													onPress={() => {
 														setColorPicker(0);
 													}}
@@ -828,6 +844,7 @@ const Report = ({ navigation }) => {
 													</View>
 												</TouchableOpacity>
 												<TouchableOpacity
+													{...elementProps("Report_Button3")}
 													onPress={() => {
 														setColorPicker(1);
 													}}
@@ -854,6 +871,7 @@ const Report = ({ navigation }) => {
 													</View>
 												</TouchableOpacity>
 												<TouchableOpacity
+													{...elementProps("Report_Button4")}
 													onPress={() => {
 														setColorPicker(2);
 													}}
@@ -879,6 +897,7 @@ const Report = ({ navigation }) => {
 													</View>
 												</TouchableOpacity>
 												<TouchableOpacity
+													{...elementProps("Report_Button5")}
 													onPress={() => {
 														setColorPicker(3);
 													}}
@@ -932,7 +951,10 @@ const Report = ({ navigation }) => {
 												justifyContent: "center",
 											}}
 										>
-											<TouchableOpacity onPress={() => setDatePickerVisibility(true)}>
+											<TouchableOpacity
+												{...elementProps("Report_Button6")}
+												onPress={() => setDatePickerVisibility(true)}
+											>
 												<Text
 													{...elementProps("Report_IssueObserve_Date_Text")}
 													style={{
@@ -1009,7 +1031,7 @@ const Report = ({ navigation }) => {
 												Globalstrings.NoteUsersAreLimitedToUploadingMaximumOfFiveImagesAndEachImageMustBeSize
 											}
 										</Text>
-										<TouchableOpacity onPress={() => imagePicking()}>
+										<TouchableOpacity {...elementProps("Report_Button7")} onPress={() => imagePicking()}>
 											<View
 												style={{
 													marginTop: "2%",

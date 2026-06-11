@@ -704,7 +704,7 @@ export default Globalstrings = new LocalizedStrings({
 		deviceissue: "Device issue",
 		appissue: "App issue",
 		others: "Others",
-		pleaseexplainyourissue: "Please explain your issue",
+		pleaseexplainyourissue: "Please explain your issue...",
 		AreYouSureDoYouWantToExitPairingPopUp: "Do you want to exit pairing?",
 		yourDeviceIsAlreadyPaired: "your device is already paired",
 		January: "January",

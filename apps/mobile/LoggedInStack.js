@@ -46,7 +46,7 @@ import EditUserControl_Screen from "./UserControl_Management/screens/edit_user_c
 import SettingsIndex from "./screens/settingsModule/settingsIndex.js";
 import SettingConfiguration from "./screens/settingsModule/settingsComponents/SettingsConfiguration.js";
 import Notification from "./components/Notification.js";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useResponsive } from "./config/responsiveConvert.js";
 // import Apartment_screen from "./screens/floor/apartment.js";
 import FirmwareIndex from "./screens/settingsModule/settingsComponents/FirmwareIndex.js";
@@ -56,7 +56,12 @@ import Create_Scene_Screen from "./sceneManagement/screens/create_scene_screen.j
 import Scene_Screen from "./sceneManagement/screens/scene_Screen.js";
 // import RegionList from "./components/RegionList.js";
 // import TimezoneList from "./components/TimeZoneList.js";
-import { elementProps } from "./helper/elementid.js";
+import {
+	elementProps,
+	ENERGY,
+	setAnalyticsCard,
+	setStatisticsFilterData,
+} from "@packages/shared";
 import UserGuide from "./screens/userGuide/user_guide.js";
 import RegionList from "./components/RegionList.js";
 import TimezoneList from "./components/TimeZoneList.js";
@@ -83,14 +88,21 @@ import AlertsScreen from "./screens/AlertScreen.js";
 import DeviceMonitoringScreen from "./screens/DeviceMonitoringScreen.js";
 import Scene_Home from "./sceneManagement/screens/Scene_Home.js";
 import SceneSVG from "./assets/Svg/SceneSVG.js";
+import { useTheme } from "@packages/shared";
+import OnTheAir from "./screens/onTheAir/onTheAir.js";
+import FilterScreen from "./Analytics/Components/Filter.js";
+import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 
 const Tab = createBottomTabNavigator();
 
 const BottomTabNavigator = () => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx } = useResponsive();
+	const Dispatch = useDispatch();
+
 	return (
 		<Tab.Navigator
 			initialRouteName="Homescreen"
@@ -98,16 +110,23 @@ const BottomTabNavigator = () => {
 				headerShown: false,
 				tabBarShowLabel: false,
 				tabBarStyle: {
-					backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#FFFFFF",
-					height: hpFromPx(100),
-					paddingBottom: hpFromPx(20),
-					shadowColor: PRIMARY_COLOR,
-					shadowOffset: { width: 0, height: 0 },
-					shadowOpacity: 1,
-					shadowRadius: 2,
-					elevation: 30,
-					borderTopColor: PRIMARY_COLOR,
-					borderTopWidth: 0.5,
+					position: "absolute",
+					backgroundColor: theme.colors.card1,
+					borderWidth: 1,
+					borderColor: app_theme?.mode === "dark" ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.05)",
+					height: hpFromPx(80),
+					paddingBottom: hpFromPx(8),
+					paddingTop: hpFromPx(8),
+					borderTopColor: "transparent",
+					borderRadius: 36,
+					marginHorizontal: 12,
+					marginBottom: 12,
+					shadowColor: "#000",
+					shadowOffset: { width: 0, height: 20 },
+					shadowOpacity: app_theme?.mode === "dark" ? 0.6 : 0.15,
+					shadowRadius: 30,
+					elevation: 25,
+					borderTopWidth: 1,
 				},
 			}}
 		>
@@ -119,20 +138,17 @@ const BottomTabNavigator = () => {
 						<View
 							{...elementProps("Tab_Home_Container")}
 							style={{
-								backgroundColor: focused ? app_theme.tabBarSelectColor : "transparent",
-								// padding: 10,
-								borderRadius: wpFromPx(isTablet ? 60 : 55) / 2,
+								backgroundColor: focused ? theme.colors.primaryActive : "transparent",
+								borderRadius: wpFromPx(isTablet ? 54 : 48) / 2,
 								alignItems: "center",
 								justifyContent: "center",
-								width: wpFromPx(isTablet ? 60 : 55),
-								height: wpFromPx(isTablet ? 60 : 55),
-								borderWidth: 3,
-								borderColor: focused ? app_theme.tabBarBorderColor : "transparent",
+								width: wpFromPx(isTablet ? 54 : 48),
+								height: wpFromPx(isTablet ? 54 : 48),
 							}}
 						>
 							<Home_SVG
 								{...elementProps("Tab_Home_Icon")}
-								Colorvalue={focused ? app_theme.text : "#797979"}
+								Colorvalue={focused ? theme.colors.primaryBrand : theme.colors.textSecondary}
 							/>
 						</View>
 					),
@@ -146,20 +162,17 @@ const BottomTabNavigator = () => {
 						<View
 							{...elementProps("Tab_Apartment_Container")}
 							style={{
-								backgroundColor: focused ? app_theme.tabBarSelectColor : "transparent",
-								// padding: 10,
-								borderRadius: wpFromPx(isTablet ? 60 : 55) / 2,
+								backgroundColor: focused ? theme.colors.primaryActive : "transparent",
+								borderRadius: wpFromPx(isTablet ? 54 : 48) / 2,
 								alignItems: "center",
 								justifyContent: "center",
-								width: wpFromPx(isTablet ? 60 : 55),
-								height: wpFromPx(isTablet ? 60 : 55),
-								borderWidth: 3,
-								borderColor: focused ? app_theme.tabBarBorderColor : "transparent",
+								width: wpFromPx(isTablet ? 54 : 48),
+								height: wpFromPx(isTablet ? 54 : 48),
 							}}
 						>
 							<Room_SVG
 								{...elementProps("Tab_Apartment_Icon")}
-								Colorvalue={focused ? app_theme.text : "#797979"}
+								Colorvalue={focused ? theme.colors.primaryBrand : theme.colors.textSecondary}
 							/>
 						</View>
 					),
@@ -173,20 +186,17 @@ const BottomTabNavigator = () => {
 						<View
 							{...elementProps("Tab_Scene_Container")}
 							style={{
-								backgroundColor: focused ? app_theme.tabBarSelectColor : "transparent",
-								// padding: 10,
-								borderRadius: wpFromPx(isTablet ? 60 : 55) / 2,
+								backgroundColor: focused ? theme.colors.primaryActive : "transparent",
+								borderRadius: wpFromPx(isTablet ? 54 : 48) / 2,
 								alignItems: "center",
 								justifyContent: "center",
-								width: wpFromPx(isTablet ? 60 : 55),
-								height: wpFromPx(isTablet ? 60 : 55),
-								borderWidth: 3,
-								borderColor: focused ? app_theme.tabBarBorderColor : "transparent",
+								width: wpFromPx(isTablet ? 54 : 48),
+								height: wpFromPx(isTablet ? 54 : 48),
 							}}
 						>
 							<SceneSVG
 								{...elementProps("Tab_Scene_Icon")}
-								Colorvalue={focused ? app_theme.text : "#797979"}
+								Colorvalue={focused ? theme.colors.primaryBrand : theme.colors.textSecondary}
 							/>
 						</View>
 					),
@@ -195,25 +205,28 @@ const BottomTabNavigator = () => {
 			<Tab.Screen
 				name="analyticsMain"
 				component={AnalyticsMain}
+				listeners={({ navigation, route }) => ({
+					tabPress: (e) => {
+						Dispatch(setAnalyticsCard({ cardData: ENERGY }));
+						setStatisticsFilterData("");
+					},
+				})}
 				options={{
 					tabBarIcon: ({ focused }) => (
 						<View
 							{...elementProps("Tab_Analytics_Container")}
 							style={{
-								backgroundColor: focused ? app_theme.tabBarSelectColor : "transparent",
-								// padding: 10,
-								borderRadius: wpFromPx(isTablet ? 60 : 55) / 2,
+								backgroundColor: focused ? theme.colors.primaryActive : "transparent",
+								borderRadius: wpFromPx(isTablet ? 54 : 48) / 2,
 								alignItems: "center",
 								justifyContent: "center",
-								width: wpFromPx(isTablet ? 60 : 55),
-								height: wpFromPx(isTablet ? 60 : 55),
-								borderWidth: 3,
-								borderColor: focused ? app_theme.tabBarBorderColor : "transparent",
+								width: wpFromPx(isTablet ? 54 : 48),
+								height: wpFromPx(isTablet ? 54 : 48),
 							}}
 						>
 							<Analytics_SVG
 								{...elementProps("Tab_Analytics_Icon")}
-								Colorvalue={focused ? app_theme.text : "#797979"}
+								Colorvalue={focused ? theme.colors.primaryBrand : theme.colors.textSecondary}
 							/>
 						</View>
 					),
@@ -227,20 +240,17 @@ const BottomTabNavigator = () => {
 						<View
 							{...elementProps("Tab_Settings_Container")}
 							style={{
-								backgroundColor: focused ? app_theme.tabBarSelectColor : "transparent",
-								// padding: 10,
-								borderRadius: wpFromPx(isTablet ? 60 : 55) / 2,
+								backgroundColor: focused ? theme.colors.primaryActive : "transparent",
+								borderRadius: wpFromPx(isTablet ? 54 : 48) / 2,
 								alignItems: "center",
 								justifyContent: "center",
-								width: wpFromPx(isTablet ? 60 : 55),
-								height: wpFromPx(isTablet ? 60 : 55),
-								borderWidth: 3,
-								borderColor: focused ? app_theme.tabBarBorderColor : "transparent",
+								width: wpFromPx(isTablet ? 54 : 48),
+								height: wpFromPx(isTablet ? 54 : 48),
 							}}
 						>
 							<Settings_SVG
 								{...elementProps("Tab_Settings_Icon")}
-								Colorvalue={focused ? app_theme.text : "#797979"}
+								Colorvalue={focused ? theme.colors.primaryBrand : theme.colors.textSecondary}
 							/>
 						</View>
 					),
@@ -260,6 +270,7 @@ export function LoggedInStack() {
 				gestureDirection: "horizontal",
 				cardShadowEnabled: false,
 				detachPreviousScreen: false,
+
 				cardStyle: {
 					backgroundColor: "rgba(0,0,0,0.5)",
 				},
@@ -335,6 +346,7 @@ export function LoggedInStack() {
 			<Stack.Screen name="SettingsIndex" component={SettingsIndex} />
 			<Stack.Screen name="SettingConfiguration" component={SettingConfiguration} />
 			<Stack.Screen name="FirmwareIndex" component={FirmwareIndex} />
+			<Stack.Screen name="OnTheAir" component={OnTheAir} />
 			<Stack.Screen name="SwitchBoardEdit" component={SwitchBoardEdit} />
 			<Stack.Screen name="createScene" component={Create_Scene_Screen} />
 			<Stack.Screen name="scene" component={Scene_Screen} />
@@ -351,10 +363,10 @@ export function LoggedInStack() {
 			<Stack.Screen name="otpScreen" component={OTP_Screen} />
 			<Stack.Screen name="Verification" component={Verification_Screen} />
 			<Stack.Screen name="activeDuration" component={Active_Duration_Screen} />
+			<Stack.Screen name="filter" component={FilterScreen} />
+			<Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} />
 
 			{/* <Stack.Screen name="Verification" component={Verification_Screen} /> */}
-
-			{/* <Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} /> */}
 
 			{/* <Stack.Screen name ='Report_Completed_Screen' component={ReportCompletedScreen} /> */}
 			{/* <Stack.Screen name='BleListeners' component={BleListeners} /> */}

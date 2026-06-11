@@ -1,4 +1,4 @@
-import { displayValue, ENERGY, WATER } from "@packages/shared";
+import { displayValue, ENERGY, WATER, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import React, { useEffect, useMemo, useState, useRef } from "react";
 
@@ -58,6 +58,7 @@ const AnimatedBar = ({ heightPx, delay = 0, barWidth, theme }) => {
 
 	return (
 		<div
+          {...elementProps("barChart_Container")}
 			style={{
 				width: Math.round(barWidth * 0.55),
 				height: h,

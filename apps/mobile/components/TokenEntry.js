@@ -17,8 +17,7 @@ import { AuthContext } from "../Store/context";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import { StackActions } from "@react-navigation/native";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
-import { elementProps } from "../helper/elementid";
+import { elementProps, saveConsole } from "@packages/shared";
 import { PRODUCT_TYPE } from "../constants";
 
 const TokenEntry = ({ navigation }) => {

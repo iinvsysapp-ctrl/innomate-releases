@@ -1,11 +1,3 @@
-// ─── ONLY CHANGES from original SwitchScheduleComponent ──────────────────────
-// 1. Import IRRemoteModal
-// 2. Add [irModalVisible, setIrModalVisible] state
-// 3. IR button renders only when irsupport == 1 (replaces old static IR_ControlSvg view)
-// 4. <IRRemoteModal> added at the bottom of the main return, above FAB
-// Everything else is UNTOUCHED.
-// ─────────────────────────────────────────────────────────────────────────────
-
 import {
 	SafeAreaView,
 	View,
@@ -24,7 +16,6 @@ import { useNavigation } from "@react-navigation/native";
 import SchedulePopUpComponent from "./schedule_pop_up_component";
 import Globalstrings from "../../Localisation/Localisation";
 import { useDispatch, useSelector } from "react-redux";
-import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import EditIconSVG from "../../commonAssets/svg/edit_svg";
 import MenuBarComponent from "../../Component_Layer/Menu/menu_component";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, height } from "../../common_constants";
@@ -66,10 +57,8 @@ import {
 	thermoStatSettings,
 	updateDeviceSettings,
 	useTheme,
-} from "@packages/shared";
-import { setDimmerLevel } from "@packages/shared";
-import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
-import {
+	elementProps,
+	setDimmerLevel,
 	displayValue,
 	getCurrentEpoch,
 	getDayStartEpoch,
@@ -78,7 +67,15 @@ import {
 	setAnalyticsCard,
 	updatePanelInfo,
 	apiService,
+	hasSpecialChar,
+	setSettingsInfo,
+	SETTINGS_KEY,
+	DialogService,
+	getFilteredSwitchType,
+	getRequiredSwitchTypes,
+	NetworkErrorScreen,
 } from "@packages/shared";
+import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
 import ActiveTodayCard from "../../../components/switchInfoScreen/ActiveTodayCard.js";
 import MetricsCard from "../../../components/switchInfoScreen/MetricsDisplay.js";
 import ScheduleCard from "../../../components/switchInfoScreen/ScheduleCard.js";
@@ -100,6 +97,9 @@ import SetTemperatureModal from "../../../components/switchInfoScreen/SetTempera
 import FloatInfoComp from "../../../components/FloatComp/float_info_comp.js";
 import MotionSensorCard from "../../../components/switchInfoScreen/motionSensorCard.js";
 import MultiSensorCard from "../../../components/switchInfoScreen/multiSensorCard.js";
+import { MOBILE_SCREEN_PADDING } from "../../../utils/Utils.js";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing.js";
+import { DEVICE_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants.js";
 
 // ═════════════════════════════════════════════════════════════════════════════
 //  MAIN COMPONENT
@@ -126,10 +126,13 @@ const SwitchScheduleComponent = (props) => {
 	const [isProcessing, setIsProcessing] = useState(false);
 	const [AppLockOn, setAppLockOn] = useState(false);
 	const [setTempModalVisible, setSetTempModalVisible] = useState(false);
+	const [error, setError] = useState(null);
 	// const setTemperature = switchSetting?.setpoint_sts ?? periodicStatus?.setpoint_sts;
 	const [dimmerValue, setDimmerValue] = useState(
 		selectedSwitch?.current_level ?? DEFAULT_LIGHT_DIMMER,
 	);
+
+	console.log("selectedSwitch?.current_level", JSON.stringify(selectedSwitch));
 
 	// ── NEW STATE: IR modal visibility ────────────────────────────────────────
 	const [irModalVisible, setIrModalVisible] = useState(false);
@@ -173,8 +176,14 @@ const SwitchScheduleComponent = (props) => {
 	);
 	const nodeType = panelInfo?.node_type ?? props?.nodeType;
 	const productId = props?.associativeDevice?.product_id;
-
-	const showOnOff = !(productId == "9" && selectedSwitch?.onOff === undefined);
+	const energy_id = panelInfo?.switches?.[switch_index]?.enrg_id;
+	const hasValidEnergyId =
+		energy_id != null &&
+		energy_id != undefined &&
+		energy_id != 0 &&
+		energy_id != "0" &&
+		energy_id != "" &&
+		energy_id != "undefined";
 
 	const baseMenu = getMenuConfig(productId);
 
@@ -197,23 +206,29 @@ const SwitchScheduleComponent = (props) => {
 
 	// Node type (thermostat check)
 	const isThermostat = productId == "9";
-	const [activeMode, setActiveMode] = useState("cool");
-	const pendingSettings = useSelector((state) => state.ui_state.pendingSetting);
 
 	// Slider connectivity — thermostat has its own 5-step slider; keep same logic otherwise
 	const isValidSwitchType = [LIGHT_DIMMER, FAN_CONTROL, THERMOSTAT].includes(
 		currentSwitch?.switch_type,
 	);
 
-	const isValidRole = [1, 2, null].includes(props?.devRole);
-
+	const isValidRole = [1, 2].includes(Number(props?.devRole)) || props?.devRole == null;
+	let showOnoff = !isThermostat ? onOffStatus : true;
 	const sliderConnectivity =
-		connectivity && (!isThermostat ? onOffStatus : true) && isValidSwitchType && isValidRole;
+		connectivity && !loadingStatus && showOnoff && isValidSwitchType && isValidRole;
 
 	const RegistrationvalidationSchema = Yup.object().shape({
 		switch_name: Yup.string()
 			.required("Switch name is required")
-			.max(25, "Max 25 characters allowed"),
+			.max(25, "Max 25 characters allowed")
+			.test("no-special-char", "Special characters are not allowed", (value) => {
+				if (!value) return true;
+				return !hasSpecialChar(value);
+			})
+			.test("no-emoji", "Emojis are not allowed", (value) => {
+				if (!value) return true;
+				return !/[\p{Extended_Pictographic}]/u.test(value);
+			}),
 		switch_type: Yup.string().required("Switch type is required"),
 	});
 
@@ -233,56 +248,56 @@ const SwitchScheduleComponent = (props) => {
 			setAppLockOn(switchSetting.app_switch_lock);
 	}, [switchSetting?.app_switch_lock]);
 
-	useEffect(() => {
-		const processSettings = async () => {
-			for (const item of pendingSettings) {
-				if (item.status !== "success") continue;
+	// useEffect(() => {
+	// 	const processSettings = async () => {
+	// 		for (const item of pendingSettings) {
+	// 			if (item.status !== "success") continue;
 
-				try {
-					const hasValue = item.value !== undefined;
-					const hasToggle = item.toggle !== undefined;
-					const setting_value =
-						hasValue && hasToggle
-							? { value: item.value, status: item.toggle }
-							: hasValue
-							? item.value
-							: item.toggle;
+	// 			try {
+	// 				const hasValue = item.value !== undefined;
+	// 				const hasToggle = item.toggle !== undefined;
+	// 				const setting_value =
+	// 					hasValue && hasToggle
+	// 						? { value: item.value, status: item.toggle }
+	// 						: hasValue
+	// 						? item.value
+	// 						: item.toggle;
 
-					let payload = {
-						device_id: props.associativeDevice?.device_Id,
-						setting_key: item.key,
-						switch_id: props?.switchData?.switch_id,
-						setting_value: setting_value,
-					};
-					const response = await apiService({
-						url: "devices/update-thermo-info",
-						data: payload,
-					});
-					if (response?.status >= 200 && response?.status <= 299) {
-						let updateData = {
-							serial_no: props?.serial_no,
-							relayId: relayId,
-							settings: {
-								[item.key]: setting_value,
-							},
-						};
-						Dispatch(updateDeviceSettings(updateData));
-						if (item.paramId == 2) {
-							toastShow("Temperature updated successfully");
-						}
-					}
+	// 				let payload = {
+	// 					device_id: props.associativeDevice?.device_Id,
+	// 					setting_key: item.key,
+	// 					switch_id: props?.switchData?.switch_id,
+	// 					setting_value: setting_value,
+	// 				};
+	// 				const response = await apiService({
+	// 					url: "devices/update-thermo-info",
+	// 					data: payload,
+	// 				});
+	// 				if (response?.status >= 200 && response?.status <= 299) {
+	// 					let updateData = {
+	// 						serial_no: props?.serial_no,
+	// 						relayId: relayId,
+	// 						settings: {
+	// 							[item.key]: setting_value,
+	// 						},
+	// 					};
+	// 					Dispatch(updateDeviceSettings(updateData));
+	// 					if (item.paramId == 2) {
+	// 						toastShow("Temperature updated successfully");
+	// 					}
+	// 				}
 
-					Dispatch(removePendingSetting({ paramId: item.paramId }));
-				} catch (err) {
-					console.error("Update failed:", err);
-				}
-			}
-		};
+	// 				Dispatch(removePendingSetting({ paramId: item.paramId }));
+	// 			} catch (err) {
+	// 				console.error("Update failed:", err);
+	// 			}
+	// 		}
+	// 	};
 
-		if (pendingSettings.length) {
-			processSettings();
-		}
-	}, [pendingSettings]);
+	// 	if (pendingSettings.length) {
+	// 		processSettings();
+	// 	}
+	// }, [pendingSettings]);
 
 	useEffect(() => {
 		if (connectivity && onOffStatus !== undefined) {
@@ -319,10 +334,10 @@ const SwitchScheduleComponent = (props) => {
 		setIsProcessing(true);
 		refreshAnalytics(getUserBasedPayload());
 		appEventEmitter.on("refresh_analytics_update_status", refreshAnalyticsStatus);
-		appEventEmitter.on("dimmer_control_update", dimmerControlUpdate);
+		// appEventEmitter.on("dimmer_control_update", dimmerControlUpdate);
 		return () => {
 			appEventEmitter.off("refresh_analytics_update_status", refreshAnalyticsStatus);
-			appEventEmitter.off("dimmer_control_update", dimmerControlUpdate);
+			// appEventEmitter.off("dimmer_control_update", dimmerControlUpdate);
 			clearTimeout(refreshTimeoutRef.current);
 		};
 	}, []);
@@ -414,6 +429,8 @@ const SwitchScheduleComponent = (props) => {
 	const debouncedOnOff = useRef(withPreventDoubleClickFunc(OnOffControl, 300)).current;
 
 	const onSliderValueChange = async (value) => {
+		console.warn("uuuuuuuuuuuuuuuuu", JSON.stringify(value));
+
 		if (!INSTANT_DIMMER_FLAG) return;
 		const data = {
 			rly_id: currentSwitch?.switch_id,
@@ -458,18 +475,38 @@ const SwitchScheduleComponent = (props) => {
 				}
 			}
 			const relayIdLocal = props?.switchData?.switch_id;
-			Dispatch(
-				updateDeviceSettings({
-					serial_no: props?.serial_no,
-					relayId: relayIdLocal,
-					settings: { current_level: value },
-				}),
-			);
+
 			if (productId != 9) {
+				Dispatch(
+					updateDeviceSettings({
+						serial_no: props?.serial_no,
+						relayId: relayIdLocal,
+						settings: { current_level: value },
+					}),
+				);
+
 				dimmerControlUpdate({ rly_id: selectedSwitch?.switch_id, current_level: value });
+			} else {
+				setSettingsInfo({
+					deviceId: props.associativeDevice?.device_Id,
+					paramId: 1,
+					key: SETTINGS_KEY.FAN_SPEED,
+					value: value,
+				});
+				Dispatch(
+					updateDeviceSettings({
+						serial_no: props?.serial_no,
+						relayId: relayIdLocal,
+						settings: { fan_speed_sts: value },
+					}),
+				);
 			}
 		} catch (e) {
-			console.error("Error in dimmer value update", JSON.stringify(e));
+			console.error("Error in dimmer value update", {
+				message: e?.message,
+				stack: e?.stack,
+				name: e?.name,
+			});
 		}
 	};
 
@@ -597,20 +634,44 @@ const SwitchScheduleComponent = (props) => {
 	const getSwitchTypes = async () => {
 		setDeviceNameEditView(true);
 		setLoader(true);
-		const res = await apiService({ method: "get", url: "admin/get-switch-types", data: "" });
-		if (res?.status >= 200 && res?.status <= 299) {
-			const br = await apiService({
-				url: `/users/get-hierarchy-details?hierarchy_id=${props.room_id}&device_id=${props.associativeDevice?.device_Id}`,
-				method: "get",
-			});
-			if (br?.status >= 200 && br?.status <= 299) {
-				const bc = br.data?.data;
-				bc.push(selectedSwitch?.switch_name);
-				setDeviceLocationBreadCrumb(bc);
-				setFilterList([...res.data.SwitchTypes]);
-				setLoader(false);
-				setShowMenu(false);
+		setError(null);
+		try {
+			const res = await apiService({ method: "get", url: "admin/get-switch-types", data: "" });
+			if (res?.status >= 200 && res?.status <= 299) {
+				const br = await apiService({
+					url: `/users/get-hierarchy-details?hierarchy_id=${props.room_id}&device_id=${props.associativeDevice?.device_Id}`,
+					method: "get",
+				});
+				if (br?.status >= 200 && br?.status <= 299) {
+					const bc = br.data?.data;
+					bc.push(selectedSwitch?.switch_name);
+					setDeviceLocationBreadCrumb(bc);
+					const requiredTypes =
+						productId == "5" && selectedSwitch?.is_dimmer_supported
+							? getRequiredSwitchTypes(DEVICE_TYPE.DIMMER)
+							: panelInfo?.switches?.[switch_index]?.is_sense_sup &&
+							  panelInfo?.switches?.[switch_index]?.sense_type?.includes(3)
+							? getRequiredSwitchTypes(DEVICE_TYPE.IR_SENSOR)
+							: panelInfo?.switches?.[switch_index]?.is_sense_sup &&
+							  panelInfo?.switches?.[switch_index]?.sense_type?.includes(2)
+							? getRequiredSwitchTypes(DEVICE_TYPE.MOTION_SENSOR)
+							: panelInfo?.switches?.[switch_index]?.is_sense_sup &&
+							  panelInfo?.switches?.[switch_index]?.sense_type?.includes(4)
+							? getRequiredSwitchTypes(DEVICE_TYPE.MULTI_SENSOR)
+							: panelInfo?.switches?.[switch_index]?.is_sense_sup &&
+							  panelInfo?.switches?.[switch_index]?.sense_type?.includes(1)
+							? getRequiredSwitchTypes(DEVICE_TYPE.WATER_SENSOR)
+							: null;
+
+					setFilterList(getFilteredSwitchType(res?.data?.SwitchTypes, requiredTypes));
+
+					setShowMenu(false);
+				}
 			}
+		} catch (err) {
+			setError(err);
+		} finally {
+			setLoader(false);
 		}
 	};
 
@@ -681,6 +742,7 @@ const SwitchScheduleComponent = (props) => {
 		if (loader) return <LoaderComponent theme={theme} />;
 		return (
 			<SafeAreaView
+				{...elementProps("switch_schedule_component_Container")}
 				style={{
 					flex: 1,
 					backgroundColor: theme.colors.background,
@@ -690,14 +752,35 @@ const SwitchScheduleComponent = (props) => {
 					style={{ flex: 1 }}
 					behavior={Platform.OS === "ios" ? "padding" : "height"}
 				>
-					<ImageBackground source={BACKGROUND_IMAGE} style={{ flex: 1 }} resizeMode="cover">
+					{/* <ImageBackground source={BACKGROUND_IMAGE} style={{ flex: 1 }} resizeMode="cover">
 						<BackIcon_Component
 							navigation={navigation}
 							title="Edit Switch"
 							onPress={() => setDeviceNameEditView(false)}
-						/>
-						<View style={{ flex: 1, width: "90%", alignSelf: "center" }}>
-							<ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+						/> */}
+					<HeaderComponent
+						{...elementProps("EditSwitch_Header")}
+						navigation={{
+							...navigation,
+							goBack: () => setDeviceNameEditView(false),
+						}}
+						title={"Edit Switch"}
+					/>
+					<View
+						style={{
+							flex: 1,
+							width: "100%",
+							alignSelf: "center",
+							paddingHorizontal: MOBILE_SCREEN_PADDING,
+						}}
+					>
+						<ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+							<NetworkErrorScreen
+								loading={loader}
+								error={error}
+								onRetry={getSwitchTypes}
+								theme={theme}
+							>
 								<Formik
 									enableReinitialize
 									initialValues={{ ...selectedSwitch }}
@@ -754,9 +837,10 @@ const SwitchScheduleComponent = (props) => {
 										</>
 									)}
 								</Formik>
-							</ScrollView>
-						</View>
-					</ImageBackground>
+							</NetworkErrorScreen>
+						</ScrollView>
+					</View>
+					{/* </ImageBackground> */}
 				</KeyboardAvoidingView>
 			</SafeAreaView>
 		);
@@ -768,7 +852,7 @@ const SwitchScheduleComponent = (props) => {
 			style={{
 				flex: 1,
 				backgroundColor: theme.colors.background,
-				paddingHorizontal: wpFromPx(12),
+				// paddingHorizontal: wpFromPx(MOBILE_SCREEN_PADDING),
 			}}
 		>
 			{/* Overlays */}
@@ -823,193 +907,223 @@ const SwitchScheduleComponent = (props) => {
 						menuIcon={KebabMenuIcon}
 						menuItems={headerMenuItems}
 					/>
-
-					{/* ── DeviceDetailCard ── */}
-					<DeviceDetailCard
-						selectedSwitch={selectedSwitch}
-						serial_no={props.serial_no}
-						switchType={switchType}
-						DeviceName={DeviceName}
-						onOffStatus={onOffStatus}
-						connectivity={connectivity}
-						loadingStatus={loadingStatus}
-						dimmerValue={dimmerValue}
-						currentLevel={currentLevel}
-						settingsDetails={settingsDetails}
-						relayId={relayId}
-						panelInfo={panelInfo}
-						tempStatus={tempStatus}
-						tempAvailable={tempAvailable}
-						AppLockOn={AppLockOn}
-						switchSetting={switchSetting}
-						productId={productId}
-						isFan={isFan}
-						isDimmer={isDimmer}
-						isTablet={isTablet}
-						nodeType={nodeType}
-						debouncedOnOff={debouncedOnOff}
-						onSliderValueChange={onSliderValueChange}
-						onSliderValueChangeComplete={onSliderValueChangeComplete}
-						toastShow={toastShow}
-						wpFromPx={wpFromPx}
-						hpFromPx={hpFromPx}
-						rfFromPx={rfFromPx}
-						theme={theme}
-						toggleFadeAnim={toggleFadeAnim}
-						sliderConnectivity={sliderConnectivity}
-						onTempBadgePress={() => setSetTempModalVisible(true)}
-						sensType={sense_type}
-						switch_index={switch_index}
-					/>
-
-					{!connectivity && (
-						<View style={styles.disconnectOverlay} pointerEvents="none">
-							<NoConnection size={52} color={theme.colors.redLight} />
-							<Text
-								style={[
-									styles.disconnectText,
-									{ fontFamily: FONT_FAMILY_BOLD, color: theme.colors.redLight },
-								]}
-							>
-								Device connection lost
-							</Text>
-						</View>
-					)}
-				</View>
-
-				<View
-					style={{
-						backgroundColor: theme.colors.background,
-						paddingTop: hpFromPx(10),
-						minHeight: height * 0.7,
-					}}
-				>
-					{panelInfo?.switches?.[switch_index]?.sense_type?.includes(2) &&
-						panelInfo?.switches?.[switch_index]?.is_sense_sup && <MotionSensorCard theme={theme} />}
-
-					{/* Active Today */}
-					{productId != "9" ? (
-						<ActiveTodayCard
-							energyConsumed={energyConsumed}
-							isProcessing={isProcessing}
-							onViewAnalytics={handleNavigate}
-							theme={theme}
+					<View style={{ paddingHorizontal: wpFromPx(MOBILE_SCREEN_PADDING) }}>
+						{/* ── DeviceDetailCard ── */}
+						<DeviceDetailCard
+							selectedSwitch={selectedSwitch}
+							serial_no={props.serial_no}
+							switchType={switchType}
+							DeviceName={DeviceName}
+							onOffStatus={onOffStatus}
+							connectivity={connectivity}
+							loadingStatus={loadingStatus}
+							dimmerValue={dimmerValue}
+							currentLevel={currentLevel}
+							settingsDetails={settingsDetails}
+							relayId={relayId}
+							panelInfo={panelInfo}
+							tempStatus={tempStatus}
+							tempAvailable={tempAvailable}
+							AppLockOn={AppLockOn}
+							switchSetting={switchSetting}
+							productId={productId}
+							isFan={isFan}
+							isDimmer={isDimmer}
+							isTablet={isTablet}
+							nodeType={nodeType}
+							debouncedOnOff={debouncedOnOff}
+							onSliderValueChange={onSliderValueChange}
+							onSliderValueChangeComplete={onSliderValueChangeComplete}
+							toastShow={toastShow}
 							wpFromPx={wpFromPx}
 							hpFromPx={hpFromPx}
 							rfFromPx={rfFromPx}
-							isTablet={isTablet}
+							theme={theme}
+							toggleFadeAnim={toggleFadeAnim}
+							sliderConnectivity={sliderConnectivity}
+							onTempBadgePress={() => {
+								if (sliderConnectivity) {
+									setSetTempModalVisible(true);
+								}
+							}}
+							sensType={sense_type}
+							switch_index={switch_index}
 						/>
-					) : null}
 
-					{panelInfo?.switches?.[switch_index]?.sense_type?.includes(1) &&
-						panelInfo?.switches?.[switch_index]?.is_sense_sup && <FloatInfoComp />}
+						{!connectivity && (
+							<View style={styles.disconnectOverlay} pointerEvents="none">
+								<NoConnection size={52} color={theme.colors.redLight} />
+								<Text
+									style={[
+										styles.disconnectText,
+										{ fontFamily: FONT_FAMILY_BOLD, color: theme.colors.redLight },
+									]}
+								>
+									Device connection lost
+								</Text>
+							</View>
+						)}
 
-					{/* Metrics */}
-					{settingsDetails?.periodic_on_off ? (
 						<View
 							style={{
-								marginVertical: hpFromPx(10),
-								borderRadius: 16,
-								overflow: "hidden",
+								backgroundColor: theme.colors.background,
+								paddingTop: hpFromPx(10),
+								minHeight: height * 0.7,
 							}}
 						>
-							<MetricsCard
-								theme={theme}
-								serial_no={props.serial_no}
-								switchData={panelInfo?.switches?.[switch_index]}
-								panelInfo={panelInfo}
-								wpFromPx={wpFromPx}
-								hpFromPx={hpFromPx}
-								rfFromPx={rfFromPx}
-								isTablet={isTablet}
-								// Pass nodeType so MetricsCard can render thermostat content
-								productId={productId}
-							/>
-						</View>
-					) : null}
-
-					{/* Thermostat Modes section */}
-					{isThermostat && (
-						<ThermostatModes
-							theme={theme}
-							wpFromPx={wpFromPx}
-							hpFromPx={hpFromPx}
-							rfFromPx={rfFromPx}
-							isTablet={isTablet}
-							settingsDetails={settingsDetails}
-							serial_no={props.serial_no}
-							switchData={panelInfo?.switches?.[switch_index]}
-						/>
-					)}
-
-					<View style={{ flex: 1 }}>
-						<ScrollView
-							showsVerticalScrollIndicator={false}
-							contentContainerStyle={{ paddingBottom: hpFromPx(20) }}
-						>
-							{panelInfo?.switches?.[switch_index]?.sense_type?.includes(4) &&
+							{panelInfo?.switches?.[switch_index]?.sense_type?.includes(2) &&
 								panelInfo?.switches?.[switch_index]?.is_sense_sup && (
-									<MultiSensorCard
+									<MotionSensorCard theme={theme} />
+								)}
+
+							{/* Active Today */}
+							{productId != "9" ? (
+								<ActiveTodayCard
+									energyConsumed={energyConsumed}
+									isProcessing={isProcessing}
+									onViewAnalytics={handleNavigate}
+									theme={theme}
+									wpFromPx={wpFromPx}
+									hpFromPx={hpFromPx}
+									rfFromPx={rfFromPx}
+									isTablet={isTablet}
+								/>
+							) : null}
+
+							{panelInfo?.switches?.[switch_index]?.sense_type?.includes(1) &&
+								panelInfo?.switches?.[switch_index]?.is_sense_sup && <FloatInfoComp />}
+
+							{/* Metrics */}
+							{settingsDetails?.periodic_on_off ? (
+								<View
+									style={{
+										marginVertical: hpFromPx(10),
+										borderRadius: BORDER_RADIUS.sm,
+										overflow: "hidden",
+									}}
+								>
+									<MetricsCard
 										theme={theme}
 										serial_no={props.serial_no}
 										switchData={panelInfo?.switches?.[switch_index]}
+										panelInfo={panelInfo}
+										wpFromPx={wpFromPx}
+										hpFromPx={hpFromPx}
+										rfFromPx={rfFromPx}
+										isTablet={isTablet}
+										// Pass nodeType so MetricsCard can render thermostat content
+										productId={productId}
+										hasValidEnergyId={hasValidEnergyId}
 									/>
-								)}
-
-							{/* Schedule header */}
-							<ScheduleHeader
-								isMySchedule={isMySchedule}
-								onYours={() => setIsMySchedule(true)}
-								onOthers={() => {
-									setIsMySchedule(false);
-									props.Otherschedulesclick();
-								}}
-								theme={theme}
-								wpFromPx={wpFromPx}
-								hpFromPx={hpFromPx}
-								rfFromPx={rfFromPx}
-								isTablet={isTablet}
-							/>
-
-							{filteredSchedule.length === 0 ? (
-								<View style={{ alignItems: "center", paddingVertical: hpFromPx(40) }}>
-									<Text
-										style={{
-											fontSize: rfFromPx(13),
-											color: theme.colors.textSecondary,
-											fontFamily: FONT_FAMILY_REGULAR,
-										}}
-									>
-										No Schedule
-									</Text>
 								</View>
-							) : (
-								filteredSchedule.map((item, index) => (
-									<ScheduleCard
-										key={`${item.id}-${index}`}
-										item={item}
+							) : null}
+
+							{/* Thermostat Modes section */}
+							{isThermostat && (
+								<ThermostatModes
+									theme={theme}
+									wpFromPx={wpFromPx}
+									hpFromPx={hpFromPx}
+									rfFromPx={rfFromPx}
+									isTablet={isTablet}
+									settingsDetails={settingsDetails}
+									serial_no={props.serial_no}
+									switchData={panelInfo?.switches?.[switch_index]}
+									connectivity={sliderConnectivity}
+									deviceId={props.associativeDevice?.device_Id}
+								/>
+							)}
+
+							<View style={{ flex: 1 }}>
+								<ScrollView
+									showsVerticalScrollIndicator={false}
+									contentContainerStyle={{ paddingBottom: hpFromPx(150) }}
+								>
+									{panelInfo?.switches?.[switch_index]?.sense_type?.includes(4) &&
+										panelInfo?.switches?.[switch_index]?.is_sense_sup && (
+											<MultiSensorCard
+												theme={theme}
+												serial_no={props.serial_no}
+												switchData={panelInfo?.switches?.[switch_index]}
+											/>
+										)}
+
+									{/* Schedule header */}
+									<ScheduleHeader
+										isMySchedule={isMySchedule}
+										onYours={() => setIsMySchedule(true)}
+										onOthers={() => {
+											setIsMySchedule(false);
+											props.Otherschedulesclick();
+										}}
 										theme={theme}
 										wpFromPx={wpFromPx}
 										hpFromPx={hpFromPx}
 										rfFromPx={rfFromPx}
 										isTablet={isTablet}
-										onPress={async () => {
-											if (item.appid == props.appid) {
-												await props?.setOnCreate(false);
-												await props?.schedule_edit(item, true);
-												await props?.setScheduleType(item.endAction ? "OFF" : "ON");
-												setSchedulePopUp(true);
-											} else toastShow(Globalstrings.CanModifyOtherUserSchedule);
-										}}
-										onToggle={async () => {
-											if (item.appid == props.appid)
-												handleToggleSwitch(item.hh, item.mm, index, item.toggle, item);
-											else toastShow(Globalstrings.CanModifyOtherUserSchedule);
-										}}
 									/>
-								))
-							)}
-						</ScrollView>
+
+									{filteredSchedule.length === 0 ? (
+										<View style={{ alignItems: "center", paddingVertical: hpFromPx(40) }}>
+											<Text
+												style={{
+													fontSize: rfFromPx(13),
+													color: theme.colors.textSecondary,
+													fontFamily: FONT_FAMILY_REGULAR,
+												}}
+											>
+												No Schedule
+											</Text>
+										</View>
+									) : (
+										filteredSchedule.map((item, index) => (
+											<ScheduleCard
+												key={`${item.id}-${index}`}
+												item={item}
+												theme={theme}
+												wpFromPx={wpFromPx}
+												hpFromPx={hpFromPx}
+												rfFromPx={rfFromPx}
+												isTablet={isTablet}
+												onPress={async () => {
+													if (item.appid == props.appid) {
+														await props?.setOnCreate(false);
+														await props?.schedule_edit(item, true);
+														await props?.setScheduleType(item.endAction ? "OFF" : "ON");
+														setSchedulePopUp(true);
+													} else toastShow(Globalstrings.CanModifyOtherUserSchedule);
+												}}
+												onToggle={async () => {
+													if (item.appid == props.appid)
+														handleToggleSwitch(item.hh, item.mm, index, item.toggle, item);
+													else toastShow(Globalstrings.CanModifyOtherUserSchedule);
+												}}
+												onDelete={async () => {
+													console.error(
+														"Delete schedule item",
+														props?.devRole == null && item.appid != null,
+														item.appid,
+														props.appid,
+													);
+													if (props?.devRole == null && item.appid != null) {
+														DialogService.show({
+															model: 3,
+															title: "Delete Schedule",
+															desc: "Are you sure you want to delete this schedule?",
+															but1Text: "Cancel",
+															but2Text: "Delete",
+															but1Func: () => {},
+															but2Func: () => handleDelete(item.index, item.id),
+														});
+													} else toastShow(Globalstrings.CanModifyOtherUserSchedule);
+												}}
+												access={props?.devRole}
+											/>
+										))
+									)}
+								</ScrollView>
+							</View>
+						</View>
 					</View>
 				</View>
 			</View>
@@ -1022,6 +1136,7 @@ const SwitchScheduleComponent = (props) => {
 			{(props?.devRole == 1 || props?.devRole == null || props?.devRole == 2) && (
 				<View style={{ position: "absolute", bottom: 24, right: 24, zIndex: 99 }}>
 					<TouchableOpacity
+						{...elementProps("SwitFchScheduleComponent_NewSChedule_Button")}
 						onPress={handleNewSChedule}
 						style={{
 							width: 54,
@@ -1050,6 +1165,7 @@ const SwitchScheduleComponent = (props) => {
 				hpFromPx={hpFromPx}
 				wpFromPx={wpFromPx}
 				serial_no={props.serial_no}
+				deviceId={props.associativeDevice?.device_Id}
 			/>
 		</SafeAreaView>
 	);

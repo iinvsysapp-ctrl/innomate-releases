@@ -60,7 +60,13 @@
 // // import OptionsCard from "../components/OptionsCard";
 // import { AuthContext } from "../Store/context";
 // import EventEmitter from "react-native-eventemitter";
-// import { appEventEmitter, createNotify, Schedule_update_from_device } from "@packages/shared";
+import {
+	appEventEmitter,
+	createNotify,
+	Schedule_update_from_device,
+	elementProps,
+	store,
+} from "@packages/shared";
 // import {
 // 	setLoginState,
 // 	setAllDevicesList,
@@ -75,7 +81,6 @@
 // 	TimeSyncStatus,
 // } from "../Application_Configuration_Modules/commonFunctions/Listeners";
 // import LocalStrings from "../config/localization";
-// import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 // import NetInfo from "@react-native-community/netinfo";
 // import { api_buffer_call } from "../Application_Configuration_Modules/commonFunctions/offlineBuffer";
 // import { energy_saved_wasted } from "../Application_Configuration_Modules/Analytics_Application_Config/Analtytics_Storage";
@@ -103,7 +108,7 @@
 // 	removeUserToken,
 // 	setShareScreen,
 // } from "@packages/shared";
-// import { store } from "@packages/shared";
+
 // import AsyncStorage from "@react-native-async-storage/async-storage";
 // import { removeAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
 // import AddIconRoundSVG from "../assets/Svg/AddIconRoundSVG";
@@ -933,7 +938,7 @@
 // 			// EventEmitter.on("Schedule_data_setup", Schedule_update_from_device);
 // 			EventEmitter.on("offline_info_json", offline_index_sync_wait);
 // 			EventEmitter.on("frameAck", frameAck);
-// 			EventEmitter.on("removeDevice_redirection", remove_device_func);
+// 			appEventEmitter.on("removeDevice_redirection", remove_device_func);
 // 			EventEmitter.on("alldeviceUpdate", alldeviceUpdate);
 // 			EventEmitter.on("loaderCallFunc", loaderCallFunc);
 // 			EventEmitter.on("deviceAuthStatusCallFunc", deviceAuthStatusCallFunc);
@@ -965,7 +970,7 @@
 // 				// EventEmitter.off("Schedule_data_setup", Schedule_update_from_device);
 // 				EventEmitter.off("offline_info_json", offline_index_sync_wait);
 // 				EventEmitter.off("frameAck", frameAck);
-// 				EventEmitter.off("removeDevice_redirection", remove_device_func);
+// 				appEventEmitter.off("removeDevice_redirection", remove_device_func);
 // 				EventEmitter.off("alldeviceUpdate", alldeviceUpdate);
 // 				EventEmitter.off("loaderCallFunc", loaderCallFunc);
 // 				EventEmitter.off("deviceAuthStatusCallFunc", deviceAuthStatusCallFunc);

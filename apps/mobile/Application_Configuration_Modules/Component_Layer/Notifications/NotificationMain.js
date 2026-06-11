@@ -11,7 +11,7 @@ import {
 	getAsyncStorage,
 	setAsyncStorage,
 } from "../../commonFunctions/common_appStateHandler";
-import { saveConsole } from "@packages/shared";
+import { saveConsole, elementProps } from "@packages/shared";
 import {
 	CONSOLE_MODE,
 	LOG_TYPE,
@@ -90,7 +90,8 @@ const Notification = ({ props, navigation }) => {
 	};
 
 	return (
-		<SafeAreaView>
+		<SafeAreaView
+          {...elementProps("NotificationMain_Container")}>
 			<LinearGradient
 				start={{ x: 0, y: 0 }}
 				end={{ x: 1, y: 1 }}

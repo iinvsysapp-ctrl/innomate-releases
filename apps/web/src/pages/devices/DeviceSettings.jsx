@@ -8,14 +8,17 @@ import LowVoltagePanel from "./DeviceSettingScreens/LowVoltagePanel";
 import TimeZonePanel from "./DeviceSettingScreens/TimeZonePanel";
 import SettingsSidebar from "../../components/layout/Settingssidebar";
 import { DEVICEID_SECRET_KEY } from "../../constant";
+import useBreakpoint from "../../hooks/useBreakpoint";
 
 import {
 	apiService,
 	appEventEmitter,
+	elementProps,
 	getAllDeviceList,
 	getDeviceDataAPI,
 	getLocation_Id,
 	pingInternet,
+	setFactoryParams,
 	setPanelInfo,
 	setSwitchesDetails_Temp,
 	toastShow,
@@ -35,9 +38,11 @@ import {
 } from "@packages/shared/src/device_settings/src/helper/devicesettingsHelper";
 import FactoryResetModal from "./DeviceSettingScreens/FactoryResetModal";
 import { ROUTE_PATHS } from "../../routes/routePaths";
+import ScreenHeader from "../../components/common/ScreenHeader";
+import ContextMenu from "../../components/common/ContextMenu";
 
-// ── Nav items ────────────────────────────────────────────────────────────────
-const deviceNavItems = [
+// ── Full catalogue of all possible nav items (order = display order) ──────────
+const ALL_NAV_ITEMS = [
 	{ id: "highVoltage", label: "High Voltage Cutoff" },
 	{ id: "lowVoltage", label: "Low Voltage Cutoff" },
 	{ id: "ledQuietMode", label: "Led Quiet Mode" },
@@ -74,13 +79,63 @@ const PRODUCT_NAV_MAP = {
 	9: ["energyMonitor", "timezoneConfig"],
 };
 
-// ── Filter nav items based on product_id ─────────────────────────────────
+// ── Energy-gated item ids — mirrors React Native voltageSettings / energyMonitoringSettings ──
+// product_id == 8 → only Real-time Monitor (energyMonitoringSettings)
+// all others      → High Voltage + Low Voltage + Real-time Monitor (voltageSettings)
+const ENERGY_IDS_FULL = ["highVoltage", "lowVoltage", "energyMonitor"]; // products 5, 6, 9, default
+const ENERGY_IDS_MONITOR = ["energyMonitor"]; // product 8 only
 
+/**
+ * Returns the ordered list of nav-item ids to display, given a product_id
+ * and whether the device has an energy switch (enrg_id present on any switch).
+ *
+ * Logic mirrors React Native getSettingsList():
+ *   - Start with the product's base list from PRODUCT_NAV_MAP
+ *   - For products NOT in PRODUCT_NAV_MAP (e.g. product_id == 8 / unknown):
+ *       build from scratch using energy + base ids
+ *   - Remove energy-gated ids (highVoltage, lowVoltage, energyMonitor) from
+ *     the base list when hasEnergySwitch is false, so PRODUCT_NAV_MAP entries
+ *     are also correctly filtered.
+ *   - Always append "remove" and "reset" at the end.
+ */
+const getFilteredNavIds = (product_id, hasEnergySwitch) => {
+	const pid = Number(product_id); // keep as-is; comparisons below use == (loose)
+
+	// For product 8 (three-phase), base is timezoneConfig only (THREE_PHASE_SETTINGS)
+	// and energy is energyMonitor only (energyMonitoringSettings).
+	// It is not in PRODUCT_NAV_MAP intentionally — build it here.
+	if (pid == 8) {
+		const energyIds = hasEnergySwitch ? ENERGY_IDS_MONITOR : [];
+		return [...energyIds, "timezoneConfig", "remove", "reset"];
+	}
+
+	// For all other products, start from PRODUCT_NAV_MAP (or a sensible default).
+	// The fallback (no product_id match) mirrors RN default: voltageSettings + BASE_SETTINGS.
+	const baseAllowedIds =
+		PRODUCT_NAV_MAP[pid] ?? deviceNavItemsWithoutRemoveReset().map((item) => item.id);
+
+	// If hasEnergySwitch is false, strip out all energy-gated ids from whatever
+	// the product map says — exactly as RN does by conditionally spreading voltageSettings.
+	const ENERGY_GATED = new Set(["highVoltage", "lowVoltage", "energyMonitor"]);
+	const filtered = hasEnergySwitch
+		? baseAllowedIds
+		: baseAllowedIds.filter((id) => !ENERGY_GATED.has(id));
+
+	return [...filtered, "remove", "reset"];
+};
+
+// Helper — all nav items except remove/reset (used for unknown product fallback)
+const deviceNavItemsWithoutRemoveReset = () =>
+	ALL_NAV_ITEMS.filter((item) => item.id !== "remove" && item.id !== "reset");
+
+// ── Component ─────────────────────────────────────────────────────────────────
 const DeviceSettings = () => {
 	const navigate = useNavigate();
 	const location = useLocation();
 	const dispatch = useDispatch();
 	const userState = useSelector((state) => state.user_state);
+	const breakPoint = useBreakpoint();
+	const isDesktop = breakPoint >= 1024;
 
 	// ── Device identity ───────────────────────────────────────────────────────
 	const [serial_no, setSerial_no] = useState(location.state?.serial_no || null);
@@ -88,11 +143,11 @@ const DeviceSettings = () => {
 	const [deviceIndex, setDeviceIndex] = useState(-1);
 	const [isLoading, setIsLoading] = useState(!location.state?.serial_no);
 	const [activeTab, setActiveTab] = useState(() => {
+		// Initial tab = first allowed id that is not remove/reset.
+		// Uses the original PRODUCT_NAV_MAP so first render matches pre-change behaviour.
+		const pid = location.state?.product_id;
 		const allowed =
-			PRODUCT_NAV_MAP[location.state?.product_id] ??
-			deviceNavItems
-				.filter((item) => item.id !== "remove" && item.id !== "reset")
-				.map((item) => item.id);
+			PRODUCT_NAV_MAP[pid] ?? deviceNavItemsWithoutRemoveReset().map((item) => item.id);
 		return allowed[0] ?? "highVoltage";
 	});
 	const [loading, setLoading] = useState(false);
@@ -103,33 +158,58 @@ const DeviceSettings = () => {
 	const [showFactoryResetModal, setShowFactoryResetModal] = useState(false);
 
 	const access = location.state?.access ?? null;
-	// After: const access = location.state?.access ?? null;
 	const hasFullAccess = access === null || access === "1";
 
-	// ── Redux ────────────────────────────────────────────────────────────────
+	// ── Redux ─────────────────────────────────────────────────────────────────
 	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
 
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
-
+	// let energyId = 0;
 	const firmwareVersion = useSelector((state) => {
 		const allDevices = state.settings_state?.settings_data;
-		// cur_firm_vrs is stored on the device object in associative_devices / device list
 		const allDeviceList = getAllDeviceList();
 		const device = allDeviceList?.find((d) => d.serial_no?.trim() === serial_no?.trim());
 		return device?.cur_firm_vrs || "";
 	});
-	const energyId = useMemo(() => {
-		return settingsDetails
-			? Object.keys(settingsDetails)
-					.filter((k) => !isNaN(k))
-					.map(Number)
-			: [];
-	}, [settingsDetails]);
+
+	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info?.[serial_no]);
+
+	const energyId = panelInfo?.switches?.map((item) => Number(item?.enrg_id));
 
 	const product_id = location.state?.product_id;
-	// const product_id = 6;
+	// const product_id = 5;
+
+	const hasEnergySwitch =
+		Array.isArray(panelInfo?.switches) &&
+		panelInfo.switches.some((sw) => {
+			const id = sw?.enrg_id;
+			return (
+				id != null && id != undefined && id != 0 && id != "0" && id != "" && id != "undefined"
+			);
+		});
+
+	// ── Derived nav list (recomputed whenever product or energy state changes) ─
+	const filteredNavIds = useMemo(
+		() => getFilteredNavIds(product_id, hasEnergySwitch),
+		[product_id, hasEnergySwitch],
+	);
+
+	const filteredNavItems = useMemo(
+		() => ALL_NAV_ITEMS.filter((item) => filteredNavIds.includes(item.id)),
+		[filteredNavIds],
+	);
+
+	// If the currently active tab gets hidden (e.g. energy switch disappears),
+	// fall back to the first visible non-action tab.
+	useEffect(() => {
+		if (!filteredNavIds.includes(activeTab)) {
+			const firstId = filteredNavIds.find((id) => id !== "remove" && id !== "reset");
+			if (firstId) setActiveTab(firstId);
+		}
+	}, [filteredNavIds, activeTab]);
+
 	useEffect(() => {
 		appEventEmitter.on("removeDevice_redirection", removeDeviceFunction);
 		appEventEmitter.on("factoryresetsuccess", factoryresetFunction);
@@ -139,15 +219,6 @@ const DeviceSettings = () => {
 		};
 	}, []);
 
-	const allowedIds =
-		PRODUCT_NAV_MAP[product_id] ??
-		deviceNavItems
-			.filter((item) => item.id !== "remove" && item.id !== "reset")
-			.map((item) => item.id);
-
-	const filteredNavItems = deviceNavItems.filter(
-		(item) => item.id === "remove" || item.id === "reset" || allowedIds.includes(item.id),
-	);
 	const handleDeleteDevice = async (data1, factoryreset = false) => {
 		try {
 			const payload = {
@@ -156,62 +227,25 @@ const DeviceSettings = () => {
 				data: data1,
 			};
 			const response = await apiService(payload);
-			// const response = await deleteDevice(data, module_number);
 
 			if (response) {
 				if (response?.data.status === "success") {
 					navigate(ROUTE_PATHS.DEVICES);
-					// DialogService.hide();
 				} else if (response.status_code === 1001) {
-					// serialNumberUnauthorisedByServer(data?.serial_no);
-					// saveConsole(
-					// 	infoLog,
-					// 	fileName,
-					// 	"serialNumberUnauthorisedByServer called by API ",
-					// 	data?.serial_no,
-					// );
+					// serialNumberUnauthorisedByServer
 				}
 			} else {
-				// api_buffer_storage({ data: data, id: 5 });
+				// api_buffer_storage
 			}
 
 			!factoryreset && toastShow("Your device removed Successfully!", "success");
-
-			// dialogShown = false;
 		} catch (error) {
 			console.error("error", error);
-			// handleDeleteError(error);
 		}
 	};
 
 	const removeDeviceFunction = async (data) => {
 		console.log("removeDeviceFunction called with data:1111", data);
-		// const internetCheck = await pingInternet();
-		// if (!internetCheck) {
-		// 	toastShow("No internet connection. Please try again later.", "error");
-		// 	return;
-		// }
-		// {
-		// 	device_redirected: true,
-		// 	serial_no: remove_device_serial_no,
-		// 	alertType: 2,
-		// }
-		// {
-		// 			device_redirected: true,
-		// 			serial_no: serial_no,
-		// 			alertType: 1,
-		// 		},
-		// dispatch(removeConnection(data.serial_no));
-		// dispatch({
-		// 			type: "DELETEDEVICE",
-		// 			token: data.user_id,
-		// 			associative_devices: alldevice,
-		// 		});
-
-		// remove_allbuffer(data.serial_no);
-		// 	removeall_schedules(1, data.serial_no);
-		// 	offline_index_remove(data.serial_no);
-		// 	removeNotificationData(data.serial_no);
 		const payloadData = {
 			serial_no: String(data.serial_no),
 			location_id: getLocation_Id(),
@@ -220,9 +254,6 @@ const DeviceSettings = () => {
 		handleDeleteDevice(payloadData);
 		setLoading(false);
 		console.log("removeDevice_redirection event received with data:", data);
-		// if(data?.serial_no === serial_no){
-		// 	setShowRemoveModal(true);
-		// }
 	};
 
 	const factoryresetFunction = (data) => {
@@ -277,7 +308,7 @@ const DeviceSettings = () => {
 									...(ele?.is_dimmer_supported ? { current_level: ele?.current_level } : {}),
 								};
 							});
-							settingsList[item.serial_no] = settings_Switches;
+							settingsList[deviceData.serial_no] = settings_Switches; // preserved as-is from original
 
 							panelInfoList[deviceData.serial_no] = {
 								switches: deviceData.switches,
@@ -327,16 +358,11 @@ const DeviceSettings = () => {
 					device_redirected: false,
 					serial_no: serial_no,
 					alertType: 0,
-					// connectivity: connectivity,
 				},
 				{},
 				userState?.user_id,
-			); // 👉 This should call your actual device removal logic (API call, socket message, etc.)
+			);
 			console.log("Removing device:", serial_no);
-
-			// 👉 CALL YOUR API HERE
-			// await removeDeviceAPI(serial_no);
-
 			setShowRemoveModal(false);
 		} catch (err) {
 			setLoading(false);
@@ -344,14 +370,18 @@ const DeviceSettings = () => {
 		}
 	};
 
+	const callback = () => {
+		console.log("Factory reset callback executed");
+		setShowFactoryResetModal(false);
+		setFactoryParams({});
+		// setTransaction_info({});
+	};
 	const handleFactoryReset = async () => {
 		try {
 			setLoading(true);
-			setShowFactoryResetModal(false);
 
-			// TODO: pass real removeDevice, removeDeviceData, navigation values when available
 			console.log(serial_no, connectivity, "handleFactoryReset");
-			await sendFactoryResetData(serial_no, connectivity);
+			await sendFactoryResetData(serial_no, connectivity, callback);
 		} catch (err) {
 			setLoading(false);
 			console.error("Factory reset failed", err);
@@ -429,43 +459,73 @@ const DeviceSettings = () => {
 
 	// ── Render ───────────────────────────────────────────────────────────────
 	return (
-		<div className="flex flex-col p-4" style={{ height: "calc(100vh - 64px)" }}>
+		<div {...elementProps("DeviceSettings_Container")} className={`flex flex-col min-h-screen `}>
 			{loading && (
 				<div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center">
 					<Spinner size={40} />
 				</div>
 			)}
-			{/* <div className="flex gap-2"> */}
-			<div className="flex gap-2 flex-shrink-0">
-				<button
-					onClick={() => {
-						window.history.back();
-					}}
-					className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors flex-shrink-0"
-				>
-					<svg
-						width="14"
-						height="14"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="2.5"
-						strokeLinecap="round"
-					>
-						<polyline points="15 18 9 12 15 6" />
-					</svg>
-				</button>
-				<h1 className="text-lg font-semibold mb-4" style={{ color: theme.colors.textPrimary }}>
-					Device Settings
-				</h1>
-			</div>
+			<ScreenHeader
+				title="Device Settings"
+				subtitle={isDesktop ? "Manage your device configuration and preferences." : null}
+				rightSlot={
+					isDesktop ? (
+						<div className="hidden lg:flex h-full items-center gap-2">
+							<button
+								onClick={() => setShowRemoveModal(true)}
+								style={{ color: theme.colors.textButton, backgroundColor: theme.colors.primaryBrand }}
+								className="flex items-center gap-1.5 px-5 py-2.5 rounded-full hover:opacity-70 text-sm font-medium transition-colors cursor-pointer"
+							>
+								<svg
+									width="13"
+									height="13"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="2"
+									strokeLinecap="round"
+								>
+									<polyline points="3 6 5 6 21 6" />
+									<path d="M19 6l-1 14H6L5 6" />
+									<path d="M10 11v6M14 11v6" />
+									<path d="M9 6V4h6v2" />
+								</svg>
+								Remove Device
+							</button>
+							<button
+								onClick={() => setShowFactoryResetModal(true)}
+								style={{ backgroundColor: theme.colors.primaryBrand, color: theme.colors.textButton }}
+								className="flex items-center gap-1.5 px-5 py-2.5 rounded-full hover:opacity-70 text-sm font-medium transition-colors cursor-pointer"
+							>
+								<svg
+									width="13"
+									height="13"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="2"
+									strokeLinecap="round"
+								>
+									<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+									<path d="M3 3v5h5" />
+								</svg>
+								Reset Device
+							</button>
+						</div>
+					) : (
+						<ContextMenu
+							items={[
+								{ label: "Remove Device", onClick: () => setShowRemoveModal(true) },
+								{ label: "Reset Device", onClick: () => setShowFactoryResetModal(true) },
+							]}
+						/>
+					)
+				}
+			/>
 
-			{/* <div className="grid lg:grid-cols-[250px_1fr] gap-6 items-stretch"> */}
-
-			<div className="flex flex-1 min-h-0">
-				{/* Sidebar — self-stretch so it fills the grid row height */}
-				{/* <div className="flex flex-col self-stretch"> */}
-				<div className="w-[250px] flex-shrink-0 h-full">
+			<div className="flex flex-col flex-1 min-h-0 mt-4">
+				{/* Sidebar */}
+				<div className="w-full">
 					<SettingsSidebar
 						items={filteredNavItems}
 						activeItem={activeTab}
@@ -493,15 +553,13 @@ const DeviceSettings = () => {
 					/>
 				</div>
 
-				{/* Panel — border-l stretches full height */}
-				{/* <div className="border-l border-[#f1e6d5] pl-6 self-stretch"> */}
 				{/* Vertical divider */}
-				<div style={{ width: "1px", backgroundColor: "#c9a35f", flexShrink: 0 }} />
+				{/* <div style={{ width: "1px", backgroundColor: "#c9a35f", flexShrink: 0 }} /> */}
 
 				{/* Panel */}
-				<div className="flex-1 pl-6 overflow-y-auto">
+				<div className="flex-1 pt-3 md:pt-4 overflow-y-auto">
 					{!hasFullAccess && (
-						<div className="mb-4 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-sm">
+						<div className="mb-4 flex items-start sm:items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs sm:text-sm">
 							<svg
 								width="16"
 								height="16"
@@ -521,6 +579,7 @@ const DeviceSettings = () => {
 					{renderPanel()}
 				</div>
 			</div>
+
 			{/* ✅ Remove Device Modal */}
 			<RemoveDeviceModal
 				open={showRemoveModal}

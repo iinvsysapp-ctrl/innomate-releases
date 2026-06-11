@@ -5,15 +5,21 @@
 
 import { Suspense, useEffect, useState } from "react";
 import CONFIG from "./constant";
-import { storage, socketioIntialize_Func } from "@packages/shared";
+import {
+	storage,
+	socketioIntialize_Func,
+	saveConsole,
+	appEventEmitter,
+	elementProps,
+} from "@packages/shared";
 import RouterStack from "./routes/RouterStack";
 import EventEmitter from "./InstantSocket/eventEmitterStore";
-import { saveConsole, appEventEmitter } from "@packages/shared";
-import GlobalCustomDialog from "./components/PopUpComponent/popupComponent.jsx";
 import { ErrorBoundary } from "react-error-boundary";
 import ConfirmationModal from "./components/common/ConformationModel.jsx";
 import { useTheme } from "@innomate/theme";
-// LoadingFallback.jsx
+import GlobalCustomDialog from "@packages/shared/src/commonService/commonDialogService/DialogBox/popUpConfiguration.jsx";
+// import GlobalCustomDialog from "@packages/shared/src/commonService/commonDialogService/DialogBox/popUpConfiguration.jsx";
+
 export function LoadingFallback() {
 	return (
 		<div
@@ -96,6 +102,7 @@ export function ErrorFallback() {
 			</div>
 			<div style={{ display: "flex", gap: 10 }}>
 				<button
+					{...elementProps("App_Button")}
 					onClick={() => window.location.reload()}
 					style={{
 						fontSize: 13,

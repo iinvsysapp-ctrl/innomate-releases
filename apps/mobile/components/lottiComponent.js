@@ -20,6 +20,7 @@ import { interval, Subject } from "@react-native-community/rxjs";
 import BackgroundTimer from "react-native-background-timer";
 import { height, PRIMARY, SECONDARY, width } from "../config/theme";
 import LottieView from "lottie-react-native";
+import { elementProps } from "@packages/shared";
 // import { isNumber } from "lodash";
 
 class LottiComponent extends React.Component {
@@ -37,6 +38,7 @@ class LottiComponent extends React.Component {
   render() {
     return (
       <View
+          {...elementProps("lottiComponent_Container")}
         style={{
           // backgroundColor:"rgba(52, 52, 52, 0.1)",
           height: height * 0.45,

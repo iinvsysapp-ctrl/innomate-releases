@@ -3,19 +3,11 @@ import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import Breadcrumb from "../common/BreadCrumb";
 import StatCard from "./StatCard";
-import {
-	HierarchyIcon,
-	DeviceIcon,
-	PlusIcon,
-	ArrowIcon,
-	useHierarchy,
-	toastSuccess,
-} from "@packages/shared";
+import { HierarchyIcon, DeviceIcon, PlusIcon, ArrowIcon, useHierarchy, toastSuccess, elementProps , DialogService } from "@packages/shared";
 import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
 import TransparentButton from "../../utils/TransparentButton";
 import { useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
-import DialogService from "../PopUpComponent/popUpClass";
 
 export default function DetailContent({
 	node,
@@ -134,6 +126,7 @@ export default function DetailContent({
 
 	return (
 		<div
+          {...elementProps("DetailContent_Container")}
 			className="flex flex-col h-full w-full min-h-0 overflow-hidden px-4 sm:px-8"
 			style={{ backgroundColor: theme.colors.card1 }}
 		>
@@ -163,6 +156,7 @@ export default function DetailContent({
 
 				{/* RIGHT — delete icon */}
 				<button
+					{...elementProps("DetailContent_Delete_Button")}
 					onClick={handleDelete}
 					className="w-8 cursor-pointer p-1 rounded-full hover:bg-gray-100 transition flex items-center justify-center"
 				>
@@ -195,6 +189,7 @@ export default function DetailContent({
 						</p>
 						{isDirty && (
 							<button
+								{...elementProps("DetailContent_Save_Button")}
 								onClick={handleSave}
 								disabled={saving}
 								className="font-semibold transition-opacity active:opacity-60"
@@ -215,6 +210,7 @@ export default function DetailContent({
 								Name
 							</label>
 							<input
+								{...elementProps("DetailContent_Input")}
 								type="text"
 								value={name}
 								onChange={(e) => setName(e.target.value)}
@@ -240,6 +236,7 @@ export default function DetailContent({
 
 								<div className="relative">
 									<button
+										{...elementProps("DetailContent_Button3")}
 										onClick={() => roomTypes.length > 0 && setCatOpen((p) => !p)}
 										disabled={roomTypes.length === 0}
 										className="w-full flex items-center justify-between rounded-2xl px-4 py-3 transition-all text-left"
@@ -277,6 +274,7 @@ export default function DetailContent({
 										>
 											{roomTypes.map((opt) => (
 												<button
+													{...elementProps("DetailContent_Button4")}
 													key={opt.value}
 													onClick={() => {
 														setSelectedOption(opt);
@@ -314,6 +312,7 @@ export default function DetailContent({
 				{!isLastLevel && (
 					<div className="flex-1">
 						<button
+							{...elementProps("DetailContent_Button5")}
 							onClick={() => openAddPopup?.(node?._id, nodeDepth)}
 							className="flex-1 w-full flex items-center justify-center gap-2 py-3 rounded-full font-semibold transition-all active:scale-95"
 							style={{

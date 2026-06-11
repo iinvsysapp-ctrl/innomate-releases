@@ -50,9 +50,12 @@ import {
 	removePendingSetting,
 	toastWarning,
 	queryTemperature,
+	elementProps,
+	getMenuConfig,
+	DialogService,
+	queryMetricsData,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
-import DialogService from "../../components/PopUpComponent/popUpClass";
 import {
 	CONSOLE_MODE,
 	DEFAULT_LIGHT_DIMMER,
@@ -73,8 +76,11 @@ import SwitchLock from "./settings/SwitchLock";
 import SimManagement from "./settings/Simmanagement";
 import TemperatureSettings from "./settings/Temperaturesettings";
 import EnergyMonitoring from "./settings/Energymonitoring";
-import { getMenuConfig } from "@packages/shared";
-import { DEVICEID_SECRET_KEY } from "../../constant";
+import {
+	DEVICEID_SECRET_KEY,
+	energy_id_Param,
+	threePhase_energy_id_Param,
+} from "../../constant";
 import { AnimatePresence } from "framer-motion";
 import {
 	ChevronDown,
@@ -188,6 +194,7 @@ const SidebarHeader = ({ title, theme, onBack, backIcon: BackIcon }) => {
 				<div className=""></div>
 			</div>
 			<button
+				{...elementProps("SwitchesInfo_Back_Button")}
 				className="p-1 rounded-md hover:bg-stone-200 transition-colors cursor-pointer"
 				onClick={onBack}
 			>
@@ -237,6 +244,7 @@ export default function SwitchInfoScreen() {
 	// ── Local state ───────────────────────────────────────────────────────────
 	const [selectedSwitch, setSelectedSwitch] = useState(null);
 	const [deviceData, setDeviceData] = useState();
+
 	const [pageLoading, setPageLoading] = useState(true);
 	const [localLevel, setLocalLevel] = useState(
 		switchSetting?.current_level ?? DEFAULT_LIGHT_DIMMER,
@@ -282,17 +290,29 @@ export default function SwitchInfoScreen() {
 	const isValidSwitchType = [LIGHT_DIMMER, FAN_CONTROL, THERMOSTAT].includes(
 		currentSwitch?.switch_type,
 	);
-	const isValidRole = [1, 2, null, undefined].includes(deviceItem?.dev_role);
+	const isValidRole =
+		[1, 2].includes(Number(deviceItem?.dev_role)) || deviceItem?.dev_role == null;
+	let showOnoff = !isThermostat ? onOffStatus : true;
+	const isLoading = loading_status || false;
+
 	const sliderConnectivity =
-		connectivity && (!isThermostat ? onOffStatus : true) && isValidSwitchType && isValidRole;
+		connectivity && !isLoading && showOnoff && isValidSwitchType && isValidRole;
 	const switch_index = panelInfo?.switches?.findIndex(
 		(i) => i.switch_id === selectedSwitch?.switch_id,
 	);
+	const energy_id = panelInfo?.switches?.[switch_index]?.enrg_id;
+
+	const hasValidEnergyId =
+		energy_id != null &&
+		energy_id != undefined &&
+		energy_id != 0 &&
+		energy_id != "0" &&
+		energy_id != "" &&
+		energy_id != "undefined";
 	// ── Derived flags ─────────────────────────────────────────────────────────
 	const variant = getSwitchVariant(selectedSwitch);
 	const isFan = variant === "fan";
 	const isDimmer = variant === "dimmer";
-	const isLoading = loading_status || false;
 	const canControl = devRole == null || devRole === 1 || devRole === 2;
 	const isIRSwitch = selectedSwitch?.sense_type?.[0] == 3;
 
@@ -319,56 +339,7 @@ export default function SwitchInfoScreen() {
 			documentElement.style.overflow = prevHtmlOverflow;
 		};
 	}, [activeSettings]);
-	useEffect(() => {
-		const processSettings = async () => {
-			for (const item of pendingSettings) {
-				if (item.status !== "success") continue;
 
-				try {
-					const hasValue = item.value !== undefined;
-					const hasToggle = item.toggle !== undefined;
-					const setting_value =
-						hasValue && hasToggle
-							? { value: item.value, status: item.toggle }
-							: hasValue
-								? item.value
-								: item.toggle;
-
-					let payload = {
-						device_id: deviceItem?.device_Id,
-						setting_key: item.key,
-						switch_id: switch_id,
-						setting_value: setting_value,
-					};
-					const response = await apiService({
-						url: "devices/update-thermo-info",
-						data: payload,
-					});
-					if (response?.status >= 200 && response?.status <= 299) {
-						let updateData = {
-							serial_no: serial_no,
-							relayId: switch_id || 1,
-							settings: {
-								[item.key]: setting_value,
-							},
-						};
-						dispatch(updateDeviceSettings(updateData));
-						if (item.paramId == 2) {
-							toastSuccess("Temperature updated successfully");
-						}
-					}
-
-					dispatch(removePendingSetting({ paramId: item.paramId }));
-				} catch (err) {
-					console.error("Update failed:", err);
-				}
-			}
-		};
-
-		if (pendingSettings.length) {
-			processSettings();
-		}
-	}, [pendingSettings]);
 	// ── IR Remote ─────────────────────────────────────────────────────────────
 	const sendIrCommand = useCallback(
 		async (command) => {
@@ -394,6 +365,7 @@ export default function SwitchInfoScreen() {
 				let settingsList = {},
 					panelInfoList = {},
 					dataArray = {};
+
 				[data].forEach((item) => {
 					if (item?.switches?.length) {
 						dataArray[item.serial_no] = {
@@ -441,6 +413,12 @@ export default function SwitchInfoScreen() {
 	}, [serial_no, switch_id]);
 
 	useEffect(() => {
+		if (!connectivity) return;
+
+		queryMetricsData(energy_id, serial_no, deviceData?.node_type, deviceData?.product_id);
+	}, [connectivity, deviceData?.serial_no]);
+
+	useEffect(() => {
 		if (currentSwitch) {
 			setSelectedSwitch(currentSwitch);
 			if (currentSwitch.current_level !== undefined) setLocalLevel(currentSwitch.current_level);
@@ -473,7 +451,7 @@ export default function SwitchInfoScreen() {
 			scheduleTemp.forEach((element, index) => {
 				const time = element.selectedtime;
 				let t1 = new Date(time);
-				t1.setSeconds(10);
+				// t1.setSeconds(10);
 				t1 = Math.floor(t1.getTime() / 1000 + element.heatingduration * 60);
 				if (
 					element.repeat === false &&
@@ -662,6 +640,7 @@ export default function SwitchInfoScreen() {
 	useEffect(() => {
 		const run = async () => {
 			await fetchData();
+
 			if (productId == "6") {
 				const { frame } = await queryTemperature();
 				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 47);
@@ -753,10 +732,10 @@ export default function SwitchInfoScreen() {
 		setIsProcessing(true);
 		refreshAnalytics(getUserBasedPayload());
 		appEventEmitter.on("refresh_analytics_update_status", scheduleRefresh);
-		appEventEmitter.on("dimmer_control_update", dimmerControlUpdate);
+		// appEventEmitter.on("dimmer_control_update", dimmerControlUpdate);
 		return () => {
 			appEventEmitter.off("refresh_analytics_update_status", scheduleRefresh);
-			appEventEmitter.off("dimmer_control_update", dimmerControlUpdate);
+			// appEventEmitter.off("dimmer_control_update", dimmerControlUpdate);
 			clearTimeout(refreshTimerRef.current);
 		};
 	}, []);
@@ -902,7 +881,7 @@ export default function SwitchInfoScreen() {
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[12] + "43",
 				`SCHEDULE TO BE SAVED: ${JSON.stringify(data)} INDEX: ${index} ONCREATE: ${
-					id + " " + onCreate
+					index?.id + " " + onCreate
 				}`,
 			);
 
@@ -1237,7 +1216,9 @@ export default function SwitchInfoScreen() {
 	const sliderTitle = isDimmer ? "Brightness" : isThermostat ? "Fan Speed" : "Fan Speed";
 
 	const SliderComponent =
-		isDimmer || isFan || isThermostat ? (
+		selectedSwitch?.is_dimmer_supported == "1" ||
+		selectedSwitch?.is_dimmer_supported == true ||
+		isThermostat ? (
 			<DimmerSlider
 				// ── card ────────────────────────────────────────────────────
 				title={sliderTitle}
@@ -1258,7 +1239,10 @@ export default function SwitchInfoScreen() {
 	//  RENDER
 	// ─────────────────────────────────────────────────────────────────────────
 	return (
-		<div className="h-full w-full overflow-hidden flex flex-col">
+		<div
+			{...elementProps("SwitchesInfo_Container")}
+			className="h-full w-full overflow-hidden flex flex-col"
+		>
 			{/* ── IR Remote overlay ─────────────────────────────────────────── */}
 			<AnimatePresence>
 				{isRemoteOpen && isIRSwitch && (
@@ -1285,6 +1269,7 @@ export default function SwitchInfoScreen() {
 							<div className="flex pb-2 items-end justify-between h-[15%]">
 								<div />
 								<button
+									{...elementProps("SwitchesInfo_Button2")}
 									onClick={() => setIsRemoteOpen(false)}
 									className="h-8 w-8 rounded-full border flex items-center justify-center"
 									style={{ borderColor: theme.colors.divider1, color: theme.colors.textPrimary }}
@@ -1299,6 +1284,7 @@ export default function SwitchInfoScreen() {
 								>
 									<div className="flex items-center gap-3">
 										<button
+											{...elementProps("SwitchesInfo_Button3")}
 											onClick={() => handleRemoteAction("POWER_ON")}
 											className="h-10 w-10 rounded-full border-2 flex items-center justify-center transition-all active:scale-95"
 											style={{
@@ -1310,6 +1296,7 @@ export default function SwitchInfoScreen() {
 											<Power size={16} />
 										</button>
 										<button
+											{...elementProps("SwitchesInfo_Button4")}
 											onClick={() => handleRemoteAction("POWER_OFF")}
 											className="h-10 w-10 rounded-full border-2 flex items-center justify-center transition-all active:scale-95"
 											style={{
@@ -1327,6 +1314,7 @@ export default function SwitchInfoScreen() {
 										style={{ width: 200, height: 200, background: theme.colors.card1 }}
 									>
 										<button
+											{...elementProps("SwitchesInfo_Button5")}
 											onClick={() => handleRemoteAction("UP")}
 											className="h-10 w-10 rounded-full flex items-center justify-center absolute left-1/2 -translate-x-1/2 top-3 transition-all active:scale-90"
 											style={{ color: theme.colors.textPrimary }}
@@ -1334,6 +1322,7 @@ export default function SwitchInfoScreen() {
 											<ChevronUp size={18} />
 										</button>
 										<button
+											{...elementProps("SwitchesInfo_Button6")}
 											onClick={() => handleRemoteAction("LEFT")}
 											className="h-10 w-10 rounded-full flex items-center justify-center absolute top-1/2 -translate-y-1/2 left-3 transition-all active:scale-90"
 											style={{ color: theme.colors.textPrimary }}
@@ -1341,6 +1330,7 @@ export default function SwitchInfoScreen() {
 											<ChevronLeft size={18} />
 										</button>
 										<button
+											{...elementProps("SwitchesInfo_Button7")}
 											onClick={() => handleRemoteAction("OK")}
 											className="h-16 w-16 rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-bold text-sm tracking-wide transition-all active:scale-90 shadow-lg"
 											style={{ background: theme.colors.primaryBrand, color: "#1c1b18" }}
@@ -1348,6 +1338,7 @@ export default function SwitchInfoScreen() {
 											OK
 										</button>
 										<button
+											{...elementProps("SwitchesInfo_Button8")}
 											onClick={() => handleRemoteAction("RIGHT")}
 											className="h-10 w-10 rounded-full flex items-center justify-center absolute top-1/2 -translate-y-1/2 right-3 transition-all active:scale-90"
 											style={{ color: theme.colors.textPrimary }}
@@ -1355,6 +1346,7 @@ export default function SwitchInfoScreen() {
 											<ChevronRight size={18} />
 										</button>
 										<button
+											{...elementProps("SwitchesInfo_Button9")}
 											onClick={() => handleRemoteAction("DOWN")}
 											className="h-10 w-10 rounded-full flex items-center justify-center absolute left-1/2 -translate-x-1/2 bottom-3 transition-all active:scale-90"
 											style={{ color: theme.colors.textPrimary }}
@@ -1366,6 +1358,7 @@ export default function SwitchInfoScreen() {
 									<div className="flex items-center justify-center gap-8">
 										{["BACK", "HOME"].map((action) => (
 											<button
+												{...elementProps("SwitchesInfo_Button10")}
 												key={action}
 												onClick={() => handleRemoteAction(action)}
 												className="flex flex-col items-center gap-1 transition-all active:scale-90"
@@ -1402,6 +1395,7 @@ export default function SwitchInfoScreen() {
 												style={{ borderColor: theme.colors.divider1, background: theme.colors.card1 }}
 											>
 												<button
+													{...elementProps("SwitchesInfo_Button11")}
 													onClick={() => handleRemoteAction(top)}
 													className="h-8 w-8 rounded-full border flex items-center justify-center transition-all active:scale-90"
 													style={{ borderColor: theme.colors.divider1, color: theme.colors.textPrimary }}
@@ -1413,6 +1407,7 @@ export default function SwitchInfoScreen() {
 													style={{ background: theme.colors.divider1, minHeight: 32 }}
 												/>
 												<button
+													{...elementProps("SwitchesInfo_Button12")}
 													onClick={() => handleRemoteAction(bot)}
 													className="h-8 w-8 rounded-full border flex items-center justify-center transition-all active:scale-90"
 													style={{ borderColor: theme.colors.divider1, color: theme.colors.textPrimary }}
@@ -1438,6 +1433,7 @@ export default function SwitchInfoScreen() {
 					<div className="flex items-center gap-2.5">
 						{canControl && (
 							<button
+								{...elementProps("SwitchesInfo_MenuButton")}
 								onClick={() => setShowMenu((p) => !p)}
 								className="w-9 h-9 rounded-xl flex items-center justify-center text-xl transition-opacity hover:opacity-70"
 								style={{ color: colors.textPrimary }}
@@ -1571,7 +1567,11 @@ export default function SwitchInfoScreen() {
 						activeMode={activeMode}
 						showMetrics={settingsDetails?.periodic_on_off}
 						settingsDetails={settingsDetails}
-						onTempBadgePress={() => setSetTempModalVisible(true)}
+						onTempBadgePress={() => {
+							if (sliderConnectivity) {
+								setSetTempModalVisible(true);
+							}
+						}}
 					/>
 
 					{SliderComponent}
@@ -1584,11 +1584,14 @@ export default function SwitchInfoScreen() {
 							serial_no={serial_no}
 							settingsDetails={settingsDetails}
 							switchData={panelInfo?.switches?.[switch_index]}
+							connectivity={sliderConnectivity}
+							deviceId={deviceData?.device_Id || deviceItem?.device_Id}
 						/>
 					)}
 
 					{selectedSwitch?.sense_type?.[0] == 3 && (
 						<button
+							{...elementProps("SwitchesInfo_Button13")}
 							onClick={() => setIsRemoteOpen(true)}
 							style={{ backgroundColor: theme.colors.card1 }}
 							className="flex w-full p-5 justify-between items-center rounded-full cursor-pointer border-0"
@@ -1620,6 +1623,7 @@ export default function SwitchInfoScreen() {
 							switchData={selectedSwitch}
 							theme={theme}
 							productId={productId}
+							hasValidEnergyId={hasValidEnergyId}
 						/>
 					) : null}
 
@@ -1685,6 +1689,7 @@ export default function SwitchInfoScreen() {
 							</p>
 						</div>
 						<button
+							{...elementProps("SwitchesInfo_NavigateAnalytics_Button")}
 							onClick={handleNavigateAnalytics}
 							className="flex items-center gap-1 font-semibold hover:opacity-70 cursor-pointer border-0 outline-none"
 							style={{
@@ -1721,6 +1726,7 @@ export default function SwitchInfoScreen() {
 
 					{isIRSwitch && (
 						<button
+							{...elementProps("SwitchesInfo_Button15")}
 							onClick={() => setIsRemoteOpen(true)}
 							style={{ backgroundColor: theme.colors.card1 }}
 							className="flex w-full p-3 justify-between items-center rounded-3xl cursor-pointer border-0"
@@ -1752,6 +1758,7 @@ export default function SwitchInfoScreen() {
 							switchData={selectedSwitch}
 							theme={theme}
 							productId={productId}
+							hasValidEnergyId={hasValidEnergyId}
 						/>
 					) : null}
 
@@ -1773,6 +1780,7 @@ export default function SwitchInfoScreen() {
 				currentTemp={switchSetting?.setpoint_sts ?? 24}
 				theme={theme}
 				serial_no={serial_no}
+				deviceId={deviceItem?.device_Id}
 			/>
 		</div>
 	);

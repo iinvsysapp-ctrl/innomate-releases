@@ -18,7 +18,19 @@ import BackIcon from "../Application_Configuration_Modules/screenComponents/Back
 import { Formik } from "formik";
 import * as Yup from "yup";
 import { StackActions } from "@react-navigation/native";
-import { deviceConfig } from "@packages/shared";
+import {
+	deviceConfig,
+	elementProps,
+	getAuthStatus,
+	getQuite_LED_MODE,
+	saveConsole,
+	setBluetoothId,
+	setConnectionSuccess,
+	setDeviceIp,
+	setFactoryDefault,
+	setRouterIp,
+	store,
+} from "@packages/shared";
 import {
 	ASHCOLOR,
 	BUTTON_BACKGROUND_COLOR,
@@ -33,15 +45,6 @@ import {
 	SECONDARY_COLOR,
 	text_color,
 } from "../config/theme";
-import {
-	getAuthStatus,
-	getQuite_LED_MODE,
-	setBluetoothId,
-	setConnectionSuccess,
-	setDeviceIp,
-	setFactoryDefault,
-	setRouterIp,
-} from "@packages/shared";
 import { sendMessage } from "../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import CheckBox from "@react-native-community/checkbox";
 import {
@@ -52,7 +55,6 @@ import {
 	device_details_update_api,
 	device_details_overall_editAPI,
 } from "../Application_Configuration_Modules/api/auth/http_api";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import withPreventDoubleClick from "../Application_Configuration_Modules/commonScreen/withPreventDoubleClick";
 import {
 	Low_Temperature,
@@ -73,9 +75,7 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { elementProps } from "../helper/elementid";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
-import { store } from "@packages/shared";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 const PINexp = /^([0-9]{4})$/;
 const NameRexExp = /^[a-zA-Z0-9]([._-](?![._-])|[a-zA-Z0-9]){1,20}[a-zA-Z0-9]$/;
@@ -623,6 +623,7 @@ const UserConfig = ({ route, navigation }) => {
             {Globalstrings.AutoPowerONTemperature}
            </Text>
            <TextInput
+           	{...elementProps("UserConfig_EnterAValue_Input")}
             style={{
              borderWidth: 1,
              borderColor: "rgba(255,255, 255, 0.3)",
@@ -663,6 +664,7 @@ const UserConfig = ({ route, navigation }) => {
             {Globalstrings.AutoPowerOFFTemperature}
            </Text>
            <TextInput
+           	{...elementProps("UserConfig_EnterAValue_Input")}
             style={{
              borderWidth: 1,
              borderColor: "rgba(255,255, 255, 0.3)",
@@ -761,6 +763,7 @@ const UserConfig = ({ route, navigation }) => {
                       {Globalstrings.AutoPowerOFFTemperature}
                     </Text>
                     <TextInput
+                    	{...elementProps("UserConfig_EnterAValue_Input")}
                       style={{
                         borderWidth: 1,
                         borderColor: "rgba(255,255, 255, 0.3)",
@@ -987,6 +990,7 @@ const UserConfig = ({ route, navigation }) => {
 													}}
 												>
 													<TouchableOpacity
+														{...elementProps("UserConfig_Button1")}
 														onPress={() => decrement_hours_on(true)}
 														onLongPress={() => decrement_hours_on(false)}
 														onPressOut={() => clearInDec_Interval(false)}
@@ -999,6 +1003,7 @@ const UserConfig = ({ route, navigation }) => {
 														/>
 													</TouchableOpacity>
 													<TextInput
+														{...elementProps("UserConfig_EnterAValue_Input")}
 														style={styles.durationInputStyle}
 														placeholder="Enter a value"
 														maxLength={2}
@@ -1011,6 +1016,7 @@ const UserConfig = ({ route, navigation }) => {
 														multiline={true}
 													/>
 													<TouchableOpacity
+														{...elementProps("UserConfig_Button2")}
 														onPress={() => increment_hours_on(true)}
 														onLongPress={() => increment_hours_on(false)}
 														onPressOut={() => clearInDec_Interval(true)}
@@ -1049,6 +1055,7 @@ const UserConfig = ({ route, navigation }) => {
 													}}
 												>
 													<TouchableOpacity
+														{...elementProps("UserConfig_Button3")}
 														onPress={() => decrement_min_on(true)}
 														onLongPress={() => decrement_min_on(false)}
 														onPressOut={() => clearInDecMin_Interval(false)}
@@ -1061,6 +1068,7 @@ const UserConfig = ({ route, navigation }) => {
 														/>
 													</TouchableOpacity>
 													<TextInput
+														{...elementProps("UserConfig_EnterAValue_Input")}
 														style={styles.durationInputStyle}
 														placeholder="Enter a value"
 														maxLength={2}
@@ -1073,6 +1081,7 @@ const UserConfig = ({ route, navigation }) => {
 														multiline={true}
 													/>
 													<TouchableOpacity
+														{...elementProps("UserConfig_Button4")}
 														onPress={() => increment_min_on(true)}
 														onLongPress={() => increment_min_on(false)}
 														onPressOut={() => clearInDecMin_Interval(true)}

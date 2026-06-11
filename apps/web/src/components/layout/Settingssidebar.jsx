@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTheme } from "@innomate/theme";
+import { elementProps } from "@packages/shared";
 
 const SettingsSidebar = ({ items = [], activeItem, onSelect, firmwareVersion }) => {
 	const { theme } = useTheme();
@@ -21,85 +22,55 @@ const SettingsSidebar = ({ items = [], activeItem, onSelect, firmwareVersion }) 
 	const actionItems = items.filter((item) => item.id === "remove" || item.id === "reset");
 
 	return (
-		<aside className="flex flex-col h-full w-full pr-3">
-			<div className="flex flex-col gap-6">
-				{/* All Settings */}
-				<div>
-					<p
-						style={{ color: theme.colors.primaryBrand }}
-						className="text-xs font-semibold px-3 mb-2 tracking-wide"
-					>
-						ALL SETTINGS
-					</p>
-					<nav className="flex flex-col gap-1">
-						{mainItems.map((item) => {
-							const isActive = item.id === activeItem;
-							const isHovered = hoveredId === item.id;
-							return (
-								<button
-									key={item.id}
-									onClick={() => handleSelect(item.id)}
-									onMouseEnter={() => setHoveredId(item.id)}
-									onMouseLeave={() => setHoveredId(null)}
-									style={{
-										color: theme.colors.textPrimary,
-										backgroundColor: isActive
-											? theme.colors.avatarActive
-											: isHovered
-												? theme.colors.avatarInactive
-												: "transparent",
-									}}
-									className="group flex w-[90%] items-center gap-3 rounded-2xl px-3 py-2 text-left transition-all shadow-sm"
-								>
-									<span style={{ color: theme.colors.textPrimary }} className="text-sm font-semibold">
-										{item.icon}
-									</span>
-									<span className="text-sm font-medium">{item.label}</span>
-								</button>
-							);
-						})}
-					</nav>
-				</div>
+		<nav
+			{...elementProps("Settingssidebar_Container")}
+			style={{
+				borderBottom: `1.5px solid ${theme.colors.divider1}`,
+				display: "flex",
+				overflowX: "auto",
+				overflowY: "hidden",
+				scrollbarWidth: "none",
+				msOverflowStyle: "none",
+				position: "relative",
+			}}
+		>
+			{mainItems.map((item) => {
+				const isActive = item.id === activeItem;
 
-				{/* Actions */}
-				<div>
-					<p
-						style={{ color: theme.colors.primaryBrand }}
-						className="text-xs font-semibold px-3 mb-2 tracking-wide"
+				return (
+					<button
+						{...elementProps("Settingssidebar_Button1")}
+						key={item.id}
+						role="tab"
+						aria-selected={isActive}
+						onClick={() => handleSelect(item.id)}
+						className="hover:scale-105 active:scale-95 transition-transform duration-200"
+						style={{
+							display: "flex",
+							alignItems: "center",
+							gap: 7,
+							padding: "10px 18px",
+							fontSize: 14,
+							fontWeight: 600,
+							background: "transparent",
+							border: "none",
+							borderBottom: isActive
+								? `3px solid ${theme.colors.primaryBrand}`
+								: "2px solid transparent",
+							marginBottom: -1.5,
+							color: isActive ? theme.colors.primaryBrand : theme.colors.textSecondary,
+							cursor: "pointer",
+							whiteSpace: "nowrap",
+							transition: "color 0.15s",
+							flexShrink: 0,
+						}}
 					>
-						ACTIONS
-					</p>
-					<nav className="flex flex-col gap-1">
-						{actionItems.map((item) => {
-							const isHovered = hoveredId === item.id;
-							return (
-								<button
-									key={item.id}
-									onClick={() => handleSelect(item.id)}
-									onMouseEnter={() => setHoveredId(item.id)}
-									onMouseLeave={() => setHoveredId(null)}
-									style={{
-										color: theme.colors.textPrimary,
-										backgroundColor: isHovered ? theme.colors.avatarInactive : "transparent",
-									}}
-									className="flex w-[90%] items-center gap-3 rounded-2xl px-3 py-2 text-left transition-all"
-								>
-									<span className="text-sm font-semibold">{item.icon}</span>
-									<span className="text-sm font-medium">{item.label}</span>
-								</button>
-							);
-						})}
-					</nav>
-				</div>
-			</div>
-
-			{/* Firmware version */}
-			<div className="mt-auto pt-4 mb-18">
-				<p style={{ color: theme.colors.textPrimary }} className="text-xs px-3">
-					Firmware version {firmwareVersion || "—"}
-				</p>
-			</div>
-		</aside>
+						<span style={{ display: "flex", alignItems: "center" }}>{item.icon}</span>
+						{item.label}
+					</button>
+				);
+			})}
+		</nav>
 	);
 };
 

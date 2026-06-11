@@ -13,6 +13,8 @@ import {
 	toastShow,
 	updateDeviceSettings,
 	VentModeIcon,
+	elementProps,
+	setSettingsInfo,
 } from "@packages/shared";
 import React, { useMemo } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
@@ -28,6 +30,8 @@ const ThermostatModes = ({
 	FONT_FAMILY_REGULAR,
 	switchData,
 	serial_no,
+	connectivity,
+	deviceId,
 }) => {
 	const dispatch = useDispatch();
 
@@ -60,9 +64,7 @@ const ThermostatModes = ({
 		],
 		[theme],
 	);
-	const connectivity = useSelector(
-		(state) => state.deviceStatus_state.connection[serial_no]?.connection || false,
-	);
+
 	const thermoModes = useSelector(
 		(state) =>
 			state.settings_state?.settings_data[serial_no]?.[switchData?.switch_id || 1]?.hvac_mode_sts,
@@ -100,28 +102,28 @@ const ThermostatModes = ({
 			const frame = await thermoStatSettings(frameData);
 
 			await sendMessage(frame, serial_no, SERVER, undefined, undefined, [84], "", "");
-
-			dispatch(clearPendingSettings());
-
-			dispatch(
-				addPendingSetting({
-					paramId: 0,
-					key: SETTINGS_KEY.HVAC_MODE,
-					value: selectedMode,
-				}),
-			);
+			setSettingsInfo({
+				deviceId: deviceId,
+				paramId: 0,
+				key: SETTINGS_KEY.HVAC_MODE,
+				value: selectedMode,
+			});
 		} catch (e) {
 			saveConsole("error", "AutoFan Setting Update", e);
 		}
 	};
 	return (
-		<View style={{ flexDirection: "row", marginBottom: hpFromPx(12) }}>
+		<View
+			{...elementProps("ThermostatModes_Container")}
+			style={{ flexDirection: "row", marginBottom: hpFromPx(12) }}
+		>
 			{AVAILABLE_MODES.map((mode) => {
 				const isActive = THERMO_MODE_STATUS[thermoModes] === mode.key;
 				const Icon = mode.icon;
 
 				return (
 					<TouchableOpacity
+						{...elementProps("ThermostatModes_Button")}
 						key={mode.key}
 						onPress={() => handlePress(mode.key)}
 						style={{

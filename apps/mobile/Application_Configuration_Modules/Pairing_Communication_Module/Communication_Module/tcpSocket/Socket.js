@@ -1,11 +1,13 @@
-import { messageDistributer } from "../../../Common_MessageDistributer/MessageDistributer";
+// import { messageDistributer } from "../../../Common_MessageDistributer/MessageDistributer";
 import EventEmitter from "react-native-eventemitter";
 import { Buffer } from "buffer";
-import { saveConsole } from "@packages/shared";
 import {
 	messageStore,
 	refreshMessgeStore,
-} from "../../../encode_decode_Module/decode/checkFrame";
+	saveConsole,
+	socketPingMessage,
+	messageDistributer,
+} from "@packages/shared";
 // import { socketPingMessage } from "../../helper/functionJson";
 import {
 	SOCKET_PING_RESPONSE_TIME,
@@ -17,7 +19,6 @@ import {
 	HARDWARE_TYPE,
 	LOG_TYPE,
 } from "../../../commonConfiguration/commonConstants";
-import { socketPingMessage } from "@packages/shared";
 import { localsetConnectionFunc1 } from "../../../Utility_Layer/home_helper";
 var jsname = "socket.js";
 var createdby = "dharani";

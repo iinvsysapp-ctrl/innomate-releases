@@ -18,16 +18,24 @@ import { useResponsive } from "../../config/responsiveConvert";
 import BackIconSvg from "../../Analytics/SvgIcon/BackIcon";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
 import { toPascalCase } from "../../UserControl_Management/helper";
-import { apiService, mapSceneData, removeScene, useTheme } from "@packages/shared";
+import {
+	apiService,
+	mapSceneData,
+	removeScene,
+	useTheme,
+	elementProps,
+	sceneListCreation,
+	groupDataByUsername,
+	NetworkErrorScreen,
+	saveConsole,
+} from "@packages/shared";
 import { Menu, MenuOptions, MenuOption, MenuTrigger } from "react-native-popup-menu";
 import Icon from "react-native-vector-icons/Feather";
 import DotIcon from "react-native-vector-icons/Entypo";
 import Alert from "../../AccountsManagement/Components/Alert";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import ButtonComponent from "../../components/btn_Component";
-import { sceneListCreation } from "@packages/shared";
 import { AuthContext } from "../../Store/context";
-import { elementProps } from "../../helper/elementid";
 import {
 	DEFAULT_LIGHT_DIMMER,
 	FAN_CONTROL_CONFIG,
@@ -36,7 +44,7 @@ import {
 } from "../../constants";
 import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
 import { DimmerControl } from "../components/dimmer_control_component";
-import { groupDataByUsername } from "@packages/shared";
+
 import { get } from "react-native/Libraries/TurboModule/TurboModuleRegistry";
 
 // Enable LayoutAnimation on Android
@@ -56,6 +64,7 @@ const Scene_Screen = ({ route, navigation }) => {
 	const [expandedAccordions, setExpandedAccordions] = useState({});
 	const [showAlert, setShowAlert] = useState(false);
 	const [showInfo, setShowInfo] = useState(false);
+	const [error, setError] = useState(null);
 	const { theme } = useTheme();
 
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -77,6 +86,7 @@ const Scene_Screen = ({ route, navigation }) => {
 		pageNum === 1 ? setLoading(true) : setLoadingMore(true);
 
 		try {
+			setError(null);
 			const newData = await mapSceneData(true, scene_id, pageNum);
 			const sceneDataRaw = newData?.data || newData?.sceneMapping || [];
 			const sceneData = sceneDataRaw.map((loc) => {
@@ -117,7 +127,7 @@ const Scene_Screen = ({ route, navigation }) => {
 			});
 			setExpandedAccordions(expanded);
 		} catch (error) {
-			toastShow(error?.message || "Failed to load scene data");
+			setError(error);
 		} finally {
 			setLoading(false);
 			setLoadingMore(false);
@@ -141,11 +151,16 @@ const Scene_Screen = ({ route, navigation }) => {
 	};
 
 	const handleRemoveScene = async () => {
-		const result = await removeScene(scene_id);
-		if (result?.status >= 200 && result?.status <= 299) {
+		try {
+			const result = await removeScene(scene_id);
+			if (result?.status >= 200 && result?.status <= 299) {
+				navigation.goBack();
+				toastShow("Scene remove successfully");
+			}
+		} catch (error) {
+			saveConsole("Error removing scene:", error);
+		} finally {
 			setShowAlert(false);
-			navigation.goBack();
-			toastShow("Scene remove successfully");
 		}
 	};
 
@@ -464,46 +479,51 @@ const Scene_Screen = ({ route, navigation }) => {
 					</Text>
 				</View>
 				<View {...elementProps("Scene_MenuContainer")} style={{ position: "absolute", right: 10 }}>
-					<Menu>
-						<MenuTrigger {...elementProps("Scene_Menu_Trigger")}>
-							<View style={styles.iconBox}>
-								<Icon
-									{...elementProps("Scene_Menu_Icon")}
-									name="more-vertical"
-									size={wpFromPx(22)}
-									color={app_theme.text}
-								/>
-							</View>
-						</MenuTrigger>
-						<MenuOptions
-							{...elementProps("Scene_MenuOptions")}
-							customStyles={{
-								optionsContainer: [
-									styles.popupMenu,
-									{ backgroundColor: app_theme?.mode == "dark" ? "#08100C" : "#F2F2F2" },
-								],
-							}}
-						>
-							<MenuOption
-								{...elementProps("Scene_EditOption")}
-								onSelect={() =>
-									navigation.navigate("createScene", {
-										mode: "update",
-										scene_id: allData?.scene?._id,
-									})
-								}
+					{error == null && (
+						<Menu>
+							<MenuTrigger {...elementProps("Scene_Menu_Trigger")}>
+								<View style={styles.iconBox}>
+									<Icon
+										{...elementProps("Scene_Menu_Icon")}
+										name="more-vertical"
+										size={wpFromPx(22)}
+										color={app_theme.text}
+									/>
+								</View>
+							</MenuTrigger>
+							<MenuOptions
+								{...elementProps("Scene_MenuOptions")}
+								customStyles={{
+									optionsContainer: [
+										styles.popupMenu,
+										{ backgroundColor: app_theme?.mode == "dark" ? "#08100C" : "#F2F2F2" },
+									],
+								}}
 							>
-								<Text {...elementProps("Scene_EditText")} style={styles.optionText}>
-									Edit
-								</Text>
-							</MenuOption>
-							<MenuOption {...elementProps("Scene_RemoveOption")} onSelect={() => handleRemoveItem()}>
-								<Text {...elementProps("Scene_RemoveText")} style={styles.optionText}>
-									Remove
-								</Text>
-							</MenuOption>
-						</MenuOptions>
-					</Menu>
+								<MenuOption
+									{...elementProps("Scene_EditOption")}
+									onSelect={() =>
+										navigation.navigate("createScene", {
+											mode: "update",
+											scene_id: allData?.scene?._id,
+										})
+									}
+								>
+									<Text {...elementProps("Scene_EditText")} style={styles.optionText}>
+										Edit
+									</Text>
+								</MenuOption>
+								<MenuOption
+									{...elementProps("Scene_RemoveOption")}
+									onSelect={() => handleRemoveItem()}
+								>
+									<Text {...elementProps("Scene_RemoveText")} style={styles.optionText}>
+										Remove
+									</Text>
+								</MenuOption>
+							</MenuOptions>
+						</Menu>
+					)}
 				</View>
 			</View>
 
@@ -514,107 +534,114 @@ const Scene_Screen = ({ route, navigation }) => {
 					{ width: isTablet ? "" : "90%", paddingHorizontal: wpFromPx(isTablet ? 20 : 0) },
 				]}
 			>
-				<Text {...elementProps("Scene_Description")} style={styles.description}>
-					The Scene Creation feature lets users group multiple switches and control them with a
-					single ON/OFF action, while clearly indicating offline status or schedule overrides.
-					<Text
-						{...elementProps("Scene_InfoLink")}
-						suppressHighlighting={true}
-						onPress={() => setShowInfo(true)}
-						style={{ color: PRIMARY_COLOR }}
-					>
-						Click here for more info
-						<Icon
-							{...elementProps("Scene_InfoIcon")}
-							name="info"
-							size={wpFromPx(20)}
-							color={PRIMARY_COLOR}
-						/>
-					</Text>
-				</Text>
-
-				{loading ? (
-					<ActivityIndicator
-						{...elementProps("Scene_Loader")}
-						size="large"
-						color={PRIMARY_COLOR}
-						style={{ flex: 1 }}
-					/>
-				) : allData?.sceneMapping?.length > 0 ? (
-					<Formik
-						initialValues={{
-							scene_name: toPascalCase(allData?.scene?.scene_name || scene_name),
-						}}
-						enableReinitialize
-					>
-						{({ handleChange, handleBlur, values, errors, touched }) => (
-							<>
-								<TextInputComponent
-									{...elementProps("Scene_NameInput")}
-									inputField={inputField}
-									handleChange={handleChange}
-									handleBlur={handleBlur}
-									values={values}
-									errors={errors}
-									touched={touched}
-									isEditable={false}
-								/>
-
-								<FlatList
-									{...elementProps("Scene_SwitchList")}
-									data={groupDataByUsername(allData.sceneMapping || [])}
-									renderItem={renderRoomItem}
-									keyExtractor={(item, idx) => `${item.username}_${idx}`}
-									showsVerticalScrollIndicator={false}
-									contentContainerStyle={{
-										paddingBottom: hpFromPx(100),
-									}}
-									onEndReached={handleLoadMore}
-									onEndReachedThreshold={0.2}
-									ListFooterComponent={
-										loadingMore && (
-											<ActivityIndicator
-												{...elementProps("Scene_ListLoader")}
-												size="small"
-												color={PRIMARY_COLOR}
-											/>
-										)
-									}
-								/>
-
-								<View
-									{...elementProps("Scene_ButtonContainer")}
-									style={{
-										position: "absolute",
-										left: 0,
-										right: 0,
-										bottom: 15,
-										alignItems: "center",
-									}}
-								>
-									<ButtonComponent
-										{...elementProps("Scene_StartButton")}
-										buttonName={"Let's Start"}
-										onPress={handleSubmit}
-										loader={false}
-									/>
-								</View>
-							</>
-						)}
-					</Formik>
-				) : (
-					<View style={{ alignItems: "center", justifyContent: "center", flex: 1 }}>
+				<NetworkErrorScreen
+					loading={loading}
+					error={error}
+					onRetry={() => fetchData(1, false)}
+					theme={theme}
+				>
+					<Text {...elementProps("Scene_Description")} style={styles.description}>
+						The Scene Creation feature lets users group multiple switches and control them with a
+						single ON/OFF action, while clearly indicating offline status or schedule overrides.
 						<Text
-							style={{
-								color: "#797979",
-								fontFamily: FONT_FAMILY_REGULAR,
-								fontSize: rfFromPx(isTablet ? 18 : 14),
-							}}
+							{...elementProps("Scene_InfoLink")}
+							suppressHighlighting={true}
+							onPress={() => setShowInfo(true)}
+							style={{ color: PRIMARY_COLOR }}
 						>
-							No devices found
+							Click here for more info
+							<Icon
+								{...elementProps("Scene_InfoIcon")}
+								name="info"
+								size={wpFromPx(20)}
+								color={PRIMARY_COLOR}
+							/>
 						</Text>
-					</View>
-				)}
+					</Text>
+
+					{loading ? (
+						<ActivityIndicator
+							{...elementProps("Scene_Loader")}
+							size="large"
+							color={PRIMARY_COLOR}
+							style={{ flex: 1 }}
+						/>
+					) : allData?.sceneMapping?.length > 0 ? (
+						<Formik
+							initialValues={{
+								scene_name: toPascalCase(allData?.scene?.scene_name || scene_name),
+							}}
+							enableReinitialize
+						>
+							{({ handleChange, handleBlur, values, errors, touched }) => (
+								<>
+									<TextInputComponent
+										{...elementProps("Scene_NameInput")}
+										inputField={inputField}
+										handleChange={handleChange}
+										handleBlur={handleBlur}
+										values={values}
+										errors={errors}
+										touched={touched}
+										isEditable={false}
+									/>
+
+									<FlatList
+										{...elementProps("Scene_SwitchList")}
+										data={groupDataByUsername(allData.sceneMapping || [])}
+										renderItem={renderRoomItem}
+										keyExtractor={(item, idx) => `${item.username}_${idx}`}
+										showsVerticalScrollIndicator={false}
+										contentContainerStyle={{
+											paddingBottom: hpFromPx(100),
+										}}
+										onEndReached={handleLoadMore}
+										onEndReachedThreshold={0.2}
+										ListFooterComponent={
+											loadingMore && (
+												<ActivityIndicator
+													{...elementProps("Scene_ListLoader")}
+													size="small"
+													color={PRIMARY_COLOR}
+												/>
+											)
+										}
+									/>
+
+									<View
+										{...elementProps("Scene_ButtonContainer")}
+										style={{
+											position: "absolute",
+											left: 0,
+											right: 0,
+											bottom: 15,
+											alignItems: "center",
+										}}
+									>
+										<ButtonComponent
+											{...elementProps("Scene_StartButton")}
+											buttonName={"Let's Start"}
+											onPress={handleSubmit}
+											loader={false}
+										/>
+									</View>
+								</>
+							)}
+						</Formik>
+					) : (
+						<View style={{ alignItems: "center", justifyContent: "center", flex: 1 }}>
+							<Text
+								style={{
+									color: "#797979",
+									fontFamily: FONT_FAMILY_REGULAR,
+									fontSize: rfFromPx(isTablet ? 18 : 14),
+								}}
+							>
+								No devices found
+							</Text>
+						</View>
+					)}
+				</NetworkErrorScreen>
 			</View>
 			<Alert
 				{...elementProps("Scene_RemoveAlert")}

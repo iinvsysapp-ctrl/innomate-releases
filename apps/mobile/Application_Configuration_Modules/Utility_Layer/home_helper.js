@@ -1,11 +1,51 @@
 import { findIndexConfig } from "../Logic_Layer/logicMethod.js";
 import { certVersCompare_API, API_Method_Func } from "../Service_Layer/server_api_handler";
-import { logs, uploadFilesApi } from "../applicationLog/console";
 import {
 	appEventEmitter,
 	queryThermoSettings,
 	saveConsole,
 	volPowCurSetMsg,
+	APP_CONFIG,
+	pingInternet,
+	setDynamicCertInProgress,
+	getDynamicCertInProgress,
+	set_auth_sync,
+	getAllDeviceList,
+	setAllDevicesList,
+	setAuthStatus,
+	setLED_Mode,
+	getGeyserSocketTemp,
+	getGeyserWaterTemp,
+	getScreenInitalize,
+	getSwitchesDetails_Temp,
+	getFactoryDefault,
+	setTempPanel_Info,
+	setIsModifyRouter,
+	getModifyRouterState,
+	setDeviceTimeZone,
+	setDimmerControlValue,
+	getDimmerControlValue,
+	app_id_encode,
+	appid_status_query,
+	authenticationVerify,
+	auto_OnOff_Temperature,
+	instantOnOFF,
+	instantOnOFF_VA,
+	PeriodicSetMsg,
+	body,
+	apiService,
+	setConnection,
+	setDeviceLoader,
+	setLoader,
+	setOnOffState,
+	setPeriodicData,
+	store,
+	updateDeviceSettings,
+	updatePanelInfo,
+	getEnrgId,
+	uploadFilesApi,
+	logs,
+	DialogService,
 } from "@packages/shared";
 import { BASEURL_COMMON } from "../api/base_url";
 import Globalstrings from "../Localisation/Localisation.js";
@@ -16,7 +56,6 @@ import {
 	PRODUCT_TYPE,
 	SUB_URL,
 } from "../../constants.js";
-import { APP_CONFIG, pingInternet } from "@packages/shared";
 import LocalStrings from "../../config/localization.js";
 import EventEmitter from "react-native-eventemitter";
 import {
@@ -43,27 +82,6 @@ import {
 } from "../AI_Analytics/Compute_analytics";
 
 import {
-	setDynamicCertInProgress,
-	getDynamicCertInProgress,
-	set_auth_sync,
-	getAllDeviceList,
-	setAllDevicesList,
-	setAuthStatus,
-	setLED_Mode,
-	getGeyserSocketTemp,
-	getGeyserWaterTemp,
-	getScreenInitalize,
-	getSwitchesDetails_Temp,
-	getFactoryDefault,
-	setTempPanel_Info,
-	setIsModifyRouter,
-	getModifyRouterState,
-	setDeviceTimeZone,
-	setDimmerControlValue,
-	getDimmerControlValue,
-	setQueryDimmerControlValue,
-} from "@packages/shared";
-import {
 	CONSOLE_MODE,
 	EVENT_DELAY,
 	HomeAnalyticsPrecision,
@@ -74,19 +92,9 @@ import { downloadAllCert, retriveRequestedCertFile } from "../certFileTransfer/f
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender.js";
 import RNExitApp from "react-native-exit-app";
 import { onoff_recommend } from "../Analytics_Application_Config/Analytics_Helper";
-import {
-	app_id_encode,
-	appid_status_query,
-	authenticationVerify,
-	auto_OnOff_Temperature,
-	instantOnOFF,
-	instantOnOFF_VA,
-	PeriodicSetMsg,
-} from "@packages/shared";
 import RetryMsg_Timer from "../Pairing_Communication_Module/Communication_Module/retry_Message.js";
 import {
-	initial_LocalConnection_Data1,
-	initial_ServerConnection_Data,
+	initial_ServerConnection_Data1,
 	maxuser_reached,
 	remove_device_callback,
 } from "../commonFunctions/CallBack.js";
@@ -105,26 +113,12 @@ import { Linking, Platform } from "react-native";
 import handler from "../Pairing_Communication_Module/Communication_Module/establish_Communication.js";
 import { SERVER } from "../Pairing_Communication_Module/config/communicationConfig.js";
 import { Geyser_session_data_sync_with_server } from "../Analytics_Application_Config/usage_Analytics.js";
-import { body } from "@packages/shared";
 import { ios_localNetworkPermission } from "../Pairing_Communication_Module/helper/permission";
-import DialogService from "../Component_Layer/DialogBox/popUpClass.js";
 import RNFS from "react-native-fs";
 import { readFileData, storeFileData } from "../Service_Layer/storage_handler.js";
 import { fetchBinFile } from "../api/auth/http_api.js";
 import { Notification_ReAckowledgement } from "../commonFunctions/Listeners.js";
 import Siri_Shortcuts from "../Component_Layer/SIRI-Shortcuts/SiriHelper.js";
-import {
-	apiService,
-	setConnection,
-	setDeviceLoader,
-	setLoader,
-	setOnOffState,
-	setPeriodicData,
-} from "@packages/shared";
-import { store } from "@packages/shared";
-import { updateDeviceSettings } from "@packages/shared";
-import { updatePanelInfo } from "@packages/shared";
-import { panelSetMsg } from "../commonFunctions/functionJson.js";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage.js";
 
 let invalid_cert_received_count = 0;
@@ -2230,7 +2224,7 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 			case 13:
 				PeriodicData = {
 					...PeriodicData,
-					1: {
+					0: {
 						room_temp: isFinite(data.data.room_temp)
 							? parseFloat((parseFloat(data.data.room_temp) / 1000).toFixed(2))
 							: 0,
@@ -2238,28 +2232,30 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 						humidity: data.data.humidity,
 					},
 				};
-			// PeriodicData = {
-			// 	...PeriodicData,
+				// PeriodicData = {
+				// 	...PeriodicData,
 
-			// 	2: {
-			// 		communicationType: data.data.LTE_WIFI_status ?? 0,
+				// 	2: {
+				// 		communicationType: data.data.LTE_WIFI_status ?? 0,
 
-			// 		signIndication: data.data.sign_indication ?? 1,
+				// 		signIndication: data.data.sign_indication ?? 1,
 
-			// 		signalStrength:
-			// 			data.data.sign_indication === 0
-			// 				? -Math.abs(data.data.Signal_strength)
-			// 				: data.data.Signal_strength,
-			// 	},
+				// 		signalStrength:
+				// 			data.data.sign_indication === 0
+				// 				? -Math.abs(data.data.Signal_strength)
+				// 				: data.data.Signal_strength,
+				// 	},
 
-			// 	eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
-			// 		? true
-			// 		: PeriodicData.eleTempQueryStatus,
-			// };
+				// 	eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
+				// 		? true
+				// 		: PeriodicData.eleTempQueryStatus,
+				// };
+				break;
 			case 14:
 				PeriodicData = {
 					...PeriodicData,
 					1: {
+						...PeriodicData[1],
 						co_sensor_value: data.data.co_sensor_value,
 						humidity_sensor_value: isFinite(data.data.humidity_sensor_value)
 							? parseFloat((data.data.humidity_sensor_value / 100).toFixed(2))
@@ -2833,7 +2829,7 @@ const setconnectionFunc1 = async (
 									saveConsole("setconnectionFunc ALLDEVICE LIST", associative_devices_latest, "", "");
 								}
 
-								initial_ServerConnection_Data(
+								initial_ServerConnection_Data1(
 									data.serial_no,
 									associative_devices[index].token_key,
 									associative_devices[index].app_id,
@@ -3177,7 +3173,6 @@ const instantonoffstatusFunc2 = async (data) => {
 								relayId: key,
 								settings: { float_status: data?.relay_status.includes(Number(key)) },
 							};
-							console.error(floatSettings, "updateDeviceSettings=====>");
 							// appEventEmitter.emit("float_sensor_status", {
 							// 	relay_id: key,
 							// 	relay_status: data?.relay_status.includes(Number(key)),
@@ -4155,7 +4150,7 @@ const Periodic_SetMsg = async (panel_info, serial_no, productId) => {
 		} else {
 			saveConsole(
 				`Skipping sendMessage: Missing threshold values for relay_rating ${relay_rating}`,
-				data,
+				"",
 				"",
 				"",
 			);
@@ -4182,7 +4177,6 @@ const PanelInfoUpdate = async (panelDetails) => {
 				trancact,
 				data,
 			);
-			// await panelSetMsg(1);
 		}
 		setTempPanel_Info(panelDetails);
 		EventEmitter.emit("panel_info", panelDetails);
@@ -4238,7 +4232,7 @@ const PanelInfoUpdate = async (panelDetails) => {
 
 						switch_name: item?.switch_name?.trim()
 							? switchesState.switches[index].switch_name
-							: `Switch_${index + 1}`,
+							: `Switch ${index + 1}`,
 
 						switch_type: item?.switch_type?.trim()
 							? switchesState.switches[index].switch_type
@@ -4248,21 +4242,12 @@ const PanelInfoUpdate = async (panelDetails) => {
 							? switchesState.switches[index].switch_image
 							: "others.png",
 
-						enrg_id:
-							panelInfo?.node_type == 1
-								? energy_Array[0] + "" || "0"
-								: panelInfo?.node_type == 0
-								? panelDetails.src_rly.includes(Number(item.switch_id))
-									? panelDetails.no_pwr_src_support[0] + ""
-									: (panelDetails.no_inv_pwr_src_support[0] = "")
-								: panelInfo?.node_type == 2
-								? panelDetails?.no_pwr_src_support[0] + ""
-								: "1",
+						enrg_id: getEnrgId(panelInfo, item, index),
 					}));
 
 					let switchesInfo = {
 						switches: enrichedDevices,
-						node_type: String(panelInfo?.node_type || ""), //single node or double
+						node_type: String(panelInfo?.node_type ?? ""), //single node or double
 					};
 
 					// let previousAllData = store.getState().deviceDetails_state?.panel_info;
@@ -4276,8 +4261,6 @@ const PanelInfoUpdate = async (panelDetails) => {
 					};
 					//console.error("panel info update", panelInfoUpdate);
 					store.dispatch(updatePanelInfo(panelInfoUpdate));
-
-					console.warn("paneleeeeeeeeeeeeee", JSON.stringify(panelInfoUpdate));
 					switchDetailsApiFunc({
 						...switchesInfo,
 						device_id: associative_devices[index].device_Id,
@@ -4714,55 +4697,55 @@ const getDeviceZone = async (payloadData) => {
 	}
 };
 
-const dimerControlUpdateFromDevice = (data) => {
-	// const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
-	// const settings_Switches = { ...prevSettingInfo?.settings_Switches };
+// const dimerControlUpdateFromDevice = (data) => {
+// 	// const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
+// 	// const settings_Switches = { ...prevSettingInfo?.settings_Switches };
 
-	// const serialNo = data.serial_no;
-	// const relayId = String(data.rly_id); // ensure same type
+// 	// const serialNo = data.serial_no;
+// 	// const relayId = String(data.rly_id); // ensure same type
 
-	// if (!settings_Switches?.[serialNo]) return;
+// 	// if (!settings_Switches?.[serialNo]) return;
 
-	// settings_Switches[serialNo] = {
-	// 	...settings_Switches[serialNo],
-	// 	switches: settings_Switches[serialNo]?.switches.map((switchItem) =>
-	// 		switchItem.switch_id == relayId && switchItem?.is_dimmer_supported
-	// 			? {
-	// 					...switchItem,
-	// 					current_level: data?.current_level,
-	// 			  }
-	// 			: switchItem,
-	// 	),
-	// };
+// 	// settings_Switches[serialNo] = {
+// 	// 	...settings_Switches[serialNo],
+// 	// 	switches: settings_Switches[serialNo]?.switches.map((switchItem) =>
+// 	// 		switchItem.switch_id == relayId && switchItem?.is_dimmer_supported
+// 	// 			? {
+// 	// 					...switchItem,
+// 	// 					current_level: data?.current_level,
+// 	// 			  }
+// 	// 			: switchItem,
+// 	// 	),
+// 	// };
 
-	// store.dispatch(settingInfoUpdate(settings_Switches));
-	// setQueryDimmerControlValue(data);
+// 	// store.dispatch(settingInfoUpdate(settings_Switches));
+// 	// setQueryDimmerControlValue(data);
 
-	// const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
-	// const settings_Switches = { ...prevSettingInfo?.settings_Switches };
+// 	// const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
+// 	// const settings_Switches = { ...prevSettingInfo?.settings_Switches };
 
-	const serialNo = data.serial_no;
-	const relayId = String(data.rly_id); // ensure same type
+// 	const serialNo = data.serial_no;
+// 	const relayId = String(data.rly_id); // ensure same type
 
-	// const prevDevice = settings_Switches?.[serialNo];
-	// if (!prevDevice) return;
-	const deviceDetails_editedData = {
-		current_level: data?.current_level,
-	};
+// 	// const prevDevice = settings_Switches?.[serialNo];
+// 	// if (!prevDevice) return;
+// 	const deviceDetails_editedData = {
+// 		current_level: data?.current_level,
+// 	};
 
-	// const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
-	// 	sw.switch_id == relayId ? { ...sw, ...deviceDetails_editedData } : sw,
-	// );
+// 	// const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
+// 	// 	sw.switch_id == relayId ? { ...sw, ...deviceDetails_editedData } : sw,
+// 	// );
 
-	let updateData = {
-		serial_no: serialNo,
-		relayId: relayId,
-		settings: { ...deviceDetails_editedData },
-	};
+// 	let updateData = {
+// 		serial_no: serialNo,
+// 		relayId: relayId,
+// 		settings: { ...deviceDetails_editedData },
+// 	};
 
-	store.dispatch(updateDeviceSettings(updateData));
-	setQueryDimmerControlValue(data);
-};
+// 	store.dispatch(updateDeviceSettings(updateData));
+// 	setQueryDimmerControlValue(data);
+// };
 
 export {
 	checkCertVersCompareAPI,
@@ -4815,6 +4798,6 @@ export {
 	deviceLoadingControl_Panel,
 	remove_device_func_panel,
 	getDeviceZone,
-	dimerControlUpdateFromDevice,
+	// dimerControlUpdateFromDevice,
 	binVersionNewAllUpdate,
 };

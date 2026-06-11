@@ -1,4 +1,4 @@
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
 import { StyleSheet, View, Text } from "react-native";
 import { rfFromPx } from "../../config/responsiveConvert";
 
@@ -6,7 +6,8 @@ const StatCard = ({ icon, label, value }) => {
 	const { theme } = useTheme();
 
 	return (
-		<View style={[styles.card, { backgroundColor: theme.colors.card2 }]}>
+		<View
+          {...elementProps("StatCard_Container")} style={[styles.card, { backgroundColor: theme.colors.card2 }]}>
 			{/* LEFT: Icon circle */}
 			<View
 				style={[

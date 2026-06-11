@@ -4,8 +4,7 @@ import { useSelector } from "react-redux";
 import { FONT_FAMILY_BOLD } from "../config/theme";
 import MenuIconSVG from "../assets/Svg/MenuIconSVG";
 import { rfFromPx } from "../config/responsiveConvert";
-import { ArrowIcon, useTheme } from "@packages/shared";
-import { certStorageURL } from "../constants";
+import { ArrowIcon, useTheme, elementProps } from "@packages/shared";
 
 const HeaderComponent = ({
 	navigation,
@@ -17,6 +16,10 @@ const HeaderComponent = ({
 	menuAvailable = true,
 	menuItems = [],
 	showBack = true,
+	error = null,
+	onClickMenu = () => {
+		return false;
+	},
 }) => {
 	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
@@ -30,6 +33,10 @@ const HeaderComponent = ({
 
 	const openMenu = () => {
 		if (!menuIconRef.current) return;
+
+		if (onClickMenu?.()) {
+			return;
+		}
 
 		menuIconRef.current.measureInWindow((x, y, width, height) => {
 			setMenuPos({
@@ -47,13 +54,14 @@ const HeaderComponent = ({
 			height: 50,
 			justifyContent: "center",
 			alignSelf: "center",
-			zIndex: 10,
+			// zIndex: 10,
 		},
 		left: {
 			position: "absolute",
-			left: 10,
+			left: 0,
 			height: "100%",
 			justifyContent: "center",
+			alignItems: "center",
 			width: 50,
 			zIndex: 10,
 			elevation: 10,
@@ -75,6 +83,7 @@ const HeaderComponent = ({
 			fontSize: title.length <= 8 ? rfFromPx(isTablet ? 32 : 18) : rfFromPx(isTablet ? 23 : 18),
 			fontFamily: FONT_FAMILY_BOLD,
 			textAlign: "center",
+			fontSize: rfFromPx(22),
 		},
 	});
 
@@ -84,6 +93,7 @@ const HeaderComponent = ({
 				{/* LEFT — Back */}
 				{showBack ? (
 					<TouchableOpacity
+						{...elementProps("HeaderComponent_Button1")}
 						hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
 						onPress={() => {
 							if (onBackPress) {
@@ -112,22 +122,26 @@ const HeaderComponent = ({
 				</View>
 
 				{/* RIGHT — Menu */}
-				<View style={styles.right}>
-					{menuAvailable && menuItems.length > 0 && (
-						<TouchableOpacity
-							ref={menuIconRef}
-							onPress={openMenu}
-							hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-						>
-							{menuIcon ? (
-								<MenuIconComponent color={theme.colors.text} />
-							) : (
-								<MenuIconSVG color={theme.colors.text} />
-							)}
-						</TouchableOpacity>
-					)}
-					{Component ? <Component /> : null}
-				</View>
+
+				{error == null && (
+					<View style={styles.right}>
+						{menuAvailable && menuItems.length > 0 && (
+							<TouchableOpacity
+								{...elementProps("HeaderComponent_OpenMenu_Button")}
+								ref={menuIconRef}
+								onPress={openMenu}
+								hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+							>
+								{menuIcon ? (
+									<MenuIconComponent color={theme.colors.text} />
+								) : (
+									<MenuIconSVG color={theme.colors.text} />
+								)}
+							</TouchableOpacity>
+						)}
+						{Component ? <Component /> : null}
+					</View>
+				)}
 			</View>
 
 			{/* ── Global Menu Modal ───────────────────────────── */}
@@ -140,6 +154,7 @@ const HeaderComponent = ({
 				{/* Backdrop */}
 				<View style={StyleSheet.absoluteFillObject} pointerEvents="box-none">
 					<TouchableOpacity
+						{...elementProps("HeaderComponent_Button3")}
 						style={{ flex: 1 }}
 						activeOpacity={1}
 						onPress={() => setMenuOpen(false)}
@@ -170,6 +185,7 @@ const HeaderComponent = ({
 
 						return (
 							<TouchableOpacity
+								{...elementProps("HeaderComponent_Button4")}
 								key={item.label}
 								onPress={() => {
 									setMenuOpen(false);
@@ -184,7 +200,7 @@ const HeaderComponent = ({
 							>
 								{/* Icon */}
 								{IconComponent && (
-									<View style={{ marginRight: 10 }}>
+									<View {...elementProps("header_component_Container")} style={{ marginRight: 10 }}>
 										<IconComponent width={18} height={18} color={theme.colors.text} />
 									</View>
 								)}

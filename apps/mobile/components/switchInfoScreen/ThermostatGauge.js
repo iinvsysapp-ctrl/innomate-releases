@@ -1,5 +1,5 @@
 // ThermostatGauge.jsx
-import { THERMO_MODE_STATUS } from "@packages/shared";
+import { THERMO_MODE_STATUS, elementProps } from "@packages/shared";
 import React, { useEffect, useRef } from "react";
 import { View, Text, StyleSheet, Animated } from "react-native";
 import Svg, { Defs, LinearGradient, Stop, Path, G, Line, Circle } from "react-native-svg";
@@ -185,7 +185,7 @@ export default function ThermostatGauge({
 }) {
 	const pct = tempToPct(temperature);
 	return (
-		<View style={styles.wrapper}>
+		<View {...elementProps("ThermostatGauge_Container")} style={styles.wrapper}>
 			<Svg width={SVG_W} height={SVG_H} viewBox={`0 0 ${SVG_W} ${SVG_H}`} overflow="visible">
 				<Defs>
 					<LinearGradient
@@ -260,7 +260,7 @@ export default function ThermostatGauge({
 
 const styles = StyleSheet.create({
 	wrapper: {
-		width: "100%",
+		// width: "100%",
 		aspectRatio: SVG_W / SVG_H,
 		alignItems: "center",
 		justifyContent: "flex-end",

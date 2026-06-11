@@ -25,7 +25,6 @@ import SettingIconSVG from "../../assets/Svg/SettingsIconSVG";
 import SwitchToggle from "react-native-switch-toggle";
 
 import {
-	API_SUB_URL,
 	appEventEmitter,
 	CircleEnergyIcon,
 	getAllDeviceList,
@@ -40,19 +39,23 @@ import {
 	reset_periodic_electrical_data1_ProductType_five,
 	setAllDevicesList,
 	setLocation_Id,
-	setPanelInfo,
 	setRouterdetails,
-	setSwitchesDetails_Temp,
 	settingsUpdateFromDevice,
-	socketio_allowToListenFunc,
-	socketio_room_Join,
 	TemperatureIcon,
-	updateMultipleDeviceSettings,
 	WaterTank_SVG,
+	elementProps,
+	queryPeriodic,
+	store,
+	removeDeviceLoader,
+	removeOnOff,
+	resetConnection,
+	saveConsole,
+	queryMetricsData,
 } from "@packages/shared";
 import {
 	binVersionNewAllUpdate,
 	device_parameter_update1,
+	dynamic_cert_sts_handler1,
 	Energy_Saving_Update_Func1,
 	remove_device_func_panel,
 	setONPanel,
@@ -61,54 +64,35 @@ import {
 import { findIndexConfig } from "../../Application_Configuration_Modules/Logic_Layer/logicMethod";
 import handler from "../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
 import DisconnectedSVG from "../../Application_Configuration_Modules/commonAssets/svg/DisconnectedSVG";
-import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import InverterIcon from "../../assets/Svg/Inverter";
 import ButtonComponent from "../../components/btn_Component";
 import { useResponsive } from "../../config/responsiveConvert";
-import { queryPeriodic } from "@packages/shared";
 import { sendMessage } from "../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import Lock_SVG from "../../Application_Configuration_Modules/commonAssets/svg/lock_svg";
-import { elementProps } from "../../helper/elementid";
-import { saveConsole } from "../../Application_Configuration_Modules/applicationLog/console";
 import {
 	CONSOLE_MODE,
 	MODULE_NUMBER,
 } from "../../Application_Configuration_Modules/commonConfiguration/commonConstants";
 import { router_credentials_update1 } from "../../Application_Configuration_Modules/Utility_Layer/Settings_Helper";
 import EventEmitter from "react-native-eventemitter";
-import {
-	energy_id_Param,
-	SUB_URL,
-	threePhase_energy_id_Param,
-	LIGHT_DIMMER,
-} from "../../constants";
+import { energy_id_Param, threePhase_energy_id_Param, LIGHT_DIMMER } from "../../constants";
 import ControlIcon_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/controlSvg";
 import FanControl_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/fan_ControlSvg";
-import {
-	apiService,
-	removeDeviceLoader,
-	removeOnOff,
-	resetConnection,
-} from "@packages/shared";
-import { store } from "@packages/shared";
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
-import theme, { useTheme } from "@packages/shared/theme";
-
-// const MenuObj = [
-// 	{
-// 		text_name: "Settings",
-// 		icon_svg: <SettingIconSVG {...elementProps("Menu_SettingsIcon")} />,
-// 	},
-// ];
-
-// const MenuObj1 = [
-// 	{
-// 		text_name: "Add and Edit Switchboard",
-// 		icon_svg: <EditIconSVG />,
-// 	},
-// ];
+import { useTheme } from "@packages/shared/theme";
+import {
+	communicationStatusUpdate,
+	updateCommuniation,
+} from "../../Application_Configuration_Modules/commonFunctions/CallBack";
+import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { destroyParticularClient } from "../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/tcpSocket/Socket";
+import {
+	Bin_Download_Msg_Handler,
+	updated_firm_status_handler,
+} from "../../Application_Configuration_Modules/OTA/binFileDownload";
 
 const Switches_Screen = (props) => {
 	const navigation = useNavigation();
@@ -158,43 +142,49 @@ const Switches_Screen = (props) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
-	const fetchAndSendData = async (enrg_id, serial_no, node_type = 1) => {
-		try {
-			let enrg_desired_ID =
-				product_id == "6" || product_id == "1"
-					? 1
-					: node_type == 4
-					? threePhase_energy_id_Param[enrg_id] || threePhase_energy_id_Param[1]
-					: energy_id_Param[enrg_id] || energy_id_Param[0];
-			const { frame, trancact, data } = await queryPeriodic(
-				enrg_desired_ID,
-				product_id,
-				node_type,
-			);
-			sendMessage(frame, serial_no, undefined, undefined, undefined, 47, trancact, data);
-		} catch (error) {
-			saveConsole(
-				"fetchAndSendData Error",
-				{ enrg_id, serial_no, node_type, error: error.message },
-				"",
-				"",
-			);
-		}
-	};
+	// const fetchAndSendData = async (enrg_id, serial_no, node_type = 1) => {
+	// 	try {
+	// 		let enrg_desired_ID =
+	// 			product_id == "6" || product_id == "1"
+	// 				? 1
+	// 				: node_type == 4
+	// 				? threePhase_energy_id_Param[enrg_id] || threePhase_energy_id_Param[1]
+	// 				: energy_id_Param[enrg_id] || energy_id_Param[0];
+	// 		const { frame, trancact, data } = await queryPeriodic(
+	// 			enrg_desired_ID,
+	// 			product_id,
+	// 			node_type,
+	// 		);
+	// 		sendMessage(frame, serial_no, undefined, undefined, undefined, 47, trancact, data);
+	// 	} catch (error) {
+	// 		saveConsole(
+	// 			"fetchAndSendData Error",
+	// 			{ enrg_id, serial_no, node_type, error: error.message },
+	// 			"",
+	// 			"",
+	// 		);
+	// 	}
+	// };
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);
 
 	const handleSwitch = async (item) => {
-		const device = listOfSwitch[0];
+		// const device = listOfSwitch[0];
+		const alldevice = getAllDeviceList();
+		const selectedDeviceIndex = alldevice?.findIndex((dev) => dev.serial_no === serial_no);
+		saveConsole(
+			"switch screen handleSwitch func",
+			JSON.stringify(alldevice),
+			selectedDeviceIndex,
+		);
 		let index = findIndexConfig(listOfSwitch, serial_no);
-		if (device?.app_id > 0) {
+		if (alldevice[selectedDeviceIndex]?.app_id > 0) {
 			const deviceSettings = settingsDetails;
 
 			if (deviceSettings?.periodic_on_off) {
 				const panelInfo = store.getState().deviceDetails_state?.panel_info?.[serial_no];
 				const node_type = panelInfo?.node_type ?? 1;
-
-				fetchAndSendData(item.enrg_id, serial_no, node_type);
+				queryMetricsData(item.enrg_id, serial_no, node_type, product_id);
 			}
 			const timeZoneInfo = await getDeviceInstallation(listofSwithces[0]?.device_Id);
 			navigation.navigate("Scheduler", {
@@ -205,6 +195,7 @@ const Switches_Screen = (props) => {
 				deviceInstallation: timeZoneInfo,
 				deviceName: deviceName,
 				deviceData: listOfSwitch[0],
+				app_id: alldevice[selectedDeviceIndex]?.app_id || 0,
 			});
 		} else {
 			toastShow("To proceed, make sure your device is connected for the first time.");
@@ -235,6 +226,7 @@ const Switches_Screen = (props) => {
 
 	const deviceParamUpdater = (data) => {
 		device_parameter_update1(data, deviceStateUpdate);
+		communicationStatusUpdate(data);
 	};
 
 	/**
@@ -307,32 +299,50 @@ const Switches_Screen = (props) => {
 		);
 	};
 
+	const communicationUpdate = (serial_no, allDevice, destroyClient) => {
+		if (destroyClient) {
+			updateCommuniation(allDevice);
+		} else {
+			destroyParticularClient(serial_no);
+			updateCommuniation(allDevice);
+		}
+	};
+
 	useEffect(() => {
-		EventEmitter.on("routerDetailsUpdate", router_credentials_update);
-		EventEmitter.on("Device_Params", deviceParamUpdater);
+		appEventEmitter.on("routerDetailsUpdate", router_credentials_update);
+		appEventEmitter.on("Device_Params", deviceParamUpdater);
 		EventEmitter.on("user_control_params_update", user_control_params_update);
 		EventEmitter.on("energy_saving_update", Energy_Saving_Update_Func);
-		EventEmitter.on("removeDevice_redirection", remove_device_func);
+		appEventEmitter.on("removeDevice_redirection", remove_device_func);
 		appEventEmitter.on("updatefirmVersion", buildNoUpdate);
 		// EventEmitter.on("otaState", buildNoUpdate);
 		EventEmitter.on("removedevice_Listener", removeFunc);
 		EventEmitter.on("periodic_data_update", periodic_data_update);
 		EventEmitter.on("periodic_data_reset", periodic_data_reset);
-		EventEmitter.on("binversionAllProductUpdate", binVersionNewAllUpdate1);
+		appEventEmitter.on("binversionAllProductUpdate", binVersionNewAllUpdate1);
+		appEventEmitter.on("Dyn_cert_sts", dynamic_cert_sts_handler1);
+		appEventEmitter.on("updateCommunication", communicationUpdate);
+		appEventEmitter.on("Bin_Download_Msg_Handler", Bin_Download_Msg_Handler);
+		appEventEmitter.on("updated_firm_status_handler", updated_firm_status_handler);
+
 		return () => {
 			console.log("return called - switches screen");
 			socketEmit_Events(switchDataRef.current?.serial_no, "9");
-			EventEmitter.off("routerDetailsUpdate", router_credentials_update);
-			EventEmitter.off("Device_Params", deviceParamUpdater);
+			appEventEmitter.off("routerDetailsUpdate", router_credentials_update);
+			appEventEmitter.off("Device_Params", deviceParamUpdater);
 			EventEmitter.off("user_control_params_update", user_control_params_update);
 			EventEmitter.off("energy_saving_update", Energy_Saving_Update_Func);
 			appEventEmitter.off("updatefirmVersion", buildNoUpdate);
 			// EventEmitter.off("otaState", buildNoUpdate);
 			EventEmitter.off("removedevice_Listener", removeFunc);
-			EventEmitter.off("removeDevice_redirection", remove_device_func);
+			appEventEmitter.off("removeDevice_redirection", remove_device_func);
 			EventEmitter.off("periodic_data_update", periodic_data_update);
 			EventEmitter.off("periodic_data_reset", periodic_data_reset);
-			EventEmitter.off("binversionAllProductUpdate", binVersionNewAllUpdate1);
+			appEventEmitter.off("binversionAllProductUpdate", binVersionNewAllUpdate1);
+			appEventEmitter.off("Dyn_cert_sts", dynamic_cert_sts_handler1);
+			appEventEmitter.off("updateCommunication", communicationUpdate);
+			appEventEmitter.off("Bin_Download_Msg_Handler", Bin_Download_Msg_Handler);
+			appEventEmitter.off("updated_firm_status_handler", updated_firm_status_handler);
 			periodic_data_reset();
 		};
 	}, []);
@@ -468,7 +478,7 @@ const Switches_Screen = (props) => {
 		card: {
 			height: hpFromPx(isTablet ? 215 : 200),
 			backgroundColor: "#FFFF",
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.sm,
 			borderColor: PRIMARY_COLOR,
 			borderWidth: 1,
 		},
@@ -746,7 +756,7 @@ const Switches_Screen = (props) => {
 								zIndex: 9999,
 							}}
 						>
-							<TemperatureIcon />
+							<TemperatureIcon color={theme.colors.primaryBrand} />
 						</View>
 					)}
 					<View style={{ zIndex: 100, position: "absolute", top: "5%", right: "5%" }}></View>
@@ -898,7 +908,7 @@ const Switches_Screen = (props) => {
 			style={[
 				styles.container,
 				{
-					backgroundColor: app_theme.mode == "dark" ? "rgba(8, 16, 12, 1)" : "#F2F2F2",
+					backgroundColor: theme.colors.background,
 				},
 			]}
 		>
@@ -924,6 +934,14 @@ const Switches_Screen = (props) => {
 						navigation={navigation}
 						title={listOfSwitch[0]?.name}
 						menuIcon={KebabMenuIcon}
+						onClickMenu={() => {
+							const isAnyLoading = loading_status && Object.values(loading_status).some(Boolean);
+							if (isAnyLoading) {
+								toastShow("Loading in progress. Please try again in a moment.");
+								return true;
+							}
+							return false;
+						}}
 						menuItems={
 							listOfSwitch?.length > 0
 								? [
@@ -995,45 +1013,15 @@ const Switches_Screen = (props) => {
 							style={{
 								flex: 1,
 								position: "relative",
-								backgroundColor: app_theme.mode == "dark" ? "rgba(8, 16, 12, 1)" : "#F2F2F2",
+								backgroundColor: theme.colors.background,
 								marginTop: hpFromPx(20),
 							}}
 						>
-							{/* {connectivityLoader && (
-								<View
-									style={{
-										flex: 1,
-										position: "absolute",
-										right: "47%",
-										top: "5%",
-										zIndex: 99,
-										justifyContent: "center",
-										alignItems: "center",
-									}}
-									{...elementProps("ConnectivityLoader")}
-								>
-									<ActivityIndicator size={30} color={app_theme.mode == "dark" ? "#ffff" : "#000"} />
-								</View>
-							)} */}
-							{/* <Text
-								{...elementProps("DevicesHeading")}
-								style={{
-									fontFamily: FONT_FAMILY_BOLD,
-									fontSize: rfFromPx(isTablet ? 22 : 16),
-									color: app_theme.mode == "dark" ? "#F2F2F2" : "#323232",
-									textAlign: "center",
-									textDecorationLine: "underline",
-									textDecorationColor: "#797979",
-									paddingBottom: hpFromPx(20),
-								}}
-							>
-								Devices
-							</Text> */}
 							<ScrollView
 								contentContainerStyle={{
 									flexGrow: 1,
 									flexDirection: "row",
-									paddingHorizontal: wpFromPx(20),
+									paddingHorizontal: wpFromPx(MOBILE_SCREEN_PADDING),
 									paddingBottom: hpFromPx(50),
 									// paddingTop: hpFromPx(30),
 								}}

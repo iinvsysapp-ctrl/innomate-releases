@@ -21,15 +21,7 @@ import {
 	BackHandler,
 } from "react-native";
 import { useTheme } from "@innomate/theme";
-import {
-	buildFinalPayload,
-	getDescendants,
-	InfoIcon,
-	PlusIcon,
-	toastShow,
-	useHierarchy,
-	VALID_NAME_REGEX,
-} from "@packages/shared";
+import { buildFinalPayload, getDescendants, InfoIcon, PlusIcon, toastShow, useHierarchy, VALID_NAME_REGEX, elementProps } from "@packages/shared";
 import NodeRow from "./NodeRow";
 import TransparentButton from "../../utils/TransparentBtn";
 
@@ -394,7 +386,8 @@ const CreateHierarchy = ({
 			value={{ scrollToY, currentScrollY, scrollCardIntoView, activeCardRef }}
 		>
 			{/* No KeyboardAvoidingView — footer hides on keyboard open instead */}
-			<View style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
+			<View
+          {...elementProps("CreateHierarchy_Container")} style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
 				{/* HEADER */}
 				<View style={styles.header}>
 					<View style={[styles.headerInner, { borderBottomColor: theme.colors.divider1 }]}>
@@ -478,6 +471,7 @@ const CreateHierarchy = ({
 						]}
 					>
 						<TouchableOpacity
+							{...elementProps("CreateHierarchy_Save_Button")}
 							onPress={handleSave}
 							disabled={saving || !hasNodes}
 							style={[
@@ -496,6 +490,7 @@ const CreateHierarchy = ({
 						</TouchableOpacity>
 						{onCancel && (
 							<TouchableOpacity
+								{...elementProps("CreateHierarchy_Cancel_Button")}
 								onPress={onCancel}
 								disabled={saving}
 								style={[styles.cancelBtn, { borderColor: theme.colors.textSecondary }]}

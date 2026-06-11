@@ -17,16 +17,13 @@ import { paringLocation_enable } from "../Pairing_Communication_Module/helper/pe
 import { router_connection_details } from "../Pairing_Communication_Module/Worker_module/Wifi_manager";
 import ConnectionHandler from "../Pairing_Communication_Module/Communication_Module/establish_Communication";
 import withPreventDoubleClick from "../commonScreen/withPreventDoubleClick";
-import { saveConsole } from "@packages/shared";
+import { saveConsole, setEntered_SSID, setRouter_status, elementProps , DialogService } from "@packages/shared";
 import { toastShow } from "../screenComponents/All_toast";
 import { BLE } from "../Pairing_Communication_Module/config/pairingConfig";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
-import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import { Image } from "react-native-svg";
 import Entypo from "react-native-vector-icons/Entypo";
 
-import { elementProps } from "../../helper/elementid";
-import { setEntered_SSID, setRouter_status } from "@packages/shared";
 import { PRODUCT_TYPE } from "../../constants";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 

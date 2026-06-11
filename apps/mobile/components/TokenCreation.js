@@ -7,8 +7,8 @@ import { startWith, takeWhile, scan } from "@react-native-community/rxjs/operato
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import { debounce } from "lodash";
 import CheckBox from "@react-native-community/checkbox";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
+import { elementProps, saveConsole } from "@packages/shared";
 
 const TokenCreation = (props) => {
 	var sub;
@@ -55,10 +55,11 @@ const TokenCreation = (props) => {
 	var count = interval(1000).pipe(
 		startWith(120),
 		scan((time) => time - 1),
-		takeWhile((time) => time >= 0)
+		takeWhile((time) => time >= 0),
 	);
 	return (
 		<View
+			{...elementProps("TokenCreation_Container")}
 			style={{
 				width: width,
 				justifyContent: "space-around",
@@ -184,6 +185,7 @@ const TokenCreation = (props) => {
 				{!buttonDisable ? (
 					<View>
 						<Pressable
+							{...elementProps("TokenCreation_Gen_Button")}
 							style={{
 								backgroundColor: "#39FFE7",
 								height: 50,

@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
 import { useTheme } from "@innomate/theme";
-import { API_SUB_URL, apiService, setUserToken, storage } from "@packages/shared";
+import { API_SUB_URL, apiService, setUserToken, storage, elementProps } from "@packages/shared";
 import { AUTH_SUB_URL } from "@repo/auth";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -209,6 +209,7 @@ const PasswordField = ({
       `}
 		>
 			<input
+				{...elementProps("ChangePasswordMobile_Input1")}
 				{...register(name)}
 				type={show ? "text" : "password"}
 				placeholder={placeholder}
@@ -220,6 +221,7 @@ const PasswordField = ({
         "
 			/>
 			<button
+				{...elementProps("ChangePasswordMobile_Toggle_Button")}
 				type="button"
 				onClick={onToggle}
 				style={{ color: theme.colors.textSecondary }}
@@ -267,6 +269,7 @@ const TextField = ({ label, name, register, error, placeholder, theme }) => (
       `}
 		>
 			<input
+				{...elementProps("ChangePasswordMobile_Input2")}
 				{...register(name)}
 				type="text"
 				placeholder={placeholder}
@@ -388,8 +391,10 @@ const StepChangePassword = ({ onForgot, onSuccess, userDetails, theme }) => {
 				placeholder="Re-enter new password"
 			/>
 
-			<div className="flex justify-end pt-1">
+			<div
+          {...elementProps("ChangePasswordMobile_Container")} className="flex justify-end pt-1">
 				<button
+					{...elementProps("ChangePasswordMobile_Forgot_Button")}
 					type="button"
 					onClick={onForgot}
 					style={{ color: theme.colors.primaryBrand }}
@@ -499,6 +504,7 @@ const StepSecurityQuestions = ({ onBack, onVerified, userDetails, theme }) => {
 					Verify Identity
 				</GoldButton>
 				<button
+					{...elementProps("ChangePasswordMobile_Back_Button")}
 					type="button"
 					onClick={onBack}
 					style={{ color: theme.colors.textSecondary }}
@@ -599,6 +605,7 @@ const StepResetPassword = ({ onBack, onSuccess, userDetails, dispatch, theme }) 
 					Set New Password
 				</GoldButton>
 				<button
+					{...elementProps("ChangePasswordMobile_Back_Button")}
 					type="button"
 					onClick={onBack}
 					style={{ color: theme.colors.textSecondary }}
@@ -850,7 +857,7 @@ export default function ChangePasswordMobile({ isVisible, onClose, submitButtonF
  *      npm i react-hook-form @hookform/resolvers yup framer-motion
  *
  * 2. Replace stub imports at the top with your real project imports:
- *      import { apiService, setUserToken, storage } from "@packages/shared";
+
  *      import { useDispatch, useSelector }          from "react-redux";
  *      import { SUB_URL, USERTOKEN }                from "../../constants";
  *      import { CHANGE_PASSWORD_VALIDATION }        from "../Config/Config";

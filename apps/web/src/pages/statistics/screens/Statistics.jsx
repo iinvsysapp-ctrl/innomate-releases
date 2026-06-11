@@ -21,6 +21,8 @@ import {
 	ThunderIcon,
 	WATER,
 	WaterIcon,
+	elementProps,
+	NetworkErrorScreen,
 } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import SummaryCard from "../components/summarCard";
@@ -85,6 +87,7 @@ const InfoModal = ({ visible, onClose }) => {
 	];
 	return (
 		<div
+			{...elementProps("Statistics_Container")}
 			style={{
 				position: "fixed",
 				inset: 0,
@@ -117,6 +120,7 @@ const InfoModal = ({ visible, onClose }) => {
 						Statistics Info
 					</span>
 					<button
+						{...elementProps("Statistics_Close_Button")}
 						onClick={onClose}
 						style={{
 							background: "none",
@@ -149,6 +153,7 @@ const InfoModal = ({ visible, onClose }) => {
 					))}
 				</div>
 				<button
+					{...elementProps("Statistics_Close_Button")}
 					onClick={onClose}
 					style={{
 						marginTop: 20,
@@ -180,7 +185,8 @@ const NoDeviceFound = "No associated devices found for you at the selected locat
 
 const Statistics = () => {
 	const { theme } = useTheme();
-	const [loader, setLoader] = useState(false);
+	const [loader, setLoader] = useState(true);
+	const [networkError, setNetworkError] = useState(null);
 	const [showFilter, setShowFilter] = useState(false);
 	const [pageType, setPageType] = useState("stats");
 	const [showInfo, setShowInfo] = useState(false);
@@ -193,7 +199,7 @@ const Statistics = () => {
 	const user_id = useSelector((state) => state.user_state.user_id);
 	const [oldestDeviceTime, setOldestDeviceTime] = useState({});
 	const [analyticsState, dispatchAnalytics] = useReducer(analyticsReducer, {
-		summaryCards: [],
+		summaryCards: [summaryCardsStaticData[0]],
 		selectedUsageTab: ENERGY,
 		tabLabels: [],
 		selectedTab: "",
@@ -394,16 +400,22 @@ const Statistics = () => {
 
 	const fetchData = async (summaryCards) => {
 		setLoader(true);
+		setNetworkError(null);
 		const currentEpoch = getCurrentEpoch();
 		setSelectedMonthEpoch(currentEpoch);
-		const oldestDeviceTimeZone = await getDeviceZone(getUserBasedPayload());
-		if (!oldestDeviceTimeZone?.timezone) {
-			updateAnalytics({ pairedDevice: NoDeviceFound });
+		try {
+			const oldestDeviceTimeZone = await getDeviceZone(getUserBasedPayload());
+			if (!oldestDeviceTimeZone?.timezone) {
+				updateAnalytics({ pairedDevice: NoDeviceFound });
+				setLoader(false);
+				return;
+			}
+			setOldestDeviceTime(oldestDeviceTimeZone);
+			proccessData(currentEpoch, oldestDeviceTimeZone, summaryCards);
+		} catch (err) {
+			setNetworkError(err instanceof Error ? err : new Error("Network error"));
 			setLoader(false);
-			return;
 		}
-		setOldestDeviceTime(oldestDeviceTimeZone);
-		proccessData(currentEpoch, oldestDeviceTimeZone, summaryCards);
 	};
 
 	useEffect(() => {
@@ -421,15 +433,34 @@ const Statistics = () => {
 		return cards;
 	};
 
+	const runInit = () => {
+		setNetworkError(null);
+		setLoader(true);
+		getStatisticsType()
+			.then((cards) => fetchData(cards))
+			.catch((err) => {
+				setNetworkError(err instanceof Error ? err : new Error("Network error"));
+				setLoader(false);
+			});
+	};
+
 	useEffect(() => {
-		const init = async () => {
-			const cards = await getStatisticsType();
-			await fetchData(cards);
-		};
-		init();
+		runInit();
 	}, []);
 
 	const txtMute = darkMode ? "#9b9b9b" : "#797979";
+
+	if (networkError) {
+		return (
+			<NetworkErrorScreen
+				loading={false}
+				error={networkError}
+				onRetry={runInit}
+				theme={theme}
+				style={{ minHeight: "100vh" }}
+			/>
+		);
+	}
 
 	if (loader) {
 		return <StatisticsSkeleton darkMode={mode == "dark"} />;
@@ -442,6 +473,7 @@ const Statistics = () => {
 					<div className="flex items-center gap-3 mb-1">
 						{pageType !== "stats" && (
 							<button
+								{...elementProps("Statistics_Button3")}
 								onClick={() => {
 									setShowFilter(false);
 									setPageType("stats");
@@ -474,6 +506,7 @@ const Statistics = () => {
 
 				<div className="stats-header-actions">
 					<button
+						{...elementProps("Statistics_Button4")}
 						onClick={() => {
 							setShowFilter((f) => !f);
 							setPageType("filter");
@@ -499,6 +532,7 @@ const Statistics = () => {
 					</button>
 
 					<button
+						{...elementProps("Statistics_Button5")}
 						onClick={() => setPageType("export")}
 						className="stats-btn-download"
 						style={{

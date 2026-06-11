@@ -1,14 +1,16 @@
 // SearchBar.js
 import React from "react";
 import { View, TextInput, StyleSheet } from "react-native";
-import { SearchIcon } from "@packages/shared";
+import { SearchIcon, elementProps } from "@packages/shared";
 
 const SearchBar = ({ value, onChange }) => {
 	return (
-		<View style={styles.wrapper}>
+		<View
+          {...elementProps("SearchBar_Container")} style={styles.wrapper}>
 			<View style={styles.bar}>
 				<SearchIcon />
 				<TextInput
+					{...elementProps("SearchBar_SearchRooms_Input")}
 					style={styles.input}
 					placeholder="Search rooms"
 					placeholderTextColor="#6B6B6B"

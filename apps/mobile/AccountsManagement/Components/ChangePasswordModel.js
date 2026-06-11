@@ -33,9 +33,16 @@ import { AuthContext } from "../../Store/context";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import Icon from "react-native-vector-icons/Feather";
 import { CHANGE_PASSWORD_VALIDATION } from "../Config/Config";
-import { elementProps } from "../../helper/elementid";
+import {
+	elementProps,
+	apiService,
+	saveConsole,
+	setUserToken,
+	storage,
+	useTheme,
+} from "@packages/shared";
 import messaging from "@react-native-firebase/messaging";
-import { apiService, saveConsole, setUserToken, storage, useTheme } from "@packages/shared";
+
 import { AUTH_SUB_URL, passwordValidationSchema } from "@repo/auth";
 
 const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
@@ -300,6 +307,8 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 			backdropTransitionOutTiming={200}
 			style={styles.modal}
 			backdropOpacity={0.5}
+			useNativeDriver={true}
+			coverScreen={false}
 		>
 			<RootSiblingParent>
 				<BlurView

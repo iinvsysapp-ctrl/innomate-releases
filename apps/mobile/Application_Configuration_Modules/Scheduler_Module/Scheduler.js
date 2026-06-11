@@ -18,29 +18,27 @@ import {
 	getDateInTimezone,
 	queryAlaram,
 	setAlram,
+	saveConsole,
+	elementProps,
+	getDeviceTimeZone,
+	getlastSchedule_Synced,
+	setlastSchedule_Synced,
+	DialogService,
 } from "@packages/shared";
-import { saveConsole } from "@packages/shared";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import { toastShow } from "../screenComponents/All_toast";
 import ScheduleSelector from "../../components/scheduleSelector";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import Edit from "./SchedulerEdit_Module/Scheduler_edit";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
-import { elementProps } from "../../helper/elementid";
+
 import ScheduleList from "./Schedule_list";
 import ScheduleNav from "./Schedule_Navbar";
 import YourSchedules from "./YourSchedules";
 import SyncDevice from "./SyncDevice";
-import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import { useSelector } from "react-redux";
 import { PRODUCT_TYPE } from "../../constants";
 import SwitchScheduleComponent from "./scheduler_component/switch_schedule_component";
-import {
-	getDeviceTimeZone,
-	getlastSchedule_Synced,
-	setlastSchedule_Synced,
-} from "@packages/shared";
-
 // var infoLog = "[info] ";
 var Js = "Scheduler.js";
 
@@ -62,7 +60,7 @@ const Scheduler = ({ route, navigation }) => {
 	const [scheduleType, setScheduleType] = useState("");
 	const { loginState } = React.useContext(AuthContext);
 
-	const { selectedDevice } = route.params;
+	const { selectedDevice, app_id } = route.params;
 	const switchData = route?.params?.switchData || null;
 	const associative_devices = route?.params?.deviceData || null;
 	const [allDevices] = useState(associative_devices);
@@ -71,7 +69,6 @@ const Scheduler = ({ route, navigation }) => {
 	const deviceName = route?.params?.deviceName || "Device Name";
 	const deviceInstallation = route?.params?.deviceInstallation || {};
 	const devRole = route?.params?.dev_role || null;
-	const userid = allDevices?.app_id ? allDevices.app_id : 0;
 	const max_alaram =
 		allDevices.max_alaram_supported > 0 ? allDevices?.max_alaram_supported : 16;
 	const InitialDuration = 0;
@@ -248,8 +245,9 @@ const Scheduler = ({ route, navigation }) => {
 	const setSchedule_device = async () => {
 		setSyncdevice(true);
 		var scheduleTemp = scheduledata ? [...scheduledata] : [];
+		console.error("setSchedule_device scheduleTemp", JSON.stringify(scheduleTemp));
 		var schedules = scheduleTemp.filter(function (element) {
-			return element.appid == userid && element.synced == false;
+			return element.synced == false;
 		});
 		saveConsole(
 			LOG_TYPE[0],
@@ -289,10 +287,7 @@ const Scheduler = ({ route, navigation }) => {
 
 		if (data.setorquery === 1) {
 			if (data?.schedule[0]?.set_response == 1) {
-				var scheduleTemp =
-					loginState.userToken == ""
-						? await getAsyncStorage("guestScheduleConfig")
-						: await getAsyncStorage("ScheduleConfig");
+				var scheduleTemp = await getAsyncStorage("ScheduleConfig");
 				scheduleTemp = scheduleTemp[allDevices?.serial_no];
 				if (scheduleTemp) {
 					scheduleTemp.map(function (element) {
@@ -347,11 +342,11 @@ const Scheduler = ({ route, navigation }) => {
 				scheduleTemps[data.serial_no]?.length > 0 ? scheduleTemps[data.serial_no] : data.schedule;
 
 			scheduledata = scheduledata.filter(function (element) {
-				return element.appid === allDevices?.app_id;
+				return element.appid == app_id;
 			});
 
 			data.schedule.forEach(function (element) {
-				if (element?.appid !== allDevices?.app_id) {
+				if (element?.appid != app_id) {
 					scheduledata.push(element);
 				}
 			});
@@ -376,23 +371,15 @@ const Scheduler = ({ route, navigation }) => {
 	const Storetime = async () => {
 		if (scheduledata != null) {
 			try {
-				var scheduleconfig =
-					loginState.userToken == ""
-						? await getAsyncStorage("guestScheduleConfig")
-						: await getAsyncStorage("ScheduleConfig");
+				var scheduleconfig = await getAsyncStorage("ScheduleConfig");
 				scheduleconfig = scheduleconfig ? scheduleconfig : {};
 				scheduleconfig[allDevices?.serial_no] = scheduledata;
-				loginState.userToken == ""
-					? await setAsyncStorage(
-							["guestScheduleConfig"],
-							[scheduleconfig],
-							"Storetime Scheduler.android.js",
-					  )
-					: await setAsyncStorage(
-							["ScheduleConfig"],
-							[scheduleconfig],
-							"Storetime Scheduler.android.js",
-					  );
+
+				await setAsyncStorage(
+					["ScheduleConfig"],
+					[scheduleconfig],
+					"Storetime Scheduler.android.js",
+				);
 			} catch (e) {
 				saveConsole(
 					LOG_TYPE[2],
@@ -408,10 +395,7 @@ const Scheduler = ({ route, navigation }) => {
 
 	//gets the data from local storage
 	async function fetchData() {
-		var scheduleconfig =
-			loginState.userToken == ""
-				? await getAsyncStorage("guestScheduleConfig")
-				: await getAsyncStorage("ScheduleConfig");
+		var scheduleconfig = await getAsyncStorage("ScheduleConfig");
 		scheduleconfig = scheduleconfig;
 		saveConsole(
 			LOG_TYPE[0],
@@ -430,13 +414,13 @@ const Scheduler = ({ route, navigation }) => {
 			scheduleTemp.forEach(function (element, index) {
 				var time = element.selectedtime;
 				let t1 = new Date(time);
-				t1.setSeconds(10);
+				// t1.setSeconds(10);
 				t1 = Math.floor(t1.getTime() / 1000 + element.heatingduration * 60);
 
 				if (
 					element.repeat === false &&
 					t1 < Math.round(date.getTime() / 1000) &&
-					element.appid === userid
+					element.appid == app_id
 				) {
 					scheduleTemp[index].toggle = false;
 					scheduleTemp[index].enable_disable = 0;
@@ -446,7 +430,7 @@ const Scheduler = ({ route, navigation }) => {
 				if (
 					element.repeat === false &&
 					t1 < Math.round(date.getTime() / 1000) &&
-					element.appid != userid
+					element.appid != app_id
 				) {
 					scheduleTemp[index].toggle = false;
 					scheduleTemp[index].enable_disable = 0;
@@ -517,7 +501,7 @@ const Scheduler = ({ route, navigation }) => {
 
 		applyTimeToUI(hour, minute, scheduleTemp.heatingduration);
 
-		if (scheduleTemp.appid === userid) {
+		if (scheduleTemp.appid == app_id) {
 			setEdit_data(scheduleTemp);
 			setEdit_index(scheduleTemp.index);
 			setShow_edit(true);
@@ -531,7 +515,7 @@ const Scheduler = ({ route, navigation }) => {
 		saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[12] + "41", `Data: ${ind}`);
 		let scheduleTemp = scheduledata ? [...scheduledata] : [];
 		var position = scheduleTemp?.findIndex(function (ele) {
-			return ele.appid == userid && ele.index == ind && ele.id == id;
+			return ele.index == ind;
 		});
 		saveConsole(
 			LOG_TYPE[0],
@@ -569,7 +553,7 @@ const Scheduler = ({ route, navigation }) => {
 			scheduleTemp.push(data);
 		} else {
 			scheduleTemp.find((ele, indexx) => {
-				if (ele.appid == userid && index == ele.index) {
+				if (ele.appid == app_id && index == ele.index) {
 					scheduleTemp[indexx] = data;
 				}
 			});
@@ -630,12 +614,12 @@ const Scheduler = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "11",
-			`APP_ID: ${userid} 
+			`APP_ID: ${app_id} 
     MAX_ALARM: ${max_alaram} ENABLED SCHEDULES LENGTH: ${max.length} ALL_INDEX: ${allInd} 
     SCHEDULES: ${JSON.stringify(scheduleTemp)} ONCREATE: ${onCreate}`,
 		);
 
-		if (max.length < max_alaram && userid > 0) {
+		if (max.length < max_alaram && app_id > 0) {
 			var new_index = get_new_index(allInd, max_alaram);
 
 			saveConsole(
@@ -654,7 +638,7 @@ const Scheduler = ({ route, navigation }) => {
 				heatingduration: InitialDuration,
 				repeat: false,
 				weekdays: [currentday],
-				appid: userid,
+				appid: app_id,
 				toggle: true,
 				synced: false,
 				scheduleType: typeofSchedule,
@@ -663,7 +647,7 @@ const Scheduler = ({ route, navigation }) => {
 			};
 			PRODUCT_TYPE == "5" ? scheduleEdit(createdSchedule, true) : scheduleEdit(createdSchedule);
 		} else {
-			!userid > 0 &&
+			!app_id > 0 &&
 				toastShow(Globalstrings.AppIdIsNotFoundPleaseDisconnectAndConnectToYourDeviceAgain);
 			max.length >= max_alaram &&
 				DialogService.show({
@@ -746,7 +730,7 @@ const Scheduler = ({ route, navigation }) => {
 					data={edit_data}
 					scheduledata={scheduledata ? [...scheduledata] : []}
 					index={edit_index}
-					appid={userid}
+					appid={app_id}
 					save={onsaving}
 					cancel={Oncanceling}
 					todelete={handledelete}
@@ -764,7 +748,7 @@ const Scheduler = ({ route, navigation }) => {
 					buttonClick={normal_Schedule}
 					SchedulerData={scheduledata}
 					indexselected={indexselected}
-					userid={userid}
+					userid={app_id}
 					setOnCreate={setOnCreate}
 					schedule_edit={scheduleEdit}
 					setScheduleType={setScheduleType}
@@ -851,7 +835,7 @@ const Scheduler = ({ route, navigation }) => {
 											data={edit_data}
 											scheduledata={scheduledata ? [...scheduledata] : []}
 											index={edit_index}
-											appid={userid}
+											appid={app_id}
 											save={onsaving}
 											cancel={Oncanceling}
 											todelete={handledelete}
@@ -890,7 +874,7 @@ const Scheduler = ({ route, navigation }) => {
 									>
 										<YourSchedules
 											scheduledata={scheduledata}
-											userid={userid}
+											userid={app_id}
 											indexselected={indexselected}
 										/>
 
@@ -899,7 +883,7 @@ const Scheduler = ({ route, navigation }) => {
 										<ScheduleList
 											scheduledata={scheduledata}
 											indexselected={indexselected}
-											userid={userid}
+											userid={app_id}
 											setOnCreate={setOnCreate}
 											schedule_edit={scheduleEdit}
 											setScheduleType={setScheduleType}

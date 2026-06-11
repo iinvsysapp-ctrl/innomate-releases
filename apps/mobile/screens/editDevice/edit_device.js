@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect } from "react";
 import {
 	ActivityIndicator,
-	FlatList,
 	KeyboardAvoidingView,
 	Platform,
 	SafeAreaView,
+	ScrollView,
 	StyleSheet,
 	Text,
 	TextInput,
@@ -20,6 +20,7 @@ import {
 	toastShow,
 	updateDeviceData,
 	useTheme,
+	elementProps,
 } from "@packages/shared";
 import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
 import EditIconSVG from "../../assets/Svg/edit_svg";
@@ -207,7 +208,7 @@ const EditDevice = (props) => {
 				if (d._id !== deviceId) return d;
 				updatedDevice = { ...d, name: newName };
 				return updatedDevice;
-			})
+			}),
 		);
 		if (updatedDevice) {
 			dispatch(updateDeviceData(updatedDevice));
@@ -216,15 +217,19 @@ const EditDevice = (props) => {
 	};
 
 	return (
-		<SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
-			<KeyboardAvoidingView
-				style={{ flex: 1 }}
-				behavior={Platform.OS === "ios" ? "padding" : undefined}
-				keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
-			>
-				<HeaderComponent navigation={navigation} title={"Edit Name"} />
+		// ── Replace KeyboardAvoidingView + ScrollView block ──────────────────────────
 
-				{/* ── Device list ── */}
+		<SafeAreaView
+			{...elementProps("edit_device_Container")}
+			style={[styles.safeArea, { backgroundColor: theme.colors.background }]}
+		>
+			<KeyboardAvoidingView
+				style={styles.flex1} // ← must be flex:1
+				behavior={Platform.OS === "ios" ? "padding" : "height"} // ← "height" on Android
+				keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20} // ← small offset on Android
+			>
+				<HeaderComponent navigation={navigation} title="Edit Name" />
+
 				{devices.length === 0 ? (
 					<View style={styles.emptyWrapper}>
 						<Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>
@@ -232,13 +237,17 @@ const EditDevice = (props) => {
 						</Text>
 					</View>
 				) : (
-					<FlatList
-						data={devices}
-						keyExtractor={(item, idx) => item._id || idx.toString()}
+					<ScrollView
+						style={styles.flex1} // ← flex:1 so it fills remaining space
 						contentContainerStyle={styles.listContent}
 						keyboardShouldPersistTaps="handled"
-						renderItem={({ item }) => (
+						showsVerticalScrollIndicator={false}
+						automaticallyAdjustKeyboardInsets={true} // ← iOS 15+ native keyboard handling
+						scrollEventThrottle={16}
+					>
+						{devices.map((item, idx) => (
 							<DeviceRow
+								key={item._id || idx.toString()}
 								item={item}
 								isEditing={editingId === item._id}
 								onEdit={handleEdit}
@@ -247,8 +256,8 @@ const EditDevice = (props) => {
 								theme={theme}
 								isTablet={isTablet}
 							/>
-						)}
-					/>
+						))}
+					</ScrollView>
 				)}
 			</KeyboardAvoidingView>
 		</SafeAreaView>
@@ -286,6 +295,9 @@ const styles = StyleSheet.create({
 		marginTop: 2,
 	},
 	// ── List
+	list: {
+		flex: 1,
+	},
 	listContent: {
 		paddingHorizontal: wpFromPx(16),
 		paddingTop: hpFromPx(16),

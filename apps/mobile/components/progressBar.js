@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { StyleSheet, Text, View, Animated } from 'react-native';
+import { elementProps } from "@packages/shared";
 
 export const ProgressBar = ({ currentValue, height, color }) => {
   const [progressState, setProgressState] = useState(0);
@@ -20,7 +21,8 @@ export const ProgressBar = ({ currentValue, height, color }) => {
     }).start();
   }
   return (
-    <View  style={styles.container}>
+    <View
+          {...elementProps("progressBar_Container")}  style={styles.container}>
       <Animated.View
         style={{ width: progressState + "%", height: height, backgroundColor: color, borderRadius: 10 }}
       />

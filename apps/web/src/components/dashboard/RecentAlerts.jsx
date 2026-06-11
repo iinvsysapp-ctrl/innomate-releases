@@ -2,6 +2,7 @@
 
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
+import { elementProps } from "@packages/shared";
 
 const ChevronRight = () => (
 	<svg
@@ -107,6 +108,7 @@ const AlertCard = ({ alert }) => {
 
 	return (
 		<div
+			{...elementProps("RecentAlerts_Container")}
 			className={`rounded-2xl p-4`}
 			style={{
 				backgroundColor: theme.colors[alert.cardBg],
@@ -181,6 +183,7 @@ const AlertCard = ({ alert }) => {
 							</span>
 						) : (
 							<button
+								{...elementProps("RecentAlerts_Button1")}
 								style={{ backgroundColor: theme.colors.primaryBrand }}
 								className="text-[11px] font-semibold text-white px-3 py-1 rounded-[36px] transition-colors"
 							>

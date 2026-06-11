@@ -1,6 +1,6 @@
 // components/dashboard/DeviceMonitoring/DeviceMonitoring.jsx
 
-import { TimerIcon, useTheme, WarningIcon, WaveIcon } from "@packages/shared";
+import { TimerIcon, useTheme, WarningIcon, WaveIcon, elementProps } from "@packages/shared";
 import { FONT } from "../../config/fontConfig";
 
 const ChevronRight = () => (
@@ -107,7 +107,11 @@ const DeviceMonitoring = () => {
 	const { theme } = useTheme();
 
 	return (
-		<div className="rounded-2xl p-4 sm:p-5 mb-5" style={{ backgroundColor: theme.colors.card1 }}>
+		<div
+			className="rounded-2xl p-4 sm:p-5 mb-5"
+			style={{ backgroundColor: theme.colors.card1 }}
+			{...elementProps("DeviceMonitoring_Container")}
+		>
 			{/* Header */}
 			<div className="flex items-start justify-between mb-4">
 				<div>
@@ -122,10 +126,9 @@ const DeviceMonitoring = () => {
 					</p>
 				</div>
 				<span
-					className={`text-[10px]  font-semibold px-2.5 py-1 rounded-full border 
-						text-[#C8922A] 
-					}`}
-					style={{ border: `1px solid ${theme.colors.primaryBrand}` }}
+					style={{ color: theme.colors.primaryBrand }}
+					className="flex items-center gap-1 cursor-pointer text-[12px] font-medium hover:opacity-80 flex-shrink-0 ml-3"
+					{...elementProps("DeviceMonitoring_ViewMoreButton")}
 				>
 					Coming Soon
 				</span>

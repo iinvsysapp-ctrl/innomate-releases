@@ -1,18 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MonthDropdown from "./monthDropdown";
 import { useTheme } from "@innomate/theme";
-import {
-	displayValue,
-	InfoIcon,
-	refreshAnalytics,
-	setAnalyticsCard,
-	appEventEmitter,
-	ThunderIcon,
-	TIMER_DURATION,
-	WaterIcon,
-	WATER,
-	ENERGY,
-} from "@packages/shared";
+import { displayValue, InfoIcon, refreshAnalytics, setAnalyticsCard, appEventEmitter, ThunderIcon, TIMER_DURATION, WaterIcon, WATER, ENERGY, elementProps } from "@packages/shared";
 import { useDispatch, useSelector } from "react-redux";
 
 const GREEN_COLOR = "#49C240";
@@ -245,6 +234,7 @@ const SummaryCard = ({
 								: "Active Duration"}
 					</span>
 					<button
+						{...elementProps("SummarCard_InfoModel_Button")}
 						onClick={handleInfoModel}
 						style={{
 							background: "none",
@@ -299,6 +289,7 @@ const SummaryCard = ({
 							<span style={{ fontSize: 11, color: txtM }}>Next refresh in: {fmt(refreshTimer)}</span>
 						) : !updateStatus ? (
 							<button
+								{...elementProps("SummarCard_Refresh_Button")}
 								onClick={handleRefresh}
 								style={{
 									display: "flex",

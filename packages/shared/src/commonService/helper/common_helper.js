@@ -1,23 +1,30 @@
 import { last_schedule_updated_check } from "../../scheduler_module";
+import { last_sync_timeStamp_cal } from "../../statistics_module";
 import { apiService } from "../apiService";
 import appEventEmitter from "../appEventEmitter";
 import { saveConsole } from "../applicationLog";
 import {
 	CONSOLE_MODE,
 	DEFAULT_LIGHT_DIMMER,
+	DEVICE_TYPE,
+	ENERGY_ID_PARAM,
 	LIGHT_DIMMER,
 	LOG_TYPE,
 	MODULE_NUMBER,
+	SWITCH_TYPE,
+	THREEPHASE_ENRGY_ID_PARAM,
 } from "../commonConfiguration/commonConstants";
+import { DialogService } from "../commonDialogService";
 import {
 	getAllDeviceList,
 	getFactoryDefault,
 	getScreenInitalize,
+	getSettingsInfo,
 	getSwitchesDetails_Temp,
 	setAllDevicesList,
-	setQueryDimmerControlValue,
 	setSwitchesDetails_Temp,
 	setTempPanel_Info,
+	setThermoSettingsPayload,
 } from "../commonPojo";
 import { socketioEmit_Events } from "../communicationModule";
 import { sendSocketIOMessage } from "../messageTransfer/sendSocketIOMessage";
@@ -42,7 +49,9 @@ import {
 	set_current_device_status,
 	volPowCurSetMsg,
 	queryThermoSettings,
+	offline_msg_info_json,
 	panelSetMsg,
+	queryPeriodic,
 } from "./functionJson";
 
 var LoaderSettimeoutObject = {};
@@ -138,7 +147,23 @@ class Notification_ReAckowledge {
 
 	async notification_reAck(params, serial_no) {
 		const { frame, data, trancact } = await set_current_device_status(params);
-		sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 46, trancact, data);
+		const isReactNative =
+			typeof navigator !== "undefined" && navigator.product === "ReactNative";
+		if (isReactNative) {
+			appEventEmitter.emit(
+				"SendBLEMessage",
+				frame,
+				serial_no,
+				undefined,
+				undefined,
+				undefined,
+				46,
+				trancact,
+				data,
+			);
+		} else {
+			sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 46, trancact, data);
+		}
 	}
 }
 
@@ -220,65 +245,39 @@ const deviceLoadingControl_Panel = async (
 const Periodic_SetMsg = async (panel_info, serial_no, productId) => {
 	try {
 		const relay_rating = panel_info?.relay_current_rating_relay_1;
-
-		if (relay_rating) {
-			if (productId == "9") {
-				let { frame, data, trancact } = await volPowCurSetMsg(relay_rating);
-				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
-			}
-			let { frame, data, trancact } = await PeriodicSetMsg(relay_rating, productId);
+		if (productId == "9") {
+			let { frame, data, trancact } = await volPowCurSetMsg(relay_rating);
 			sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
 		} else {
-			saveConsole(
-				`Skipping sendMessage: Missing threshold values for relay_rating ${relay_rating}`,
-				data,
-				"",
-				"",
-			);
+			if (relay_rating) {
+				let { frame, data, trancact } = await PeriodicSetMsg(relay_rating, productId);
+				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
+			} else {
+				saveConsole(
+					`Skipping sendMessage: Missing threshold values for relay_rating ${relay_rating}`,
+					"",
+					"",
+					"",
+				);
+			}
 		}
 	} catch (e) {
-		saveConsole("ERROR IN SENDING MSG 49", e, "", "");
+		saveConsole("ERROR IN SENDING MSG 49", JSON.stringify(e), "", "");
 	}
 };
+
 const dimerControlUpdateFromDevice = (data) => {
-	// const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
-	// const settings_Switches = { ...prevSettingInfo?.settings_Switches };
+	saveConsole("dimmer control update from device", JSON.stringify(data));
+	let associative_devices = getAllDeviceList() || [];
 
-	// const serialNo = data.serial_no;
-	// const relayId = String(data.rly_id); // ensure same type
-
-	// if (!settings_Switches?.[serialNo]) return;
-
-	// settings_Switches[serialNo] = {
-	// 	...settings_Switches[serialNo],
-	// 	switches: settings_Switches[serialNo]?.switches.map((switchItem) =>
-	// 		switchItem.switch_id == relayId && switchItem?.is_dimmer_supported
-	// 			? {
-	// 					...switchItem,
-	// 					current_level: data?.current_level,
-	// 			  }
-	// 			: switchItem,
-	// 	),
-	// };
-
-	// store.dispatch(settingInfoUpdate(settings_Switches));
-	// setQueryDimmerControlValue(data);
-
-	// const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
-	// const settings_Switches = { ...prevSettingInfo?.settings_Switches };
-
-	const serialNo = data.serial_no;
-	const relayId = String(data.rly_id); // ensure same type
-
-	// const prevDevice = settings_Switches?.[serialNo];
-	// if (!prevDevice) return;
+	let index = associative_devices?.findIndex(
+		(asso_device) => asso_device?.serial_no == data?.serial_no,
+	);
+	const serialNo = data?.serial_no;
+	const relayId = String(data?.rly_id);
 	const deviceDetails_editedData = {
 		current_level: data?.current_level,
 	};
-
-	// const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
-	// 	sw.switch_id == relayId ? { ...sw, ...deviceDetails_editedData } : sw,
-	// );
 
 	let updateData = {
 		serial_no: serialNo,
@@ -286,30 +285,51 @@ const dimerControlUpdateFromDevice = (data) => {
 		settings: { ...deviceDetails_editedData },
 	};
 
-	store.dispatch(updateDeviceSettings(updateData));
-	setQueryDimmerControlValue(data);
+	if (associative_devices[index]?.app_id != data?.app_id) {
+		store.dispatch(updateDeviceSettings(updateData));
+	}
+	if (data?.qry_not == 0) {
+		apiService({
+			url: "users/dimmer_controller_update",
+			data: {
+				device_id: associative_devices[index]?.device_Id,
+				switch_id: relayId,
+				is_dimmer_supported: true,
+				current_level: data?.current_level,
+			},
+		});
+	}
 };
+
+/**
+ *
+ * @param {*} panelInfo
+ * @param {*} item
+ * @param {*} index
+ * @returns 0 | 1 | 2 | 3
+ */
+const getEnrgId = (panelInfo, item, index) => {
+	const { no_pwr_src_support, no_inv_pwr_src_support, src_rly } = panelInfo;
+
+	if (panelInfo?.node_type === 0) {
+		const support = src_rly.includes(Number(item.switch_id))
+			? no_pwr_src_support
+			: no_inv_pwr_src_support;
+		return (support?.[0] ?? 0) + "";
+	}
+
+	const len = no_pwr_src_support?.length ?? 0;
+	if (len === 0) return "0";
+	return (no_pwr_src_support[len === 1 ? 0 : index] ?? 0) + "";
+};
+
 const PanelInfoUpdate = async (panelDetails) => {
-	console.log("PanelInfoUpdate called with panelDetails:", panelDetails);
 	let pairedSerialNo = getFactoryDefault();
 	if (pairedSerialNo?.serial_no == panelDetails?.serialNo) {
-		setTempPanel_Info(panelDetails);
 		appEventEmitter.emit("panel_info", panelDetails);
-		if (pairedSerialNo?.hardware_type == "9") {
-			const { frame, data, trancact } = await queryThermoSettings();
-			sendSocketIOMessage(
-				frame,
-				panelDetails?.serialNo,
-				undefined,
-				undefined,
-				undefined,
-				84,
-				trancact,
-				data,
-			);
-			// await panelSetMsg(1);
-		}
-		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, pairedSerialNo?.product_Id);
+		setTempPanel_Info(panelDetails);
+
+		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, pairedSerialNo?.hardware_type);
 	}
 
 	if (!getScreenInitalize()) {
@@ -350,11 +370,6 @@ const PanelInfoUpdate = async (panelDetails) => {
 							: {}),
 					}));
 
-					let energy_Array = [
-						...(panelInfo?.no_pwr_src_support ?? 0),
-						...(panelInfo?.no_inv_pwr_src_support ?? 0),
-					];
-
 					const enrichedDevices = Switchdata?.map((item, index) => ({
 						...item,
 						timer_dur: item?.timer_dur ? item?.timer_dur : 0,
@@ -362,7 +377,7 @@ const PanelInfoUpdate = async (panelDetails) => {
 
 						switch_name: item?.switch_name?.trim()
 							? switchesState.switches[index].switch_name
-							: `Switch_${index + 1}`,
+							: `Switch ${index + 1}`,
 
 						switch_type: item?.switch_type?.trim()
 							? switchesState.switches[index].switch_type
@@ -372,21 +387,12 @@ const PanelInfoUpdate = async (panelDetails) => {
 							? switchesState.switches[index].switch_image
 							: "others.webp",
 
-						enrg_id:
-							panelInfo?.node_type == 1
-								? energy_Array[0] + "" || "0"
-								: panelInfo?.node_type == 0
-									? panelDetails.src_rly.includes(Number(item.switch_id))
-										? panelDetails.no_pwr_src_support[0] + ""
-										: (panelDetails.no_inv_pwr_src_support[0] = "")
-									: panelInfo?.node_type == 2
-										? panelDetails?.no_pwr_src_support[0] + ""
-										: "1",
+						enrg_id: getEnrgId(panelInfo, item, index),
 					}));
 
 					let switchesInfo = {
 						switches: enrichedDevices,
-						node_type: String(panelInfo?.node_type || ""), //single node or double
+						node_type: String(panelInfo?.node_type ?? ""), //single node or double
 					};
 
 					// let previousAllData = store.getState().deviceDetails_state?.panel_info;
@@ -413,6 +419,54 @@ const PanelInfoUpdate = async (panelDetails) => {
 	}
 };
 
+export const SimStatusHandler = (simStatus) => {
+	// EventEmitter.off("SIM_Status_Update", SimStatusHandler);
+	safeResolve(true); // Clear timeout before showing dialog
+
+	DialogService.hide(); // Hide the loading spinner
+
+	if (simStatus?.sim_exists) {
+		// SIM present and authenticated
+		DialogService.show({
+			model: 3,
+			title: "SIM Authentication Successful",
+			desc: "Your device SIM has been verified. Proceeding with configuration.",
+			but2Text: "OK",
+			but2Func: () => {
+				DialogService.hide();
+				navigateToDeviceConfiguration(receiveddata);
+			},
+		});
+	} else {
+		// No SIM detected — user can add later
+		DialogService.show({
+			model: 3,
+			title: "SIM Not Detected",
+			desc: "No SIM was found in your device. You can configure it later from device settings.",
+			but2Text: "Continue",
+			but2Func: () => {
+				DialogService.hide();
+				navigateToDeviceConfiguration(receiveddata);
+			},
+		});
+	}
+};
+
+/**
+ * @description Handles the instant on/off status update for devices, manages associated device state changes, and displays toast messages based on device and app status.
+ *
+ * @param {Object} data - Data object containing device information.
+ * @param {string} data.serial_no - The serial number of the device.
+ * @param {number} data.relay_status - Status of the relay, where 1 indicates "on" and 0 indicates "off".
+ * @param {number} data.state - Represents the state for various operations:
+ *   - 1: App on/off
+ *   - 2: Device on/off
+ *   - 3: Schedule on/off
+ * @param {number} data.app_id - Application ID associated with the device.
+ * @param {boolean} [data.response_sts] - Optional status to indicate response for device loading control.
+ * @copyright Last modified 06/11/2024.
+ * @returns {void} - Updates device state, displays status messages, and controls loader state.
+ */
 const instantonoffstatusFunc = async (data) => {
 	try {
 		saveConsole(
@@ -496,7 +550,6 @@ const instantonoffstatusFunc = async (data) => {
 				const connectivity =
 					store.getState().deviceStatus_state.connection[associative_devices[index]?.serial_no]
 						?.connection;
-
 				if (associative_devices[index]?.product_id == "5") {
 					Object.keys(data.state).forEach((key) => {
 						const stateValue = data.state[key];
@@ -508,21 +561,21 @@ const instantonoffstatusFunc = async (data) => {
 						if (stateValue === 1 && data?.app_id !== associative_devices[index].app_id) {
 							data?.relay_status.includes(Number(key))
 								? toastShow(
-										`${associative_devices[index].name}-${relay_name} turned ON via App button`,
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonON}`,
 										"success",
 									)
 								: toastShow(
-										`${associative_devices[index].name}-${relay_name} turned OFF via App button`,
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonOFF}`,
 										"success",
 									);
 						} else if (stateValue === 2) {
 							data?.relay_status.includes(Number(key))
 								? toastShow(
-										`${associative_devices[index].name}-${relay_name} turned ON via physical button`,
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonON}`,
 										"success",
 									)
 								: toastShow(
-										`${associative_devices[index].name}-${relay_name} turned OFF via physical button`,
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonOFF}`,
 										"success",
 									);
 
@@ -530,11 +583,11 @@ const instantonoffstatusFunc = async (data) => {
 						} else if (stateValue === 3 && connectivity) {
 							data?.relay_status.includes(Number(key))
 								? toastShow(
-										`${associative_devices[index].name}-${relay_name} turned ON as per schedule`,
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleON}`,
 										"success",
 									)
 								: toastShow(
-										`${associative_devices[index].name}-${relay_name} turned OFF as per schedule`,
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`,
 										"success",
 									);
 						} else if (stateValue === 18 && connectivity) {
@@ -551,6 +604,7 @@ const instantonoffstatusFunc = async (data) => {
 							data?.relay_status.includes(Number(key))
 								? toastShow(
 										`${associative_devices[index].name}-${relay_name} Motor started: low water level detected.`,
+										"success",
 									)
 								: toastShow(
 										`${associative_devices[index].name}-${relay_name} Tank is full. Motor turned off.`,
@@ -566,28 +620,38 @@ const instantonoffstatusFunc = async (data) => {
 						serial_no,
 					);
 				} else {
+					let relay_name = switchData?.switches[0]?.switch_name;
+					relay_name = relay_name ?? "Switch";
 					if (data?.state === 1 && data?.app_id !== associative_devices[index].app_id) {
 						data?.relay_status === 1
-							? toastShow(`${associative_devices[index].name}-${relay_name} turned ON via App button`)
+							? toastShow(
+									`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonON}`,
+									"success",
+								)
 							: toastShow(
 									`${associative_devices[index].name}-${relay_name} turned OFF via App button`,
+									"success",
 								);
 					} else if (data?.state == 2) {
 						data?.relay_status === 1
 							? toastShow(
 									`${associative_devices[index].name}-${relay_name} turned ON via physical button`,
+									"success",
 								)
 							: toastShow(
 									`${associative_devices[index].name}-${relay_name} turned OFF via physical button`,
+									"success",
 								);
 						// isAutoTemp_Check_Disabled(associative_devices, index, deviceStateUpdate);
-					} else if (data?.state == 3 && connectivity) {
+					} else if (data?.state == 3) {
 						data?.relay_status === 1
 							? toastShow(
 									`${associative_devices[index].name}-${relay_name} turned ON as per schedule`,
+									"success",
 								)
 							: toastShow(
 									`${associative_devices[index].name}-${relay_name} turned OFF as per schedule`,
+									"success",
 								);
 					} else {
 						saveConsole("relay_status state ===> ", data?.state);
@@ -608,12 +672,6 @@ const onOff_Function1 = async (
 	current_level,
 	percent_type,
 ) => {
-	console.error(
-		"onoffffffffffffff",
-		JSON.stringify(assosciate_devices),
-		JSON.stringify(switchId),
-		JSON.stringify(onoffValue),
-	);
 	const connectivity =
 		store.getState().deviceStatus_state.connection[assosciate_devices?.serial_no]?.connection ||
 		false;
@@ -694,7 +752,6 @@ const createNotify = async (data) => {
 			settings: { float_status: data.sens_err_status == 3 ? true : false },
 		};
 		store.dispatch(updateDeviceSettings(floatSettings));
-		console.error(data, "createNotify===============>", floatSettings);
 	}
 	const [
 		allDevices,
@@ -817,7 +874,13 @@ const Device_power_on1 = async (data) => {
 
 	if (data.time_resync_req) {
 		var { frame } = await time_sync_request(0, data, 0);
-		sendSocketIOMessage(frame, data.serial_no, data?.interFace, "", "", 17);
+		const isReactNative =
+			typeof navigator !== "undefined" && navigator.product === "ReactNative";
+		if (isReactNative) {
+			appEventEmitter.emit("SendBLEMessage", frame, data.serial_no, data?.interFace, "", "", 17);
+		} else {
+			sendSocketIOMessage(frame, data.serial_no, data?.interFace, "", "", 17);
+		}
 	}
 };
 
@@ -830,10 +893,8 @@ const PARAM_ID_MAP = {
 	eco_mode_sts: 5,
 	sleep_mode_sts: 6,
 	low_temp_protect_sts: 7,
-	fan_post_run_sts: 8,
-	auto_fan_sts: 9,
-	display_temp_sel_sts: 10,
-	button_lock_sts: 11,
+	display_temp_sel_sts: 8,
+	button_lock_sts: 9,
 };
 
 const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
@@ -843,36 +904,55 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 		MODULE_NUMBER[19] + "102",
 		`Device settings response recieved to app from device ${JSON.stringify(incommingData)}`,
 	);
-	console.warn("set_query", JSON.stringify(set_query));
 	if (set_query) {
 		const activeKeys = Object.keys(incommingData).filter(
 			(key) => incommingData[key] == "1" || incommingData[key] === true,
 		);
-		console.warn("activeeeeeeeeee", JSON.stringify(activeKeys));
-		activeKeys.forEach((key) => {
-			const paramId = PARAM_ID_MAP[key];
-			console.warn("parama,,,,,,,", JSON.stringify(paramId));
-			if (paramId !== undefined) {
-				store.dispatch(
-					updatePendingSetting({
-						paramId,
-						status: "success",
-					}),
-				);
+
+		try {
+			if (activeKeys.length > 0) {
+				const settingsInfo = getSettingsInfo();
+				const hasValue = settingsInfo.value !== undefined;
+				const hasToggle = settingsInfo?.toggle !== undefined;
+				const setting_value =
+					hasValue && hasToggle
+						? { value: settingsInfo.value, status: settingsInfo.toggle }
+						: hasValue
+							? settingsInfo.value
+							: settingsInfo.toggle;
+
+				let payload = {
+					device_id: settingsInfo?.deviceId,
+					setting_key: settingsInfo.key,
+					switch_id: 1,
+					setting_value: setting_value,
+				};
+
+				const response = await apiService({
+					url: "devices/update-thermo-info",
+					data: payload,
+				});
+				if (response?.status >= 200 && response?.status <= 299) {
+					let updateData = {
+						serial_no: incommingData?.serial_no,
+						relayId: 1,
+						settings: {
+							[settingsInfo.key]: setting_value,
+						},
+					};
+					store.dispatch(updateDeviceSettings(updateData));
+					if (settingsInfo.paramId == 2) {
+						toastShow("Temperature updated successfully", "success");
+					}
+				}
 			}
-		});
+		} catch (err) {
+			console.error("Update failed:", JSON.stringify(err));
+		}
 	} else {
 		try {
-			let associative_devices = getAllDeviceList();
-			associative_devices = associative_devices ? associative_devices : [];
-
-			let device = associative_devices?.find(
-				(element) => element.serial_no == incommingData?.serial_no,
-			);
-
-			let deviceId = device?._id;
 			let apiPayload = {
-				device_id: deviceId,
+				serial_no: incommingData?.serial_no,
 				switch_id: 1,
 				setting_key: [],
 				setting_value: [],
@@ -898,8 +978,6 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 				cooling_valve_sts: "cooling_valve_sts",
 				eco_mode_sts: "eco_mode_sts",
 				sleep_mode_sts: "sleep_mode_sts",
-				fan_post_run_sts: "fan_post_run_sts",
-				auto_fan_sts: "auto_fan_sts",
 				display_temp_sel_sts: "display_temp_sel_sts",
 			};
 
@@ -924,16 +1002,17 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 
 			store.dispatch(updateDeviceSettings(updateData));
 
-			console.log("Final API Payload for 84:", JSON.stringify(apiPayload));
 			let payload = {
 				url: "devices/update-batch-thermo-info",
 				data: apiPayload,
 			};
-
-			const response = await apiService(payload);
-			console.log("84 query or Response api update", JSON.stringify(response));
+			if (getScreenInitalize()) {
+				setThermoSettingsPayload(payload);
+			} else {
+				apiService(payload);
+			}
 		} catch (e) {
-			console.error("🔥 error in query 84:", e);
+			console.error("error in query 84:", e);
 			console.error("stack:", e?.stack);
 		}
 	}
@@ -1002,13 +1081,183 @@ const settingsUpdateFromDevice = (deviceData, dispatch) => {
 			// 	timezone: data?.timezone || timeZoneData?.timezone,
 			// });
 			dispatch(updateMultipleDeviceSettings(settingsList));
-			console.error("panelInfoList==================>", JSON.stringify(panelInfoList));
 			setSwitchesDetails_Temp(dataArray);
 			dispatch(setPanelInfo(panelInfoList));
 		}
 	}
 };
 
+const panelSettingsUpdate1 = async (data) => {
+	if (data?.serial_no) {
+		let prevSettingInfo = store.getState().settings_state.settings_data[data?.serial_no];
+		let settings_Switches = JSON.parse(JSON.stringify(prevSettingInfo || {}));
+		let listOfSwitches = getSwitchesDetails_Temp(data?.serial_no);
+		let voltage_settings = {
+			low_volt_thrs:
+				data?.low_volt_thrs !== undefined
+					? data?.low_volt_thrs
+					: (prevSettingInfo?.low_volt_thrs ?? "160"),
+			high_volt_thrsh:
+				data?.high_volt_thrsh !== undefined
+					? data.high_volt_thrsh
+					: (prevSettingInfo?.high_volt_thrsh ?? "275"),
+			enable_low_volt:
+				data?.enable_low_volt !== undefined
+					? data.enable_low_volt
+					: (prevSettingInfo?.enable_low_volt ?? 0),
+			enable_high_volt:
+				data?.enable_high_volt !== undefined
+					? data.enable_high_volt
+					: (prevSettingInfo?.enable_high_volt ?? 0),
+			periodic_on_off: listOfSwitches?.periodic_on_off || false,
+		};
+
+		if (listOfSwitches && listOfSwitches?.switches?.length) {
+			settings_Switches = { ...voltage_settings };
+			const manualLockSwitchNumbers = Array.isArray(data?.manual_lock)
+				? data.manual_lock.map((value) => Number(value)).filter((value) => Number.isFinite(value))
+				: [];
+
+			listOfSwitches?.switches.forEach((ele, index) => {
+				const {
+					switch_name,
+					switch_type,
+					switch_image,
+					src_name,
+					enrg_id,
+					is_dimmer_supported,
+					switch_id,
+					...rest
+				} = ele;
+				const prevRelaySettings = prevSettingInfo?.[switch_id] ?? {};
+
+				settings_Switches[ele?.switch_id] = {
+					...rest,
+					timer_dur: ele?.timer_dur || 0,
+					set_timer: ele?.set_timer || false,
+					lock_on: manualLockSwitchNumbers.includes(index + 1),
+					app_switch_lock:
+						ele?.app_switch_lock !== undefined
+							? ele.app_switch_lock
+							: (prevRelaySettings.app_switch_lock ?? false),
+				};
+				//node type == 2 means force the energy id config same for all
+			});
+
+			let updateData = {
+				serial_no: data?.serial_no,
+				settings: settings_Switches,
+			};
+
+			store.dispatch(updateDeviceSettings(updateData));
+		}
+	}
+};
+
+const offline_index_sync_wait1 = async (data1) => {
+	try {
+		// remove unwanted loginState usage
+		const allDevices = await getAllDeviceList();
+		var index = allDevices?.findIndex(function (element) {
+			return element.serial_no === data1.serialNo;
+		});
+		if (index != -1) {
+			var final_last_synced_time_stamp = await last_sync_timeStamp_cal(data1.serialNo);
+			saveConsole(
+				"final_last_synced_time_stamp======================>",
+				final_last_synced_time_stamp,
+			);
+			var { data, frame, trancact } = await offline_msg_info_json(
+				final_last_synced_time_stamp,
+				data1?.instantUpdate ? 1 : 0,
+			);
+
+			const isReactNative =
+				typeof navigator !== "undefined" && navigator.product === "ReactNative";
+			if (isReactNative) {
+				appEventEmitter.emit(
+					"SendBLEMessage",
+					frame,
+					allDevices[index].serial_no,
+					undefined,
+					undefined,
+					undefined,
+					26,
+					trancact,
+					data,
+				);
+			} else {
+				sendSocketIOMessage(
+					frame,
+					allDevices[index].serial_no,
+					undefined,
+					undefined,
+					undefined,
+					26,
+					trancact,
+					data,
+				);
+			}
+		}
+	} catch (e) {
+		saveConsole(
+			LOG_TYPE[2],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[6] + "66",
+			`Error : Error sending the last session time stamp :  ${JSON.stringify(e)}`,
+		);
+	}
+};
+
+/**
+ * Filters switch types based on required switch type(s)
+ * @param {Array} allSwitches - All available switch type objects
+ * @param {string|string[]|null|undefined} requiredSwitchType - Single or multiple switch types to filter by
+ * @returns {Array} - Filtered array with matched switches or all switches if no match
+ */
+const getFilteredSwitchType = (allSwitches = [], requiredTypes) => {
+	if (!Array.isArray(allSwitches) || !allSwitches.length) return [];
+	if (!requiredTypes?.length) return allSwitches;
+
+	const typeSet = new Set(requiredTypes);
+	const matched = allSwitches.filter(({ switch_type }) => typeSet.has(switch_type));
+
+	return matched.length ? matched : allSwitches;
+};
+
+const SWITCH_TYPE_MAP = {
+	[DEVICE_TYPE.DIMMER]: [SWITCH_TYPE.LIGHT_DIMMER, SWITCH_TYPE.FAN_CONTROL],
+	[DEVICE_TYPE.SMAMP_MAX]: [SWITCH_TYPE.SMAMPMAX],
+	[DEVICE_TYPE.SMAZER]: [SWITCH_TYPE.SMAZER],
+	[DEVICE_TYPE.SZEPHYR]: [SWITCH_TYPE.SZEPHYR],
+	[DEVICE_TYPE.IR_SENSOR]: [SWITCH_TYPE.IR_TELEVISION, SWITCH_TYPE.IR_AIR_CONDITIONER],
+	[DEVICE_TYPE.MOTION_SENSOR]: [SWITCH_TYPE.MOTION_SENSOR],
+	[DEVICE_TYPE.MULTI_SENSOR]: [SWITCH_TYPE.MULTI_SENSOR],
+	[DEVICE_TYPE.WATER_SENSOR]: [SWITCH_TYPE.WATER_LEVEL],
+};
+
+const getRequiredSwitchTypes = (type) => SWITCH_TYPE_MAP[type] ?? null;
+
+const queryMetricsData = async (enrg_id, serial_no, node_type = 1, productId) => {
+	try {
+		let enrg_desired_ID =
+			productId == "6" || productId == "1"
+				? 1
+				: node_type == 4
+					? THREEPHASE_ENRGY_ID_PARAM[enrg_id] || THREEPHASE_ENRGY_ID_PARAM[1]
+					: ENERGY_ID_PARAM[enrg_id] || ENERGY_ID_PARAM[0];
+		const { frame, trancact, data } = await queryPeriodic(enrg_desired_ID, productId);
+
+		sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 47, trancact, data);
+	} catch (error) {
+		saveConsole(
+			"queryMetricsData Error",
+			{ enrg_id, serial_no, node_type, error: error },
+			"",
+			"",
+		);
+	}
+};
 export {
 	PanelInfoUpdate,
 	deviceLoadingControl_Panel,
@@ -1020,4 +1269,10 @@ export {
 	Device_power_on1,
 	dimerControlUpdateFromDevice,
 	deviceSettingsUpdate,
+	getEnrgId,
+	panelSettingsUpdate1,
+	offline_index_sync_wait1,
+	getFilteredSwitchType,
+	getRequiredSwitchTypes,
+	queryMetricsData,
 };

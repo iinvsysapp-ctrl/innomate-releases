@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { PixelRatio, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useTheme } from "@innomate/theme";
-import { ArrowIcon, toBadge } from "@packages/shared";
+import { ArrowIcon, toBadge, elementProps } from "@packages/shared";
 
 const BASE = -15;
 const DASH_W = 20;
@@ -17,6 +17,7 @@ function NodeCheckbox({ checked, indeterminate, onChange, primaryBrand }) {
 
 	return (
 		<TouchableOpacity
+			{...elementProps("TreeNodeRow_Button1")}
 			onPress={() => onChange(!checked)}
 			activeOpacity={0.7}
 			style={[
@@ -29,7 +30,7 @@ function NodeCheckbox({ checked, indeterminate, onChange, primaryBrand }) {
 			hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
 		>
 			{checked && !indeterminate && (
-				<View style={styles.checkmarkWrap}>
+				<View {...elementProps("TreeNodeRow_Container")} style={styles.checkmarkWrap}>
 					<View style={[styles.checkmarkShort, { backgroundColor: "#fff" }]} />
 					<View style={[styles.checkmarkLong, { backgroundColor: "#fff" }]} />
 				</View>
@@ -74,7 +75,7 @@ export default function TreeNodeRow({
 				<View
 					style={[
 						styles.connectorLine,
-						{ left: connectorLeft, top: ROW_MID, backgroundColor: theme.colors.divider1 },
+						{ left: connectorLeft, top: ROW_MID + 20, backgroundColor: theme.colors.divider1 },
 					]}
 				/>
 			)}
@@ -91,6 +92,7 @@ export default function TreeNodeRow({
 
 					{hasChildren ? (
 						<TouchableOpacity
+							{...elementProps("TreeNodeRow_ToggleExpand_Button")}
 							onPress={onToggleExpand}
 							style={styles.chevronBtn}
 							hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
@@ -112,7 +114,7 @@ export default function TreeNodeRow({
 						style={[
 							styles.avatarBadge,
 							{
-								backgroundColor: isSelectedRow ? theme.colors.primaryBrand : theme.colors.primaryBrand,
+								backgroundColor: isSelectedRow ? theme.colors.primaryBrand : theme.colors.primaryHover,
 							},
 						]}
 					>
@@ -200,10 +202,14 @@ function GroupHeading({ connectorLeft, heading, count, primaryBrand, theme }) {
 	return (
 		<View style={[styles.groupHeadingRow, { paddingLeft: connectorLeft }]}>
 			<View style={[styles.headingLineShort, { backgroundColor: theme.colors.divider1 }]} />
+
 			<View style={[styles.headingBadge, { backgroundColor: "#FFF5E3" }]}>
+				<Text style={[styles.headingBadgeText, { color: primaryBrand }]}>{heading}</Text>
+				<View style={styles.dotContainer}>
+					<View style={[styles.dotCircle, { backgroundColor: theme.colors.primaryBrand }]} />
+				</View>
 				<Text style={[styles.headingBadgeText, { color: primaryBrand }]}>
-					{heading}
-					{typeof count === "number" ? ` · ${count}` : ""}
+					{typeof count === "number" ? count : ""}
 				</Text>
 			</View>
 			<View style={[styles.headingLineFull, { backgroundColor: theme.colors.divider1 }]} />
@@ -354,11 +360,13 @@ const styles = StyleSheet.create({
 	},
 	headingLineShort: {
 		height: STROKE_2,
-		width: 130,
+		width: 100,
 		flexShrink: 0,
 		backgroundColor: "#e7e5e4",
 	},
 	headingBadge: {
+		flexDirection: "row",
+		alignItems: "center",
 		paddingHorizontal: 10,
 		paddingVertical: 3,
 		borderRadius: 999,
@@ -382,5 +390,15 @@ const styles = StyleSheet.create({
 		paddingVertical: 8,
 		fontSize: 12,
 		color: "#78716c",
+	},
+	dotCircle: {
+		width: 3,
+		height: 3,
+		borderRadius: 2,
+	},
+	dotContainer: {
+		width: 14,
+		alignItems: "center",
+		justifyContent: "center",
 	},
 });

@@ -9,7 +9,7 @@ import {
   CartesianGrid,
 } from "recharts";
 
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
 import { FONT } from "../../config/fontConfig";
 
 
@@ -91,6 +91,7 @@ const HourlyEnergyConsumption = () => {
 
   return (
     <div
+      {...elementProps("HourlyEnergyConsumption_Container")}
       className="rounded-2xl p-5 shadow-sm"
       style={{ backgroundColor: theme.colors.card1 }}
     >
@@ -110,6 +111,7 @@ const HourlyEnergyConsumption = () => {
           
           {/* VIEW DROPDOWN */}
           <select
+          	{...elementProps("EnergyConsumptionChart_Select")}
             value={view}
             onChange={(e) => setView(e.target.value)}
             className="px-2 py-1 rounded-md text-[11px]"
@@ -128,6 +130,7 @@ const HourlyEnergyConsumption = () => {
             {["today", "yesterday", "7day"].map((item) => (
               <button
                 key={item}
+                {...elementProps(`HourlyEnergyConsumption_RangeButton_${item}`)}
                 onClick={() => setRange(item)}
                 className="px-3 py-1 rounded-full text-[11px]"
                 style={{

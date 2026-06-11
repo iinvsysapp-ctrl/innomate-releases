@@ -1,6 +1,7 @@
 import { useTheme } from "@innomate/theme";
 import ScrollDrum from "./ScrollDrum";
 import { FONT } from "../../config/fontConfig";
+import { elementProps } from "@packages/shared";
 
 const TimePicker = ({
 	label,
@@ -20,7 +21,8 @@ const TimePicker = ({
 	const drumGap = compact ? 2 : 4; // ← key: more gap on desktop
 
 	return (
-		<div className="flex flex-col gap-2 items-start">
+		<div
+          {...elementProps("TimePicker_Container")} className="flex flex-col gap-2 items-start">
 			<span
 				className="font-bold text-left"
 				style={{ color: theme.colors.text, fontSize: FONT.BASE }}

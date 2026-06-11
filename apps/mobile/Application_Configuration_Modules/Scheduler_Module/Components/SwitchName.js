@@ -7,6 +7,8 @@ import { useResponsive } from "../scheduler_component/config";
 import { FONT_FAMILY_REGULAR } from "../../common_constants";
 import { singleAlert, toastShow } from "../../screenComponents/All_toast";
 import { FAN_CONTROL, LIGHT_DIMMER } from "../../../constants";
+import { elementProps } from "@packages/shared";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 // const toPascalCase = (str) =>
 // 	str
@@ -18,7 +20,7 @@ const toPascalCase = (str) => str ?? "";
 
 const dropdown = (color) => {
 	return (
-		<View>
+		<View {...elementProps("SwitchName_Container")}>
 			<Entypo name="chevron-small-down" size={18} color={color} />
 		</View>
 	);
@@ -68,7 +70,7 @@ const SwitchName = ({
 			alignItems: "center",
 			// marginVertical: 10,
 			// backgroundColor: "#fff",
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.sm,
 			height: hpFromPx(isTablet ? 70 : 56),
 			paddingHorizontal: wpFromPx(28),
 
@@ -140,6 +142,7 @@ const SwitchName = ({
 		<View style={[styles.switchRow, { backgroundColor: theme?.colors?.card1 }]}>
 			{/* TextInput */}
 			<TextInput
+				{...elementProps("SwitchName_Input")}
 				style={[
 					styles.input,
 					{ color: theme?.colors?.textPrimary },
@@ -182,6 +185,7 @@ const SwitchName = ({
 
 			{!(access == null || access == "1") && (
 				<Pressable
+					{...elementProps("SwitchName_Button")}
 					style={StyleSheet.absoluteFill}
 					onPress={() =>
 						toastShow("You don't have permission to edit the switch name or switch type!")

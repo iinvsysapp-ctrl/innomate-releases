@@ -1,13 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {
-	updateDeviceSettings,
-	thermoStatSettings,
-	addPendingSetting,
-	clearPendingSettings,
-	SETTINGS_KEY,
-	saveConsole,
-} from "@packages/shared";
+import { updateDeviceSettings, thermoStatSettings, addPendingSetting, clearPendingSettings, SETTINGS_KEY, saveConsole, elementProps } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { FONT } from "../../../config/fontConfig";
 
@@ -48,7 +41,8 @@ function TemperatureSlider({ value, onChange, colors }) {
 	}, [dragging]);
 
 	return (
-		<div>
+		<div
+          {...elementProps("TemperatureSetting_Container")}>
 			<div
 				style={{
 					display: "flex",
@@ -156,7 +150,7 @@ export default function TemperatureSetting({ serial_no, colors, onBack }) {
 				</div>
 			</div>
 
-			<button onClick={handleSave} disabled={loading} style={saveBtn(colors, loading)}>
+			<button {...elementProps("TemperatureSetting_Save_Button")} onClick={handleSave} disabled={loading} style={saveBtn(colors, loading)}>
 				{loading ? "Saving…" : "Save"}
 			</button>
 		</div>

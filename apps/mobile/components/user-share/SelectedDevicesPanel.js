@@ -1,18 +1,3 @@
-/**
- * SelectedDevicesPanel – React Native conversion
- *
- * Web source: SelectedDevicesPanel (framer-motion + Tailwind)
- * Converts:
- *  • framer-motion animations  → Animated API
- *  • AnimatePresence           → conditional render + Animated
- *  • Tailwind classes          → StyleSheet
- *  • lucide-react icons        → unicode/emoji fallbacks (swap for
- *                                react-native-vector-icons if preferred)
- *  • window.matchMedia xl      → Dimensions + addEventListener
- *  • Fixed overlay drawer      → Modal (bottom-sheet on mobile,
- *                                side-panel on xl screens)
- */
-
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
 	Animated,
@@ -28,12 +13,13 @@ import {
 	TouchableOpacity,
 	View,
 } from "react-native";
-import theme, { useTheme } from "@innomate/theme";
-import { getCountLabel, getUserDetails, SearchIcon, toBadge } from "@packages/shared";
+import { useTheme } from "@innomate/theme";
+import { SearchIcon, toBadge, elementProps } from "@packages/shared";
 import QRCodeModal_Component from "./QRCodeModal_Component";
 import { useSelector } from "react-redux";
 import Octicons from "react-native-vector-icons/Octicons";
 import { RootSiblingParent } from "react-native-root-siblings";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const BREAKPOINT_XL = 1280; // mirrors Tailwind xl:
@@ -73,7 +59,10 @@ function DeviceRow({ device, onRemove, primaryBrand, textButton }) {
 			]}
 		>
 			{/* Badge */}
-			<View style={[styles.deviceBadge, { backgroundColor: primaryBrand }]}>
+			<View
+				{...elementProps("SelectedDevicesPanel_Container")}
+				style={[styles.deviceBadge, { backgroundColor: primaryBrand }]}
+			>
 				<Text style={[styles.deviceBadgeText, { color: textButton || "#fff" }]}>
 					{toLocalBadge(device)}
 				</Text>
@@ -89,6 +78,7 @@ function DeviceRow({ device, onRemove, primaryBrand, textButton }) {
 			</View>
 			{/* Remove */}
 			<TouchableOpacity
+				{...elementProps("SelectedDevicesPanel_Button1")}
 				onPress={() => onRemove(device)}
 				hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
 				style={styles.removeBtn}
@@ -129,7 +119,11 @@ function PermissionOption({
 	});
 
 	return (
-		<TouchableOpacity onPress={onPress} activeOpacity={0.8}>
+		<TouchableOpacity
+			{...elementProps("SelectedDevicesPanel_Press_Button")}
+			onPress={onPress}
+			activeOpacity={0.8}
+		>
 			<Animated.View
 				style={[
 					styles.permissionBtn,
@@ -258,97 +252,103 @@ export function ViewAllDrawer({
 			}}
 			statusBarTranslucent
 		>
-			{/* Backdrop */}
-			<TouchableOpacity
-				style={styles.backdrop}
-				activeOpacity={1}
-				onPress={() => {
-					onClose();
-					setSearchText("");
-				}}
-			/>
-
-			{/* Drawer */}
-			<Animated.View
-				style={[styles.drawer, drawerStyle, { backgroundColor: theme.colors.card1 }]}
-			>
-				{/* Header */}
-				<View style={styles.drawerHeader}>
-					<View>
-						<Text style={[styles.drawerTitle, { color: theme.colors.textPrimary }]}>
-							Selected Devices ({selectedDevices.length})
-						</Text>
-						<Text style={[styles.drawerSub, { color: theme.colors.textSecondary }]}>
-							Device Management
-						</Text>
-					</View>
-					<TouchableOpacity
-						onPress={() => {
-							onClose();
-							setSearchText("");
-						}}
-					>
-						<Text style={[styles.drawerCloseText, { color: theme.colors.textPrimary }]}>✕</Text>
-					</TouchableOpacity>
-				</View>
-
-				<View style={styles.divider} />
-
-				{/* Search */}
-				<View style={[styles.searchBar, { backgroundColor: card2 || "#f3f3f3" }]}>
-					<Text style={styles.searchIcon}>
-						<SearchIcon />
-					</Text>
-					<TextInput
-						value={searchText}
-						onChangeText={setSearchText}
-						placeholder="Search Devices"
-						placeholderTextColor="#a8a29e"
-						style={styles.searchInput}
-					/>
-				</View>
-
-				{/* List */}
-				<FlatList
-					data={filteredAll}
-					keyExtractor={(item) => `all-${item._id}`}
-					contentContainerStyle={styles.drawerListContent}
-					showsVerticalScrollIndicator={false}
-					ItemSeparatorComponent={() => <View style={{ height: 4 }} />}
-					renderItem={({ item: device }) => (
-						<View
-							style={[styles.drawerDeviceRow, { backgroundColor: theme.colors.primaryBrand + "30" }]}
-						>
-							<View style={styles.deviceBadgeWrap}>
-								<View style={[styles.deviceBadge, { backgroundColor: theme.colors.primaryBrand }]}>
-									<Text style={styles.deviceBadgeText}>{toLocalBadge(device)}</Text>
-								</View>
-								<View style={styles.deviceInfo}>
-									<Text
-										numberOfLines={1}
-										style={[styles.deviceName, { color: theme.colors.primaryBrand }]}
-									>
-										{device.name}
-									</Text>
-									<Text
-										numberOfLines={1}
-										style={[styles.deviceType, { color: theme.colors.textSecondary }]}
-									>
-										{device.breadcrumb || device.type}
-									</Text>
-								</View>
-							</View>
-							<TouchableOpacity
-								onPress={() => onRemove(device)}
-								hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-							>
-								<Text style={styles.removeX}>✕</Text>
-							</TouchableOpacity>
-						</View>
-					)}
-					ListEmptyComponent={<Text style={styles.emptyText}>No matching devices.</Text>}
+			<RootSiblingParent>
+				{/* Backdrop */}
+				<TouchableOpacity
+					{...elementProps("SelectedDevicesPanel_Button3")}
+					style={styles.backdrop}
+					activeOpacity={1}
+					onPress={() => {
+						onClose();
+						setSearchText("");
+					}}
 				/>
-			</Animated.View>
+
+				{/* Drawer */}
+				<Animated.View
+					style={[styles.drawer, drawerStyle, { backgroundColor: theme.colors.card1 }]}
+				>
+					{/* Header */}
+					<View style={styles.drawerHeader}>
+						<View>
+							<Text style={[styles.drawerTitle, { color: theme.colors.textPrimary }]}>
+								Selected Devices ({selectedDevices.length})
+							</Text>
+							<Text style={[styles.drawerSub, { color: theme.colors.textSecondary }]}>
+								Device Management
+							</Text>
+						</View>
+						<TouchableOpacity
+							{...elementProps("SelectedDevicesPanel_Button4")}
+							onPress={() => {
+								onClose();
+								setSearchText("");
+							}}
+						>
+							<Text style={[styles.drawerCloseText, { color: theme.colors.textPrimary }]}>✕</Text>
+						</TouchableOpacity>
+					</View>
+
+					<View style={styles.divider} />
+
+					{/* Search */}
+					<View style={[styles.searchBar, { backgroundColor: card2 || "#f3f3f3" }]}>
+						<Text style={styles.searchIcon}>
+							<SearchIcon />
+						</Text>
+						<TextInput
+							{...elementProps("SelectedDevicesPanel_SearchDevices_Input")}
+							value={searchText}
+							onChangeText={setSearchText}
+							placeholder="Search Devices"
+							placeholderTextColor="#a8a29e"
+							style={styles.searchInput}
+						/>
+					</View>
+
+					{/* List */}
+					<FlatList
+						data={filteredAll}
+						keyExtractor={(item) => `all-${item._id}`}
+						contentContainerStyle={styles.drawerListContent}
+						showsVerticalScrollIndicator={false}
+						ItemSeparatorComponent={() => <View style={{ height: 4 }} />}
+						renderItem={({ item: device }) => (
+							<View
+								style={[styles.drawerDeviceRow, { backgroundColor: theme.colors.primaryBrand + "30" }]}
+							>
+								<View style={styles.deviceBadgeWrap}>
+									<View style={[styles.deviceBadge, { backgroundColor: theme.colors.primaryBrand }]}>
+										<Text style={styles.deviceBadgeText}>{toLocalBadge(device)}</Text>
+									</View>
+									<View style={styles.deviceInfo}>
+										<Text
+											numberOfLines={1}
+											style={[styles.deviceName, { color: theme.colors.primaryBrand }]}
+										>
+											{device.name}
+										</Text>
+										<Text
+											numberOfLines={1}
+											style={[styles.deviceType, { color: theme.colors.textSecondary }]}
+										>
+											{device.breadcrumb || device.type}
+										</Text>
+									</View>
+								</View>
+								<TouchableOpacity
+									{...elementProps("SelectedDevicesPanel_Button5")}
+									onPress={() => onRemove(device)}
+									hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+								>
+									<Text style={styles.removeX}>✕</Text>
+								</TouchableOpacity>
+							</View>
+						)}
+						ListEmptyComponent={<Text style={styles.emptyText}>No matching devices.</Text>}
+					/>
+				</Animated.View>
+			</RootSiblingParent>
 		</Modal>
 	);
 }
@@ -375,6 +375,7 @@ export default function SelectedDevicesPanel({
 	const { profileInfo, user_id } = useSelector((state) => state.user_state);
 	const { theme } = useTheme();
 	const [showAllDevices, setShowAllDevices] = useState(false);
+	const insets = useSafeAreaInsets();
 
 	// ── Responsive breakpoint ────────────────────────────────────────────────
 	const [screenWidth, setScreenWidth] = useState(Dimensions.get("window").width);
@@ -427,7 +428,11 @@ export default function SelectedDevicesPanel({
 						<Text style={[styles.panelTitle, { color: theme.colors.textPrimary }]}>
 							Share Device Access
 						</Text>
-						<TouchableOpacity onPress={onCancel} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+						<TouchableOpacity
+							{...elementProps("SelectedDevicesPanel_Cancel_Button")}
+							onPress={onCancel}
+							hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+						>
 							<Octicons name="x" color={theme.colors.textPrimary} size={24} />
 						</TouchableOpacity>
 					</View>
@@ -456,7 +461,10 @@ export default function SelectedDevicesPanel({
 								Selected Devices ({selectedDevices.length})
 							</Text>
 							{selectedDevices.length > 0 && (
-								<TouchableOpacity onPress={() => setShowAllDevices(true)}>
+								<TouchableOpacity
+									{...elementProps("SelectedDevicesPanel_Button7")}
+									onPress={() => setShowAllDevices(true)}
+								>
 									<Text style={[styles.viewAllLink, { color: primaryBrand }]}>View All ↗</Text>
 								</TouchableOpacity>
 							)}
@@ -503,6 +511,7 @@ export default function SelectedDevicesPanel({
 						>
 							<SearchIcon width={16} height={16} color="#a8a29e" />
 							<TextInput
+								{...elementProps("SelectedDevicesPanel_EnterUserName_Input")}
 								value={users}
 								onChangeText={onUsersChange}
 								placeholder="Enter user name"
@@ -538,10 +547,17 @@ export default function SelectedDevicesPanel({
 
 				{/* ── Footer ──────────────────────────────────────────────────────── */}
 				<View style={[styles.divider, styles.dividerMx]} />
-				<View style={[styles.footer, isMobileSheet ? styles.footerMobile : styles.footerDesktop]}>
+				<View
+					style={[
+						styles.footer,
+						isMobileSheet ? styles.footerMobile : styles.footerDesktop,
+						{ paddingBottom: Math.max(insets.bottom + 12, 16) },
+					]}
+				>
 					{/* Cancel – mirrors `md:hidden` (only visible on non-xl / mobile sheet) */}
 					{/* {(!isXl || isMobileSheet) && (
 					<TouchableOpacity
+						{...elementProps("SelectedDevicesPanel_Cancel_Button")}
 						onPress={onCancel}
 						style={[
 							styles.cancelBtn,
@@ -556,6 +572,7 @@ export default function SelectedDevicesPanel({
 				)} */}
 					{/* Generate QR */}
 					<TouchableOpacity
+						{...elementProps("SelectedDevicesPanel_GenerateQR_Button")}
 						onPress={onGenerateQR}
 						style={[
 							styles.qrBtn,
@@ -571,6 +588,7 @@ export default function SelectedDevicesPanel({
 					{/* Share */}
 					<Animated.View style={[styles.shareBtnWrap, { transform: [{ scale: shareScale }] }]}>
 						<TouchableOpacity
+							{...elementProps("SelectedDevicesPanel_Share_Button")}
 							onPress={onShare}
 							disabled={shareButtonDisabled}
 							onPressIn={shareButtonDisabled ? undefined : onSharePressIn}
@@ -844,10 +862,10 @@ const styles = StyleSheet.create({
 		paddingTop: 12,
 	},
 	footerMobile: {
-		paddingBottom: 16,
+		// paddingBottom: 16,
 	},
 	footerDesktop: {
-		paddingBottom: 80, // mirrors pb-20
+		// paddingBottom: 80, // mirrors pb-20
 	},
 	cancelBtn: {
 		flex: 1,

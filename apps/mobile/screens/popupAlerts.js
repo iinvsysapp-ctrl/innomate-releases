@@ -4,10 +4,12 @@ import { PRIMARY, SECONDARY, descriptionColor, isDarkMode, textColor } from "../
 import LocalStrings from "../config/localization";
 import Dialog from "react-native-dialog";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
+import { elementProps } from "@packages/shared";
 
 const RemoveDevicePopup = (props) => {
   return (
-    <View>
+    <View
+          {...elementProps("popupAlerts_Container")}>
       <Dialog.Container
         contentStyle={{ backgroundColor: "#FFFFFF" }}
         visible={props.remove_device}

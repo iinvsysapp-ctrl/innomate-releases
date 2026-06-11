@@ -1,15 +1,14 @@
 import { View, Text } from "react-native";
 import React from "react";
 import { height, PRIMARY } from "../../../config/theme";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps, saveConsole, generate_Hours, generate_Minutes } from "@packages/shared";
 import ScrollPicker from "react-native-wheel-scrollview-picker";
-import { saveConsole } from "@packages/shared";
+
 import {
 	CONSOLE_MODE,
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../../commonConfiguration/commonConstants";
-import { generate_Hours, generate_Minutes } from "@packages/shared";
 
 const TimePicker = (props) => {
 	const ScrollHoursIndex = generate_Hours()?.findIndex(

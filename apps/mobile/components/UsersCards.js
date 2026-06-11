@@ -2,12 +2,12 @@ import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import React, { useCallback, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import Default_Avatar from "../assets/Svg/default_Avatar";
-import { APP_CONFIG, getSharedByMeCount, useTheme } from "@packages/shared";
+import { APP_CONFIG, getSharedByMeCount, useTheme, elementProps } from "@packages/shared";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { useResponsive } from "../config/responsiveConvert";
-import { elementProps } from "../helper/elementid";
 import { useFocusEffect } from "@react-navigation/native";
 import { Animated } from "react-native";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const SkeletonBox = ({ width, height, borderRadius, style }) => {
 	const [opacity] = useState(() => {
@@ -103,7 +103,7 @@ const UsersCards = ({ navigation }) => {
 				container: {
 					width: "100%",
 					height: hpFromPx(isTablet ? 167 : 133),
-					borderRadius: wpFromPx(30),
+					borderRadius: wpFromPx(BORDER_RADIUS.md),
 					paddingHorizontal: wpFromPx(isTablet ? 30 : 20),
 					paddingBottom: hpFromPx(20),
 					justifyContent: "flex-end",

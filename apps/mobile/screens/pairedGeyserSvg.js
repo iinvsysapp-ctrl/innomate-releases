@@ -1,3 +1,4 @@
+import { elementProps } from "@packages/shared";
 import React, { Component } from "react";
 import Svg, { Path, Text, Defs, LinearGradient, Stop, G, Rect } from "react-native-svg";
 class PairedGeyserImg extends Component {

@@ -7,7 +7,7 @@ import LocalStrings from "../../config/localization";
 import { height, PRIMARY, PRIMARY_COLOR, SECONDARY, width } from "../../config/theme";
 import QR from "../Pairing_Communication_Module/SecondUserPairing_Module/QR";
 import { AuthContext } from "../../Store/context";
-import { elementProps } from "../../helper/elementid";
+import { elementProps } from "@packages/shared";
 
 const ShareDevice = ({ route, navigation }) => {
 	const { loginState } = React.useContext(AuthContext);

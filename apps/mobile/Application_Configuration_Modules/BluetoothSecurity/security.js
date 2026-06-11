@@ -1,13 +1,7 @@
 // import AESCrypto from "react-native-AESCrypto-crypto";
-import { security_Config } from "@packages/shared";
-import { saveConsole } from "@packages/shared";
+import { security_Config, saveConsole, setSecurity_context, getSecurity_context, setConnection_securityDetails } from "@packages/shared";
 import base64 from "react-native-base64";
 import { NativeModules } from "react-native";
-import {
-	setSecurity_context,
-	getSecurity_context,
-	setConnection_securityDetails,
-} from "@packages/shared";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 
 //From AESCrypto security module

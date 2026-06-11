@@ -1,10 +1,12 @@
 import { useTheme } from "@innomate/theme";
+import { elementProps } from "@packages/shared";
 
 const Toggle = ({ active, onChange, size = "md", disabled = false }) => {
 	const { theme } = useTheme();
 	const lg = size === "md";
 	return (
 		<button
+			{...elementProps("Toggle_Button")}
 			type="button"
 			onClick={() => !disabled && onChange?.(!active)}
 			className="relative flex items-center shrink-0 rounded-full border-0 outline-none transition-colors duration-200"

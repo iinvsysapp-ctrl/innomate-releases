@@ -14,8 +14,7 @@ import {
 import Entypo from "react-native-vector-icons/Entypo";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import { openSettings } from "react-native-permissions";
-import { elementProps } from "../helper/elementid";
-import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
+import { elementProps , DialogService } from "@packages/shared";
 
 export const WifiRouterPasswordPopup = (props) => {
   const Check5G = () => {

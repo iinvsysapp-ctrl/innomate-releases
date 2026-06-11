@@ -5,8 +5,8 @@ import { FONT_FAMILY_REGULAR } from "../../../config/theme";
 import { useSelector } from "react-redux";
 import { FONT_FAMILY_BOLD } from "../../../Application_Configuration_Modules/common_constants";
 import { useResponsive } from "../../../config/responsiveConvert";
-import { elementProps } from "../../../helper/elementid";
-
+import { elementProps } from "@packages/shared";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 const CustomModal = ({
 	visible,
 	onClose,
@@ -30,7 +30,7 @@ const CustomModal = ({
 		container: {
 			paddingVertical: hpFromPx(24),
 			paddingHorizontal: wpFromPx(isTablet ? 60 : 50),
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.sm,
 			width: wpFromPx(isTablet ? 542 : 390),
 			alignItems: "center",
 		},
@@ -51,7 +51,7 @@ const CustomModal = ({
 			width: wpFromPx(isTablet ? 269 : 254),
 		},
 		confirmButton: {
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.md,
 			paddingVertical: hpFromPx(18),
 			alignItems: "center",
 			backgroundColor: "#cbaf87",

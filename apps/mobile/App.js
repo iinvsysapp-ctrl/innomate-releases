@@ -23,13 +23,33 @@ import {
 	apiService,
 	setProfileInfo,
 	setSettingsData,
+	removeDeviceSettings,
 	setUserId,
 	socketioIntialize_Func,
 	saveConsole,
-	// socketioIntialize_Func,
 	store,
+	getAllDeviceList,
+	getDynamicCertInProgress,
+	getLocation_Id,
+	setAddDevicePayload,
+	setAllDevicesList,
+	setDynamicCertInProgress,
+	setGeyserSocketTemp,
+	setoffline_buffer_api,
+	setUser,
+	setUserDetails,
+	APP_CONFIG,
+	removeConnection,
+	resetDeviceLoader,
+	setAppTheme,
+	setIsOnboarding,
+	setIsTablet,
+	setShareScreen,
+	setUserToken,
+	storage,
+	elementProps,
+	DialogService,
 } from "@packages/shared";
-
 import ConnectionHandler from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
 import DeviceInfo from "react-native-device-info";
 import {
@@ -48,18 +68,6 @@ import {
 } from "./Application_Configuration_Modules/Pairing_Communication_Module/helper/NetworkListner";
 import { fetchMtu } from "./Application_Configuration_Modules/Pairing_Communication_Module/config/bleConfiguration";
 import {
-	getAllDeviceList,
-	getDynamicCertInProgress,
-	getLocation_Id,
-	setAddDevicePayload,
-	setAllDevicesList,
-	setDynamicCertInProgress,
-	setGeyserSocketTemp,
-	setoffline_buffer_api,
-	setUser,
-	setUserDetails,
-} from "@packages/shared";
-import {
 	Default_Duration_OFF,
 	Default_Duration_ON,
 	Default_HighTemperature,
@@ -70,7 +78,6 @@ import {
 	USERID,
 	USERTOKEN,
 } from "./constants";
-import { APP_CONFIG } from "@packages/shared";
 import {
 	login_Handler,
 	modifyAssociative_devices,
@@ -101,13 +108,8 @@ import SocketEventEmitter from "./InstantSocket/eventEmitterStore";
 import { navigationRef, tryPendingNavigation } from "./components/navigationService";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { RootSiblingParent } from "react-native-root-siblings";
-import DialogService from "./Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 // import { createAppSocket } from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/socketIo/socketio";
 import { useTheme } from "@innomate/theme";
-import { removeConnection, resetDeviceLoader } from "@packages/shared";
-import { setAppTheme, setIsOnboarding, setIsTablet } from "@packages/shared";
-import { setShareScreen, setUserToken } from "@packages/shared";
-import { storage } from "@packages/shared";
 import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
 // import * as Sentry from "@sentry/react-native";
 
@@ -264,113 +266,113 @@ const App = () => {
 			);
 			await ConnectionHandler.demolishConnection();
 			var _id = data.id;
-			if (test == -1 || !test) {
-				var info = {
-					serial_no: data.serial_no,
-					name: data.name,
-					is_admin: data.is_admin,
+			// if (test == -1 || !test) {
+			var info = {
+				serial_no: data.serial_no,
+				name: data.name,
+				is_admin: data.is_admin,
+				router_ssid: data.router_ssid,
+				router_mac: data?.router_mac,
+				heating_dur_usg_limit: Default_Duration_ON,
+				inverse_schedule_dur: Default_Duration_OFF,
+				infinityOn_Toggle: Default_Infinity_Toggle,
+				brand_name: data?.brand_name, //- Either empty string or a string trim space
+				model_name: data?.model_name,
+				capacity: data?.capacity,
+				room_size: "",
+				// malfun_notify_recovery: false,
+				auto_onoff_enable: false,
+				sch_ovr_auto_onoff: false,
+				dev_led_quiet_mode: false,
+				high_temp_thrs: Default_HighTemperature,
+				low_temp_thrs: Default_LowTemperature,
+				latitude: data?.latitude,
+				longitude: data?.longitude,
+				cur_firm_vrs: data.cur_firm_vrs,
+				hw_vrs: data?.hw_vrs,
+				product_type: data?.product_type,
+				svr_ota: data.svr_ota,
+				max_alaram_supported: data?.max_alaram_supported ? data?.max_alaram_supported : 0,
+				device_OTA_State: data.device_OTA_State,
+				update_Status: data.update_Status,
+				// Wifi_mac: data.Wifi_mac,
+				BLE_mac: data.BLE_mac + "",
+				app_id: 0,
+				token_key: 0,
+				build_number: data?.build_number,
+				IP_add: data.IP_add,
+				energy_config_mode: Energy_Saving_Config.E_Default.energy_config_mode,
+				low_volt_thrs: 160,
+				high_volt_thrsh: 275,
+				enable_low_volt: false, //0- disable 1-enable
+				enable_high_volt: false, //0- disable 1-enable
+			};
+			// saveConsole(infoLog, "details.asso", details);
+			var a = details || [];
+			var associative_devices = a?.concat(info);
+			associative_devices.forEach((element) => {
+				element.is_appid_exist = true;
+				element.loading = false;
+				element.auth_status = 2;
+			});
+
+			if (loginState.userToken != "") {
+				// let location_id = getLocation_Id(); // optional
+				saveConsole("INFOLOG", "app.js", !internetState, !netInfo.isConnected);
+				var addDeviceApiData = {
+					is_admin: data?.is_admin, //-Either true or false not empty
+					serial_no: data?.serial_no, // - Mandatory
+					cur_firm_vrs: data?.cur_firm_vrs, //data?.cur_firm_vrs , //- Mandatory
+					hw_vrs: data?.hw_vrs, // - Mandatory
+					svr_ota: data.svr_ota, //- Mandatory
+					// Wifi_mac: data?.Wifi_mac, //- Mandatory
+					BLE_mac: data?.BLE_mac + "", //- Mandatory
+					latitude: data?.latitude, //- Eiher a number or null
+					longitude: data?.longitude, //- Eiher a number or null
 					router_ssid: data.router_ssid,
-					router_mac: data?.router_mac,
-					heating_dur_usg_limit: Default_Duration_ON,
-					inverse_schedule_dur: Default_Duration_OFF,
-					infinityOn_Toggle: Default_Infinity_Toggle,
-					brand_name: data?.brand_name, //- Either empty string or a string trim space
-					model_name: data?.model_name,
-					capacity: data?.capacity,
-					room_size: "",
-					// malfun_notify_recovery: false,
-					auto_onoff_enable: false,
-					sch_ovr_auto_onoff: false,
-					dev_led_quiet_mode: false,
-					high_temp_thrs: Default_HighTemperature,
-					low_temp_thrs: Default_LowTemperature,
-					latitude: data?.latitude,
-					longitude: data?.longitude,
-					cur_firm_vrs: data.cur_firm_vrs,
-					hw_vrs: data?.hw_vrs,
-					product_type: data?.product_type,
-					svr_ota: data.svr_ota,
-					max_alaram_supported: data?.max_alaram_supported ? data?.max_alaram_supported : 0,
-					device_OTA_State: data.device_OTA_State,
-					update_Status: data.update_Status,
-					// Wifi_mac: data.Wifi_mac,
-					BLE_mac: data.BLE_mac + "",
-					app_id: 0,
-					token_key: 0,
+					router_mac: data.router_mac + "", //- Mandatory
+					product_id: data?.product_type, //- Mandatory
+					// location_id: location_id, // Optional
+
 					build_number: data?.build_number,
-					IP_add: data.IP_add,
-					energy_config_mode: Energy_Saving_Config.E_Default.energy_config_mode,
-					low_volt_thrs: 160,
-					high_volt_thrsh: 275,
-					enable_low_volt: false, //0- disable 1-enable
-					enable_high_volt: false, //0- disable 1-enable
 				};
-				// saveConsole(infoLog, "details.asso", details);
-				var a = details || [];
-				var associative_devices = a?.concat(info);
-				associative_devices.forEach((element) => {
-					element.is_appid_exist = true;
-					element.loading = false;
-					element.auth_status = 2;
-				});
+				saveConsole(
+					"App.js addDevice API call data ==> 0000000000000000000000000",
+					addDeviceApiData,
+					data,
+				);
+				let NewbufferForDuplicateRemove = await NewbufferForDuplicateRemoving(data.serial_no);
+				saveConsole(
+					"CheckNewbufferForDuplicateRemovingAfter=================>",
+					NewbufferForDuplicateRemove,
+				);
+				const payload = {
+					method: "post",
+					url: "v3/devices/add-device",
+					data: addDeviceApiData,
+				};
+				setAddDevicePayload(payload);
 
-				if (loginState.userToken != "") {
-					// let location_id = getLocation_Id(); // optional
-					saveConsole("INFOLOG", "app.js", !internetState, !netInfo.isConnected);
-					var addDeviceApiData = {
-						is_admin: data?.is_admin, //-Either true or false not empty
-						serial_no: data?.serial_no, // - Mandatory
-						cur_firm_vrs: data?.cur_firm_vrs, //data?.cur_firm_vrs , //- Mandatory
-						hw_vrs: data?.hw_vrs, // - Mandatory
-						svr_ota: data.svr_ota, //- Mandatory
-						// Wifi_mac: data?.Wifi_mac, //- Mandatory
-						BLE_mac: data?.BLE_mac + "", //- Mandatory
-						latitude: data?.latitude, //- Eiher a number or null
-						longitude: data?.longitude, //- Eiher a number or null
-						router_ssid: data.router_ssid,
-						router_mac: data.router_mac + "", //- Mandatory
-						product_id: data?.product_type, //- Mandatory
-						// location_id: location_id, // Optional
-
-						build_number: data?.build_number,
-					};
-					saveConsole(
-						"App.js addDevice API call data ==> 0000000000000000000000000",
-						addDeviceApiData,
-						data,
+				try {
+					setAllDevicesList(associative_devices, "app1");
+					let index = await associative_devices?.findIndex(
+						(asso_device) => asso_device.serial_no == data.serial_no,
 					);
-					let NewbufferForDuplicateRemove = await NewbufferForDuplicateRemoving(data.serial_no);
-					saveConsole(
-						"CheckNewbufferForDuplicateRemovingAfter=================>",
-						NewbufferForDuplicateRemove,
-					);
-					const payload = {
-						method: "post",
-						url: "v3/devices/add-device",
-						data: addDeviceApiData,
-					};
-					setAddDevicePayload(payload);
-
-					try {
-						setAllDevicesList(associative_devices, "app1");
-						let index = await associative_devices?.findIndex(
-							(asso_device) => asso_device.serial_no == data.serial_no,
-						);
-						ConnectionHandler.establishCommunication([associative_devices[index]]);
-					} catch (e) {
-						saveConsole("add device setDevice function failed,", e);
-					}
-					dispatch({
-						type: "ADDDEVICE",
-						token: _id,
-						associative_devices: associative_devices,
-					});
+					ConnectionHandler.establishCommunication([associative_devices[index]]);
+				} catch (e) {
+					saveConsole("add device setDevice function failed,", e);
 				}
-			} else {
-				saveConsole(warningLog, fileName, "trying to pair already paired device");
-				toastShow(Globalstrings.ThisDeviceIsAlreadyPairedWithYourMobile);
-				// await ConnectionHandler.establishCommunication(details);
+				dispatch({
+					type: "ADDDEVICE",
+					token: _id,
+					associative_devices: associative_devices,
+				});
 			}
+			// } else {
+			// 	saveConsole(warningLog, fileName, "trying to pair already paired device");
+			// 	toastShow(Globalstrings.ThisDeviceIsAlreadyPairedWithYourMobile);
+			// 	// await ConnectionHandler.establishCommunication(details);
+			// }
 		},
 		changeBearerToken: async (user_id) => {
 			dispatch({
@@ -427,7 +429,7 @@ const App = () => {
 				// console.log("RemoveDevice=====>",data,alldevice);
 
 				store.dispatch(removeConnection(data.serial_no));
-				store.dispatch(setSettingsData({}));
+				store.dispatch(removeDeviceSettings(data.serial_no));
 
 				try {
 					setAllDevicesList([...associative_devices], "app2");
@@ -700,10 +702,8 @@ const App = () => {
 		const profileThemeValue = preference === "auto" ? "3" : preference === "light" ? "1" : "2";
 
 		if (preference === "auto") {
-			console.error("Applying system theme:", systemScheme);
 			reducerDispatch(setAppTheme(systemScheme === "light" ? lightTheme : darkTheme));
 			if (token) {
-				console.error("Setting profile info for auto theme");
 				reducerDispatch(setProfileInfo({ app_theme: profileThemeValue }));
 			}
 			setMode("system");
@@ -894,7 +894,10 @@ const App = () => {
 	return (
 		<RootSiblingParent>
 			<SafeAreaProvider>
-				<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
+				<SafeAreaView
+					{...elementProps("App_Container")}
+					style={{ flex: 1, backgroundColor: theme.colors.background }}
+				>
 					<StatusBar
 						animated={true}
 						backgroundColor={theme.colors.background}
