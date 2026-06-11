@@ -90,6 +90,10 @@ import Scene_Home from "./sceneManagement/screens/Scene_Home.js";
 import SceneSVG from "./assets/Svg/SceneSVG.js";
 import { useTheme } from "@packages/shared";
 import OnTheAir from "./screens/onTheAir/onTheAir.js";
+import TroubleShootIndex from "./screens/settingsModule/TroubleShootIndex.js";
+import TroubleShootProgress from "./screens/settingsModule/TroubleShootProgress.js";
+import TroubleShootActions from "./screens/settingsModule/TroubleShootActions.js";
+import TroubleShootFirmware from "./screens/settingsModule/TroubleShootFirmware.js";
 import OTADevicesCard from "./screens/onTheAir/OtaDevicesCard.js";
 import FilterScreen from "./Analytics/Components/Filter.js";
 import ExportStatistics_Screen from "./Analytics/export_statistics.js";
@@ -365,6 +369,10 @@ export function LoggedInStack() {
 			<Stack.Screen name="otpScreen" component={OTP_Screen} />
 			<Stack.Screen name="Verification" component={Verification_Screen} />
 			<Stack.Screen name="activeDuration" component={Active_Duration_Screen} />
+			<Stack.Screen name="TroubleShootIndex" component={TroubleShootIndex} />
+			<Stack.Screen name="TroubleShootProgress" component={TroubleShootProgress} />
+			<Stack.Screen name="TroubleShootActions" component={TroubleShootActions} />
+			<Stack.Screen name="TroubleShootFirmware" component={TroubleShootFirmware} />
 			<Stack.Screen name="filter" component={FilterScreen} />
 			<Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} />
 

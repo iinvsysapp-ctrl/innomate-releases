@@ -201,6 +201,7 @@ const SceneCard = ({
 	theme,
 	isTriggering,
 }) => {
+	console.error("Rendering SceneCard for", JSON.stringify(item));
 	const scaleAnim = useRef(new Animated.Value(1)).current;
 
 	const handlePressIn = () => {

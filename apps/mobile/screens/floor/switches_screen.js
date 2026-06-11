@@ -88,6 +88,7 @@ import {
 } from "../../Application_Configuration_Modules/commonFunctions/CallBack";
 import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import TroubleshootSVG from "../../assets/Svg/TroubleshootSVG";
 import { destroyParticularClient } from "../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/tcpSocket/Socket";
 import {
 	Bin_Download_Msg_Handler,
@@ -954,6 +955,23 @@ const Switches_Screen = (props) => {
 											onPress: async () => {
 												if (listOfSwitch?.length > 0) {
 													navigation.navigate("SettingsIndex", {
+														room_id,
+														Access,
+														setlistOfDevices,
+														serial_no,
+														product_id,
+													});
+												} else {
+													toastShow("Pair a Device first");
+												}
+											},
+										},
+										{
+											label: "Troubleshoot",
+											icon: TroubleshootSVG,
+											onPress: async () => {
+												if (listOfSwitch?.length > 0) {
+													navigation.navigate("TroubleShootIndex", {
 														room_id,
 														Access,
 														setlistOfDevices,
