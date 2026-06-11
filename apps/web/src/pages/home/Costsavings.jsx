@@ -53,29 +53,29 @@ const normalizeMonthItem = (item) => {
 	const weeks =
 		Array.isArray(item.weekly) && item.weekly.length > 0
 			? item.weekly.map((w) => ({
-					label:             w.label ?? "",
-					shortLabel:        (w.label ?? "").split(" ").slice(0, 2).join(" "), // "Week 1"
-					week_start:        w.week_start ?? "",
-					week_end:          w.week_end ?? "",
-					total_kwh:         w.total_kwh ?? 0,
-					amount:            w.amount ?? 0,
+					label: w.label ?? "",
+					shortLabel: (w.label ?? "").split(" ").slice(0, 2).join(" "), // "Week 1"
+					week_start: w.week_start ?? "",
+					week_end: w.week_end ?? "",
+					total_kwh: w.total_kwh ?? 0,
+					amount: w.amount ?? 0,
 					percentage_change: w.percentage_change ?? 0,
-			  }))
+				}))
 			: null;
 
 	return {
-		label:      `${item.month} ${item.year}`,
-		amount:     item.amount ?? 0,
+		label: `${item.month} ${item.year}`,
+		amount: item.amount ?? 0,
 		amount_raw: item.amount ?? 0,
-		kwh_raw:    item.total_kwh ?? 0,
-		currency:   item.currency ?? "INR",
-		saved:      pct < 0, // cost decreased = good → green
-		delta:      Number(pct.toFixed(1)),
-		vs:         prevLabel,
+		kwh_raw: item.total_kwh ?? 0,
+		currency: item.currency ?? "INR",
+		saved: pct < 0, // cost decreased = good → green
+		delta: Number(pct.toFixed(1)),
+		vs: prevLabel,
 		weeks,
-		month:             item.month,
-		year:              item.year,
-		total_kwh:         item.total_kwh ?? 0,
+		month: item.month,
+		year: item.year,
+		total_kwh: item.total_kwh ?? 0,
 		percentage_change: pct,
 	};
 };
@@ -103,8 +103,10 @@ const applyFilter = (items, configuredKeys) => {
 	});
 
 	// isFirstMonth = chronologically earliest (now displayed last after sort)
-	const minYear  = Math.min(...sorted.map((m) => m.year));
-	const minMonth = Math.min(...sorted.filter((m) => m.year === minYear).map((m) => MONTH_TO_NUM[m.month] ?? 0));
+	const minYear = Math.min(...sorted.map((m) => m.year));
+	const minMonth = Math.min(
+		...sorted.filter((m) => m.year === minYear).map((m) => MONTH_TO_NUM[m.month] ?? 0),
+	);
 
 	return sorted.map((item) => ({
 		...item,
@@ -292,7 +294,7 @@ export default function CostSavings() {
 				setSelected(i);
 			} else {
 				// Tablet/mobile: no highlight, but store the month and open sheet
-				setSelected(i);          // keep index for selectedMonth derivation
+				setSelected(i); // keep index for selectedMonth derivation
 				setSheetOpen(true);
 			}
 		},
@@ -347,7 +349,7 @@ export default function CostSavings() {
 					display: "flex",
 					overflow: "hidden",
 					gap: 12,
-					padding: "4px 0 8px",
+					padding: "10px 0px 4px 2px",
 				}}
 			>
 				{/* ── Left panel ── */}
@@ -419,7 +421,11 @@ export default function CostSavings() {
 						) : noData ? (
 							<EmptyState theme={theme} type="noData" />
 						) : (
-							<MonthList selected={isDesktop ? selected : null} onSelect={handleSelect} months={months} />
+							<MonthList
+								selected={isDesktop ? selected : null}
+								onSelect={handleSelect}
+								months={months}
+							/>
 						)}
 					</div>
 				</div>

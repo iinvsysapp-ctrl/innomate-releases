@@ -23,6 +23,7 @@ const Icon = ({ d, size = 14, color, fill = "none" }) => (
 		strokeWidth="2"
 		strokeLinecap="round"
 		strokeLinejoin="round"
+		style={{ pointerEvents: "none", display: "block", flexShrink: 0 }}
 	>
 		{d}
 	</svg>
@@ -139,11 +140,278 @@ const CURRENCY_SYMBOL = { INR: "₹", USD: "$", EUR: "€", AED: "د.إ" };
 const sym = (c) => CURRENCY_SYMBOL[c] ?? c;
 
 // ─── Step 0: Tariff Review List ───────────────────────────────────────────────
+const MONTH_NAMES_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONTH_NAMES_FULL  = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+const getTariffMonthMeta = (item) => {
+	if (item.month && item.year) {
+		const m = Number(item.month), y = Number(item.year);
+		return { sortKey: y * 100 + m, label: `${MONTH_NAMES_FULL[(m-1)%12]} ${y}` };
+	}
+	const d = new Date(item.updatedAt ?? item.createdAt);
+	if (!isNaN(d)) {
+		return { sortKey: d.getFullYear() * 100 + d.getMonth() + 1, label: `${MONTH_NAMES_FULL[d.getMonth()]} ${d.getFullYear()}` };
+	}
+	return { sortKey: 0, label: "Unknown period" };
+};
+
+const buildGroups = (items) => {
+	const map = new Map();
+	for (const item of items) {
+		const meta = getTariffMonthMeta(item);
+		if (!map.has(meta.sortKey)) map.set(meta.sortKey, { sortKey: meta.sortKey, label: meta.label, items: [] });
+		map.get(meta.sortKey).items.push(item);
+	}
+	return [...map.values()].sort((a, b) => b.sortKey - a.sortKey);
+};
+
+// ── Shared tariff card ─────────────────────────────────────────────────────────
+const TariffCard = ({ item, theme, isDark, expandedId, setExpandedId, onEditTariff }) => {
+	const isExpanded = expandedId === item._id;
+	const { currency, slabs = [], location_name, location_path } = item;
+	const loc = Array.isArray(location_path)
+		? location_path.join(" › ")
+		: (location_path ?? location_name ?? "—");
+
+	return (
+		<div className="ccm-tc" style={{
+			background: theme.colors.card1,
+			border: `1px solid ${theme.colors.divider1}`,
+			borderRadius: 10, overflow: "hidden", flexShrink: 0,
+		}}>
+			<div style={{ display: "flex", alignItems: "center", gap: 9, padding: "9px 11px" }}>
+				<div style={{
+					width: 30, height: 30, borderRadius: 8, flexShrink: 0,
+					background: isDark ? "rgba(201,146,42,0.15)" : "rgba(201,146,42,0.1)",
+					display: "flex", alignItems: "center", justifyContent: "center",
+				}}>
+					<Bolt size={13} color={theme.colors.primaryBrand} />
+				</div>
+				<div style={{ flex: 1, minWidth: 0 }}>
+					<div style={{ display: "flex", alignItems: "center", gap: 4, marginBottom: 3 }}>
+						<LocationIcon size={10} color={theme.colors.textSecondary} />
+						<span style={{ fontSize: 12, fontWeight: 600, color: theme.colors.textPrimary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+							{loc}
+						</span>
+					</div>
+					<div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+						<span style={{ padding: "1px 6px", borderRadius: 999, background: isDark ? "rgba(201,146,42,0.14)" : "rgba(201,146,42,0.1)", fontSize: 10, fontWeight: 700, color: theme.colors.primaryBrand }}>
+							{sym(currency)} {currency}
+						</span>
+						<span style={{ fontSize: 10, color: theme.colors.textSecondary }}>
+							{slabs.length} slab{slabs.length !== 1 ? "s" : ""}
+						</span>
+						{slabs[0] && (
+							<span style={{ fontSize: 10, color: theme.colors.textSecondary }}>
+								from {sym(currency)}&thinsp;{Number(slabs[0].cost_per_kwh).toFixed(2)}/kWh
+							</span>
+						)}
+					</div>
+				</div>
+				<button type="button" onClick={() => onEditTariff?.(item)} aria-label="Edit tariff"
+					style={{ width: 26, height: 26, borderRadius: 7, flexShrink: 0, border: `1px solid ${theme.colors.primaryBrand}55`, background: `${theme.colors.primaryBrand}12`, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", transition: "background 0.15s" }}
+					onMouseEnter={(e) => { e.currentTarget.style.background = `${theme.colors.primaryBrand}22`; }}
+					onMouseLeave={(e) => { e.currentTarget.style.background = `${theme.colors.primaryBrand}12`; }}
+				>
+					<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke={theme.colors.primaryBrand} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+						<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+						<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+					</svg>
+				</button>
+				<button type="button" onClick={() => setExpandedId(isExpanded ? null : item._id)}
+					style={{ width: 26, height: 26, borderRadius: 7, flexShrink: 0, border: `1px solid ${theme.colors.divider1}`, background: theme.colors.cardPassive, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
+				>
+					{isExpanded ? <ChevronUp size={12} color={theme.colors.textSecondary} /> : <ChevronDown size={12} color={theme.colors.textSecondary} />}
+				</button>
+			</div>
+			<div style={{ maxHeight: isExpanded ? 400 : 0, overflow: "hidden", transition: "max-height 0.22s ease" }}>
+				<div style={{ padding: "0 11px 10px", borderTop: `1px solid ${theme.colors.divider1}` }}>
+					<div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 4, padding: "8px 2px 4px" }}>
+						{["From (kWh)", "To (kWh)", `Rate (${sym(currency)}/kWh)`].map((h) => (
+							<span key={h} style={{ fontSize: 9, fontWeight: 700, color: theme.colors.textSecondary, letterSpacing: "0.05em", textTransform: "uppercase" }}>{h}</span>
+						))}
+					</div>
+					{slabs.map((s, idx) => (
+						<div key={idx} style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 4, padding: "5px 2px", borderTop: `1px solid ${theme.colors.divider1}`, alignItems: "center" }}>
+							<span style={{ fontSize: 11.5, fontVariantNumeric: "tabular-nums", color: theme.colors.textPrimary }}>{s.from_kwh ?? 0}</span>
+							<span style={{ fontSize: 11.5, fontVariantNumeric: "tabular-nums", color: theme.colors.textPrimary }}>{s.to_kwh === null ? "∞" : s.to_kwh}</span>
+							<span style={{ fontSize: 11.5, fontVariantNumeric: "tabular-nums", fontWeight: 600, color: theme.colors.primaryBrand }}>{sym(currency)}&thinsp;{Number(s.cost_per_kwh).toFixed(2)}</span>
+						</div>
+					))}
+				</div>
+			</div>
+		</div>
+	);
+};
+
+// ── Month group header ─────────────────────────────────────────────────────────
+const MonthGroupHeader = ({ label, count, collapsed, onToggle, isDark, theme }) => (
+	<button type="button"
+		onClick={(e) => { e.preventDefault(); e.stopPropagation(); onToggle(); }}
+		style={{
+			display: "flex", alignItems: "center", gap: 8, width: "100%",
+			background: "none", border: "none", cursor: "pointer", padding: "8px 0 6px",
+		}}
+	>
+		<div style={{ width: 26, height: 26, borderRadius: 7, flexShrink: 0, background: isDark ? "rgba(201,146,42,0.18)" : "rgba(201,146,42,0.12)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+			<Calendar size={12} color={theme.colors.primaryBrand} />
+		</div>
+		<span style={{ fontSize: 13, fontWeight: 700, color: theme.colors.textPrimary }}>{label}</span>
+		<span style={{ fontSize: 10, fontWeight: 700, color: isDark ? "rgba(201,163,95,0.7)" : "#8B6310", background: isDark ? "rgba(201,146,42,0.12)" : "rgba(201,146,42,0.1)", border: `1px solid ${isDark ? "rgba(201,146,42,0.2)" : "rgba(201,146,42,0.22)"}`, borderRadius: 999, padding: "1px 7px" }}>
+			{count} {count === 1 ? "tariff" : "tariffs"}
+		</span>
+		<div style={{ flex: 1, height: 1, background: isDark ? "rgba(201,146,42,0.14)" : "rgba(201,146,42,0.18)" }} />
+		{collapsed ? <ChevronDown size={12} color={theme.colors.textSecondary} /> : <ChevronUp size={12} color={theme.colors.textSecondary} />}
+	</button>
+);
+
+// ── All-Tariffs full-screen overlay ───────────────────────────────────────────
+const AllTariffsOverlay = ({ theme, tariffs, onClose, onEditTariff }) => {
+	const isDark = theme.mode === "dark";
+	const [search, setSearch] = useState("");
+	const [expandedId, setExpandedId] = useState(null);
+	const [collapsedMonths, setCollapsedMonths] = useState({});
+
+	const filtered = tariffs.filter((t) => {
+		if (!search.trim()) return true;
+		const q = search.toLowerCase();
+		const loc = Array.isArray(t.location_path) ? t.location_path.join(" ").toLowerCase() : (t.location_path ?? t.location_name ?? "").toLowerCase();
+		return loc.includes(q) || getTariffMonthMeta(t).label.toLowerCase().includes(q) || (t.currency ?? "").toLowerCase().includes(q);
+	});
+	const groups = buildGroups(filtered);
+
+	const toggleMonth = (key) => setCollapsedMonths((prev) => ({ ...prev, [key]: !prev[key] }));
+
+	// Close on Escape
+	useEffect(() => {
+		const h = (e) => { if (e.key === "Escape") onClose(); };
+		window.addEventListener("keydown", h);
+		return () => window.removeEventListener("keydown", h);
+	}, [onClose]);
+
+	return createPortal(
+		<div style={{ position: "fixed", inset: 0, zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px 12px" }}
+			onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+		>
+			<style>{`
+				@keyframes ccmFadeIn { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+				.ccm-ov::-webkit-scrollbar { width: 4px; }
+				.ccm-ov::-webkit-scrollbar-track { background: transparent; }
+				.ccm-ov::-webkit-scrollbar-thumb { background: rgba(201,146,42,0.25); border-radius: 99px; }
+				.ccm-tc { transition: border-color 0.15s ease; }
+				.ccm-tc:hover { border-color: rgba(201,146,42,0.45) !important; }
+			`}</style>
+
+			{/* Backdrop */}
+			<div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.5)", backdropFilter: "blur(3px)" }} onClick={onClose} />
+
+			{/* Panel — centered, fully visible */}
+			<div style={{
+				position: "relative", zIndex: 1,
+				width: "100%", maxWidth: 480,
+				maxHeight: "calc(100vh - 40px)",
+				background: isDark ? "#111" : "#fff",
+				borderRadius: 20,
+				display: "flex", flexDirection: "column",
+				overflow: "hidden",
+				boxShadow: "0 8px 48px rgba(0,0,0,0.28)",
+				animation: "ccmFadeIn 0.22s cubic-bezier(0.22,1,0.36,1) both",
+			}}>
+				{/* Header */}
+				<div style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 18px 12px", borderBottom: `1px solid ${theme.colors.divider1}`, flexShrink: 0 }}>
+					<button type="button" onClick={onClose} style={{ width: 32, height: 32, borderRadius: 9, border: `1px solid ${theme.colors.divider1}`, background: theme.colors.cardPassive, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
+						<ChevronLeft size={14} color={theme.colors.textPrimary} />
+					</button>
+					<div style={{ flex: 1 }}>
+						<p style={{ fontSize: 15, fontWeight: 700, color: theme.colors.textPrimary, margin: 0 }}>All Tariffs</p>
+						<p style={{ fontSize: 11, color: theme.colors.textSecondary, margin: 0 }}>
+							{tariffs.length} tariff{tariffs.length !== 1 ? "s" : ""} across {buildGroups(tariffs).length} month{buildGroups(tariffs).length !== 1 ? "s" : ""}
+						</p>
+					</div>
+				</div>
+
+				{/* Search */}
+				<div style={{ padding: "10px 18px 0", flexShrink: 0 }}>
+					<div style={{ position: "relative" }}>
+						<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke={theme.colors.textSecondary} strokeWidth="2" strokeLinecap="round"
+							style={{ position: "absolute", left: 11, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}
+						>
+							<circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+						</svg>
+						<input type="text" placeholder="Search location, month or currency…" value={search} onChange={(e) => setSearch(e.target.value)}
+							style={{ width: "100%", boxSizing: "border-box", padding: "8px 32px 8px 32px", fontSize: 12.5, borderRadius: 10, border: `1px solid ${theme.colors.divider1}`, background: theme.colors.cardPassive, color: theme.colors.textPrimary, outline: "none" }}
+						/>
+						{search && (
+							<button type="button" onClick={() => setSearch("")} style={{ position: "absolute", right: 9, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", padding: 2 }}>
+								<XIcon size={12} color={theme.colors.textSecondary} />
+							</button>
+						)}
+					</div>
+					{search.trim() && (
+						<p style={{ fontSize: 10.5, color: theme.colors.textSecondary, margin: "6px 0 0" }}>
+							{filtered.length} of {tariffs.length} tariff{tariffs.length !== 1 ? "s" : ""} match
+						</p>
+					)}
+				</div>
+
+				{/* Body — scrollable grouped list */}
+				<div className="ccm-ov" style={{ flex: 1, overflowY: "auto", padding: "10px 18px 24px" }}>
+					{groups.length === 0 && (
+						<div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, paddingTop: 48, textAlign: "center" }}>
+							<p style={{ fontSize: 13, fontWeight: 600, color: theme.colors.textPrimary, margin: 0 }}>No tariffs match "{search}"</p>
+							<button type="button" onClick={() => setSearch("")} style={{ fontSize: 11, color: theme.colors.primaryBrand, background: "none", border: "none", cursor: "pointer", padding: 0 }}>Clear search</button>
+						</div>
+					)}
+
+					{groups.map((group, gi) => {
+						const collapsed = !!collapsedMonths[group.sortKey];
+						return (
+							<div key={group.sortKey} style={{ marginBottom: gi < groups.length - 1 ? 20 : 0 }}>
+								<MonthGroupHeader
+									label={group.label}
+									count={group.items.length}
+									collapsed={collapsed}
+									onToggle={() => toggleMonth(group.sortKey)}
+									isDark={isDark}
+									theme={theme}
+								/>
+								{/* Cards */}
+								{!collapsed && (
+									<div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 6 }}>
+										{group.items.map((item) => (
+											<TariffCard
+												key={item._id}
+												item={item}
+												theme={theme}
+												isDark={isDark}
+												expandedId={expandedId}
+												setExpandedId={setExpandedId}
+												onEditTariff={(t) => { onEditTariff?.(t); onClose(); }}
+											/>
+										))}
+									</div>
+								)}
+							</div>
+						);
+					})}
+				</div>
+			</div>
+		</div>,
+		document.body,
+	);
+};
+
+// ── Step 0 ────────────────────────────────────────────────────────────────────
 const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey, onEditTariff }) => {
 	const [tariffs, setTariffs] = useState([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);
 	const [expandedId, setExpandedId] = useState(null);
+	const [showAll, setShowAll] = useState(false);
+	const [collapsedMonths, setCollapsedMonths] = useState({});
+	const isDark = theme.mode === "dark";
+
+	const toggleMonth = (key) => setCollapsedMonths((prev) => ({ ...prev, [key]: !prev[key] }));
 
 	const fetchTariffs = useCallback(async () => {
 		if (!userId) return;
@@ -151,7 +419,6 @@ const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey, onEditTariff })
 		setError(null);
 		try {
 			const response = await getEnergyCost(userId);
-
 			if (response?.success == true) {
 				const raw = response?.data ?? [];
 				setTariffs(Array.isArray(raw) ? raw : raw ? [raw] : []);
@@ -164,71 +431,55 @@ const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey, onEditTariff })
 			setLoading(false);
 		}
 	}, [userId]);
-	useEffect(() => {
-		console.warn("tarrrrrrrrrrrrr", tariffs);
-	}, [tariffs]);
-	useEffect(() => {
-		fetchTariffs();
-	}, [fetchTariffs, refreshKey]);
+
+	useEffect(() => { fetchTariffs(); }, [fetchTariffs, refreshKey]);
+
+	// Preview: all groups newest-first, but cap display to PREVIEW_MONTHS recent groups
+	const PREVIEW_MONTHS = 2;
+	const allGroups = buildGroups(tariffs);
+	const previewGroups = allGroups.slice(0, PREVIEW_MONTHS);
+	const hiddenMonthCount = allGroups.length - PREVIEW_MONTHS;
+	const hiddenTariffCount = tariffs.length - previewGroups.reduce((s, g) => s + g.items.length, 0);
 
 	return (
 		<>
 			<style>{`
 				@keyframes ccmPulse { 0%,100%{opacity:.45} 50%{opacity:1} }
 				@keyframes ccmSpinR { to { transform: rotate(360deg); } }
+				.ccm-ts::-webkit-scrollbar { width: 4px; }
+				.ccm-ts::-webkit-scrollbar-track { background: transparent; }
+				.ccm-ts::-webkit-scrollbar-thumb { background: rgba(201,146,42,0.25); border-radius: 99px; }
+				.ccm-tc { transition: border-color 0.15s ease; }
+				.ccm-tc:hover { border-color: rgba(201,146,42,0.45) !important; }
 			`}</style>
 
-			{/* ── Section header ── */}
-			<div
-				style={{
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "space-between",
-					marginBottom: 12,
-				}}
-			>
-				<p
-					style={{
-						fontSize: 11,
-						fontWeight: 700,
-						color: theme.colors.textSecondary,
-						letterSpacing: "0.08em",
-						margin: 0,
-					}}
+			{/* Portal overlay */}
+			{showAll && (
+				<AllTariffsOverlay
+					theme={theme}
+					tariffs={tariffs}
+					onClose={() => setShowAll(false)}
+					onEditTariff={onEditTariff}
+				/>
+			)}
+
+			{/* ── Header ── */}
+			<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+				<div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+					<p style={{ fontSize: 11, fontWeight: 700, color: theme.colors.textSecondary, letterSpacing: "0.08em", margin: 0 }}>SAVED TARIFFS</p>
+					{!loading && tariffs.length > 0 && (
+						<span style={{ fontSize: 10, fontWeight: 700, color: theme.colors.primaryBrand, background: `${theme.colors.primaryBrand}18`, border: `1px solid ${theme.colors.primaryBrand}33`, borderRadius: 999, padding: "1px 7px", lineHeight: 1.6 }}>
+							{tariffs.length}
+						</span>
+					)}
+				</div>
+				<button type="button" onClick={fetchTariffs} disabled={loading} aria-label="Refresh tariffs"
+					style={{ width: 26, height: 26, borderRadius: 7, border: `1px solid ${theme.colors.divider1}`, background: theme.colors.cardPassive, display: "flex", alignItems: "center", justifyContent: "center", cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.5 : 1 }}
 				>
-					SAVED TARIFFS
-				</p>
-				<button
-					type="button"
-					onClick={fetchTariffs}
-					disabled={loading}
-					aria-label="Refresh tariffs"
-					style={{
-						width: 26,
-						height: 26,
-						borderRadius: 7,
-						border: `1px solid ${theme.colors.divider1}`,
-						background: theme.colors.cardPassive,
-						display: "flex",
-						alignItems: "center",
-						justifyContent: "center",
-						cursor: loading ? "not-allowed" : "pointer",
-						opacity: loading ? 0.5 : 1,
-					}}
-				>
-					<svg
-						width="12"
-						height="12"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke={theme.colors.textSecondary}
-						strokeWidth="2"
-						strokeLinecap="round"
-						strokeLinejoin="round"
+					<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={theme.colors.textSecondary} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
 						style={{ animation: loading ? "ccmSpinR 0.7s linear infinite" : "none" }}
 					>
-						<polyline points="23 4 23 10 17 10" />
-						<polyline points="1 20 1 14 7 14" />
+						<polyline points="23 4 23 10 17 10" /><polyline points="1 20 1 14 7 14" />
 						<path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
 					</svg>
 				</button>
@@ -236,411 +487,116 @@ const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey, onEditTariff })
 
 			{/* ── Loading skeletons ── */}
 			{loading && (
-				<div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 14 }}>
-					{[1, 2].map((i) => (
-						<div
-							key={i}
-							style={{
-								height: 72,
-								borderRadius: 12,
-								background: theme.colors.cardPassive,
-								animation: "ccmPulse 1.4s ease-in-out infinite",
-							}}
-						/>
+				<div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 14 }}>
+					{[1, 2].map((g) => (
+						<div key={g}>
+							<div style={{ height: 11, width: 100, borderRadius: 6, marginBottom: 8, background: theme.colors.cardPassive, animation: `ccmPulse ${1.3 + g * 0.1}s ease-in-out infinite` }} />
+							{[1, 2].map((i) => (
+								<div key={i} style={{ height: 58, borderRadius: 10, marginBottom: 6, background: theme.colors.cardPassive, animation: `ccmPulse ${1.2 + i * 0.15}s ease-in-out infinite` }} />
+							))}
+						</div>
 					))}
 				</div>
 			)}
 
-			{/* ── Error state ── */}
+			{/* ── Error ── */}
 			{!loading && error && (
-				<div
-					style={{
-						display: "flex",
-						alignItems: "center",
-						gap: 8,
-						padding: "10px 12px",
-						marginBottom: 14,
-						background: "rgba(217,45,32,0.06)",
-						border: "1px solid rgba(217,45,32,0.2)",
-						borderRadius: 10,
-						fontSize: 12,
-						color: "#D92D20",
-					}}
-				>
-					<AlertCircle size={13} color="#D92D20" />
-					{error}
+				<div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", marginBottom: 14, background: "rgba(217,45,32,0.06)", border: "1px solid rgba(217,45,32,0.2)", borderRadius: 10, fontSize: 12, color: "#D92D20" }}>
+					<AlertCircle size={13} color="#D92D20" />{error}
 				</div>
 			)}
 
 			{/* ── Empty state ── */}
 			{!loading && !error && tariffs.length === 0 && (
-				<div
-					style={{
-						display: "flex",
-						flexDirection: "column",
-						alignItems: "center",
-						gap: 8,
-						padding: "22px 16px",
-						marginBottom: 14,
-						background: theme.colors.cardPassive,
-						borderRadius: 14,
-						textAlign: "center",
-					}}
-				>
-					<div
-						style={{
-							width: 40,
-							height: 40,
-							borderRadius: 12,
-							background: "rgba(201,146,42,0.1)",
-							display: "flex",
-							alignItems: "center",
-							justifyContent: "center",
-						}}
-					>
-						<Bolt size={18} color={theme.colors.primaryBrand} />
+				<div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "28px 16px", marginBottom: 14, background: theme.colors.cardPassive, borderRadius: 14, textAlign: "center" }}>
+					<div style={{ width: 44, height: 44, borderRadius: 13, background: "rgba(201,146,42,0.1)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+						<Bolt size={20} color={theme.colors.primaryBrand} />
 					</div>
-					<p
-						style={{
-							fontSize: 13,
-							fontWeight: 600,
-							color: theme.colors.textPrimary,
-							margin: "0 0 2px",
-						}}
-					>
-						No tariffs yet
-					</p>
-					<p
-						style={{ fontSize: 11, color: theme.colors.textSecondary, margin: 0, lineHeight: 1.5 }}
-					>
-						Add your first electricity tariff below to start tracking energy costs.
-					</p>
+					<p style={{ fontSize: 13, fontWeight: 600, color: theme.colors.textPrimary, margin: "0 0 2px" }}>No tariffs configured yet</p>
+					<p style={{ fontSize: 11, color: theme.colors.textSecondary, margin: 0, lineHeight: 1.5 }}>Add your first electricity tariff below to start tracking energy costs accurately.</p>
 				</div>
 			)}
 
-			{/* ── Tariff cards ── */}
-			{!loading && !error && tariffs.length > 0 && (
-				<div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 14 }}>
-					{tariffs.map((item) => {
-						const isExpanded = expandedId === item._id;
-						const {
-							currency,
-							slabs = [],
-							location_name,
-							location_path,
-							month: tariffMonth,
-							year:  tariffYear,
-							createdAt,
-							updatedAt,
-						} = item;
-
-						// location_path may be an array ["Vhh"] or a string
-						const locationDisplay = Array.isArray(location_path)
-							? location_path.join(" › ")
-							: (location_path ?? location_name ?? null);
-
-						// Billing month from month/year fields — not updatedAt
-						const MONTH_NAMES_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-						const dateStr = (tariffMonth && tariffYear)
-							? `${MONTH_NAMES_SHORT[(tariffMonth - 1) % 12]} ${tariffYear}`
-							: (() => {
-								const d = new Date(updatedAt ?? createdAt);
-								return isNaN(d) ? "—" : d.toLocaleDateString(undefined, { month: "short", year: "numeric" });
-							  })();
-
+			{/* ── Preview: most recent month groups ── */}
+			{!loading && !error && previewGroups.length > 0 && (
+				<div style={{ display: "flex", flexDirection: "column", gap: 0, marginBottom: 10 }}>
+					{previewGroups.map((group, gi) => {
+						const collapsed = !!collapsedMonths[group.sortKey];
 						return (
-							<div
-								key={item._id}
-								style={{
-									background: theme.colors.cardPassive,
-									border: `1px solid ${theme.colors.divider1}`,
-									borderRadius: 12,
-									overflow: "hidden",
-								}}
-							>
-								{/* Card header */}
-								<div
-									style={{
-										display: "flex",
-										alignItems: "center",
-										gap: 10,
-										padding: "10px 12px",
-									}}
-								>
-									{/* Icon */}
-									<div
-										style={{
-											width: 32,
-											height: 32,
-											borderRadius: 9,
-											background: "rgba(201,146,42,0.12)",
-											display: "flex",
-											alignItems: "center",
-											justifyContent: "center",
-											flexShrink: 0,
-										}}
-									>
-										<Bolt size={14} color={theme.colors.primaryBrand} />
-									</div>
-
-									{/* Info */}
-									<div style={{ flex: 1, minWidth: 0 }}>
-										{/* Location — shown when available */}
-										{locationDisplay && (
-											<div
-												style={{
-													display: "flex",
-													alignItems: "center",
-													flexDirection: "row",
-
-													gap: 4,
-													marginTop: 10,
-													fontSize: 11,
-													color: theme.colors.textPrimary,
-												}}
-											>
-												<LocationIcon size={12} color={theme.colors.textPrimary} />
-
-												<div
-													style={{
-														fontSize: 12,
-														fontWeight: 700,
-														color: theme.colors.textPrimary,
-														overflow: "hidden",
-														textOverflow: "ellipsis",
-														whiteSpace: "nowrap",
-														marginBottom: 2,
-													}}
-												>
-													{locationDisplay}
-												</div>
-											</div>
-										)}
-										<div
-											style={{
-												display: "flex",
-												alignItems: "center",
-												gap: 8,
-												marginTop: 3,
-												flexWrap: "wrap",
-											}}
-										>
-											{/* Currency pill */}
-											<span
-												style={{
-													padding: "1px 7px",
-													borderRadius: 999,
-													background: "rgba(201,146,42,0.1)",
-													fontSize: 10,
-													fontWeight: 700,
-													color: theme.colors.primaryBrand,
-												}}
-											>
-												{sym(currency)} {currency}
-											</span>
-											{/* Date */}
-											<span
-												style={{
-													display: "inline-flex",
-													alignItems: "center",
-													gap: 3,
-													fontSize: 10,
-													color: theme.colors.textSecondary,
-												}}
-											>
-												<Calendar size={10} color={theme.colors.textSecondary} />
-												{dateStr}
-											</span>
-											{/* Slab count */}
-											<span style={{ fontSize: 10, color: theme.colors.textSecondary }}>
-												{slabs.length} slab{slabs.length !== 1 ? "s" : ""}
-											</span>
-										</div>
-									</div>
-
-									{/* Edit button */}
-									<button
-										type="button"
-										onClick={() => onEditTariff?.(item)}
-										aria-label="Edit tariff"
-										title="Edit this tariff"
-										style={{
-											width: 26,
-											height: 26,
-											borderRadius: 7,
-											border: `1px solid ${theme.colors.primaryBrand}55`,
-											background: `${theme.colors.primaryBrand}12`,
-											display: "flex",
-											alignItems: "center",
-											justifyContent: "center",
-											cursor: "pointer",
-											flexShrink: 0,
-											transition: "background 0.15s",
-										}}
-										onMouseEnter={(e) => {
-											e.currentTarget.style.background = `${theme.colors.primaryBrand}22`;
-										}}
-										onMouseLeave={(e) => {
-											e.currentTarget.style.background = `${theme.colors.primaryBrand}12`;
-										}}
-									>
-										<svg
-											width="11"
-											height="11"
-											viewBox="0 0 24 24"
-											fill="none"
-											stroke={theme.colors.primaryBrand}
-											strokeWidth="2.2"
-											strokeLinecap="round"
-											strokeLinejoin="round"
-										>
-											<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-											<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-										</svg>
-									</button>
-
-									{/* Expand toggle */}
-									<button
-										type="button"
-										onClick={() => setExpandedId(isExpanded ? null : item._id)}
-										aria-label={isExpanded ? "Collapse" : "Expand"}
-										style={{
-											width: 26,
-											height: 26,
-											borderRadius: 7,
-											border: `1px solid ${theme.colors.divider1}`,
-											background: theme.colors.card1,
-											display: "flex",
-											alignItems: "center",
-											justifyContent: "center",
-											cursor: "pointer",
-											flexShrink: 0,
-										}}
-									>
-										{isExpanded ? (
-											<ChevronUp size={12} color={theme.colors.textSecondary} />
-										) : (
-											<ChevronDown size={12} color={theme.colors.textSecondary} />
-										)}
-									</button>
-								</div>
-
-								{/* Slab table — animated expand */}
-								<div
-									style={{
-										maxHeight: isExpanded ? 300 : 0,
-										overflow: "hidden",
-										transition: "max-height 0.22s ease",
-									}}
-								>
-									<div
-										style={{
-											padding: "0 12px 10px",
-											borderTop: `1px solid ${theme.colors.divider1}`,
-										}}
-									>
-										{/* Column headers */}
-										<div
-											style={{
-												display: "grid",
-												gridTemplateColumns: "1fr 1fr 1fr",
-												gap: 4,
-												padding: "8px 2px 4px",
-											}}
-										>
-											{["From (kWh)", "To (kWh)", `Rate (${sym(currency)}/kWh)`].map((h) => (
-												<span
-													key={h}
-													style={{
-														fontSize: 9,
-														fontWeight: 700,
-														color: theme.colors.textSecondary,
-														letterSpacing: "0.05em",
-														textTransform: "uppercase",
-													}}
-												>
-													{h}
-												</span>
-											))}
-										</div>
-										{/* Rows */}
-										{slabs.map((s, idx) => (
-											<div
-												key={idx}
-												style={{
-													display: "grid",
-													gridTemplateColumns: "1fr 1fr 1fr",
-													gap: 4,
-													padding: "6px 2px",
-													borderTop: `1px solid ${theme.colors.divider1}`,
-													alignItems: "center",
-												}}
-											>
-												<span
-													style={{
-														fontSize: 11.5,
-														fontVariantNumeric: "tabular-nums",
-														color: theme.colors.textPrimary,
-													}}
-												>
-													{s.from_kwh ?? 0}
-												</span>
-												<span
-													style={{
-														fontSize: 11.5,
-														fontVariantNumeric: "tabular-nums",
-														color: theme.colors.textPrimary,
-													}}
-												>
-													{s.to_kwh === null ? "∞" : s.to_kwh}
-												</span>
-												<span
-													style={{
-														fontSize: 11.5,
-														fontVariantNumeric: "tabular-nums",
-														fontWeight: 600,
-														color: theme.colors.primaryBrand,
-													}}
-												>
-													{sym(currency)}&thinsp;{Number(s.cost_per_kwh).toFixed(2)}
-												</span>
-											</div>
+							<div key={group.sortKey} style={{ marginBottom: gi < previewGroups.length - 1 ? 14 : 8 }}>
+								<MonthGroupHeader
+									label={group.label}
+									count={group.items.length}
+									collapsed={collapsed}
+									onToggle={() => toggleMonth(group.sortKey)}
+									isDark={isDark}
+									theme={theme}
+								/>
+								{!collapsed && (
+									<div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+										{group.items.map((item) => (
+											<TariffCard key={item._id} item={item} theme={theme} isDark={isDark} expandedId={expandedId} setExpandedId={setExpandedId} onEditTariff={onEditTariff} />
 										))}
 									</div>
-								</div>
+								)}
 							</div>
 						);
 					})}
+
+					{/* View all banner — shown when there are hidden months */}
+					{hiddenMonthCount > 0 && (
+						<button type="button" onClick={() => setShowAll(true)}
+							style={{
+								display: "flex", alignItems: "center", justifyContent: "space-between",
+								width: "100%", padding: "11px 14px",
+								background: isDark ? "rgba(201,146,42,0.07)" : "rgba(201,146,42,0.06)",
+								border: `1px dashed ${isDark ? "rgba(201,146,42,0.3)" : "rgba(201,146,42,0.35)"}`,
+								borderRadius: 10, cursor: "pointer",
+								transition: "background 0.15s",
+							}}
+							onMouseEnter={(e) => { e.currentTarget.style.background = isDark ? "rgba(201,146,42,0.12)" : "rgba(201,146,42,0.1)"; }}
+							onMouseLeave={(e) => { e.currentTarget.style.background = isDark ? "rgba(201,146,42,0.07)" : "rgba(201,146,42,0.06)"; }}
+						>
+							<div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+								<div style={{ width: 28, height: 28, borderRadius: 8, background: isDark ? "rgba(201,146,42,0.15)" : "rgba(201,146,42,0.12)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+									<Calendar size={13} color={theme.colors.primaryBrand} />
+								</div>
+								<div style={{ textAlign: "left" }}>
+									<p style={{ fontSize: 12, fontWeight: 700, color: theme.colors.textPrimary, margin: 0 }}>
+										+{hiddenTariffCount} more tariff{hiddenTariffCount !== 1 ? "s" : ""}
+									</p>
+									<p style={{ fontSize: 10.5, color: theme.colors.textSecondary, margin: 0 }}>
+										across {hiddenMonthCount} older month{hiddenMonthCount !== 1 ? "s" : ""}
+									</p>
+								</div>
+							</div>
+							<div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+								<span style={{ fontSize: 11, fontWeight: 600, color: theme.colors.primaryBrand }}>View all</span>
+								<ChevronRight size={13} color={theme.colors.primaryBrand} />
+							</div>
+						</button>
+					)}
+
+					{/* View all button even when only 1-2 months but many tariffs */}
+					{hiddenMonthCount === 0 && tariffs.length > 0 && (
+						<button type="button" onClick={() => setShowAll(true)}
+							style={{ display: "flex", alignItems: "center", gap: 4, background: "none", border: "none", cursor: "pointer", padding: "4px 2px", color: theme.colors.primaryBrand, fontSize: 11, fontWeight: 600 }}
+						>
+							View all in full screen <ChevronRight size={12} color={theme.colors.primaryBrand} />
+						</button>
+					)}
 				</div>
 			)}
 
 			{/* ── Divider before Add button ── */}
 			<div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
 				<div style={{ flex: 1, height: 1, background: theme.colors.divider1 }} />
-				<span
-					style={{
-						fontSize: 10,
-						fontWeight: 600,
-						color: theme.colors.textSecondary,
-						letterSpacing: "0.06em",
-					}}
-				>
-					ADD NEW
-				</span>
+				<span style={{ fontSize: 10, fontWeight: 600, color: theme.colors.textSecondary, letterSpacing: "0.06em" }}>ADD NEW</span>
 				<div style={{ flex: 1, height: 1, background: theme.colors.divider1 }} />
 			</div>
 
-			{/* ── CTA hint ── */}
-			<p
-				style={{
-					fontSize: 10.5,
-					color: theme.colors.textSecondary,
-					lineHeight: 1.5,
-					margin: "8px 0 0",
-				}}
-			>
-				Tap <strong style={{ color: theme.colors.textPrimary }}>Set up tariff</strong> below to add
-				a new electricity tariff for a location.
+			<p style={{ fontSize: 10.5, color: theme.colors.textSecondary, lineHeight: 1.5, margin: "8px 0 0" }}>
+				Tap <strong style={{ color: theme.colors.textPrimary }}>Set up tariff</strong> below to add a new electricity tariff for a location.
 			</p>
 		</>
 	);

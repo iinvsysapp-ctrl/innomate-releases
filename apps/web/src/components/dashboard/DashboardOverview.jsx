@@ -356,8 +356,8 @@ const EnergyCostTooltipContent = ({ palette, data }) => {
 		thisMonth > 0 && lastMonth > 0
 			? `Your bill is ₹${Math.abs(diff).toLocaleString("en-IN")} ${diff < 0 ? "lower" : "higher"} than last month`
 			: thisMonth > 0
-			? "No previous month to compare — this is your first recorded billing period"
-			: "No billing data recorded for this period yet";
+				? "No previous month to compare — this is your first recorded billing period"
+				: "No billing data recorded for this period yet";
 	return (
 		<>
 			<TooltipHeader
@@ -378,7 +378,12 @@ const EnergyCostTooltipContent = ({ palette, data }) => {
 				]}
 				palette={palette}
 			/>
-			<TooltipRow noBorder label="Daily avg" value={dailyAvg > 0 ? `₹${dailyAvg}` : "—"} palette={palette} />
+			<TooltipRow
+				noBorder
+				label="Daily avg"
+				value={dailyAvg > 0 ? `₹${dailyAvg}` : "—"}
+				palette={palette}
+			/>
 			<TooltipFootnote text={footnote} palette={palette} />
 		</>
 	);
@@ -572,7 +577,7 @@ const TotalDevicesCard = ({ theme, palette, data }) => {
 									: "0 2px 8px rgba(160,110,30,0.1), inset 0 1px 0 rgba(255,255,255,0.9)",
 							}}
 						>
-							<TotalDeviceIcon height={20} color="#C8922A" />
+							<TotalDeviceIcon height={20} color={theme.colors.primaryBrand} />
 						</div>
 					</div>
 				</div>
@@ -762,18 +767,22 @@ const buildChips = (overview, energy, costSavings) => {
 	const energyImprovement = energy?.direction === "down";
 
 	// Derive energy cost from the cost savings data (most recent month first after sort)
-	const costMonths  = Array.isArray(costSavings) ? costSavings.filter((m) => (m.amount_raw ?? 0) > 0) : [];
-	const latestCost  = costMonths[0];  // newest month (sorted desc by our earlier fix)
-	const prevCost    = costMonths[1];
-	const costValue   = latestCost ? latestCost.amount_raw ?? 0 : (d.energyCost ?? 0);
-	const prevCostVal = prevCost   ? prevCost.amount_raw   ?? 0 : (d.energyCostLastMonth ?? 0);
-	const costIsDown  = costValue < prevCostVal && prevCostVal > 0;
-	const costPct     = prevCostVal > 0
-		? `${Math.abs(((costValue - prevCostVal) / prevCostVal) * 100).toFixed(1)}%`
-		: "—";
-	const costFmt     = costValue > 0
-		? `₹ ${costValue.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`
-		: "--";
+	const costMonths = Array.isArray(costSavings)
+		? costSavings.filter((m) => (m.amount_raw ?? 0) > 0)
+		: [];
+	const latestCost = costMonths[0]; // newest month (sorted desc by our earlier fix)
+	const prevCost = costMonths[1];
+	const costValue = latestCost ? (latestCost.amount_raw ?? 0) : (d.energyCost ?? 0);
+	const prevCostVal = prevCost ? (prevCost.amount_raw ?? 0) : (d.energyCostLastMonth ?? 0);
+	const costIsDown = costValue < prevCostVal && prevCostVal > 0;
+	const costPct =
+		prevCostVal > 0
+			? `${Math.abs(((costValue - prevCostVal) / prevCostVal) * 100).toFixed(1)}%`
+			: "—";
+	const costFmt =
+		costValue > 0
+			? `₹ ${costValue.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`
+			: "--";
 
 	return [
 		{
@@ -834,7 +843,11 @@ const buildChips = (overview, energy, costSavings) => {
 			colorToken: "amber",
 			isUp: costIsDown,
 			changeText: costPct,
-			contextText: costIsDown ? "less than last month" : prevCostVal > 0 ? "more than last month" : "this month",
+			contextText: costIsDown
+				? "less than last month"
+				: prevCostVal > 0
+					? "more than last month"
+					: "this month",
 			TooltipContent: EnergyCostTooltipContent,
 			tooltipData: { ...d, energyCost: costValue, energyCostLastMonth: prevCostVal },
 		},
@@ -858,28 +871,35 @@ const OverviewSkeleton = ({ theme }) => {
 	const base = isDark ? "#2a2a2a" : "#e5e7eb";
 	const shine = isDark ? "#3a3a3a" : "#f3f4f6";
 	const sk = (w = "100%", h = 14, r = 7) => (
-		<div style={{
-			width: w, height: h, borderRadius: r,
-			background: `linear-gradient(90deg,${base} 25%,${shine} 50%,${base} 75%)`,
-			backgroundSize: "200% 100%",
-			animation: "skOvPulse 1.5s ease-in-out infinite",
-		}} />
+		<div
+			style={{
+				width: w,
+				height: h,
+				borderRadius: r,
+				background: `linear-gradient(90deg,${base} 25%,${shine} 50%,${base} 75%)`,
+				backgroundSize: "200% 100%",
+				animation: "skOvPulse 1.5s ease-in-out infinite",
+			}}
+		/>
 	);
 	return (
 		<>
 			<style>{`@keyframes skOvPulse{0%,100%{background-position:200% 0}100%{background-position:-200% 0}}`}</style>
 			<div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-4">
 				{/* TotalDevicesCard skeleton — mirrors actual card structure */}
-				<div className="rounded-2xl p-5 flex flex-col justify-between" style={{ minHeight: 172, backgroundColor: theme.colors.card1 }}>
+				<div
+					className="rounded-2xl p-5 flex flex-col justify-between"
+					style={{ minHeight: 172, backgroundColor: theme.colors.card1 }}
+				>
 					{/* Top row: label + icon box */}
-					<div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+					<div
+						style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}
+					>
 						{sk("55%", 13)}
 						{sk(40, 40, 10)}
 					</div>
 					{/* Big number */}
-					<div style={{ marginTop: 10 }}>
-						{sk("45%", 52, 10)}
-					</div>
+					<div style={{ marginTop: 10 }}>{sk("45%", 52, 10)}</div>
 					{/* Divider + bottom row */}
 					<div>
 						<div style={{ height: 1, margin: "12px 0 10px", background: base }} />
@@ -889,9 +909,21 @@ const OverviewSkeleton = ({ theme }) => {
 				{/* StatCards skeleton */}
 				<div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
 					{Array.from({ length: 6 }).map((_, i) => (
-						<div key={i} className="rounded-2xl p-4 sm:p-5" style={{ height: 152, backgroundColor: theme.colors.card1, display:"flex", flexDirection:"column", justifyContent:"space-between" }}>
-							<div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
-								<div style={{ display:"flex", flexDirection:"column", gap: 8, flex:1 }}>
+						<div
+							key={i}
+							className="rounded-2xl p-4 sm:p-5"
+							style={{
+								height: 152,
+								backgroundColor: theme.colors.card1,
+								display: "flex",
+								flexDirection: "column",
+								justifyContent: "space-between",
+							}}
+						>
+							<div
+								style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}
+							>
+								<div style={{ display: "flex", flexDirection: "column", gap: 8, flex: 1 }}>
 									{sk("55%", 10)}
 									{sk("45%", 22, 6)}
 								</div>
@@ -911,8 +943,8 @@ const DashboardOverview = ({ data, loading, refreshing, lastUpdated, onRefresh, 
 	const { theme } = useTheme();
 	const palette = getTooltipPalette(theme);
 
-	const overview    = data?.overview;
-	const energy      = data?.energy;
+	const overview = data?.overview;
+	const energy = data?.energy;
 	const costSavings = data?.costSavings;
 
 	const chips = buildChips(overview, energy, costSavings);
