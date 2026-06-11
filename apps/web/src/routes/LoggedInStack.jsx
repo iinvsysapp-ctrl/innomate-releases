@@ -11,7 +11,6 @@ import MainLayout from "../layouts/MainLayout";
 
 // Dashboard & Home
 import Home from "../pages/home/Home";
-import Dashboard from "../pages/dashboard/Dashboard";
 import BMSDashboard from "../pages/bmsdashboard/BmsDashboard";
 
 // Hierarchy Management
@@ -59,13 +58,16 @@ import DeviceAnalytics from "../pages/devices/DeviceAnalytics";
 import DeviceSettings from "../pages/devices/DeviceSettings";
 import UnlinkedDevices from "../pages/devices/UnlinkedDevices";
 import HierarchyHome from "../pages/hierarchy/HierarchyHome";
-import CostSavings from "../pages/dashboard/CostSavings";
 import SwitchInfo from "../pages/switches/SwitchesInfo";
 import SwitchInfoScreen from "../pages/switches/SwitchesInfo";
 import Firmware_Screen from "../pages/firmware/firmware";
 import SceneList_Screen from "../pages/scene/screens/sceneList";
 import SceneAddEdit_Screen from "../pages/scene/screens/sceneAddEdit";
 import IBMS_DashboardScreen from "../pages/ibms_dashboard/ibms_dashboard_screen";
+import CostSavings from "../pages/home/Costsavings";
+import DeviceMonitoringScreen from "../pages/home/DeviceMonitoring";
+import RecentAlertsScreen from "../pages/home/RecentAlerts";
+import Firmware_Screen_New from "../pages/firmware/firmware_new";
 
 const LoggedInStack = () => {
 	return (
@@ -84,8 +86,10 @@ const LoggedInStack = () => {
 				<Route path={ROUTE_PATHS.OTP_VERIFICATION} element={<OTPVerification />} />
 				{/* Dashboard & Home */}
 				<Route path={ROUTE_PATHS.HOME} element={<Home />} />
-				<Route path={ROUTE_PATHS.DASHBOARD} element={<Dashboard />} />
+				{/* <Route path={ROUTE_PATHS.DASHBOARD} element={<Dashboard />} /> */}
 				<Route path={ROUTE_PATHS.COST_SAVINGS} element={<CostSavings />} />
+				<Route path={ROUTE_PATHS.RECENT_ALERTS} element={<RecentAlertsScreen />} />
+				<Route path={ROUTE_PATHS.DEVICE_MONITORING} element={<DeviceMonitoringScreen />} />
 				<Route path={ROUTE_PATHS.BMS_Dashboard} element={<BMSDashboard />} />
 				<Route path={ROUTE_PATHS.IBMS_Dashboard} element={<IBMS_DashboardScreen />} />
 
@@ -123,7 +127,8 @@ const LoggedInStack = () => {
 
 				{/* Settings & Profile */}
 				<Route path={ROUTE_PATHS.SETTINGS} element={<Settings />} />
-				<Route path={ROUTE_PATHS.FIRMWARE} element={<Firmware_Screen />} />
+				{/* <Route path={ROUTE_PATHS.FIRMWARE} element={<Firmware_Screen />} /> */}
+				<Route path={ROUTE_PATHS.FIRMWARE} element={<Firmware_Screen_New />} />
 				<Route path={ROUTE_PATHS.PROFILE} element={<Profile />} />
 				{/* Switches & Smart Panel */}
 				<Route path={ROUTE_PATHS.SWITCHES} element={<Switches />} />

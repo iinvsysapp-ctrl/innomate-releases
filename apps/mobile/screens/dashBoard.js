@@ -1,3 +1,4 @@
+// screens/DashboardScreen.js
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
 	SafeAreaView,
@@ -7,17 +8,10 @@ import {
 	TouchableOpacity,
 	BackHandler,
 	AppState,
+	RefreshControl,
 } from "react-native";
 import Header from "../components/dashBoard/Header";
-import UsersSection from "../components/dashBoard/UserSection";
-import SharedHierarchy from "../components/dashBoard/SharedHierarchy";
 import DashboardOverview from "../components/dashBoard/DashboardOverview";
-import RecentAlerts from "../components/dashBoard/RecentAlerts";
-import AnnualEnergyChart from "../components/dashBoard/AnualEnergyCharts";
-import EnergyComparisonChart from "../components/dashBoard/EnergyComparison";
-import ApplianceStatus from "../components/dashBoard/ApplianceStatus";
-import CostSavings from "../components/dashBoard/CostSavings";
-import DeviceMonitoring from "../components/dashBoard/DeviceMonitoring";
 import AIInsights from "../components/dashBoard/Aiinsights";
 import {
 	appEventEmitter,
@@ -29,6 +23,7 @@ import {
 	toastShow,
 	useTheme,
 	elementProps,
+	updateAlert,
 	DialogService,
 	getUserInfo,
 	setProfileInfo,
@@ -52,7 +47,25 @@ import { sendMessage } from "../Application_Configuration_Modules/Pairing_Commun
 import { MOBILE_SCREEN_PADDING } from "../utils/Utils";
 import { useFocusEffect } from "@react-navigation/native";
 
-// Components
+// ── New dashboard data hook ────────────────────────────────────────────────────
+
+// ── New dashboard section components ─────────────────────────────────────────
+// import EnergyCard from "../components/dashBoard/new/EnergyCard";
+// import PowerChartCard from "../components/dashBoard/new/PowerChartCard";
+// import DeviceMonitoringCard from "../components/dashBoard/new/DeviceMonitoringCard";
+// import CostSavingsCard from "../components/dashBoard/new/CostSavingsCard";
+// import EnergyComparisonCard from "../components/dashBoard/new/EnergyComparisonCard";
+// import DeviceHealthCard from "../components/dashBoard/new/DeviceHealthCard";
+import useDashboardData from "@packages/shared/src/dashboard/src/hooks/useDashboardData";
+import RecentAlerts from "../components/dashBoard/RecentAlerts";
+import CostSavings from "../components/dashBoard/CostSavings";
+import BottomPopup from "../components/BottomPopup";
+import CostConfigSheet from "../components/costSavings/CostConfigSheet";
+import EnergyComparisonChart from "../components/dashBoard/EnergyComparison";
+import OverallEnergyChart from "../components/dashBoard/OverallEnergyChart";
+import VoltageMonitoring from "../components/dashBoard/voltageMonitoring/VoltageMonitoring";
+import DeviceMonitoring from "../components/dashBoard/DeviceMonitoring";
+import DeviceHealth from "../components/dashBoard/DeviceHealth";
 
 export default function DashboardScreen({ navigation }) {
 	const { theme } = useTheme();
@@ -64,6 +77,29 @@ export default function DashboardScreen({ navigation }) {
 	const { signOut } = React.useContext(AuthContext);
 	const reducerDispatch = useDispatch();
 	const userState = useSelector((state) => state.user_state);
+	const [acknowledging, setAcknowledging] = useState(null);
+	const [costSheetOpen, setCostSheetOpen] = useState(false);
+
+	// ── New dashboard data ──────────────────────────────────────────────────────
+	const profile = useSelector((s) => s.user_state.profileInfo);
+	const userId = profile?._id;
+	const sharedInfo = useSelector((s) => s.user_state.shareScreen);
+
+	const { data, loading, refreshing, refresh, lastUpdated, sectionErrors } = useDashboardData({
+		userId,
+		sharedInfo,
+		deviceMonitoringConfig: {
+			month: new Date().getMonth() + 1,
+			year: new Date().getFullYear(),
+			sortBy: "energy_consume",
+			sortOrder: "desc",
+			page: 1,
+			limit: 4,
+			overtimeThresholdHours: 150,
+		},
+		powerChart: { filter: "all" },
+	});
+	// ───────────────────────────────────────────────────────────────────────────
 	const [error, setError] = useState(null);
 	const [loader, setloader] = useState(false);
 	/**
@@ -82,13 +118,7 @@ export default function DashboardScreen({ navigation }) {
 		localNetworkPermission();
 		const backHandler = BackHandler.addEventListener("hardwareBackPress", goBack);
 		const subscription = AppState.addEventListener("change", backgroundAction);
-		const subscribe = NetInfo.addEventListener((data) => {
-			// data.isInternetReachable &&
-			// associative_devices?.length &&
-			// (api_buffer_call(),
-			// Offline_Data_Trigger_Func_Call(associative_devices),
-			// Geyser_session_data_sync_with_server(associative_devices));
-		});
+		const subscribe = NetInfo.addEventListener((data) => {});
 		return () => {
 			subscribe();
 			subscription.remove();
@@ -138,8 +168,8 @@ export default function DashboardScreen({ navigation }) {
 			});
 		}, 100);
 	};
+
 	useEffect(() => {
-		console.log("####");
 		getDeviceZone(getUserBasedPayload());
 	}, []);
 
@@ -147,19 +177,6 @@ export default function DashboardScreen({ navigation }) {
 		backgroundAction1(appState, nextAppState);
 		appState.current = nextAppState;
 	};
-
-	/**
-	 * @description Handles the back navigation behavior. If the user can navigate back within the app, it goes back to the previous screen.
-	 * If not, it handles a double-tap on the back button to exit the app. It also checks and hides options if they are shown.
-	 * @param {Object} navigation - The navigation object used for managing screen transitions.
-	 * @param {boolean} showOptions - A boolean state to check if options are visible on the screen.
-	 * @param {function} setOptions - A setter function to hide the options.
-	 * @param {number} lastBackPressed - The timestamp of the last back button press.
-	 * @param {function} setLastBackPressed - A setter function to update the timestamp of the last back button press.
-	 * @param {function} closeApplication - A function that closes the application.
-	 * @returns {boolean} Always returns true to indicate the back press was handled.
-	 * @copyright Last modified 22/10/2024 prasanthi
-	 */
 
 	const goBack = () => {
 		if (!navigation.canGoBack()) {
@@ -191,6 +208,25 @@ export default function DashboardScreen({ navigation }) {
 		}
 		return true;
 	};
+	const handleAcknowledge = useCallback(
+		async (alertId) => {
+			if (!alertId || acknowledging) return;
+			setAcknowledging(alertId);
+			try {
+				const res = await updateAlert(alertId);
+				if (res?.success) {
+					await refresh();
+				} else {
+					toastShow(res?.message ?? "Failed to acknowledge alert");
+				}
+			} catch {
+				toastShow("Network error while acknowledging");
+			} finally {
+				setAcknowledging(null);
+			}
+		},
+		[acknowledging, refresh],
+	);
 
 	const fetchUserDetails = useCallback(async () => {
 		setError(null);
@@ -216,41 +252,84 @@ export default function DashboardScreen({ navigation }) {
 			{...elementProps("dashBoard_Container")}
 			style={[styles.safe, { backgroundColor: theme.colors.background }]}
 		>
-			<NetworkErrorScreen loading={loader} error={error} onRetry={fetchUserDetails} theme={theme}>
-				{/* Fixed Header */}
-				<Header />
+			{/* Fixed Header — unchanged */}
+			<Header />
 
-				{/* Scrollable content */}
-				<AppScrollView
-					style={styles.scroll}
-					contentContainerStyle={styles.content}
-					showsVerticalScrollIndicator={false}
+			{/* Scrollable content */}
+			<AppScrollView
+				style={styles.scroll}
+				contentContainerStyle={styles.content}
+				showsVerticalScrollIndicator={false}
+				refreshControl={
+					<RefreshControl
+						refreshing={refreshing}
+						onRefresh={refresh}
+						tintColor={theme.colors.primaryBrand}
+						colors={[theme.colors.primaryBrand]}
+					/>
+				}
+			>
+				{/* ── Existing sections (unchanged) ── */}
+				<TopCardsSection userShared={{}} navigation={navigation} />
+				<EnableScreenSharing usersShared={{}} />
+				{/* ── New: Overview stat cards ── */}
+				<DashboardOverview
+					data={data}
+					loading={loading}
+					refreshing={refreshing}
+					onRefresh={refresh}
+					lastUpdated={lastUpdated}
+				/>
+				<RecentAlerts
+					alertsData={data?.alerts}
+					onAcknowledge={handleAcknowledge}
+					acknowledging={acknowledging}
+					unackCount={data?.deviceHealth?.unacknowledgedCount ?? 0}
+				/>
+				<OverallEnergyChart
+					data={data?.energy}
+					loading={loading}
+					error={sectionErrors?.energy}
+					onRetry={refresh}
+				/>
+				<CostSavings data={data?.costSavings} onConfigure={() => setCostSheetOpen(true)} />
+				<VoltageMonitoring data={data?.powerChart} />
+				<DeviceMonitoring
+					data={data?.deviceMonitoring}
+					onViewMore={() => navigation.navigate("DeviceMonitoring")}
+				/>
+				<EnergyComparisonChart data={data?.energyComparison} loading={loading} />
+
+				<DeviceHealth data={data} />
+			</AppScrollView>
+			{costSheetOpen && (
+				<BottomPopup
+					theme={theme}
+					onClose={() => setCostSheetOpen(false)}
+					Component={() => (
+						<CostConfigSheet
+							onClose={() => setCostSheetOpen(false)}
+							onSaved={() => {
+								setCostSheetOpen(false);
+								refresh();
+							}}
+						/>
+					)}
+				/>
+			)}
+			{/* FAB — unchanged */}
+			{!userState?.shareScreen?.role && (
+				<TouchableOpacity
+					{...elementProps("DashBoard_AddNewDevice_Button")}
+					onPress={() => {
+						navigation.navigate("AddNewDevice");
+					}}
+					style={{ position: "absolute", bottom: 100, right: 20 }}
 				>
-					{/* <UsersSection /> */}
-					<TopCardsSection userShared={{}} navigation={navigation} />
-					<EnableScreenSharing usersShared={{}} />
-
-					<DashboardOverview />
-					{/* <RecentAlerts /> */}
-					{/* <AnnualEnergyChart /> */}
-					{/* <EnergyComparisonChart /> */}
-					{/* <ApplianceStatus /> */}
-					{/* <CostSavings /> */}
-					{/* <DeviceMonitoring /> */}
-					<AIInsights />
-				</AppScrollView>
-				{!userState?.shareScreen?.role && (
-					<TouchableOpacity
-						{...elementProps("DashBoard_AddNewDevice_Button")}
-						onPress={() => {
-							navigation.navigate("AddNewDevice");
-						}}
-						style={{ position: "absolute", bottom: 100, right: 20 }}
-					>
-						<AddIconRoundSVG />
-					</TouchableOpacity>
-				)}
-			</NetworkErrorScreen>
+					<AddIconRoundSVG />
+				</TouchableOpacity>
+			)}
+			<NetworkErrorScreen />
 		</SafeAreaView>
 	);
 }
@@ -265,6 +344,10 @@ const styles = StyleSheet.create({
 	},
 	content: {
 		paddingTop: 8,
-		// paddingBottom: 90,
+	},
+	fab: {
+		position: "absolute",
+		bottom: 100,
+		right: 20,
 	},
 });

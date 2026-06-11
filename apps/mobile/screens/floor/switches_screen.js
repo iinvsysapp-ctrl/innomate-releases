@@ -203,6 +203,9 @@ const Switches_Screen = (props) => {
 	};
 
 	const contextual_Func = async () => {
+		switchDataRef.current = listOfSwitch[0];
+		setImageData(listOfSwitch[0]);
+		settingsUpdateFromDevice(listOfSwitch[0], dispatch);
 		setLocation_Id(listOfSwitch[0].location_id);
 		Context_Socket_Establiment([...listofSwithces]);
 		setTimeout(() => {
@@ -373,15 +376,15 @@ const Switches_Screen = (props) => {
 		// }
 	};
 
-	const getDeviceData = async () => {
-		switchDataRef.current = listOfSwitch[0];
-		const deviceData = await getDeviceDataAPI(listOfSwitch[0].serial_no);
-		setImageData(deviceData);
-		settingsUpdateFromDevice(deviceData, dispatch);
-	};
+	// const getDeviceData = async () => {
+	// 	switchDataRef.current = listOfSwitch[0];
+	// 	const deviceData = await getDeviceDataAPI(listOfSwitch[0].serial_no);
+	// 	setImageData(deviceData);
+	// 	settingsUpdateFromDevice(deviceData, dispatch);
+	// };
 
 	useLayoutEffect(() => {
-		getDeviceData();
+		// getDeviceData();
 
 		contextual_Func();
 	}, []);

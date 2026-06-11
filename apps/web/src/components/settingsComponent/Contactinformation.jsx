@@ -75,7 +75,7 @@ const ContactCard = ({
 				whileTap={{ scale: 1.01 }}
 				whileHover={{ scale: 1.05 }}
 				onClick={onPrimaryAction}
-				className="border px-5 py-1.5 rounded-full text-sm hover:bg-[#c6a15b] hover:!text-white cursor-pointer "
+				className="border px-5 py-1.5 rounded-full text-sm hover:bg-[#c6a15b] hover:text-white! cursor-pointer "
 				style={{
 					border: `1px solid ${theme.colors.primaryBrand}`,
 					color: theme.colors.primaryBrand,
