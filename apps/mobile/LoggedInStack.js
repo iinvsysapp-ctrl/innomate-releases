@@ -90,6 +90,7 @@ import Scene_Home from "./sceneManagement/screens/Scene_Home.js";
 import SceneSVG from "./assets/Svg/SceneSVG.js";
 import { useTheme } from "@packages/shared";
 import OnTheAir from "./screens/onTheAir/onTheAir.js";
+import OTADevicesCard from "./screens/onTheAir/OtaDevicesCard.js";
 import FilterScreen from "./Analytics/Components/Filter.js";
 import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
@@ -347,6 +348,7 @@ export function LoggedInStack() {
 			<Stack.Screen name="SettingConfiguration" component={SettingConfiguration} />
 			<Stack.Screen name="FirmwareIndex" component={FirmwareIndex} />
 			<Stack.Screen name="OnTheAir" component={OnTheAir} />
+			<Stack.Screen name="OTADevicesCard" component={OTADevicesCard} />
 			<Stack.Screen name="SwitchBoardEdit" component={SwitchBoardEdit} />
 			<Stack.Screen name="createScene" component={Create_Scene_Screen} />
 			<Stack.Screen name="scene" component={Scene_Screen} />

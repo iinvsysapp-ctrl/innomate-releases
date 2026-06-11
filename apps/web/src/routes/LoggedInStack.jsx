@@ -67,6 +67,7 @@ import IBMS_DashboardScreen from "../pages/ibms_dashboard/ibms_dashboard_screen"
 import CostSavings from "../pages/home/Costsavings";
 import DeviceMonitoringScreen from "../pages/home/DeviceMonitoring";
 import RecentAlertsScreen from "../pages/home/RecentAlerts";
+import Firmware_Screen_New from "../pages/firmware/firmware_new";
 
 const LoggedInStack = () => {
 	return (
@@ -126,7 +127,8 @@ const LoggedInStack = () => {
 
 				{/* Settings & Profile */}
 				<Route path={ROUTE_PATHS.SETTINGS} element={<Settings />} />
-				<Route path={ROUTE_PATHS.FIRMWARE} element={<Firmware_Screen />} />
+				{/* <Route path={ROUTE_PATHS.FIRMWARE} element={<Firmware_Screen />} /> */}
+				<Route path={ROUTE_PATHS.FIRMWARE} element={<Firmware_Screen_New />} />
 				<Route path={ROUTE_PATHS.PROFILE} element={<Profile />} />
 				{/* Switches & Smart Panel */}
 				<Route path={ROUTE_PATHS.SWITCHES} element={<Switches />} />

@@ -384,6 +384,17 @@ const socketioListener = (socket) => {
 		// socket.disconnect();
 	});
 
+	socket.on("ota_dashboard_update", (data) => {
+		saveConsole(
+			LOG_TYPE[1],
+			CONSOLE_MODE[7],
+			HARDWARE_TYPE.SOCKETIO,
+			"OTA FLEET PROGRESS RECEIVED: " + JSON.stringify(data),
+		);
+		appEventEmitter.emit("ota_fleet_progress", data);
+		// socket.disconnect();
+	});
+
 	socket.on("connect_error", (err) => {
 		saveConsole(
 			LOG_TYPE[0],
@@ -430,7 +441,12 @@ const socketioEmit_Events = async (data, id) => {
 				socketInfo.serial_no = "";
 				console.log("leave", data);
 				socketInfo.emit("leave", data);
-
+				break;
+			case "10":
+				socketInfo.emit("ota_dashboard_subscribe", data);
+				break;
+			case "11":
+				socketInfo.emit("ota_dashboard_unsubscribe", data);
 				break;
 			default:
 				break;
