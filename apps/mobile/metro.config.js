@@ -46,6 +46,7 @@ const config = {
 
 			// Your existing package aliases
 			"@packages/shared": path.resolve(workspaceRoot, "packages/shared"),
+			"@innomate/theme": path.resolve(workspaceRoot, "packages/shared/theme"),
 			"@repo/auth": path.resolve(workspaceRoot, "packages/auth"),
 		},
 	},
