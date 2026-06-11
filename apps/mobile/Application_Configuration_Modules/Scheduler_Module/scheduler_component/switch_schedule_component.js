@@ -73,6 +73,7 @@ import {
 	DialogService,
 	getFilteredSwitchType,
 	getRequiredSwitchTypes,
+	NetworkErrorScreen,
 } from "@packages/shared";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
 import ActiveTodayCard from "../../../components/switchInfoScreen/ActiveTodayCard.js";
@@ -125,6 +126,7 @@ const SwitchScheduleComponent = (props) => {
 	const [isProcessing, setIsProcessing] = useState(false);
 	const [AppLockOn, setAppLockOn] = useState(false);
 	const [setTempModalVisible, setSetTempModalVisible] = useState(false);
+	const [error, setError] = useState(null);
 	// const setTemperature = switchSetting?.setpoint_sts ?? periodicStatus?.setpoint_sts;
 	const [dimmerValue, setDimmerValue] = useState(
 		selectedSwitch?.current_level ?? DEFAULT_LIGHT_DIMMER,
@@ -332,10 +334,10 @@ const SwitchScheduleComponent = (props) => {
 		setIsProcessing(true);
 		refreshAnalytics(getUserBasedPayload());
 		appEventEmitter.on("refresh_analytics_update_status", refreshAnalyticsStatus);
-		appEventEmitter.on("dimmer_control_update", dimmerControlUpdate);
+		// appEventEmitter.on("dimmer_control_update", dimmerControlUpdate);
 		return () => {
 			appEventEmitter.off("refresh_analytics_update_status", refreshAnalyticsStatus);
-			appEventEmitter.off("dimmer_control_update", dimmerControlUpdate);
+			// appEventEmitter.off("dimmer_control_update", dimmerControlUpdate);
 			clearTimeout(refreshTimeoutRef.current);
 		};
 	}, []);
@@ -632,37 +634,44 @@ const SwitchScheduleComponent = (props) => {
 	const getSwitchTypes = async () => {
 		setDeviceNameEditView(true);
 		setLoader(true);
-		const res = await apiService({ method: "get", url: "admin/get-switch-types", data: "" });
-		if (res?.status >= 200 && res?.status <= 299) {
-			const br = await apiService({
-				url: `/users/get-hierarchy-details?hierarchy_id=${props.room_id}&device_id=${props.associativeDevice?.device_Id}`,
-				method: "get",
-			});
-			if (br?.status >= 200 && br?.status <= 299) {
-				const bc = br.data?.data;
-				bc.push(selectedSwitch?.switch_name);
-				setDeviceLocationBreadCrumb(bc);
-				const requiredTypes =
-					productId == "5" && selectedSwitch?.is_dimmer_supported
-						? getRequiredSwitchTypes(DEVICE_TYPE.DIMMER)
-						: panelInfo?.switches?.[switch_index]?.is_sense_sup &&
-						  panelInfo?.switches?.[switch_index]?.sense_type?.includes(3)
-						? getRequiredSwitchTypes(DEVICE_TYPE.IR_SENSOR)
-						: panelInfo?.switches?.[switch_index]?.is_sense_sup &&
-						  panelInfo?.switches?.[switch_index]?.sense_type?.includes(2)
-						? getRequiredSwitchTypes(DEVICE_TYPE.MOTION_SENSOR)
-						: panelInfo?.switches?.[switch_index]?.is_sense_sup &&
-						  panelInfo?.switches?.[switch_index]?.sense_type?.includes(4)
-						? getRequiredSwitchTypes(DEVICE_TYPE.MULTI_SENSOR)
-						: panelInfo?.switches?.[switch_index]?.is_sense_sup &&
-						  panelInfo?.switches?.[switch_index]?.sense_type?.includes(1)
-						? getRequiredSwitchTypes(DEVICE_TYPE.WATER_SENSOR)
-						: null;
+		setError(null);
+		try {
+			const res = await apiService({ method: "get", url: "admin/get-switch-types", data: "" });
+			if (res?.status >= 200 && res?.status <= 299) {
+				const br = await apiService({
+					url: `/users/get-hierarchy-details?hierarchy_id=${props.room_id}&device_id=${props.associativeDevice?.device_Id}`,
+					method: "get",
+				});
+				if (br?.status >= 200 && br?.status <= 299) {
+					const bc = br.data?.data;
+					bc.push(selectedSwitch?.switch_name);
+					setDeviceLocationBreadCrumb(bc);
+					const requiredTypes =
+						productId == "5" && selectedSwitch?.is_dimmer_supported
+							? getRequiredSwitchTypes(DEVICE_TYPE.DIMMER)
+							: panelInfo?.switches?.[switch_index]?.is_sense_sup &&
+							  panelInfo?.switches?.[switch_index]?.sense_type?.includes(3)
+							? getRequiredSwitchTypes(DEVICE_TYPE.IR_SENSOR)
+							: panelInfo?.switches?.[switch_index]?.is_sense_sup &&
+							  panelInfo?.switches?.[switch_index]?.sense_type?.includes(2)
+							? getRequiredSwitchTypes(DEVICE_TYPE.MOTION_SENSOR)
+							: panelInfo?.switches?.[switch_index]?.is_sense_sup &&
+							  panelInfo?.switches?.[switch_index]?.sense_type?.includes(4)
+							? getRequiredSwitchTypes(DEVICE_TYPE.MULTI_SENSOR)
+							: panelInfo?.switches?.[switch_index]?.is_sense_sup &&
+							  panelInfo?.switches?.[switch_index]?.sense_type?.includes(1)
+							? getRequiredSwitchTypes(DEVICE_TYPE.WATER_SENSOR)
+							: null;
 
-				setFilterList(getFilteredSwitchType(res?.data?.SwitchTypes, requiredTypes));
-				setLoader(false);
-				setShowMenu(false);
+					setFilterList(getFilteredSwitchType(res?.data?.SwitchTypes, requiredTypes));
+
+					setShowMenu(false);
+				}
 			}
+		} catch (err) {
+			setError(err);
+		} finally {
+			setLoader(false);
 		}
 	};
 
@@ -766,62 +775,69 @@ const SwitchScheduleComponent = (props) => {
 						}}
 					>
 						<ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-							<Formik
-								enableReinitialize
-								initialValues={{ ...selectedSwitch }}
-								validationSchema={RegistrationvalidationSchema}
-								onSubmit={switchInfoSubmitFuc}
+							<NetworkErrorScreen
+								loading={loader}
+								error={error}
+								onRetry={getSwitchTypes}
+								theme={theme}
 							>
-								{({ errors, touched, handleChange, handleBlur, setFieldValue, handleSubmit }) => (
-									<>
-										<Text
-											style={{
-												fontSize: rfFromPx(14),
-												color: theme.colors.textSecondary,
-												fontFamily: FONT_FAMILY_REGULAR,
-												textAlign: "center",
-												paddingTop: hpFromPx(14),
-												paddingBottom: hpFromPx(24),
-											}}
-										>
-											Select the Switch type controlled by each switch
-										</Text>
-										<BreadcrumbWithFilter
-											breadcrumb={deviceLocationBreadCrumb}
-											onFilterReset={() => {}}
-											app_theme={app_theme}
-										/>
-										<SwitchName
-											value={selectedSwitch?.switch_name}
-											onChangeText={handleChange("switch_name")}
-											onBlur={handleBlur("switch_name")}
-											error={errors?.switch_name}
-											touched={touched?.switch_name}
-											placeholder="Enter Switch Name"
-											filterList={filterList}
-											onSelect={(i) => {
-												setFieldValue("switch_type", i.switch_type);
-												setFieldValue("switch_image", i.switch_image);
-											}}
-											typeValue={selectedSwitch?.switch_type}
-											access={props?.devRole == null || props?.devRole == "1"}
-											itemList={selectedSwitch}
-											theme={theme}
-											productId={productId}
-										/>
-										{(props?.devRole == null || props?.devRole == "1") && (
-											<View style={{ position: "absolute", bottom: 30, left: 0, right: 0 }}>
-												<ButtonComponent
-													buttonName="Save"
-													onPress={handleSubmit}
-													loader={false}
-													theme={theme}
-												/>
-											</View>
-										)}
-									</>
-								)}
-							</Formik>
+								<Formik
+									enableReinitialize
+									initialValues={{ ...selectedSwitch }}
+									validationSchema={RegistrationvalidationSchema}
+									onSubmit={switchInfoSubmitFuc}
+								>
+									{({ errors, touched, handleChange, handleBlur, setFieldValue, handleSubmit }) => (
+										<>
+											<Text
+												style={{
+													fontSize: rfFromPx(14),
+													color: theme.colors.textSecondary,
+													fontFamily: FONT_FAMILY_REGULAR,
+													textAlign: "center",
+													paddingTop: hpFromPx(14),
+													paddingBottom: hpFromPx(24),
+												}}
+											>
+												Select the Switch type controlled by each switch
+											</Text>
+											<BreadcrumbWithFilter
+												breadcrumb={deviceLocationBreadCrumb}
+												onFilterReset={() => {}}
+												app_theme={app_theme}
+											/>
+											<SwitchName
+												value={selectedSwitch?.switch_name}
+												onChangeText={handleChange("switch_name")}
+												onBlur={handleBlur("switch_name")}
+												error={errors?.switch_name}
+												touched={touched?.switch_name}
+												placeholder="Enter Switch Name"
+												filterList={filterList}
+												onSelect={(i) => {
+													setFieldValue("switch_type", i.switch_type);
+													setFieldValue("switch_image", i.switch_image);
+												}}
+												typeValue={selectedSwitch?.switch_type}
+												access={props?.devRole == null || props?.devRole == "1"}
+												itemList={selectedSwitch}
+												theme={theme}
+												productId={productId}
+											/>
+											{(props?.devRole == null || props?.devRole == "1") && (
+												<View style={{ position: "absolute", bottom: 30, left: 0, right: 0 }}>
+													<ButtonComponent
+														buttonName="Save"
+														onPress={handleSubmit}
+														loader={false}
+														theme={theme}
+													/>
+												</View>
+											)}
+										</>
+									)}
+								</Formik>
+							</NetworkErrorScreen>
 						</ScrollView>
 					</View>
 					{/* </ImageBackground> */}
@@ -1021,7 +1037,7 @@ const SwitchScheduleComponent = (props) => {
 							<View style={{ flex: 1 }}>
 								<ScrollView
 									showsVerticalScrollIndicator={false}
-									contentContainerStyle={{ paddingBottom: hpFromPx(20) }}
+									contentContainerStyle={{ paddingBottom: hpFromPx(150) }}
 								>
 									{panelInfo?.switches?.[switch_index]?.sense_type?.includes(4) &&
 										panelInfo?.switches?.[switch_index]?.is_sense_sup && (
@@ -1045,33 +1061,6 @@ const SwitchScheduleComponent = (props) => {
 										hpFromPx={hpFromPx}
 										rfFromPx={rfFromPx}
 										isTablet={isTablet}
-										onPress={async () => {
-											if (item.appid == props.appid) {
-												await props?.setOnCreate(false);
-												await props?.schedule_edit(item, true);
-												await props?.setScheduleType(item.endAction ? "OFF" : "ON");
-												setSchedulePopUp(true);
-											} else toastShow(Globalstrings.CanModifyOtherUserSchedule);
-										}}
-										onToggle={async () => {
-											if (item.appid == props.appid)
-												handleToggleSwitch(item.hh, item.mm, index, item.toggle, item);
-											else toastShow(Globalstrings.CanModifyOtherUserSchedule);
-										}}
-										onDelete={async () => {
-											if (props?.devRole == null && item.appid != null) {
-												DialogService.show({
-													model: 3,
-													title: "Delete Schedule",
-													desc: "Are you sure you want to delete this schedule?",
-													but1Text: "Cancel",
-													but2Text: "Delete",
-													but1Func: () => {},
-													but2Func: () => handleDelete(item.index, item.id),
-												});
-											} else toastShow(Globalstrings.CanModifyOtherUserSchedule);
-										}}
-										access={props?.devRole}
 									/>
 
 									{filteredSchedule.length === 0 ? (
@@ -1109,6 +1098,26 @@ const SwitchScheduleComponent = (props) => {
 														handleToggleSwitch(item.hh, item.mm, index, item.toggle, item);
 													else toastShow(Globalstrings.CanModifyOtherUserSchedule);
 												}}
+												onDelete={async () => {
+													console.error(
+														"Delete schedule item",
+														props?.devRole == null && item.appid != null,
+														item.appid,
+														props.appid,
+													);
+													if (props?.devRole == null && item.appid != null) {
+														DialogService.show({
+															model: 3,
+															title: "Delete Schedule",
+															desc: "Are you sure you want to delete this schedule?",
+															but1Text: "Cancel",
+															but2Text: "Delete",
+															but1Func: () => {},
+															but2Func: () => handleDelete(item.index, item.id),
+														});
+													} else toastShow(Globalstrings.CanModifyOtherUserSchedule);
+												}}
+												access={props?.devRole}
 											/>
 										))
 									)}

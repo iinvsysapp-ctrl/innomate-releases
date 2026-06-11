@@ -8,6 +8,7 @@ import EventEmitter from "./eventEmitterStore";
 // import { messageDistributer } from "../Application_Configuration_Modules/Common_MessageDistributer/MessageDistributer";
 import uuid from "react-native-uuid";
 import {
+	appEventEmitter,
 	decodePayload,
 	getUserDetails,
 	saveConsole,
@@ -345,6 +346,17 @@ const socketListener = (socket) => {
 		// socket.disconnect();
 	});
 
+	socket.on("ota_dashboard_update", (data) => {
+		saveConsole(
+			LOG_TYPE[1],
+			CONSOLE_MODE[7],
+			HARDWARE_TYPE.SOCKETIO,
+			"OTA FLEET PROGRESS RECEIVED: " + JSON.stringify(data),
+		);
+		appEventEmitter.emit("ota_fleet_progress", data);
+		// socket.disconnect();
+	});
+
 	socket.on("reconnect_attempt", (attempt) => {
 		saveConsole(
 			LOG_TYPE[1],
@@ -413,6 +425,12 @@ const socketEmit_Events = (data, id) => {
 				break;
 			case "9":
 				socketInfo.emit("leave", data);
+				break;
+			case "10":
+				socketInfo.emit("ota_dashboard_subscribe", data);
+				break;
+			case "11":
+				socketInfo.emit("ota_dashboard_unsubscribe", data);
 				break;
 			default:
 				break;

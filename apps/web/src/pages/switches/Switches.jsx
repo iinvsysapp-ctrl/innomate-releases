@@ -17,6 +17,7 @@ import {
 	LockIcon,
 	MotionSensor_SVG,
 	MultiSensor_SVG,
+	NetworkErrorScreen,
 	periodic_data_update2_ProuctType_five,
 	removeDeviceLoader,
 	removeOnOff,
@@ -267,6 +268,7 @@ const Switches = () => {
 
 	const [switches, setSwitches] = useState([]);
 	const [switchData, setSwitchData] = useState(null);
+	const [networkError, setNetworkError] = useState(null);
 	const switchDataRef = useRef(null);
 	const { theme } = useTheme();
 
@@ -275,23 +277,37 @@ const Switches = () => {
 	const getDeviceData = async () => {
 		const queryParams = new URLSearchParams(location.search);
 		const encryptedData = queryParams.get("id");
-		if (encryptedData) {
-			try {
-				const bytes = CryptoJS.AES.decrypt(decodeURIComponent(encryptedData), DEVICEID_SECRET_KEY);
-				const decrypted = bytes.toString(CryptoJS.enc.Utf8);
-				const data = JSON.parse(decrypted);
-				const deviceData = await getDeviceDataAPI(data);
-				if (deviceData) {
-					setSwitchData(deviceData);
-					setSwitches(deviceData?.switches || []);
-					roomJoinEstablish(deviceData?.serial_no);
-					await settingsUpdateFromDevice(deviceData, dispatch);
-				}
-			} catch (err) {
-				setSwitchData(null);
-				//console.error("Decryption failed", err);
-			}
+		if (!encryptedData) return;
+
+		// Decryption / parse failures are not network problems — keep existing behaviour.
+		let data;
+		try {
+			const bytes = CryptoJS.AES.decrypt(decodeURIComponent(encryptedData), DEVICEID_SECRET_KEY);
+			const decrypted = bytes.toString(CryptoJS.enc.Utf8);
+			data = JSON.parse(decrypted);
+		} catch (err) {
+			setSwitchData(null);
+			//console.error("Decryption failed", err);
+			return;
 		}
+
+		const deviceData = await getDeviceDataAPI(data);
+		if (!deviceData) throw new Error("Network error");
+		setSwitchData(deviceData);
+		setSwitches(deviceData?.switches || []);
+		roomJoinEstablish(deviceData?.serial_no);
+		try {
+			await settingsUpdateFromDevice(deviceData, dispatch);
+		} catch (_) {
+			/* non-fatal: device data already loaded */
+		}
+	};
+
+	const runInitialFetch = () => {
+		setNetworkError(null);
+		getDeviceData().catch((err) => {
+			setNetworkError(err instanceof Error ? err : new Error("Network error"));
+		});
 	};
 
 	const roomJoinEstablish = async (serial_no) => {
@@ -337,7 +353,7 @@ const Switches = () => {
 	};
 
 	useEffect(() => {
-		getDeviceData();
+		runInitialFetch();
 		window.addEventListener("popstate", handleBack);
 		// return () => {
 		// 	window.removeEventListener("popstate", handleBack);
@@ -469,6 +485,15 @@ const Switches = () => {
 
 			{/* ── SWITCH GRID ── */}
 			<div className="flex-1 overflow-y-auto">
+				{networkError ? (
+					<NetworkErrorScreen
+						loading={false}
+						error={networkError}
+						onRetry={runInitialFetch}
+						theme={theme}
+						style={{ minHeight: 320 }}
+					/>
+				) : (
 				<div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
 					{switches.map((switchItem, index) => (
 						<SwitchCard
@@ -502,6 +527,7 @@ const Switches = () => {
 						</div>
 					)}
 				</div>
+				)}
 			</div>
 		</div>
 	);

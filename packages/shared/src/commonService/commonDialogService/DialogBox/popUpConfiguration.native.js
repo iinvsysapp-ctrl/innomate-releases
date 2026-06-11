@@ -57,6 +57,7 @@ const GlobalCustomDialog = ({ dialogs = [], onHide }) => {
 	};
 
 	const submit_dismissModal = (dialogParams) => {
+		Keyboard.dismiss();
 		dialogParams?.but2Func?.(dialogParams?.input2Value);
 		if (dialogParams.isClose !== false) {
 			onHide?.();
@@ -252,7 +253,7 @@ const styles = StyleSheet.create({
 		left: 0,
 		right: 0,
 		bottom: 0,
-		backgroundColor: "rgba(0,0,0,0.4)",
+		backgroundColor: "rgba(0, 0, 0, 0.15)",
 	},
 	modalView: {
 		width: width * 0.8,

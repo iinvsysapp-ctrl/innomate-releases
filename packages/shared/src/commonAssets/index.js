@@ -87,9 +87,17 @@ export { default as FirmwareUptoDateSVG } from "./icons/FirmwareUptoDate";
 export { default as CoolModeIcon } from "./icons/CoolModeIcon";
 export { default as HeatModeIcon } from "./icons/HeatModeIcon";
 export { default as AutoModeIcon } from "./icons/AutoModeIcon";
+export { default as TrendUpIcon } from "./icons/TrendUpIcon";
+export { default as TrendDownIcon } from "./icons/TrendDownIcon";
+export { default as ShieldAlertIcon } from "./icons/ShieldAlertIcon";
+export { default as VoltageFluctuationIcon } from "./icons/VoltageFluctuationIcon";
+export { default as PeakEnergyIcon } from "./icons/PeakEnergyIcon";
+export { default as TrendIcon } from "./icons/TrendIcon";
+export { default as LocationIcon } from "./icons/LocationIcon";
 // import { default as OpenIcon } from "./icons/OpenIcon";
 
-// import { default as HierarchyIllustration } from "./illustrations/NoHierarchyIllustration";
+import { default as CostSavingsIllustration } from "./illustrations/CostSavingsIllustration";
+export { default as CostSavingsIllustrationIcon } from "./illustrations/CostSavingsIllustration";
 
 export { default as WaterIcon } from "./icons/water_svg";
 export { default as ThunderIcon } from "./icons/thunder_svg";
@@ -103,6 +111,8 @@ import HumidityIcon from "./icons/HumidityIcon";
 import CoilTempIcon from "./../../../../apps/mobile/node_modules/@packages/shared/src/commonAssets/icons/CoilTempIcon";
 import EcoModeIcon from "./../../../../node_modules/@packages/shared/src/commonAssets/icons/EcoModeIcon";
 import VentModeIcon from "./icons/VentModeIcon.native";
+import TrendUpIcon from "./../../../../node_modules/@packages/shared/src/commonAssets/icons/TrendUpIcon";
+import TrendDownIcon from "./../../../../apps/mobile/node_modules/@packages/shared/src/commonAssets/icons/TrendDownIcon";
 
 export const IMAGES = {
 	onboarding: {

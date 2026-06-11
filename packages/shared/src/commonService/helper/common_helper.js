@@ -7,10 +7,12 @@ import {
 	CONSOLE_MODE,
 	DEFAULT_LIGHT_DIMMER,
 	DEVICE_TYPE,
+	ENERGY_ID_PARAM,
 	LIGHT_DIMMER,
 	LOG_TYPE,
 	MODULE_NUMBER,
 	SWITCH_TYPE,
+	THREEPHASE_ENRGY_ID_PARAM,
 } from "../commonConfiguration/commonConstants";
 import { DialogService } from "../commonDialogService";
 import {
@@ -20,7 +22,6 @@ import {
 	getSettingsInfo,
 	getSwitchesDetails_Temp,
 	setAllDevicesList,
-	setQueryDimmerControlValue,
 	setSwitchesDetails_Temp,
 	setTempPanel_Info,
 	setThermoSettingsPayload,
@@ -50,6 +51,7 @@ import {
 	queryThermoSettings,
 	offline_msg_info_json,
 	panelSetMsg,
+	queryPeriodic,
 } from "./functionJson";
 
 var LoaderSettimeoutObject = {};
@@ -265,8 +267,14 @@ const Periodic_SetMsg = async (panel_info, serial_no, productId) => {
 };
 
 const dimerControlUpdateFromDevice = (data) => {
-	const serialNo = data.serial_no;
-	const relayId = String(data.rly_id);
+	saveConsole("dimmer control update from device", JSON.stringify(data));
+	let associative_devices = getAllDeviceList() || [];
+
+	let index = associative_devices?.findIndex(
+		(asso_device) => asso_device?.serial_no == data?.serial_no,
+	);
+	const serialNo = data?.serial_no;
+	const relayId = String(data?.rly_id);
 	const deviceDetails_editedData = {
 		current_level: data?.current_level,
 	};
@@ -277,8 +285,20 @@ const dimerControlUpdateFromDevice = (data) => {
 		settings: { ...deviceDetails_editedData },
 	};
 
-	store.dispatch(updateDeviceSettings(updateData));
-	setQueryDimmerControlValue(data);
+	if (associative_devices[index]?.app_id != data?.app_id) {
+		store.dispatch(updateDeviceSettings(updateData));
+	}
+	if (data?.qry_not == 0) {
+		apiService({
+			url: "users/dimmer_controller_update",
+			data: {
+				device_id: associative_devices[index]?.device_Id,
+				switch_id: relayId,
+				is_dimmer_supported: true,
+				current_level: data?.current_level,
+			},
+		});
+	}
 };
 
 /**
@@ -1218,6 +1238,26 @@ const SWITCH_TYPE_MAP = {
 
 const getRequiredSwitchTypes = (type) => SWITCH_TYPE_MAP[type] ?? null;
 
+const queryMetricsData = async (enrg_id, serial_no, node_type = 1, productId) => {
+	try {
+		let enrg_desired_ID =
+			productId == "6" || productId == "1"
+				? 1
+				: node_type == 4
+					? THREEPHASE_ENRGY_ID_PARAM[enrg_id] || THREEPHASE_ENRGY_ID_PARAM[1]
+					: ENERGY_ID_PARAM[enrg_id] || ENERGY_ID_PARAM[0];
+		const { frame, trancact, data } = await queryPeriodic(enrg_desired_ID, productId);
+
+		sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 47, trancact, data);
+	} catch (error) {
+		saveConsole(
+			"queryMetricsData Error",
+			{ enrg_id, serial_no, node_type, error: error },
+			"",
+			"",
+		);
+	}
+};
 export {
 	PanelInfoUpdate,
 	deviceLoadingControl_Panel,
@@ -1234,4 +1274,5 @@ export {
 	offline_index_sync_wait1,
 	getFilteredSwitchType,
 	getRequiredSwitchTypes,
+	queryMetricsData,
 };

@@ -300,6 +300,21 @@ export var BLESECURITY = true;
 export const APP_NAME = "innomate";
 export const DEVICE_NAME = "innomate";
 export const DEVICE_NAME1 = "AC";
+
+export const THREEPHASE_ENRGY_ID_PARAM = {
+	1: 12,
+};
+
+export const ENERGY_ID_PARAM = {
+	0: 1,
+	1: 6,
+	2: 7,
+	3: 8,
+	4: 9,
+	5: 10,
+	6: 11,
+	7: 12,
+};
 //Production Energy Saving
 export const Energy_Saving_Config = {
 	E_Default: {

@@ -10,21 +10,6 @@ import {
 } from "react-native";
 import Svg, { Line, Path } from "react-native-svg";
 
-/**
- * NetworkErrorScreen  (React Native / Mobile)
- *
- * Wrap your screen body with this component.
- * It shows a spinner while loading, an error card on failure,
- * and the normal children when everything is fine.
- *
- * Props:
- *   loading  {boolean}        - Show a spinner.
- *   error    {Error | null}   - Error from useNetworkFetch.
- *   onRetry  {() => void}     - Retry handler.
- *   theme    {object}         - Theme object ({ colors: { ... } }).
- *   children {ReactNode}      - Normal screen content.
- *   style    {object}         - Optional wrapper style override.
- */
 export function NetworkErrorScreen({ loading, error, onRetry, theme, children, style }) {
 	const brand = theme?.colors?.primaryBrand ?? "#C9AC84";
 	const bg = theme?.colors?.background ?? "#faf8f5";
@@ -138,7 +123,7 @@ export function NetworkErrorScreen({ loading, error, onRetry, theme, children, s
 					</View>
 
 					{/* Text */}
-					<Text style={styles.title}>No Connection</Text>
+					<Text style={styles.title}>No internet connection</Text>
 					<Text style={styles.message}>{msg}</Text>
 
 					{/* Retry */}

@@ -590,6 +590,7 @@ const Scene_Home = () => {
 							<View style={styles.footer}>
 								{editMode ? (
 									<TouchableOpacity
+										{...elementProps("SceneHome_DeleteSelected_Button")}
 										style={[styles.deleteBtn, { backgroundColor: theme.colors.primaryBrand }]}
 										onPress={handleDeleteSelected}
 										disabled={selectedIds.length === 0}
@@ -599,6 +600,7 @@ const Scene_Home = () => {
 									</TouchableOpacity>
 								) : (
 									<TouchableOpacity
+										{...elementProps("SceneHome_createScene_Button")}
 										style={[styles.addBtn, { backgroundColor: theme.colors.primaryBrand }]}
 										onPress={() => navigation.navigate("createScene", { mode: "create" })}
 										activeOpacity={0.85}

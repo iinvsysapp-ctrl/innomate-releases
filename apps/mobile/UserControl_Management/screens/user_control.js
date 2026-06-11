@@ -28,6 +28,7 @@ import {
 	apiService,
 	deleteSharedUser,
 	getSharedUsers,
+	NetworkErrorScreen,
 	useTheme,
 	elementProps,
 	MARGIN,
@@ -45,6 +46,7 @@ const UserControl_Screen = ({ navigation }) => {
 	const [showAlert, setShowAlert] = useState(false);
 	const [selectedId, setSelectedId] = useState("");
 	const [loader, setLoader] = useState(true);
+	const [networkError, setNetworkError] = useState(null);
 	const { theme } = useTheme();
 
 	useFocusEffect(
@@ -54,23 +56,17 @@ const UserControl_Screen = ({ navigation }) => {
 	);
 
 	const getSharedUsersDtata = async () => {
+		setNetworkError(null);
 		setLoader(true);
-		const users = await getSharedUsers();
-		console.log("Fetched shared users:", users.data.users);
-
-		setSharedUser(users.data.users || []);
-
-		// const payload = {
-		// 	method: "get",
-		// 	url: SUB_URL.SHARED_USERS,
-		// 	data: "",
-		// };
-
-		// const response = await apiService(payload);
-		// if (response?.status >= 200 && response?.status <= 299) {
-		// 	setSharedUser(response?.data?.data);
-		// }
-		setLoader(false);
+		try {
+			const users = await getSharedUsers();
+			if (!users) throw new Error("Network error");
+			setSharedUser(users.data.users || []);
+		} catch (err) {
+			setNetworkError(err instanceof Error ? err : new Error("Network error"));
+		} finally {
+			setLoader(false);
+		}
 	};
 
 	const toggleEditIndex = (index) => {
@@ -87,12 +83,17 @@ const UserControl_Screen = ({ navigation }) => {
 	};
 
 	const handleRemoveAccess = async () => {
-		const result = await deleteSharedUser(selectedId);
+		try {
+			const result = await deleteSharedUser(selectedId);
 
-		if (result === "success" || result?.status === "success" || result?.success === true) {
-			getSharedUsersDtata();
+			if (result === "success" || result?.status === "success" || result?.success === true) {
+				getSharedUsersDtata();
+				toastShow(result?.message);
+			}
+		} catch (error) {
+			console.error("Error removing user access:", error);
+		} finally {
 			setShowAlert(false);
-			toastShow(result?.message);
 		}
 	};
 
@@ -292,7 +293,15 @@ const UserControl_Screen = ({ navigation }) => {
 			/>
 			{loader && <SkeletonLoader type="skeletonlist" />}
 			<View {...elementProps("UserControl_UserListContainer")} style={styles.userList}>
-				{sharedUser.length == 0 ? (
+				{networkError ? (
+					<NetworkErrorScreen
+						loading={false}
+						error={networkError}
+						onRetry={getSharedUsersDtata}
+						theme={theme}
+						style={{ flex: 1 }}
+					/>
+				) : sharedUser.length == 0 ? (
 					<View {...elementProps("UserControl_NoUsersContainer")} style={styles.emptyContainer}>
 						<NoUser_SVG {...elementProps("UserControl_NoUsers_SVG")} />
 						<Text

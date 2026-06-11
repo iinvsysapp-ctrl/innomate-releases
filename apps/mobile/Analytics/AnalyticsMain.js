@@ -119,22 +119,22 @@ const AnalyticsMain = ({ navigation, route }) => {
 			setLoader(false);
 			return;
 		}
+		try {
+			const responseData = await getCummulationAPI(payloadData);
 
-		const responseData = await getCummulationAPI(payloadData);
-		if (!responseData) {
-			setError(new Error("Network error"));
+			const merged = summaryCards.map((item) => {
+				const match = responseData;
+				return match
+					? { ...item, value: match.value, unit: match.unit, magnitude: match.magnitude }
+					: item;
+			});
+
+			updateAnalytics({ summaryCards: merged, pairedDevice: "" });
+		} catch (err) {
+			setError(err);
+		} finally {
 			setLoader(false);
-			return;
 		}
-
-		const merged = summaryCards.map((item) => {
-			const match = responseData;
-			return match
-				? { ...item, value: match.value, unit: match.unit, magnitude: match.magnitude }
-				: item;
-		});
-
-		updateAnalytics({ summaryCards: merged, pairedDevice: "" });
 		await getSessionData(
 			endEpoch,
 			type,
@@ -247,11 +247,23 @@ const AnalyticsMain = ({ navigation, route }) => {
 		return cards;
 	};
 
-	const retryFetch = useCallback(async () => {
+	const init = async () => {
 		setError(null);
-		const cards = await getStatisticsType();
-		await fetchData(cards);
-	}, []);
+		setLoader(true);
+		try {
+			let filterData = getStatisticsFilterData();
+			const cards = await getStatisticsType();
+			if (filterData) {
+				handleFilter(filterData, cards);
+			} else {
+				await fetchData(cards);
+			}
+		} catch (err) {
+			setError(err);
+		} finally {
+			setLoader(false);
+		}
+	};
 
 	const handleMonthFunc = (endEpoch) => {
 		setLoader(true);
@@ -260,16 +272,6 @@ const AnalyticsMain = ({ navigation, route }) => {
 
 	useFocusEffect(
 		useCallback(() => {
-			setLoader(true);
-			const init = async () => {
-				let filterData = getStatisticsFilterData();
-				const cards = await getStatisticsType();
-				if (filterData) {
-					handleFilter(filterData, cards);
-				} else {
-					await fetchData(cards);
-				}
-			};
 			init();
 		}, [analytics_card_update?.cardData]),
 	);
@@ -352,6 +354,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 						title={"Statistics"}
 						menuIcon={KebabMenuIcon}
 						menuItems={MenuList}
+						error={error}
 					/>
 				</View>
 				<SkeletonLoader type="analytics" />
@@ -376,6 +379,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 					title={"Statistics"}
 					menuIcon={KebabMenuIcon}
 					menuItems={MenuList}
+					error={error}
 				/>
 			</View>
 
@@ -420,9 +424,9 @@ const AnalyticsMain = ({ navigation, route }) => {
 						)}
 					</View>
 					<NetworkErrorScreen
-						loading={false}
+						loading={loader}
 						error={error}
-						onRetry={retryFetch}
+						onRetry={init}
 						theme={theme}
 						style={{ flex: 1 }}
 					>
