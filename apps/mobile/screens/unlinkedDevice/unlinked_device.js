@@ -19,7 +19,14 @@ import SearchIcon from "../../assets/Svg/SearchIcon";
 import { useEffect, useRef, useState } from "react";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import StartPairDeviceComp from "../../components/StartPairDeviceComp";
-import { apiService, useTheme, elementProps, KebabMenuIcon, MARGIN } from "@packages/shared";
+import {
+	apiService,
+	useTheme,
+	elementProps,
+	KebabMenuIcon,
+	MARGIN,
+	getListOfDeviceCommonAPI,
+} from "@packages/shared";
 import CautionSVG from "../../assets/Svg/CautionSVG";
 import { DropdownField } from "../../components/dropDownComp/drop_down_comp";
 import HeaderComponent from "../../components/header_component";
@@ -200,30 +207,20 @@ const Unlinked_Device = (props) => {
 		},
 	});
 
-	const getListOfDeviceAPI = async (location_id = null) => {
-		const payload = {
-			method: "get",
-			url: `v3/devices/list-of-device?location_id=${location_id}&shared_user_id=${
-				userState?.shareScreen?.isSharedScreen ? userState?.shareScreen?.user_id : null
-			}&is_recursive=${true}`,
-			data: "",
-		};
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			const deviceList = response.data.data;
-			const device = deviceList.flatMap((item) => item.devices);
+	const getListOfDeviceAPI = async () => {
+		try {
+			const user_id = userState?.shareScreen?.isSharedScreen
+				? userState?.shareScreen?.user_id
+				: null;
+			const device = await getListOfDeviceCommonAPI(null, user_id);
 			setDeviceList(device);
-			// setAllDevicesList(device);
-			// console.error(deviceList, "deviceList");
-			// setlistOfDevices(deviceList);
-			// setSkeleton(false);
-		} else {
-			// setSkeleton(false);
+		} catch (e) {
+			console.error(JSON.stringify(e));
 		}
 	};
 
 	const handleSelectDevice = (device) => {
-		const id = linkedDevices ? device.device_Id : device.device_id;
+		const id = device.device_id;
 		setSelectedDeviceMap((prev) => {
 			const updated = { ...prev };
 			if (updated[id]) {
@@ -246,15 +243,13 @@ const Unlinked_Device = (props) => {
 	// };
 
 	const handleSelectAll = () => {
-		const allSelected = deviceList.every(
-			(d) => selectedDeviceMap[linkedDevices ? d.device_Id : d.device_id],
-		);
+		const allSelected = deviceList.every((d) => selectedDeviceMap[d.device_id]);
 		if (allSelected) {
 			// Deselect only current page items
 			setSelectedDeviceMap((prev) => {
 				const updated = { ...prev };
 				deviceList.forEach((d) => {
-					delete updated[linkedDevices ? d.device_Id : d.device_id];
+					delete updated[d.device_id];
 				});
 				return updated;
 			});
@@ -262,7 +257,7 @@ const Unlinked_Device = (props) => {
 			setSelectedDeviceMap((prev) => {
 				const updated = { ...prev };
 				deviceList.forEach((d) => {
-					updated[linkedDevices ? d.device_Id : d.device_id] = d;
+					updated[d.device_id] = d;
 				});
 				return updated;
 			});
@@ -449,9 +444,7 @@ const Unlinked_Device = (props) => {
 		const locationId = Object.values(selectedValue)
 			.reverse()
 			.find((value) => value);
-		const deviceId = selectedDevice.map((item) =>
-			linkedDevices ? item.device_Id : item.device_id,
-		);
+		const deviceId = selectedDevice.map((item) => item.device_id);
 		const payload = {
 			method: "post",
 			url: linkedDevices ? "v3/devices/relocate-device" : "v3/devices/link-device",
@@ -487,11 +480,11 @@ const Unlinked_Device = (props) => {
 	};
 	const handleUnlinkedDeviceAPI = async () => {
 		const deviceData = selectedDevice.map((item) => ({
-			device_id: item?.device_Id,
+			device_id: item?.device_id,
 			location_id: item?.location_id,
 		}));
 		const filteredDevice = deviceList.filter(
-			(item) => !selectedDevice.some((i) => i.device_Id === item.device_Id),
+			(item) => !selectedDevice.some((i) => i.device_id === item.device_id),
 		);
 		const payload = {
 			method: "post",
@@ -567,8 +560,7 @@ const Unlinked_Device = (props) => {
 								data={deviceList}
 								keyExtractor={(item, index) => index.toString()}
 								renderItem={({ item }) => {
-									const isChecked =
-										!!selectedDeviceMap[linkedDevices ? item.device_Id : item.device_id];
+									const isChecked = !!selectedDeviceMap[item.device_id];
 
 									// const isChecked = selectedDevice.includes(item);
 									return (

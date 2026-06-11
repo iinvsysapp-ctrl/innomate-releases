@@ -66,12 +66,12 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 			const payload = {
 				method: "post",
 				url: "v3/devices/update-device-name",
-				data: { name: draftName.trim(), device_id: item._id },
+				data: { name: draftName.trim(), device_id: item.device_id },
 			};
 			const response = await apiService(payload);
 			if (response?.status >= 200 && response?.status <= 299) {
 				toastShow("Device name updated successfully!");
-				onSave(item._id, draftName.trim());
+				onSave(item.device_id, draftName.trim());
 			} else {
 				toastShow("Failed to update device name.");
 				setDraftName(item.name || "");
@@ -193,7 +193,7 @@ const EditDevice = (props) => {
 	const [devices, setDevices] = useState(initialDevices);
 	const [editingId, setEditingId] = useState(null);
 
-	console.error("initialDevices", JSON.stringify(initialDevices));
+	console.log("initialDevices", JSON.stringify(initialDevices));
 
 	const handleEdit = (device) => {
 		const role = String(device?.role ?? "1");
@@ -201,7 +201,7 @@ const EditDevice = (props) => {
 			toastShow("You don't have access to change the device name");
 			return;
 		}
-		setEditingId(device._id);
+		setEditingId(device.device_id);
 	};
 
 	const handleCancel = () => {
@@ -212,7 +212,7 @@ const EditDevice = (props) => {
 		let updatedDevice = null;
 		setDevices((prev) =>
 			prev.map((d) => {
-				if (d._id !== deviceId) return d;
+				if (d.device_id !== deviceId) return d;
 				updatedDevice = { ...d, name: newName };
 				return updatedDevice;
 			}),
@@ -253,13 +253,13 @@ const EditDevice = (props) => {
 					) : (
 						<FlatList
 							data={devices}
-							keyExtractor={(item, idx) => item._id || idx.toString()}
+							keyExtractor={(item, idx) => item.device_id || idx.toString()}
 							contentContainerStyle={styles.listContent}
 							keyboardShouldPersistTaps="handled"
 							renderItem={({ item }) => (
 								<DeviceRow
 									item={item}
-									isEditing={editingId === item._id}
+									isEditing={editingId === item.device_id}
 									onEdit={handleEdit}
 									onCancel={handleCancel}
 									onSave={handleSave}

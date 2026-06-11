@@ -66,6 +66,7 @@ import Firmware_Screen from "../pages/firmware/firmware";
 import SceneList_Screen from "../pages/scene/screens/sceneList";
 import SceneAddEdit_Screen from "../pages/scene/screens/sceneAddEdit";
 import IBMS_DashboardScreen from "../pages/ibms_dashboard/ibms_dashboard_screen";
+import Firmware_Screen_New from "../pages/firmware/firmware_new";
 
 const LoggedInStack = () => {
 	return (
@@ -123,7 +124,8 @@ const LoggedInStack = () => {
 
 				{/* Settings & Profile */}
 				<Route path={ROUTE_PATHS.SETTINGS} element={<Settings />} />
-				<Route path={ROUTE_PATHS.FIRMWARE} element={<Firmware_Screen />} />
+				{/* <Route path={ROUTE_PATHS.FIRMWARE} element={<Firmware_Screen />} /> */}
+				<Route path={ROUTE_PATHS.FIRMWARE} element={<Firmware_Screen_New />} />
 				<Route path={ROUTE_PATHS.PROFILE} element={<Profile />} />
 				{/* Switches & Smart Panel */}
 				<Route path={ROUTE_PATHS.SWITCHES} element={<Switches />} />
