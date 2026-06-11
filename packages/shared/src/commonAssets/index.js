@@ -99,10 +99,6 @@ import Slide1 from "./images/onboarding/Slide1.webp";
 import Slide2 from "./images/onboarding/Slide2.webp";
 import Slide3 from "./images/onboarding/Slide3.webp";
 import profile from "./images/dashboard/profile.png";
-import HumidityIcon from "./icons/HumidityIcon";
-import CoilTempIcon from "./../../../../apps/mobile/node_modules/@packages/shared/src/commonAssets/icons/CoilTempIcon";
-import EcoModeIcon from "./../../../../node_modules/@packages/shared/src/commonAssets/icons/EcoModeIcon";
-import VentModeIcon from "./icons/VentModeIcon.native";
 
 export const IMAGES = {
 	onboarding: {
