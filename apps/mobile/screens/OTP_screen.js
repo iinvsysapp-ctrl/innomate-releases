@@ -98,7 +98,6 @@ const OTP_Screen = ({ route, navigation }) => {
 	const tag = route?.params?.tag || "signup";
 	const user_id = route?.params?.user_id || "";
 
-	const smsPermissionGranted = route?.params?.smsPermissionGranted || false;
 	const [limitData, setLimitData] = useState({
 		limit_reached: false,
 		session_list: [],
@@ -152,7 +151,7 @@ const OTP_Screen = ({ route, navigation }) => {
 		return () => clearInterval(id);
 	}, [timer]);
 	useEffect(() => {
-		if (Platform.OS !== "android" || !smsPermissionGranted || !phoneNumber) return;
+		if (Platform.OS !== "android" || !phoneNumber) return;
 
 		RNOtpVerify.getHash().catch(() => {});
 		RNOtpVerify.getOtp()
@@ -172,7 +171,7 @@ const OTP_Screen = ({ route, navigation }) => {
 			.catch(() => {});
 
 		return () => RNOtpVerify.removeListener();
-	}, [smsPermissionGranted, phoneNumber]);
+	}, [phoneNumber]);
 
 	useEffect(() => {
 		const canAutoVerify =
