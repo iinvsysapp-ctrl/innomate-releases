@@ -10,6 +10,8 @@ import {
 	store,
 	updateProfile,
 	elementProps,
+	WarningIcon,
+	DialogService,
 } from "@packages/shared";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { AnimatePresence, motion } from "framer-motion";
@@ -29,9 +31,15 @@ import {
 	FaVenus,
 	FaVenusMars,
 } from "react-icons/fa";
+import { FiCamera, FiCheck, FiTrash, FiUser } from "react-icons/fi";
+import { LuCalendarDays } from "react-icons/lu";
+import { PiGenderIntersex } from "react-icons/pi";
 import { useDispatch } from "react-redux";
 import ConfirmationModal from "../common/ConformationModel";
 import DatePicker from "../common/DatePicker";
+import ContactInformation from "./ContactInformation";
+import { FONT } from "../../config/fontConfig";
+import { DeleteIcon } from "lucide-react";
 
 /* ─── Constants ──────────────────────────────────────────── */
 const ACCEPTED_MIME = ["image/jpeg", "image/png", "image/webp", "image/gif"];
@@ -93,7 +101,7 @@ const SelectionModal = ({
 						{...elementProps("Profile_Close_Button")}
 						type="button"
 						style={{ color: theme.colors.textPrimary }}
-						className="p-2 rounded-full transition"
+						className="p-2 rounded-full transition cursor-pointer"
 						onClick={onClose}
 						disabled={isSaving}
 						aria-label="Close"
@@ -128,6 +136,7 @@ const AvatarUploadModal = ({
 	cardBg,
 	card2Bg,
 	textColor,
+	theme,
 	secondaryColor,
 	onClose,
 	onSaved,
@@ -261,7 +270,10 @@ const AvatarUploadModal = ({
 					<button
 						{...elementProps("Profile_Close_Button")}
 						type="button"
-						className="p-2 rounded-full bg-black/10 hover:bg-black/20 transition"
+						className="p-2 rounded-full  transition cursor-pointer"
+						style={{
+							color: theme.colors.textPrimary,
+						}}
 						onClick={onClose}
 						disabled={saving}
 						aria-label="Close"
@@ -293,11 +305,14 @@ const AvatarUploadModal = ({
 							type="button"
 							onClick={() => fileRef.current?.click()}
 							disabled={saving}
-							className="absolute bottom-1 right-1 w-9 h-9 rounded-full flex items-center justify-center shadow-md"
-							style={{ backgroundColor: brandColor, color: "#fff" }}
+							className="absolute bottom-1 right-1 w-9 h-9 rounded-full flex items-center justify-center shadow-md cursor-pointer"
+							style={{
+								backgroundColor: theme.colors.card1,
+								color: theme.colors.textSecondary,
+							}}
 							aria-label="Pick photo"
 						>
-							<FaCamera size={13} />
+							<FiCamera size={13} />
 						</motion.button>
 					</div>
 				</div>
@@ -313,7 +328,9 @@ const AvatarUploadModal = ({
 					}}
 					transition={{ duration: 0.15 }}
 					className="rounded-2xl border-2 border-dashed p-6 text-center cursor-pointer select-none mb-4 transition-colors"
-					style={{ borderColor: dragging ? brandColor : "#d1c9be" }}
+					style={{
+						borderColor: dragging ? brandColor : theme.colors.divider1,
+					}}
 					onClick={() => fileRef.current?.click()}
 					role="button"
 					tabIndex={0}
@@ -363,8 +380,9 @@ const AvatarUploadModal = ({
 							<div
 								className="flex items-center justify-between rounded-2xl px-4 py-2.5 text-sm"
 								style={{
-									backgroundColor: removing ? "#fdf0f0" : "#f0fdf4",
-									color: removing ? "#c0392b" : "#166534",
+									backgroundColor: removing ? theme.colors.redSubtleBg : theme.colors.greenLight,
+
+									color: removing ? theme.colors.red : theme.colors.green,
 								}}
 							>
 								<span className="truncate mr-2">
@@ -394,8 +412,8 @@ const AvatarUploadModal = ({
 							disabled={saving}
 							className="flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium border transition"
 							style={{
-								borderColor: "#e53e3e",
-								color: "#e53e3e",
+								borderColor: theme.colors.red,
+								color: theme.colors.red,
 								backgroundColor: "transparent",
 							}}
 						>
@@ -412,7 +430,8 @@ const AvatarUploadModal = ({
 						disabled={!hasChange || saving}
 						className="flex-1 flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold text-white transition"
 						style={{
-							backgroundColor: !hasChange || saving ? "#9ca3af" : brandColor,
+							backgroundColor: !hasChange || saving ? theme.colors.cardPassive : brandColor,
+							color: !hasChange || saving ? theme.colors.textSecondary : theme.colors.textButton,
 							cursor: !hasChange || saving ? "not-allowed" : "pointer",
 						}}
 					>
@@ -439,10 +458,7 @@ const AvatarUploadModal = ({
 								Saving…
 							</>
 						) : (
-							<>
-								<FaCheck size={12} />
-								Save Photo
-							</>
+							<>Save Photo</>
 						)}
 					</motion.button>
 				</div>
@@ -616,10 +632,10 @@ const Profile = () => {
 								initial={{ opacity: 0 }}
 								whileHover={{ opacity: 1 }}
 								transition={{ duration: 0.18 }}
-								className="absolute inset-0 flex flex-col items-center justify-center gap-0.5"
+								className="absolute inset-0 flex flex-col items-center justify-center gap-0.5 cursor-pointer"
 								style={{ background: "rgba(0,0,0,0.48)" }}
 							>
-								<FaCamera size={13} className="text-white" />
+								<FiCamera size={13} className="text-white" />
 								<span className="text-white text-[9px] font-bold tracking-widest">EDIT</span>
 							</motion.div>
 						</motion.button>
@@ -629,11 +645,11 @@ const Profile = () => {
 							whileTap={{ scale: 0.84 }}
 							type="button"
 							onClick={() => setAvatarModalOpen(true)}
-							className="absolute bottom-0.5 right-0.5 w-6 h-6 rounded-full flex items-center justify-center shadow-md"
-							style={{ backgroundColor: theme.colors.primaryBrand, color: "#fff" }}
+							className="absolute bottom-0.5 right-0.5 w-6 h-6 rounded-full flex items-center justify-center shadow-md cursor-pointer"
+							style={{ backgroundColor: theme.colors.card1, color: theme.colors.textSecondary }}
 							aria-label="Change photo"
 						>
-							<FaCamera size={9} />
+							<FiCamera size={13} />
 						</motion.button>
 					</div>
 
@@ -651,7 +667,7 @@ const Profile = () => {
 							{...elementProps("Profile_Button_Button")}
 							type="button"
 							onClick={() => setAvatarModalOpen(true)}
-							className="mt-1 text-xs font-medium underline underline-offset-2 opacity-70 hover:opacity-100 transition"
+							className="mt-1 text-xs font-medium underline underline-offset-2 opacity-70 hover:opacity-100 transition cursor-pointer"
 							style={{ color: theme.colors.primaryBrand }}
 						>
 							Change photo
@@ -694,127 +710,147 @@ const Profile = () => {
 			</div>
 
 			{/* ── Personal Information Card ────────────────────── */}
-			<motion.div
-				initial={{ opacity: 0, y: 20 }}
-				animate={{ opacity: 1, y: 0 }}
-				className="rounded-3xl p-6 shadow-sm"
-				style={{ backgroundColor: theme.colors.card1 }}
-			>
-				<h3 style={{ color: theme.colors.textPrimary }} className="font-semibold mb-5">
+			<div className="space-y-4">
+				<h3
+					className=" font-semibold text-md"
+					style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+				>
 					Personal Information
 				</h3>
+				<motion.div
+					initial={{ opacity: 0, y: 20 }}
+					animate={{ opacity: 1, y: 0 }}
+					className="rounded-[36px] p-6 shadow-sm"
+					style={{ backgroundColor: theme.colors.card1 }}
+				>
+					{/* <h3 style={{ color: theme.colors.textPrimary }} className="font-semibold mb-5">
+					Personal Information
+				</h3> */}
 
-				<div className="grid grid-cols-2 gap-5">
-					{/* Username — read-only */}
-					<div>
-						<label style={{ color: theme.colors.textSecondary }} className="text-sm">
-							User Name
-						</label>
-						<div
-							style={{ backgroundColor: theme.colors.card2, color: theme.colors.textSecondary }}
-							className="flex items-center gap-2 mt-2 rounded-xl px-3 py-2"
-						>
-							<FaUser />
-							<p>{UserInfo?.username ? capitalizeFirstLetter(UserInfo.username) : "User"}</p>
+					<div className="grid grid-cols-2 gap-5">
+						{/* Username — read-only */}
+						<div>
+							<label
+								style={{ color: theme.colors.textSecondary }}
+								className="text-sm h-5 flex items-center"
+							>
+								User Name
+							</label>
+							<div
+								style={{ backgroundColor: theme.colors.card2, color: theme.colors.textSecondary }}
+								className="flex items-center gap-2 mt-2 rounded-2xl px-3 py-2 h-[52px]"
+							>
+								<FiUser />
+								<p>{UserInfo?.username ? capitalizeFirstLetter(UserInfo.username) : "User"}</p>
+							</div>
 						</div>
-					</div>
-					<ConfirmationModal
-						visible={conformationOpen}
-						title="Confirm Account Deletion"
-						message="Are you sure you want to delete your account? This action cannot be undone."
-						onConfirm={deleteAccount}
-						onCancel={() => setConfirmationOpen(false)}
-						button1={"Yes,Remove Account"}
-						button2={"No,Keep Account"}
-						theme={theme}
-					/>
-					<ConfirmationModal
-						visible={hierarchyRemovalMessage}
-						title="Hierarchy Removal Required"
-						message="Please remove hierarchy along with devices before deleting your account."
-						onConfirm={() => {
-							setHierarchyRemovalMessage(false);
-							setConfirmationOpen(false);
-						}}
-						// onCancel={() => setConfirmationOpen(false)}
-						button1={"Okay"}
-						// button2={"No,Keep Account"}
-						theme={theme}
-					/>
-
-					{/* Gender — editable */}
-					<div>
-						<label style={{ color: theme.colors.textSecondary }} className="text-sm">
-							Gender
-						</label>
-						<div
-							role="button"
-							tabIndex={0}
-							onClick={handleGenderOpen}
-							onKeyDown={(e) => {
-								if (e.key === "Enter" || e.key === " ") {
-									e.preventDefault();
-									handleGenderOpen();
-								}
+						{/* <ConfirmationModal
+							visible={conformationOpen}
+							title="Confirm Account Deletion"
+							message="Are you sure you want to delete your account? This action cannot be undone."
+							onConfirm={deleteAccount}
+							onCancel={() => setConfirmationOpen(false)}
+							button1={"Yes,Remove Account"}
+							button2={"No,Keep Account"}
+							theme={theme}
+						/> */}
+						<ConfirmationModal
+							visible={hierarchyRemovalMessage}
+							title="Hierarchy Removal Required"
+							message="Please remove hierarchy along with devices before deleting your account."
+							onConfirm={() => {
+								setHierarchyRemovalMessage(false);
+								setConfirmationOpen(false);
 							}}
-							style={{ backgroundColor: theme.colors.card2, color: theme.colors.textSecondary }}
-							className="flex items-center justify-between gap-2 mt-2 rounded-xl px-3 py-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2"
-						>
-							<div className="flex items-center gap-2">
-								<FaVenusMars />
-								<div className="flex flex-col">
-									<span className="text-sm">{UserInfo.gender || "Add gender"}</span>
-									<span className="text-xs opacity-70">Tap to edit</span>
+							// onCancel={() => setConfirmationOpen(false)}
+							button1={"Okay"}
+							// button2={"No,Keep Account"}
+							theme={theme}
+						/>
+
+						{/* Gender — editable */}
+						<div>
+							<label
+								style={{ color: theme.colors.textSecondary }}
+								className="text-sm h-5 flex items-center"
+							>
+								Gender
+							</label>
+							<div
+								role="button"
+								tabIndex={0}
+								onClick={handleGenderOpen}
+								onKeyDown={(e) => {
+									if (e.key === "Enter" || e.key === " ") {
+										e.preventDefault();
+										handleGenderOpen();
+									}
+								}}
+								style={{ backgroundColor: theme.colors.card2, color: theme.colors.textSecondary }}
+								className="flex items-center justify-between gap-2 mt-2 rounded-2xl px-3 py-2 h-[52px]cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 cursor-pointer"
+							>
+								<div className="flex items-center gap-2">
+									<PiGenderIntersex />
+									<div className="flex flex-col">
+										<span className="text-sm">{UserInfo.gender || "Add gender"}</span>
+										<span className="text-xs opacity-70">Tap to edit</span>
+									</div>
 								</div>
 							</div>
 						</div>
-					</div>
 
-					{/* DOB — editable */}
-					<div>
-						<label style={{ color: theme.colors.textSecondary }} className="text-sm">
-							Date of Birth
-						</label>
-						{/* <DatePicker
+						{/* DOB — editable */}
+						<div>
+							<label
+								style={{ color: theme.colors.textSecondary }}
+								className="text-sm h-5 flex items-center"
+							>
+								Date of Birth
+							</label>
+							{/* <DatePicker
 							visible={dobModalOpen}
 							onClose={setDobModalOpen(false)}
 							value={UserInfo.dob}
 							onChange={setDate}
 						/> */}
-						<div
-							role="button"
-							tabIndex={0}
-							onClick={handleDobOpen}
-							onKeyDown={(e) => {
-								if (e.key === "Enter" || e.key === " ") {
-									e.preventDefault();
-									handleDobOpen();
-								}
-							}}
-							style={{ backgroundColor: theme.colors.card2, color: theme.colors.textSecondary }}
-							className="flex items-center justify-between gap-2 mt-2 rounded-xl px-3 py-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2"
-						>
-							<div className="flex items-center gap-2">
-								<FaCalendarAlt />
-								<div className="flex flex-col">
-									<span className="text-sm">{formatDobDisplay(UserInfo.dob)}</span>
-									<span className="text-xs opacity-70">Tap to edit</span>
+							<div
+								role="button"
+								tabIndex={0}
+								onClick={handleDobOpen}
+								onKeyDown={(e) => {
+									if (e.key === "Enter" || e.key === " ") {
+										e.preventDefault();
+										handleDobOpen();
+									}
+								}}
+								style={{ backgroundColor: theme.colors.card2, color: theme.colors.textSecondary }}
+								className="flex items-center justify-between gap-2 mt-2 h-[52px] rounded-2xl px-3 py-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 cursor-pointer"
+							>
+								<div className="flex items-center gap-2">
+									<LuCalendarDays />
+									<div className="flex flex-col">
+										<span className="text-sm">{formatDobDisplay(UserInfo.dob)}</span>
+										<span className="text-xs opacity-70">Tap to edit</span>
+									</div>
 								</div>
 							</div>
 						</div>
 					</div>
-				</div>
-			</motion.div>
+				</motion.div>
+			</div>
+
+			<div className="mt-8">
+				<ContactInformation />
+			</div>
 
 			{/* ── Delete Account ───────────────────────────────── */}
 			<motion.div
-				whileHover={{ scale: 1.01 }}
 				style={{ backgroundColor: theme.colors.card1 }}
-				className=" rounded-3xl p-5 flex items-center justify-between shadow-sm"
+				className=" rounded-[36px] p-5 flex items-center justify-between shadow-sm mt-10"
 			>
 				<div className="flex items-center gap-4">
 					<div className="bg-[#f8d7da] p-3 rounded-full">
-						<FaTrash className="text-red-500" />
+						<FiTrash className="text-red-500" />
 					</div>
 					<div>
 						<h4 style={{ color: theme.colors.textPrimary }} className="font-semibold ">
@@ -825,13 +861,25 @@ const Profile = () => {
 				</div>
 				<motion.button
 					whileTap={{ scale: 0.95 }}
+					whileHover={{ scale: 1.05 }}
 					type="button"
 					onClick={() => {
-						setConfirmationOpen(true);
+						DialogService.show({
+							model: 3,
+							title: "Confirm Account Deletion",
+							but2Variant: "danger",
+							icon: () => <WarningIcon color={theme.colors.red} size={24} />,
+							desc: "Are you sure you want to delete your account? This action cannot be undone.",
+							but1Text: "No, Keep Account",
+							but2Text: "Yes, Remove Account",
+							but2Func: async () => {
+								await deleteAccount();
+							},
+						});
 					}}
-					className="bg-red-600 text-white px-6 py-2 rounded-full hover:bg-red-700 transition"
+					className="bg-red-600 text-white px-6 py-2 rounded-full hover:bg-red-700 transition cursor-pointer"
 				>
-					Delete Account
+					Delete
 				</motion.button>
 			</motion.div>
 
@@ -847,6 +895,7 @@ const Profile = () => {
 						card2Bg={theme.colors.card2}
 						textColor={theme.colors.textPrimary}
 						secondaryColor={theme.colors.textSecondary}
+						theme={theme}
 						onClose={() => setAvatarModalOpen(false)}
 						onSaved={handleAvatarSaved}
 					/>
@@ -878,20 +927,20 @@ const Profile = () => {
 											onClick={() => setPendingGender(value)}
 											aria-pressed={selected}
 											style={{
-												backgroundColor: selected ? theme.colors.blueVeryLight : theme.colors.card2,
-												borderColor: selected ? theme.colors.blue : "transparent",
+												backgroundColor: selected ? theme.colors.primaryActive : theme.colors.card2,
+												borderColor: selected ? theme.colors.primaryBrand : "transparent",
 												color: theme.colors.textPrimary,
 											}}
-											className="relative flex-1 rounded-2xl px-4 py-3 flex flex-col items-center gap-2 border transition"
+											className="relative flex-1 rounded-2xl px-4 py-3 flex flex-col items-center gap-2 border transition cursor-pointer"
 										>
 											{selected && (
 												<span
 													style={{
-														backgroundColor: selected ? theme.colors.blue : "transparent",
+														backgroundColor: selected ? theme.colors.primaryBrand : "transparent",
 													}}
 													className="absolute right-2 top-2 inline-flex h-5 w-5 items-center justify-center rounded-full"
 												>
-													<FaCheck style={{ color: theme.colors.textPrimary, fontSize: 12 }} />
+													<FiCheck style={{ color: theme.colors.textPrimary, fontSize: 12 }} />
 												</span>
 											)}
 											<Icon size={20} style={{ color: theme.colors.textPrimary }} />
@@ -910,7 +959,7 @@ const Profile = () => {
 										color: theme.colors.primaryBrand,
 									}}
 									type="button"
-									className="p-2 flex-1 rounded-full transition"
+									className="p-2 flex-1 rounded-full transition cursor-pointer "
 									onClick={() => setGenderModalOpen(false)}
 									disabled={savingField === "gender"}
 									aria-label="Close"
@@ -921,7 +970,7 @@ const Profile = () => {
 									{...elementProps("Profile_Confirm_Button")}
 									type="button"
 									style={{ backgroundColor: theme.colors.primaryBrand, color: theme.colors.textButton }}
-									className={`p-2 flex-1  rounded-full transition `}
+									className={`p-2 flex-1  rounded-full transition cursor-pointer`}
 									onClick={() => handleGenderConfirm()}
 									disabled={!pendingGender || savingField === "gender"}
 									aria-label="Confirm"
@@ -952,8 +1001,8 @@ const Profile = () => {
 						textColor={theme.colors.textPrimary}
 						theme={theme}
 					>
-						<div className="flex flex-col gap-6">
-							<label style={{ color: theme.colors.textPrimary }} className="text-sm mb-2 block">
+						<div className="flex flex-col gap-4">
+							<label style={{ color: theme.colors.textPrimary }} className="text-sm  block">
 								Pick a date
 							</label>
 							<div className="relative">
@@ -977,10 +1026,10 @@ const Profile = () => {
 									type="button"
 									onClick={openDobPicker}
 									aria-label="Open date picker"
-									className="absolute right-3 top-1/2 -translate-y-1/2"
+									className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
 									style={{ color: theme.colors.primaryBrand }}
 								>
-									<FaCalendarAlt />
+									<LuCalendarDays />
 								</button>
 							</div>
 							<div className="flex w-full items-center gap-2  justify-between ">
@@ -993,7 +1042,7 @@ const Profile = () => {
 										color: theme.colors.primaryBrand,
 									}}
 									type="button"
-									className="p-2 flex-1 rounded-full transition "
+									className="p-2 flex-1 rounded-full transition cursor-pointer "
 									onClick={() => setDobModalOpen(false)}
 									disabled={savingField === "dob"}
 									aria-label="Close"
@@ -1004,7 +1053,7 @@ const Profile = () => {
 									{...elementProps("Profile_Confirm_Button")}
 									type="button"
 									style={{ backgroundColor: theme.colors.primaryBrand, color: theme.colors.textButton }}
-									className={`p-2 flex-1  rounded-full transition `}
+									className={`p-2 flex-1  rounded-full transition cursor-pointer`}
 									onClick={() => handleDobConfirm()}
 									disabled={!pendingDob || savingField === "dob"}
 									aria-label="Confirm"

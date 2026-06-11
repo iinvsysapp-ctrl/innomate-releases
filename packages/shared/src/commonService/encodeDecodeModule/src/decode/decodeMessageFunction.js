@@ -1536,6 +1536,7 @@ export const dimmer_fan_control_feature_decode = async (data, set_query) => {
 		store["current_level"] = data[1];
 		store["app_id"] = data[2];
 		store["percent_type"] = data[3];
+		store["qry_not"] = data[4];
 	}
 
 	return store;
@@ -1569,5 +1570,177 @@ export const thermostat_settings_decode = async (data, set_query) => {
 		store["param_id"] = await mergeBit(data[8], data[7], 8);
 	}
 
+	return store;
+};
+
+export const three_phase_user_number_config_decode = async (data, set_query) => {
+	let store = {};
+
+	if (set_query == 1) {
+		store["user_index"] = data[0];
+		store["status"] = data[1];
+		store["app_id"] = data[2];
+	} else {
+		// store["user_index"] = data[0];
+
+		/* -------- USER 1 -------- */
+		store["country_code_no1"] = await mergeBit(data[2], data[1], 8);
+		store["mobile_no_1"] = await mergeUint64FromBytes(
+			data[3],
+			data[4],
+			data[5],
+			data[6],
+			data[7],
+			data[8],
+			data[9],
+			data[10],
+		);
+		store["mobile_no_1_index"] = await splitSingleBit(data[0], 0);
+
+		/* -------- USER 2 -------- */
+		store["country_code_no2"] = await mergeBit(data[12], data[11], 8);
+		store["mobile_no_2"] = await mergeUint64FromBytes(
+			data[13],
+			data[14],
+			data[15],
+			data[16],
+			data[17],
+			data[18],
+			data[19],
+			data[20],
+		);
+		store["mobile_no_2_index"] = await splitSingleBit(data[0], 1);
+
+		/* -------- USER 3 -------- */
+		store["country_code_no3"] = await mergeBit(data[22], data[21], 8);
+		store["mobile_no_3"] = await mergeUint64FromBytes(
+			data[23],
+			data[24],
+			data[25],
+			data[26],
+			data[27],
+			data[28],
+			data[29],
+			data[30],
+		);
+		store["mobile_no_3_index"] = await splitSingleBit(data[0], 2);
+
+		/* -------- USER 4 -------- */
+		store["country_code_no4"] = await mergeBit(data[32], data[31], 8);
+		store["mobile_no_4"] = await mergeUint64FromBytes(
+			data[33],
+			data[34],
+			data[35],
+			data[36],
+			data[37],
+			data[38],
+			data[39],
+			data[40],
+		);
+		store["mobile_no_4_index"] = await splitSingleBit(data[0], 3);
+
+		/* -------- USER 5 -------- */
+		store["country_code_no5"] = await mergeBit(data[42], data[41], 8);
+		store["mobile_no_5"] = await mergeUint64FromBytes(
+			data[43],
+			data[44],
+			data[45],
+			data[46],
+			data[47],
+			data[48],
+			data[49],
+			data[50],
+		);
+		store["mobile_no_5_index"] = await splitSingleBit(data[0], 4);
+
+		store["app_id"] = data[51];
+	}
+
+	return store;
+};
+
+// export const three_phase_device_sim_config_decode = async (data, set_query) => {
+// 	let store = {};
+// 	if (set_query == 1) {
+// 		store["auth_response"] = data[0];
+// 		store["app_id"] = data[1];
+// 	} else {
+// 	}
+
+// 	return store;
+// };
+
+export const three_phase_device_sim_config_decode = async (data, set_query) => {
+	let store = {};
+	store["sim_status"] = data[0];
+	store["reason"] = data[1];
+	store["app_id"] = data[2];
+	store["call_sms_enable"] = data[3];
+	store["qry_not"] = data[4];
+	return store;
+};
+
+export const periodic_notify_set_msg_decode = async (data, set_query) => {
+	let store = {};
+
+	let parameterID = data[0];
+	store["parameterID"] = parameterID;
+
+	switch (parameterID) {
+		case 1: {
+			store["periodic_time_sec"] = await mergeBit(data[2], data[1], 8);
+			store["notify_on_change_only"] = await splitSingleBit(data[3], 0);
+			store["threshold_vol_value"] = data[4];
+			store["threshold_curr_value"] = await mergeBit(data[6], data[5], 8);
+			store["threshold_power_value"] = data[7];
+			break;
+		}
+		case 2: {
+			store["threshold_temp_value"] = data[1];
+			break;
+		}
+		case 3: {
+			store["threshold_flowrate_value"] = await mergeBit(data[2], data[1], 8);
+			break;
+		}
+		case 4: {
+			store["flow_session_dur"] = data[1];
+			store["max_volume_usg"] = data[2];
+			break;
+		}
+		case 5: {
+			store["threshold_set_bit"] = data[1];
+			store["low_voltage_value"] = await mergeBit(data[3], data[2], 8);
+			store["high_voltage_value"] = await mergeBit(data[5], data[4], 8);
+			store["energy_id"] = data[6];
+			break;
+		}
+		case 6: {
+			store["threshold_set_bit"] = data[1];
+
+			// FIX: device sends integer × 100 — divide to restore float amps
+			const minRaw = await mergeBit(data[3], data[2], 8);
+			const maxRaw = await mergeBit(data[5], data[4], 8);
+			store["minimum_current_threshold"] = parseFloat((minRaw / 100).toFixed(2));
+			store["max_current_threshold"] = parseFloat((maxRaw / 100).toFixed(2));
+
+			store["motor_id"] = data[6];
+			break;
+		}
+		case 7: {
+			store["enable_disable_bit"] = data[1]; // 1 = enabled, 0 = disabled
+			store["motor_id"] = data[2];
+			break;
+		}
+		case 8: {
+			store["enable_disable_bit"] = data[1]; // 1 = enabled, 0 = disabled
+			store["motor_id"] = data[2];
+			break;
+		}
+		default:
+			break;
+	}
+
+	console.log("periodic_notify_set_msg_decode ~ store:", store);
 	return store;
 };

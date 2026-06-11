@@ -14,14 +14,13 @@ import WeeksEdit from "../SchedulerEdit_Module/WeeksEdit";
 import Globalstrings from "../../Localisation/Localisation";
 
 import { toastShow } from "../../screenComponents/All_toast";
-import { saveConsole, elementProps, adjustDate, enddate, generate_Hours, generate_Minutes, get_existing_all_index, getDateInTimezone, getDeviceTimeZone, getHoursInTimezone, getMinutesInTimezone, isSpecificScheduleRunning, useTheme } from "@packages/shared";
+import { saveConsole, elementProps, adjustDate, enddate, generate_Hours, generate_Minutes, get_existing_all_index, getDateInTimezone, getDeviceTimeZone, getHoursInTimezone, getMinutesInTimezone, isSpecificScheduleRunning, useTheme , DialogService } from "@packages/shared";
 import {
 	CONSOLE_MODE,
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../../commonConfiguration/commonConstants";
 
-import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import {
 	FONT_FAMILY_REGULAR,
 	height,

@@ -4,7 +4,17 @@ import HierarchyInputRow from "../../components/hierarchy/HierarchyInputRow";
 import TransparentButton from "../../utils/TransparentButton";
 import useBreakpoint from "../../hooks/useBreakpoint";
 import { getPaddingLeft, getRowHeight } from "../../utils/layoutUtils";
-import { CirclePlusIcon, InfoIcon, toastError, toastSuccess, useHierarchy, VALID_NAME_REGEX, elementProps } from "@packages/shared";
+import {
+	CirclePlusIcon,
+	InfoIcon,
+	NetworkErrorScreen,
+	toastError,
+	toastSuccess,
+	useHierarchy,
+	VALID_NAME_REGEX,
+	elementProps,
+	DialogService,
+} from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import Button from "../../utils/Button";
@@ -13,7 +23,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 import ConnectorSVG from "../../components/hierarchy/ConnectorSvgComponent";
 import HierarchySkeletonRow from "../../components/skeleton/hierarchyModule/HierarchySkeletonRow";
 import LinkButton from "../../utils/LinkButton";
-import DialogService from "../../components/PopUpComponent/popUpClass";
 import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
 
 export default function HierarchySetup() {
@@ -52,22 +61,35 @@ export default function HierarchySetup() {
 	const width = useBreakpoint();
 	const { theme } = useTheme();
 	const [isLoading, setIsLoading] = useState(true);
+	const [networkError, setNetworkError] = useState(null);
 	const [focusedIndex, setFocusedIndex] = useState(null); // ← tracks which row is focused
 	const navigate = useNavigate();
 
 	const canAddMore = hierarchy.length < MAX_LEVELS;
 	const atMax = hierarchy.length >= MAX_LEVELS;
 
-	useEffect(() => {
+	const runInitialFetch = () => {
 		if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
-		getHierarchyLevels().then((result) => {
-			savedHierarchyRef.current = result?.data?.map((item) => ({ ...item })) ?? [];
-			if (result?.data?.length > 0) {
-				const stamped = result.data.map((item) => ({ ...item, _isSaved: true }));
-				setHierarchy(stamped);
-			}
-			setIsLoading(false);
-		});
+		setNetworkError(null);
+		setIsLoading(true);
+		getHierarchyLevels()
+			.then((result) => {
+				if (!result?.success) throw new Error("Network error");
+				savedHierarchyRef.current = result?.data?.map((item) => ({ ...item })) ?? [];
+				if (result?.data?.length > 0) {
+					const stamped = result.data.map((item) => ({ ...item, _isSaved: true }));
+					setHierarchy(stamped);
+				}
+				setIsLoading(false);
+			})
+			.catch((err) => {
+				setNetworkError(err instanceof Error ? err : new Error("Network error"));
+				setIsLoading(false);
+			});
+	};
+
+	useEffect(() => {
+		runInitialFetch();
 	}, []);
 	const showFieldError = (index) => {
 		setErrorIndex(index);
@@ -205,7 +227,11 @@ export default function HierarchySetup() {
 	};
 
 	return (
-		<div {...elementProps("Hierarchy_Container")} className="flex w-full h-full" style={{ background: theme.colors.background }}>
+		<div
+			{...elementProps("Hierarchy_Container")}
+			className="flex w-full h-full"
+			style={{ background: theme.colors.background }}
+		>
 			<div className="flex-1 flex flex-col h-full min-h-0">
 				<main className="flex-1 flex flex-col min-h-0 px-3 md:px-0 md:p-2">
 					<ScreenHeader
@@ -234,6 +260,15 @@ export default function HierarchySetup() {
 					/>
 
 					<div className="flex-1 overflow-y-auto">
+						{networkError ? (
+							<NetworkErrorScreen
+								loading={false}
+								error={networkError}
+								onRetry={runInitialFetch}
+								theme={theme}
+								style={{ minHeight: 320 }}
+							/>
+						) : (
 						<div className="w-full pb-32 lg:pb-10">
 							<div className="flex mt-5 sm:mt-2 xl:mt-10 flex-col mx-auto md:w-[75%] lg:w-[68%] p-2">
 								{isLoading ? (
@@ -329,6 +364,7 @@ export default function HierarchySetup() {
 								)}
 							</div>
 						</div>
+						)}
 					</div>
 
 					<div

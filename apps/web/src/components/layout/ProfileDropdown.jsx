@@ -2,8 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { useTheme } from "@innomate/theme";
-import { apiService, storage } from "@packages/shared"; // ← add missing imports
-import { AUTH_SUB_URL } from "@repo/auth"; // ← add missing import
+import { apiService, DialogService, storage, elementProps } from "@packages/shared";
+import { AUTH_SUB_URL } from "@repo/auth";
 import {
 	ProfileGlyph,
 	SessionGlyph,
@@ -11,8 +11,6 @@ import {
 	HelpGlyph,
 	LogoutGlyph,
 } from "../../pages/settings/Settings";
-
-import DialogService from "../PopUpComponent/popUpClass";
 
 const MENU_ITEMS = [
 	{ id: "profile", label: "Profile & Contact", icon: <ProfileGlyph size={15} /> },
@@ -25,7 +23,6 @@ const ProfileDropdown = ({ isOpen, onClose, profileInfo, triggerRef }) => {
 	const { theme } = useTheme();
 	const navigate = useNavigate();
 	const ref = useRef(null);
-	const [showLogoutConfirmation, setShowLogoutConfirmation] = useState(false);
 
 	const initials =
 		profileInfo?.initials || profileInfo?.username?.charAt(0)?.toUpperCase() || "U";
@@ -79,13 +76,13 @@ const ProfileDropdown = ({ isOpen, onClose, profileInfo, triggerRef }) => {
 				.pd-row:hover {
 					background: ${theme.colors.primaryHover};
 				}
-                
 				.pd-row-logout:hover {
-					background:${theme.colors.primaryHover};
+					background: ${theme.colors.primaryHover};
 				}
 			`}</style>
 
 			<div
+				{...elementProps("ProfileDropdown_Container")}
 				ref={ref}
 				style={{
 					position: "absolute",
@@ -150,6 +147,7 @@ const ProfileDropdown = ({ isOpen, onClose, profileInfo, triggerRef }) => {
 				<div style={{ padding: "2px 6px" }}>
 					{MENU_ITEMS.map((item) => (
 						<button
+							{...elementProps(`ProfileDropdown_${item.id}_Button`)}
 							key={item.id}
 							className="pd-row"
 							onClick={() => {
@@ -185,9 +183,9 @@ const ProfileDropdown = ({ isOpen, onClose, profileInfo, triggerRef }) => {
 				</div>
 
 				{/* Logout */}
-				{/* Logout */}
 				<div style={{ padding: "4px 6px 6px" }}>
 					<button
+						{...elementProps("ProfileDropdown_Logout_Button")}
 						className="pd-row pd-row-logout"
 						onClick={() => {
 							DialogService.show({

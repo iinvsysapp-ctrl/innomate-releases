@@ -22,22 +22,12 @@ import PushNotification from "react-native-push-notification";
 import { isTablet } from "react-native-device-info";
 
 export default function Header() {
-	const [userDetails, setUserDetails] = useState();
-	const dispatch = useDispatch();
 	const { theme } = useTheme();
 	const navigation = useNavigation();
 	const [notificationCount, setNotificationCount] = useState(0);
 	const [unlinkedCount, setUnlinkedCount] = useState(0);
 	const userState = useSelector((state) => state.user_state);
-
-	useEffect(() => {
-		const fetchUserDetails = async () => {
-			const result = await getUserInfo();
-			dispatch(setProfileInfo(result));
-			setUserDetails(result);
-		};
-		fetchUserDetails();
-	}, []);
+	const userDetails = useSelector((state) => state.user_state.profileInfo);
 
 	useFocusEffect(
 		useCallback(() => {
@@ -106,37 +96,39 @@ export default function Header() {
 			<View style={styles.actions}>
 				{/* Notification */}
 				<View
-	style={[
-		styles.iconWrapper,
-		{
-			backgroundColor: theme.colors.card1, overflow: "visible",
-		},
-	]}
->
-	<NotificationComponent number={notificationCount} />
-</View>
+					style={[
+						styles.iconWrapper,
+						{
+							backgroundColor: theme.colors.card1,
+							overflow: "visible",
+						},
+					]}
+				>
+					<NotificationComponent number={notificationCount} />
+				</View>
 
 				{/* Manage Device */}
 				{/* <View style={[styles.iconWrapper, { backgroundColor: theme.colors.primarybg }]}> */}
 				{/* <ManageDeviceIcon /> */}
 				{!userState?.shareScreen?.role && (
-				<TouchableOpacity
-					{...elementProps("Header_UnlinkedDevice_Button")}
-					onPress={() => navigation.navigate("UnlinkedDevice")}
-				>
-					<View
-						style={[
-							styles.iconWrapper,
-							{
-								backgroundColor: theme.colors.card1, overflow: "visible"
-							},
-						]}
+					<TouchableOpacity
+						{...elementProps("Header_UnlinkedDevice_Button")}
+						onPress={() => navigation.navigate("UnlinkedDevice")}
 					>
-						<View >
-							<UnlinkedSVG count={unlinkedCount} background={theme.colors.card1}/>
+						<View
+							style={[
+								styles.iconWrapper,
+								{
+									backgroundColor: theme.colors.card1,
+									overflow: "visible",
+								},
+							]}
+						>
+							<View>
+								<UnlinkedSVG count={unlinkedCount} background={theme.colors.card1} />
+							</View>
 						</View>
-					</View>
-				</TouchableOpacity>
+					</TouchableOpacity>
 				)}
 				{/* </View> */}
 
@@ -145,8 +137,8 @@ export default function Header() {
 					style={[
 						styles.iconWrapper,
 						{
-					backgroundColor: theme.colors.card1, 
-				},
+							backgroundColor: theme.colors.card1,
+						},
 					]}
 				>
 					{userDetails?.profile_img != null ? (
@@ -210,11 +202,11 @@ const styles = StyleSheet.create({
 	},
 
 	iconWrapper: {
-	width: 40,
-	height: 40,
-	borderRadius: 20,
-	justifyContent: "center",
-	alignItems: "center",
-	overflow: "hidden",
-},
+		width: 40,
+		height: 40,
+		borderRadius: 20,
+		justifyContent: "center",
+		alignItems: "center",
+		overflow: "hidden",
+	},
 });

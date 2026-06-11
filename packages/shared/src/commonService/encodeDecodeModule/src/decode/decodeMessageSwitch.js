@@ -46,6 +46,9 @@ import {
 	lock_mode_decode,
 	dimmer_fan_control_feature_decode,
 	thermostat_settings_decode,
+	three_phase_user_number_config_decode,
+	three_phase_device_sim_config_decode,
+	periodic_notify_set_msg_decode,
 } from "./decodeMessageFunction";
 
 export const decodeMessageSwitch = async (msg, isPairing) => {
@@ -192,6 +195,9 @@ export const decodeMessageSwitch = async (msg, isPairing) => {
 		case 48:
 			var data = await user_control_parameter(msg.data);
 			break;
+		case 49:
+			var data = await periodic_notify_set_msg_decode(msg.data, msg.set_query);
+			break;
 		case 68:
 			var data = await deviceIPDecode(msg.data);
 			break;
@@ -209,6 +215,13 @@ export const decodeMessageSwitch = async (msg, isPairing) => {
 			break;
 		case 80:
 			var data = await dimmer_fan_control_feature_decode(msg.data, msg.set_query);
+			break;
+
+		case 81:
+			var data = await three_phase_user_number_config_decode(msg.data, msg.set_query);
+			break;
+		case 82:
+			var data = await three_phase_device_sim_config_decode(msg.data, msg.set_query);
 			break;
 		case 84:
 			var data = await thermostat_settings_decode(msg.data, msg.set_query);

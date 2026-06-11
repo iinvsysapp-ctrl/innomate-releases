@@ -1,4 +1,4 @@
-import { messageDistributer } from "../../../Common_MessageDistributer/MessageDistributer";
+// import { messageDistributer } from "../../../Common_MessageDistributer/MessageDistributer";
 import EventEmitter from "react-native-eventemitter";
 import { Buffer } from "buffer";
 import {
@@ -6,6 +6,7 @@ import {
 	refreshMessgeStore,
 	saveConsole,
 	socketPingMessage,
+	messageDistributer,
 } from "@packages/shared";
 // import { socketPingMessage } from "../../helper/functionJson";
 import {

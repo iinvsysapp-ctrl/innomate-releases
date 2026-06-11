@@ -5,11 +5,13 @@ import {
 	getInitialSceneData,
 	LIGHT_DIMMER,
 	mapSceneData,
+	NetworkErrorScreen,
 	removeScene,
 	sceneListCreation,
 	toastError,
 	toastSuccess,
 	updateSceneData,
+	useNetworkFetch,
 	useTheme,
 	getSceneNameError,
 	elementProps,
@@ -18,6 +20,7 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { SCENE_LIMIT } from "../../../constant";
 import DimmerSlider from "../../switches/DimmerSlider";
 import { useSelector } from "react-redux";
+import { THERMOSTAT } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function getBadge(name = "") {
@@ -226,12 +229,14 @@ function ConfirmModal({ title, message, onConfirm, onCancel, danger = true, them
 
 // ─── SwitchRow ────────────────────────────────────────────────────────────────
 function SwitchRow({ sw, state, onStateChange, onLevelChange, readOnly = false, theme }) {
+	const isThermostat = sw.switch_type === THERMOSTAT;
+
 	const handleOn = () => {
-		if (readOnly) return;
+		if (readOnly || isThermostat) return;
 		onStateChange(state === true ? null : true);
 	};
 	const handleOff = () => {
-		if (readOnly) return;
+		if (readOnly || isThermostat) return;
 		onStateChange(state === false ? null : false);
 	};
 
@@ -240,7 +245,10 @@ function SwitchRow({ sw, state, onStateChange, onLevelChange, readOnly = false, 
 			className="py-4 border-t first:border-0 first:pt-3"
 			style={{ borderColor: theme.colors.divider1 }}
 		>
-			<div className="flex items-center justify-between gap-3">
+			<div
+				className="flex items-center justify-between gap-3"
+				style={{ opacity: isThermostat ? 0.5 : 1 }}
+			>
 				<div className="min-w-0 flex-1">
 					<div
 						className="text-sm font-semibold truncate"
@@ -328,7 +336,11 @@ function SwitchRow({ sw, state, onStateChange, onLevelChange, readOnly = false, 
 					</div>
 				)}
 			</div>
-
+			{isThermostat && (
+				<p className="mt-1 text-xs" style={{ color: theme.colors.red }}>
+					Scene is currently not available for thermostat
+				</p>
+			)}
 			{sw.is_dimmer_supported && state === true && (
 				<DimmerSlider
 					value={sw.current_level ?? 50}
@@ -548,7 +560,15 @@ function LocationCardSkeleton({ theme, rows = 2 }) {
 }
 
 // ─── SCENE LIST ───────────────────────────────────────────────────────────────
-function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading }) {
+function SceneList({
+	scenes,
+	onAddScene,
+	onViewScene,
+	onDeleteScenes,
+	loading,
+	error,
+	onRetry,
+}) {
 	const [deleteMode, setDeleteMode] = useState(false);
 	const [selected, setSelected] = useState(new Set());
 	const [showConfirm, setShowConfirm] = useState(false);
@@ -600,7 +620,8 @@ function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading })
 
 	return (
 		<div className="flex flex-col h-full">
-			<div className="flex-1 overflow-auto p-6">
+			{/* ── Scrollable body ── */}
+			<div className="flex-1 overflow-y-auto p-6">
 				{/* Header row */}
 				<div className="flex items-center justify-between mb-1">
 					<h1 className="text-2xl font-bold" style={{ color: theme.colors.textPrimary }}>
@@ -622,15 +643,6 @@ function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading })
 							</button>
 						) : (
 							<></>
-							// scenes.length > 0 && (
-							// 	<button
-							// 		onClick={enterDeleteMode}
-							// 		className="px-5 py-2 rounded-full text-sm font-semibold border transition-colors"
-							// 		style={{ borderColor: theme.colors.red, color: theme.colors.red, cursor: "pointer" }}
-							// 	>
-							// 		Delete Scene
-							// 	</button>
-							// )
 						)}
 						<button
 							onClick={onAddScene}
@@ -858,7 +870,7 @@ function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading })
 				)}
 			</div>
 
-			{/* Bottom delete bar – always visible in delete mode */}
+			{/* Bottom delete bar – always visible in delete mode, pinned to bottom */}
 			{deleteMode && (
 				<div
 					className="flex items-center justify-between px-6 py-4 border-t flex-shrink-0"
@@ -920,7 +932,6 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 	const [switchStates, setSwitchStates] = useState({});
 	const [currentPage, setCurrentPage] = useState(1);
 	const [totalPages, setTotalPages] = useState(1);
-	const [loading, setLoading] = useState(true);
 	const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
 	const [showInfo, setShowInfo] = useState(false);
 	const [isLoading, setisLoading] = useState(false);
@@ -944,17 +955,18 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 					};
 				});
 			});
-			setSwitchStates(states);
 		} catch (e) {
 			console.error(e);
-		} finally {
-			setLoading(false);
 		}
+
+		setSwitchStates(states);
 	}, [scene._id, currentPage]);
 
-	useEffect(() => {
-		fetchMapping();
-	}, [fetchMapping]);
+	const {
+		loading,
+		error: mapError,
+		retry: retryMapping,
+	} = useNetworkFetch(fetchMapping, [scene._id, currentPage]);
 
 	const handleRemove = async () => {
 		try {
@@ -1062,7 +1074,7 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 						</button>
 					</div>
 				</div>
-				<p className="text-sm mb-4 ml-9" style={{ color: theme.colors.textSecondary }}>
+				<p className="text-sm ml-9" style={{ color: theme.colors.textSecondary }}>
 					Easily control multiple devices at once using a single ON/OFF action.{" "}
 					<span
 						className="underline cursor-pointer"
@@ -1072,57 +1084,67 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 						Click here for more info
 					</span>
 				</p>
+			</div>
 
-				{/* Scene Name – read-only */}
-				<div className="mb-6 pt-2">
-					<label
-						className="block text-sm font-semibold mb-2"
-						style={{ color: theme.colors.textPrimary }}
-					>
-						Scene Name
-					</label>
-					<div
-						className="w-full max-w-lg px-4 py-3 rounded-xl text-sm"
-						style={{ background: theme.colors.card1, color: theme.colors.textPrimary }}
-					>
-						{sceneName}
-					</div>
-				</div>
-
-				<p className="text-sm font-medium mb-4" style={{ color: theme.colors.textPrimary }}>
-					Define what happens when this scene is activated.
-				</p>
-
-				{loading ? (
-					<div className="flex flex-wrap gap-4">
-						{Array.from({ length: Math.max(locationData.length, 1) }).map((_, i) => (
-							<LocationCardSkeleton key={i} theme={theme} rows={2} />
-						))}
-					</div>
-				) : (
-					<>
-						<div className="flex flex-wrap gap-4">
-							{locationData.map((loc) => (
-								<LocationCard
-									key={loc.location_id}
-									loc={loc}
-									switchStates={switchStates}
-									onStateChange={() => {}}
-									onLevelChange={() => {}}
-									readOnly
-									theme={theme}
-								/>
-							))}
+			{/* Fills remaining height */}
+			<div style={{ flex: 1, position: "relative", minHeight: 0 }}>
+				<NetworkErrorScreen
+					loading={loading}
+					error={mapError}
+					onRetry={retryMapping}
+					theme={theme}
+					style={{ position: "absolute", inset: 0 }}
+				>
+					<div style={{ position: "absolute", inset: 0, overflowY: "auto" }} className="px-6 pb-6">
+						{/* Scene Name – read-only */}
+						<div className="mb-6 pt-2">
+							<label
+								className="block text-sm font-semibold mb-2"
+								style={{ color: theme.colors.textPrimary }}
+							>
+								Scene Name
+							</label>
+							<div
+								className="w-full max-w-lg px-4 py-3 rounded-xl text-sm"
+								style={{ background: theme.colors.card1, color: theme.colors.textPrimary }}
+							>
+								{sceneName}
+							</div>
 						</div>
 
+						<p className="text-sm font-medium mb-4" style={{ color: theme.colors.textPrimary }}>
+							Define what happens when this scene is activated.
+						</p>
+
+						{loading ? (
+							<div className="flex flex-wrap gap-4">
+								{Array.from({ length: Math.max(locationData.length, 1) }).map((_, i) => (
+									<LocationCardSkeleton key={i} theme={theme} rows={2} />
+								))}
+							</div>
+						) : (
+							<div className="flex flex-wrap gap-4">
+								{locationData.map((loc) => (
+									<LocationCard
+										key={loc.location_id}
+										loc={loc}
+										switchStates={switchStates}
+										onStateChange={() => {}}
+										onLevelChange={() => {}}
+										readOnly
+										theme={theme}
+									/>
+								))}
+							</div>
+						)}
 						<Pagination
 							currentPage={currentPage}
 							totalPages={totalPages}
 							onChange={setCurrentPage}
 							theme={theme}
 						/>
-					</>
-				)}
+					</div>
+				</NetworkErrorScreen>
 			</div>
 
 			{showRemoveConfirm && (
@@ -1150,7 +1172,6 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 	const [updatedKeys, setUpdatedKeys] = useState(new Set());
 	const [currentPage, setCurrentPage] = useState(1);
 	const [totalPages, setTotalPages] = useState(1);
-	const [loading, setLoading] = useState(true);
 	const [saving, setSaving] = useState(false);
 	const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
 	const [showInfo, setShowInfo] = useState(false);
@@ -1158,43 +1179,38 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 	const originalSceneNameRef = useRef(editScene?.scene_name || "");
 
 	const fetchDetails = useCallback(async () => {
-		setLoading(true);
-		try {
-			const raw = isEdit
-				? await mapSceneData(false, editScene._id, currentPage)
-				: await getInitialSceneData(currentPage);
-			const data = raw?.data || [];
-			setTotalPages(raw?.total_pages || 1);
-			if (isEdit && raw?.scene?.scene_name) {
-				const fetchedName = raw.scene.scene_name;
-				setSceneName(fetchedName);
-				originalSceneNameRef.current = fetchedName;
-			}
-			setLocationData(data);
-
-			data.forEach((loc) => {
-				loc.switches.forEach((sw) => {
-					const key = `${loc.location_id}__${sw.device_id}__${sw.switch_id}`;
-					if (!(key in allStatesRef.current)) {
-						allStatesRef.current[key] = {
-							desired_state: sw.desired_state ?? null,
-							current_level: sw.current_level ?? 50,
-							is_dimmer_supported: sw.is_dimmer_supported ?? false,
-						};
-					}
-				});
-			});
-			setSwitchStates({ ...allStatesRef.current });
-		} catch (e) {
-			console.error(e);
-		} finally {
-			setLoading(false);
+		const raw = isEdit
+			? await mapSceneData(false, editScene._id, currentPage)
+			: await getInitialSceneData(currentPage);
+		const data = raw?.data || [];
+		setTotalPages(raw?.total_pages || 1);
+		if (isEdit && raw?.scene?.scene_name) {
+			const fetchedName = raw.scene.scene_name;
+			setSceneName(fetchedName);
+			originalSceneNameRef.current = fetchedName;
 		}
+		setLocationData(data);
+
+		data.forEach((loc) => {
+			loc.switches.forEach((sw) => {
+				const key = `${loc.location_id}__${sw.device_id}__${sw.switch_id}`;
+				if (!(key in allStatesRef.current)) {
+					allStatesRef.current[key] = {
+						desired_state: sw.desired_state ?? null,
+						current_level: sw.current_level ?? 50,
+						is_dimmer_supported: sw.is_dimmer_supported ?? false,
+					};
+				}
+			});
+		});
+		setSwitchStates({ ...allStatesRef.current });
 	}, [currentPage, isEdit, editScene?._id]);
 
-	useEffect(() => {
-		fetchDetails();
-	}, [fetchDetails]);
+	const {
+		loading,
+		error: detailsError,
+		retry: retryDetails,
+	} = useNetworkFetch(fetchDetails, [currentPage, isEdit, editScene?._id]);
 
 	const updateState = (key, desired_state) => {
 		allStatesRef.current[key] = { ...allStatesRef.current[key], desired_state };
@@ -1344,82 +1360,80 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 						Click here for more info
 					</span>
 				</p>
+			</div>
 
-				{/* Scene Name */}
-				<div className="mb-6 pt-2">
-					<label
-						className="block text-sm font-semibold mb-2"
-						style={{ color: theme.colors.textPrimary }}
-					>
-						Scene Name
-					</label>
-					<input
-						{...elementProps("SceneList_EnterTheSceneName_Input")}
-						value={sceneName}
-						onChange={(e) => {
-							setSceneNameTouched(true);
-							setSceneName(e.target.value);
-						}}
-						placeholder="Enter the Scene Name"
-						className="w-full max-w-lg px-4 py-3 rounded-xl border text-sm outline-none transition-colors"
-						style={{
-							background: theme.colors.card1,
-							borderColor: theme.colors.divider1,
-							color: theme.colors.textPrimary,
-						}}
-						onFocus={(e) => (e.target.style.borderColor = theme.colors.primaryBrand)}
-						onBlur={(e) => {
-							setSceneNameTouched(true);
-							e.target.style.borderColor = theme.colors.divider1;
-						}}
-					/>
-					{showSceneNameError && (
-						<p className="mt-2 text-xs font-medium" style={{ color: theme.colors.red }}>
-							{sceneNameError}
-						</p>
-					)}
-				</div>
-
-				<p className="text-sm font-medium mb-4" style={{ color: theme.colors.textPrimary }}>
-					Define what happens when this scene is activated.
-				</p>
-
-				{loading ? (
-					<div className="flex flex-wrap gap-4">
-						{Array.from({ length: Math.max(locationData.length, 1) }).map((_, i) => (
-							<LocationCardSkeleton key={i} theme={theme} rows={2} />
-						))}
-					</div>
-				) : (
-					<>
-						<div className="flex flex-wrap gap-4">
-							{locationData.length === 0 ? (
-								<div className="flex flex-col items-center justify-center h-40 gap-4 w-full font-semibold">
-									<h1>No Location Found</h1>
-								</div>
-							) : (
-								locationData.map((loc) => (
-									<LocationCard
-										key={loc.location_id}
-										loc={loc}
-										switchStates={switchStates}
-										onStateChange={updateState}
-										onLevelChange={updateLevel}
-										readOnly={false}
-										theme={theme}
-									/>
-								))
-							)}
+			{/* Fills remaining height */}
+			<div style={{ flex: 1, position: "relative", minHeight: 0 }}>
+				<NetworkErrorScreen
+					loading={false}
+					error={detailsError}
+					onRetry={retryDetails}
+					theme={theme}
+					style={{ position: "absolute", inset: 0 }}
+				>
+					<div style={{ position: "absolute", inset: 0, overflowY: "auto" }} className="px-6 pb-6">
+						{/* Scene Name */}
+						<div className="mb-6 pt-2">
+							<label
+								className="block text-sm font-semibold mb-2"
+								style={{ color: theme.colors.textPrimary }}
+							>
+								Scene Name
+							</label>
+							<input
+								value={sceneName}
+								onChange={(e) => setSceneName(e.target.value)}
+								placeholder="Enter the Scene Name"
+								className="w-full max-w-lg px-4 py-3 rounded-xl border text-sm outline-none transition-colors"
+								style={{
+									background: theme.colors.card1,
+									borderColor: theme.colors.divider1,
+									color: theme.colors.textPrimary,
+								}}
+								onFocus={(e) => (e.target.style.borderColor = theme.colors.primaryBrand)}
+								onBlur={(e) => (e.target.style.borderColor = theme.colors.divider1)}
+							/>
 						</div>
 
+						<p className="text-sm font-medium mb-4" style={{ color: theme.colors.textPrimary }}>
+							Define what happens when this scene is activated.
+						</p>
+
+						{loading ? (
+							<div className="flex flex-wrap gap-4">
+								{Array.from({ length: Math.max(locationData.length, 1) }).map((_, i) => (
+									<LocationCardSkeleton key={i} theme={theme} rows={2} />
+								))}
+							</div>
+						) : (
+							<div className="flex flex-wrap gap-4">
+								{locationData.length === 0 ? (
+									<div className="flex flex-col items-center justify-center h-40 gap-4 w-full font-semibold">
+										<h1>No Location Found</h1>
+									</div>
+								) : (
+									locationData.map((loc) => (
+										<LocationCard
+											key={loc.location_id}
+											loc={loc}
+											switchStates={switchStates}
+											onStateChange={updateState}
+											onLevelChange={updateLevel}
+											readOnly={false}
+											theme={theme}
+										/>
+									))
+								)}
+							</div>
+						)}
 						<Pagination
 							currentPage={currentPage}
 							totalPages={totalPages}
 							onChange={setCurrentPage}
 							theme={theme}
 						/>
-					</>
-				)}
+					</div>
+				</NetworkErrorScreen>
 			</div>
 
 			{showRemoveConfirm && (
@@ -1441,24 +1455,14 @@ export default function SceneList_Screen() {
 	const { theme } = useTheme();
 	const [screen, setScreen] = useState("list"); // "list" | "view" | "add" | "edit"
 	const [scenes, setScenes] = useState([]);
-	const [loadingScenes, setLoadingScenes] = useState(true);
 	const [activeScene, setActiveScene] = useState(null);
 
-	const fetchScenes = useCallback(async () => {
-		setLoadingScenes(true);
-		try {
-			const response = await getAllScene();
-			setScenes(response || []);
-		} catch (e) {
-			console.error(e);
-		} finally {
-			setLoadingScenes(false);
-		}
+	const fetchData = useCallback(async () => {
+		const response = await getAllScene();
+		setScenes(response || []);
 	}, []);
 
-	useEffect(() => {
-		fetchScenes();
-	}, [fetchScenes]);
+	const { loading: loadingScenes, error, retry } = useNetworkFetch(fetchData, []);
 
 	const handleDeleteScenes = async (ids) => {
 		try {
@@ -1468,7 +1472,7 @@ export default function SceneList_Screen() {
 		} catch (e) {
 			console.error(e);
 		}
-		await fetchScenes();
+		retry();
 	};
 
 	return (
@@ -1479,19 +1483,21 @@ export default function SceneList_Screen() {
 		>
 			<main className="flex-1 flex flex-col overflow-hidden">
 				{screen === "list" && (
-					<SceneList
-						scenes={scenes}
-						loading={loadingScenes}
-						onAddScene={() => {
-							setActiveScene(null);
-							setScreen("add");
-						}}
-						onViewScene={(scene) => {
-							setActiveScene(scene);
-							setScreen("view");
-						}}
-						onDeleteScenes={handleDeleteScenes}
-					/>
+					<NetworkErrorScreen loading={false} error={error} onRetry={retry} theme={theme}>
+						<SceneList
+							scenes={scenes}
+							loading={loadingScenes}
+							onAddScene={() => {
+								setActiveScene(null);
+								setScreen("add");
+							}}
+							onViewScene={(scene) => {
+								setActiveScene(scene);
+								setScreen("view");
+							}}
+							onDeleteScenes={handleDeleteScenes}
+						/>
+					</NetworkErrorScreen>
 				)}
 
 				{screen === "view" && (
@@ -1500,7 +1506,7 @@ export default function SceneList_Screen() {
 						onBack={() => setScreen("list")}
 						onEdit={() => setScreen("edit")}
 						onRemoved={() => {
-							fetchScenes();
+							retry();
 							setScreen("list");
 						}}
 					/>
@@ -1511,7 +1517,7 @@ export default function SceneList_Screen() {
 						editScene={screen === "edit" ? activeScene : null}
 						onBack={() => setScreen(screen === "edit" ? "view" : "list")}
 						onSaved={() => {
-							fetchScenes();
+							retry();
 							setScreen("list");
 						}}
 					/>

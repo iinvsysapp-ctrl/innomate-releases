@@ -69,6 +69,8 @@ let UserMonitor = false;
 let socketInfo = null;
 let factoryResetParams = {};
 let thermoSettingsPayload = {};
+let statisticsFilterData = "";
+let settingsInfo = {};
 
 export const getThermoSettingsPayload = () => {
 	return thermoSettingsPayload;
@@ -165,6 +167,13 @@ export const setScreenInitalize = (data) => {
 
 export const getScreenInitalize = () => {
 	return isAddDevice_Screen;
+};
+export const setSettingsInfo = (data) => {
+	settingsInfo = data;
+};
+
+export const getSettingsInfo = () => {
+	return settingsInfo;
 };
 
 export const setTempPanel_Info = (data) => {
@@ -656,3 +665,13 @@ export const setFactoryParams = (data) => {
 export const getFactoryParams = () => {
 	return factoryResetParams;
 };
+
+const setStatisticsFilterData = (data) => {
+	statisticsFilterData = data;
+};
+
+const getStatisticsFilterData = () => {
+	return statisticsFilterData;
+};
+
+export { setStatisticsFilterData, getStatisticsFilterData };

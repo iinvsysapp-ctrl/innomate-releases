@@ -8,6 +8,7 @@ const getAllScene = async () => {
 		data: "",
 	};
 	const response = await apiService(payload);
+	if (!response) throw new Error("Network error");
 	if (response?.status >= 200 && response?.status <= 299) {
 		return response?.data?.scenes || [];
 	}
@@ -33,6 +34,7 @@ const mapSceneData = async (flag, scene_id, pageNum) => {
 		data: "",
 	};
 	const response = await apiService(payload);
+	if (!response) throw new Error("Network error");
 	if (response?.status >= 200 && response?.status <= 299) {
 		return response?.data || {};
 	}
@@ -68,6 +70,7 @@ const getInitialSceneData = async (pageNum) => {
 		data: "",
 	};
 	const response = await apiService(payload);
+	if (!response) throw new Error("Network error");
 	if (response?.status >= 200 && response?.status <= 299) {
 		return response?.data || {};
 	}

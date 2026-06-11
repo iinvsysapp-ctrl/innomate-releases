@@ -185,8 +185,7 @@ export default function ThermostatGauge({
 }) {
 	const pct = tempToPct(temperature);
 	return (
-		<View
-          {...elementProps("ThermostatGauge_Container")} style={styles.wrapper}>
+		<View {...elementProps("ThermostatGauge_Container")} style={styles.wrapper}>
 			<Svg width={SVG_W} height={SVG_H} viewBox={`0 0 ${SVG_W} ${SVG_H}`} overflow="visible">
 				<Defs>
 					<LinearGradient
@@ -261,7 +260,7 @@ export default function ThermostatGauge({
 
 const styles = StyleSheet.create({
 	wrapper: {
-		width: "100%",
+		// width: "100%",
 		aspectRatio: SVG_W / SVG_H,
 		alignItems: "center",
 		justifyContent: "flex-end",

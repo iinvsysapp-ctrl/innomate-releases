@@ -37,13 +37,13 @@ import {
 	setProfileInfo,
 	elementProps,
 	capitalizeFirstLetter,
+	DialogService,
 } from "@packages/shared";
 import {
 	toastShow,
 	toastShowONOFF,
 } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import { AuthContext } from "../Store/context";
-import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import FastImage from "react-native-fast-image";
 
@@ -78,31 +78,34 @@ const ProfileScreen = ({ navigation }) => {
 			//    },
 			method: "delete",
 		};
-		const response = await apiService(payload);
+		try {
+			const response = await apiService(payload);
 
-		if (response?.status >= 200 && response?.status <= 299) {
-			//    reducerDispatch(profileInfoAction(response.data.user));
-			if (response?.status == 210) {
-				setShowAlert(false);
-				DialogService.show({
-					model: 3,
-					title: Globalstrings.AccountDelete,
-					desc:
-						response?.data == "Please remove hierarchy before deletion "
-							? Globalstrings.BeforeDeleteYourAccount
-							: "Please remove all associated hierarchy before deleting your account.",
-					but2Text: Globalstrings.ok,
-					but2Func: async () => {},
-				});
-			} else {
-				setShowAlert(false);
-				signOut();
-				reducerDispatch(clearProfileInfo());
+			if (response?.status >= 200 && response?.status <= 299) {
+				//    reducerDispatch(profileInfoAction(response.data.user));
+				if (response?.status == 210) {
+					DialogService.show({
+						model: 3,
+						title: Globalstrings.AccountDelete,
+						desc:
+							response?.data == "Please remove hierarchy before deletion "
+								? Globalstrings.BeforeDeleteYourAccount
+								: "Please remove all associated hierarchy before deleting your account.",
+						but2Text: Globalstrings.ok,
+						but2Func: async () => {},
+					});
+				} else {
+					signOut();
+					reducerDispatch(clearProfileInfo());
 
-				reducerDispatch(removeUserToken());
+					reducerDispatch(removeUserToken());
+				}
 			}
+		} catch (error) {
+			saveConsole("Error in handleDisconnect", error);
+		} finally {
+			setShowAlert(false);
 		}
-		//   setShowAlert(false);
 	};
 
 	const passwordChangeFunc = async (data) => {

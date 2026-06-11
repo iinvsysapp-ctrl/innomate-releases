@@ -5,7 +5,7 @@ import {
 	SOCKETIOADDRESSTRUE,
 } from "../Application_Configuration_Modules/Pairing_Communication_Module/config/communicationConfig";
 import EventEmitter from "./eventEmitterStore";
-import { messageDistributer } from "../Application_Configuration_Modules/Common_MessageDistributer/MessageDistributer";
+// import { messageDistributer } from "../Application_Configuration_Modules/Common_MessageDistributer/MessageDistributer";
 import uuid from "react-native-uuid";
 import {
 	appEventEmitter,
@@ -13,6 +13,7 @@ import {
 	getUserDetails,
 	saveConsole,
 	setSocketInfo,
+	messageDistributer,
 } from "@packages/shared";
 import {
 	CONSOLE_MODE,
@@ -322,7 +323,6 @@ const socketListener = (socket) => {
 		if (allowToListen) {
 			console.error("firmwareCurrentStatus");
 
-			console.error(JSON.stringify(data), "firmwareCurrentStatus");
 			let Jsondata = await decodePayload(data.payload, data.serial_no);
 			messageDistributer(Jsondata, data.serial_no, SERVER);
 		}

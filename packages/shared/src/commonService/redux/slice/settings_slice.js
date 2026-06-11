@@ -65,6 +65,10 @@ const settingsSlice = createSlice({
 			});
 		},
 
+		removeDeviceSettings(state, action) {
+			const serial_no = action.payload;
+			delete state.settings_data[serial_no];
+		},
 		updateMultipleDeviceSettings(state, action) {
 			const devices = action.payload;
 			// expected format:
@@ -106,6 +110,7 @@ export const {
 	updateDeviceSettings,
 	updateMultipleDeviceSettings,
 	updateAllRelaysSettings,
+	removeDeviceSettings,
 } = settingsSlice.actions;
 
 export default settingsSlice.reducer;

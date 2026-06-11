@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect } from "react";
 import {
 	ActivityIndicator,
-	FlatList,
 	KeyboardAvoidingView,
 	Platform,
 	SafeAreaView,
+	ScrollView,
 	StyleSheet,
 	Text,
 	TextInput,
@@ -21,7 +21,6 @@ import {
 	updateDeviceData,
 	useTheme,
 	elementProps,
-	MARGIN,
 } from "@packages/shared";
 import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
 import EditIconSVG from "../../assets/Svg/edit_svg";
@@ -29,8 +28,6 @@ import DeviceSVG from "../../assets/Svg/DeviceSVG";
 import HeaderComponent from "../../components/header_component";
 import Feather from "react-native-vector-icons/Feather";
 import Octicons from "react-native-vector-icons/Octicons";
-import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
-import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 
 const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 	const [draftName, setDraftName] = useState(item.name || "");
@@ -113,7 +110,6 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 				<View style={styles.textBlock}>
 					{isEditing ? (
 						<TextInput
-							{...elementProps("EditDevice_EnterDeviceName_Input")}
 							ref={inputRef}
 							value={draftName}
 							onChangeText={setDraftName}
@@ -149,7 +145,6 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 					) : (
 						<>
 							<TouchableOpacity
-								{...elementProps("EditDevice_Cancel_Button")}
 								onPress={handleCancel}
 								style={styles.actionBtn}
 								hitSlop={{ top: 10, bottom: 10, left: 10, right: 8 }}
@@ -158,7 +153,6 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 							</TouchableOpacity>
 
 							<TouchableOpacity
-								{...elementProps("EditDevice_Save_Button")}
 								onPress={handleSave}
 								disabled={!canSave}
 								style={[styles.actionBtn, !canSave && styles.actionBtnDisabled]}
@@ -170,7 +164,6 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 					)
 				) : (
 					<TouchableOpacity
-						{...elementProps("EditDevice_Button3")}
 						onPress={() => onEdit(item)}
 						style={styles.actionBtn}
 						hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -224,14 +217,16 @@ const EditDevice = (props) => {
 	};
 
 	return (
+		// ── Replace KeyboardAvoidingView + ScrollView block ──────────────────────────
+
 		<SafeAreaView
 			{...elementProps("edit_device_Container")}
 			style={[styles.safeArea, { backgroundColor: theme.colors.background }]}
 		>
 			<KeyboardAvoidingView
-				style={{ flex: 1 }}
-				behavior={Platform.OS === "ios" ? "padding" : undefined}
-				keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
+				style={styles.flex1} // ← must be flex:1
+				behavior={Platform.OS === "ios" ? "padding" : "height"} // ← "height" on Android
+				keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20} // ← small offset on Android
 			>
 				<HeaderComponent navigation={navigation} title={"Edit Name"} />
 				<View
@@ -306,19 +301,21 @@ const styles = StyleSheet.create({
 		marginTop: 2,
 	},
 	// ── List
+	list: {
+		flex: 1,
+	},
 	listContent: {
-		// paddingHorizontal: wpFromPx(16),
-		// paddingTop: hpFromPx(16),
-		marginTop: MARGIN,
+		paddingHorizontal: wpFromPx(16),
+		paddingTop: hpFromPx(16),
 		paddingBottom: hpFromPx(40),
-		gap: hpFromPx(6),
+		gap: hpFromPx(12),
 	},
 
 	row: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "space-between",
-		borderRadius: BORDER_RADIUS.md,
+		borderRadius: 16,
 		paddingHorizontal: wpFromPx(14),
 		paddingVertical: hpFromPx(14),
 		marginBottom: hpFromPx(4),

@@ -19,6 +19,7 @@ import {
 	apiService,
 	ENERGY,
 	getSharedToMe,
+	NetworkErrorScreen,
 	setAnalyticsCard,
 	toastShow,
 	elementProps,
@@ -52,11 +53,13 @@ const SharedScreen = ({ route }) => {
 	});
 
 	const [sharedList, setSharedList] = useState([]);
-	useEffect(() => {
-		const fetchData = async () => {
-			setLoading(true);
-			try {
-				const [sharedResponse, hierarchyResponse] = await Promise.all([
+	const [networkError, setNetworkError] = useState(null);
+
+	const fetchData = async () => {
+		setNetworkError(null);
+		setLoading(true);
+		try {
+			const [sharedResponse, hierarchyResponse] = await Promise.all([
 					getSharedToMe(),
 					apiService({
 						method: "get",
@@ -108,11 +111,13 @@ const SharedScreen = ({ route }) => {
 					}
 				}
 			} catch (error) {
+				setNetworkError(error instanceof Error ? error : new Error("Network error"));
 			} finally {
 				setLoading(false);
 			}
-		};
+	};
 
+	useEffect(() => {
 		fetchData();
 	}, []);
 	const styles = StyleSheet.create({
@@ -158,6 +163,14 @@ const SharedScreen = ({ route }) => {
 			{loader ? (
 				// Loader below the title
 				<SkeletonLoader type="skeletonlist" />
+			) : networkError ? (
+				<NetworkErrorScreen
+					loading={false}
+					error={networkError}
+					onRetry={fetchData}
+					theme={theme}
+					style={{ flex: 1 }}
+				/>
 			) : (
 				<>
 					<ScrollView

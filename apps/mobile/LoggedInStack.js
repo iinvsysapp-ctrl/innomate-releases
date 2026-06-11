@@ -46,7 +46,7 @@ import EditUserControl_Screen from "./UserControl_Management/screens/edit_user_c
 import SettingsIndex from "./screens/settingsModule/settingsIndex.js";
 import SettingConfiguration from "./screens/settingsModule/settingsComponents/SettingsConfiguration.js";
 import Notification from "./components/Notification.js";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useResponsive } from "./config/responsiveConvert.js";
 // import Apartment_screen from "./screens/floor/apartment.js";
 import FirmwareIndex from "./screens/settingsModule/settingsComponents/FirmwareIndex.js";
@@ -56,7 +56,12 @@ import Create_Scene_Screen from "./sceneManagement/screens/create_scene_screen.j
 import Scene_Screen from "./sceneManagement/screens/scene_Screen.js";
 // import RegionList from "./components/RegionList.js";
 // import TimezoneList from "./components/TimeZoneList.js";
-import { elementProps } from "@packages/shared";
+import {
+	elementProps,
+	ENERGY,
+	setAnalyticsCard,
+	setStatisticsFilterData,
+} from "@packages/shared";
 import UserGuide from "./screens/userGuide/user_guide.js";
 import RegionList from "./components/RegionList.js";
 import TimezoneList from "./components/TimeZoneList.js";
@@ -86,6 +91,8 @@ import SceneSVG from "./assets/Svg/SceneSVG.js";
 import { useTheme } from "@packages/shared";
 import OnTheAir from "./screens/onTheAir/onTheAir.js";
 import OTADevicesCard from "./screens/onTheAir/OtaDevicesCard.js";
+import FilterScreen from "./Analytics/Components/Filter.js";
+import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 
 const Tab = createBottomTabNavigator();
@@ -95,6 +102,7 @@ const BottomTabNavigator = () => {
 	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx } = useResponsive();
+	const Dispatch = useDispatch();
 
 	return (
 		<Tab.Navigator
@@ -198,6 +206,12 @@ const BottomTabNavigator = () => {
 			<Tab.Screen
 				name="analyticsMain"
 				component={AnalyticsMain}
+				listeners={({ navigation, route }) => ({
+					tabPress: (e) => {
+						Dispatch(setAnalyticsCard({ cardData: ENERGY }));
+						setStatisticsFilterData("");
+					},
+				})}
 				options={{
 					tabBarIcon: ({ focused }) => (
 						<View
@@ -351,10 +365,10 @@ export function LoggedInStack() {
 			<Stack.Screen name="otpScreen" component={OTP_Screen} />
 			<Stack.Screen name="Verification" component={Verification_Screen} />
 			<Stack.Screen name="activeDuration" component={Active_Duration_Screen} />
+			<Stack.Screen name="filter" component={FilterScreen} />
+			<Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} />
 
 			{/* <Stack.Screen name="Verification" component={Verification_Screen} /> */}
-
-			{/* <Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} /> */}
 
 			{/* <Stack.Screen name ='Report_Completed_Screen' component={ReportCompletedScreen} /> */}
 			{/* <Stack.Screen name='BleListeners' component={BleListeners} /> */}
