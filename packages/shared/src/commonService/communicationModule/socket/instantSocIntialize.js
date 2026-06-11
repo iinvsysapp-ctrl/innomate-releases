@@ -480,9 +480,9 @@ import { io } from "socket.io-client";
 import { generateUUID } from "../../helper";
 import { saveConsole } from "../../applicationLog";
 import {
- CONSOLE_MODE,
- HARDWARE_TYPE,
- LOG_TYPE,
+	CONSOLE_MODE,
+	HARDWARE_TYPE,
+	LOG_TYPE,
 } from "../../commonConfiguration/commonConstants";
 import { setSocketInfo, getUserDetails } from "../../commonPojo";
 import { decodePayload } from "../../encodeDecodeModule";
@@ -498,334 +498,350 @@ let allowToListen = false;
 let serial_no_Local;
 
 const socketioIntialize_Func = () => {
- const userid = getUserDetails()?.user_id || storage.getItem("user_id");
- const uuidString = generateUUID();
- const user_id = userid || "";
- const socketConnectionUrl = APP_CONFIG.SOCKET_IO_FALSE;
+	const userid = getUserDetails()?.user_id || storage.getItem("user_id");
+	const uuidString = generateUUID();
+	const user_id = userid || "";
+	const socketConnectionUrl = APP_CONFIG.SOCKET_IO_FALSE;
 
- saveConsole(
-  LOG_TYPE[0],
-  CONSOLE_MODE[7],
-  HARDWARE_TYPE.SOCKETIO,
-  "CREATE A SOCKET.IO FOR COMMON" + " WITH X-Request-Id: " + uuidString,
- );
- let socket = io(socketConnectionUrl, {
-  path: "/socket.io",
-  transports: ["websocket"],
-  extraHeaders: {
-   "X-Request-Id": uuidString,
-   userId: user_id,
-  },
-  rejectUnauthorized: false,
-  secure: true,
- });
+	saveConsole(
+		LOG_TYPE[0],
+		CONSOLE_MODE[7],
+		HARDWARE_TYPE.SOCKETIO,
+		"CREATE A SOCKET.IO FOR COMMON" + " WITH X-Request-Id: " + uuidString,
+	);
+	let socket = io(socketConnectionUrl, {
+		path: "/socket.io",
+		transports: ["websocket"],
+		extraHeaders: {
+			"X-Request-Id": uuidString,
+			userId: user_id,
+		},
+		rejectUnauthorized: false,
+		secure: true,
+	});
 
- socketInformation = socket;
- socketInformation["X-Request-Id"] = uuidString;
+	socketInformation = socket;
+	socketInformation["X-Request-Id"] = uuidString;
 
- setSocketInfo(socket?.id);
- socketioListener(socketInformation);
+	setSocketInfo(socket?.id);
+	socketioListener(socketInformation);
 };
 
 const socketioListener = (socket) => {
- // socketRetry(soc, serial_no);
+	// socketRetry(soc, serial_no);
 
- socket.on("connect", async () => {
-  console.log("✅ Socket Connected! ID:", socket.id, socket.io.uri);
- });
+	socket.on("connect", async () => {
+		console.log("✅ Socket Connected! ID:", socket.id, socket.io.uri);
+	});
 
- socket.on("connectstatus", async (status) => {
-  let connectionData = {
-   data: status?.connection,
-   serial_no: status?.serial_no,
-  };
-  socketInformation[status?.serial_no] = status?.serial_no;
-  serial_no_Local = status?.serial_no;
-  saveConsole(
-   LOG_TYPE[0],
-   CONSOLE_MODE[7],
-   HARDWARE_TYPE.SOCKETIO,
-   "DEVICE CONNECTION DATA FROM SERVER ENTITY " + JSON.stringify(connectionData),
-  );
-  setconnectionCommonFunc1(connectionData);
- });
+	socket.on("connectstatus", async (status) => {
+		let connectionData = {
+			data: status?.connection,
+			serial_no: status?.serial_no,
+		};
+		socketInformation[status?.serial_no] = status?.serial_no;
+		serial_no_Local = status?.serial_no;
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[7],
+			HARDWARE_TYPE.SOCKETIO,
+			"DEVICE CONNECTION DATA FROM SERVER ENTITY " + JSON.stringify(connectionData),
+		);
+		setconnectionCommonFunc1(connectionData);
+	});
 
- socket.on("instantOnOffStatus", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("instantOnOffStatus", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("lock_switch_status", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("lock_switch_status", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("offline_msgInfo", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("offline_msgInfo", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("factory_default", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("factory_default", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("geyserSession", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("geyserSession", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("usageSession", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("usageSession", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("schedularConfig", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("schedularConfig", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("acknowledgeMessage", async (data) => {
-  var ack_res = data;
-  decodePayload(ack_res.payload, ack_res.serial_no);
- });
+	socket.on("acknowledgeMessage", async (data) => {
+		var ack_res = data;
+		decodePayload(ack_res.payload, ack_res.serial_no);
+	});
 
- socket.on("time_Configuration", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("time_Configuration", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("current_devicestatus", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("current_devicestatus", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("refresh_notifications", () => {
-  appEventEmitter.emit("notification_count_update");
- });
+	socket.on("refresh_notifications", () => {
+		appEventEmitter.emit("notification_count_update");
+	});
 
- socket.on("disconnect", (a) => {
-  saveConsole(
-   LOG_TYPE[1],
-   CONSOLE_MODE[7],
-   HARDWARE_TYPE.SOCKETIO,
-   "SOCKET DISCONNECTED FROM THE SERVER " +
-    a +
-    "SERIAL NO: " +
-    serial_no_Local +
-    " WITH X-Request-Id: " +
-    socketInformation["X-Request-Id"],
-  );
+	socket.on("disconnect", (a) => {
+		saveConsole(
+			LOG_TYPE[1],
+			CONSOLE_MODE[7],
+			HARDWARE_TYPE.SOCKETIO,
+			"SOCKET DISCONNECTED FROM THE SERVER " +
+				a +
+				"SERIAL NO: " +
+				serial_no_Local +
+				" WITH X-Request-Id: " +
+				socketInformation["X-Request-Id"],
+		);
 
-  let connectionData = {
-   data: false,
-   serial_no: serial_no_Local,
-  };
-  setconnectionCommonFunc1(connectionData);
- });
+		let connectionData = {
+			data: false,
+			serial_no: serial_no_Local,
+		};
+		setconnectionCommonFunc1(connectionData);
+	});
 
- socket.on("reconnect", (reconnect) => {
-  saveConsole(
-   LOG_TYPE[1],
-   CONSOLE_MODE[7],
-   HARDWARE_TYPE.SOCKETIO,
-   "SOCKET.IO RECONNECTED TO SERVER " + reconnect,
-  );
- });
+	socket.on("reconnect", (reconnect) => {
+		saveConsole(
+			LOG_TYPE[1],
+			CONSOLE_MODE[7],
+			HARDWARE_TYPE.SOCKETIO,
+			"SOCKET.IO RECONNECTED TO SERVER " + reconnect,
+		);
+	});
 
- socket.on("connection_Authenticate", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("connection_Authenticate", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("appIDstatus", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("appIDstatus", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("admn_provision", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("admn_provision", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("devicePowerOn", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("devicePowerOn", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("deviceInfo", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("deviceInfo", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("Energy_driver_Config", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("Energy_driver_Config", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("electricalMalfuncRecovery", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("electricalMalfuncRecovery", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("device_info_decode", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("device_info_decode", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("wifi_config_decode", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("wifi_config_decode", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("periodic_status_parameter", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("periodic_status_parameter", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("user_control_parameter", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("user_control_parameter", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("Periodic_notify_set_msg", async (data) => {
-  var Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("Periodic_notify_set_msg", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("device_ip_address", async (data) => {
-  let Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("device_ip_address", async (data) => {
+		let Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("low_high_voltage_threshold", async (data) => {
-  let Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("low_high_voltage_threshold", async (data) => {
+		let Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("energy_saving_mode", async (data) => {
-  let Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("energy_saving_mode", async (data) => {
+		let Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("panel_info", async (data) => {
-  let Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("panel_info", async (data) => {
+		let Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("dimmer_fan_control", async (data) => {
-  let Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("dimmer_fan_control", async (data) => {
+		let Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("thermostat_settings", async (data) => {
-  let Jsondata = await decodePayload(data.payload, data.serial_no);
-  messageDistributer(Jsondata, data.serial_no, SERVER);
- });
+	socket.on("thermostat_settings", async (data) => {
+		let Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
- socket.on("scannerJoinedInfo", async (data) => {
-  const scannerName = data?.name ?? data?.user_name ?? data?.userName ?? data?.username;
-  appEventEmitter.emit("share_scan", scannerName);
- });
+	socket.on("scannerJoinedInfo", async (data) => {
+		const scannerName = data?.name ?? data?.user_name ?? data?.userName ?? data?.username;
+		appEventEmitter.emit("share_scan", scannerName);
+	});
 
- socket.on("refresh_analytics_status", async (data) => {
-  appEventEmitter.emit("refresh_analytics_update_status", data);
- });
+	socket.on("refresh_analytics_status", async (data) => {
+		appEventEmitter.emit("refresh_analytics_update_status", data);
+	});
 
- socket.on("router_change_status", async (data) => {
-  appEventEmitter.emit("router_change_update_status", data);
- });
+	socket.on("router_change_status", async (data) => {
+		appEventEmitter.emit("router_change_update_status", data);
+	});
 
- socket.on("firmwareCurrentStatus", async (data) => {
-  if (allowToListen) {
-   let Jsondata = await decodePayload(data.payload, data.serial_no);
-   messageDistributer(Jsondata, data.serial_no, SERVER);
-  }
- });
+	socket.on("firmwareCurrentStatus", async (data) => {
+		if (allowToListen) {
+			let Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		}
+	});
 
- socket.on("updatedFirmwareStatus", async (data) => {
-  if (allowToListen) {
-   let Jsondata = await decodePayload(data.payload, data.serial_no);
-   messageDistributer(Jsondata, data.serial_no, SERVER);
-  }
- });
+	socket.on("updatedFirmwareStatus", async (data) => {
+		if (allowToListen) {
+			let Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		}
+	});
 
- socket.on("multi_session_termination", (data) => {
-  appEventEmitter.emit("multi_session_termination", data);
- });
+	socket.on("multi_session_termination", (data) => {
+		appEventEmitter.emit("multi_session_termination", data);
+	});
 
- socket.on("connect_error", (err) => {
-  saveConsole(
-   LOG_TYPE[0],
-   CONSOLE_MODE[7],
-   HARDWARE_TYPE.SOCKETIO,
-   `CONNECT  ERROR: ${err} SERIAL: ${socket?.id}`,
-  );
- });
+	socket.on("ota_dashboard_update", (data) => {
+		saveConsole(
+			LOG_TYPE[1],
+			CONSOLE_MODE[7],
+			HARDWARE_TYPE.SOCKETIO,
+			"OTA FLEET PROGRESS RECEIVED: " + JSON.stringify(data),
+		);
+		appEventEmitter.emit("ota_fleet_progress", data);
+	});
+
+	socket.on("connect_error", (err) => {
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[7],
+			HARDWARE_TYPE.SOCKETIO,
+			`CONNECT  ERROR: ${err} SERIAL: ${socket?.id}`,
+		);
+	});
 };
 
 const socketioEmit_Events = async (data, id) => {
- try {
-  switch (id) {
-   case "1":
-    socketInformation.emit("shareViaScan", data);
-    break;
-   case "2":
-    socketInformation.emit("scannerConnect", data);
-    break;
-   case "3":
-    socketInformation.emit("scene", data);
-    break;
-   case "4":
-    socketInformation.emit("periodic_On_Off", data);
-    break;
-   case "5":
-    socketInformation.emit("refresh_analytics", data);
-    break;
-   case "6":
-    socketInformation.emit("router_change", data);
-    break;
-   case "7":
-    socketInformation.emit("room", data);
-    break;
-   case "8":
-    socketInformation.emit("message", data);
-    break;
-   case "9":
-    console.log("room data========> leave", JSON.stringify(socketInformation[data]));
-    delete socketInformation[data];
-    socketInformation.emit("leave", data);
-    break;
-   default:
-    break;
-  }
-  return true;
- } catch (err) {
-  console.error("socketioEmit_Events error", err);
-  return false;
- }
+	try {
+		switch (id) {
+			case "1":
+				socketInformation.emit("shareViaScan", data);
+				break;
+			case "2":
+				socketInformation.emit("scannerConnect", data);
+				break;
+			case "3":
+				socketInformation.emit("scene", data);
+				break;
+			case "4":
+				socketInformation.emit("periodic_On_Off", data);
+				break;
+			case "5":
+				socketInformation.emit("refresh_analytics", data);
+				break;
+			case "6":
+				socketInformation.emit("router_change", data);
+				break;
+			case "7":
+				socketInformation.emit("room", data);
+				break;
+			case "8":
+				socketInformation.emit("message", data);
+				break;
+			case "9":
+				console.log("room data========> leave", JSON.stringify(socketInformation[data]));
+				delete socketInformation[data];
+				socketInformation.emit("leave", data);
+				break;
+			case "10":
+				socketInformation.emit("ota_dashboard_subscribe", data);
+				break;
+			case "11":
+				socketInformation.emit("ota_dashboard_unsubscribe", data);
+				break;
+			default:
+				break;
+		}
+		return true;
+	} catch (err) {
+		console.error("socketioEmit_Events error", err);
+		return false;
+	}
 };
 
 const socketio_room_Join = async (Devices) => {
- console.log("join room=========>");
- for (let i = 0; i < Devices.length; i++) {
-  if (!socketInformation[Devices[i]]) {
-   socketioEmit_Events(Devices[i], "7");
-  }
- }
- return true;
+	console.log("join room=========>");
+	for (let i = 0; i < Devices.length; i++) {
+		if (!socketInformation[Devices[i]]) {
+			socketioEmit_Events(Devices[i], "7");
+		}
+	}
+	return true;
 };
 
 const socketio_allowToListenFunc = (value) => {
- allowToListen = value;
+	allowToListen = value;
 };
 
 export {
- socketio_room_Join,
- socketioEmit_Events,
- socketioIntialize_Func,
- socketio_allowToListenFunc,
- socketInformation,
+	socketio_room_Join,
+	socketioEmit_Events,
+	socketioIntialize_Func,
+	socketio_allowToListenFunc,
+	socketInformation,
 };
 
 //**********RETRY LOGIC*************** */

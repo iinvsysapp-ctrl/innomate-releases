@@ -264,21 +264,21 @@ class CreateConnection {
 					);
 				}
 			});
-			this.addDevice_toConnectArray();
+			// this.addDevice_toConnectArray();
 			//    this.communicationSetup(COMMUNICATION_SETUP.PERMISSION);
 			this.communicationAbstract(forceFlag);
 			// this.init();
-			this.wifiProcessSubscription = this.wifiProcessIns.subscribe((step) => {
-				// saveConsole(infoLog, JSFile, "step to proceed in wifi", step);
-				switch (step) {
-					case MDNS:
-						this.proceedMDNS_Communication(MDNS_COMMUNICATION.PERMISSONCHECK_MDNS);
-						break;
-					case WIFI:
-						this.proceedWIFICommunication(WIFI_COMMUNICATION.PERMISSONCHECK_WIFI);
-						break;
-				}
-			});
+			// this.wifiProcessSubscription = this.wifiProcessIns.subscribe((step) => {
+			// 	// saveConsole(infoLog, JSFile, "step to proceed in wifi", step);
+			// 	switch (step) {
+			// 		case MDNS:
+			// 			this.proceedMDNS_Communication(MDNS_COMMUNICATION.PERMISSONCHECK_MDNS);
+			// 			break;
+			// 		case WIFI:
+			// 			this.proceedWIFICommunication(WIFI_COMMUNICATION.PERMISSONCHECK_WIFI);
+			// 			break;
+			// 	}
+			// });
 		}
 	};
 
