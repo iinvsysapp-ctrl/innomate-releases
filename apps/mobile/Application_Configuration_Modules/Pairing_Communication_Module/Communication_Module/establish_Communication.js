@@ -80,7 +80,7 @@ import {
 	resetConnection,
 } from "@packages/shared";
 // import { messageDistributer } from "../../Common_MessageDistributer/MessageDistributer";
-import { clearSocketTimeout, leaveDeviceRoom } from "./socketIo/socketio";
+// import { clearSocketTimeout, leaveDeviceRoom } from "./socketIo/socketio";
 import { securityAuthentication } from "../../BluetoothSecurity/security";
 import RetryMsg_Timer from "./retry_Message";
 import { setDeviceMTU } from "../config/bleConfiguration";
@@ -1490,7 +1490,7 @@ class CreateConnection {
 			// this.mdns_MappedDevices?.clear();
 			this.connectionStatus?.clear();
 			this.messageSendingStatus?.clear();
-			clearSocketTimeout();
+			// clearSocketTimeout();
 			clearTimeout(this.wifiTimeOut);
 			clearTimeout(this.MdnsTimeOut);
 			clearTimeout(this.mdns_rescan_timeout);
