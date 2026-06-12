@@ -353,7 +353,9 @@ const DeviceHierarchyScreen = (props) => {
 	const handleNavigate = async (item) => {
 		try {
 			const deviceData = await getDeviceDataAPI(item?.serial_no);
+			console.log(JSON.stringify(deviceData), "handleNavigate");
 			if (deviceData) {
+				setAllDevicesList([deviceData]);
 				const RoomData = childHierarchyList[hierarchyStage];
 				navigation.navigate("Switches", {
 					listOfDevice: [deviceData],
