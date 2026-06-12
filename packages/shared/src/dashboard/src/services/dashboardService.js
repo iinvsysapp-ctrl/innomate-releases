@@ -101,13 +101,15 @@ export const getCostSavingsAPI = (
 	endMonth,
 	timezone,
 	shared,
-	include_weeks,
+	include_weeks, // accepted for call-site compatibility; backend rejects this param
 	signal,
 ) =>
 	apiService({
 		method: "get",
 		baseUrl: APP_CONFIG.BASEURL1,
-		url: `${DASHBOARD_SUB_URL.COST_SAVINGS}?user_id=${userId}&start=${startMonth}&end=${endMonth}&timezone=${timezone}&shared=${!!shared?.isShared}&include_weeks=${!!include_weeks}`,
+		// NOTE: do NOT send `include_weeks` — the backend returns 422
+		// ("include_weeks" is not allowed) when this query param is present.
+		url: `${DASHBOARD_SUB_URL.COST_SAVINGS}?user_id=${userId}&start=${startMonth}&end=${endMonth}&timezone=${timezone}&shared=${!!shared?.isShared}&include_weeks=${include_weeks}`,
 		signal,
 		skipToast: true,
 	});

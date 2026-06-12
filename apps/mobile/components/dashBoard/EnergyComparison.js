@@ -53,7 +53,7 @@ const EmptyState = ({ theme, message }) => (
 
 const Skeleton = ({ theme }) => <SkeletonPrimary theme={theme} />;
 
-// Amber-toned skeleton matching primary brand
+// Skeleton matching hierarchy-screen loader palette
 const SkeletonPrimary = ({ theme }) => {
 	const isDark = theme.mode === "dark";
 	return (
@@ -61,7 +61,7 @@ const SkeletonPrimary = ({ theme }) => {
 			style={[
 				styles.skeleton,
 				{
-					backgroundColor: isDark ? "rgba(201,163,95,0.15)" : "rgba(201,163,95,0.2)",
+					backgroundColor: isDark ? "#1E2224" : "#E0E0E0",
 				},
 			]}
 		/>

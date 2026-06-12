@@ -2,7 +2,7 @@
 
 export const DASHBOARD_SUB_URL = {
 	OVERVIEW: "v3/devices/user-device-summary",
-	DEVICE_HEALTH: "/dashboard/device-health",
+	DEVICE_HEALTH: "dashboard/device-health",
 	ENERGY: "/dashboard/energy",
 	VOLTAGE: "/dashboard/voltage",
 	ALERTS: "v3/alerts",
@@ -17,7 +17,7 @@ export const DASHBOARD_SUB_URL = {
 	ENERGY_COMPARISON: "v3/session/top-locations-energy",
 };
 
-export const DASHBOARD_POLL_INTERVAL_MS = 30_000;
+export const DASHBOARD_POLL_INTERVAL_MS = 300_000; // 5 minutes
 
 export const DASHBOARD_SECTIONS = Object.freeze({
 	OVERVIEW: "overview",
