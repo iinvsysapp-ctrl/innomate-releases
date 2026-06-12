@@ -28,6 +28,7 @@ import DeviceSVG from "../../assets/Svg/DeviceSVG";
 import HeaderComponent from "../../components/header_component";
 import Feather from "react-native-vector-icons/Feather";
 import Octicons from "react-native-vector-icons/Octicons";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 
 const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 	const [draftName, setDraftName] = useState(item.name || "");
