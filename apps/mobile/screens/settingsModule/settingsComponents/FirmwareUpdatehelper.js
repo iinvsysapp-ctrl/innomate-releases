@@ -1,8 +1,4 @@
-import { frimware_Update_Info } from "@packages/shared";
-import RetryMsg_Timer from "../../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/retry_Message";
-import { sendMessage } from "../../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
-import { toastShow } from "../../../Application_Configuration_Modules/screenComponents/All_toast";
-import { socketEmit_Events } from "../../../InstantSocket/InstantSocketIntialize";
+import { frimware_Update_Info, socketioEmit_Events } from "@packages/shared";
 
 export const sendFirmwareScheduledTimeToDevice = async (
 	serial_no,
@@ -35,7 +31,7 @@ export const sendFirmwareScheduledTimeToDevice = async (
 	// 	true
 	// );
 
-	socketEmit_Events({ frame, data: {}, serial_no, readOnly: false }, "8");
+	socketioEmit_Events({ frame, data: {}, serial_no, readOnly: false }, "8");
 };
 
 export const FirmwareUpdateStatusHandler = async (data) => {

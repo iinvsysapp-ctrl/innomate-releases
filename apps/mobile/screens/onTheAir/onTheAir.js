@@ -3,6 +3,7 @@ import {
 	appEventEmitter,
 	elementProps,
 	KebabMenuIcon,
+	socketioEmit_Events,
 	useTheme,
 } from "@packages/shared";
 import React, { useEffect, useState } from "react";
@@ -19,7 +20,6 @@ import { useSelector } from "react-redux";
 import FirmwareDownloadSVG from "../../assets/Svg/FirmwareDownloadSVG";
 import { useNavigation } from "@react-navigation/native";
 import HeaderComponent from "../../components/header_component";
-import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
 import WifiConnectSVG from "../../Application_Configuration_Modules/commonAssets/svg/WifiConnectSVG";
 import WifiDisconnectSVG from "../../Application_Configuration_Modules/commonAssets/svg/WifiDisconnectSVG";
 import ArrowCircleSVG from "../../Application_Configuration_Modules/commonAssets/svg/ArrowCircleSVG";
@@ -261,7 +261,7 @@ const OnTheAir = () => {
 
 	const emitActionFirmwareStatus = (emitAction) => {
 		if (emitAction) {
-			socketEmit_Events(
+			socketioEmit_Events(
 				{
 					user_id: userState?.shareScreen?.isSharedScreen
 						? userState?.shareScreen?.user_id
@@ -270,7 +270,7 @@ const OnTheAir = () => {
 				"10",
 			);
 		} else {
-			socketEmit_Events(
+			socketioEmit_Events(
 				{
 					user_id: userState?.shareScreen?.isSharedScreen
 						? userState?.shareScreen?.user_id

@@ -51,6 +51,7 @@ import {
 	resetConnection,
 	saveConsole,
 	queryMetricsData,
+	socketioEmit_Events,
 } from "@packages/shared";
 import {
 	binVersionNewAllUpdate,
@@ -80,7 +81,6 @@ import EventEmitter from "react-native-eventemitter";
 import { energy_id_Param, threePhase_energy_id_Param, LIGHT_DIMMER } from "../../constants";
 import ControlIcon_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/controlSvg";
 import FanControl_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/fan_ControlSvg";
-import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
 import { useTheme } from "@packages/shared/theme";
 import {
 	communicationStatusUpdate,
@@ -223,6 +223,7 @@ const Switches_Screen = (props) => {
 	};
 
 	const backHandler = async () => {
+		console.log("getting changessfdfadsf");
 		clearRedux();
 		setRouterdetails(null);
 		await handler.demolishConnection();
@@ -330,8 +331,7 @@ const Switches_Screen = (props) => {
 		appEventEmitter.on("updated_firm_status_handler", updated_firm_status_handler);
 
 		return () => {
-			console.log("return called - switches screen");
-			socketEmit_Events(switchDataRef.current?.serial_no, "9");
+			socketioEmit_Events(serial_no, "9");
 			appEventEmitter.off("routerDetailsUpdate", router_credentials_update);
 			appEventEmitter.off("Device_Params", deviceParamUpdater);
 			EventEmitter.off("user_control_params_update", user_control_params_update);
