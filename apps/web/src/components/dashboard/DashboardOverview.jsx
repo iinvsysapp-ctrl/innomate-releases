@@ -877,8 +877,9 @@ const buildChips = (overview, energy, costSavings) => {
 // ─── Skeleton ───────────────────────────────────────────────────────────────
 const OverviewSkeleton = ({ theme }) => {
 	const isDark = theme.mode === "dark";
-	const base = isDark ? "#2a2a2a" : "#e5e7eb";
-	const shine = isDark ? "#3a3a3a" : "#f3f4f6";
+	// Amber / gold brand-toned shimmer (matches the gold dashboard cards)
+	const base = isDark ? "#2B2415" : "#ECDCB8";
+	const shine = isDark ? "#3C3320" : "#F8EFD6";
 	const sk = (w = "100%", h = 14, r = 7) => (
 		<div
 			style={{
