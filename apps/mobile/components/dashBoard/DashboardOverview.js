@@ -114,7 +114,7 @@ const buildChips = (overview, energy, costSavings) => {
 			value: fmt(d.critical),
 			badge: fmtPct(d.percentages?.critical),
 			context: "of total devices",
-			colorToken: "yellow",
+			colorToken: "red",
 			direction: "down",
 			Icon: ShieldAlertIcon,
 			tooltipData: {
@@ -418,19 +418,30 @@ const RichTooltipContent = ({ chip, palette, c }) => {
 		case "critical":
 			return (
 				<>
-					<TooltipTitle title="Device health" palette={palette} />
+					<TooltipTitle title="Critical Devices" palette={palette} />
 					<TooltipStatGrid
 						stats={[
-							{ value: fmt(d.critical), label: "Critical", color: "#D97706" },
-							{ value: fmt(d.connected), label: "Connected", color: "#4CAF50" },
+							{ value: fmt(d.critical), label: "Critical", color: "#D92D20" },
+							{ value: fmt(d.total), label: "Total devices", color: palette.title },
 						]}
 						palette={palette}
 					/>
-					<TooltipBar label="Critical ratio" pct={d.pct ?? 0} color="#D97706" palette={palette} />
+					<TooltipBar
+						label="Critical ratio"
+						pct={d.total > 0 ? Math.round((d.critical / d.total) * 100) : 0}
+						color="#D92D20"
+						palette={palette}
+					/>
+					<TooltipRow
+						noBorder
+						label="Status"
+						value="Not connected for 24+ hrs"
+						dot="#D92D20"
+						valueColor="#D92D20"
+						palette={palette}
+					/>
 					<TooltipFootnote
-						text={`${d.critical ?? 0} of ${
-							d.total ?? 0
-						} devices are unresponsive. They may be powered off or disconnected — consider checking them.`}
+						text="A device becomes critical when it hasn't connected to the server for more than 24 hours. The device may be switched off, not connected to the internet, or need to be checked."
 						palette={palette}
 					/>
 				</>

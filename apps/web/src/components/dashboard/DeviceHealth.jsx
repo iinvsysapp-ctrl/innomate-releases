@@ -30,6 +30,8 @@ const buildHealthItems = ({ overview, deviceHealth, powerChart, alerts, deviceMo
 	const totalVoltageEvents = powerChart?.totalEvents ?? 0;
 	const highVoltageEvents  = powerChart?.series?.reduce((s, m) => s + (m.highVoltage ?? 0), 0) ?? powerChart?.highVoltageEvents ?? 0;
 	const lowVoltageEvents   = powerChart?.series?.reduce((s, m) => s + (m.lowVoltage  ?? 0), 0) ?? powerChart?.lowVoltageEvents  ?? 0;
+	const highCurrentEvents  = powerChart?.series?.reduce((s, m) => s + (m.highCurrent ?? 0), 0) ?? powerChart?.highCurrentEvents ?? 0;
+	const lowCurrentEvents   = powerChart?.series?.reduce((s, m) => s + (m.lowCurrent  ?? 0), 0) ?? powerChart?.lowCurrentEvents  ?? 0;
 
 	// Runtime overtime = devices from device monitoring with sustained usage
 	const dmDevices      = Array.isArray(deviceMonitoring) ? deviceMonitoring : [];
@@ -41,8 +43,8 @@ const buildHealthItems = ({ overview, deviceHealth, powerChart, alerts, deviceMo
 		key: "critical",
 		count: overview?.critical ?? 0,
 		label: "Critical Devices",
-		sub: "Offline 24+ hrs",
-		monthNote: "this month",
+		sub: "Not connected to server for over 24 hours",
+		monthNote: "currently offline",
 		Icon: ShieldAlertIcon,
 		color: "#D92D20",
 		bg: "redSubtleBg",
@@ -74,7 +76,7 @@ const buildHealthItems = ({ overview, deviceHealth, powerChart, alerts, deviceMo
 		key: "voltage",
 		count: totalVoltageEvents,
 		label: "Power Fluctuations",
-		sub: `${highVoltageEvents} high · ${lowVoltageEvents} low voltage events`,
+		sub: `${highVoltageEvents + lowVoltageEvents} voltage · ${highCurrentEvents + lowCurrentEvents} current events`,
 		monthNote: "this month",
 		Icon: VoltageFluctuationIcon,
 		color: "blueIcon",
@@ -84,6 +86,8 @@ const buildHealthItems = ({ overview, deviceHealth, powerChart, alerts, deviceMo
 			totalEvents: totalVoltageEvents,
 			highVoltage: highVoltageEvents,
 			lowVoltage:  lowVoltageEvents,
+			highCurrent: highCurrentEvents,
+			lowCurrent:  lowCurrentEvents,
 		},
 	},
 	{

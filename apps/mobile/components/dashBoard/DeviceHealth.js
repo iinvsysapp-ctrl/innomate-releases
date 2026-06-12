@@ -50,6 +50,14 @@ const buildHealthItems = ({
 		powerChart?.series?.reduce((s, m) => s + (m.lowVoltage ?? 0), 0) ??
 		powerChart?.lowVoltageEvents ??
 		0;
+	const highCurrentEvents =
+		powerChart?.series?.reduce((s, m) => s + (m.highCurrent ?? 0), 0) ??
+		powerChart?.highCurrentEvents ??
+		0;
+	const lowCurrentEvents =
+		powerChart?.series?.reduce((s, m) => s + (m.lowCurrent ?? 0), 0) ??
+		powerChart?.lowCurrentEvents ??
+		0;
 
 	// Runtime overtime = device monitoring devices with sustained usage
 	const dmDevices = Array.isArray(deviceMonitoring) ? deviceMonitoring : [];
@@ -62,8 +70,8 @@ const buildHealthItems = ({
 			key: "critical",
 			count: overview?.critical ?? 0,
 			label: "Critical Devices",
-			sub: "Offline 24+ hrs",
-			monthNote: "this month",
+			sub: "Not connected to server for over 24 hours",
+			monthNote: "currently offline",
 			Icon: ShieldAlertIcon,
 			color: "#D92D20",
 			bgColor: "rgba(217,45,32,0.1)",
@@ -93,7 +101,7 @@ const buildHealthItems = ({
 			key: "voltage",
 			count: totalVoltageEvents,
 			label: "Power Fluctuations",
-			sub: `${highVoltageEvents} high · ${lowVoltageEvents} low voltage`,
+			sub: `${highVoltageEvents + lowVoltageEvents} voltage · ${highCurrentEvents + lowCurrentEvents} current`,
 			monthNote: "this month",
 			Icon: VoltageFluctuationIcon,
 			color: "#2B7FFF",
@@ -102,6 +110,8 @@ const buildHealthItems = ({
 				totalEvents: totalVoltageEvents,
 				highVoltage: highVoltageEvents,
 				lowVoltage: lowVoltageEvents,
+				highCurrent: highCurrentEvents,
+				lowCurrent: lowCurrentEvents,
 			},
 		},
 		{
@@ -132,15 +142,11 @@ const TooltipContent = ({ itemKey, data, palette }) => {
 		case "critical":
 			return (
 				<>
-					<TooltipTitle title="Critical device status" palette={palette} />
+					<TooltipTitle title="Critical Devices" palette={palette} />
 					<TooltipStatGrid
 						stats={[
 							{ value: fmt(data.critical), label: "Critical", color: "#D92D20" },
-							{
-								value: fmt(data.totalDevices - data.critical),
-								label: "Operational",
-								color: "#4CAF50",
-							},
+							{ value: fmt(data.totalDevices), label: "Total devices", color: palette.title },
 						]}
 						palette={palette}
 					/>
@@ -150,8 +156,16 @@ const TooltipContent = ({ itemKey, data, palette }) => {
 						color="#D92D20"
 						palette={palette}
 					/>
+					<TooltipRow
+						noBorder
+						label="Status"
+						value="Not connected for 24+ hrs"
+						dot="#D92D20"
+						valueColor="#D92D20"
+						palette={palette}
+					/>
 					<TooltipFootnote
-						text={`${data.critical} of ${data.totalDevices} devices have been unresponsive for over 24 hours. Check their power supply or connection.`}
+						text="A device becomes critical when it hasn't connected to the server for more than 24 hours. The device may be switched off, not connected to the internet, or need to be checked."
 						palette={palette}
 					/>
 				</>
@@ -178,16 +192,23 @@ const TooltipContent = ({ itemKey, data, palette }) => {
 		case "voltage":
 			return (
 				<>
-					<TooltipTitle title="Power fluctuation events" palette={palette} />
+					<TooltipTitle title="Power Fluctuations" palette={palette} />
 					<TooltipStatGrid
 						stats={[
-							{ value: fmt(data.highVoltage), label: "High Voltage", color: "#D92D20" },
-							{ value: fmt(data.lowVoltage), label: "Low Voltage", color: "#2B7FFF" },
+							{ value: fmt(data.highVoltage), label: "High voltage", color: "#D92D20" },
+							{ value: fmt(data.lowVoltage), label: "Low voltage", color: "#2B7FFF" },
+						]}
+						palette={palette}
+					/>
+					<TooltipStatGrid
+						stats={[
+							{ value: fmt(data.highCurrent), label: "High current", color: "#D97706" },
+							{ value: fmt(data.lowCurrent), label: "Low current", color: "#9C27B0" },
 						]}
 						palette={palette}
 					/>
 					<TooltipFootnote
-						text={`${data.totalEvents} total fluctuation events detected this month`}
+						text={`${data.totalEvents ?? 0} total voltage & current fluctuation events detected this month`}
 						palette={palette}
 					/>
 				</>
