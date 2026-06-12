@@ -629,7 +629,7 @@ const StatChip = ({ chip, theme, isDark, chipW }) => {
 };
 
 // ─── Full skeleton matching the real layout exactly ───────────────────────────
-// Amber / gold brand-toned shimmer (matches the gold dashboard cards).
+// Greyish hierarchy-screen loader palette (dark #1E2224/#23262A · light #E0E0E0/#F5F5F5).
 const DashboardOverviewSkeleton = ({ chipW }) => {
 	const { theme } = useTheme();
 	const isDark = theme.mode === "dark";
@@ -637,8 +637,8 @@ const DashboardOverviewSkeleton = ({ chipW }) => {
 		<View style={styles.container}>
 			<SkeletonPlaceholder
 				borderRadius={8}
-				backgroundColor={isDark ? "#2B2415" : "#ECDCB8"}
-				highlightColor={isDark ? "#3C3320" : "#F8EFD6"}
+				backgroundColor={isDark ? "#1E2224" : "#E0E0E0"}
+				highlightColor={isDark ? "#23262A" : "#F5F5F5"}
 			>
 				{/* Header row */}
 				<View style={[styles.header, { marginBottom: 12 }]}>
