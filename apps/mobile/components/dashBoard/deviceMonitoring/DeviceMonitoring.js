@@ -1,8 +1,9 @@
 // components/dashBoard/DeviceMonitoring.jsx
 
-import React, { useRef, useEffect } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Animated } from "react-native";
+import React from "react";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import Svg, { Circle, Defs, Ellipse, G, Line, RadialGradient, Stop } from "react-native-svg";
 import { ArrowIcon, DeviceIcon, useTheme, elementProps } from "@packages/shared";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
@@ -117,75 +118,53 @@ const EmptyState = ({ theme }) => (
 const COL_FLEX = [2, 2.5, 1, 1.3, 1.3];
 
 const DeviceMonitoringSkeleton = ({ theme, rows = 3 }) => {
-	const anim = useRef(new Animated.Value(0)).current;
-	useEffect(() => {
-		Animated.loop(
-			Animated.sequence([
-				Animated.timing(anim, { toValue: 1, duration: 900, useNativeDriver: true }),
-				Animated.timing(anim, { toValue: 0, duration: 900, useNativeDriver: true }),
-			]),
-		).start();
-	}, []);
-	const opacity = anim.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0.7] });
 	const isDark = theme.mode === "dark";
-	const Box = ({ w, h, r = 6, style }) => (
-		<Animated.View
-			style={[
-				{
-					width: w ?? "100%",
-					height: h,
-					borderRadius: r,
-					backgroundColor: isDark ? "#3a3a3a" : "#e5e7eb",
-					opacity,
-				},
-				style,
-			]}
-		/>
-	);
-
 	return (
-		<View style={skel.wrap}>
-			{/* Header row */}
-			<View style={[skel.headerRow, { backgroundColor: theme.colors.background }]}>
-				{[60, 70, 45, 50, 50].map((w, i) => (
-					<View key={i} style={{ flex: COL_FLEX[i] }}>
-						<Box w={w} h={10} r={5} />
+		<SkeletonPlaceholder
+			borderRadius={6}
+			backgroundColor={isDark ? "#1E2224" : "#E0E0E0"}
+			highlightColor={isDark ? "#23262A" : "#F5F5F5"}
+		>
+			<View style={skel.wrap}>
+				{/* Header row */}
+				<View style={skel.headerRow}>
+					{[60, 70, 45, 50, 50].map((w, i) => (
+						<View key={i} style={{ flex: COL_FLEX[i] }}>
+							<SkeletonPlaceholder.Item width={w} height={10} borderRadius={5} />
+						</View>
+					))}
+				</View>
+				{/* Data rows */}
+				{Array.from({ length: rows }).map((_, i) => (
+					<View key={i} style={[skel.dataRow, i < rows - 1 && skel.rowGap]}>
+						{/* Appliance */}
+						<View style={[skel.applianceCell, { flex: COL_FLEX[0] }]}>
+							<SkeletonPlaceholder.Item width={30} height={30} borderRadius={15} />
+							<View style={{ flex: 1, gap: 5 }}>
+								<SkeletonPlaceholder.Item width="75%" height={11} borderRadius={5} />
+								<SkeletonPlaceholder.Item width="50%" height={9} borderRadius={4} />
+							</View>
+						</View>
+						{/* Location */}
+						<View style={{ flex: COL_FLEX[1] }}>
+							<SkeletonPlaceholder.Item width="80%" height={10} borderRadius={4} />
+						</View>
+						{/* Status */}
+						<View style={{ flex: COL_FLEX[2] }}>
+							<SkeletonPlaceholder.Item width={40} height={18} borderRadius={99} />
+						</View>
+						{/* Energy */}
+						<View style={{ flex: COL_FLEX[3] }}>
+							<SkeletonPlaceholder.Item width={42} height={11} borderRadius={4} />
+						</View>
+						{/* Runtime */}
+						<View style={{ flex: COL_FLEX[4] }}>
+							<SkeletonPlaceholder.Item width={38} height={11} borderRadius={4} />
+						</View>
 					</View>
 				))}
 			</View>
-			{/* Data rows */}
-			{Array.from({ length: rows }).map((_, i) => (
-				<View
-					key={i}
-					style={[skel.dataRow, { backgroundColor: theme.colors.card5 }, i < rows - 1 && skel.rowGap]}
-				>
-					{/* Appliance */}
-					<View style={[skel.applianceCell, { flex: COL_FLEX[0] }]}>
-						<Box w={30} h={30} r={15} />
-						<View style={{ flex: 1, gap: 5 }}>
-							<Box w="75%" h={11} r={5} />
-							<Box w="50%" h={9} r={4} />
-						</View>
-					</View>
-					{/* Location */}
-					<View style={{ flex: COL_FLEX[1] }}>
-						<Box w="80%" h={10} r={4} />
-					</View>
-					{/* Status */}
-					<View style={{ flex: COL_FLEX[2] }}>
-						<Box w={40} h={18} r={99} />
-					</View>
-					{/* Energy */}
-					<View style={{ flex: COL_FLEX[3] }}>
-						<Box w={42} h={11} r={4} />
-					</View>
-					{/* Runtime */}
-					<View style={{ flex: COL_FLEX[4] }}>
-						<Box w={38} h={11} r={4} />
-					</View>
-				</View>
-			))}
-		</View>
+		</SkeletonPlaceholder>
 	);
 };
 

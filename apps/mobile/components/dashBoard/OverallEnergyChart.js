@@ -55,7 +55,7 @@ const ChartSkeleton = ({ theme }) => {
 					style={{
 						flex: 1,
 						height: `${h}%`,
-						backgroundColor: "rgba(201,163,95,0.2)",
+						backgroundColor: theme?.mode === "dark" ? "#1E2224" : "#E0E0E0",
 						marginHorizontal: wpFromPx(2),
 						borderTopLeftRadius: 4,
 						borderTopRightRadius: 4,

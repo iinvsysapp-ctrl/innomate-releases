@@ -15,6 +15,7 @@ import {
 	InfoIcon,
 } from "@packages/shared";
 import LinearGradient from "react-native-linear-gradient";
+import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import TooltipShell from "./TooltipShell";
 import {
 	TooltipFootnote,
@@ -627,93 +628,43 @@ const StatChip = ({ chip, theme, isDark, chipW }) => {
 	);
 };
 
-// ─── Skeleton loader ──────────────────────────────────────────────────────────
-const SkeletonCard = ({ height = 100 }) => {
-	const anim = useRef(new Animated.Value(0.4)).current;
-	useEffect(() => {
-		Animated.loop(
-			Animated.sequence([
-				Animated.timing(anim, { toValue: 1, duration: 700, useNativeDriver: true }),
-				Animated.timing(anim, { toValue: 0.4, duration: 700, useNativeDriver: true }),
-			]),
-		).start();
-	}, []);
-	return (
-		<Animated.View
-			style={{
-				height,
-				borderRadius: 16,
-				backgroundColor: "rgba(201,163,95,0.22)",
-				marginBottom: 8,
-				opacity: anim,
-			}}
-		/>
-	);
-};
-// ─── Shimmer atom ─────────────────────────────────────────────────────────────
-const ShimmerBox = ({ width, height, radius = 12, delay = 0, style }) => {
-	const anim = useRef(new Animated.Value(0.4)).current;
-	useEffect(() => {
-		Animated.loop(
-			Animated.sequence([
-				Animated.timing(anim, { toValue: 0.9, duration: 700, delay, useNativeDriver: true }),
-				Animated.timing(anim, { toValue: 0.4, duration: 700, useNativeDriver: true }),
-			]),
-		).start();
-	}, []);
-	return (
-		<Animated.View
-			style={[
-				{ width, height, borderRadius: radius, backgroundColor: "rgba(160,110,30,0.14)" },
-				{ opacity: anim },
-				style,
-			]}
-		/>
-	);
-};
-
 // ─── Full skeleton matching the real layout exactly ───────────────────────────
-const DashboardOverviewSkeleton = ({ chipW }) => (
-	<View style={styles.container}>
-		{/* Header row */}
-		<View style={[styles.header, { marginBottom: 12 }]}>
-			<ShimmerBox width={160} height={18} delay={0} />
-			<ShimmerBox width={80} height={18} delay={80} />
-		</View>
+// Greyish hierarchy-screen loader palette (dark #1E2224/#23262A · light #E0E0E0/#F5F5F5).
+const DashboardOverviewSkeleton = ({ chipW }) => {
+	const { theme } = useTheme();
+	const isDark = theme.mode === "dark";
+	return (
+		<View style={styles.container}>
+			<SkeletonPlaceholder
+				borderRadius={8}
+				backgroundColor={isDark ? "#1E2224" : "#E0E0E0"}
+				highlightColor={isDark ? "#23262A" : "#F5F5F5"}
+			>
+				{/* Header row */}
+				<View style={[styles.header, { marginBottom: 12 }]}>
+					<SkeletonPlaceholder.Item width={160} height={18} borderRadius={6} />
+					<SkeletonPlaceholder.Item width={80} height={18} borderRadius={6} />
+				</View>
 
-		{/* Hero card skeleton — mirrors actual heroCard layout */}
-		<View
-			style={{
-				borderRadius: 18,
-				padding: 18,
-				marginBottom: 10,
-				backgroundColor: "rgba(201,163,95,0.08)",
-				borderWidth: 1,
-				borderColor: "rgba(201,163,95,0.18)",
-			}}
-		>
-			{/* Label row */}
-			<ShimmerBox width="50%" height={13} radius={6} delay={100} style={{ marginBottom: 12 }} />
-			{/* Big number */}
-			<ShimmerBox width="42%" height={60} radius={10} delay={120} style={{ marginBottom: 2 }} />
-			{/* Divider */}
-			<ShimmerBox width="100%" height={1} radius={0} delay={140} style={{ marginVertical: 12 }} />
-			{/* Bottom row */}
-			<View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-				<ShimmerBox width="55%" height={20} radius={6} delay={160} />
-				<ShimmerBox width={56} height={20} radius={6} delay={180} />
-			</View>
-		</View>
+				{/* Hero card skeleton — mirrors actual heroCard layout */}
+				<SkeletonPlaceholder.Item
+					width="100%"
+					height={150}
+					borderRadius={18}
+					marginBottom={10}
+				/>
 
-		{/* 3 rows × 2 chips — each chip matches statChip height 152px */}
-		{[0, 1, 2].map((row) => (
-			<View key={row} style={[styles.chipRow, { marginBottom: 10 }]}>
-				<ShimmerBox width={chipW} height={152} radius={16} delay={150 + row * 60} />
-				<ShimmerBox width={chipW} height={152} radius={16} delay={180 + row * 60} />
-			</View>
-		))}
-	</View>
-);
+				{/* 3 rows × 2 chips — each chip matches statChip height 152px */}
+				{[0, 1, 2].map((row) => (
+					<View key={row} style={[styles.chipRow, { marginBottom: 10 }]}>
+						<SkeletonPlaceholder.Item width={chipW} height={152} borderRadius={16} />
+						<SkeletonPlaceholder.Item width={chipW} height={152} borderRadius={16} />
+					</View>
+				))}
+			</SkeletonPlaceholder>
+		</View>
+	);
+};
 // ─── Main component ───────────────────────────────────────────────────────────
 const DashboardOverview = ({ data, loading, refreshing, onRefresh, lastUpdated }) => {
 	const { theme } = useTheme();

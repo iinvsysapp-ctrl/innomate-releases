@@ -29,7 +29,7 @@ export default function PrimarySkeletonCard({ rows = 3, rowHeight = 60, gap = 10
 
 	const opacity = anim.interpolate({ inputRange: [0, 1], outputRange: [0.4, 0.9] });
 
-	const rowBg = isDark ? "rgba(201,163,95,0.18)" : "rgba(201,163,95,0.22)";
+	const rowBg = isDark ? "#1E2224" : "#E0E0E0";
 
 	return (
 		<View style={[s.wrap, { gap }]}>
