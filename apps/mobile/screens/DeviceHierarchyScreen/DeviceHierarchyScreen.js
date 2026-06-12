@@ -299,8 +299,8 @@ const DeviceHierarchyScreen = (props) => {
 
 	useFocusEffect(
 		useCallback(() => {
-			dispatch(resetPeriodic());
 			getHierarchyLevel();
+			dispatch(resetPeriodic());
 			// return () => {
 			// 	console.log("return called - device screen");
 			// 	setChildHierarchyList([]);
