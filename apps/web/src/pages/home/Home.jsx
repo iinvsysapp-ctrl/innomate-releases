@@ -5,8 +5,8 @@ import DashboardOverview from "../../components/dashboard/DashboardOverview";
 import DashboardSections from "./../../components/dashboard/DashboardSections";
 import UsersSection from "./../../components/dashboard/UsersSection";
 import HeaderSection from "./../../components/dashboard/HeaderSection";
-import { useCallback, useState } from "react";
-import { updateAlert } from "@packages/shared";
+import { useCallback, useEffect, useState } from "react";
+import { updateAlert, NetworkErrorScreen } from "@packages/shared";
 import { toastShow } from "@packages/shared/src/commonService/toast/All_Toast";
 
 const Home = () => {
@@ -16,25 +16,45 @@ const Home = () => {
 	const userId = profile?._id;
 	const sharedInfo = useSelector((state) => state.user_state.shareScreen);
 
-	const { data, loading, refreshing, lastUpdated, refresh, sectionErrors } = useDashboardData({
-		userId,
-		sharedInfo,
-		deviceMonitoringConfig: {
-			month: new Date().getMonth() + 1,
-			year: new Date().getFullYear(),
-			sortBy: "energy_consume",
-			sortOrder: "desc",
-			page: 1,
-			limit: 4,
-			overtimeThresholdHours: 150,
-		},
-		powerChart: {
-			filter: "all",
-		},
-	});
-	const [acknowledging, setAcknowledging]   = useState(null);
+	const { data, loading, refreshing, error, lastUpdated, refresh, sectionErrors } =
+		useDashboardData({
+			userId,
+			sharedInfo,
+			deviceMonitoringConfig: {
+				month: new Date().getMonth() + 1,
+				year: new Date().getFullYear(),
+				sortBy: "energy_consume",
+				sortOrder: "desc",
+				page: 1,
+				limit: 4,
+				overtimeThresholdHours: 150,
+			},
+			powerChart: {
+				filter: "all",
+			},
+		});
+	const [acknowledging, setAcknowledging] = useState(null);
 	// Optimistic set — ids acknowledged this session before the next full refresh
 	const [acknowledgedIds, setAcknowledgedIds] = useState(() => new Set());
+
+	// Track browser connectivity so a "no wifi" reload reliably shows the retry
+	// screen even if the data fetch never ran (e.g. userId not yet hydrated).
+	const [isOffline, setIsOffline] = useState(
+		typeof navigator !== "undefined" ? !navigator.onLine : false,
+	);
+	useEffect(() => {
+		const goOnline = () => {
+			setIsOffline(false);
+			refresh();
+		};
+		const goOffline = () => setIsOffline(true);
+		window.addEventListener("online", goOnline);
+		window.addEventListener("offline", goOffline);
+		return () => {
+			window.removeEventListener("online", goOnline);
+			window.removeEventListener("offline", goOffline);
+		};
+	}, [refresh]);
 
 	const handleAcknowledge = useCallback(
 		async (alertId) => {
@@ -66,6 +86,31 @@ const Home = () => {
 		[acknowledging, refresh],
 	);
 	console.log("Dashboard data:", data);
+
+	// ── Network error / retry screen ──
+	// Show the shared retry screen instead of the dashboard body when the
+	// device is offline, or the initial load failed — and we have no data yet.
+	// Failures that happen after data is already loaded are ignored here so the
+	// screen doesn't flash away on a transient polling blip.
+	const handleRetry = useCallback(() => {
+		if (typeof navigator !== "undefined") setIsOffline(!navigator.onLine);
+		refresh();
+	}, [refresh]);
+
+	if ((isOffline || error) && !data) {
+		return (
+			<div className="min-h-screen" style={{ backgroundColor: theme.colors.background }}>
+				<NetworkErrorScreen
+					loading={refreshing}
+					error={refreshing ? null : new Error("Network error")}
+					onRetry={handleRetry}
+					theme={theme}
+					style={{ minHeight: "70vh" }}
+				/>
+			</div>
+		);
+	}
+
 	return (
 		<div className="min-h-screen" style={{ backgroundColor: theme.colors.background }}>
 			<HeaderSection name={name} theme={theme} />

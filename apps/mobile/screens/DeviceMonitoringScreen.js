@@ -18,6 +18,7 @@ import {
 	Dimensions,
 	ScrollView,
 } from "react-native";
+import LinearGradient from "react-native-linear-gradient";
 import {
 	elementProps,
 	useTheme,
@@ -120,9 +121,12 @@ const HeroBanner = ({ devices = [], loading = false }) => {
 	];
 
 	return (
-		<View style={bannerStyles.wrap}>
-			<View style={bannerStyles.gradientBase} />
-			<View style={bannerStyles.gradientOverlay} />
+		<LinearGradient
+			colors={["#7C4A00", "#B8720F", "#D4922A", "#E8B84B", "#C8922A"]}
+			start={{ x: 0, y: 0 }}
+			end={{ x: 1, y: 1 }}
+			style={bannerStyles.wrap}
+		>
 			<View style={bannerStyles.circle1} />
 			<View style={bannerStyles.circle2} />
 
@@ -146,7 +150,7 @@ const HeroBanner = ({ devices = [], loading = false }) => {
 					</React.Fragment>
 				))}
 			</View>
-		</View>
+		</LinearGradient>
 	);
 };
 
@@ -158,23 +162,6 @@ const bannerStyles = StyleSheet.create({
 		marginBottom: 12,
 		overflow: "hidden",
 		position: "relative",
-		backgroundColor: "#B8720F",
-	},
-	gradientBase: {
-		...StyleSheet.absoluteFillObject,
-		backgroundColor: "#7C4A00",
-		opacity: 0.55,
-	},
-	gradientOverlay: {
-		position: "absolute",
-		top: 0,
-		right: 0,
-		width: "65%",
-		height: "100%",
-		backgroundColor: "#E8B84B",
-		opacity: 0.35,
-		borderTopRightRadius: 18,
-		borderBottomRightRadius: 18,
 	},
 	circle1: {
 		position: "absolute",
@@ -1002,9 +989,12 @@ const SkeletonBox = ({ w, h, radius = 8, style, shimmer }) => {
 };
 
 const BannerSkeleton = ({ shimmer }) => (
-	<View style={[bannerStyles.wrap, { overflow: "hidden" }]}>
-		<View style={bannerStyles.gradientBase} />
-		<View style={bannerStyles.gradientOverlay} />
+	<LinearGradient
+		colors={["#7C4A00", "#B8720F", "#D4922A", "#E8B84B", "#C8922A"]}
+		start={{ x: 0, y: 0 }}
+		end={{ x: 1, y: 1 }}
+		style={[bannerStyles.wrap, { overflow: "hidden" }]}
+	>
 		<View style={bannerStyles.circle1} />
 		<View style={bannerStyles.circle2} />
 		{/* tag pill */}
@@ -1017,7 +1007,7 @@ const BannerSkeleton = ({ shimmer }) => (
 				<SkeletonBox key={i} h={34} w={w} radius={6} shimmer={shimmer} />
 			))}
 		</View>
-	</View>
+	</LinearGradient>
 );
 
 const TableSkeleton = ({ theme, shimmer }) => {

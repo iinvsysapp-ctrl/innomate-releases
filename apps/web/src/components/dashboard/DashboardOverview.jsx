@@ -3,13 +3,14 @@ import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import {
 	ConnectivityIcon,
-	CostIcon,
+	MoneyIcon,
 	EnergyIcon,
 	PowerOffIcon,
 	PowerOnIcon,
 	TotalDeviceIcon,
 	elementProps,
-	ArrowIcon,
+	TrendUpIcon,
+	TrendDownIcon,
 	ShieldAlertIcon,
 	InfoIcon,
 } from "@packages/shared";
@@ -222,7 +223,7 @@ const PowerOnTooltipContent = ({ palette, data }) => {
 			<TooltipStatGrid
 				stats={[
 					{ value: String(on), label: "Powered ON", color: "#4CAF50" },
-					{ value: String(off), label: "Powered OFF", color: "#D92D20" },
+					{ value: String(off), label: "Powered OFF", color: "#D97706" },
 				]}
 				palette={palette}
 			/>
@@ -243,20 +244,20 @@ const PowerOffTooltipContent = ({ palette, data }) => {
 	return (
 		<>
 			<TooltipHeader
-				iconBg="rgba(217,45,32,0.18)"
-				iconColor="#D92D20"
+				iconBg="rgba(217,119,6,0.18)"
+				iconColor="#D97706"
 				IconComponent={PowerOffIcon}
 				title={`Power state — ${total} appliances`}
 				palette={palette}
 			/>
 			<TooltipStatGrid
 				stats={[
-					{ value: String(off), label: "Powered OFF", color: "#D92D20" },
+					{ value: String(off), label: "Powered OFF", color: "#D97706" },
 					{ value: String(on), label: "Powered ON", color: "#4CAF50" },
 				]}
 				palette={palette}
 			/>
-			<TooltipBar label="OFF ratio" pct={offPct} color="#D92D20" palette={palette} />
+			<TooltipBar label="OFF ratio" pct={offPct} color="#D97706" palette={palette} />
 			<TooltipFootnote
 				text={`${off} out of ${total} total appliances are currently switched off`}
 				palette={palette}
@@ -268,26 +269,34 @@ const PowerOffTooltipContent = ({ palette, data }) => {
 const CriticalTooltipContent = ({ palette, data }) => {
 	const critical = data?.critical ?? 0;
 	const total = data?.totalDevices ?? 0;
-	const criticalPct = data?.percentages?.critical ?? 0;
+	const criticalPct = total > 0 ? Math.round((critical / total) * 100) : 0;
 	return (
 		<>
 			<TooltipHeader
-				iconBg="rgba(217,119,6,0.18)"
-				iconColor="#D97706"
+				iconBg="rgba(217,45,32,0.18)"
+				iconColor="#D92D20"
 				IconComponent={ShieldAlertIcon}
-				title="Critical devices"
+				title="Critical Devices"
 				palette={palette}
 			/>
 			<TooltipStatGrid
 				stats={[
-					{ value: String(critical), label: "Critical", color: "#D97706" },
+					{ value: String(critical), label: "Critical", color: "#D92D20" },
 					{ value: String(total), label: "Total devices", color: palette.title },
 				]}
 				palette={palette}
 			/>
-			<TooltipBar label="Critical ratio" pct={criticalPct} color="#D97706" palette={palette} />
+			<TooltipBar label="Critical ratio" pct={criticalPct} color="#D92D20" palette={palette} />
+			<TooltipRow
+				noBorder
+				label="Status"
+				value="Not connected for 24+ hrs"
+				dot="#D92D20"
+				valueColor="#D92D20"
+				palette={palette}
+			/>
 			<TooltipFootnote
-				text="A device is marked critical when it stops responding for more than 24 hours. It may be powered off, disconnected, or need a physical check."
+				text="A device becomes critical when it hasn't connected to the server for more than 24 hours. The device may be switched off, not connected to the internet, or need to be checked."
 				palette={palette}
 			/>
 		</>
@@ -363,7 +372,7 @@ const EnergyCostTooltipContent = ({ palette, data }) => {
 			<TooltipHeader
 				iconBg="rgba(201,146,42,0.18)"
 				iconColor="#C8922A"
-				IconComponent={CostIcon}
+				IconComponent={MoneyIcon}
 				title="Cost breakdown"
 				palette={palette}
 			/>
@@ -673,11 +682,11 @@ const ChangeBadge = ({ isUp, changeText, theme }) => (
 			lineHeight: 1.4,
 		}}
 	>
-		<ArrowIcon
-			direction={isUp ? "up" : "down"}
-			size={9}
-			color={isUp ? theme.colors.green : theme.colors.red}
-		/>
+		{isUp ? (
+			<TrendUpIcon height={8} color={theme.colors.green} />
+		) : (
+			<TrendDownIcon height={11} color={theme.colors.red} />
+		)}
 		{changeText}
 	</span>
 );
@@ -800,7 +809,7 @@ const buildChips = (overview, energy, costSavings) => {
 			label: "Powered OFF Appliances",
 			value: fmt(d.poweredOff),
 			Icon: PowerOffIcon,
-			colorToken: "red",
+			colorToken: "yellow",
 			isUp: false,
 			changeText: pct(d.percentages?.off),
 			contextText: "of total appliances",
@@ -811,7 +820,7 @@ const buildChips = (overview, energy, costSavings) => {
 			label: "Critical Devices",
 			value: fmt(d.critical),
 			Icon: ShieldAlertIcon,
-			colorToken: "yellow",
+			colorToken: "red",
 			isUp: true,
 			changeText: pct(d.percentages?.critical),
 			contextText: "of total devices",
@@ -839,7 +848,7 @@ const buildChips = (overview, energy, costSavings) => {
 		{
 			label: "Energy Cost",
 			value: costFmt,
-			Icon: CostIcon,
+			Icon: MoneyIcon,
 			colorToken: "amber",
 			isUp: costIsDown,
 			changeText: costPct,

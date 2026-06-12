@@ -5,7 +5,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { useTheme, WaveIcon } from "@packages/shared";
 import StatusBadge from "./StatusBadge";
 
-const COL_FLEX = [2, 2.5, 1, 1.3, 1.3];
+const COL_FLEX = [2, 2, 1, 1.4, 1.4];
 const TABLE_HEADERS = ["Appliance", "Location", "Status", "Energy", "Runtime"];
 
 // ✅ Row height constants for predictable sizing
@@ -137,34 +137,34 @@ const styles = StyleSheet.create({
 	},
 	headerRow: {
 		borderRadius: 12,
-		paddingHorizontal: 16,
+		paddingHorizontal: 10,
 		paddingVertical: 10,
 		marginBottom: 8,
 	},
 	headerCell: {
-		fontSize: 11,
+		fontSize: 9.5,
 		fontWeight: "700",
 	},
 	dataRow: {
 		borderRadius: 10,
-		paddingHorizontal: 16,
+		paddingHorizontal: 10,
 		paddingVertical: 12,
 	},
 	rowGap: {
 		marginBottom: 4,
 	},
 	cell: {
-		paddingRight: 6,
+		paddingRight: 4,
 	},
 	applianceCell: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 8,
+		gap: 6,
 	},
 	iconWrap: {
-		width: 30,
-		height: 30,
-		borderRadius: 15,
+		width: 26,
+		height: 26,
+		borderRadius: 13,
 		justifyContent: "center",
 		alignItems: "center",
 		flexShrink: 0,
@@ -173,19 +173,19 @@ const styles = StyleSheet.create({
 		flex: 1,
 	},
 	applianceName: {
-		fontSize: 12,
+		fontSize: 11,
 		fontWeight: "600",
 	},
 	applianceSub: {
-		fontSize: 10,
+		fontSize: 9,
 		marginTop: 1,
 	},
 	locationText: {
-		fontSize: 11,
-		lineHeight: 15,
+		fontSize: 10,
+		lineHeight: 13,
 	},
 	valueText: {
-		fontSize: 12,
+		fontSize: 11,
 		fontWeight: "600",
 	},
 });

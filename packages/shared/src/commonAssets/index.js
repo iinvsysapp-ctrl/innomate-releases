@@ -31,6 +31,7 @@ export { default as PowerOffIcon } from "./icons/PowerOffIcon";
 export { default as ConnectivityIcon } from "./icons/ConnectivityIcon";
 export { default as EnergyIcon } from "./icons/EnergyIcon";
 export { default as CostIcon } from "./icons/CostIcon";
+export { default as MoneyIcon } from "./icons/MoneyIcon";
 export { default as TimerIcon } from "./icons/TimerIcon";
 export { default as HighPowerInsight } from "./icons/HighPowerInsight";
 export { default as AiForeCastIcon } from "./icons/AiForecastIcon";

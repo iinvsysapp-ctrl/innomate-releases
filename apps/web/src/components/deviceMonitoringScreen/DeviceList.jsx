@@ -215,12 +215,67 @@ const EmptyState = () => (
 			<i className="ti ti-device-laptop-off text-[22px] text-[#C4B88A]" aria-hidden="true" />
 		</div>
 		<span className="text-[12px] font-semibold text-[#B0A880]">No devices found</span>
-		<span className="text-[11px] text-[#C4B88A]">Try adjusting your search</span>
+		{/* <span className="text-[11px] text-[#C4B88A]">Try adjusting your search</span> */}
 	</div>
 );
 
+// ─── Skeleton loader ──────────────────────────────────────────────────────────
+const DeviceListSkeleton = ({ theme, rows = PAGE_SIZE }) => {
+	const isDark = theme.mode === "dark";
+	const base = isDark ? "#2a2a2a" : "#e5e7eb";
+	const shine = isDark ? "#3a3a3a" : "#f3f4f6";
+	const bar = (w, h = 11, r = 6) => (
+		<div
+			style={{
+				width: w,
+				height: h,
+				borderRadius: r,
+				background: `linear-gradient(90deg,${base} 25%,${shine} 50%,${base} 75%)`,
+				backgroundSize: "200% 100%",
+				animation: "skDMLPulse 1.5s ease-in-out infinite",
+			}}
+		/>
+	);
+	return (
+		<>
+			<style>{`@keyframes skDMLPulse{0%,100%{background-position:200% 0}100%{background-position:-200% 0}}`}</style>
+			{Array.from({ length: rows }).map((_, i) => (
+				<div
+					key={i}
+					style={{
+						display: "grid",
+						gridTemplateColumns: "2fr 2.5fr 1fr 1.3fr 1.3fr",
+						alignItems: "center",
+						padding: "10px 12px",
+						borderRadius: 10,
+						background: theme.colors.card5,
+						marginBottom: 3,
+					}}
+				>
+					{/* Appliance */}
+					<div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+						{bar(30, 30, 30)}
+						<div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+							{bar(80, 11)}
+							{bar(54, 9)}
+						</div>
+					</div>
+					{/* Location */}
+					{bar("70%", 10)}
+					{/* Status */}
+					{bar(46, 18, 9)}
+					{/* Energy */}
+					{bar(50, 11)}
+					{/* Runtime */}
+					{bar(44, 11)}
+				</div>
+			))}
+		</>
+	);
+};
+
 // ─── DeviceList ───────────────────────────────────────────────────────────────
-const DeviceList = ({ devices, selected, onSelect }) => {
+const DeviceList = ({ devices, selected, onSelect, loading = false }) => {
 	const { theme } = useTheme();
 	const listRef = useRef(null);
 	const [atTop, setAtTop] = useState(true);
@@ -355,7 +410,9 @@ const DeviceList = ({ devices, selected, onSelect }) => {
 						scrollbarGutter: "stable",
 					}}
 				>
-					{pageDevices.length > 0 ? (
+					{loading ? (
+						<DeviceListSkeleton theme={theme} />
+					) : pageDevices.length > 0 ? (
 						pageDevices.map((device, localIdx) => (
 							<DeviceRow
 								key={`${device.id}`}
