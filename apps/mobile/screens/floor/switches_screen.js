@@ -51,6 +51,7 @@ import {
 	resetConnection,
 	saveConsole,
 	queryMetricsData,
+	socketioEmit_Events,
 } from "@packages/shared";
 import {
 	binVersionNewAllUpdate,
@@ -80,7 +81,6 @@ import EventEmitter from "react-native-eventemitter";
 import { energy_id_Param, threePhase_energy_id_Param, LIGHT_DIMMER } from "../../constants";
 import ControlIcon_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/controlSvg";
 import FanControl_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/fan_ControlSvg";
-import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
 import { useTheme } from "@packages/shared/theme";
 import {
 	communicationStatusUpdate,
@@ -88,6 +88,7 @@ import {
 } from "../../Application_Configuration_Modules/commonFunctions/CallBack";
 import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import TroubleshootSVG from "../../assets/Svg/TroubleshootSVG";
 import { destroyParticularClient } from "../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/tcpSocket/Socket";
 import {
 	Bin_Download_Msg_Handler,
@@ -203,6 +204,9 @@ const Switches_Screen = (props) => {
 	};
 
 	const contextual_Func = async () => {
+		switchDataRef.current = listOfSwitch[0];
+		setImageData(listOfSwitch[0]);
+		settingsUpdateFromDevice(listOfSwitch[0], dispatch);
 		setLocation_Id(listOfSwitch[0].location_id);
 		Context_Socket_Establiment([...listofSwithces]);
 		setTimeout(() => {
@@ -219,6 +223,7 @@ const Switches_Screen = (props) => {
 	};
 
 	const backHandler = async () => {
+		console.log("getting changessfdfadsf");
 		clearRedux();
 		setRouterdetails(null);
 		await handler.demolishConnection();
@@ -326,8 +331,7 @@ const Switches_Screen = (props) => {
 		appEventEmitter.on("updated_firm_status_handler", updated_firm_status_handler);
 
 		return () => {
-			console.log("return called - switches screen");
-			socketEmit_Events(switchDataRef.current?.serial_no, "9");
+			socketioEmit_Events(serial_no, "9");
 			appEventEmitter.off("routerDetailsUpdate", router_credentials_update);
 			appEventEmitter.off("Device_Params", deviceParamUpdater);
 			EventEmitter.off("user_control_params_update", user_control_params_update);
@@ -373,15 +377,15 @@ const Switches_Screen = (props) => {
 		// }
 	};
 
-	const getDeviceData = async () => {
-		switchDataRef.current = listOfSwitch[0];
-		const deviceData = await getDeviceDataAPI(listOfSwitch[0].serial_no);
-		setImageData(deviceData);
-		settingsUpdateFromDevice(deviceData, dispatch);
-	};
+	// const getDeviceData = async () => {
+	// 	switchDataRef.current = listOfSwitch[0];
+	// 	const deviceData = await getDeviceDataAPI(listOfSwitch[0].serial_no);
+	// 	setImageData(deviceData);
+	// 	settingsUpdateFromDevice(deviceData, dispatch);
+	// };
 
 	useLayoutEffect(() => {
-		getDeviceData();
+		// getDeviceData();
 
 		contextual_Func();
 	}, []);
@@ -951,6 +955,23 @@ const Switches_Screen = (props) => {
 											onPress: async () => {
 												if (listOfSwitch?.length > 0) {
 													navigation.navigate("SettingsIndex", {
+														room_id,
+														Access,
+														setlistOfDevices,
+														serial_no,
+														product_id,
+													});
+												} else {
+													toastShow("Pair a Device first");
+												}
+											},
+										},
+										{
+											label: "Troubleshoot",
+											icon: TroubleshootSVG,
+											onPress: async () => {
+												if (listOfSwitch?.length > 0) {
+													navigation.navigate("TroubleShootIndex", {
 														room_id,
 														Access,
 														setlistOfDevices,

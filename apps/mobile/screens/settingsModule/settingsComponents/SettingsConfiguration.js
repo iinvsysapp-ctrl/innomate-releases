@@ -44,6 +44,7 @@ import {
 	elementProps,
 	saveConsole,
 	MARGIN,
+	socketioEmit_Events,
 } from "@packages/shared";
 import ToggleSwitch from "toggle-switch-react-native";
 import HeaderComponent from "../../../components/header_component";
@@ -55,8 +56,6 @@ import { FONT_FAMILY_REGULAR, height } from "../../../config/theme";
 import ButtonComponent from "../../../components/btn_Component";
 import TimeZoneDropdown from "../../../components/TimeZoneDropdown";
 import LottieView from "lottie-react-native";
-import RetryMsg_Timer from "../../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/retry_Message";
-import { socketEmit_Events } from "../../../InstantSocket/InstantSocketIntialize";
 import { Energy_Saving_Config, PRODUCT_TYPE } from "../../../constants";
 import Globalstrings from "../../../Application_Configuration_Modules/Localisation/Localisation";
 import {
@@ -359,7 +358,9 @@ const SettingConfiguration = () => {
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection[serial_no]?.connection,
 	);
-	const settingsDetails = useSelector((state) => state.settings_state?.settings_data?.[serial_no]);
+	const settingsDetails = useSelector(
+		(state) => state.settings_state?.settings_data?.[serial_no],
+	);
 	// console.log("settingsDetails", JSON.stringify(settingsDetails));
 
 	const panel_details = useSelector((state) => state.deviceDetails_state.panel_info[serial_no]);
@@ -948,7 +949,7 @@ const SettingConfiguration = () => {
 						updateDeviceSettings({ serial_no, settings: { periodic_on_off: energyMonitorToggle } }),
 					);
 					toastShow("Energy Monitor setting updated successfully!");
-					socketEmit_Events(
+					socketioEmit_Events(
 						{ product_type: PRODUCT_TYPE, serial_no, toggle_sts: energyMonitorToggle },
 						"4",
 					);

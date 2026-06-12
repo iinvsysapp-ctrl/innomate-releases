@@ -3,6 +3,7 @@
 // All RN-native file I/O, share, and rxjs functionality is no-op on web.
 
 export var logs = [];
+export var deviceLogs = [];
 
 export const saveConsole = async (...args) => {
 	try {
@@ -19,4 +20,12 @@ export const uploadFilesApi = async () => {
 
 export const clear_console = () => {
 	logs = [];
+};
+
+export const deviceLogStorage = async (log) => {
+	// No-op on web
+};
+export const uploadDeviceLogApi = async () => {
+	// No-op on web — file sharing is not supported via react-native-share
+	console.warn("[uploadDeviceLogApi] Not supported on web.");
 };

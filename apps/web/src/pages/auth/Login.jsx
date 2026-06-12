@@ -15,7 +15,16 @@ import DeviceLimitModal from "../../components/common/DeviceLimitModal"; // ← 
 const signInSchema = createSignInSchema();
 import { useTheme } from "@innomate/theme";
 import AuthLayout from "../../layouts/AuthLayout";
-import { apiService, elementProps, saveConsole, setUserId, setUserToken, storage, toastSuccess } from "@packages/shared";
+import {
+	apiService,
+	elementProps,
+	getSocketInfo,
+	saveConsole,
+	setUserId,
+	setUserToken,
+	storage,
+	toastSuccess,
+} from "@packages/shared";
 
 const Login = () => {
 	const navigate = useNavigate();
@@ -72,7 +81,7 @@ const Login = () => {
 	const handlesubmit = async (values, { setSubmitting }) => {
 		setIsLoading(true);
 		setError("");
-		const socket_id = await storage.getItem("socket_id");
+		const socket_id = getSocketInfo();
 
 		try {
 			const trimmedData = trimAllFieldsInObjectAndChildren(values);
@@ -124,7 +133,10 @@ const Login = () => {
 	};
 	return (
 		<AuthLayout>
-			<div {...elementProps("Login_Container")} className="w-full max-w-md space-y-6 px-4 sm:px-0 py-8 ">
+			<div
+				{...elementProps("Login_Container")}
+				className="w-full max-w-md space-y-6 px-4 sm:px-0 py-8 "
+			>
 				{/* Header */}
 				<div className="text-left">
 					<h2

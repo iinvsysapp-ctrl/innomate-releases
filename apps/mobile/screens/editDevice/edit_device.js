@@ -28,6 +28,7 @@ import DeviceSVG from "../../assets/Svg/DeviceSVG";
 import HeaderComponent from "../../components/header_component";
 import Feather from "react-native-vector-icons/Feather";
 import Octicons from "react-native-vector-icons/Octicons";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 
 const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 	const [draftName, setDraftName] = useState(item.name || "");
@@ -63,12 +64,12 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 			const payload = {
 				method: "post",
 				url: "v3/devices/update-device-name",
-				data: { name: draftName.trim(), device_id: item._id },
+				data: { name: draftName.trim(), device_id: item.device_id },
 			};
 			const response = await apiService(payload);
 			if (response?.status >= 200 && response?.status <= 299) {
 				toastShow("Device name updated successfully!");
-				onSave(item._id, draftName.trim());
+				onSave(item.device_id, draftName.trim());
 			} else {
 				toastShow("Failed to update device name.");
 				setDraftName(item.name || "");
@@ -186,7 +187,7 @@ const EditDevice = (props) => {
 	const [devices, setDevices] = useState(initialDevices);
 	const [editingId, setEditingId] = useState(null);
 
-	console.error("initialDevices", JSON.stringify(initialDevices));
+	console.log("initialDevices", JSON.stringify(initialDevices));
 
 	const handleEdit = (device) => {
 		const role = String(device?.role ?? "1");
@@ -194,7 +195,7 @@ const EditDevice = (props) => {
 			toastShow("You don't have access to change the device name");
 			return;
 		}
-		setEditingId(device._id);
+		setEditingId(device.device_id);
 	};
 
 	const handleCancel = () => {
@@ -205,7 +206,7 @@ const EditDevice = (props) => {
 		let updatedDevice = null;
 		setDevices((prev) =>
 			prev.map((d) => {
-				if (d._id !== deviceId) return d;
+				if (d.device_id !== deviceId) return d;
 				updatedDevice = { ...d, name: newName };
 				return updatedDevice;
 			}),
@@ -228,37 +229,43 @@ const EditDevice = (props) => {
 				behavior={Platform.OS === "ios" ? "padding" : "height"} // ← "height" on Android
 				keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20} // ← small offset on Android
 			>
-				<HeaderComponent navigation={navigation} title="Edit Name" />
-
-				{devices.length === 0 ? (
-					<View style={styles.emptyWrapper}>
-						<Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>
-							No devices found
-						</Text>
-					</View>
-				) : (
-					<ScrollView
-						style={styles.flex1} // ← flex:1 so it fills remaining space
-						contentContainerStyle={styles.listContent}
-						keyboardShouldPersistTaps="handled"
-						showsVerticalScrollIndicator={false}
-						automaticallyAdjustKeyboardInsets={true} // ← iOS 15+ native keyboard handling
-						scrollEventThrottle={16}
-					>
-						{devices.map((item, idx) => (
-							<DeviceRow
-								key={item._id || idx.toString()}
-								item={item}
-								isEditing={editingId === item._id}
-								onEdit={handleEdit}
-								onCancel={handleCancel}
-								onSave={handleSave}
-								theme={theme}
-								isTablet={isTablet}
-							/>
-						))}
-					</ScrollView>
-				)}
+				<HeaderComponent navigation={navigation} title={"Edit Name"} />
+				<View
+					style={{
+						flex: 1,
+						paddingHorizontal: isTablet
+							? wpFromPx(TAB_SCREEN_PADDING)
+							: wpFromPx(MOBILE_SCREEN_PADDING),
+						// backgroundColor: "red",
+					}}
+				>
+					{/* ── Device list ── */}
+					{devices.length === 0 ? (
+						<View style={styles.emptyWrapper}>
+							<Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>
+								No devices found
+							</Text>
+						</View>
+					) : (
+						<FlatList
+							data={devices}
+							keyExtractor={(item, idx) => item.device_id || idx.toString()}
+							contentContainerStyle={styles.listContent}
+							keyboardShouldPersistTaps="handled"
+							renderItem={({ item }) => (
+								<DeviceRow
+									item={item}
+									isEditing={editingId === item.device_id}
+									onEdit={handleEdit}
+									onCancel={handleCancel}
+									onSave={handleSave}
+									theme={theme}
+									isTablet={isTablet}
+								/>
+							)}
+						/>
+					)}
+				</View>
 			</KeyboardAvoidingView>
 		</SafeAreaView>
 	);

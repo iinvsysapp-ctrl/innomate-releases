@@ -9,7 +9,15 @@ import { ArrowLeft, Mail, Smartphone } from "lucide-react";
 import { useGoBack } from "../../utils/navigation";
 import AuthLayout from "../../layouts/AuthLayout";
 import { useTheme } from "@innomate/theme";
-import { apiService, elementProps, setUserToken, setUserId, setIsOnboarding, storage } from "@packages/shared";
+import {
+	apiService,
+	elementProps,
+	setUserToken,
+	setUserId,
+	setIsOnboarding,
+	storage,
+	getSocketInfo,
+} from "@packages/shared";
 
 const SecurityQuestion = () => {
 	const navigate = useNavigate();
@@ -57,7 +65,7 @@ const SecurityQuestion = () => {
 	const handleRegister = async (values) => {
 		setLoader(true);
 		// let notification_token = await messaging().getToken();
-		const soclet_id = await storage.getItem("socket_id");
+		const soclet_id = getSocketInfo();
 		const payload = await createPayload({
 			url: AUTH_SUB_URL.REGISTER,
 			data: {
@@ -139,7 +147,10 @@ const SecurityQuestion = () => {
 	// };
 	return (
 		<AuthLayout>
-			<div {...elementProps("SecurityQuestion_Container")} className="w-full max-w-lg items-baseline px-4 flex justify-around py-10">
+			<div
+				{...elementProps("SecurityQuestion_Container")}
+				className="w-full max-w-lg items-baseline px-4 flex justify-around py-10"
+			>
 				{/* Back arrow */}
 				<button
 					{...elementProps("SecurityQuestion_Back_Button")}

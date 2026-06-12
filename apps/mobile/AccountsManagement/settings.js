@@ -24,6 +24,7 @@ import {
 	clearProfileInfo,
 	setIsOnboarding,
 	apiService,
+	uploadDeviceLogApi,
 	NetworkErrorScreen,
 	saveConsole,
 } from "@packages/shared";
@@ -149,6 +150,12 @@ const Setting_Screen = ({ navigation }) => {
 			icon: <ShareIconSVG />,
 			showArrow: false,
 		},
+		{
+			key: "sharedevicelog",
+			label: "Share Device Log",
+			icon: <ShareIconSVG />,
+			showArrow: false,
+		},
 	];
 
 	const appVersion = DeviceInfo.getVersion();
@@ -162,6 +169,8 @@ const Setting_Screen = ({ navigation }) => {
 			navigation.navigate("hierarchy");
 		} else if (key === "sharelog") {
 			uploadFilesApi();
+		} else if (key === "sharedevicelog") {
+			uploadDeviceLogApi();
 		} else if (key === "QRScanner") {
 			navigation.reset({
 				index: 1,
