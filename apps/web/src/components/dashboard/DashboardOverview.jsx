@@ -3,13 +3,14 @@ import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import {
 	ConnectivityIcon,
-	CostIcon,
+	MoneyIcon,
 	EnergyIcon,
 	PowerOffIcon,
 	PowerOnIcon,
 	TotalDeviceIcon,
 	elementProps,
-	ArrowIcon,
+	TrendUpIcon,
+	TrendDownIcon,
 	ShieldAlertIcon,
 	InfoIcon,
 } from "@packages/shared";
@@ -222,7 +223,7 @@ const PowerOnTooltipContent = ({ palette, data }) => {
 			<TooltipStatGrid
 				stats={[
 					{ value: String(on), label: "Powered ON", color: "#4CAF50" },
-					{ value: String(off), label: "Powered OFF", color: "#D92D20" },
+					{ value: String(off), label: "Powered OFF", color: "#D97706" },
 				]}
 				palette={palette}
 			/>
@@ -243,20 +244,20 @@ const PowerOffTooltipContent = ({ palette, data }) => {
 	return (
 		<>
 			<TooltipHeader
-				iconBg="rgba(217,45,32,0.18)"
-				iconColor="#D92D20"
+				iconBg="rgba(217,119,6,0.18)"
+				iconColor="#D97706"
 				IconComponent={PowerOffIcon}
 				title={`Power state — ${total} appliances`}
 				palette={palette}
 			/>
 			<TooltipStatGrid
 				stats={[
-					{ value: String(off), label: "Powered OFF", color: "#D92D20" },
+					{ value: String(off), label: "Powered OFF", color: "#D97706" },
 					{ value: String(on), label: "Powered ON", color: "#4CAF50" },
 				]}
 				palette={palette}
 			/>
-			<TooltipBar label="OFF ratio" pct={offPct} color="#D92D20" palette={palette} />
+			<TooltipBar label="OFF ratio" pct={offPct} color="#D97706" palette={palette} />
 			<TooltipFootnote
 				text={`${off} out of ${total} total appliances are currently switched off`}
 				palette={palette}
@@ -371,7 +372,7 @@ const EnergyCostTooltipContent = ({ palette, data }) => {
 			<TooltipHeader
 				iconBg="rgba(201,146,42,0.18)"
 				iconColor="#C8922A"
-				IconComponent={CostIcon}
+				IconComponent={MoneyIcon}
 				title="Cost breakdown"
 				palette={palette}
 			/>
@@ -681,11 +682,11 @@ const ChangeBadge = ({ isUp, changeText, theme }) => (
 			lineHeight: 1.4,
 		}}
 	>
-		<ArrowIcon
-			direction={isUp ? "up" : "down"}
-			size={9}
-			color={isUp ? theme.colors.green : theme.colors.red}
-		/>
+		{isUp ? (
+			<TrendUpIcon height={8} color={theme.colors.green} />
+		) : (
+			<TrendDownIcon height={11} color={theme.colors.red} />
+		)}
 		{changeText}
 	</span>
 );
@@ -808,7 +809,7 @@ const buildChips = (overview, energy, costSavings) => {
 			label: "Powered OFF Appliances",
 			value: fmt(d.poweredOff),
 			Icon: PowerOffIcon,
-			colorToken: "red",
+			colorToken: "yellow",
 			isUp: false,
 			changeText: pct(d.percentages?.off),
 			contextText: "of total appliances",
@@ -847,7 +848,7 @@ const buildChips = (overview, energy, costSavings) => {
 		{
 			label: "Energy Cost",
 			value: costFmt,
-			Icon: CostIcon,
+			Icon: MoneyIcon,
 			colorToken: "amber",
 			isUp: costIsDown,
 			changeText: costPct,

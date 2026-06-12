@@ -5,6 +5,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import {
 	useTheme,
 	elementProps,
+	InfoIcon,
 	ShieldAlertIcon,
 	TimerIcon,
 	VoltageFluctuationIcon,
@@ -130,6 +131,8 @@ const buildHealthItems = ({
 			tooltipData: {
 				sustainedUsage: overtimeCount,
 				excessEnergy: deviceHealth?.excessEnergy ?? 0,
+				runtimeThreshold: deviceHealth?.runtimeThreshold ?? "7 days",
+				estExcessEnergy: deviceHealth?.estExcessEnergy ?? "0 kWh",
 			},
 		},
 	];
@@ -138,6 +141,7 @@ const buildHealthItems = ({
 // ─── Tooltip content per item type ───────────────────────────────────────────
 const TooltipContent = ({ itemKey, data, palette }) => {
 	const fmt = (v) => (v == null ? "--" : String(v));
+	const monthLabel = new Date().toLocaleString("default", { month: "long", year: "numeric" });
 	switch (itemKey) {
 		case "critical":
 			return (
@@ -173,18 +177,40 @@ const TooltipContent = ({ itemKey, data, palette }) => {
 		case "needs-attention":
 			return (
 				<>
-					<TooltipTitle title="Flagged devices breakdown" palette={palette} />
-					<TooltipStatGrid
-						stats={[
-							{ value: fmt(data.highVoltage), label: "High Voltage", color: "#D97706" },
-							{ value: fmt(data.lowVoltage), label: "Low Voltage", color: "#D97706" },
-							{ value: fmt(data.highCurrent), label: "High Current", color: "#9C27B0" },
-							{ value: fmt(data.lowCurrent), label: "Low Current", color: "#2B7FFF" },
-						]}
+					<TooltipTitle title={`Needs Attention — ${monthLabel}`} palette={palette} />
+					<TooltipRow
+						noBorder
+						label="Total flagged"
+						value={fmt(data.totalFlagged)}
+						dot="#D97706"
+						palette={palette}
+					/>
+					<TooltipRow
+						label="High current"
+						value={fmt(data.highCurrent)}
+						dot="#D92D20"
+						palette={palette}
+					/>
+					<TooltipRow
+						label="Low current"
+						value={fmt(data.lowCurrent)}
+						dot="#3B82F6"
+						palette={palette}
+					/>
+					<TooltipRow
+						label="High voltage"
+						value={fmt(data.highVoltage)}
+						dot="#D97706"
+						palette={palette}
+					/>
+					<TooltipRow
+						label="Low voltage"
+						value={fmt(data.lowVoltage)}
+						dot="#9C27B0"
 						palette={palette}
 					/>
 					<TooltipFootnote
-						text={`${data.totalFlagged} devices with abnormal activity this month`}
+						text="Devices showing abnormal activity requiring manual review"
 						palette={palette}
 					/>
 				</>
@@ -192,7 +218,7 @@ const TooltipContent = ({ itemKey, data, palette }) => {
 		case "voltage":
 			return (
 				<>
-					<TooltipTitle title="Power Fluctuations" palette={palette} />
+					<TooltipTitle title={`Power Fluctuations — ${monthLabel}`} palette={palette} />
 					<TooltipStatGrid
 						stats={[
 							{ value: fmt(data.highVoltage), label: "High voltage", color: "#D92D20" },
@@ -208,7 +234,7 @@ const TooltipContent = ({ itemKey, data, palette }) => {
 						palette={palette}
 					/>
 					<TooltipFootnote
-						text={`${data.totalEvents ?? 0} total voltage & current fluctuation events detected this month`}
+						text={`${data.totalEvents ?? 0} total voltage & current fluctuation events logged this month across all locations`}
 						palette={palette}
 					/>
 				</>
@@ -216,16 +242,27 @@ const TooltipContent = ({ itemKey, data, palette }) => {
 		case "runtime":
 			return (
 				<>
-					<TooltipTitle title="Runtime & energy alerts" palette={palette} />
+					<TooltipTitle title={`Runtime & Energy Alerts — ${monthLabel}`} palette={palette} />
 					<TooltipStatGrid
 						stats={[
 							{ value: fmt(data.sustainedUsage), label: "Sustained Usage", color: "#9C27B0" },
-							{ value: fmt(data.excessEnergy), label: "Excess Energy", color: "#D97706" },
+							{ value: fmt(data.excessEnergy), label: "Excess energy", color: "#D97706" },
 						]}
 						palette={palette}
 					/>
+					<TooltipRow
+						noBorder
+						label="Runtime threshold"
+						value={data.runtimeThreshold ?? "—"}
+						palette={palette}
+					/>
+					<TooltipRow
+						label="Est. excess energy"
+						value={data.estExcessEnergy ?? "—"}
+						palette={palette}
+					/>
 					<TooltipFootnote
-						text="Devices running overtime or consuming excess energy"
+						text="Devices exceeding duty cycle limits or consuming excess energy this month"
 						palette={palette}
 					/>
 				</>
@@ -301,15 +338,11 @@ const HealthCard = ({ item, theme, isDark }) => {
 							{ backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)" },
 						]}
 					>
-						<Text
-							style={{
-								fontSize: 9,
-								fontWeight: "800",
-								color: isDark ? "rgba(255,255,255,0.45)" : "#9CA3AF",
-							}}
-						>
-							i
-						</Text>
+						<InfoIcon
+							width={13}
+							height={13}
+							color={isDark ? "rgba(255,255,255,0.55)" : "#9CA3AF"}
+						/>
 					</TouchableOpacity>
 				</View>
 				<Text style={[s.sub, { color: t.textSecondary }]} numberOfLines={2}>
