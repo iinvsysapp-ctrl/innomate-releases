@@ -108,6 +108,7 @@ import ConnectionHandler from "../Application_Configuration_Modules/Pairing_Comm
 
 import { pingInternet } from "../routerManagement/utlis/helper.js";
 import ToggleSwitch from "toggle-switch-react-native";
+import AddDeviceIllustration from "@packages/shared/src/commonService/commonDialogService/DialogBox/AddDeviceIllustration.js";
 
 const RegistrationvalidationSchema = Yup.object().shape({
 	switches: Yup.array()
