@@ -139,7 +139,7 @@ const BarChart = ({ data = [], selectedUsageTab, theme }) => {
 		chartContainer1: {
 			width: "100%",
 			alignItems: "center",
-			paddingVertical: isTablet ? hpFromPx(200) : hpFromPx(80),
+			paddingVertical: isTablet ? hpFromPx(200) : hpFromPx(200),
 			justifyContent: "center",
 			flex: 1,
 		},
