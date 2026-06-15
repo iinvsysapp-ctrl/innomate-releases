@@ -152,7 +152,7 @@ export const threePhase_energy_id_Param = {
 };
 
 //-------------------------------------------------------------------------
-// export const ConsoleStorageSize = 12 * 1024 * 1024; // 5MB in bytes
+// export const logLineCount = 12 * 1024 * 1024; // 5MB in bytes
 // export const consoleCropSize = 10 * 1024 * 1024;
 // export const IssueReportDescription = "description_file";
 // export const analytic_api_loop_hit_count = 10;

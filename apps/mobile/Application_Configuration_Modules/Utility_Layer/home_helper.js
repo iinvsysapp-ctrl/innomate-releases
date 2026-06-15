@@ -46,6 +46,8 @@ import {
 	getEnrgId,
 	uploadFilesApi,
 	logs,
+	saveBuffer,
+	saveLogBuffer,
 } from "@packages/shared";
 import { BASEURL_COMMON } from "../api/base_url";
 import Globalstrings from "../Localisation/Localisation.js";
@@ -402,10 +404,10 @@ const OTA_handler = async (
 		log.sys("OTA_handler auto update LatestBuildNumber", LatestBuildNumber);
 		readFileData(firmwareStorageURL + LatestBuildNumber + TextExtention, true)
 			.then((binData) => {
-				log.sys(
-					"OTA_handler retrieve_binData Bin already downloaded initiating auto update",
-					{ LatestBuildNumber, length: binData?.length },
-				);
+				log.sys("OTA_handler retrieve_binData Bin already downloaded initiating auto update", {
+					LatestBuildNumber,
+					length: binData?.length,
+				});
 				checkOTA_Update_Status(index, firmwareAutoUpload, associative_devices); //need to add in home_helper
 			})
 			.catch((err) => {
@@ -3651,6 +3653,7 @@ const backgroundAction1 = async (appState, nextAppState) => {
 	}
 
 	log.sys("AppState", appState.current);
+	await saveLogBuffer();
 };
 
 const setON1_VA = async (

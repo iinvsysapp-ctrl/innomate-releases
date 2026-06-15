@@ -14,13 +14,11 @@ const formatTimestamp = (date, utc) => {
 	return `${yy}-${mo}-${dd}T${hh}:${mi}:${ss}.${ms}${utc ? "Z" : ""}`;
 };
 
-export const saveConsole = async (message) => {
+export const saveConsole = async (message = "") => {
 	try {
 		if (APP_CONFIG?.CONSOLE !== true) return;
-
-		const text = message == null ? "" : String(message);
 		const now = new Date();
-		const line = `${formatTimestamp(now, true)} ${formatTimestamp(now, false)} ${text}`;
+		const line = `${formatTimestamp(now, true)} ${formatTimestamp(now, false)} ${message}`;
 		console.log(line);
 		enqueueServerLog(line);
 	} catch (err) {

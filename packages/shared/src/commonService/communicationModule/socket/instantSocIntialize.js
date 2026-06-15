@@ -1,6 +1,6 @@
 import { io } from "socket.io-client";
 import { generateUUID } from "../../helper";
-import { log } from "../../applicationLog";
+import { log, SocketofflineListener, SocketonlineListener } from "../../applicationLog";
 import { setSocketInfo, getUserDetails } from "../../commonPojo";
 import { decodePayload } from "../../encodeDecodeModule";
 import { messageDistributer } from "../../messageTransfer";
@@ -17,14 +17,6 @@ import { setconnectionCommonFunc1 } from "../helper";
 let socketInfo;
 let allowToListen = false;
 let serial_no_Local = "";
-
-appEventEmitter.on("app_log_emit", (payload) => {
-	try {
-		if (socketInfo) socketInfo.emit("log", payload);
-	} catch (err) {
-		console.log("ERR emitting log to socket", err);
-	}
-});
 
 const isBrowserRuntime = typeof window !== "undefined" && typeof document !== "undefined";
 
@@ -105,7 +97,7 @@ const socketioListener = (socket) => {
 		await storage.setItem("socket_id", socket.id);
 		log.sys("SOCKET IO CONNECTED ID: URL", { id: socket.id, uri: socket.io.uri });
 		setSocketInfo(socket?.id);
-		appEventEmitter.emit("socket_connected"); // tell the log transport to flush buffered logs
+		SocketonlineListener();
 	});
 
 	socket.on("connectstatus", async (status) => {
@@ -211,7 +203,8 @@ const socketioListener = (socket) => {
 			a,
 			data2: socket["X-Request-Id"],
 		});
-		appEventEmitter.emit("socket_disconnected"); // tell the log transport to buffer offline
+
+		SocketofflineListener();
 		socket.id = serial_no_Local;
 		let connectionData = {
 			data: false,
@@ -392,6 +385,10 @@ const socketioEmit_Events = async (data, id) => {
 				socketInfo.serial_no = "";
 				socketInfo.emit("leave", data);
 
+				break;
+			case "10":
+				console.error("Emitting log to server", JSON.stringify(data));
+				socketInfo.emit("app_log", data);
 				break;
 			default:
 				break;

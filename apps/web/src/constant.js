@@ -61,6 +61,7 @@ import {
 	AUTH_SUB_URL,
 } from "@repo/auth";
 export const APP_NAME = "Innomate";
+export const VITE_APP_VERSION = "1.0.0";
 
 // export var BLESECURITY = Platform.OS === "android" ? true : true;
 export const APPLOG_NAME = APP_NAME + "LOG";
@@ -167,7 +168,7 @@ export const threePhase_energy_id_Param = {
 };
 
 //-------------------------------------------------------------------------
-// export const ConsoleStorageSize = 12 * 1024 * 1024; // 5MB in bytes
+// export const logLineCount = 12 * 1024 * 1024; // 5MB in bytes
 // export const consoleCropSize = 10 * 1024 * 1024;
 // export const IssueReportDescription = "description_file";
 // export const analytic_api_loop_hit_count = 10;

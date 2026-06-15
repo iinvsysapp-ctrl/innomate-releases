@@ -1,120 +1,76 @@
-import { APP_CONFIG } from "../config";
 import { storage } from "../storage";
-import appEventEmitter from "../appEventEmitter";
 import { getLogMeta } from "./logMeta";
+import { socketioEmit_Events } from "../communicationModule";
+import { store } from "../redux";
 
-const SERVER_LOG_EVENT = "app_log_emit";
 const BUFFER_KEY = "app_log_buffer";
-const MAX_BUFFER_BYTES = 500 * 1024;
+const MAX_BUFFER_LOG_LINE = 2000;
 
-let connected = false;
-let asyncStarted = false;
-let meta = { platform: "unknown", app_version: "0.0.0" };
+export let isConnected = false;
+let isInitialized = false;
 let userId = "";
-let buffer = [];
-let persistTimer = null;
+let logBuffer = [];
 
-try {
-	meta = getLogMeta() || meta;
-} catch (_) {}
+const meta = getLogMeta?.() || { platform: "unknown", app_version: "0.0.0" };
 
-const refreshUserId = async () => {
-	try {
-		const id = (await storage.getItem("user_id")) ?? (await storage.getItem("userId"));
-		if (id) userId = String(id);
-	} catch (_) {}
-};
-
-const persistBuffer = async () => {
-	try {
-		await storage.setItem(BUFFER_KEY, buffer);
-	} catch (_) {}
-};
-
-// Debounced persist so a burst of offline logs doesn't hammer storage.
-const persistSoon = () => {
-	if (persistTimer) return;
-	persistTimer = setTimeout(() => {
-		persistTimer = null;
-		persistBuffer();
-	}, 1000);
-};
-
-const sizeOf = (value) => {
-	try {
-		return JSON.stringify(value).length;
-	} catch (_) {
-		return 0;
+async function init() {
+	if (!userId) {
+		userId =
+			store.getState().user_state?.initialState?.user_id || (await storage.getItem("userId"));
 	}
-};
 
-const enforceCap = () => {
-	while (buffer.length > 1 && sizeOf(buffer) > MAX_BUFFER_BYTES) {
-		buffer.shift();
+	if (isInitialized) return;
+
+	isInitialized = true;
+	logBuffer = (await storage.getItem(BUFFER_KEY)) || [];
+}
+
+export async function saveLogBuffer() {
+	try {
+		await storage.setItem(BUFFER_KEY, logBuffer);
+	} catch (err) {
+		console.log("Buffer save failed", err);
 	}
-};
+}
 
-const flush = () => {
-	try {
-		if (!connected || buffer.length === 0) return;
-		const pending = buffer;
-		buffer = [];
-		for (let i = 0; i < pending.length; i++) {
-			appEventEmitter.emit(SERVER_LOG_EVENT, pending[i]);
-		}
-		persistBuffer();
-	} catch (_) {}
-};
+function createPayload(data) {
+	return { userId, platform: meta.platform, app_version: meta.app_version, data };
+}
 
-const loadBuffer = async () => {
-	try {
-		const saved = await storage.getItem(BUFFER_KEY);
-		if (Array.isArray(saved) && saved.length) {
-			buffer = saved.concat(buffer);
-			enforceCap();
-			if (connected) flush();
-		}
-	} catch (_) {}
-};
-
-const ensureStarted = () => {
-	if (asyncStarted) return;
-	asyncStarted = true;
-	loadBuffer();
-	refreshUserId();
-};
-
-const buildPayload = (data) => ({
-	userId,
-	platform: meta.platform,
-	app_version: meta.app_version,
-	data,
-});
-
-export const enqueueServerLog = (data) => {
-	try {
-		if (APP_CONFIG?.CONSOLE !== true) return;
-		if (data == null) return;
-		ensureStarted();
-		const payload = buildPayload(String(data));
-		if (connected) {
-			appEventEmitter.emit(SERVER_LOG_EVENT, payload);
-		} else {
-			buffer.push(payload);
-			enforceCap();
-			persistSoon();
-		}
-	} catch (_) {
-		console.log("ERR enqueuing server log", _);
+async function flushLogs() {
+	if (logBuffer.length == 0) return;
+	while (logBuffer.length > 0) {
+		socketioEmit_Events(logBuffer.shift(), "10");
 	}
-};
+	await saveLogBuffer();
+}
 
-appEventEmitter.on("socket_connected", () => {
-	connected = true;
-	ensureStarted();
-	refreshUserId();
-	flush();
-});
-appEventEmitter.on("socket_disconnected", () => {
-	connected = false;
-});
+export async function enqueueServerLog(data) {
+	try {
+		await init();
+		if (!userId) return;
+		const payload = createPayload(data);
+
+		if (isConnected) {
+			socketioEmit_Events(payload, "10");
+			return;
+		}
+
+		logBuffer.push(payload);
+		if (logBuffer.length > MAX_BUFFER_LOG_LINE) {
+			logBuffer.shift();
+		}
+		// await saveBuffer(); //setItem should happen only when app is closed until store it in local variable
+	} catch (err) {
+		console.log("Log enqueue error", err);
+	}
+}
+
+export async function SocketonlineListener() {
+	isConnected = true;
+	await flushLogs();
+}
+
+export function SocketofflineListener() {
+	isConnected = false;
+}

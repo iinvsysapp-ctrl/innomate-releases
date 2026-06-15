@@ -29,6 +29,7 @@ import {
 	toastShow,
 	useTheme,
 	elementProps,
+	saveLogBuffer,
 } from "@packages/shared";
 import TopCardsSection from "../components/TopCardsSection";
 import EnableScreenSharing from "../components/EnableScreenSharing";
@@ -163,6 +164,7 @@ export default function DashboardScreen({ navigation }) {
 				}
 				backPressCount.current = 0;
 				RNExitApp.exitApp();
+				saveLogBuffer();
 				return true;
 			}
 		} else {

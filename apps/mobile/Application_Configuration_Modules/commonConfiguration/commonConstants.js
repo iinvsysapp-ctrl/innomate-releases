@@ -263,8 +263,8 @@ export const API_IDS = {
 	35: "553",
 };
 
-// export const ConsoleStorageSize = 6 * 1024 * 1024; // 6MB in bytes
-export const ConsoleStorageSize = APP_CONFIG.LONG_RUN ? 10000000 : 6000;
+// export const logLineCount = 6 * 1024 * 1024; // 6MB in bytes
+export const logLineCount = APP_CONFIG.LONG_RUN ? 10000000 : 6000;
 // export const consoleCropSize = 4 * 1024 * 1024; // 4MB in bytes
 export const consoleCropSize = 4000;
 export const IssueReportDescription = "descriptionfile";

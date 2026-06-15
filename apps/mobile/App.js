@@ -321,7 +321,10 @@ const App = () => {
 
 			if (loginState.userToken != "") {
 				// let location_id = getLocation_Id(); // optional
-				log.sys("internetState netInfo", { internetState: !internetState, notConnected: !netInfo.isConnected });
+				log.sys("internetState netInfo", {
+					internetState: !internetState,
+					notConnected: !netInfo.isConnected,
+				});
 				var addDeviceApiData = {
 					is_admin: data?.is_admin, //-Either true or false not empty
 					serial_no: data?.serial_no, // - Mandatory
@@ -379,7 +382,10 @@ const App = () => {
 
 		signIn: async (userDetailsResp, user_id) => {
 			const { user_Details, associative_devices } = await login_Handler(userDetailsResp, user_id);
-			log.sys("Signin details, user_Details, associative_devices", { user_Details, associative_devices });
+			log.sys("Signin details, user_Details, associative_devices", {
+				user_Details,
+				associative_devices,
+			});
 			setUser(userDetailsResp.user_id);
 			setUserDetails(user_Details);
 			dispatch({
@@ -398,7 +404,11 @@ const App = () => {
 					(asso_device) => asso_device.serial_no == data.serial_no,
 				);
 				let inProgressStatus = getDynamicCertInProgress();
-				log.sys("ASSOCIATIVE DEVICES CONTEXT", { data1: associative_devices, index, inProgressStatus });
+				log.sys("ASSOCIATIVE DEVICES CONTEXT", {
+					data1: associative_devices,
+					index,
+					inProgressStatus,
+				});
 				delete inProgressStatus[data.serial_no];
 				setDynamicCertInProgress(inProgressStatus);
 				if (index != -1) {
@@ -430,7 +440,10 @@ const App = () => {
 				if (index != -1) {
 					alldevice.splice(index, 1);
 				}
-				log.sys("REMOVE DEVICE CONTEXT ALLDEVICE INDEX", { alldevice: safeStringify(alldevice), index });
+				log.sys("REMOVE DEVICE CONTEXT ALLDEVICE INDEX", {
+					alldevice: safeStringify(alldevice),
+					index,
+				});
 				dispatch({
 					type: "DELETEDEVICE",
 					token: data.user_id,
@@ -508,7 +521,11 @@ const App = () => {
 		},
 
 		deviceStateUpdate: async (assoDev, data, serial_no, module_number = "") => {
-			log.sys("received in deviceStateUpdate Associative devices ` + `data: ` + `serial_no", { assoDev: JSON.stringify(assoDev), data: JSON.stringify(data), serial_no });
+			log.sys("received in deviceStateUpdate Associative devices ` + `data: ` + `serial_no", {
+				assoDev: JSON.stringify(assoDev),
+				data: JSON.stringify(data),
+				serial_no,
+			});
 			//  saveConsole("entering into device deviceStateUpdate", assoDev, data, serial_no);
 			if (data && serial_no != undefined && assoDev?.length) {
 				let associative_devices = await modifyAssociative_devices(
@@ -529,7 +546,11 @@ const App = () => {
 					associative_devices: associative_devices,
 				});
 			} else {
-				log.sys("` + ` ` + `", { assoDev: JSON.stringify(assoDev), data: JSON.stringify(data), serial_no: JSON.stringify(serial_no) });
+				log.sys("` + ` ` + `", {
+					assoDev: JSON.stringify(assoDev),
+					data: JSON.stringify(data),
+					serial_no: JSON.stringify(serial_no),
+				});
 				// saveConsole(
 				//  errorLog,
 				//  fileName,
@@ -552,7 +573,10 @@ const App = () => {
 		},
 
 		userDetailUpdate: async (userDetails, source, module_number) => {
-			log.sys("received in userDetailUpdate ` + `source", { userDetails: JSON.stringify(userDetails), source: JSON.stringify(source) });
+			log.sys("received in userDetailUpdate ` + `source", {
+				userDetails: JSON.stringify(userDetails),
+				source: JSON.stringify(source),
+			});
 			//  saveConsole("USERDETAILS update data ==> ", userDetails, source);
 			let updated_data = await ModifyUserDetailsFunc(userDetails, source, module_number);
 			log.sys("ModifyUserDetailsFunc", updated_data);
