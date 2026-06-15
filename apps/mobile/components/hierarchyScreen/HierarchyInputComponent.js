@@ -3,10 +3,7 @@ import { View, TextInput, StyleSheet, TouchableOpacity, Keyboard } from "react-n
 import { FONT_FAMILY_REGULAR } from "../../config/theme";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import { useSelector } from "react-redux";
-import {
-	CircleCancelIcon,
-	elementProps
-} from "@packages/shared";
+import { CircleCancelIcon, elementProps } from "@packages/shared";
 
 const HierarchyInputItem = ({
 	index,
@@ -15,7 +12,7 @@ const HierarchyInputItem = ({
 	enabled,
 	inputRef,
 	placeholder,
-	app_theme,
+	theme,
 	handleRemove,
 	onFocus,
 	onBlur,
@@ -23,21 +20,20 @@ const HierarchyInputItem = ({
 	errorMessage,
 }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
-	const isDark = app_theme?.mode === "dark";
 
-	const errorColor = app_theme?.colors?.red ?? "#E05252";
-	const errorBadgeBg = app_theme?.colors?.redSubtleBg ?? "#FEE2E2";
-	const brandColor = app_theme?.colors?.primaryBrand ?? "#C9A35F";
+	const errorColor = theme.colors.red;
+	const errorBadgeBg = theme.colors.redSubtleBg;
+	const brandColor = theme.colors.primaryBrand;
 
 	const dynamicStyles = useMemo(
 		() => ({
 			inputHeight: hpFromPx(isTablet ? 98 : 68),
 			inputBoxHeight: hpFromPx(isTablet ? 70 : 56),
 			fontSize: rfFromPx(isTablet ? 18 : 14),
-			cardBg: isDark ? "#23262A" : "#FFFFFF",
-			shadowColor: isDark ? "#000000" : "#C4B49A",
+			cardBg: theme.colors.card1,
+			shadowColor: theme.colors.shadow8,
 		}),
-		[isTablet, isDark],
+		[isTablet, theme],
 	);
 
 	return (
@@ -76,9 +72,7 @@ const HierarchyInputItem = ({
 								{
 									width: hpFromPx(36),
 									height: hpFromPx(36),
-									backgroundColor: hasError
-										? errorBadgeBg
-										: app_theme?.colors?.avatarInactive ?? "#F0EDE8",
+									backgroundColor: hasError ? errorBadgeBg : theme.colors.avatarInactive,
 								},
 							]}
 						>
@@ -105,7 +99,7 @@ const HierarchyInputItem = ({
 							{
 								fontSize: dynamicStyles.fontSize,
 								height: dynamicStyles.inputBoxHeight,
-								color: app_theme.colors.text,
+								color: theme.colors.text,
 							},
 						]}
 						onFocus={onFocus}
@@ -130,10 +124,7 @@ const HierarchyInputItem = ({
 							style={styles.removeBtn}
 							hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
 						>
-							<CircleCancelIcon
-								bgColor={app_theme?.colors?.redSubtleBg}
-								iconColor={app_theme?.colors?.red}
-							/>
+							<CircleCancelIcon bgColor={theme.colors.redSubtleBg} iconColor={theme.colors.red} />
 						</TouchableOpacity>
 					)}
 				</View>

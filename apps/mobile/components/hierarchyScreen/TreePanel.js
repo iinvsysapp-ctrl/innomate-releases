@@ -184,6 +184,7 @@ const styles = StyleSheet.create({
 		marginTop: MARGIN,
 		borderRadius: BORDER_RADIUS.md,
 		overflow: "hidden",
+		marginBottom: 12,
 	},
 	panelHeader: {
 		flexDirection: "row",

@@ -43,6 +43,14 @@ const TemperaturePanel = ({
 	const [autoOff, setAutoOff] = useState(String(low_temp_thrs || ""));
 	const [saving, setSaving] = useState(false);
 	const [errors, setErrors] = useState({});
+	const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+	useEffect(() => {
+		const handleResize = () => setIsMobile(window.innerWidth < 768);
+
+		window.addEventListener("resize", handleResize);
+		return () => window.removeEventListener("resize", handleResize);
+	}, []);
 
 	useEffect(() => {
 		console.log("Sync from Redux:", {
@@ -232,32 +240,34 @@ const TemperaturePanel = ({
 
 	return (
 		<div {...elementProps("TemperaturePanel_Container")} className="space-y-6">
-			<div className="flex items-start justify-between">
-				<div>
-					<h2
-						style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
-						className="text-md font-semibold "
-					>
-						Temperature based ON/OFF
-					</h2>
-					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
-						Control device operation by defining temperature limits for automatic on/off.
-					</p>
-				</div>
+			{!isMobile && (
+				<div className="flex items-start justify-between">
+					<div>
+						<h2
+							style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+							className="text-md font-semibold "
+						>
+							Temperature based ON/OFF
+						</h2>
+						<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
+							Control device operation by defining temperature limits for automatic on/off.
+						</p>
+					</div>
 
-				<button
-					{...elementProps("TemperaturePanel_Save_Button")}
-					onClick={handleSave}
-					disabled={isSaveDisabled}
-					className={`px-6 py-2 rounded-full shadow-md transition font-medium ${
-						isSaveDisabled
-							? "bg-gray-300 text-gray-500 cursor-not-allowed"
-							: "bg-[#c9a35f] text-white hover:opacity-90"
-					}`}
-				>
-					{saving ? "Saving…" : "Save"}
-				</button>
-			</div>
+					<button
+						{...elementProps("TemperaturePanel_Save_Button")}
+						onClick={handleSave}
+						disabled={isSaveDisabled}
+						className={`px-6 py-2 rounded-full shadow-md transition font-medium ${
+							isSaveDisabled
+								? "bg-gray-300 text-gray-500 cursor-not-allowed"
+								: "bg-[#c9a35f] text-white hover:opacity-90 cursor-pointer"
+						}`}
+					>
+						{saving ? "Saving…" : "Save"}
+					</button>
+				</div>
+			)}
 
 			<div
 				style={{ backgroundColor: theme.colors.card1 }}
@@ -280,7 +290,7 @@ const TemperaturePanel = ({
 						setEnabled((prev) => !prev);
 						setErrors({});
 					}}
-					className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 cursor-pointer ${
+					className={`flex-shrink-0 w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 cursor-pointer ${
 						enabled ? "bg-[#c9a35f]" : "bg-gray-300"
 					}`}
 					aria-label="Toggle auto power on/off"
@@ -431,6 +441,21 @@ const TemperaturePanel = ({
 							</p>
 						)}
 					</div>
+				</div>
+			)}
+			{isMobile && (
+				<div className="sticky bottom-[10px] ">
+					<button
+						onClick={handleSave}
+						disabled={isSaveDisabled}
+						className={`w-full py-3 rounded-full transition ${
+							isSaveDisabled
+								? "bg-gray-300 text-gray-500 cursor-not-allowed"
+								: "bg-[#c9a35f] text-white"
+						}`}
+					>
+						{saving ? "Saving…" : "Save"}
+					</button>
 				</div>
 			)}
 		</div>

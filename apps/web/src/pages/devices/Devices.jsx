@@ -364,18 +364,22 @@ const Devices = () => {
 						style={{ backgroundColor: theme.colors.secondary }}
 						onClick={manageMode ? exitManageMode : () => window.history.back()}
 					>
-						<ArrowIcon color={theme.colors.textPrimary} />
+						<ArrowIcon height={12} color={theme.colors.textPrimary} />
 					</button>
 					<div className="flex flex-col">
-						<h2
-							className="text-[22px] font-bold leading-tight"
-							style={{ color: theme.colors.textPrimary }}
+						<h1
+							className="font-bold leading-tight"
+							style={{
+								color: theme.colors.text,
+								fontSize: FONT.SCREENTITLE,
+								margin: 0,
+							}}
 						>
 							{manageMode ? "Manage Device" : "Device List"}
-						</h2>
+						</h1>
 						<p
-							className="max-[800px]:hidden text-[13px] mt-0.5"
-							style={{ color: theme.colors.textSecondary }}
+							className="font-normal hidden md:block "
+							style={{ color: theme.colors.textSecondary, fontSize: FONT.SECONDARY, margin: 0 }}
 						>
 							Manage and control smart devices installed across your building hierarchy.
 						</p>

@@ -10,8 +10,7 @@ import {
 } from "react-native";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import RightArrowSVG from "../../AccountsManagement/HelpSupportSvg/RightArrowSvg";
-import { AuthContext } from "../../Store/context";
-import { useContext, useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { paringLocation_enable } from "../../Application_Configuration_Modules/Pairing_Communication_Module/helper/permission";
 import { router_connection_details_new } from "../../Application_Configuration_Modules/Pairing_Communication_Module/Worker_module/Wifi_manager";
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
@@ -19,7 +18,6 @@ import { toastShow } from "../../Application_Configuration_Modules/screenCompone
 import Entypo from "react-native-vector-icons/Entypo";
 import { FONT_FAMILY_REGULAR, height } from "../../config/theme";
 import { useSelector } from "react-redux";
-import BackIcon_Component from "../../UserControl_Management/components/back_icon";
 import {
 	appEventEmitter,
 	handleProceedModify,
@@ -36,6 +34,7 @@ import LottieView from "lottie-react-native";
 import { hasEmoji } from "../../Application_Configuration_Modules/Utility_Layer/helperFunction";
 import HeaderComponent from "../../components/header_component";
 import ButtonComponent from "../../components/btn_Component";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 
 const SelectedRouterList_Screen = ({ navigation, route }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
@@ -122,14 +121,9 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 	const styles = StyleSheet.create({
 		lastItem: {
 			borderRadius: 24,
-			// borderBottomLeftRadius: 10,
-			// borderBottomRightRadius: 10,
 		},
 		firstItem: {
 			borderRadius: 24,
-
-			// borderTopStartRadius: 10,
-			// borderTopEndRadius: 10,
 		},
 	});
 
@@ -143,7 +137,7 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 	};
 
 	const renderIcon = () => {
-		return <Entypo name="info-with-circle" size={20} color={theme.colors.textSecondary} />;
+		return <Entypo name="info-with-circle" size={20} color={theme.colors.primaryBrand} />;
 	};
 
 	const router_ssid_edit = (ssid) => {
@@ -453,7 +447,11 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 				</>
 			)}
 
-			<View style={{ paddingHorizontal: wpFromPx(22) }}>
+			<View
+				style={{
+					paddingHorizontal: isTablet ? TAB_SCREEN_PADDING : wpFromPx(MOBILE_SCREEN_PADDING),
+				}}
+			>
 				<Text
 					style={{
 						fontFamily: FONT_FAMILY_REGULAR,

@@ -28,7 +28,7 @@ import {
 	MARGIN,
 } from "@packages/shared";
 import HeaderComponent from "../../components/header_component";
-import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 import ButtonComponent from "../../components/btn_Component";
 
 const RouterList_Screen = ({ navigation, route }) => {
@@ -256,7 +256,12 @@ const RouterList_Screen = ({ navigation, route }) => {
 
 			{routerList.length > 0 ? (
 				<>
-					<View style={{ paddingHorizontal: wpFromPx(MOBILE_SCREEN_PADDING), marginTop: MARGIN }}>
+					<View
+						style={{
+							paddingHorizontal: isTablet ? TAB_SCREEN_PADDINGG : wpFromPx(MOBILE_SCREEN_PADDING),
+							marginTop: MARGIN,
+						}}
+					>
 						<Text
 							style={{
 								fontFamily: FONT_FAMILY_REGULAR,

@@ -1,5 +1,12 @@
 import { useTheme } from "@innomate/theme";
-import { APP_CONFIG, Globalstrings, toastError, toastSuccess, elementProps } from "@packages/shared";
+import {
+	APP_CONFIG,
+	Globalstrings,
+	toastError,
+	toastSuccess,
+	elementProps,
+	ArrowIcon,
+} from "@packages/shared";
 import {
 	APP_NAME,
 	IssueReportDescription,
@@ -99,7 +106,7 @@ function ReportThankYou({ theme, onBack }) {
 			className="flex flex-col items-center justify-center text-center px-4 py-16 max-w-md mx-auto"
 		>
 			<div
-          {...elementProps("Report_Container")}
+				{...elementProps("Report_Container")}
 				className="w-16 h-16 rounded-full flex items-center justify-center mb-6"
 				style={{ backgroundColor: `${theme.colors.primaryBrand}33` }}
 			>
@@ -239,7 +246,7 @@ export default function Report({ onBack }) {
 	}
 
 	return (
-		<div className="w-full max-w-4xl mx-auto pb-10">
+		<div className="w-full max-w-4xl mt-4 ">
 			<motion.div
 				initial={{ opacity: 0, y: 12 }}
 				animate={{ opacity: 1, y: 0 }}
@@ -251,11 +258,12 @@ export default function Report({ onBack }) {
 						{...elementProps("Report_Back_Button")}
 						type="button"
 						onClick={onBack}
-						className="mt-1 p-2 rounded-full transition hover:opacity-80"
-						style={{ color: theme.colors.textPrimary, backgroundColor: theme.colors.card1 }}
-						aria-label="Back"
+						className="flex rounded-full border border-[rgba(216,210,202,0.6)] cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors justify-center items-center h-8 w-8  shrink-0  hover:opacity-70 "
+						style={{
+							backgroundColor: theme.colors.card1,
+						}}
 					>
-						<FaArrowLeft size={18} />
+						<ArrowIcon color={theme.colors.textPrimary} height={12} />
 					</button>
 					<div>
 						<h1
@@ -283,7 +291,10 @@ export default function Report({ onBack }) {
 					enableReinitialize
 				>
 					{({ values, errors, touched, handleChange, handleBlur, handleSubmit }) => (
-						<form onSubmit={handleSubmit} className="mt-8 space-y-6">
+						<form
+							onSubmit={handleSubmit}
+							className="mt-4 sm:mt-6 lg:mt-8 ml-4 sm:ml-6 lg:ml-10 space-y-4 sm:space-y-6"
+						>
 							{/* Row 1 — Issue type + Device / location */}
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
 								<div>

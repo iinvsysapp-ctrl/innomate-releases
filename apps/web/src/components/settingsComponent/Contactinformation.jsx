@@ -55,7 +55,7 @@ const ContactCard = ({
 
 		<div className="flex flex-col items-end gap-3 ml-4">
 			{isVerified ? (
-				<div className="flex items-center gap-1 text-green-600 text-sm">
+				<div className="flex items-center gap-1 text-green-600 text-16">
 					<FiCheckCircle /> Verified
 				</div>
 			) : (
@@ -64,7 +64,13 @@ const ContactCard = ({
 						{...elementProps("Contactinformation_Verify_Button")}
 						onClick={onVerify}
 						className=" text-sm cursor-pointer"
-						style={{ color: theme.colors.primaryBrand, fontWeight: 600 }}
+						style={{
+							color: theme.colors.blue,
+							backgroundColor: theme.colors.greenLight,
+							fontWeight: 600,
+							borderRadius: "16px",
+							padding: "4px 10px",
+						}}
 					>
 						Verify
 					</button>
@@ -296,12 +302,14 @@ const ContactInformation = () => {
 	return (
 		<div {...elementProps("Contactinformation_Container")} className="space-y-4">
 			<div>
-				<h2 style={{ color: theme.colors.textPrimary }} className="text-xl font-semibold ">
+				<h2 style={{ color: theme.colors.textPrimary }} className="text-xl font-semibold mt-4">
 					Contact Information
 				</h2>
-				{/* <p className="text-sm text-gray-500">Manage your verified communication channels</p> */}
+				<p className="text-sm text-gray-500 mt-1">
+					Manage your verified communication channels for notifications and recovery.
+				</p>
 			</div>
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+			<div className="grid grid-cols-1 gap-5 mt-6">
 				<ContactCard
 					icon={<HiOutlineDeviceMobile />}
 					title="Mobile Number"

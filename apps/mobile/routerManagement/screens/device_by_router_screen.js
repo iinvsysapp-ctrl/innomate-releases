@@ -16,6 +16,7 @@ import {
 } from "@packages/shared";
 import HeaderComponent from "../../components/header_component";
 import ButtonComponent from "../../components/btn_Component";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 
 const DevicesByRouter_Screen = ({ navigation, route }) => {
 	const { theme } = useTheme();
@@ -163,7 +164,12 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 				{...elementProps("DeviceByRouterScreen_BackIcon")}
 			/>
 			{loader && <SkeletonLoader type="skeletonlist" />}
-			<View style={{ paddingHorizontal: wpFromPx(22), flex: 1 }}>
+			<View
+				style={{
+					paddingHorizontal: isTablet ? TAB_SCREEN_PADDING : wpFromPx(MOBILE_SCREEN_PADDING),
+					flex: 1,
+				}}
+			>
 				<View
 					style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
 				>

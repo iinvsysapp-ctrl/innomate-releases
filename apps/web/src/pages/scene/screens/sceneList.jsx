@@ -13,12 +13,14 @@ import {
 	useTheme,
 	getSceneNameError,
 	elementProps,
+	ArrowIcon,
 } from "@packages/shared";
 import { useState, useCallback, useRef, useEffect } from "react";
 import { SCENE_LIMIT } from "../../../constant";
 import DimmerSlider from "../../switches/DimmerSlider";
 import { useSelector } from "react-redux";
 import { THERMOSTAT } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
+import { FONT } from "../../../config/fontConfig";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function getBadge(name = "") {
@@ -611,7 +613,7 @@ function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading })
 	return (
 		<div className="flex flex-col h-full">
 			{/* ── Scrollable body ── */}
-			<div className="flex-1 overflow-y-auto p-6">
+			<div className="flex-1 overflow-y-auto ">
 				{/* Header row */}
 				<div className="flex items-center justify-between mb-1">
 					<h1 className="text-2xl font-bold" style={{ color: theme.colors.textPrimary }}>
@@ -985,28 +987,27 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 	return (
 		<div className="flex flex-col h-full">
 			{/* ── Sticky header ── */}
-			<div
-				className="flex-shrink-0 px-6 pt-6 pb-4 border-b"
-				style={{ borderColor: theme.colors.divider1 }}
-			>
+			<div className="flex-shrink-0 pb-4 border-b" style={{ borderColor: theme.colors.divider1 }}>
 				<div className="flex items-center justify-between mb-1">
 					<div className="flex items-center gap-3">
 						<button
 							{...elementProps("SceneList_Back_Button")}
 							onClick={onBack}
-							className="transition-colors"
-							style={{ color: theme.colors.textSecondary }}
+							className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
+							style={{
+								backgroundColor: theme.colors.card1,
+							}}
 						>
-							<svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-								<path
-									d="M19 12H5M12 19l-7-7 7-7"
-									stroke={theme.colors.textPrimary}
-									strokeWidth="2"
-									strokeLinecap="round"
-								/>
-							</svg>
+							<ArrowIcon height={12} color={theme.colors.textPrimary} />
 						</button>
-						<h1 className="text-2xl font-semibold" style={{ color: theme.colors.textPrimary }}>
+						<h1
+							className="font-bold leading-tight"
+							style={{
+								color: theme.colors.text,
+								fontSize: FONT.SCREENTITLE,
+								margin: 0,
+							}}
+						>
 							Smart Scene
 						</h1>
 					</div>
@@ -1067,7 +1068,7 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 						</button>
 					</div>
 				</div>
-				<p className="text-sm ml-9" style={{ color: theme.colors.textSecondary }}>
+				<p className="text-sm ml-11" style={{ color: theme.colors.textSecondary }}>
 					Easily control multiple devices at once using a single ON/OFF action.{" "}
 					<span
 						className="underline cursor-pointer"
@@ -1080,7 +1081,7 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 			</div>
 
 			{/* ── Scrollable body ── */}
-			<div className="flex-1 overflow-y-auto px-6 pt-4 pb-6">
+			<div className="flex-1 overflow-y-auto  pt-4 pb-6">
 				{/* Scene Name – read-only */}
 				<div className="mb-6 pt-2">
 					<label
@@ -1295,28 +1296,27 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 	return (
 		<div className="flex flex-col h-full">
 			{/* ── Sticky header ── */}
-			<div
-				className="flex-shrink-0 px-6 pt-6 pb-4 border-b"
-				style={{ borderColor: theme.colors.divider1 }}
-			>
+			<div className="flex-shrink-0 pb-4 border-b" style={{ borderColor: theme.colors.divider1 }}>
 				<div className="flex items-center justify-between mb-1">
 					<div className="flex items-center gap-3">
 						<button
 							{...elementProps("SceneList_Back_Button")}
 							onClick={onBack}
-							className="transition-colors"
-							style={{ color: theme.colors.textSecondary }}
+							className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
+							style={{
+								backgroundColor: theme.colors.card1,
+							}}
 						>
-							<svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-								<path
-									d="M19 12H5M12 19l-7-7 7-7"
-									stroke={theme.colors.textPrimary}
-									strokeWidth="2"
-									strokeLinecap="round"
-								/>
-							</svg>
+							<ArrowIcon height={12} color={theme.colors.textPrimary} />
 						</button>
-						<h1 className="text-2xl font-semibold" style={{ color: theme.colors.textPrimary }}>
+						<h1
+							className="font-bold leading-tight"
+							style={{
+								color: theme.colors.text,
+								fontSize: FONT.SCREENTITLE,
+								margin: 0,
+							}}
+						>
 							{isEdit ? "Update Scene" : "Smart Scene Creation"}
 						</h1>
 					</div>
@@ -1345,7 +1345,7 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 						</button>
 					</div>
 				</div>
-				<p className="text-sm ml-9" style={{ color: theme.colors.textSecondary }}>
+				<p className="text-sm ml-12" style={{ color: theme.colors.textSecondary }}>
 					Easily control multiple devices at once using a single ON/OFF action.{" "}
 					<span
 						className="underline cursor-pointer"
@@ -1358,7 +1358,7 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 			</div>
 
 			{/* ── Scrollable body ── */}
-			<div className="flex-1 overflow-y-auto px-6 pt-4 pb-6">
+			<div className="flex-1 overflow-y-auto pt-4 pb-6">
 				{/* Scene Name */}
 				<div className="mb-6 pt-2">
 					<label

@@ -26,6 +26,14 @@ const LedQuietModePanel = ({
 
 	const [ledQuietMode, setLedQuietMode] = useState(false);
 	const [saving, setSaving] = useState(false);
+	const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+	useEffect(() => {
+		const handleResize = () => setIsMobile(window.innerWidth < 768);
+
+		window.addEventListener("resize", handleResize);
+		return () => window.removeEventListener("resize", handleResize);
+	}, []);
 
 	useEffect(() => {
 		console.log("useEffect settingsDetails:", settingsDetails);
@@ -143,37 +151,40 @@ const LedQuietModePanel = ({
 			console.log("handleSave completed");
 		}
 	};
+	const hasChanged = ledQuietMode !== !!settingsDetails?.dev_led_quiet_mode;
 
-	const isSaveDisabled = saving;
+	const isSaveDisabled = saving || !hasChanged;
 
 	return (
 		<div {...elementProps("LedQuietModePanel_Container")} className="space-y-6">
-			<div className="flex items-start justify-between">
-				<div>
-					<h2
-						style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
-						className="text-md font-semibold "
-					>
-						LED Quiet Mode
-					</h2>
-					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
-						Turn off device LEDs for a distraction-free environment.
-					</p>
-				</div>
+			{!isMobile && (
+				<div className="flex items-start justify-between">
+					<div>
+						<h2
+							style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+							className="text-md font-semibold "
+						>
+							LED Quiet Mode
+						</h2>
+						<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
+							Turn off device LEDs for a distraction-free environment.
+						</p>
+					</div>
 
-				<button
-					{...elementProps("LedQuietModePanel_Save_Button")}
-					onClick={handleSave}
-					disabled={isSaveDisabled}
-					className={`px-6 py-2 rounded-full shadow-md transition ${
-						isSaveDisabled
-							? "bg-gray-300 text-gray-500 cursor-not-allowed"
-							: "bg-[#c9a35f] text-white hover:opacity-90"
-					}`}
-				>
-					{saving ? "Saving…" : "Save"}
-				</button>
-			</div>
+					<button
+						{...elementProps("LedQuietModePanel_Save_Button")}
+						onClick={handleSave}
+						disabled={isSaveDisabled}
+						className={`px-6 py-2 rounded-full shadow-md transition ${
+							isSaveDisabled
+								? "bg-gray-300 text-gray-500 cursor-not-allowed"
+								: "bg-[#c9a35f] text-white hover:opacity-90 cursor-pointer"
+						}`}
+					>
+						{saving ? "Saving…" : "Save"}
+					</button>
+				</div>
+			)}
 
 			<div
 				style={{ backgroundColor: theme.colors.card1 }}
@@ -209,6 +220,21 @@ const LedQuietModePanel = ({
 					/>
 				</button>
 			</div>
+			{isMobile && (
+				<div className="sticky bottom-[10px] ">
+					<button
+						onClick={handleSave}
+						disabled={isSaveDisabled}
+						className={`w-full py-3 rounded-full transition ${
+							isSaveDisabled
+								? "bg-gray-300 text-gray-500 cursor-not-allowed"
+								: "bg-[#c9a35f] text-white"
+						}`}
+					>
+						{saving ? "Saving…" : "Save"}
+					</button>
+				</div>
+			)}
 		</div>
 	);
 };

@@ -1,13 +1,14 @@
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Dimensions } from "react-native";
 import React, { useRef, useState } from "react";
-// import { PRIMARY, SECONDARY, width } from "../../../config/theme";
 import { PRIMARY, SECONDARY } from "@packages/shared";
 import TitleImageDesc from "../dialogueBox_Wrapper/titleImageDesc.native";
 import CheckBox from "@react-native-community/checkbox";
 import { elementProps } from "../../helper";
 const { width } = Dimensions.get("window");
+import { useTheme } from "@packages/shared";
 
 const DoubleButInpImgCheckIcon = (props) => {
+	const { theme } = useTheme();
 	const [isDisabled, setIsDisabled] = useState(false);
 	const timeoutRef = useRef(null);
 
@@ -30,7 +31,7 @@ const DoubleButInpImgCheckIcon = (props) => {
 				{...elementProps("DoubleButInpImgCheckIcon_Input")}
 				placeholder={props.placeholder}
 				style={{
-					color: "#000",
+					color: theme.colors.textPrimary,
 					fontFamily: "OpenSans-Regular",
 					width: "90%",
 					borderBottomColor: SECONDARY,
@@ -61,7 +62,7 @@ const DoubleButInpImgCheckIcon = (props) => {
 				/>
 				<Text
 					style={{
-						color: "rgba(0,0,0,0.8)",
+						color: theme.colors.textPrimary,
 						fontFamily: "OpenSans-Regular",
 						marginLeft: "2%",
 					}}
@@ -95,15 +96,16 @@ const DoubleButInpImgCheckIcon = (props) => {
 						style={{
 							borderWidth: 1,
 							alignItems: "center",
-							backgroundColor: "#FFFFFF",
+							backgroundColor: theme.colors.card1,
 							padding: "2%",
 							width: width * 0.3,
 							borderRadius: 25,
+							borderColor: theme.colors.primaryBrand,
 						}}
 					>
 						<Text
 							style={{
-								color: "black",
+								color: theme.colors.primaryBrand,
 								fontFamily: "OpenSans-Regular",
 								fontSize: 18,
 								fontWeight: "normal",
@@ -121,7 +123,7 @@ const DoubleButInpImgCheckIcon = (props) => {
 						disabled={isDisabled}
 						style={{
 							alignItems: "center",
-							backgroundColor: PRIMARY,
+							backgroundColor: theme.colors.primaryBrand,
 							padding: "2%",
 							borderRadius: 25,
 							width: width * 0.3,
@@ -129,7 +131,7 @@ const DoubleButInpImgCheckIcon = (props) => {
 					>
 						<Text
 							style={{
-								color: "white",
+								color: theme.colors.textButton,
 								fontFamily: "OpenSans-Regular",
 								fontSize: 18,
 								fontWeight: "normal",

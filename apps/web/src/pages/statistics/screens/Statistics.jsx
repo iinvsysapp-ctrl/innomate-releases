@@ -1,6 +1,29 @@
 import React, { useState, useEffect, useMemo, useReducer } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { analyticsReducer, ENERGY, filterAPIPayload, filterReducer, getCummulationAPI, getCurrentEpoch, getDayEndEpoch, getDayStartEpoch, getDeviceZone, getExportFile, getIsWaterAPI, getMonthlySessionAPI, getMonthStartEpoch, getUserBasedPayload, groupDataByWeek, nonFilterAPIPayload, setAnalyticsCard, ThunderIcon, WATER, WaterIcon, elementProps } from "@packages/shared";
+import {
+	analyticsReducer,
+	ENERGY,
+	filterAPIPayload,
+	filterReducer,
+	getCummulationAPI,
+	getCurrentEpoch,
+	getDayEndEpoch,
+	getDayStartEpoch,
+	getDeviceZone,
+	getExportFile,
+	getIsWaterAPI,
+	getMonthlySessionAPI,
+	getMonthStartEpoch,
+	getUserBasedPayload,
+	groupDataByWeek,
+	nonFilterAPIPayload,
+	setAnalyticsCard,
+	ThunderIcon,
+	WATER,
+	WaterIcon,
+	elementProps,
+	ArrowIcon,
+} from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import SummaryCard from "../components/summarCard";
 import BarChart from "../components/barChart";
@@ -9,6 +32,10 @@ import ShareUserWorkspace from "../../../components/shareUser/ShareUserWorkspace
 import FilterComponent from "../components/filter";
 import StatisticsTab from "../components/statisticsTab";
 import StatisticsSkeleton from "../components/statistics_skeletonLoader";
+import { FONT } from "../../../config/fontConfig";
+import ContextMenu from "../../../components/common/ContextMenu";
+import ScreenHeader from "../../../components/common/ScreenHeader";
+import useBreakpoint from "../../../hooks/useBreakpoint";
 
 const PRIMARY_COLOR = "#CBAF87";
 
@@ -64,7 +91,7 @@ const InfoModal = ({ visible, onClose }) => {
 	];
 	return (
 		<div
-          {...elementProps("Statistics_Container")}
+			{...elementProps("Statistics_Container")}
 			style={{
 				position: "fixed",
 				inset: 0,
@@ -199,6 +226,8 @@ const Statistics = () => {
 	const updateFilter = (payload) => dispatchFilter({ type: "SET_ALL", payload });
 
 	const handleInfoModel = () => setShowInfo(true);
+	const breakPoint = useBreakpoint();
+	const isDesktop = breakPoint >= 1024;
 
 	const getSessionData = async (
 		endEpoch,
@@ -412,6 +441,23 @@ const Statistics = () => {
 	}, []);
 
 	const txtMute = darkMode ? "#9b9b9b" : "#797979";
+	const Menu = () => (
+		<ContextMenu
+			items={[
+				{
+					label: "Filter Statistics",
+					onClick: () => {
+						setPageType("filter");
+						setShowFilter(true);
+					},
+				},
+				{
+					label: "Download Report",
+					onClick: () => setPageType("export"),
+				},
+			]}
+		/>
+	);
 
 	if (loader) {
 		return <StatisticsSkeleton darkMode={mode == "dark"} />;
@@ -419,91 +465,86 @@ const Statistics = () => {
 	return (
 		<div style={{ minHeight: "100vh", overflowY: "auto", background: theme.colors.background }}>
 			{/* ── Header ── */}
-			<header className="stats-header" style={{ background: theme.colors.background }}>
-				<div className="stats-header-left pt-4">
-					<div className="flex items-center gap-3 mb-1">
-						{pageType !== "stats" && (
-							<button
-								{...elementProps("Statistics_Button3")}
-								onClick={() => {
-									setShowFilter(false);
-									setPageType("stats");
-								}}
-								className="text-stone-500 hover:text-stone-800 transition-colors text-lg"
-								style={{ color: theme.colors.textPrimary }}
-							>
-								←
-							</button>
-						)}
-						<h1 className="stats-title font-semibold" style={{ color: theme.colors.textPrimary }}>
-							{pageType === "filter"
-								? "Filter Statistics"
-								: pageType === "export"
-									? "Download Report"
-									: "Statistics"}
-						</h1>
-					</div>
-					<p
-						className={`stats-subtitle ${pageType !== "stats" ? "ml-8" : ""}`}
-						style={{ color: theme.colors.textSecondary }}
-					>
-						{pageType === "filter"
+			<ScreenHeader
+				title={
+					pageType === "filter"
+						? "Filter Statistics"
+						: pageType === "export"
+							? "Download Report"
+							: "Statistics"
+				}
+				subtitle={
+					isDesktop
+						? pageType === "filter"
 							? "Select a hierarchy level, device, or individual switch to include in the report."
 							: pageType === "export"
 								? "Export analytics data based on hierarchy and time range."
-								: "Monitor performance and analyze key insights across your devices and network."}
-					</p>
-				</div>
+								: "Monitor performance and analyze key insights across your devices and network."
+						: null
+				}
+				onBack={
+					pageType !== "stats"
+						? () => {
+								setShowFilter(false);
+								setPageType("stats");
+							}
+						: undefined
+				}
+				rightSlot={
+					isDesktop ? (
+						<div className="stats-header-actions">
+							<button
+								{...elementProps("Statistics_Button4")}
+								onClick={() => {
+									setShowFilter((f) => !f);
+									setPageType("filter");
+								}}
+								className="stats-btn-filter"
+								style={{
+									display: "flex",
+									alignItems: "center",
+									gap: 6,
+									borderRadius: 36,
+									border: `1px solid ${theme.colors.primaryBrand}`,
+									color: txtMute,
+									fontSize: 13,
+									fontWeight: 500,
+									cursor: "pointer",
+									backgroundColor: "transparent",
+								}}
+							>
+								<FilterIcon color={theme.colors.primaryBrand} />
+								<span className="stats-btn-filter-label" style={{ color: theme.colors.primaryBrand }}>
+									Filter
+								</span>
+							</button>
 
-				<div className="stats-header-actions">
-					<button
-						{...elementProps("Statistics_Button4")}
-						onClick={() => {
-							setShowFilter((f) => !f);
-							setPageType("filter");
-						}}
-						className="stats-btn-filter"
-						style={{
-							display: "flex",
-							alignItems: "center",
-							gap: 6,
-							borderRadius: 36,
-							border: `1px solid ${theme.colors.primaryBrand}`,
-							color: txtMute,
-							fontSize: 13,
-							fontWeight: 500,
-							cursor: "pointer",
-							backgroundColor: "transparent",
-						}}
-					>
-						<FilterIcon color={theme.colors.primaryBrand} />
-						<span className="stats-btn-filter-label" style={{ color: theme.colors.primaryBrand }}>
-							Filter
-						</span>
-					</button>
-
-					<button
-						{...elementProps("Statistics_Button5")}
-						onClick={() => setPageType("export")}
-						className="stats-btn-download"
-						style={{
-							display: "flex",
-							alignItems: "center",
-							gap: 6,
-							borderRadius: 36,
-							backgroundColor: theme.colors.primaryBrand,
-							color: "#fff",
-							border: "none",
-							fontSize: 13,
-							fontWeight: 600,
-							cursor: "pointer",
-						}}
-					>
-						<DownloadIcon />
-						<span className="stats-btn-download-label">Download</span>
-					</button>
-				</div>
-			</header>
+							<button
+								{...elementProps("Statistics_Button5")}
+								onClick={() => setPageType("export")}
+								className="stats-btn-download"
+								style={{
+									display: "flex",
+									alignItems: "center",
+									gap: 6,
+									borderRadius: 36,
+									backgroundColor: theme.colors.primaryBrand,
+									color: "#fff",
+									border: "none",
+									fontSize: 13,
+									fontWeight: 600,
+									cursor: "pointer",
+								}}
+							>
+								<DownloadIcon />
+								<span className="stats-btn-download-label">Download</span>
+							</button>
+						</div>
+					) : (
+						<Menu />
+					)
+				}
+			/>
 
 			{/* ── Breadcrumb ── */}
 			{filterState.breadcrumb.length > 0 && pageType === "stats" && (
@@ -546,7 +587,7 @@ const Statistics = () => {
 			)}
 
 			{/* ── Main Content ── */}
-			<main className="stats-main">
+			<main className="pt-4">
 				{pageType === "filter" ? (
 					<FilterComponent
 						onClose={() => setShowFilter(false)}
@@ -646,7 +687,7 @@ const Statistics = () => {
 					align-items: flex-start;
 					justify-content: space-between;
 					gap: 12px;
-					padding: 12px 24px;
+					{/* padding: 12px 24px; */}
 					flex-wrap: wrap;
 				}
 				.stats-header-left {

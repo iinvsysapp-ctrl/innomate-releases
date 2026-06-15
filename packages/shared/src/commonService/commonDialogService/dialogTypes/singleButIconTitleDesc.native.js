@@ -2,15 +2,18 @@ import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import React from "react";
 import TitleDescription from "../dialogueBox_Wrapper/titleDescription.native";
 import { elementProps } from "../../helper";
+import { useTheme } from "@packages/shared";
+import { BORDER_RADIUS } from "@innomate/theme/base/spacing";
 
 const SingleButTitleDesc = (props) => {
+	const { theme } = useTheme();
 	return (
 		<>
 			<TitleDescription Title={props.title} Description={props.desc} />
 
 			<View style={styles.iconGroup}>
 				{props.icon}
-				<Text style={{ marginLeft: "2%", color: "black" }}>{props.iconText}</Text>
+				<Text style={{ marginLeft: "2%", color: theme.colors.textPrimary }}>{props.iconText}</Text>
 			</View>
 			<View
 				style={{
@@ -26,21 +29,23 @@ const SingleButTitleDesc = (props) => {
 					{...elementProps("SingleButIconTitleDesc_Button")}
 					onPress={props.submit_dismissModal}
 					style={{
-						borderWidth: 1,
 						alignItems: "center",
-						backgroundColor: "#FFFFFF",
+						justifyContent: "center",
+						backgroundColor: theme.colors.primaryBrand,
 						padding: "2%",
-						width: 125,
+
+						width: 130,
 						borderRadius: 25,
 					}}
 				>
 					<Text
 						style={{
-							color: "black",
+							color: theme.colors.textButton,
+							backgroundColor: theme.colors.primaryBrand,
 							fontFamily: "OpenSans-Regular",
 							fontSize: 18,
 							fontWeight: "normal",
-							top: 2,
+							textAlign: "center",
 						}}
 					>
 						Cancel

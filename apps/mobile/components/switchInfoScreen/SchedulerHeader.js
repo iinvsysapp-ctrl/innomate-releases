@@ -1,6 +1,5 @@
 import { Text, TouchableOpacity, View } from "react-native";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
-import { elementProps } from "@packages/shared";
 
 const ScheduleHeader = ({
 	isMySchedule,
@@ -17,7 +16,6 @@ const ScheduleHeader = ({
 			flexDirection: "row",
 			justifyContent: "space-between",
 			alignItems: "center",
-			paddingHorizontal: wpFromPx(16),
 			marginBottom: hpFromPx(10),
 		}}
 	>

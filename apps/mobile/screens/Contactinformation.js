@@ -22,13 +22,11 @@ import {
 	createPayload,
 	AUTH_SUB_URL,
 } from "@repo/auth";
-import {
-	apiService, saveConsole, setProfileInfo,
-	elementProps
-} from "@packages/shared";
+import { apiService, saveConsole, setProfileInfo, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { checkAndRequestPermission } from "../helper/permission_helper";
+import HeaderComponent from "../components/header_component";
 
 const Contactinformation = ({ navigation }) => {
 	const dispatch = useDispatch();
@@ -207,11 +205,11 @@ const Contactinformation = ({ navigation }) => {
 	// ─── Render ─────────────────────────────────────────────────────────────────
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
-			<BackIcon_Component
+			<HeaderComponent
 				title="Contact Information"
-				onPressFunc={() => navigation.pop()}
+				navigation={navigation}
 				theme={theme}
-				{...elementProps("Profile_BackButton")}
+				{...elementProps("ContactInformation_Header")}
 			/>
 
 			<ScrollView
