@@ -15,8 +15,14 @@ import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { useTheme } from "@innomate/theme";
 import EvilIcons from "react-native-vector-icons/EvilIcons";
 import ConfirmationModal from "../components/model/ConfirmationModal";
-import { apiService, storage, saveConsole, elementProps } from "@packages/shared";
 import HeaderComponent from "../components/header_component";
+import {
+	apiService,
+	storage,
+	saveConsole,
+	elementProps,
+	NetworkErrorScreen,
+} from "@packages/shared";
 
 // ── Platform flag → label & icon ─────────────────────────────────────────────
 const PLATFORM_MAP = {
@@ -60,9 +66,11 @@ const ActiveSessions = ({ navigation }) => {
 	const [loading, setLoading] = useState(true);
 	const [removing, setRemoving] = useState(false);
 	const [showConfirmation, setShowConfirmation] = useState(false);
+	const [networkError, setNetworkError] = useState(null);
 
 	// ── Fetch sessions + current session id from storage ─────────────────────
 	const getSessions = async () => {
+		setNetworkError(null);
 		setLoading(true);
 		try {
 			const [storedSessionId, payload] = await Promise.all([
@@ -73,11 +81,13 @@ const ActiveSessions = ({ navigation }) => {
 			setCurrentSessionId(storedSessionId);
 
 			const response = await apiService(payload);
+			if (!response) throw new Error("Network error");
 			if (response?.status >= 200 && response?.status < 300) {
 				setSessions(response.data?.sessions ?? []);
 			}
 		} catch (err) {
 			saveConsole("Failed to fetch sessions:", err);
+			setNetworkError(err instanceof Error ? err : new Error("Network error"));
 		} finally {
 			setLoading(false);
 		}
@@ -239,6 +249,14 @@ const ActiveSessions = ({ navigation }) => {
 
 			{loading ? (
 				<ActivityIndicator style={{ marginTop: 40 }} color={theme.colors.text} />
+			) : networkError ? (
+				<NetworkErrorScreen
+					loading={false}
+					error={networkError}
+					onRetry={getSessions}
+					theme={theme}
+					style={{ flex: 1 }}
+				/>
 			) : (
 				<ScrollView style={styles.content}>
 					{isEditMode && (

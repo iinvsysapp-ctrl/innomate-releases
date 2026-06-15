@@ -1536,6 +1536,7 @@ export const dimmer_fan_control_feature_decode = async (data, set_query) => {
 		store["current_level"] = data[1];
 		store["app_id"] = data[2];
 		store["percent_type"] = data[3];
+		store["qry_not"] = data[4];
 	}
 
 	return store;
@@ -1741,5 +1742,13 @@ export const periodic_notify_set_msg_decode = async (data, set_query) => {
 	}
 
 	console.log("periodic_notify_set_msg_decode ~ store:", store);
+	return store;
+};
+
+export const device_log_msg = async (data) => {
+	var store = {};
+	var len = await mergeBit(data[1], data[0], 8);
+	store["msg_log_buf_len"] = len;
+	store["msg_log_buf"] = await bin2String(data.slice(1, len + 1));
 	return store;
 };

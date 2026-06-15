@@ -26,6 +26,7 @@ import {
 	getStatisticsFilterData,
 	setStatisticsFilterData,
 	getDeviceTimeZone,
+	NetworkErrorScreen,
 } from "@packages/shared";
 import { rfFromPx, wpFromPx } from "../config/responsiveConvert";
 import NoDeviceComponent from "./Components/noDeviceComponent";
@@ -60,6 +61,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 	const user_id = useSelector((state) => state.user_state.user_id);
 	const Dispatch = useDispatch();
 	const [loader, setLoader] = useState(false);
+	const [error, setError] = useState(null);
 	const [selectedMonthEpoch, setSelectedMonthEpoch] = useState(0);
 	const [oldestDeviceTime, setOldestDeviceTime] = useState({});
 
@@ -117,18 +119,22 @@ const AnalyticsMain = ({ navigation, route }) => {
 			setLoader(false);
 			return;
 		}
+		try {
+			const responseData = await getCummulationAPI(payloadData);
 
-		const responseData = await getCummulationAPI(payloadData);
-		if (!responseData) return;
+			const merged = summaryCards.map((item) => {
+				const match = responseData;
+				return match
+					? { ...item, value: match.value, unit: match.unit, magnitude: match.magnitude }
+					: item;
+			});
 
-		const merged = summaryCards.map((item) => {
-			const match = responseData;
-			return match
-				? { ...item, value: match.value, unit: match.unit, magnitude: match.magnitude }
-				: item;
-		});
-
-		updateAnalytics({ summaryCards: merged, pairedDevice: "" });
+			updateAnalytics({ summaryCards: merged, pairedDevice: "" });
+		} catch (err) {
+			setError(err);
+		} finally {
+			setLoader(false);
+		}
 		await getSessionData(
 			endEpoch,
 			type,
@@ -178,7 +184,10 @@ const AnalyticsMain = ({ navigation, route }) => {
 		}
 
 		const responseData = await getMonthlySessionAPI(sessionData);
-		if (!responseData) return;
+		if (!responseData) {
+			setError(new Error("Network error"));
+			return;
+		}
 
 		const result = groupDataByWeek(responseData, type, deviceRegion);
 		const tabKeys = Object.keys(result);
@@ -215,11 +224,18 @@ const AnalyticsMain = ({ navigation, route }) => {
 	};
 
 	const fetchData = async (summaryCards) => {
-		const currentEpoch = getCurrentEpoch();
-		setSelectedMonthEpoch(currentEpoch);
-		const oldestDeviceTimeZone = await getDeviceZone(getUserBasedPayload());
-		setOldestDeviceTime(oldestDeviceTimeZone);
-		proccessData(currentEpoch, oldestDeviceTimeZone, summaryCards);
+		setLoader(true);
+		setError(null);
+		try {
+			const currentEpoch = getCurrentEpoch();
+			setSelectedMonthEpoch(currentEpoch);
+			const oldestDeviceTimeZone = await getDeviceZone(getUserBasedPayload());
+			setOldestDeviceTime(oldestDeviceTimeZone);
+			proccessData(currentEpoch, oldestDeviceTimeZone, summaryCards);
+		} catch (err) {
+			setError(err);
+			setLoader(false);
+		}
 	};
 
 	const getStatisticsType = async () => {
@@ -231,6 +247,24 @@ const AnalyticsMain = ({ navigation, route }) => {
 		return cards;
 	};
 
+	const init = async () => {
+		setError(null);
+		setLoader(true);
+		try {
+			let filterData = getStatisticsFilterData();
+			const cards = await getStatisticsType();
+			if (filterData) {
+				handleFilter(filterData, cards);
+			} else {
+				await fetchData(cards);
+			}
+		} catch (err) {
+			setError(err);
+		} finally {
+			setLoader(false);
+		}
+	};
+
 	const handleMonthFunc = (endEpoch) => {
 		setLoader(true);
 		proccessData(endEpoch, oldestDeviceTime, analyticsState.summaryCards);
@@ -238,16 +272,6 @@ const AnalyticsMain = ({ navigation, route }) => {
 
 	useFocusEffect(
 		useCallback(() => {
-			setLoader(true);
-			const init = async () => {
-				let filterData = getStatisticsFilterData();
-				const cards = await getStatisticsType();
-				if (filterData) {
-					handleFilter(filterData, cards);
-				} else {
-					await fetchData(cards);
-				}
-			};
 			init();
 		}, [analytics_card_update?.cardData]),
 	);
@@ -330,6 +354,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 						title={"Statistics"}
 						menuIcon={KebabMenuIcon}
 						menuItems={MenuList}
+						error={error}
 					/>
 				</View>
 				<SkeletonLoader type="analytics" />
@@ -354,6 +379,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 					title={"Statistics"}
 					menuIcon={KebabMenuIcon}
 					menuItems={MenuList}
+					error={error}
 				/>
 			</View>
 
@@ -397,83 +423,93 @@ const AnalyticsMain = ({ navigation, route }) => {
 							</TouchableOpacity>
 						)}
 					</View>
-
-					<View style={[styles.section, { marginBottom: 12 }]}>
-						<View style={[styles.usageTabContainer, { backgroundColor: theme.colors.card1 }]}>
-							{analyticsState.summaryCards.map((card) => {
-								const isActive = (analytics_card_update?.cardData || ENERGY) == card.key;
-								return (
-									<TouchableOpacity
-										{...elementProps("AnalyticsMain_Button6")}
-										key={card.key}
-										onPress={() => {
-											Dispatch(setAnalyticsCard({ cardData: card.key }));
-										}}
-										style={[
-											styles.usageTab,
-											isActive && [styles.usageTabActive, { backgroundColor: theme.colors.primaryBrand }],
-											{ borderRadius: theme.buttons.inputsField.radius },
-										]}
-										activeOpacity={0.8}
-									>
-										{card.key == ENERGY ? (
-											<ThunderIcon color={isActive ? "#FFFFFF" : theme.colors.primaryBrand} />
-										) : (
-											<WaterIcon color={isActive ? "#FFFFFF" : theme.colors.primaryBrand} />
-										)}
-										<Text
-											style={[
-												styles.usageTabText,
-												{ color: theme.colors.textSecondary },
-												isActive && styles.usageTabTextActive,
-											]}
-										>
-											{card.key == ENERGY ? "Energy Used" : "Water Used"}
-										</Text>
-									</TouchableOpacity>
-								);
-							})}
-						</View>
-					</View>
-					<AppScrollView
-						{...elementProps("AnalyticsMain_ScrollView")}
+					<NetworkErrorScreen
+						loading={loader}
+						error={error}
+						onRetry={init}
+						theme={theme}
 						style={{ flex: 1 }}
-						showsVerticalScrollIndicator={false}
-						contentContainerStyle={{ paddingBottom: 32 }}
 					>
-						<View style={[styles.section, { marginBottom: 10 }]}>
-							<SummaryCards
-								cards={analyticsState.summaryCards}
-								onClick={handleRefresh}
-								onMonthChangeFunc={handleMonthFunc}
-								onMonthChange={setSelectedMonthEpoch}
-								selectedMonthEpoch={selectedMonthEpoch}
-								cardData={analytics_card_update?.cardData}
-								deviceRegion={oldestDeviceTime}
-								onTabChange={(e) => {
-									Dispatch(setAnalyticsCard({ cardData: e }));
-								}}
-								theme={theme}
-							/>
+						<View style={[styles.section, { marginBottom: 12 }]}>
+							<View style={[styles.usageTabContainer, { backgroundColor: theme.colors.card1 }]}>
+								{analyticsState.summaryCards.map((card) => {
+									const isActive = (analytics_card_update?.cardData || ENERGY) == card.key;
+									return (
+										<TouchableOpacity
+											{...elementProps("AnalyticsMain_Button6")}
+											key={card.key}
+											onPress={() => {
+												Dispatch(setAnalyticsCard({ cardData: card.key }));
+											}}
+											style={[
+												styles.usageTab,
+												isActive && [
+													styles.usageTabActive,
+													{ backgroundColor: theme.colors.primaryBrand },
+												],
+												{ borderRadius: theme.buttons.inputsField.radius },
+											]}
+											activeOpacity={0.8}
+										>
+											{card.key == ENERGY ? (
+												<ThunderIcon color={isActive ? "#FFFFFF" : theme.colors.primaryBrand} />
+											) : (
+												<WaterIcon color={isActive ? "#FFFFFF" : theme.colors.primaryBrand} />
+											)}
+											<Text
+												style={[
+													styles.usageTabText,
+													{ color: theme.colors.textSecondary },
+													isActive && styles.usageTabTextActive,
+												]}
+											>
+												{card.key == ENERGY ? "Energy Used" : "Water Used"}
+											</Text>
+										</TouchableOpacity>
+									);
+								})}
+							</View>
 						</View>
-
-						<ChartTabs
-							tabLabels={analyticsState.tabLabels}
-							selectedTab={analyticsState.selectedTab}
-							onTabChange={(e) => updateAnalytics({ selectedTab: e })}
-							theme={theme}
-						/>
-
-						<View style={styles.section}>
-							<View style={[styles.chartCard, { backgroundColor: theme.colors.card1 }]}>
-								<BarChart
-									data={chart}
-									selectedUsageTab={analyticsState.selectedUsageTab}
+						<AppScrollView
+							{...elementProps("AnalyticsMain_ScrollView")}
+							style={{ flex: 1 }}
+							showsVerticalScrollIndicator={false}
+							contentContainerStyle={{ paddingBottom: 32 }}
+						>
+							<View style={[styles.section, { marginBottom: 10 }]}>
+								<SummaryCards
+									cards={analyticsState.summaryCards}
+									onClick={handleRefresh}
+									onMonthChangeFunc={handleMonthFunc}
+									onMonthChange={setSelectedMonthEpoch}
+									selectedMonthEpoch={selectedMonthEpoch}
+									cardData={analytics_card_update?.cardData}
+									deviceRegion={oldestDeviceTime}
+									onTabChange={(e) => {
+										Dispatch(setAnalyticsCard({ cardData: e }));
+									}}
 									theme={theme}
 								/>
 							</View>
-						</View>
-					</AppScrollView>
+
+							<ChartTabs
+								tabLabels={analyticsState.tabLabels}
+								selectedTab={analyticsState.selectedTab}
+								onTabChange={(e) => updateAnalytics({ selectedTab: e })}
+								theme={theme}
+							/>
+
+							<View style={styles.section}>
+								<View style={[styles.chartCard, { backgroundColor: theme.colors.card1 }]}>
+									<BarChart
+										data={chart}
+										selectedUsageTab={analyticsState.selectedUsageTab}
+										theme={theme}
+									/>
+								</View>
+							</View>
+						</AppScrollView>
+					</NetworkErrorScreen>
 				</>
 			)}
 		</View>

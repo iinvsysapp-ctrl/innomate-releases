@@ -5,7 +5,6 @@ import { FONT_FAMILY_BOLD } from "../config/theme";
 import MenuIconSVG from "../assets/Svg/MenuIconSVG";
 import { rfFromPx } from "../config/responsiveConvert";
 import { ArrowIcon, useTheme, elementProps } from "@packages/shared";
-import { certStorageURL } from "../constants";
 
 const HeaderComponent = ({
 	navigation,
@@ -17,6 +16,10 @@ const HeaderComponent = ({
 	menuAvailable = true,
 	menuItems = [],
 	showBack = true,
+	error = null,
+	onClickMenu = () => {
+		return false;
+	},
 }) => {
 	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
@@ -30,6 +33,10 @@ const HeaderComponent = ({
 
 	const openMenu = () => {
 		if (!menuIconRef.current) return;
+
+		if (onClickMenu?.()) {
+			return;
+		}
 
 		menuIconRef.current.measureInWindow((x, y, width, height) => {
 			setMenuPos({
@@ -115,23 +122,26 @@ const HeaderComponent = ({
 				</View>
 
 				{/* RIGHT — Menu */}
-				<View style={styles.right}>
-					{menuAvailable && menuItems.length > 0 && (
-						<TouchableOpacity
-							{...elementProps("HeaderComponent_OpenMenu_Button")}
-							ref={menuIconRef}
-							onPress={openMenu}
-							hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-						>
-							{menuIcon ? (
-								<MenuIconComponent color={theme.colors.text} />
-							) : (
-								<MenuIconSVG color={theme.colors.text} />
-							)}
-						</TouchableOpacity>
-					)}
-					{Component ? <Component /> : null}
-				</View>
+
+				{error == null && (
+					<View style={styles.right}>
+						{menuAvailable && menuItems.length > 0 && (
+							<TouchableOpacity
+								{...elementProps("HeaderComponent_OpenMenu_Button")}
+								ref={menuIconRef}
+								onPress={openMenu}
+								hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+							>
+								{menuIcon ? (
+									<MenuIconComponent color={theme.colors.text} />
+								) : (
+									<MenuIconSVG color={theme.colors.text} />
+								)}
+							</TouchableOpacity>
+						)}
+						{Component ? <Component /> : null}
+					</View>
+				)}
 			</View>
 
 			{/* ── Global Menu Modal ───────────────────────────── */}

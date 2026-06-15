@@ -4,6 +4,7 @@ import {
 	elementProps,
 	InfoRoundIcon,
 	toastShow,
+	NetworkErrorScreen,
 	CircleCancelIcon,
 } from "@packages/shared";
 import DeviceGrid from "../../components/common/device_grid/DeviceGrid";
@@ -21,15 +22,24 @@ const LinkDevice = () => {
 	const [showSidebar, setShowSidebar] = useState(false);
 	const [hierarchyLevel, setHierarchyLevel] = useState([]);
 	const [relocateHierarchy, setRelocateHierarchy] = useState([]);
+	const [networkError, setNetworkError] = useState(null);
 	const { theme } = useTheme();
 
+	const runInitialFetch = () => {
+		setNetworkError(null);
+		Promise.all([getHierarchyLevel(), getAllUnlinkedDeviceList(page)]).catch((err) => {
+			setNetworkError(err instanceof Error ? err : new Error("Network error"));
+		});
+	};
+
 	useEffect(() => {
-		getHierarchyLevel();
-		getAllUnlinkedDeviceList(page);
+		runInitialFetch();
 	}, []);
 
 	useEffect(() => {
-		getAllUnlinkedDeviceList(page);
+		getAllUnlinkedDeviceList(page).catch((err) => {
+			setNetworkError(err instanceof Error ? err : new Error("Network error"));
+		});
 	}, [page]);
 
 	const selectedCount = selectedDevices.length;
@@ -37,6 +47,7 @@ const LinkDevice = () => {
 	const getHierarchyLevel = async () => {
 		const payload = { method: "get", url: "users/get-hierarchy-level", data: "" };
 		const response = await apiService(payload);
+		if (!response) throw new Error("Network error");
 		if (response?.status >= 200 && response?.status <= 299) {
 			setHierarchyLevel(response?.data?.hierarchy_level || []);
 		}
@@ -49,6 +60,7 @@ const LinkDevice = () => {
 			data: "",
 		};
 		const response = await apiService(payload);
+		if (!response) throw new Error("Network error");
 		if (response?.status >= 200 && response?.status <= 299) {
 			setDevices(response.data.data.devices);
 			setTotalPages(response.data?.data?.total_pages || 1);
@@ -308,7 +320,17 @@ const LinkDevice = () => {
 				/>
 			</div>
 
-			{devices.length > 0 ? (
+			{networkError ? (
+				<div style={{ flex: 1, position: "relative", minHeight: 0 }}>
+					<NetworkErrorScreen
+						loading={false}
+						error={networkError}
+						onRetry={runInitialFetch}
+						theme={theme}
+						style={{ position: "absolute", inset: 0 }}
+					/>
+				</div>
+			) : devices.length > 0 ? (
 				<>
 					<DeviceGrid
 						devices={devices}

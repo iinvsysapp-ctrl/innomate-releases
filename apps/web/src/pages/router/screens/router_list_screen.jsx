@@ -1,4 +1,4 @@
-import { appEventEmitter, elementProps, getDevicesByRouter, getRouterList, getUserBasedPayload, handleProceedModify, hasEmoji, processAndSendDeviceData, toastError, updateRouterStatus, useTheme, wifi_config_encode } from "@packages/shared";
+import { appEventEmitter, elementProps, getDevicesByRouter, getRouterList, getUserBasedPayload, handleProceedModify, hasEmoji, NetworkErrorScreen, processAndSendDeviceData, toastError, updateRouterStatus, useTheme, wifi_config_encode } from "@packages/shared";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useSelector } from "react-redux";
 
@@ -1118,6 +1118,7 @@ export default function RouterList_Screen() {
 	const [submitting, setSubmitting] = useState(false);
 	const [summaryData, setSummaryData] = useState(null);
 	const [formData, setFormData] = useState({ ssid: "", password: "" });
+	const [networkError, setNetworkError] = useState(null);
 
 	const noDeviceConnectStatus = useRef(null);
 	const noDeviceConnectTimeout = useRef(null);
@@ -1198,25 +1199,34 @@ export default function RouterList_Screen() {
 	}, []);
 
 	const fetchRouterList = () => {
-		getRouterList(getUserBasedPayload()).then((res) => {
-			setRouters(res || []);
-			if (res?.length) {
-				const router_ssid = res[0].router_ssid;
-				setSelectedRouter(router_ssid);
-				setLoadingDevices((p) => ({ ...p, [router_ssid]: true }));
-				getDevicesByRouter([{ router_ssid }], getUserBasedPayload()).then((data) => {
-					const map = {};
-					data.forEach((d) => {
-						map[d.router_ssid] = d.dev_list;
+		setNetworkError(null);
+		setLoading(true);
+		getRouterList(getUserBasedPayload())
+			.then((res) => {
+				if (!res) throw new Error("Network error");
+				setRouters(res || []);
+				if (res?.length) {
+					const router_ssid = res[0].router_ssid;
+					setSelectedRouter(router_ssid);
+					setLoadingDevices((p) => ({ ...p, [router_ssid]: true }));
+					return getDevicesByRouter([{ router_ssid }], getUserBasedPayload()).then((data) => {
+						if (!data) throw new Error("Network error");
+						const map = {};
+						data.forEach((d) => {
+							map[d.router_ssid] = d.dev_list;
+						});
+						setDeviceMap(map);
+						setLoadingDevices((p) => ({ ...p, [router_ssid]: false }));
+						setLoading(false);
 					});
-					setDeviceMap(map);
-					setLoadingDevices((p) => ({ ...p, [router_ssid]: false }));
+				} else {
 					setLoading(false);
-				});
-			} else {
+				}
+			})
+			.catch((err) => {
+				setNetworkError(err instanceof Error ? err : new Error("Network error"));
 				setLoading(false);
-			}
-		});
+			});
 	};
 
 	// ── Mount: subscribe to event emitter + load routers ─────────────────────
@@ -1439,6 +1449,20 @@ export default function RouterList_Screen() {
 	};
 
 	// ── Early returns ─────────────────────────────────────────────────────────
+	if (networkError) {
+		return (
+			<div style={{ height: "100%", width: "100%", background: theme.colors.background }}>
+				<NetworkErrorScreen
+					loading={false}
+					error={networkError}
+					onRetry={fetchRouterList}
+					theme={theme}
+					style={{ height: "100%", width: "100%" }}
+				/>
+			</div>
+		);
+	}
+
 	if (loading) {
 		return (
 			<div style={{ ...S.loadingContainer, background: theme.colors.background }}>

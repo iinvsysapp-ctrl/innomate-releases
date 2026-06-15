@@ -13,6 +13,7 @@ import {
 	getUserBasedPayload,
 	useTheme,
 	elementProps,
+	NetworkErrorScreen,
 } from "@packages/shared";
 import HeaderComponent from "../../components/header_component";
 import ButtonComponent from "../../components/btn_Component";
@@ -25,11 +26,13 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 
 	const [allDeviceList, setAllDeviceList] = useState([]);
 	const [loader, setLoader] = useState(false);
+	const [networkError, setNetworkError] = useState(null);
 
 	const [show, setShow] = useState({ routerSelectAll: false });
 
-	useLayoutEffect(() => {
-		if (screen == "routList" && selectedDevice.length == 0) {
+	const fetchDevices = () => {
+		try {
+			setNetworkError(null);
 			setLoader(true);
 			const payloadData = [
 				{
@@ -39,12 +42,23 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 			];
 			getDevicesByRouter(payloadData, getUserBasedPayload())
 				.then((res) => {
+					if (!res) throw new Error("Network error");
 					setAllDeviceList(res[0]?.dev_list);
 					setLoader(false);
 				})
 				.catch((err) => {
+					setNetworkError(err instanceof Error ? err : new Error("Network error"));
 					setLoader(false);
 				});
+		} catch (e) {
+			setNetworkError(e instanceof Error ? e : new Error("Network error"));
+			setLoader(false);
+		}
+	};
+
+	useLayoutEffect(() => {
+		if (screen == "routList" && selectedDevice.length == 0) {
+			fetchDevices();
 		} else {
 			if (routerDetails?.selectAllFlag) {
 				setShow((prev) => {
@@ -164,6 +178,7 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 				{...elementProps("DeviceByRouterScreen_BackIcon")}
 			/>
 			{loader && <SkeletonLoader type="skeletonlist" />}
+
 			<View
 				style={{
 					paddingHorizontal: isTablet ? TAB_SCREEN_PADDING : wpFromPx(MOBILE_SCREEN_PADDING),

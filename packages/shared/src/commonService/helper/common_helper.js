@@ -6,9 +6,13 @@ import { saveConsole } from "../applicationLog";
 import {
 	CONSOLE_MODE,
 	DEFAULT_LIGHT_DIMMER,
+	DEVICE_TYPE,
+	ENERGY_ID_PARAM,
 	LIGHT_DIMMER,
 	LOG_TYPE,
 	MODULE_NUMBER,
+	SWITCH_TYPE,
+	THREEPHASE_ENRGY_ID_PARAM,
 } from "../commonConfiguration/commonConstants";
 import { DialogService } from "../commonDialogService";
 import {
@@ -18,7 +22,6 @@ import {
 	getSettingsInfo,
 	getSwitchesDetails_Temp,
 	setAllDevicesList,
-	setQueryDimmerControlValue,
 	setSwitchesDetails_Temp,
 	setTempPanel_Info,
 	setThermoSettingsPayload,
@@ -48,6 +51,7 @@ import {
 	queryThermoSettings,
 	offline_msg_info_json,
 	panelSetMsg,
+	queryPeriodic,
 } from "./functionJson";
 
 var LoaderSettimeoutObject = {};
@@ -261,45 +265,19 @@ const Periodic_SetMsg = async (panel_info, serial_no, productId) => {
 		saveConsole("ERROR IN SENDING MSG 49", JSON.stringify(e), "", "");
 	}
 };
+
 const dimerControlUpdateFromDevice = (data) => {
-	// const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
-	// const settings_Switches = { ...prevSettingInfo?.settings_Switches };
+	saveConsole("dimmer control update from device", JSON.stringify(data));
+	let associative_devices = getAllDeviceList() || [];
 
-	// const serialNo = data.serial_no;
-	// const relayId = String(data.rly_id); // ensure same type
-
-	// if (!settings_Switches?.[serialNo]) return;
-
-	// settings_Switches[serialNo] = {
-	// 	...settings_Switches[serialNo],
-	// 	switches: settings_Switches[serialNo]?.switches.map((switchItem) =>
-	// 		switchItem.switch_id == relayId && switchItem?.is_dimmer_supported
-	// 			? {
-	// 					...switchItem,
-	// 					current_level: data?.current_level,
-	// 			  }
-	// 			: switchItem,
-	// 	),
-	// };
-
-	// store.dispatch(settingInfoUpdate(settings_Switches));
-	// setQueryDimmerControlValue(data);
-
-	// const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
-	// const settings_Switches = { ...prevSettingInfo?.settings_Switches };
-
-	const serialNo = data.serial_no;
-	const relayId = String(data.rly_id); // ensure same type
-
-	// const prevDevice = settings_Switches?.[serialNo];
-	// if (!prevDevice) return;
+	let index = associative_devices?.findIndex(
+		(asso_device) => asso_device?.serial_no == data?.serial_no,
+	);
+	const serialNo = data?.serial_no;
+	const relayId = String(data?.rly_id);
 	const deviceDetails_editedData = {
 		current_level: data?.current_level,
 	};
-
-	// const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
-	// 	sw.switch_id == relayId ? { ...sw, ...deviceDetails_editedData } : sw,
-	// );
 
 	let updateData = {
 		serial_no: serialNo,
@@ -307,8 +285,20 @@ const dimerControlUpdateFromDevice = (data) => {
 		settings: { ...deviceDetails_editedData },
 	};
 
-	store.dispatch(updateDeviceSettings(updateData));
-	setQueryDimmerControlValue(data);
+	if (associative_devices[index]?.app_id != data?.app_id) {
+		store.dispatch(updateDeviceSettings(updateData));
+	}
+	if (data?.qry_not == 0) {
+		apiService({
+			url: "users/dimmer_controller_update",
+			data: {
+				device_id: associative_devices[index]?.device_Id,
+				switch_id: relayId,
+				is_dimmer_supported: true,
+				current_level: data?.current_level,
+			},
+		});
+	}
 };
 
 /**
@@ -339,35 +329,6 @@ const PanelInfoUpdate = async (panelDetails) => {
 		appEventEmitter.emit("panel_info", panelDetails);
 		setTempPanel_Info(panelDetails);
 
-		if (pairedSerialNo?.hardware_type == "9") {
-			const { frame, data, trancact } = await queryThermoSettings();
-			const isReactNative =
-				typeof navigator !== "undefined" && navigator.product === "ReactNative";
-			if (isReactNative) {
-				appEventEmitter.emit(
-					"SendBLEMessage",
-					frame,
-					panelDetails?.serialNo,
-					undefined,
-					undefined,
-					undefined,
-					84,
-					trancact,
-					data,
-				);
-			} else {
-				sendSocketIOMessage(
-					frame,
-					panelDetails?.serialNo,
-					undefined,
-					undefined,
-					undefined,
-					84,
-					trancact,
-					data,
-				);
-			}
-		}
 		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, pairedSerialNo?.hardware_type);
 	}
 
@@ -1248,6 +1209,55 @@ const offline_index_sync_wait1 = async (data1) => {
 	}
 };
 
+/**
+ * Filters switch types based on required switch type(s)
+ * @param {Array} allSwitches - All available switch type objects
+ * @param {string|string[]|null|undefined} requiredSwitchType - Single or multiple switch types to filter by
+ * @returns {Array} - Filtered array with matched switches or all switches if no match
+ */
+const getFilteredSwitchType = (allSwitches = [], requiredTypes) => {
+	if (!Array.isArray(allSwitches) || !allSwitches.length) return [];
+	if (!requiredTypes?.length) return allSwitches;
+
+	const typeSet = new Set(requiredTypes);
+	const matched = allSwitches.filter(({ switch_type }) => typeSet.has(switch_type));
+
+	return matched.length ? matched : allSwitches;
+};
+
+const SWITCH_TYPE_MAP = {
+	[DEVICE_TYPE.DIMMER]: [SWITCH_TYPE.LIGHT_DIMMER, SWITCH_TYPE.FAN_CONTROL],
+	[DEVICE_TYPE.SMAMP_MAX]: [SWITCH_TYPE.SMAMPMAX],
+	[DEVICE_TYPE.SMAZER]: [SWITCH_TYPE.SMAZER],
+	[DEVICE_TYPE.SZEPHYR]: [SWITCH_TYPE.SZEPHYR],
+	[DEVICE_TYPE.IR_SENSOR]: [SWITCH_TYPE.IR_TELEVISION, SWITCH_TYPE.IR_AIR_CONDITIONER],
+	[DEVICE_TYPE.MOTION_SENSOR]: [SWITCH_TYPE.MOTION_SENSOR],
+	[DEVICE_TYPE.MULTI_SENSOR]: [SWITCH_TYPE.MULTI_SENSOR],
+	[DEVICE_TYPE.WATER_SENSOR]: [SWITCH_TYPE.WATER_LEVEL],
+};
+
+const getRequiredSwitchTypes = (type) => SWITCH_TYPE_MAP[type] ?? null;
+
+const queryMetricsData = async (enrg_id, serial_no, node_type = 1, productId) => {
+	try {
+		let enrg_desired_ID =
+			productId == "6" || productId == "1"
+				? 1
+				: node_type == 4
+					? THREEPHASE_ENRGY_ID_PARAM[enrg_id] || THREEPHASE_ENRGY_ID_PARAM[1]
+					: ENERGY_ID_PARAM[enrg_id] || ENERGY_ID_PARAM[0];
+		const { frame, trancact, data } = await queryPeriodic(enrg_desired_ID, productId);
+
+		sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 47, trancact, data);
+	} catch (error) {
+		saveConsole(
+			"queryMetricsData Error",
+			{ enrg_id, serial_no, node_type, error: error },
+			"",
+			"",
+		);
+	}
+};
 export {
 	PanelInfoUpdate,
 	deviceLoadingControl_Panel,
@@ -1262,4 +1272,7 @@ export {
 	getEnrgId,
 	panelSettingsUpdate1,
 	offline_index_sync_wait1,
+	getFilteredSwitchType,
+	getRequiredSwitchTypes,
+	queryMetricsData,
 };

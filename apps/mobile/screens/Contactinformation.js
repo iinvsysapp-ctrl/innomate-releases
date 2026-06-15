@@ -25,7 +25,6 @@ import {
 import { apiService, saveConsole, setProfileInfo, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
-import { checkAndRequestPermission } from "../helper/permission_helper";
 import HeaderComponent from "../components/header_component";
 
 const Contactinformation = ({ navigation }) => {
@@ -44,7 +43,6 @@ const Contactinformation = ({ navigation }) => {
 	const [tempEmail, setTempEmail] = useState("");
 	const [phoneError, setPhoneError] = useState("");
 	const [emailError, setEmailError] = useState("");
-	const [SMSPermissionGranted, setSMSPermissionGranted] = useState(false);
 	const { theme } = useTheme();
 	const normalizeEmail = useCallback((value = "") => value.trim().toLowerCase(), []);
 
@@ -67,20 +65,6 @@ const Contactinformation = ({ navigation }) => {
 			);
 		}
 	};
-
-	const requestSMSPermission = async () => {
-		const result = await checkAndRequestPermission();
-		console.log("SMS Permission Granted:", result);
-		setSMSPermissionGranted(result);
-		return result;
-	};
-
-	useEffect(() => {
-		setTimeout(() => {
-			requestSMSPermission();
-		}, 2000); // Delay to ensure it runs after initial render
-		// Request SMS permission on mount so it's ready before user taps Send OTP
-	}, []);
 
 	// ─── Phone handlers ─────────────────────────────────────────────────────────
 	const handleChangePhone = async () => {
@@ -165,7 +149,6 @@ const Contactinformation = ({ navigation }) => {
 				phoneNumber: fullNumber,
 				user_id,
 				tag: "ContactInfo_EmailVerification",
-				smsPermissionGranted: SMSPermissionGranted, // Pass current permission status
 			});
 		} else {
 			setPhoneError("Failed to send OTP. Please try again.");

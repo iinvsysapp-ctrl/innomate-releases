@@ -59,6 +59,9 @@ import {
 	setThermoSettingsPayload,
 	appEventEmitter,
 	DialogService,
+	getRequiredSwitchTypes,
+	getFilteredSwitchType,
+	setTempPanel_Info,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
@@ -137,6 +140,7 @@ import withPreventDoubleClick from "../Application_Configuration_Modules/commonS
 
 import AddSwitchComp from "./addSwitchComp/add_switch_comp.js";
 import { sendMessage } from "../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender.js";
+import { DEVICE_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants.js";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
 // import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -623,6 +627,7 @@ const AddDevices = ({ route, navigation }) => {
 		ConnectionHandler.demolishConnection();
 		SuccessNavigation();
 		setFactoryDefault({});
+		setTempPanel_Info({});
 	};
 
 	const onSubmit = async (values) => {
@@ -665,7 +670,7 @@ const AddDevices = ({ route, navigation }) => {
 					...(switchDetails?.irData || {}),
 					app_switch_lock: switchLockStates[sw.switch_id] || false,
 					...(sw?.is_dimmer_supported == 1 && {
-						current_level: FAN_CONTROL_CONFIG[4],
+						current_level: FAN_CONTROL_CONFIG[3],
 					}),
 				};
 			});
@@ -721,7 +726,7 @@ const AddDevices = ({ route, navigation }) => {
 			switch_name: panelName,
 			...(sensorType == 1 && { capacity: values.capacity, timer_dur: 0, set_timer: false }),
 			app_switch_lock: switchLockStates[sw.switch_id] || false,
-			...(sw?.is_dimmer_supported == 1 && { current_level: FAN_CONTROL_CONFIG[4] }),
+			...(sw?.is_dimmer_supported == 1 && { current_level: FAN_CONTROL_CONFIG[3] }),
 		}));
 
 		let devicedata;
@@ -921,6 +926,7 @@ const AddDevices = ({ route, navigation }) => {
 						setBluetoothId("0");
 						setConnectionSuccess(false);
 						setFactoryDefault({});
+						setTempPanel_Info({});
 					}, 3000);
 					return true;
 				} else {
@@ -1273,7 +1279,7 @@ const AddDevices = ({ route, navigation }) => {
 			const response = await apiService(payload);
 
 			if (response?.status >= 200 && response?.status <= 299 && response?.data?.SwitchTypes) {
-				let list = response.data.SwitchTypes;
+				let list = response?.data?.SwitchTypes;
 				setFilterList([...list]);
 			} else {
 				if (retryCount > 0) {
@@ -1493,38 +1499,56 @@ const AddDevices = ({ route, navigation }) => {
 													{...elementProps("AddSwitch_FlatList")}
 													data={values.switches || []}
 													keyExtractor={(_, idx) => idx.toString()}
-													renderItem={({ item, index }) => (
-														<SwitchName
-															{...elementProps(`SwitchName_Input_${index}`)}
-															key={index}
-															value={item.switch_name}
-															onChangeText={handleChange(`switches[${index}].switch_name`)}
-															onBlur={handleBlur(`switches[${index}].switch_name`)}
-															error={errors.switches?.[index]?.switch_name}
-															touched={touched.switches?.[index]?.switch_name}
-															typeError={errors.switches?.[index]?.switch_type}
-															typeTouched={touched.switches?.[index]?.switch_type}
-															placeholder="Enter Switch Name"
-															filterList={filterList}
-															onSelect={(selectedItem) => {
-																const rawSwitchType = selectedItem?.switch_type ?? selectedItem?.value ?? "";
-																const rawSwitchImage = selectedItem?.switch_image ?? selectedItem?.value ?? "";
-																setFieldValue(`switches[${index}].switch_type`, rawSwitchType);
-																setFieldValue(`switches[${index}].switch_image`, rawSwitchImage);
-																setFieldValue(`switches[${index}].timer_dur`, 0);
-																setFieldValue(`switches[${index}].set_timer`, false);
-																handleBlur(`switches[${index}].switch_type`);
-															}}
-															typeValue={item.switch_type}
-															itemList={item}
-															sens_connected={item?.sense_type ?? []}
-															onIRSave={(data) => {
-																const updated = [...switchList];
-																updated[index] = { ...updated[index], irData: data };
-																setSwitchList(updated);
-															}}
-														/>
-													)}
+													renderItem={({ item, index }) => {
+														const requiredTypes =
+															serial?.hardware_type == "5" && item?.is_dimmer_supported
+																? getRequiredSwitchTypes(DEVICE_TYPE.DIMMER)
+																: item?.is_sense_sup && item?.sense_type?.includes(3)
+																? getRequiredSwitchTypes(DEVICE_TYPE.IR_SENSOR)
+																: item?.is_sense_sup && item?.sense_type?.includes(2)
+																? getRequiredSwitchTypes(DEVICE_TYPE.MOTION_SENSOR)
+																: item?.is_sense_sup && item?.sense_type?.includes(4)
+																? getRequiredSwitchTypes(DEVICE_TYPE.MULTI_SENSOR)
+																: item?.is_sense_sup && item?.sense_type?.includes(1)
+																? getRequiredSwitchTypes(DEVICE_TYPE.WATER_SENSOR)
+																: null;
+
+														const switchTypeList = getFilteredSwitchType(filterList, requiredTypes);
+
+														return (
+															<SwitchName
+																{...elementProps(`SwitchName_Input_${index}`)}
+																key={index}
+																value={item.switch_name}
+																onChangeText={handleChange(`switches[${index}].switch_name`)}
+																onBlur={handleBlur(`switches[${index}].switch_name`)}
+																error={errors.switches?.[index]?.switch_name}
+																touched={touched.switches?.[index]?.switch_name}
+																typeError={errors.switches?.[index]?.switch_type}
+																typeTouched={touched.switches?.[index]?.switch_type}
+																placeholder="Enter Switch Name"
+																filterList={switchTypeList}
+																onSelect={(selectedItem) => {
+																	const rawSwitchType = selectedItem?.switch_type ?? selectedItem?.value ?? "";
+																	const rawSwitchImage =
+																		selectedItem?.switch_image ?? selectedItem?.value ?? "";
+																	setFieldValue(`switches[${index}].switch_type`, rawSwitchType);
+																	setFieldValue(`switches[${index}].switch_image`, rawSwitchImage);
+																	setFieldValue(`switches[${index}].timer_dur`, 0);
+																	setFieldValue(`switches[${index}].set_timer`, false);
+																	handleBlur(`switches[${index}].switch_type`);
+																}}
+																typeValue={item.switch_type}
+																itemList={item}
+																sens_connected={item?.sense_type ?? []}
+																onIRSave={(data) => {
+																	const updated = [...switchList];
+																	updated[index] = { ...updated[index], irData: data };
+																	setSwitchList(updated);
+																}}
+															/>
+														);
+													}}
 												/>
 
 												{typeof errors.switches === "string" && (

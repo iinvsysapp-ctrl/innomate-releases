@@ -27,6 +27,7 @@ import {
 	toastSuccess,
 	useHierarchy,
 	elementProps,
+	NetworkErrorScreen,
 } from "@packages/shared";
 import NoHierarchyComponent from "../../components/hierarchy/NoHierarchyComponent";
 import CreateHierarchy from "../../components/hierarchy/CreateHierarchy";
@@ -37,6 +38,7 @@ import { useNavigate } from "react-router-dom";
 import DeviceDetailContent from "../../components/hierarchy/DeviceDetailContent";
 import { useSelector } from "react-redux";
 import TransparentButton from "../../utils/TransparentButton";
+import { Network } from "lucide-react";
 
 export default function ManageHierarchy() {
 	const [nodeMap, setNodeMap] = useState(new Map());
@@ -56,6 +58,7 @@ export default function ManageHierarchy() {
 	const [deviceCheckedIds, setDeviceCheckedIds] = useState(new Set());
 	const [deviceVersion, setDeviceVersion] = useState(0);
 	const [refreshKey, setRefreshKey] = useState(0);
+	const [Error, setError] = useState(false);
 	const showSkip = localStorage.getItem("skipSetup") == "true";
 
 	const deviceListeners = useRef({});
@@ -197,33 +200,39 @@ export default function ManageHierarchy() {
 	);
 
 	// ── Initial load ─────────────────────────────────────────────────────────
+	const loadInitialData = useCallback(async () => {
+		try {
+			setRootLoading(true);
+			setError(false);
+
+			const levelsRes = await getHierarchyLevels(false);
+
+			if (levelsRes?.data) {
+				const normalised = levelsRes.data.map((item) =>
+					typeof item === "string" ? { value: item, type: item.toLowerCase() } : item,
+				);
+				setLevelHierarchy(normalised);
+			}
+
+			await getDescendantHierarchy(null);
+
+			const res = await getRoomTypes(userId);
+			const options = (res?.data ?? []).map((item) => ({
+				label: item.room_type,
+				value: item._id,
+			}));
+			setRoomTypes(options);
+		} catch (err) {
+			setError(true);
+			setRootLoading(false);
+		} finally {
+			setInitialised(true);
+		}
+	}, [userId]);
+
 	useEffect(() => {
-		setRootLoading(true);
-		getHierarchyLevels(false)
-			.then(async (levelsRes) => {
-				if (levelsRes?.data) {
-					const normalised = levelsRes.data.map((item) =>
-						typeof item === "string" ? { value: item, type: item.toLowerCase() } : item,
-					);
-					setLevelHierarchy(normalised);
-				}
-				await getDescendantHierarchy(null);
-				getRoomTypes(userId)
-					.then((res) => {
-						const options = (res?.data ?? []).map((item) => ({
-							label: item.room_type,
-							value: item._id,
-						}));
-						setRoomTypes(options);
-					})
-					.catch(() => {});
-			})
-			.catch((err) => {
-				//console.error("Failed to load hierarchy:", err);
-				setRootLoading(false);
-			})
-			.finally(() => setInitialised(true));
-	}, []);
+		loadInitialData();
+	}, [loadInitialData]);
 
 	const handleDeviceCheck = useCallback(
 		(deviceId, nodeId) => {
@@ -608,33 +617,22 @@ export default function ManageHierarchy() {
 						className="flex-1 min-w-0 rounded-2xl shadow-sm overflow-hidden flex flex-col h-full min-h-0 transition-all duration-300 ease-in-out px-4"
 						style={{ backgroundColor: theme.colors.card1 }}
 					>
-						<div
-							className="py-3 xl:py-4 shrink-0 flex flex-col items-start justify-center"
-							style={{ borderBottom: `1px solid ${theme.colors.divider1}` }}
-						>
-							<div className="flex w-full items-center justify-between gap-2">
-								<h3
-									className="font-bold"
-									style={{ color: theme.colors.text, fontSize: FONT.SUBTITLE }}
+						<div className="flex w-full items-center justify-between gap-2">
+							{hasData && (
+								<button
+									onClick={() =>
+										levelHierarchy.length > 0
+											? openAddPopup(null, null)
+											: navigate(ROUTE_PATHS.CREATE_HIERARCHY)
+									}
+									style={{ color: theme.colors.primaryBrand, fontSize: FONT.SECONDARY }}
+									className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full font-semibold transition-all active:scale-95 cursor-pointer"
 								>
-									Hierarchy Tree
-								</h3>
-								{hasData && (
-									<button
-										{...elementProps("ManageHierarchy_Button")}
-										onClick={() =>
-											levelHierarchy.length > 0
-												? openAddPopup(null, null)
-												: navigate(ROUTE_PATHS.CREATE_HIERARCHY)
-										}
-										style={{ color: theme.colors.primaryBrand, fontSize: FONT.SECONDARY }}
-										className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full font-semibold transition-all active:scale-95 cursor-pointer"
-									>
-										<PlusIcon size={11} />
-										<span>Add {firstLevelLabel}</span>
-									</button>
-								)}
-							</div>
+									<PlusIcon size={11} />
+									<span>Add {firstLevelLabel}</span>
+								</button>
+							)}
+
 							{selectedId && !rootLoading && (
 								<div className="lg:hidden mt-2">
 									<Breadcrumb items={breadcrumb} onNavigate={handleBreadcrumbNavigate} />

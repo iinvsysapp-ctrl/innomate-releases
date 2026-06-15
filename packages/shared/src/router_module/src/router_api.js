@@ -15,12 +15,12 @@ const getRouterList = async (payloadData) => {
 			return finalData || [];
 		}
 	} catch (e) {
-		return e;
+		console.error("Error fetching router list:", JSON.stringify(e));
+		throw e;
 	}
 };
 
 const getDevicesByRouter = async (payloadData, value) => {
-	console.log("getDevicesByRouter", payloadData, value);
 	try {
 		const payload = {
 			url: API_SUB_URL.GET_DEVICE_BY_ROUTER,
@@ -33,7 +33,7 @@ const getDevicesByRouter = async (payloadData, value) => {
 			return response?.data?.data;
 		}
 	} catch (e) {
-		return e;
+		throw e;
 	}
 };
 

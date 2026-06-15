@@ -29,9 +29,7 @@ import {
 import { sendSocketIOMessage } from "../../messageTransfer/sendSocketIOMessage";
 import { setConnection, setLoader, setPeriodicData, store } from "../../redux";
 import { appid_availability } from "./communicationAppIdHelper";
-import {
-	initial_ServerConnection_Data1,
-} from "./communicationCallback";
+import { initial_ServerConnection_Data1 } from "./communicationCallback";
 import { SERVER } from "./communicationConfig";
 
 let eventQueue1 = [];
@@ -83,16 +81,8 @@ const setconnectionCommonFunc1 = async (
 	updateAllDeviceStatus,
 	isListenerActive,
 ) => {
-	// let {
-	// 	data,
-	// 	getLatestState,
-	// 	loginState,
-	// 	setAllDevices,
-	// 	updateAllDeviceStatus,
-	// 	isListenerActive,
-	// } = eventData;
 	let associative_devices = await getAllDeviceList();
-	console.log(associative_devices, "associative_devices");
+
 	if (!associative_devices?.length) {
 		const deviceData = await getDeviceDataFromURL();
 		if (!deviceData) {
@@ -103,9 +93,9 @@ const setconnectionCommonFunc1 = async (
 		setAllDevicesList(associative_devices);
 	}
 	saveConsole(
-		// LOG_TYPE[0],
-		// CONSOLE_MODE.COMMUNICATION,
-		// MODULE_NUMBER.communication + 0,
+		LOG_TYPE[0],
+		CONSOLE_MODE.COMMUNICATION,
+		MODULE_NUMBER.communication + 0,
 		"ENTERING SETCONNECTION" + JSON.stringify(data) + JSON.stringify(associative_devices),
 	);
 	try {
@@ -147,11 +137,7 @@ const setconnectionCommonFunc1 = async (
 
 						if (data.data) {
 							deviceLoadingControl_Panel(data.serial_no, data.data, undefined, "setconnectionFunc");
-							console.log(
-								associative_devices[index].token_key,
-								associative_devices[index].app_id,
-								"deviceLoadingControl_Panel",
-							);
+
 							if (associative_devices[index].token_key && associative_devices[index].app_id) {
 								let associative_devices_latest = await getAllDeviceList();
 								saveConsole("setconnectionFunc ALLDEVICE LIST", associative_devices_latest);
@@ -212,7 +198,7 @@ const setconnectionCommonFunc1 = async (
 							};
 
 							store.dispatch(setPeriodicData(final));
-							EventEmitter.emit("periodic_data_reset", data?.serial_no);
+							appEventEmitter.emit("periodic_data_reset", data?.serial_no);
 							if (associative_devices[index]?.product_id === "5") {
 								reset_periodic_electrical_data1_ProductType_five(
 									data?.serial_no,
@@ -234,10 +220,15 @@ const setconnectionCommonFunc1 = async (
 						// 	Geyser_session_data_sync_with_server(associative_devices);
 						// }, 0);
 					} else {
-						saveConsole(warnLog, js, "TRYING TO UPDATE CONNECTION TWICE IN SERVER CONNECTION", "");
+						saveConsole(
+							"warnLog",
+							"js",
+							"TRYING TO UPDATE CONNECTION TWICE IN SERVER CONNECTION",
+							"",
+						);
 					}
 				} else {
-					saveConsole(warnLog, js, "NO DATA IN data FOR SERVER CONNECTION", "");
+					saveConsole("warnLog", "js", "NO DATA IN data FOR SERVER CONNECTION", "");
 				}
 			}
 		} else {
@@ -259,7 +250,7 @@ const reset_periodic_electrical_data1_ProductType_five = async (
 	saveConsole("reset_periodic_electrical_data All_Devices", assosciate_devices, serialNO);
 
 	if (assosciate_devices && assosciate_devices?.length) {
-		const serial_exists = Object.keys(peri_data).includes(serialNO);
+		const serial_exists = peri_data ? Object.keys(peri_data).includes(serialNO) : "";
 		let PeriodicData = serial_exists ? peri_data[serialNO] : {};
 
 		for (let i = 1; i <= 6; i++) {
@@ -292,7 +283,7 @@ const reset_periodic_electrical_data1 = async (serialNO, getLatestState, peri_da
 	saveConsole("reset_periodic_electrical_data All_Devices", assosciate_devices, serialNO);
 
 	if (assosciate_devices && assosciate_devices?.length) {
-		const serial_exists = Object.keys(peri_data).includes(serialNO);
+		const serial_exists = peri ? Object.keys(peri_data).includes(serialNO) : "";
 		let PeriodicData = serial_exists ? peri_data[serialNO] : {};
 		PeriodicData = {
 			...PeriodicData,
@@ -608,7 +599,7 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 			case 13:
 				PeriodicData = {
 					...PeriodicData,
-					1: {
+					0: {
 						room_temp: isFinite(data.data.room_temp)
 							? parseFloat((parseFloat(data.data.room_temp) / 1000).toFixed(2))
 							: 0,

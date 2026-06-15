@@ -29,7 +29,7 @@ const ExportStatistics_Screen = ({ route, navigation }) => {
 			<ShareUserWorkspace
 				module="statistics"
 				downloadTabs={route?.params?.downloadTabs}
-				onCancel={() => {}}
+				onCancel={() => navigation.goBack()}
 				onSubmit={() => navigation.goBack()}
 				deviceTimeZone={route?.params?.oldestDeviceTime}
 				treePanelMarginBottom={Platform.OS === "ios" ? hpFromPx(120) : hpFromPx(110)}

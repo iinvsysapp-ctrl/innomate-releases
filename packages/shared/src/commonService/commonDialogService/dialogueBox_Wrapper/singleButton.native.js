@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { PRIMARY } from "@packages/shared";
+import { PRIMARY } from "@innomate/theme";
 import { elementProps } from "../../helper";
 import { useTheme } from "@packages/shared";
 import { BORDER_RADIUS } from "@innomate/theme/base/spacing";

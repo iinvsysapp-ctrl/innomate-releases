@@ -165,7 +165,6 @@
 // 				(currentConnection == false || !currentConnection) &&
 // 				(interFace == undefined || interFace == SERVER)
 // 			) {
-// 				emitMessage(frame, {}, serial_no, false)
 // 					.then((res) => {
 // 						resolve(res);
 // 					})

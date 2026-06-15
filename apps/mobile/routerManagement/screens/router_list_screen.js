@@ -23,6 +23,7 @@ import {
 	getDevicesByRouter,
 	getRouterList,
 	getUserBasedPayload,
+	NetworkErrorScreen,
 	useTheme,
 	elementProps,
 	MARGIN,
@@ -40,20 +41,30 @@ const RouterList_Screen = ({ navigation, route }) => {
 	const [selectedRouter, setSelectedRouter] = useState({});
 	const [routerList, setRouterList] = useState([]);
 	const [loader, setLoader] = useState(false);
+	const [networkError, setNetworkError] = useState(null);
 	const [show, setShow] = useState({
 		isMultiSelect: false,
 		routerSelectAll: false,
 	});
 
 	const getRouterData = async () => {
-		await getRouterList(getUserBasedPayload())
-			.then((res) => {
-				setRouterList(res || []);
-				setLoader(false);
-			})
-			.catch((err) => {
-				setLoader(false);
-			});
+		try {
+			setLoader(true);
+			setNetworkError(null);
+			await getRouterList(getUserBasedPayload())
+				.then((res) => {
+					if (!res) throw new Error("Network error");
+					setRouterList(res || []);
+					setLoader(false);
+				})
+				.catch((err) => {
+					setNetworkError(err instanceof Error ? err : new Error("Network error"));
+					setLoader(false);
+				});
+		} catch (e) {
+			setNetworkError(e instanceof Error ? e : new Error("Network error"));
+			setLoader(false);
+		}
 	};
 
 	useLayoutEffect(() => {
@@ -254,7 +265,15 @@ const RouterList_Screen = ({ navigation, route }) => {
 			/>
 			{loader && <SkeletonLoader type="skeletonlist" />}
 
-			{routerList.length > 0 ? (
+			{networkError ? (
+				<NetworkErrorScreen
+					loading={false}
+					error={networkError}
+					onRetry={getRouterData}
+					theme={theme}
+					style={{ flex: 1 }}
+				/>
+			) : routerList.length > 0 ? (
 				<>
 					<View
 						style={{

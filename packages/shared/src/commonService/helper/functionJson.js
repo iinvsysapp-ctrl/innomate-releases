@@ -300,6 +300,10 @@ const productTypeDataMap = {
 			setorquery: 0,
 			message: "lock_mode",
 		},
+		// {
+		// 	setorquery: 0,
+		// 	message: "dimmer_fan_control_feature",
+		// },
 	],
 	6: [
 		{
@@ -368,7 +372,7 @@ const productTypeDataMap = {
 			panel_status: 6,
 			no_load_status: 7,
 			three_phase_panel_status: 8,
-			thermo_stat_status: 9,
+			thermo_stat_status: 10,
 			multisensor_status: 0,
 		},
 		{

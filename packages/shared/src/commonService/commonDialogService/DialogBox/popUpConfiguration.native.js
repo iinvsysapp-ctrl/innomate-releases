@@ -94,6 +94,7 @@ const GlobalCustomDialog = ({ dialogs = [], onHide }) => {
 	};
 
 	const submit_dismissModal = (dialogParams) => {
+		Keyboard.dismiss();
 		dialogParams?.but2Func?.(dialogParams?.input2Value);
 		if (dialogParams.isClose !== false) {
 			onHide?.();

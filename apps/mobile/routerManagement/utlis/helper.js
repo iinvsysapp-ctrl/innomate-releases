@@ -1,5 +1,4 @@
-import { apiService, body, saveConsole } from "@packages/shared";
-import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
+import { apiService, body, saveConsole, socketioEmit_Events } from "@packages/shared";
 
 export const getRouterList = async (payloadData) => {
 	try {
@@ -57,7 +56,7 @@ export const handleProceed = async (objectPreparation) => {
 	try {
 		saveConsole("objectPreparation", JSON.stringify(objectPreparation));
 		if (objectPreparation.device_info.length > 0) {
-			socketEmit_Events(objectPreparation, "6");
+			socketioEmit_Events(objectPreparation, "6");
 		}
 		return true;
 	} catch (err) {

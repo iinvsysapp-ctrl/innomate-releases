@@ -1003,7 +1003,7 @@ const Profile = () => {
 					}}
 					className="bg-red-600 text-white px-6 py-2 rounded-full hover:bg-red-700 transition cursor-pointer w-full sm:w-auto shrink-0"
 				>
-					Delete Account
+					Delete
 				</motion.button>
 			</motion.div>
 

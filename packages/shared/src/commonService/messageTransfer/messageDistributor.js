@@ -13,7 +13,7 @@ import {
 	SimStatusHandler,
 } from "@packages/shared";
 import appEventEmitter from "../appEventEmitter";
-import { saveConsole } from "../applicationLog";
+import { saveConsole, deviceLogStorage } from "../applicationLog";
 import {
 	Energy_Saving_Update_Func1,
 	onPeriodicNotify,
@@ -121,7 +121,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					break;
 
 				case 15:
-					// deviceLogStorage(payload[i].data.msg_log_buf);
+					deviceLogStorage(payload[i].data.msg_log_buf);
 					break;
 				case 16:
 					var datas = payload[i].data;
@@ -398,6 +398,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.rly_id = payload[i].data.rly_id;
 						datas.current_level = payload[i].data?.current_level;
 						datas.app_id = payload[i].data?.app_id;
+						datas.qry_not = payload[i].data?.qry_not;
 						dimerControlUpdateFromDevice(datas);
 					} else {
 						datas.serial_no = serialNO;
