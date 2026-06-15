@@ -1107,7 +1107,6 @@ const wattCalculation = (value) => {
 //          "attempt to destroy server connectivity since device is connected locally",
 //          ""
 //         );
-//         await socketDisconnect(data?.serial_no);
 //         device_connection_table(
 //          {
 //           conn_sts_time: Math.round(new Date().getTime() / 1000),
@@ -1132,7 +1131,6 @@ const wattCalculation = (value) => {
 //         await RetryMsg_Timer.destroySpecific_deviceTimer(data?.serial_no);
 //         setAuthStatus(data?.serial_no, 0);
 //         reset_periodic_electrical_data(data?.serial_no);
-//         await createSocket(data?.serial_no, false);
 //         ota_connectionLostUpdate();
 //         device_app_disconnect({
 //          serial_no: data?.serial_no,

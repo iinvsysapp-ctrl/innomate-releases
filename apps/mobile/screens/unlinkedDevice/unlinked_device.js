@@ -19,7 +19,15 @@ import SearchIcon from "../../assets/Svg/SearchIcon";
 import { useEffect, useRef, useState } from "react";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import StartPairDeviceComp from "../../components/StartPairDeviceComp";
-import { apiService, useTheme, elementProps, KebabMenuIcon, MARGIN } from "@packages/shared";
+import {
+	apiService,
+	useTheme,
+	elementProps,
+	KebabMenuIcon,
+	MARGIN,
+	getListOfDeviceCommonAPI,
+	NetworkErrorScreen,
+} from "@packages/shared";
 import CautionSVG from "../../assets/Svg/CautionSVG";
 import { DropdownField } from "../../components/dropDownComp/drop_down_comp";
 import HeaderComponent from "../../components/header_component";
@@ -49,6 +57,7 @@ const Unlinked_Device = (props) => {
 	const [hasMore, setHasMore] = useState(true);
 	const [pageLoader, setPageLoader] = useState(true);
 	const [noDevice, setNoDevice] = useState(false);
+	const [networkError, setNetworkError] = useState(null);
 	const [unlink, setUnlink] = useState(false);
 	const [hierarchyLevel, setHierarchyLevel] = useState([]);
 	const [step, setStep] = useState(0);
@@ -200,30 +209,21 @@ const Unlinked_Device = (props) => {
 		},
 	});
 
-	const getListOfDeviceAPI = async (location_id = null) => {
-		const payload = {
-			method: "get",
-			url: `v3/devices/list-of-device?location_id=${location_id}&shared_user_id=${
-				userState?.shareScreen?.isSharedScreen ? userState?.shareScreen?.user_id : null
-			}&is_recursive=${true}`,
-			data: "",
-		};
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			const deviceList = response.data.data;
-			const device = deviceList.flatMap((item) => item.devices);
+	const getListOfDeviceAPI = async () => {
+		try {
+			const user_id = userState?.shareScreen?.isSharedScreen
+				? userState?.shareScreen?.user_id
+				: null;
+			const device = await getListOfDeviceCommonAPI(null, user_id);
 			setDeviceList(device);
-			// setAllDevicesList(device);
-			// console.error(deviceList, "deviceList");
-			// setlistOfDevices(deviceList);
-			// setSkeleton(false);
-		} else {
-			// setSkeleton(false);
+		} catch (e) {
+			console.error(JSON.stringify(e));
 		}
+		setPageLoader(false);
 	};
 
 	const handleSelectDevice = (device) => {
-		const id = linkedDevices ? device.device_Id : device.device_id;
+		const id = device.device_id;
 		setSelectedDeviceMap((prev) => {
 			const updated = { ...prev };
 			if (updated[id]) {
@@ -235,26 +235,14 @@ const Unlinked_Device = (props) => {
 		});
 	};
 
-	// const handleSelectDevice = (device) => {
-	// 	setSelectedDevice((prev) => {
-	// 		if (prev.includes(device)) {
-	// 			return prev.filter((d) => d !== device);
-	// 		} else {
-	// 			return [...prev, device];
-	// 		}
-	// 	});
-	// };
-
 	const handleSelectAll = () => {
-		const allSelected = deviceList.every(
-			(d) => selectedDeviceMap[linkedDevices ? d.device_Id : d.device_id],
-		);
+		const allSelected = deviceList.every((d) => selectedDeviceMap[d.device_id]);
 		if (allSelected) {
 			// Deselect only current page items
 			setSelectedDeviceMap((prev) => {
 				const updated = { ...prev };
 				deviceList.forEach((d) => {
-					delete updated[linkedDevices ? d.device_Id : d.device_id];
+					delete updated[d.device_id];
 				});
 				return updated;
 			});
@@ -262,20 +250,12 @@ const Unlinked_Device = (props) => {
 			setSelectedDeviceMap((prev) => {
 				const updated = { ...prev };
 				deviceList.forEach((d) => {
-					updated[linkedDevices ? d.device_Id : d.device_id] = d;
+					updated[d.device_id] = d;
 				});
 				return updated;
 			});
 		}
 	};
-
-	// const handleSelectAll = () => {
-	// 	if (selectedDevice.length === deviceList.length) {
-	// 		setSelectedDevice([]);
-	// 	} else {
-	// 		setSelectedDevice([...deviceList]);
-	// 	}
-	// };
 
 	const searchUnlinkedDevices = async (text, pageNumber = 1) => {
 		if (loading) return;
@@ -318,12 +298,30 @@ const Unlinked_Device = (props) => {
 			if (loading || !hasMore) return;
 		}
 		setLoading(true);
+		if (pageNumber === 1) setNetworkError(null);
 		const payload = {
 			method: "get",
 			url: `v3/devices/unlinked-devices?page=${pageNumber}&limit=${limit}`,
 			data: "",
 		};
-		const response = await apiService(payload);
+		let response;
+		try {
+			response = await apiService(payload);
+		} catch (err) {
+			// Only the initial page surfaces the retry screen; pagination fails silently.
+			if (pageNumber === 1) {
+				setNetworkError(err instanceof Error ? err : new Error("Network error"));
+			}
+			setLoading(false);
+			setPageLoader(false);
+			return;
+		}
+		if (!response) {
+			if (pageNumber === 1) setNetworkError(new Error("Network error"));
+			setLoading(false);
+			setPageLoader(false);
+			return;
+		}
 		if (response?.status >= 200 && response?.status <= 299) {
 			const newDevices = response?.data?.data?.devices || [];
 			if (pageNumber === 1) {
@@ -355,12 +353,20 @@ const Unlinked_Device = (props) => {
 		}
 	};
 
-	useEffect(() => {
+	const runInitialFetch = () => {
+		setNetworkError(null);
+		setNoDevice(false);
+		setPageLoader(true);
 		if (linkedDevices) {
 			getListOfDeviceAPI();
 		} else {
+			setHasMore(true);
 			getAllUnlinkedDeviceList(1);
 		}
+	};
+
+	useEffect(() => {
+		runInitialFetch();
 	}, []);
 
 	const loadMore = () => {
@@ -416,42 +422,11 @@ const Unlinked_Device = (props) => {
 		setPageLoader(false);
 	};
 
-	// const assignToHierarchy = async () => {
-	// 	const locationId = Object.values(selectedValue)
-	// 		.reverse()
-	// 		.find((value) => value);
-	// 	const deviceId = selectedDevice.map((item) =>
-	// 		linkedDevices ? item.device_Id : item.device_id,
-	// 	);
-	// 	const payload = {
-	// 		method: "post",
-	// 		url: linkedDevices ? "v3/devices/relocate-device" : "v3/devices/link-device",
-	// 		data: linkedDevices
-	// 			? { new_location_id: locationId, device_ids: deviceId }
-	// 			: { location_id: locationId, device_ids: deviceId },
-	// 	};
-	// 	const response = await apiService(payload);
-	// 	if (response?.status >= 200 && response?.status <= 299) {
-	// 		if (linkedDevices) {
-	// 			toastShow("Device relocated successfully!");
-	// 			setUnlink(false);
-	// 			navigation.goBack();
-	// 		} else {
-	// 			setShowModal(false);
-	// 			setLoading(false);
-	// 			setHasMore(true);
-	// 			getAllUnlinkedDeviceList(1, true);
-	// 			toastShow("Device linked successfully!");
-	// 		}
-	// 	}
-	// };
 	const assignToHierarchy = async () => {
 		const locationId = Object.values(selectedValue)
 			.reverse()
 			.find((value) => value);
-		const deviceId = selectedDevice.map((item) =>
-			linkedDevices ? item.device_Id : item.device_id,
-		);
+		const deviceId = selectedDevice.map((item) => item.device_id);
 		const payload = {
 			method: "post",
 			url: linkedDevices ? "v3/devices/relocate-device" : "v3/devices/link-device",
@@ -487,11 +462,11 @@ const Unlinked_Device = (props) => {
 	};
 	const handleUnlinkedDeviceAPI = async () => {
 		const deviceData = selectedDevice.map((item) => ({
-			device_id: item?.device_Id,
+			device_id: item?.device_id,
 			location_id: item?.location_id,
 		}));
 		const filteredDevice = deviceList.filter(
-			(item) => !selectedDevice.some((i) => i.device_Id === item.device_Id),
+			(item) => !selectedDevice.some((i) => i.device_id === item.device_id),
 		);
 		const payload = {
 			method: "post",
@@ -527,153 +502,164 @@ const Unlinked_Device = (props) => {
 						: wpFromPx(MOBILE_SCREEN_PADDING),
 				}}
 			>
-				{!noDevice && !pageLoader && !linkedDevices && (
-					<View style={styles.searchOverallView}>
-						<SearchIcon />
-						<TextInput
-							{...elementProps("UnlinkedDevice_SearchDevices_Input")}
-							placeholderTextColor={theme.colors.textSecondary}
-							style={styles.input}
-							onChangeText={searchDevice}
-							placeholder="Search devices..."
-						/>
-					</View>
-				)}
-
-				{deviceList?.length > 0 && (
-					<View style={{ flex: 1 }}>
-						<View style={styles.dataView}>
-							<View
-								style={{
-									flexDirection: "row",
-									alignSelf: "center",
-									justifyContent: "space-between",
-									width: "100%",
-									marginTop: 7,
-								}}
-							>
-								<TouchableOpacity onPress={handleSelectAll}>
-									<Text style={{ color: "rgba(212, 165, 116, 1)" }}>
-										{selectedDevice.length === deviceList.length ? "Unselect All" : "Select All"}
-									</Text>
-								</TouchableOpacity>
-								{selectedDevice.length > 0 && (
-									<Text style={{ color: theme.colors.textSecondary }}>
-										Selected {selectedDevice.length}
-									</Text>
-								)}
+				{networkError ? (
+					<NetworkErrorScreen
+						loading={false}
+						error={networkError}
+						onRetry={runInitialFetch}
+						theme={theme}
+						style={{ flex: 1 }}
+					/>
+				) : (
+					<>
+						{!noDevice && !pageLoader && !linkedDevices && (
+							<View style={styles.searchOverallView}>
+								<SearchIcon />
+								<TextInput
+									{...elementProps("UnlinkedDevice_SearchDevices_Input")}
+									placeholderTextColor={theme.colors.textSecondary}
+									style={styles.input}
+									onChangeText={searchDevice}
+									placeholder="Search devices..."
+								/>
 							</View>
-							<FlatList
-								data={deviceList}
-								keyExtractor={(item, index) => index.toString()}
-								renderItem={({ item }) => {
-									const isChecked =
-										!!selectedDeviceMap[linkedDevices ? item.device_Id : item.device_id];
+						)}
 
-									// const isChecked = selectedDevice.includes(item);
-									return (
-										<TouchableOpacity
-											{...elementProps("UnlinkedDevice_Button2")}
-											onPress={() => handleSelectDevice(item)}
-											style={styles.cardView}
-										>
-											<View>
-												<Text style={styles.deviceNameView}>
-													{linkedDevices ? item.name : item.nick_name}
-												</Text>
-												<Text style={styles.switchCountName}>
-													{item?.switches?.length} {item?.switches?.length > 1 ? "Switches" : "Switch"}
-												</Text>
-											</View>
-											<View style={{ marginRight: 10 }}>
-												<CheckBox
-													value={isChecked}
-													tintColors={{
-														// Android
-														true: theme.colors.primaryBrand,
-														false: "rgba(203, 206, 212, 1)",
-													}}
-													onValueChange={
-														Platform.OS === "android" ? () => handleSelectDevice(item) : undefined
-													}
-													onCheckColor="rgba(255, 255, 255, 1)"
-													onFillColor={theme.colors.primaryBrand}
-													onTintColor={theme.colors.primaryBrand}
-													tintColor="rgba(203, 206, 212, 1)"
-												/>
-											</View>
+						{deviceList?.length > 0 && (
+							<View style={{ flex: 1 }}>
+								<View style={styles.dataView}>
+									<View
+										style={{
+											flexDirection: "row",
+											alignSelf: "center",
+											justifyContent: "space-between",
+											width: "100%",
+											marginTop: 7,
+										}}
+									>
+										<TouchableOpacity onPress={handleSelectAll}>
+											<Text style={{ color: "rgba(212, 165, 116, 1)" }}>
+												{selectedDevice.length === deviceList.length ? "Unselect All" : "Select All"}
+											</Text>
 										</TouchableOpacity>
-									);
-								}}
-								onEndReached={!linkedDevices ? loadMore : null}
-								onEndReachedThreshold={!linkedDevices ? 0.5 : null}
-								ListFooterComponent={
-									!linkedDevices && loading ? (
-										<ActivityIndicator
-											{...elementProps("DeviceListFooter_Loader")}
-											style={{ marginVertical: 16 }}
+										{selectedDevice.length > 0 && (
+											<Text style={{ color: theme.colors.textSecondary }}>
+												Selected {selectedDevice.length}
+											</Text>
+										)}
+									</View>
+									<FlatList
+										data={deviceList}
+										keyExtractor={(item, index) => index.toString()}
+										renderItem={({ item }) => {
+											const isChecked = !!selectedDeviceMap[item.device_id];
+
+											// const isChecked = selectedDevice.includes(item);
+											return (
+												<TouchableOpacity
+													{...elementProps("UnlinkedDevice_Button2")}
+													onPress={() => handleSelectDevice(item)}
+													style={styles.cardView}
+												>
+													<View>
+														<Text style={styles.deviceNameView}>
+															{linkedDevices ? item.name : item.nick_name}
+														</Text>
+														<Text style={styles.switchCountName}>
+															{item?.switches?.length} {item?.switches?.length > 1 ? "Switches" : "Switch"}
+														</Text>
+													</View>
+													<View style={{ marginRight: 10 }}>
+														<CheckBox
+															value={isChecked}
+															tintColors={{
+																// Android
+																true: theme.colors.primaryBrand,
+																false: "rgba(203, 206, 212, 1)",
+															}}
+															onValueChange={
+																Platform.OS === "android" ? () => handleSelectDevice(item) : undefined
+															}
+															onCheckColor="rgba(255, 255, 255, 1)"
+															onFillColor={theme.colors.primaryBrand}
+															onTintColor={theme.colors.primaryBrand}
+															tintColor="rgba(203, 206, 212, 1)"
+														/>
+													</View>
+												</TouchableOpacity>
+											);
+										}}
+										onEndReached={!linkedDevices ? loadMore : null}
+										onEndReachedThreshold={!linkedDevices ? 0.5 : null}
+										ListFooterComponent={
+											!linkedDevices && loading ? (
+												<ActivityIndicator
+													{...elementProps("DeviceListFooter_Loader")}
+													style={{ marginVertical: 16 }}
+												/>
+											) : null
+										}
+										refreshControl={
+											!linkedDevices ? (
+												<RefreshControl onRefresh={refreshControl} refreshing={refresh} />
+											) : undefined
+										}
+									/>
+								</View>
+
+								<View style={{ gap: 12, marginBottom: 12 }}>
+									<ButtonComponent
+										{...elementProps("UnlinkedDevice_Button3")}
+										disabled={selectedDevice.length == 0}
+										buttonName={linkedDevices ? "Relocate device" : "Assign"}
+										onPress={() => {
+											setStep(0);
+											setSelectedValue({
+												firstValue: "",
+												secondValue: "",
+												thirdValue: "",
+												fourthValue: "",
+											});
+											getHierarchyLevel();
+										}}
+										loader={false}
+									/>
+
+									{linkedDevices ? (
+										<ButtonComponent
+											{...elementProps("UnlinkedDevice_Button4")}
+											disabled={selectedDevice.length == 0}
+											buttonName={"Unlink device"}
+											onPress={() => setUnlink(true)}
+											loader={false}
+											backgroundColor={"transparent"}
+											color={theme.colors.primaryBrand}
+											borderWidth={1}
+											borderColor={theme.colors.primaryBrand}
 										/>
-									) : null
-								}
-								refreshControl={
-									!linkedDevices ? (
-										<RefreshControl onRefresh={refreshControl} refreshing={refresh} />
-									) : undefined
-								}
-							/>
-						</View>
+									) : (
+										<ButtonComponent
+											{...elementProps("UnlinkedDevice_AddNewDevice_Button")}
+											buttonName={"Add Device"}
+											onPress={() => navigation.navigate("AddNewDevice")}
+											loader={false}
+											backgroundColor={"transparent"}
+											color={theme.colors.primaryBrand}
+											borderWidth={1}
+											borderColor={theme.colors.primaryBrand}
+											icon={<AddIcon width={16} height={16} color={theme.colors.primaryBrand} />}
+										/>
+									)}
+								</View>
+							</View>
+						)}
 
-						<View style={{ gap: 12, marginBottom: 12 }}>
-							<ButtonComponent
-								{...elementProps("UnlinkedDevice_Button3")}
-								disabled={selectedDevice.length == 0}
-								buttonName={linkedDevices ? "Relocate device" : "Assign"}
-								onPress={() => {
-									setStep(0);
-									setSelectedValue({
-										firstValue: "",
-										secondValue: "",
-										thirdValue: "",
-										fourthValue: "",
-									});
-									getHierarchyLevel();
-								}}
-								loader={false}
-							/>
-
-							{linkedDevices ? (
-								<ButtonComponent
-									{...elementProps("UnlinkedDevice_Button4")}
-									disabled={selectedDevice.length == 0}
-									buttonName={"Unlink device"}
-									onPress={() => setUnlink(true)}
-									loader={false}
-									backgroundColor={"transparent"}
-									color={theme.colors.primaryBrand}
-									borderWidth={1}
-									borderColor={theme.colors.primaryBrand}
-								/>
-							) : (
-								<ButtonComponent
-									{...elementProps("UnlinkedDevice_AddNewDevice_Button")}
-									buttonName={"Add Device"}
-									onPress={() => navigation.navigate("AddNewDevice")}
-									loader={false}
-									backgroundColor={"transparent"}
-									color={theme.colors.primaryBrand}
-									borderWidth={1}
-									borderColor={theme.colors.primaryBrand}
-									icon={<AddIcon width={16} height={16} color={theme.colors.primaryBrand} />}
-								/>
-							)}
-						</View>
-					</View>
-				)}
-
-				{noDevice && (
-					<View style={{ height: hpFromPx(isTablet ? 800 : 700) }}>
-						<StartPairDeviceComp />
-					</View>
+						{noDevice && (
+							<View style={{ height: hpFromPx(isTablet ? 800 : 700) }}>
+								<StartPairDeviceComp />
+							</View>
+						)}
+					</>
 				)}
 			</View>
 

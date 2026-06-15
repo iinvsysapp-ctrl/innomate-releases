@@ -71,26 +71,26 @@ import {
 	messageStore,
 	refreshMessgeStore,
 	log,
+	DialogService,
+	messageDistributer,
+	socketioEmit_Events,
+	socketio_room_Join,
+	socketio_allowToListenFunc,
+	store,
+	resetConnection,
 } from "@packages/shared";
-import { messageDistributer } from "../../Common_MessageDistributer/MessageDistributer";
-import {
-	clearSocketTimeout,
-	createSocket,
-	joinDeviceRoom,
-	leaveDeviceRoom,
-	socketDisconnect,
-	updateServerConnection,
-} from "./socketIo/socketio";
+// import { messageDistributer } from "../../Common_MessageDistributer/MessageDistributer";
+// import { clearSocketTimeout, leaveDeviceRoom } from "./socketIo/socketio";
 import { securityAuthentication } from "../../BluetoothSecurity/security";
 import RetryMsg_Timer from "./retry_Message";
 import { setDeviceMTU } from "../config/bleConfiguration";
 import { APP_NAME } from "../../../config/theme";
-import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import { localsetConnectionFunc1 } from "../../Utility_Layer/home_helper";
 var infoLog = "[info] ";
 var errorLog = "[err] ";
 var warnLog = "[warn]";
 const JSFile = "establish_Communication.js ";
+
 class CreateConnection {
 	constructor() {
 		this.listners = [];
@@ -205,15 +205,17 @@ class CreateConnection {
 			this.isSwitchRouterAlertShown = false;
 			this.userPermissionToSwitchRouter = false;
 			if (!forceFlag) {
-				updateServerConnection(true, this.deviceArray);
-				alldevice.forEach((device) => {
+				// updateServerConnection(true, this.deviceArray);
+				socketio_allowToListenFunc(true);
+				alldevice.forEach(async (device) => {
 					setAuthStatus(device?.serial_no, 0);
 					initilizeMessageStore(device?.serial_no);
-					if (SINGLE_SOCKET) {
-						joinDeviceRoom(device?.serial_no);
-					} else {
-						createSocket(device?.serial_no, false);
-					}
+					await socketio_room_Join([device?.serial_no]);
+					// if (SINGLE_SOCKET) {
+					// 	joinDeviceRoom(device?.serial_no);
+					// } else {
+					// 	createSocket(device?.serial_no, false);
+					// }
 				});
 			}
 
@@ -234,21 +236,21 @@ class CreateConnection {
 					log.sys("ALREADY TRYING TO ESTABLISH COMMUNICATION FOR SERIAL NO", data.serial_no);
 				}
 			});
-			this.addDevice_toConnectArray();
+			// this.addDevice_toConnectArray();
 			//    this.communicationSetup(COMMUNICATION_SETUP.PERMISSION);
 			this.communicationAbstract(forceFlag);
 			// this.init();
-			this.wifiProcessSubscription = this.wifiProcessIns.subscribe((step) => {
-				// saveConsole(infoLog, JSFile, "step to proceed in wifi", step);
-				switch (step) {
-					case MDNS:
-						this.proceedMDNS_Communication(MDNS_COMMUNICATION.PERMISSONCHECK_MDNS);
-						break;
-					case WIFI:
-						this.proceedWIFICommunication(WIFI_COMMUNICATION.PERMISSONCHECK_WIFI);
-						break;
-				}
-			});
+			// this.wifiProcessSubscription = this.wifiProcessIns.subscribe((step) => {
+			// 	// saveConsole(infoLog, JSFile, "step to proceed in wifi", step);
+			// 	switch (step) {
+			// 		case MDNS:
+			// 			this.proceedMDNS_Communication(MDNS_COMMUNICATION.PERMISSONCHECK_MDNS);
+			// 			break;
+			// 		case WIFI:
+			// 			this.proceedWIFICommunication(WIFI_COMMUNICATION.PERMISSONCHECK_WIFI);
+			// 			break;
+			// 	}
+			// });
 		}
 	};
 
@@ -299,7 +301,13 @@ class CreateConnection {
 
 				if (type == "BLE") {
 					if (state) {
-						this.proceedBLECommunication(BLE_COMMUNICATION.AUTOCONNECT);
+						// Due to ios randomized mac not stored in server even first time then
+						//only resolve it auto connect option until use the scan as first
+						if (Platform.OS === "ios") {
+							this.proceedBLECommunication(BLE_COMMUNICATION.SCAN);
+						} else {
+							this.proceedBLECommunication(BLE_COMMUNICATION.AUTOCONNECT);
+						}
 					} else {
 						this.proceedBLECommunication(BLE_COMMUNICATION.SCAN);
 					}
@@ -612,8 +620,9 @@ class CreateConnection {
 					}
 					if (device && device.localName != null) {
 						if (
-							this.disconnectedDevice.includes(device.localName) &&
-							device.localName.startsWith(DEVICE_EXTENSION)
+							this.disconnectedDevice.includes(device.localName)
+							// && For unified above condition is enough
+							// device.localName.startsWith(DEVICE_EXTENSION)
 						) {
 							if (device.rssi >= -90 || device.rssi == undefined) {
 								let index = this.disconnectedDevice.indexOf(device.localName);
@@ -1106,7 +1115,8 @@ class CreateConnection {
 			this.ALLDEVICE = [];
 			this.deviceArray = [];
 			this.BLEConnectAccess = [];
-			updateServerConnection(false, this.deviceArray);
+			// updateServerConnection(false, this.deviceArray);
+			socketio_allowToListenFunc(false);
 			if (this.listners?.length) {
 				Bluetooth_removeListener(MODE.CONNECTIVITY, this.listners);
 				this.listners = [];
@@ -1121,20 +1131,18 @@ class CreateConnection {
 			// this.mdns_MappedDevices?.clear();
 			this.connectionStatus?.clear();
 			this.messageSendingStatus?.clear();
-			clearSocketTimeout();
+			// clearSocketTimeout();
 			clearTimeout(this.wifiTimeOut);
 			clearTimeout(this.MdnsTimeOut);
 			clearTimeout(this.mdns_rescan_timeout);
 			this.disconnectedDevice = [];
 			this.isSwitchRouterAlertShown = false;
 			this.userPermissionToSwitchRouter = false;
+			console.log("room data========>", JSON.stringify(alldevice));
 			alldevice?.forEach((device) => {
-				if (SINGLE_SOCKET) {
-					leaveDeviceRoom(device?.serial_no);
-				} else {
-					socketDisconnect(device?.serial_no);
-				}
+				socketioEmit_Events(device?.serial_no, "9");
 			});
+			store.dispatch(resetConnection());
 		} else {
 			log.sys("FIRST DEVICE PAIRING");
 		}
@@ -1827,7 +1835,8 @@ class CreateConnection {
 			index = this.deviceArray.indexOf(serial_Number);
 			if (index > -1) {
 				this.deviceArray.splice(index, 1);
-				updateServerConnection(true, this.deviceArray);
+				// updateServerConnection(true, this.deviceArray);
+				socketio_allowToListenFunc(true);
 			} else {
 				log.sys(
 					"THE GIVEN SERIAL NUMBER IS NOT FOUND IN DISCONNECTED DEVICE OF COMMUNICATION, INDEX CURRENT DEVICE ARRAY",
@@ -1851,7 +1860,7 @@ class CreateConnection {
 				//ble disconnect
 				await this.destroyParticularBLEDevice(serial_Number);
 				// socket.io disconnect with problems
-				await socketDisconnect(serial_Number);
+				socketioEmit_Events(serial_Number, "9");
 				// clearing the present variables
 				this.connectionStatus.delete(serial_Number);
 				this.messageSendingStatus.delete(serial_Number);

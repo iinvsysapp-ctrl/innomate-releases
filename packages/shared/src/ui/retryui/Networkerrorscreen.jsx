@@ -55,8 +55,8 @@ export function NetworkErrorScreen({ loading, error, onRetry, theme, children, s
 						initial={{ scale: 0.7, opacity: 0 }}
 						animate={{ scale: 1, opacity: 1 }}
 						transition={{ delay: 0.1, type: "spring", stiffness: 260, damping: 20 }}
-						className="w-34 h-34 rounded-full flex items-center justify-center"
-						// style={{ backgroundColor: `${brand}18` }}
+						className="w-24 h-24 rounded-full flex items-center justify-center"
+						style={{ backgroundColor: `${brand}18` }}
 					>
 						<WifiOffIcon color={brand} />
 					</motion.div>
@@ -64,9 +64,9 @@ export function NetworkErrorScreen({ loading, error, onRetry, theme, children, s
 					{/* Text */}
 					<div className="text-center space-y-2">
 						<p className="text-lg font-semibold" style={{ color: text }}>
-							Network Connection Lost
+							No Connection
 						</p>
-						<p className="text-sm" style={{ color: text }}>
+						<p className="text-sm" style={{ color: `${text}80` }}>
 							{error.message?.toLowerCase().includes("network") &&
 								"Please check your internet connection and try again."}
 						</p>
@@ -98,8 +98,8 @@ export function NetworkErrorScreen({ loading, error, onRetry, theme, children, s
 // ── Inline SVG icons ───────────────────────────────────────────────────────────
 const WifiOffIcon = ({ color = "#C8A882" }) => (
 	<svg
-		width="54"
-		height="54"
+		width="44"
+		height="44"
 		viewBox="0 0 24 24"
 		fill="none"
 		stroke={color}

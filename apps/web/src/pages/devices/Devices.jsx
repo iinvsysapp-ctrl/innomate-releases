@@ -12,6 +12,8 @@ import {
 	NetworkErrorScreen,
 	elementProps,
 	FirmwareIcon,
+	InfoRoundIcon,
+	NetworkErrorScreen,
 	RelocateIcon,
 	ResetIcon,
 	SearchOutlineIcon,
@@ -63,7 +65,7 @@ const Devices = () => {
 					method: "get",
 					url: `v3/shared/location?assignedFrom=${userState?.shareScreen?.user_id}`,
 					data: "",
-			  }
+				}
 			: { method: "get", url: "users/get-hierarchy-level", data: "" };
 		const response = await apiService(payload);
 		if (!response) throw new Error("Network error");
@@ -627,15 +629,22 @@ const Devices = () => {
 					</div>
 				) : devices.length > 0 && hierarchyLevel.length > 0 ? (
 					<div style={{ position: "absolute", inset: 0, overflowY: "auto" }}>
-						{/* Location card (normal mode only) */}
 						{childHierarchyList.length > 0 &&
 							childHierarchyList[childHierarchyList.length - 1]?.catagory_image &&
 							!manageMode && (
-								<div className="w-full rounded-[1.25rem] border border-[rgba(216,210,202,0.5)] flex items-center gap-4 px-4 py-3 mb-3">
+								<div
+									className="w-full rounded-[1.25rem] flex items-center gap-4 px-4 py-3 mb-3 border"
+									style={{
+										borderColor: theme.colors.divider1,
+										backgroundColor: theme.colors.secondary,
+									}}
+								>
 									<div className="w-[120px] h-[120px] rounded-[12px] overflow-hidden flex-shrink-0">
 										<img
 											src={`${BASEURL}users/v2/download-room-images?user_id=${
-												userState?.user_id
+												userState?.shareScreen?.isSharedScreen
+													? userState?.shareScreen?.user_id
+													: userState?.user_id
 											}&file_name=${encodeURIComponent(
 												childHierarchyList[childHierarchyList.length - 1]?.catagory_image,
 											)}`}
@@ -647,23 +656,31 @@ const Devices = () => {
 										/>
 									</div>
 									<div className="flex flex-col gap-1 min-w-0">
-										<h3 className="text-[18px] font-bold text-[rgba(28,28,30,1)] leading-tight truncate">
+										<h3
+											className="text-[18px] font-bold leading-tight truncate"
+											style={{ color: theme.colors.textPrimary }}
+										>
 											{childHierarchyList[childHierarchyList.length - 1]?.name}
 										</h3>
 										<div className="flex items-center gap-1 flex-wrap">
 											{childHierarchyList.map((node, idx) => (
 												<span key={idx} className="flex items-center gap-1">
 													<span
-														className={`text-[13px] ${
-															idx === childHierarchyList.length - 1
-																? "text-[rgba(201,163,95,1)] font-medium"
-																: "text-[rgba(107,107,107,1)]"
-														}`}
+														style={{
+															color:
+																idx === childHierarchyList.length - 1
+																	? theme.colors.primaryBrand
+																	: theme.colors.textSecondary,
+															fontWeight: idx === childHierarchyList.length - 1 ? "500" : "400",
+														}}
+														className="text-[13px]"
 													>
 														{node?.name}
 													</span>
 													{idx < childHierarchyList.length - 1 && (
-														<span className="text-[13px] text-[rgba(107,107,107,0.5)]">{">"}</span>
+														<span className="text-[13px]" style={{ color: theme.colors.textSecondary }}>
+															{">"}
+														</span>
 													)}
 												</span>
 											))}

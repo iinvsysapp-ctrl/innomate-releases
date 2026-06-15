@@ -16,7 +16,7 @@ import {
 	session_data_syncwith_server,
 } from "../Analytics_Application_Config/usage_Analytics";
 import {
-	log,
+	saveConsole,
 	getAllDeviceList,
 	getGeyserTemp,
 	setGeysertemp,
@@ -46,6 +46,8 @@ import {
 	storage,
 	apiService,
 	store,
+	DialogService,
+	log,
 } from "@packages/shared";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import { groupBy, mergeMap, throttle } from "@react-native-community/rxjs/operators";
@@ -55,7 +57,6 @@ import { Geyser_data_availability } from "../Analytics_Application_Config/Analyt
 import { MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 import { PRODUCT_TYPE } from "../../constants";
 import { singleAlert } from "../screenComponents/All_toast";
-import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import No_Load_Component from "../Component_Layer/dialogTypes/No_Load_Component";
 import { USERID } from "@repo/auth";
 
@@ -937,8 +938,7 @@ export const removeall_schedules = async (loginState, serial_no) => {
 		log.sys("get_last_synced", get_last_synced);
 		// saveConsole("removeall_schedules || get_last_synced", get_last_synced);
 		if (get_last_synced && get_last_synced[serial_no]) {
-			delete get_last_synced[serial_no],
-				log.sys("get_last_synced if", get_last_synced);
+			delete get_last_synced[serial_no], log.sys("get_last_synced if", get_last_synced);
 			// saveConsole("removeall_schedules || get_last_synced in if condition", get_last_synced);
 			await setAsyncStorage(
 				["Scheduler_last_synced"],

@@ -62,7 +62,7 @@ export const saveConsole = async (newLogEntry) => {
 		const line = `${formatTimestamp(now, true)} ${formatTimestamp(now, false)} ${newLogEntry}`;
 		console.log(line);
 
-		enqueueServerLog(line);
+		// enqueueServerLog(line);
 
 		if (!fixlength) {
 			fixlength = 1;
@@ -119,23 +119,13 @@ export const clear_console = () => {
 			".txt";
 		RNFS.unlink(appLog)
 			.then(() => {
-				saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[25] + "8", `deleted successfully`);
+				log.sys(`deleted successfully`);
 			})
 			.catch((error) => {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[25] + "6",
-					`Data: ${JSON.stringify(error)}`,
-				);
+				log.err("clear_console 1", JSON.stringify(error));
 			});
 	} catch (e) {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[25] + "7",
-			`Data: ${JSON.stringify(e)}`,
-		);
+		log.err("clear_console 2", JSON.stringify(e));
 	}
 };
 

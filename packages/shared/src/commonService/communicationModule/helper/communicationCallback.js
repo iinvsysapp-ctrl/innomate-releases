@@ -14,14 +14,23 @@ import {
 	getAllDeviceList,
 	set_auth_sync,
 	setAllDevicesList,
+	setAuthStatus,
 } from "../../commonPojo";
-import { admin_provisioning, server_Intial_Querydata } from "../../helper";
+import {
+	admin_provisioning,
+	authenticationVerify,
+	findIndexConfig,
+	server_Intial_Querydata,
+	test_Message,
+} from "../../helper";
 import { Globalstrings } from "../../languageConfig";
 import { sendSocketIOMessage } from "../../messageTransfer/sendSocketIOMessage";
 import { setLoader, store } from "../../redux";
 import { toastShow } from "../../toast";
 import { store_app_id } from "./communicationAppIdHelper";
 import { SERVER } from "./communicationConfig";
+import Siri_Shortcuts from "../../../virtualAssistance_module/SIRI-Shortcuts/SiriHelper";
+import { DialogService } from "../../commonDialogService";
 
 let eventQueue = [];
 let isProcessing = false;
@@ -106,7 +115,7 @@ export const initial_ServerConnection_Data1 = async (
 	serial_no,
 	token_key,
 	app_id,
-	product_id
+	product_id,
 ) => {
 	// let { serial_no, token_key, app_id } = data;
 	// isauth_done = true;
@@ -126,7 +135,7 @@ export const initial_ServerConnection_Data1 = async (
 		undefined,
 		[46, 48, 47],
 		trancact,
-		""
+		"",
 	);
 
 	// device_buffer(serial_no);
@@ -159,12 +168,111 @@ export const initial_ServerConnection_Data1 = async (
 	//Need to integrate evenemitter for siri in mobile trigger.
 };
 
+// export const appIdResponce = async (data, serial_no) => {
+// 	//need to change based on multi user server broadcasting message
+
+// 	let authResponseCurrentState = await get_auth_sync(serial_no);
+
+// 	saveConsole(
+// 		LOG_TYPE[0],
+// 		CONSOLE_MODE[6],
+// 		MODULE_NUMBER[13] + "7",
+// 		`Data: App id fallback responce and Current state for authendication ${JSON.stringify(
+// 			data
+// 		)} ${serial_no} ${JSON.stringify(authResponseCurrentState)}`
+// 	);
+// 	if (authResponseCurrentState?.authState) {
+// 		if (data.add_status || data.replace_status) {
+// 			try {
+// 				set_auth_sync(false, serial_no);
+// 				var associative_devices = getAllDeviceList();
+// 				var index = associative_devices?.findIndex(function (element) {
+// 					return element.serial_no == serial_no;
+// 				});
+// 				if (index >= 0) {
+// 					associative_devices[index].app_id = data.app_id;
+// 					associative_devices[index].token_key = data.token_key;
+
+// 					associative_devices[index].is_appid_exist = false;
+// 					var app_id = associative_devices[index].app_id;
+// 					var token_key = associative_devices[index].token_key;
+
+// 					store_app_id(serial_no, data.app_id, data.token_key);
+// 					// EventEmitter.emit("alldeviceUpdate", data);
+// 					setAllDevicesList(associative_devices);
+// 					const user_id = store.getState()?.user_state?.user_id;
+
+// 					appidupdateAPI(serial_no, user_id, data.app_id, data.token_key);
+// 					// var { frame, data } = await admin_provisioning({
+// 					// 	token: token_key,
+// 					// 	app_id: app_id,
+// 					// 	set1: 0,
+// 					// 	set2: 1,
+// 					// });
+// 					// app_id && associative_devices[index].is_admin ? (admin_paylaod[serial_no] = frame) : null;
+// 					// let currentConnection = ConnectionHandler.messageSendingStatus.get(serial_no);
+// 					// if (PRODUCT_TYPE == "5" && currentConnection == false) {
+// 					initial_ServerConnection_Data1(
+// 						serial_no,
+// 						token_key,
+// 						app_id,
+// 						associative_devices[index]?.product_id
+// 					);
+// 					// } else {
+// 					// 	var authVerification = await authenticationVerify(
+// 					// 		app_id,
+// 					// 		token_key,
+// 					// 		associative_devices[index]?.is_admin,
+// 					// 		serial_no,
+// 					// 	);
+// 					// 	saveConsole(
+// 					// 		LOG_TYPE[0],
+// 					// 		CONSOLE_MODE[6],
+// 					// 		MODULE_NUMBER[13] + "30",
+// 					// 		`Data: Authendication payload  ${JSON.stringify(authVerification)} ${serial_no}`,
+// 					// 	);
+// 					// 	sendMessage(
+// 					// 		authVerification.frame,
+// 					// 		serial_no,
+// 					// 		data?.interFace,
+// 					// 		1,
+// 					// 		undefined,
+// 					// 		35,
+// 					// 		authVerification.trancact,
+// 					// 		authVerification.data,
+// 					// 	);
+// 					// }
+// 				}
+// 			} catch (e) {
+// 				saveConsole(
+// 					LOG_TYPE[2],
+// 					CONSOLE_MODE[6],
+// 					MODULE_NUMBER[13] + "9",
+// 					`Error : Error occured App_Id Responce ${JSON.stringify(e)}`
+// 				);
+// 			}
+// 		}
+// 	} else {
+// 		saveConsole(
+// 			LOG_TYPE[1],
+// 			CONSOLE_MODE[6],
+// 			MODULE_NUMBER[13] + "10",
+// 			`Data: Un_authorized response received in app_id response ${JSON.stringify(
+// 				data
+// 			)} ${serial_no}`
+// 		);
+// 	}
+// };
+
 export const appIdResponce = async (data, serial_no) => {
 	//need to change based on multi user server broadcasting message
 
 	let authResponseCurrentState = await get_auth_sync(serial_no);
 
-	log.sys("APP ID FALLBACK RESPONSE AND CURRENT STATE FOR AUTHENTICATION", { serial_no, data2: { data, authResponseCurrentState } });
+	log.sys("APP ID FALLBACK RESPONSE AND CURRENT STATE FOR AUTHENTICATION", {
+		serial_no,
+		data2: { data, authResponseCurrentState },
+	});
 	if (authResponseCurrentState?.authState) {
 		if (data.add_status || data.replace_status) {
 			try {
@@ -185,7 +293,7 @@ export const appIdResponce = async (data, serial_no) => {
 					// EventEmitter.emit("alldeviceUpdate", data);
 					setAllDevicesList(associative_devices);
 					const user_id = store.getState()?.user_state?.user_id;
-						appidupdateAPI(serial_no, user_id, data.app_id, data.token_key);
+					appidupdateAPI(serial_no, user_id, data.app_id, data.token_key);
 					// var { frame, data } = await admin_provisioning({
 					// 	token: token_key,
 					// 	app_id: app_id,
@@ -194,37 +302,38 @@ export const appIdResponce = async (data, serial_no) => {
 					// });
 					// app_id && associative_devices[index].is_admin ? (admin_paylaod[serial_no] = frame) : null;
 					// let currentConnection = ConnectionHandler.messageSendingStatus.get(serial_no);
-					// if (PRODUCT_TYPE == "5" && currentConnection == false) {
-					initial_ServerConnection_Data1(
-						serial_no,
-						token_key,
-						app_id,
-						associative_devices[index]?.product_id
-					);
-					// } else {
-					// 	var authVerification = await authenticationVerify(
-					// 		app_id,
-					// 		token_key,
-					// 		associative_devices[index]?.is_admin,
-					// 		serial_no,
-					// 	);
-					// 	saveConsole(
-					// 		LOG_TYPE[0],
-					// 		CONSOLE_MODE[6],
-					// 		MODULE_NUMBER[13] + "30",
-					// 		`Data: Authendication payload  ${JSON.stringify(authVerification)} ${serial_no}`,
-					// 	);
-					// 	sendMessage(
-					// 		authVerification.frame,
-					// 		serial_no,
-					// 		data?.interFace,
-					// 		1,
-					// 		undefined,
-					// 		35,
-					// 		authVerification.trancact,
-					// 		authVerification.data,
-					// 	);
-					// }
+
+					let currentConnection =
+						store.getState().deviceStatus_state.connection[associative_devices[index]?.serial_no]
+							?.serverConnection;
+
+					if (PRODUCT_TYPE == "5" && currentConnection == true) {
+						initial_ServerConnection_Data1(
+							serial_no,
+							token_key,
+							app_id,
+							associative_devices[index]?.product_id,
+						);
+					} else {
+						var authVerification = await authenticationVerify(
+							app_id,
+							token_key,
+							associative_devices[index]?.is_admin,
+							serial_no,
+						);
+						log.sys("Authendication payload", { authVerification, serial_no });
+						appEventEmitter.emit(
+							"SendBLEMessage",
+							authVerification.frame,
+							serial_no,
+							data?.interFace,
+							1,
+							undefined,
+							35,
+							authVerification.trancact,
+							authVerification.data,
+						);
+					}
 				}
 			} catch (e) {
 				log.err("APP ID RESPONSE", e);
@@ -234,7 +343,6 @@ export const appIdResponce = async (data, serial_no) => {
 		log.sys("UNAUTHORIZED RESPONSE RECEIVED IN APP ID RESPONSE", { serial_no, data });
 	}
 };
-
 /**
  *
   @param {} data
@@ -244,9 +352,11 @@ export const appID_full = (data, serial_no) => {
 	log.sys("MAX USER LIMITS REACHED", { serial_no, data });
 	if (data.full_status) {
 		try {
+			//Dialog service needs to be in packages
 			toastShow(
-				Globalstrings.UsersInTheDeviceHasReachedMaximumLimitDoYouWantToRemoveRarelyUsedUserAndAddYour
+				Globalstrings.UsersInTheDeviceHasReachedMaximumLimitDoYouWantToRemoveRarelyUsedUserAndAddYour,
 			);
+
 			// DialogService.show({
 			// 	model: 3,
 			// 	title: Globalstrings.UsersLimitReached,
@@ -254,29 +364,13 @@ export const appID_full = (data, serial_no) => {
 			// 		Globalstrings.UsersInTheDeviceHasReachedMaximumLimitDoYouWantToRemoveRarelyUsedUserAndAddYour,
 			// 	but2Text: Globalstrings.ok,
 			// 	but2Func: async () => {
-			// 		EventEmitter.emit("removeDevice_redirection", {
+			// 		appEventEmitter.emit("removeDevice_redirection", {
 			// 			device_redirected: true,
 			// 			serial_no: serial_no,
 			// 			alertType: 3,
 			// 		});
 			// 	},
 			// });
-			//  Alert.alert(
-			//   Globalstrings.UsersLimitReached,
-			//   Globalstrings.UsersInTheDeviceHasReachedMaximumLimitDoYouWantToRemoveRarelyUsedUserAndAddYour,
-			//   [
-			//    {
-			//     text: Globalstrings.ok,
-			//     onPress: async () => {
-			//      EventEmitter.emit("removeDevice_redirection", {
-			//       device_redirected: true,
-			//       serial_no: serial_no,
-			//       alertType: 3,
-			//      });
-			//     },
-			//    },
-			//   ]
-			//  );
 		} catch (e) {
 			log.err("APP ID FULL STATUS", e);
 		}
@@ -286,7 +380,7 @@ export const appID_full = (data, serial_no) => {
 export const maxuser_reached = async (data) => {
 	log.sys("ENTERING MAX USER REACHED ALERT", data);
 	toastShow(
-		Globalstrings.UsersInTheDeviceHasReachedMaximumLimitDoYouWantToRemoveRarelyUsedUserAndAddYour
+		Globalstrings.UsersInTheDeviceHasReachedMaximumLimitDoYouWantToRemoveRarelyUsedUserAndAddYour,
 	);
 
 	// DialogService.show({
@@ -332,7 +426,6 @@ export const appidupdateAPI = async (serial_no, userid, app_id, token_key) => {
 		url: `v3/devices/app-id-token`,
 		data: data1,
 	};
-	log.req(`v3/devices/app-id-token`, "", data1);
 	const response = await apiService(payload);
 	if (response?.status >= 200 && response?.status <= 299) {
 		log.sys("APP ID TOKEN UPDATED VIA API SERIAL_NO", data1?.serial_no);
@@ -366,4 +459,230 @@ export const appidupdateAPI = async (serial_no, userid, app_id, token_key) => {
 	// 			`Error : Error occured in  App_ID API response ${JSON.stringify(error)}`,
 	// 		);
 	// 	});
+};
+
+/**
+ * @description Validates device status based on provided data; navigates to "ShareDevice"
+ * if conditions are met or triggers a max user alert.
+ * @copyright Last modified 22/10/2024 prasanthi
+ * @param {Object} data - The data object containing device information.
+ * @param {string} data.serial_no - The device's serial number.
+ * @param {string} data.app_id - The associated application ID.
+ * @param {number} data.max_user_count - Maximum allowed users for the device.
+ * @param {number} data.current_filled_user_count - Current registered users for the device.
+ * @returns {void} This function does not return a value.
+ */
+
+export const App_ID_Full_Status_Check1 = async (data) => {
+	log.sys("App id full status check", data);
+
+	let associative_devices = await getAllDeviceList();
+	let index = findIndexConfig(associative_devices, data.serial_no);
+	let Selected_device = index;
+	if (
+		data.serial_no == associative_devices[Selected_device].serial_no &&
+		data.app_id == associative_devices[Selected_device].app_id
+	) {
+		if (data.max_user_count == data.current_filled_user_count) {
+			maxuser_reached();
+		} else {
+			// navigation.navigate("ShareDevice", associative_devices[Selected_device]);
+		}
+	} else {
+		log.sys("Serial number or app_id not matched", {
+			data: data,
+			serial_no: associative_devices[Selected_device].serial_no,
+			app_id: associative_devices[Selected_device].app_id,
+		});
+	}
+};
+
+export const authCallBack1 = async (data, serial_no) => {
+	log.sys("Authentication message response from the device", {
+		data: data,
+		serial_no: serial_no,
+	});
+	try {
+		appEventEmitter.emit("AuthenticationSuccessCheck", serial_no);
+		if (data.key_verified_sts) {
+			//  isauth_done = true;
+			log.sys("Authentication success response", {
+				data: data,
+				serial_no: serial_no,
+			});
+			appEventEmitter.emit("device_schedule_updated");
+			if (data?.interFace != SERVER) {
+				setAuthStatus(serial_no, 1);
+			}
+
+			let associative_devices = await getAllDeviceList();
+			let index = findIndexConfig(associative_devices, serial_no);
+			// if (PRODUCT_TYPE != "5") {
+
+			var { frame, trancact } = await connectMessage(
+				serial_no,
+				associative_devices[index].product_id,
+			);
+			log.sys("Application initiate the initial query", {
+				frame: frame,
+				serial_no: serial_no,
+			});
+			const isReactNative =
+				typeof navigator !== "undefined" && navigator.product === "ReactNative";
+			if (isReactNative) {
+				appEventEmitter.emit(
+					"SendBLEMessage",
+					frame,
+					serial_no,
+					data?.interFace,
+					undefined,
+					undefined,
+					[26, 48, 47, 46, 11],
+					trancact,
+					"",
+				);
+				setTimeout(() => {
+					Siri_Shortcuts.handleVAAction(serial_no);
+				}, 1000);
+			} else {
+				sendSocketIOMessage(
+					frame,
+					serial_no,
+					data?.interFace,
+					undefined,
+					undefined,
+					[26, 48, 47, 46, 11],
+					trancact,
+					"",
+				);
+			}
+			// device_buffer(serial_no);
+			// saveConsole(
+			// 	LOG_TYPE[0],
+			// 	CONSOLE_MODE[6],
+			// 	MODULE_NUMBER[13] + "22",
+			// 	`Data: Admin provision payload info ${JSON.stringify(admin_paylaod)} ${JSON.stringify(
+			// 		admin_paylaod[serial_no],
+			// 	)}`,
+			// );
+			// admin_paylaod[serial_no]
+			// 	? sendMessage(
+			// 			admin_paylaod[serial_no],
+			// 			serial_no,
+			// 			data?.interFace,
+			// 			undefined,
+			// 			undefined,
+			// 			36,
+			// 			0,
+			// 			"",
+			// 		)
+			// 	: null;
+			// AI_ML_RequestCheck(serial_no);
+			// }
+			appEventEmitter.emit("loaderCallFunc", serial_no, false, 0, 1);
+			appEventEmitter.emit("deviceAuthStatusCallFunc", serial_no, false, 1);
+
+			store.dispatch(setLoader(false));
+		} else if (data.sts == 3) {
+			// unmathced serial number
+			//close socket connection for the serial number
+			// destroyParticularClient(serial_no);
+			//update the establishcommunication status
+			let associative_devices = getAllDeviceList();
+			associative_devices = associative_devices ? associative_devices : [];
+			let index = associative_devices?.findIndex(function (element) {
+				return element.serial_no == serial_no;
+			});
+			if (index != -1) {
+				associative_devices[index].IP_add = "";
+			}
+			// await updateCommuniation(associative_devices);
+			setAllDevicesList(associative_devices);
+			appEventEmitter.emit("updateCommunication", serial_no, associative_devices);
+		} else {
+			log.sys("Authentication failed response from the device", {
+				data: data,
+				serial_no: serial_no,
+			});
+
+			setAuthStatus(serial_no, 0);
+			// toastShow(Globalstrings.AuthenticationFailedByTheDeviceRemoveAndRepairTheDevice);
+			//NEED TO DO
+			DialogService.show({
+				model: 3,
+				title: Globalstrings.alert,
+				desc: Globalstrings.AuthenticationFailedByTheDeviceRemoveAndRepairTheDevice,
+
+				but2Text: Globalstrings.ok,
+				but2Func: async () => {
+					appEventEmitter.emit("removeDevice_redirection", {
+						device_redirected: true,
+						serial_no: serial_no,
+						alertType: 3,
+					});
+				},
+			});
+		}
+	} catch (e) {
+		log.err("in Authentication response", {
+			error: e,
+			serial_no: serial_no,
+		});
+	}
+};
+
+export const sendTestMessage1 = async (data, serialNumber) => {
+	log.sys("Data received for BLE PING Message", { data, serialNumber });
+	if (data.msg_type == "5") {
+		let { frame } = await test_Message(data.num_pkt_req);
+		log.sys("PING Message frame to be sent to device", { frame, serialNumber });
+		const isReactNative =
+			typeof navigator !== "undefined" && navigator.product === "ReactNative";
+		if (isReactNative) {
+			appEventEmitter.emit("SendBLEMessage", frame, serialNumber);
+		} else {
+			sendSocketIOMessage(frame, serialNumber);
+		}
+	} else {
+		log.sys("Test message is not sent, invalid msg type received", data.msg_type);
+	}
+};
+
+export const updateDeviceIPFromDevice1 = async (payload, serial_no) => {
+	let associative_devices = getAllDeviceList();
+	associative_devices = associative_devices ? associative_devices : [];
+	let index = associative_devices?.findIndex(function (element) {
+		return element.serial_no == serial_no;
+	});
+	log.sys("The application has received the Device_IP from the device", {
+		payload,
+		index,
+		serial_no,
+	});
+
+	if (index != -1) {
+		log.sys("Verifying the previous Device_IP in the application state", {
+			previousIP: associative_devices[index].IP_add,
+			newIP: payload.data.device_ip_address,
+		});
+
+		if (
+			associative_devices[index].IP_add != payload.data.device_ip_address &&
+			payload.data.device_ip_address != "0.0.0.0"
+		) {
+			let source = {
+				serial_no: serial_no,
+				IP_add: payload.data.device_ip_address,
+			};
+			associative_devices[index].IP_add = payload?.data?.device_ip_address;
+			log.sys("New device_IP update into application state", { source, associative_devices });
+			// await updateCommuniation(associative_devices);
+			appEventEmitter.emit("updateCommunication", serial_no, associative_devices, true);
+		} else {
+			log.sys(
+				"The application recieved the same Device_IP from device, So application skipped to update.",
+				{ serial_no },
+			);
+		}
+	}
 };

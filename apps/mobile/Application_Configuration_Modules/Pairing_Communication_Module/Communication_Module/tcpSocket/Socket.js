@@ -1,7 +1,13 @@
-import { messageDistributer } from "../../../Common_MessageDistributer/MessageDistributer";
+// import { messageDistributer } from "../../../Common_MessageDistributer/MessageDistributer";
 import EventEmitter from "react-native-eventemitter";
 import { Buffer } from "buffer";
-import { log, messageStore, refreshMessgeStore, socketPingMessage } from "@packages/shared";
+import {
+	messageStore,
+	refreshMessgeStore,
+	socketPingMessage,
+	messageDistributer,
+	log,
+} from "@packages/shared";
 // import { socketPingMessage } from "../../helper/functionJson";
 import {
 	SOCKET_PING_RESPONSE_TIME,

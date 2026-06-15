@@ -1,4 +1,41 @@
 @import "tailwindcss";
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .cost-energy-row {
+    flex-direction: row;
+    gap: 1rem;
+    align-items: stretch;
+  }
+  .cost-energy-row > div {
+    display: flex;
+    flex-direction: column;
+  }
+  .cost-energy-row > div > * {
+    flex: 1;
+    margin-bottom: 0 !important;
+  }
+  /* The row above strips its children's bottom margin in this range, so the
+     Device Health card directly below it loses its top spacing. Restore it. */
+  .cost-energy-row + * {
+    margin-top: 1rem;
+  }
+}
+
+.device-health-grid {
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 0.75rem;
+  flex: 1;
+  min-height: 0;
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .device-health-grid {
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: auto;
+    flex: unset;
+  }
+}
 /* Open Sans Regular */
 @font-face {
 	font-family: "Open Sans";

@@ -27,10 +27,9 @@ import SkeletonLoader from "../../Application_Configuration_Modules/Component_La
 import {
 	deleteSharedUser,
 	getSharedUsers,
+	NetworkErrorScreen,
 	useTheme,
 	elementProps,
-	NetworkErrorScreen,
-	useNetworkFetch,
 	MARGIN,
 } from "@packages/shared";
 import HeaderComponent from "../../components/header_component";
@@ -45,36 +44,29 @@ const UserControl_Screen = ({ navigation }) => {
 	const [editIndex, setEditIndex] = useState(null);
 	const [showAlert, setShowAlert] = useState(false);
 	const [selectedId, setSelectedId] = useState("");
+	const [loader, setLoader] = useState(true);
+	const [networkError, setNetworkError] = useState(null);
 	const { theme } = useTheme();
-	const firstFocus = useRef(true);
-	const getSharedUsersDtata = useCallback(async () => {
-		const users = await getSharedUsers();
-
-		setSharedUser(users.data.users || []);
-
-		// const payload = {
-		// 	method: "get",
-		// 	url: SUB_URL.SHARED_USERS,
-		// 	data: "",
-		// };
-
-		// const response = await apiService(payload);
-		// if (response?.status >= 200 && response?.status <= 299) {
-		// 	setSharedUser(response?.data?.data);
-		// }
-	}, []);
-
-	const { loading, error, retry } = useNetworkFetch(getSharedUsersDtata, []);
 
 	useFocusEffect(
 		useCallback(() => {
-			if (firstFocus.current) {
-				firstFocus.current = false;
-				return;
-			}
-			retry();
-		}, [retry]),
+			getSharedUsersDtata();
+		}, []),
 	);
+
+	const getSharedUsersDtata = async () => {
+		setNetworkError(null);
+		setLoader(true);
+		try {
+			const users = await getSharedUsers();
+			if (!users) throw new Error("Network error");
+			setSharedUser(users.data.users || []);
+		} catch (err) {
+			setNetworkError(err instanceof Error ? err : new Error("Network error"));
+		} finally {
+			setLoader(false);
+		}
+	};
 
 	const toggleEditIndex = (index) => {
 		setEditIndex(index);
@@ -90,12 +82,17 @@ const UserControl_Screen = ({ navigation }) => {
 	};
 
 	const handleRemoveAccess = async () => {
-		const result = await deleteSharedUser(selectedId);
+		try {
+			const result = await deleteSharedUser(selectedId);
 
-		if (result === "success" || result?.status === "success" || result?.success === true) {
-			retry();
+			if (result === "success" || result?.status === "success" || result?.success === true) {
+				getSharedUsersDtata();
+				toastShow(result?.message);
+			}
+		} catch (error) {
+			console.error("Error removing user access:", error);
+		} finally {
 			setShowAlert(false);
-			toastShow(result?.message);
 		}
 	};
 
@@ -293,39 +290,50 @@ const UserControl_Screen = ({ navigation }) => {
 				navigation={navigation}
 				title={"Users"}
 			/>
-			<NetworkErrorScreen
-				loading={false}
-				error={error}
-				onRetry={retry}
-				theme={theme}
-				style={{ flex: 1 }}
-			>
-				{loading ? (
-					<SkeletonLoader type="skeletonlist" />
-				) : (
-					<View {...elementProps("UserControl_UserListContainer")} style={styles.userList}>
-						{sharedUser.length == 0 ? (
-							<View {...elementProps("UserControl_NoUsersContainer")} style={styles.emptyContainer}>
-								<NoUser_SVG {...elementProps("UserControl_NoUsers_SVG")} />
-								<Text
-									{...elementProps("UserControl_NoUsersText")}
-									style={[styles.emptyText, { color: app_theme.text }]}
-								>
-									No Users Found
-								</Text>
-							</View>
-						) : (
-							<FlatList
-								{...elementProps("UserControl_FlatList")}
-								data={sharedUser}
-								renderItem={renderRoomItem}
-								keyExtractor={(item, idx) => idx.toString()}
-								showsVerticalScrollIndicator={false}
-							/>
-						)}
-					</View>
-				)}
-			</NetworkErrorScreen>
+			{loader && <SkeletonLoader type="skeletonlist" />}
+
+			{networkError ? (
+				<NetworkErrorScreen
+					loading={false}
+					error={networkError}
+					onRetry={getSharedUsersDtata}
+					theme={theme}
+					style={{ flex: 1 }}
+				/>
+			) : sharedUser.length == 0 ? (
+				<View {...elementProps("UserControl_NoUsersContainer")} style={styles.emptyContainer}>
+					<NoUser_SVG {...elementProps("UserControl_NoUsers_SVG")} />
+					<Text
+						{...elementProps("UserControl_NoUsersText")}
+						style={[styles.emptyText, { color: app_theme.text }]}
+					>
+						No Users Found
+					</Text>
+				</View>
+			) : (
+				<View {...elementProps("UserControl_UserListContainer")} style={styles.userList}>
+					{sharedUser.length == 0 ? (
+						<View {...elementProps("UserControl_NoUsersContainer")} style={styles.emptyContainer}>
+							<NoUser_SVG {...elementProps("UserControl_NoUsers_SVG")} />
+							<Text
+								{...elementProps("UserControl_NoUsersText")}
+								style={[styles.emptyText, { color: app_theme.text }]}
+							>
+								No Users Found
+							</Text>
+						</View>
+					) : (
+						<FlatList
+							{...elementProps("UserControl_FlatList")}
+							data={sharedUser}
+							renderItem={renderRoomItem}
+							keyExtractor={(item, idx) => idx.toString()}
+							showsVerticalScrollIndicator={false}
+						/>
+					)}
+				</View>
+			)}
+
 			{!error && (
 				<View {...elementProps("BottomShareButtonContainer")} style={styles.bottomView}>
 					<TouchableOpacity

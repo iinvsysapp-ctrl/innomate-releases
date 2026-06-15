@@ -13,6 +13,7 @@ const formatTimestamp = (date, utc) => {
 	const ms = pad3(utc ? date.getUTCMilliseconds() : date.getMilliseconds());
 	return `${yy}-${mo}-${dd}T${hh}:${mi}:${ss}.${ms}${utc ? "Z" : ""}`;
 };
+export var deviceLogs = [];
 
 export const saveConsole = async (message = "") => {
 	try {
@@ -30,4 +31,12 @@ export const uploadFilesApi = async () => {};
 
 export const clear_console = () => {
 	logs = [];
+};
+
+export const deviceLogStorage = async (log) => {
+	// No-op on web
+};
+export const uploadDeviceLogApi = async () => {
+	// No-op on web — file sharing is not supported via react-native-share
+	console.warn("[uploadDeviceLogApi] Not supported on web.");
 };

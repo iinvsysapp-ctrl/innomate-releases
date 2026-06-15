@@ -24,10 +24,10 @@ import {
 	getBreadcrumb_withoutArrow,
 	getNodeDepth,
 	getRoomTypes,
-	NetworkErrorScreen,
 	toastSuccess,
 	useHierarchy,
 	elementProps,
+	NetworkErrorScreen,
 } from "@packages/shared";
 import NoHierarchyComponent from "../../components/hierarchy/NoHierarchyComponent";
 import CreateHierarchy from "../../components/hierarchy/CreateHierarchy";
@@ -216,16 +216,12 @@ export default function ManageHierarchy() {
 
 			await getDescendantHierarchy(null);
 
-			try {
-				const res = await getRoomTypes(userId);
-				const options = (res?.data ?? []).map((item) => ({
-					label: item.room_type,
-					value: item._id,
-				}));
-				setRoomTypes(options);
-			} catch (e) {
-				// optional: handle room types error
-			}
+			const res = await getRoomTypes(userId);
+			const options = (res?.data ?? []).map((item) => ({
+				label: item.room_type,
+				value: item._id,
+			}));
+			setRoomTypes(options);
 		} catch (err) {
 			setError(true);
 			setRootLoading(false);

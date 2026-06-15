@@ -23,22 +23,12 @@ import PushNotification from "react-native-push-notification";
 import { isTablet } from "react-native-device-info";
 
 export default function Header() {
-	const [userDetails, setUserDetails] = useState();
-	const dispatch = useDispatch();
 	const { theme } = useTheme();
 	const navigation = useNavigation();
 	const [notificationCount, setNotificationCount] = useState(0);
 	const [unlinkedCount, setUnlinkedCount] = useState(0);
 	const userState = useSelector((state) => state.user_state);
-
-	useEffect(() => {
-		const fetchUserDetails = async () => {
-			const result = await getUserInfo();
-			dispatch(setProfileInfo(result));
-			setUserDetails(result);
-		};
-		fetchUserDetails();
-	}, []);
+	const userDetails = useSelector((state) => state.user_state.profileInfo);
 
 	useFocusEffect(
 		useCallback(() => {
@@ -144,24 +134,33 @@ export default function Header() {
 				{/* </View> */}
 
 				{/* Settings */}
-				<TouchableOpacity onPress={() => navigation.navigate("profileScreen")}>
-					<View
-						style={[
-							styles.iconWrapper,
-							{ backgroundColor: theme.colors.primarybg, borderRadius: 100 },
-						]}
-					>
-						{userDetails?.profile_img != null ? (
-							<Image
-								{...elementProps("ProfileImage")}
-								style={{ objectFit: "cover", height: "100%", width: "100%", borderRadius: 100 }}
-								source={{
-									uri:
-										APP_CONFIG.BASEURL + `users/download-image?file_name=` + userDetails?.profile_img,
-								}}
-							/>
-						) : (
-							<View
+				<View
+					style={[
+						styles.iconWrapper,
+						{
+							backgroundColor: theme.colors.card1,
+						},
+					]}
+				>
+					{userDetails?.profile_img != null ? (
+						<Image
+							{...elementProps("ProfileImage")}
+							style={{ objectFit: "cover", height: "100%", width: "100%", borderRadius: 100 }}
+							source={{
+								uri: APP_CONFIG.BASEURL + `users/download-image?file_name=` + userDetails?.profile_img,
+							}}
+						/>
+					) : (
+						<View
+							style={{
+								height: "100%",
+								width: "100%",
+								borderRadius: 10,
+								alignItems: "center",
+								justifyContent: "center",
+							}}
+						>
+							<Text
 								style={{
 									height: "100%",
 									width: "100%",
@@ -183,10 +182,10 @@ export default function Header() {
 										? capitalizeFirstLetter(userDetails.username.slice(0, 1))
 										: "U"}
 								</Text>
-							</View>
-						)}
-					</View>
-				</TouchableOpacity>
+							</Text>
+						</View>
+					)}
+				</View>
 			</View>
 		</View>
 	);

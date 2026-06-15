@@ -21,8 +21,7 @@ import LinearGradient from "react-native-linear-gradient";
 import LocalStrings from "../config/localization";
 import { Capacity_Range, Room_Size } from "../constants";
 import { MODULE_NUMBER } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { elementProps, log } from "@packages/shared";
-import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
+import { elementProps, DialogService, log } from "@packages/shared";
 import InputComponent from "../Application_Configuration_Modules/Component_Layer/InputComponent";
 
 import SearchSelectDropdown from "../Application_Configuration_Modules/Component_Layer/reuseSearchDropdown";

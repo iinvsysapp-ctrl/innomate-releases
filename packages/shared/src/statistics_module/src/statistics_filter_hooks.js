@@ -102,6 +102,7 @@ export function useFilterTree({ initialFilter = null, initialSelectedType = ENER
 	const [selectedNode, setSelectedNode] = useState(null);
 	const [selectedSwitch, setSelectedSwitch] = useState(null);
 	const [selectedType, setSelectedType] = useState(initialSelectedType);
+	const [error, setError] = useState(null);
 
 	// Refs — always in sync with latest state, safe to read inside async callbacks
 	const nodesByIdRef = useRef({});
@@ -399,8 +400,8 @@ export function useFilterTree({ initialFilter = null, initialSelectedType = ENER
 		[initialFilter],
 	);
 
-	// ── mount: fetch top hierarchy ────────────────────────────────────────────────
-	useEffect(() => {
+	const fetchAllDescendants = useCallback(() => {
+		setError(null);
 		setLoadingTop(true);
 		getHierarchyDetails(null, true)
 			.then(async (res) => {
@@ -414,11 +415,16 @@ export function useFilterTree({ initialFilter = null, initialSelectedType = ENER
 			})
 			.catch((err) => {
 				log.err("load hierarchy failed", err);
+				setError(err);
 				toastError("Unable to load hierarchy");
 			})
 			.finally(() => setLoadingTop(false));
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
+
+	// ── mount: fetch top hierarchy ────────────────────────────────────────────────
+	useEffect(() => {
+		fetchAllDescendants();
+	}, [fetchAllDescendants]);
 
 	// ── breadcrumbParts ───────────────────────────────────────────────────────────
 	const breadcrumbParts = useMemo(() => {
@@ -505,6 +511,7 @@ export function useFilterTree({ initialFilter = null, initialSelectedType = ENER
 		canApply,
 		scopeLabel,
 		topHeading,
+		error,
 		// actions
 		toggleExpand,
 		handleSelectNode,
@@ -512,5 +519,6 @@ export function useFilterTree({ initialFilter = null, initialSelectedType = ENER
 		setSelectedType,
 		buildResult,
 		resetSelection,
+		fetchAllDescendants,
 	};
 }

@@ -14,11 +14,8 @@ import {
 	DEVICE_AP_SSID,
 } from "../config/pairingConfig";
 import { getMDNS_SCANconfig, MDNS_Scan_TIMEOUT } from "../config/communicationConfig";
-import { log, getExitApp, setExitApp } from "@packages/shared";
-import {
-	HARDWARE_TYPE,
-} from "../../commonConfiguration/commonConstants";
-import DialogService from "../../Component_Layer/DialogBox/popUpClass";
+import { log, getExitApp, setExitApp, DialogService } from "@packages/shared";
+import { HARDWARE_TYPE } from "../../commonConfiguration/commonConstants";
 import ExitApp from "../../Component_Layer/exitApp";
 import { exitApp } from "react-native-exit-app";
 import { PERMISSIONS, request, RESULTS } from "react-native-permissions";
@@ -392,7 +389,10 @@ export const checkRouterForMdns = async (routername) => {
 	return new Promise(async (resolve, reject) => {
 		try {
 			const currentwifissid = await WifiManager.getCurrentWifiSSID();
-			log.sys("checking router for MDNS, current router", { currentwifissid, routername: JSON.stringify(routername) });
+			log.sys("checking router for MDNS, current router", {
+				currentwifissid,
+				routername: JSON.stringify(routername),
+			});
 			if (routername.includes(currentwifissid)) {
 				resolve({ status: true, SSID: currentwifissid });
 			} else {

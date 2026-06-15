@@ -1,5 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Dimensions, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+	Animated,
+	Dimensions,
+	Platform,
+	ScrollView,
+	StyleSheet,
+	Text,
+	View,
+} from "react-native";
 import { MARGIN, useTheme } from "@innomate/theme";
 import {
 	collectSelectedDevicesBfs,
@@ -35,8 +43,6 @@ import Viewdevices from "./Viewdevices";
 import { SUB_URL } from "../../constants";
 import ExportStatisticsPanel from "../../Analytics/Components/exportStatisticsPanel";
 import { useSelector } from "react-redux";
-import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
-import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const BREAKPOINT_XL = 1280;
 
@@ -60,30 +66,46 @@ const permissionDefaults = [
 
 // ─── File download helper (React Native) ─────────────────────────────────────
 async function downloadFileRN(downloadUrl, filename) {
-	// On React Native use react-native-blob-util or expo-file-system.
-	// This is a thin wrapper — swap the implementation for your project's file lib.
 	try {
-		// Option A – react-native-blob-util (most common in RN)
 		const RNFetchBlob = require("react-native-blob-util").default;
 		const { dirs } = RNFetchBlob.fs;
-		const destPath = `${dirs.DownloadDir}/${filename}`;
+		const isIOS = Platform.OS === "ios";
+
+		// iOS: DocumentDir is accessible & shareable; DownloadDir is Android-only
+		const destPath = `${isIOS ? dirs.DocumentDir : dirs.DownloadDir}/${filename}`;
 
 		await RNFetchBlob.config({
 			path: destPath,
-			addAndroidDownloads: {
-				useDownloadManager: true,
-				notification: true,
-				path: destPath,
-				description: "Statistics report",
-			},
+			fileCache: true,
+			// iOS: opens share sheet so user can save to Files, Mail, etc.
+			...(isIOS
+				? {
+						ios_mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+				  }
+				: {
+						addAndroidDownloads: {
+							useDownloadManager: true,
+							notification: true,
+							path: destPath,
+							description: "Statistics report",
+							mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+						},
+				  }),
 		}).fetch("GET", downloadUrl, {
 			"Content-Type": "application/json",
 			"X-Request-Id": String(Date.now()),
 		});
 
+		// iOS requires explicitly triggering the share sheet to let the user
+		// save the file to the Files app / other destinations
+		if (isIOS) {
+			await RNFetchBlob.ios.openDocument(destPath);
+		}
+
 		return destPath;
-	} catch {
-		// Option B – expo-file-system fallback
+	} catch (err) {
+		log.err("downloadFileRN error:", err);
+		throw err;
 	}
 }
 
@@ -118,7 +140,6 @@ export default function ShareUserWorkspace({
 	onSubmit,
 	username,
 	deviceTimeZone,
-	treePanelMarginBottom = 0,
 }) {
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 
@@ -865,12 +886,11 @@ export default function ShareUserWorkspace({
 						type: "smart_panel",
 					},
 				});
-				setShareLocked(true);
-				toastShowONOFF("Share access updated successfully", () => {
-					setUsers("");
-					setUserNameTouched(false);
-					resetSelectedDevices();
-				});
+				setUsers("");
+				setUserNameTouched(false);
+				resetSelectedDevices();
+				// setShareLocked(true);
+				toastShow("Share access updated successfully");
 			} catch (error) {
 				const status = Number(error?.status || error?.response?.status);
 				if (status === 409 && !forceFlag) {
@@ -1041,7 +1061,6 @@ export default function ShareUserWorkspace({
 
 				await downloadFileRN(downloadUrl, safeFileName);
 				toastShow("File downloaded successfully");
-				console.log("333____");
 
 				onSubmit?.();
 			} catch (error) {
@@ -1266,7 +1285,7 @@ export default function ShareUserWorkspace({
 const styles = StyleSheet.create({
 	outerContainer: {
 		flex: 1,
-		paddingHorizontal: MOBILE_SCREEN_PADDING,
+		paddingHorizontal: 6,
 		paddingBottom: 2,
 	},
 	animatedWrapper: {
@@ -1277,13 +1296,12 @@ const styles = StyleSheet.create({
 	columnLayout: { flexDirection: "column" },
 	treePanel: {
 		flex: 1,
-		borderRadius: BORDER_RADIUS.md,
+		borderRadius: 24,
 		borderWidth: 1,
 		// borderColor: "#E7E5E4",
 		// backgroundColor: "#FFFFFF",
 		padding: 16,
 		minHeight: "68%",
-		marginTop: MARGIN,
 	},
 	treePanelXl: { flex: 1 },
 	treeHeader: {
@@ -1311,13 +1329,10 @@ const styles = StyleSheet.create({
 	},
 	dividerLine: { flex: 1, height: 1 },
 	sectionBadge: {
-		flexDirection: "row",
-		alignItems: "center",
 		paddingHorizontal: 12,
 		paddingVertical: 4,
 		borderRadius: 999,
 	},
-
 	sectionBadgeText: {
 		fontSize: 11,
 		fontWeight: "600",
@@ -1327,14 +1342,4 @@ const styles = StyleSheet.create({
 	loadingText: { fontSize: 14, color: "#78716C" },
 	nodeWrapper: { marginTop: 8 },
 	sidePanelXl: { width: 420 },
-	dotContainer: {
-		width: 14,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	dotCircle: {
-		width: 3,
-		height: 3,
-		borderRadius: 2,
-	},
 });

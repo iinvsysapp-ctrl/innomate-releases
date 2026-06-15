@@ -14,6 +14,7 @@ import {
 	getUserDetails,
 	log,
 	store,
+	DialogService,
 } from "@packages/shared";
 import { Alert } from "react-native";
 import EventEmitter from "react-native-eventemitter";
@@ -42,7 +43,6 @@ import { sendThroughLocalSockets } from "../Pairing_Communication_Module/Communi
 import {} from "../commonConfiguration/commonConstants.js";
 import Globalstrings from "../Localisation/Localisation.js";
 import { BLEWriteMessages } from "../Pairing_Communication_Module/messageSender/bleMessageSender.js";
-import DialogService from "../Component_Layer/DialogBox/popUpClass.js";
 import RetryMsg_Timer from "../Pairing_Communication_Module/Communication_Module/retry_Message.js";
 import { binVersionNewAllUpdate } from "../Utility_Layer/home_helper.js";
 var otaLog = "OTA binFileDownload";
@@ -408,7 +408,12 @@ const WiFiWrite = async (frame, serial_no) => {
 };
 
 const check_OTA_Resp = (resp, serial_no) => {
-	log.sys("check_OTA_Resp params", { prevSegment: sentSegmentNumber - 1, sentSegmentNumber, resp, serial_no });
+	log.sys("check_OTA_Resp params", {
+		prevSegment: sentSegmentNumber - 1,
+		sentSegmentNumber,
+		resp,
+		serial_no,
+	});
 	if (resp) {
 		if (resp_wait) {
 			clearTimeout(respWaitTimeout);
@@ -449,10 +454,11 @@ export const ota_connectionLostUpdate = async () => {
 		EventEmitter.emit("otaState", selectedDevice, "Inprogress");
 		toastShow("Device Software update failed due to connectivity loss");
 	} else {
-		log.sys(
-			"ota_connectionLostUpdate",
-			{ OTA_Inprogress, numberOfSegmentstoSend, sentSegmentNumber },
-		);
+		log.sys("ota_connectionLostUpdate", {
+			OTA_Inprogress,
+			numberOfSegmentstoSend,
+			sentSegmentNumber,
+		});
 	}
 };
 
@@ -508,10 +514,7 @@ export const frim_Update_Info_Handler = async (data) => {
 
 	if (selectedDevice != -1) {
 		currentUpdateIndex = selectedDevice;
-		log.sys(
-			"frim_Update_Info_Handler currentUpdateIndex",
-			{ currentUpdateIndex, All_Devices },
-		);
+		log.sys("frim_Update_Info_Handler currentUpdateIndex", { currentUpdateIndex, All_Devices });
 		switch (data?.Status) {
 			case 0:
 				log.sys("frim_Update_Info_Handler msg_id 33 case 0: success");
@@ -553,21 +556,13 @@ export const frim_Update_Info_Handler = async (data) => {
 					"frim_Update_Info_Handler msg_id 33 case 1: in progress with another user",
 					`${(app_id == data?.ota_app_id, data.ota_app_id)}`,
 				);
-				if (PRODUCT_TYPE !== "5") {
-					if (PRODUCT_TYPE == "5" && app_id == data.app_id) {
-						toastShow(
-							`Firmware Update already in progress for ${
-								All_Devices[selectedDevice]?.name || "device"
-							}`,
-						);
-					} else {
-						if (app_id == data.ota_app_id) {
-							querryOTA_Status(data.serial_no);
-						} else {
-							toastShow("Update already in progress with another user");
-							update_Inprogress(All_Devices, currentUpdateIndex, data.serial_no);
-						}
-					}
+				// Handle for ALL product types including PT5.
+				// Previously PT5 was excluded, leaving it with no resume/restart path.
+				if (app_id == data.ota_app_id) {
+					querryOTA_Status(data.serial_no);
+				} else {
+					toastShow("Update already in progress with another user");
+					update_Inprogress(All_Devices, currentUpdateIndex, data.serial_no);
 				}
 
 				break;
@@ -667,10 +662,11 @@ export const Bin_Download_Msg_Handler = async (data) => {
 					deviceID = All_Devices[currentUpdateIndex].serial_no;
 					app_id = All_Devices[currentUpdateIndex].app_id;
 					var LatestBuildNumber = await getAsyncStorage("LatestBuildNumber");
-					log.sys(
-						"Bin_Download_Msg_Handler msg_id 37 case 2: LatestBuildNumber local",
-						{ currentUpdateIndex, LatestBuildNumber, All_Devices },
-					);
+					log.sys("Bin_Download_Msg_Handler msg_id 37 case 2: LatestBuildNumber local", {
+						currentUpdateIndex,
+						LatestBuildNumber,
+						All_Devices,
+					});
 					retrieve_binData(LatestBuildNumber)
 						.then((binData) => {
 							decoded_bin = binData;
@@ -750,7 +746,11 @@ export const Bin_Download_Msg_Handler = async (data) => {
 				} else {
 					log.sys(
 						"Bin_Download_Msg_Handler 37 case 4: segment mismatch compPreviousSegment != data?.next_seg_num_req",
-						{ mismatch: compPreviousSegment != data?.next_seg_num_req, compPreviousSegment, next_seg_num_req: data?.next_seg_num_req },
+						{
+							mismatch: compPreviousSegment != data?.next_seg_num_req,
+							compPreviousSegment,
+							next_seg_num_req: data?.next_seg_num_req,
+						},
 					);
 				}
 				break;
@@ -835,10 +835,10 @@ export const updated_firm_status_handler = async (data) => {
 						All_Devices,
 					);
 				} else {
-					log.sys(
-						"updated_firm_status_handler msg_id 38 case 0 build_number < data.build_number",
-						{ buildOutdated: All_Devices[currentUpdateIndex]?.build_number < data?.build_number, serialMatch: data.serial_no == All_Devices[currentUpdateIndex]?.serial_no },
-					);
+					log.sys("updated_firm_status_handler msg_id 38 case 0 build_number < data.build_number", {
+						buildOutdated: All_Devices[currentUpdateIndex]?.build_number < data?.build_number,
+						serialMatch: data.serial_no == All_Devices[currentUpdateIndex]?.serial_no,
+					});
 				}
 				break;
 			case 1:
@@ -847,10 +847,10 @@ export const updated_firm_status_handler = async (data) => {
 					OTA_Inprogress = true;
 					querryOTA_Status(All_Devices[currentUpdateIndex]?.serial_no);
 				} else {
-					log.sys(
-						"app id condition failed msg_id 38 case 1",
-						{ app_id: All_Devices[currentUpdateIndex]?.app_id, dataAppId: data.app_id },
-					);
+					log.sys("app id condition failed msg_id 38 case 1", {
+						app_id: All_Devices[currentUpdateIndex]?.app_id,
+						dataAppId: data.app_id,
+					});
 				}
 				break;
 			case 2:
@@ -996,17 +996,17 @@ export const updateDeviceVersionOnConnectivity = async (factoryDefaultsData) => 
 	let selectedDevice = All_Devices?.findIndex(function (element) {
 		return element?.serial_no == factoryDefaultsData.serial_no;
 	});
-	EventEmitter.emit(
-		"binVersionUpdateAfterOTAUpdate",
-		factoryDefaultsData.cur_firm_vrs,
-		factoryDefaultsData.build_number,
-		selectedDevice,
-		All_Devices,
-		userDetails,
-		factoryDefaultsData.srv_typ,
-		factoryDefaultsData.srv_vrs,
-		factoryDefaultsData.cert_vrs,
-	);
+	// EventEmitter.emit(
+	// 	"binVersionUpdateAfterOTAUpdate",
+	// 	factoryDefaultsData.cur_firm_vrs,
+	// 	factoryDefaultsData.build_number,
+	// 	selectedDevice,
+	// 	All_Devices,
+	// 	userDetails,
+	// 	factoryDefaultsData.srv_typ,
+	// 	factoryDefaultsData.srv_vrs,
+	// 	factoryDefaultsData.cert_vrs,
+	// );
 
 	EventEmitter.emit(
 		"binversionAllProductUpdate",
@@ -1017,14 +1017,6 @@ export const updateDeviceVersionOnConnectivity = async (factoryDefaultsData) => 
 		factoryDefaultsData.srv_vrs,
 		factoryDefaultsData.cert_vrs,
 	);
-	// binVersionNewAllUpdate(
-	// 	factoryDefaultsData.cur_firm_vrs,
-	// 	factoryDefaultsData.build_number,
-	// 	selectedDevice,
-	// 	factoryDefaultsData.srv_typ,
-	// 	factoryDefaultsData.srv_vrs,
-	// 	factoryDefaultsData.cert_vrs,
-	// );
 };
 
 // *****  OTA Alerts  *****

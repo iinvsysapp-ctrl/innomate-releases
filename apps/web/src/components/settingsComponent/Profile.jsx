@@ -13,6 +13,7 @@ import {
 	useNetworkFetch,
 	elementProps,
 	WarningIcon,
+	DialogService,
 } from "@packages/shared";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { AnimatePresence, motion } from "framer-motion";
@@ -40,7 +41,6 @@ import ConfirmationModal from "../common/ConformationModel";
 import DatePicker from "../common/DatePicker";
 import ContactInformation from "./ContactInformation";
 import { FONT } from "../../config/fontConfig";
-import DialogService from "../PopUpComponent/popUpClass";
 import { DeleteIcon } from "lucide-react";
 
 /* ─── Constants ──────────────────────────────────────────── */
@@ -860,39 +860,7 @@ const Profile = () => {
 					style={{ backgroundColor: theme.colors.card1 }}
 					className=" rounded-[36px] p-5 flex items-center justify-between shadow-sm mt-10"
 				>
-					<div className="flex items-center gap-4">
-						<div className="bg-[#f8d7da] p-3 rounded-full">
-							<FiTrash className="text-red-500" />
-						</div>
-						<div>
-							<h4 style={{ color: theme.colors.textPrimary }} className="font-semibold ">
-								Delete Account
-							</h4>
-							<p className="text-sm text-gray-500">Permanently remove your account and all data</p>
-						</div>
-					</div>
-					<motion.button
-						whileTap={{ scale: 0.95 }}
-						whileHover={{ scale: 1.05 }}
-						type="button"
-						onClick={() => {
-							DialogService.show({
-								model: 3,
-								title: "Confirm Account Deletion",
-								but2Variant: "danger",
-								icon: () => <WarningIcon color={theme.colors.red} size={24} />,
-								desc: "Are you sure you want to delete your account? This action cannot be undone.",
-								but1Text: "No, Keep Account",
-								but2Text: "Yes, Remove Account",
-								but2Func: async () => {
-									await deleteAccount();
-								},
-							});
-						}}
-						className="bg-red-600 text-white px-6 py-2 rounded-full hover:bg-red-700 transition cursor-pointer"
-					>
-						Delete Account
-					</motion.button>
+					Delete
 				</motion.div>
 
 				{/* Avatar upload */}

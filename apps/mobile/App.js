@@ -109,7 +109,7 @@ import { RootSiblingParent } from "react-native-root-siblings";
 import DialogService from "./Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 // import { createAppSocket } from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/socketIo/socketio";
 import { useTheme } from "@innomate/theme";
-import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
+// import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
 // import * as Sentry from "@sentry/react-native";
 
 // Sentry.init({
@@ -707,7 +707,7 @@ const App = () => {
 	useEffect(() => {
 		// url_config();
 		NotificationHandler();
-		socketIntialize_Func();
+		// socketIntialize_Func();
 		// common socket initial module need to work
 		socketioIntialize_Func();
 		// Listen for multi-session termination event to force logout

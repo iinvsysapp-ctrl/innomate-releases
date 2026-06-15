@@ -17,10 +17,15 @@ import { paringLocation_enable } from "../Pairing_Communication_Module/helper/pe
 import { router_connection_details } from "../Pairing_Communication_Module/Worker_module/Wifi_manager";
 import ConnectionHandler from "../Pairing_Communication_Module/Communication_Module/establish_Communication";
 import withPreventDoubleClick from "../commonScreen/withPreventDoubleClick";
-import { log, setEntered_SSID, setRouter_status, elementProps } from "@packages/shared";
+import {
+	log,
+	setEntered_SSID,
+	setRouter_status,
+	elementProps,
+	DialogService,
+} from "@packages/shared";
 import { toastShow } from "../screenComponents/All_toast";
 import { BLE } from "../Pairing_Communication_Module/config/pairingConfig";
-import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import { Image } from "react-native-svg";
 import Entypo from "react-native-vector-icons/Entypo";
 

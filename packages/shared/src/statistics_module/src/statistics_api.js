@@ -1,7 +1,6 @@
 import { API_SUB_URL } from "./statistics_config";
 import { apiService } from "../../commonService/apiService/api_service";
-import { APP_CONFIG, setDeviceTimeZone } from "../../commonService";
-import { log } from "../../commonService/applicationLog";
+import { APP_CONFIG, log, setDeviceTimeZone } from "../../commonService";
 
 const getIsWaterAPI = async (shareScreenInfo) => {
 	try {

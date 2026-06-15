@@ -33,10 +33,7 @@ import { RouterCredentials } from "../Application_Configuration_Modules/Router_M
 import LottieView from "lottie-react-native";
 import { BlurView } from "@react-native-community/blur";
 import withPreventDoubleClick from "../Application_Configuration_Modules/commonScreen/withPreventDoubleClick";
-import {
-	MODULE_NUMBER,
-} from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { elementProps, log } from "@packages/shared";
+import { appEventEmitter, elementProps, log } from "@packages/shared";
 import {
 	DeviceConfigurationButtons,
 	DeviceFactoryResetButton,
@@ -121,10 +118,10 @@ const Settings = ({ route, navigation }) => {
 
 	useEffect(() => {
 		EventEmitter.on("routerDetails", routerDetailsData_handler);
-		EventEmitter.on("routerDetailsUpdate", router_credentials_update);
+		appEventEmitter.on("routerDetailsUpdate", router_credentials_update);
 		return () => {
 			EventEmitter.off("routerDetails", routerDetailsData_handler);
-			EventEmitter.off("routerDetailsUpdate", router_credentials_update);
+			appEventEmitter.off("routerDetailsUpdate", router_credentials_update);
 		};
 	}, []);
 

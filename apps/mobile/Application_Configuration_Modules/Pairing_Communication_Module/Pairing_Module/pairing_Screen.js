@@ -84,7 +84,6 @@ import {
 import { toastShow } from "../../screenComponents/All_toast";
 import { AuthContext } from "../../../Store/context";
 import {
-	log,
 	getConnectionSuccess,
 	getcrediantial,
 	getDeviceLocation,
@@ -96,6 +95,8 @@ import {
 	setSecurity_context,
 	device_config_availbilty,
 	elementProps,
+	DialogService,
+	log,
 } from "@packages/shared";
 import {
 	APP_NAME,
@@ -135,7 +136,6 @@ const errorLog = "[err ] ";
 const warnLog = "[warn ] ";
 const js = "addNewDevice";
 import KeepAwake from "react-native-keep-awake";
-import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import { connect } from "react-redux";
 import { FONT_FAMILY_REGULAR } from "../../common_constants";
 import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";

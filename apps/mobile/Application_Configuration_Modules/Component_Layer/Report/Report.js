@@ -37,13 +37,12 @@ import {
 	elementProps,
 	logs,
 	MARGIN,
+	deviceLogs,
 } from "@packages/shared";
 
 import ReportCompletedScreen from "./ReportCompletedScreen";
 
-import {
-	IssueReportDescription,
-} from "../../commonConfiguration/commonConstants";
+import { IssueReportDescription } from "../../commonConfiguration/commonConstants";
 import { checkPermission } from "../../Pairing_Communication_Module/helper/permission";
 import NetInfo from "@react-native-community/netinfo";
 import { useSelector } from "react-redux";
@@ -196,11 +195,7 @@ const Report = ({ navigation }) => {
 		var state = await NetInfo.fetch();
 
 		if (!state.isInternetReachable) {
-			if (Platform.OS === "android") {
-				toastShow("Check your internet connection!");
-			} else {
-				Alert.alert("Network Error", "Check your internet connection!");
-			}
+			toastShow("Check your internet connection!");
 			loaderFun(false);
 			return;
 		}
@@ -223,12 +218,37 @@ const Report = ({ navigation }) => {
 					ios: RNFS.DocumentDirectoryPath,
 				}) + "/uploadLogs.txt";
 
+			var UploadDeviceLoglogpath =
+				Platform.select({
+					android: "file://" + RNFS.DocumentDirectoryPath,
+					ios: RNFS.DocumentDirectoryPath,
+				}) + "/uploadDeviceLogs.txt";
+
 			try {
 				const formattedLogs = logs.join("\n");
 				await RNFS.writeFile(UploadApplogpath, formattedLogs, "utf8");
+				console.log("gettting data changes1");
+				if (deviceLogs?.length) {
+					const formattedDeviceLogs = deviceLogs.join("\n");
+					await RNFS.writeFile(UploadDeviceLoglogpath, formattedDeviceLogs, "utf8");
+					console.log("gettting data changes");
+				}
 			} catch (error) {
 				log.err("submit writeFile", error);
 			}
+
+			// // Snapshot device log to a temp file so it won't change size during upload
+			// var deviceLogSnapshotPath = null;
+			// try {
+			// 	const deviceLogSrc = RNFS.DocumentDirectoryPath + "/" + DEVICE_LOG_NAME + ".txt";
+			// 	const exists = await RNFS.exists(deviceLogSrc);
+			// 	if (exists) {
+			// 		deviceLogSnapshotPath = RNFS.DocumentDirectoryPath + "/uploadDeviceLogs.txt";
+			// 		await RNFS.copyFile(deviceLogSrc, deviceLogSnapshotPath);
+			// 	}
+			// } catch (e) {
+			// 	deviceLogSnapshotPath = null;
+			// }
 
 			let path =
 				Platform.select({
@@ -253,7 +273,11 @@ const Report = ({ navigation }) => {
 				await RNFS.appendFile(path, "\n", "utf8");
 				await RNFS.appendFile(path, "Issue Observed user mailId :" + data?.EmailId, "utf8");
 				await RNFS.appendFile(path, "\n", "utf8");
-				await RNFS.appendFile(path, "How bad it was :" + HowFrequentIssueType(colorPicker), "utf8");
+				await RNFS.appendFile(
+					path,
+					"How bad it was :" + HowFrequentIssueType(colorPicker),
+					"utf8",
+				);
 				await RNFS.appendFile(path, "\n", "utf8");
 				await RNFS.appendFile(path, "Issue type :" + data?.IssueType, "utf8");
 				await RNFS.appendFile(path, "\n", "utf8");
@@ -310,6 +334,15 @@ const Report = ({ navigation }) => {
 				},
 			];
 
+			if (deviceLogs?.length) {
+				files.push({
+					name: "devicelog_file",
+					filename: DEVICE_LOG_NAME + ".txt",
+					filepath: RNFS.DocumentDirectoryPath + "/uploadDeviceLogs.txt",
+					filetype: "text/plain",
+				});
+			}
+
 			imageSources.forEach((imageSource, index) => {
 				const profilePictureFilename =
 					Platform.OS === "ios"
@@ -350,6 +383,9 @@ const Report = ({ navigation }) => {
 
 								log.err("deleting file", error);
 							});
+						// if (deviceLogSnapshotPath) {
+						// 	RNFS.unlink(deviceLogSnapshotPath).catch(() => {});
+						// }
 						loaderFun(false);
 						if (response.statusCode == 200) {
 							setIsThanksReport(true);

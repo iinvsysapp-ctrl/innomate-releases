@@ -5,7 +5,7 @@ import Zeroconf from "react-native-zeroconf";
 import Globalstrings from "../../Localisation/Localisation";
 
 //*************Dependent Module change for multi product**************//
-import { log, getExitApp, setExitApp } from "@packages/shared";
+import { log, getExitApp, setExitApp, DialogService } from "@packages/shared";
 import {
 	WIFI_SCAN_CONFIG,
 	WIFI_CONNECT_CONFIG,
@@ -13,8 +13,6 @@ import {
 	WIFI_GET_SSID_CONFIG,
 } from "../config/pairingConfig";
 import { getMDNS_SCANconfig, MDNS_Scan_TIMEOUT } from "../config/communicationConfig";
-import { HARDWARE_TYPE } from "../../commonConfiguration/commonConstants";
-import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import ExitApp from "../../Component_Layer/exitApp";
 import { NetworkInfo } from "react-native-network-info";
 import { PermissionsAndroid } from "react-native";

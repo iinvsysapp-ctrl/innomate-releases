@@ -50,10 +50,13 @@ import {
 	removeOnOff,
 	resetConnection,
 	log,
+	queryMetricsData,
+	socketioEmit_Events,
 } from "@packages/shared";
 import {
 	binVersionNewAllUpdate,
 	device_parameter_update1,
+	dynamic_cert_sts_handler1,
 	Energy_Saving_Update_Func1,
 	remove_device_func_panel,
 	setONPanel,
@@ -74,10 +77,19 @@ import EventEmitter from "react-native-eventemitter";
 import { energy_id_Param, threePhase_energy_id_Param, LIGHT_DIMMER } from "../../constants";
 import ControlIcon_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/controlSvg";
 import FanControl_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/fan_ControlSvg";
-import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
 import { useTheme } from "@packages/shared/theme";
+import {
+	communicationStatusUpdate,
+	updateCommuniation,
+} from "../../Application_Configuration_Modules/commonFunctions/CallBack";
 import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import TroubleshootSVG from "../../assets/Svg/TroubleshootSVG";
+import { destroyParticularClient } from "../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/tcpSocket/Socket";
+import {
+	Bin_Download_Msg_Handler,
+	updated_firm_status_handler,
+} from "../../Application_Configuration_Modules/OTA/binFileDownload";
 
 const Switches_Screen = (props) => {
 	const navigation = useNavigation();
@@ -93,7 +105,6 @@ const Switches_Screen = (props) => {
 
 	const { Context_Socket_Establiment, deviceStateUpdate, removeDevice } =
 		React.useContext(AuthContext);
-	let assosciate_dev = getAllDeviceList();
 	const dispatch = useDispatch();
 	const listOfSwitch = props?.route?.params?.listOfDevice || [];
 	const room_id = props?.route?.params?.room_id || null;
@@ -101,7 +112,7 @@ const Switches_Screen = (props) => {
 	const serial_no = props?.route?.params?.serial_no || "";
 
 	const product_id = props?.route?.params?.listOfDevice?.[0]?.product_id || null;
-	const devIndex = findIndexConfig(assosciate_dev, serial_no);
+	const devIndex = findIndexConfig(listOfSwitch, serial_no);
 	const setlistOfDevices = props?.route?.params?.setlistOfDevices || null;
 	const [allDevices, setAllDevices] = useState(listOfSwitch);
 	const [listofSwithces, setListOfSwitches] = useState(
@@ -127,24 +138,29 @@ const Switches_Screen = (props) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
-	const fetchAndSendData = async (enrg_id, serial_no, node_type = 1) => {
-		try {
-			let enrg_desired_ID =
-				product_id == "6" || product_id == "1"
-					? 1
-					: node_type == 4
-					? threePhase_energy_id_Param[enrg_id] || threePhase_energy_id_Param[1]
-					: energy_id_Param[enrg_id] || energy_id_Param[0];
-			const { frame, trancact, data } = await queryPeriodic(
-				enrg_desired_ID,
-				product_id,
-				node_type,
-			);
-			sendMessage(frame, serial_no, undefined, undefined, undefined, 47, trancact, data);
-		} catch (error) {
-			log.err("fetchAndSendData", { enrg_id, serial_no, node_type, error: error.message });
-		}
-	};
+	// const fetchAndSendData = async (enrg_id, serial_no, node_type = 1) => {
+	// 	try {
+	// 		let enrg_desired_ID =
+	// 			product_id == "6" || product_id == "1"
+	// 				? 1
+	// 				: node_type == 4
+	// 				? threePhase_energy_id_Param[enrg_id] || threePhase_energy_id_Param[1]
+	// 				: energy_id_Param[enrg_id] || energy_id_Param[0];
+	// 		const { frame, trancact, data } = await queryPeriodic(
+	// 			enrg_desired_ID,
+	// 			product_id,
+	// 			node_type,
+	// 		);
+	// 		sendMessage(frame, serial_no, undefined, undefined, undefined, 47, trancact, data);
+	// 	} catch (error) {
+	// 		saveConsole(
+	// 			"fetchAndSendData Error",
+	// 			{ enrg_id, serial_no, node_type, error: error.message },
+	// 			"",
+	// 			"",
+	// 		);
+	// 	}
+	// };
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);
 
@@ -160,8 +176,7 @@ const Switches_Screen = (props) => {
 			if (deviceSettings?.periodic_on_off) {
 				const panelInfo = store.getState().deviceDetails_state?.panel_info?.[serial_no];
 				const node_type = panelInfo?.node_type ?? 1;
-
-				fetchAndSendData(item.enrg_id, serial_no, node_type);
+				queryMetricsData(item.enrg_id, serial_no, node_type, product_id);
 			}
 			const timeZoneInfo = await getDeviceInstallation(listofSwithces[0]?.device_Id);
 			navigation.navigate("Scheduler", {
@@ -180,6 +195,9 @@ const Switches_Screen = (props) => {
 	};
 
 	const contextual_Func = async () => {
+		switchDataRef.current = listOfSwitch[0];
+		setImageData(listOfSwitch[0]);
+		settingsUpdateFromDevice(listOfSwitch[0], dispatch);
 		setLocation_Id(listOfSwitch[0].location_id);
 		Context_Socket_Establiment([...listofSwithces]);
 		setTimeout(() => {
@@ -196,6 +214,7 @@ const Switches_Screen = (props) => {
 	};
 
 	const backHandler = async () => {
+		console.log("getting changessfdfadsf");
 		clearRedux();
 		setRouterdetails(null);
 		await handler.demolishConnection();
@@ -203,6 +222,7 @@ const Switches_Screen = (props) => {
 
 	const deviceParamUpdater = (data) => {
 		device_parameter_update1(data, deviceStateUpdate);
+		communicationStatusUpdate(data);
 	};
 
 	/**
@@ -275,34 +295,49 @@ const Switches_Screen = (props) => {
 		);
 	};
 
+	const communicationUpdate = (serial_no, allDevice, destroyClient) => {
+		if (destroyClient) {
+			updateCommuniation(allDevice);
+		} else {
+			destroyParticularClient(serial_no);
+			updateCommuniation(allDevice);
+		}
+	};
+
 	useEffect(() => {
-		EventEmitter.on("routerDetailsUpdate", router_credentials_update);
-		EventEmitter.on("Device_Params", deviceParamUpdater);
+		appEventEmitter.on("routerDetailsUpdate", router_credentials_update);
+		appEventEmitter.on("Device_Params", deviceParamUpdater);
 		EventEmitter.on("user_control_params_update", user_control_params_update);
 		EventEmitter.on("energy_saving_update", Energy_Saving_Update_Func);
-		EventEmitter.on("removeDevice_redirection", remove_device_func);
+		appEventEmitter.on("removeDevice_redirection", remove_device_func);
 		appEventEmitter.on("updatefirmVersion", buildNoUpdate);
 		// EventEmitter.on("otaState", buildNoUpdate);
 		EventEmitter.on("removedevice_Listener", removeFunc);
 		EventEmitter.on("periodic_data_update", periodic_data_update);
 		EventEmitter.on("periodic_data_reset", periodic_data_reset);
-		EventEmitter.on("binversionAllProductUpdate", binVersionNewAllUpdate1);
+		appEventEmitter.on("binversionAllProductUpdate", binVersionNewAllUpdate1);
+		appEventEmitter.on("Dyn_cert_sts", dynamic_cert_sts_handler1);
+		appEventEmitter.on("updateCommunication", communicationUpdate);
+		appEventEmitter.on("Bin_Download_Msg_Handler", Bin_Download_Msg_Handler);
+		appEventEmitter.on("updated_firm_status_handler", updated_firm_status_handler);
 
 		return () => {
-			console.log("return called - switches screen");
-			socketEmit_Events(switchDataRef.current?.serial_no, "9");
-			EventEmitter.off("routerDetailsUpdate", router_credentials_update);
-			EventEmitter.off("Device_Params", deviceParamUpdater);
+			socketioEmit_Events(serial_no, "9");
+			appEventEmitter.off("routerDetailsUpdate", router_credentials_update);
+			appEventEmitter.off("Device_Params", deviceParamUpdater);
 			EventEmitter.off("user_control_params_update", user_control_params_update);
 			EventEmitter.off("energy_saving_update", Energy_Saving_Update_Func);
 			appEventEmitter.off("updatefirmVersion", buildNoUpdate);
 			// EventEmitter.off("otaState", buildNoUpdate);
 			EventEmitter.off("removedevice_Listener", removeFunc);
-			EventEmitter.off("removeDevice_redirection", remove_device_func);
+			appEventEmitter.off("removeDevice_redirection", remove_device_func);
 			EventEmitter.off("periodic_data_update", periodic_data_update);
 			EventEmitter.off("periodic_data_reset", periodic_data_reset);
-			EventEmitter.off("binversionAllProductUpdate", binVersionNewAllUpdate1);
-
+			appEventEmitter.off("binversionAllProductUpdate", binVersionNewAllUpdate1);
+			appEventEmitter.off("Dyn_cert_sts", dynamic_cert_sts_handler1);
+			appEventEmitter.off("updateCommunication", communicationUpdate);
+			appEventEmitter.off("Bin_Download_Msg_Handler", Bin_Download_Msg_Handler);
+			appEventEmitter.off("updated_firm_status_handler", updated_firm_status_handler);
 			periodic_data_reset();
 		};
 	}, []);
@@ -333,15 +368,15 @@ const Switches_Screen = (props) => {
 		// }
 	};
 
-	const getDeviceData = async () => {
-		switchDataRef.current = listOfSwitch[0];
-		const deviceData = await getDeviceDataAPI(listOfSwitch[0].serial_no);
-		setImageData(deviceData);
-		settingsUpdateFromDevice(deviceData, dispatch);
-	};
+	// const getDeviceData = async () => {
+	// 	switchDataRef.current = listOfSwitch[0];
+	// 	const deviceData = await getDeviceDataAPI(listOfSwitch[0].serial_no);
+	// 	setImageData(deviceData);
+	// 	settingsUpdateFromDevice(deviceData, dispatch);
+	// };
 
 	useLayoutEffect(() => {
-		getDeviceData();
+		// getDeviceData();
 
 		contextual_Func();
 	}, []);
@@ -889,6 +924,14 @@ const Switches_Screen = (props) => {
 						navigation={navigation}
 						title={listOfSwitch[0]?.name}
 						menuIcon={KebabMenuIcon}
+						onClickMenu={() => {
+							const isAnyLoading = loading_status && Object.values(loading_status).some(Boolean);
+							if (isAnyLoading) {
+								toastShow("Loading in progress. Please try again in a moment.");
+								return true;
+							}
+							return false;
+						}}
 						menuItems={
 							listOfSwitch?.length > 0
 								? [
@@ -898,6 +941,23 @@ const Switches_Screen = (props) => {
 											onPress: async () => {
 												if (listOfSwitch?.length > 0) {
 													navigation.navigate("SettingsIndex", {
+														room_id,
+														Access,
+														setlistOfDevices,
+														serial_no,
+														product_id,
+													});
+												} else {
+													toastShow("Pair a Device first");
+												}
+											},
+										},
+										{
+											label: "Troubleshoot",
+											icon: TroubleshootSVG,
+											onPress: async () => {
+												if (listOfSwitch?.length > 0) {
+													navigation.navigate("TroubleShootIndex", {
 														room_id,
 														Access,
 														setlistOfDevices,

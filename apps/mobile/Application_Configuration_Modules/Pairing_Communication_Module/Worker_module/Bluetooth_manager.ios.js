@@ -13,6 +13,7 @@ import {
 	CHAR_UUID_NOTIFY,
 	CHAR_UUID_WRITE,
 	BLE_MTU_SIZE,
+	CHAR_UUID_NOTIFY_BLE_LOGGING,
 } from "../config/bleConfiguration";
 import { BLE_SCAN_CONFIG, BLE_CONNECT_CONFIG, MODE } from "../config/pairingConfig";
 import { HARDWARE_TYPE } from "../../commonConfiguration/commonConstants";
@@ -231,9 +232,38 @@ export const Bluetooth_connect = async (mac_address, service_UUIDS, TIMEOUT) => 
 													// await Ble_Manager.requestMTU(mac_address, BLE_MTU_SIZE);
 													await Ble_Manager.startNotification(mac_address, service_UUIDS, CHAR_UUID_NOTIFY)
 														.then(
-															() => {
-																log.sys("BLE NOTIFICATION LISTENER RESOLVED", mac_address);
-																resolve({ listner: "Listener", mtu: 178 });
+															async () => {
+																log.sys("BLE NOTIFICATION LISTENER RESOLVED " + mac_address);
+																// Start second notification channel for BLE device logging (msg ID 15)
+																await Ble_Manager.startNotification(
+																	mac_address,
+																	service_UUIDS,
+																	CHAR_UUID_NOTIFY_BLE_LOGGING,
+																)
+																	.then(
+																		() => {
+																			log.sys(
+																				"BLE NOTIFICATION LISTENER RESOLVED FOR BLE LOGGING CHANNEL " +
+																					mac_address,
+																			);
+																			resolve({ listner: "Listener", mtu: 178 });
+																		},
+																		(err) => {
+																			log.err(
+																				"ERROR FAILED TO NOTIFICATION LISTENER FOR BLE LOGGING CHANNEL " +
+																					mac_address,
+																			);
+																			reject("BLE Connect Start Notification Failed for logging channel", err);
+																		},
+																	)
+																	.catch((err) => {
+																		log.err(
+																			"ERROR FAILED TO CONNECT BLE LOGGING CHANNEL MAC " + mac_address,
+
+																			JSON.stringify(err),
+																		);
+																		return err;
+																	});
 															},
 															(err) => {
 																log.sys("FAILED TO NOTIFICATION LISTENER", mac_address);

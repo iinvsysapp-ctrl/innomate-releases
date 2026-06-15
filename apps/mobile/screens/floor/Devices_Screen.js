@@ -17,7 +17,22 @@ import { FONT_FAMILY_REGULAR, height } from "../../config/theme";
 import HeaderComponent from "../../components/header_component";
 import LinearGradient from "react-native-linear-gradient";
 import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
-import { getDatacentre_info, getNavigation_info, getUser, setAllDevicesList, setLocation_Id, setSwitchesDetails_Temp, setTempBreadCrumb, setDatacentre_info, setNavigation_info, elementProps, apiService, updateMultipleDeviceSettings, setPanelInfo } from "@packages/shared";
+import {
+	getDatacentre_info,
+	getNavigation_info,
+	getUser,
+	setAllDevicesList,
+	setLocation_Id,
+	setSwitchesDetails_Temp,
+	setTempBreadCrumb,
+	setDatacentre_info,
+	setNavigation_info,
+	elementProps,
+	apiService,
+	updateMultipleDeviceSettings,
+	setPanelInfo,
+	socketio_allowToListenFunc,
+} from "@packages/shared";
 import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import ButtonComponent from "../../components/btn_Component";
@@ -25,9 +40,9 @@ import { useResponsive } from "../../config/responsiveConvert";
 import Firmware_Svg from "../../assets/Svg/Firmware_Svg";
 import { toPascalCase } from "../../UserControl_Management/helper";
 import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
-import { allowToListenFunc } from "../../InstantSocket/InstantSocketIntialize";
 import EventEmitter from "react-native-eventemitter";
 import MainBottomTabBar from "../../components/MainBottomTabBar";
+
 const MenuObj = [
 	{
 		text_name: "Add and Edit Switchboard",
@@ -277,7 +292,7 @@ const Devices_Screen = (props) => {
 	});
 
 	const onPressTrigger = async () => {
-		allowToListenFunc(false);
+		socketio_allowToListenFunc(false);
 	};
 
 	const RenderHeader = () => {
@@ -392,7 +407,7 @@ const Devices_Screen = (props) => {
 		EventEmitter.on("otaState", buildNoUpdate);
 		EventEmitter.on("updatefirmVersion", updateFirmVersion);
 		EventEmitter.on("removedevice_Listener", removeFunc);
-		allowToListenFunc(true);
+		socketio_allowToListenFunc(true);
 		return () => {
 			EventEmitter.off("otaState", buildNoUpdate);
 			EventEmitter.off("updatefirmVersion", updateFirmVersion);

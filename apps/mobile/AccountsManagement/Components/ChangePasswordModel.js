@@ -307,6 +307,8 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 			backdropTransitionOutTiming={200}
 			style={styles.modal}
 			backdropOpacity={0.5}
+			useNativeDriver={true}
+			coverScreen={false}
 		>
 			<RootSiblingParent>
 				<BlurView

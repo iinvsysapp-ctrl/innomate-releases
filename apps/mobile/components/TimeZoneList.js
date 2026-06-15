@@ -14,7 +14,6 @@ import HeaderComponent from "./header_component";
 import { hpFromPx, wpFromPx } from "../config/responsiveConvert";
 import { useDispatch, useSelector } from "react-redux";
 import { height, width } from "../config/theme";
-import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import TimeZonePopUp from "./TimeZonePopup";
 import { AuthContext } from "../Store/context";
 import { TimeSyncStatus } from "../Application_Configuration_Modules/commonFunctions/Listeners";
@@ -27,6 +26,7 @@ import {
 	apiService,
 	updateDeviceSettings,
 	useTheme,
+	DialogService,
 } from "@packages/shared";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 

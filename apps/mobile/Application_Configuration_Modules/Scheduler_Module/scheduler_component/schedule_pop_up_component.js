@@ -14,14 +14,23 @@ import WeeksEdit from "../SchedulerEdit_Module/WeeksEdit";
 import Globalstrings from "../../Localisation/Localisation";
 
 import { toastShow } from "../../screenComponents/All_toast";
-import { log, elementProps, adjustDate, enddate, generate_Hours, generate_Minutes, get_existing_all_index, getDateInTimezone, getDeviceTimeZone, getHoursInTimezone, getMinutesInTimezone, isSpecificScheduleRunning, useTheme } from "@packages/shared";
 import {
-	CONSOLE_MODE,
-	LOG_TYPE,
-	MODULE_NUMBER,
-} from "../../commonConfiguration/commonConstants";
+	log,
+	elementProps,
+	adjustDate,
+	enddate,
+	generate_Hours,
+	generate_Minutes,
+	get_existing_all_index,
+	getDateInTimezone,
+	getDeviceTimeZone,
+	getHoursInTimezone,
+	getMinutesInTimezone,
+	isSpecificScheduleRunning,
+	useTheme,
+	DialogService,
+} from "@packages/shared";
 
-import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import {
 	FONT_FAMILY_REGULAR,
 	height,
@@ -92,7 +101,11 @@ const SchedulePopUpComponent = (props) => {
 	}, []);
 
 	const Item = ({ index, value, label }) => (
-		<TouchableOpacity {...elementProps("SchedulePopUpComponent_Button1")} key={index} onPress={() => handlepress(index, value)}>
+		<TouchableOpacity
+			{...elementProps("SchedulePopUpComponent_Button1")}
+			key={index}
+			onPress={() => handlepress(index, value)}
+		>
 			<View
 				style={[
 					{
@@ -133,7 +146,11 @@ const SchedulePopUpComponent = (props) => {
 		</TouchableOpacity>
 	);
 	const Item1 = ({ index, value, label }) => (
-		<TouchableOpacity {...elementProps("SchedulePopUpComponent_Button2")} key={index} onPress={() => handlepresshours(index, value, label)}>
+		<TouchableOpacity
+			{...elementProps("SchedulePopUpComponent_Button2")}
+			key={index}
+			onPress={() => handlepresshours(index, value, label)}
+		>
 			<View
 				style={[
 					{
@@ -170,7 +187,11 @@ const SchedulePopUpComponent = (props) => {
 		</TouchableOpacity>
 	);
 	const Item2 = ({ index, value, label }) => (
-		<TouchableOpacity {...elementProps("SchedulePopUpComponent_Button3")} key={index} onPress={() => handlepressminutes(index, value, label)}>
+		<TouchableOpacity
+			{...elementProps("SchedulePopUpComponent_Button3")}
+			key={index}
+			onPress={() => handlepressminutes(index, value, label)}
+		>
 			<View
 				style={[
 					{
@@ -655,7 +676,11 @@ const SchedulePopUpComponent = (props) => {
 					},
 				]}
 			>
-				<TouchableOpacity {...elementProps("SchedulePopUpComponent_Close_Button")} onPress={handleClose} style={styles.closeIcon}>
+				<TouchableOpacity
+					{...elementProps("SchedulePopUpComponent_Close_Button")}
+					onPress={handleClose}
+					style={styles.closeIcon}
+				>
 					<View
 						style={{
 							backgroundColor:

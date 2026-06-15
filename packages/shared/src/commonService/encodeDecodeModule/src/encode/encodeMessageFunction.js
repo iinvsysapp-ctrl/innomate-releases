@@ -1069,6 +1069,57 @@ export const Periodic_notify_set_msg_func = async (data) => {
 			case 4:
 				payload = [data.parameterID, data.flow_session_dur, data.max_volume_usg, 0];
 				break;
+
+			case 5: {
+				let low_v = await splitBit(data.low_voltage_value, 8);
+				let high_v = await splitBit(data.high_voltage_value, 8);
+				payload = [
+					data.parameterID,
+					data.threshold_set_bit,
+					low_v[1],
+					low_v[0],
+					high_v[1],
+					high_v[0],
+					data.energy_id,
+					0,
+				];
+				break;
+			}
+
+			case 6: {
+				// FIX 1: multiply float amps by 100 → integer for device encoding
+				//         e.g. 2.5 A → 250,  15.75 A → 1575
+				const minRaw = Math.round(parseFloat(data.minimum_current_threshold) * 100);
+				const maxRaw = Math.round(parseFloat(data.max_current_threshold) * 100);
+
+				let min_curr = await splitBit(minRaw, 8);
+				let max_curr = await splitBit(maxRaw, 8);
+
+				// FIX 2: threshold_set_bit = 1 to enable, 0 to disable  (NOT 3)
+				payload = [
+					data.parameterID,
+					data.threshold_set_bit, // caller passes 1 (enable) or 0 (disable)
+					min_curr[1],
+					min_curr[0],
+					max_curr[1],
+					max_curr[0],
+					data.motor_id,
+					0,
+				];
+				break;
+			}
+
+			case 7: {
+				// enable_disable_bit: 1 = enable dry-run protection, 0 = disable
+				payload = [data.parameterID, data.enable_disable_bit, data.motor_id, 0];
+				break;
+			}
+
+			case 8: {
+				// enable_disable_bit: 1 = enable phase no-load / reverse detection, 0 = disable
+				payload = [data.parameterID, data.enable_disable_bit, data.motor_id, 0];
+				break;
+			}
 			case 9:
 				let room_temp = await splitBit(data.room_temp, 8);
 				let coil_temp = await splitBit(data.coil_temp, 8);

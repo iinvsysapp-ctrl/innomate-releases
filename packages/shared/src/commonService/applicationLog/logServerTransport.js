@@ -40,7 +40,7 @@ function createPayload(data) {
 async function flushLogs() {
 	if (logBuffer.length == 0) return;
 	while (logBuffer.length > 0) {
-		socketioEmit_Events(logBuffer.shift(), "10");
+		socketioEmit_Events(logBuffer.shift(), "12");
 	}
 	await saveLogBuffer();
 }
@@ -52,7 +52,7 @@ export async function enqueueServerLog(data) {
 		const payload = createPayload(data);
 
 		if (isConnected) {
-			socketioEmit_Events(payload, "10");
+			socketioEmit_Events(payload, "12");
 			return;
 		}
 

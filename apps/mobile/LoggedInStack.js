@@ -46,7 +46,7 @@ import EditUserControl_Screen from "./UserControl_Management/screens/edit_user_c
 import SettingsIndex from "./screens/settingsModule/settingsIndex.js";
 import SettingConfiguration from "./screens/settingsModule/settingsComponents/SettingsConfiguration.js";
 import Notification from "./components/Notification.js";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useResponsive } from "./config/responsiveConvert.js";
 // import Apartment_screen from "./screens/floor/apartment.js";
 import FirmwareIndex from "./screens/settingsModule/settingsComponents/FirmwareIndex.js";
@@ -56,7 +56,12 @@ import Create_Scene_Screen from "./sceneManagement/screens/create_scene_screen.j
 import Scene_Screen from "./sceneManagement/screens/scene_Screen.js";
 // import RegionList from "./components/RegionList.js";
 // import TimezoneList from "./components/TimeZoneList.js";
-import { elementProps } from "@packages/shared";
+import {
+	elementProps,
+	ENERGY,
+	setAnalyticsCard,
+	setStatisticsFilterData,
+} from "@packages/shared";
 import UserGuide from "./screens/userGuide/user_guide.js";
 import RegionList from "./components/RegionList.js";
 import TimezoneList from "./components/TimeZoneList.js";
@@ -79,12 +84,19 @@ import Active_Duration_Screen from "./Analytics/active_duration.js";
 import HierarchySetup from "./screens/hierarchy.js";
 import DashboardScreen from "./screens/dashBoard.js";
 import CostSavings from "./screens/CostSavings.js";
-import AlertsScreen from "./screens/AlertScreen.js";
+import RecentAlertScreen from "./screens/RecentAlertScreen.js";
 import DeviceMonitoringScreen from "./screens/DeviceMonitoringScreen.js";
 import Scene_Home from "./sceneManagement/screens/Scene_Home.js";
 import SceneSVG from "./assets/Svg/SceneSVG.js";
 import { useTheme } from "@packages/shared";
 import OnTheAir from "./screens/onTheAir/onTheAir.js";
+import TroubleShootIndex from "./screens/settingsModule/TroubleShootIndex.js";
+import TroubleShootProgress from "./screens/settingsModule/TroubleShootProgress.js";
+import TroubleShootActions from "./screens/settingsModule/TroubleShootActions.js";
+import TroubleShootFirmware from "./screens/settingsModule/TroubleShootFirmware.js";
+import OTADevicesCard from "./screens/onTheAir/OtaDevicesCard.js";
+import FilterScreen from "./Analytics/Components/Filter.js";
+import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 
 const Tab = createBottomTabNavigator();
@@ -94,6 +106,7 @@ const BottomTabNavigator = () => {
 	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx } = useResponsive();
+	const Dispatch = useDispatch();
 
 	return (
 		<Tab.Navigator
@@ -197,6 +210,12 @@ const BottomTabNavigator = () => {
 			<Tab.Screen
 				name="analyticsMain"
 				component={AnalyticsMain}
+				listeners={({ navigation, route }) => ({
+					tabPress: (e) => {
+						Dispatch(setAnalyticsCard({ cardData: ENERGY }));
+						setStatisticsFilterData("");
+					},
+				})}
 				options={{
 					tabBarIcon: ({ focused }) => (
 						<View
@@ -308,7 +327,7 @@ export function LoggedInStack() {
 			<Stack.Screen name="QRScanner" component={QRScanner_Screen} />
 			<Stack.Screen name="CostSavings" component={CostSavings} />
 			<Stack.Screen name="DeviceMonitoring" component={DeviceMonitoringScreen} />
-			<Stack.Screen name="AlertScreen" component={AlertsScreen} />
+			<Stack.Screen name="AlertScreen" component={RecentAlertScreen} />
 			<Stack.Screen name="SharedScreen" component={SharedScreen} />
 			<Stack.Screen name="TokenEntry" component={TokenEntry} />
 			<Stack.Screen name="PairedDevice" component={PairedDevice} />
@@ -333,6 +352,7 @@ export function LoggedInStack() {
 			<Stack.Screen name="SettingConfiguration" component={SettingConfiguration} />
 			<Stack.Screen name="FirmwareIndex" component={FirmwareIndex} />
 			<Stack.Screen name="OnTheAir" component={OnTheAir} />
+			<Stack.Screen name="OTADevicesCard" component={OTADevicesCard} />
 			<Stack.Screen name="SwitchBoardEdit" component={SwitchBoardEdit} />
 			<Stack.Screen name="createScene" component={Create_Scene_Screen} />
 			<Stack.Screen name="scene" component={Scene_Screen} />
@@ -349,10 +369,14 @@ export function LoggedInStack() {
 			<Stack.Screen name="otpScreen" component={OTP_Screen} />
 			<Stack.Screen name="Verification" component={Verification_Screen} />
 			<Stack.Screen name="activeDuration" component={Active_Duration_Screen} />
+			<Stack.Screen name="TroubleShootIndex" component={TroubleShootIndex} />
+			<Stack.Screen name="TroubleShootProgress" component={TroubleShootProgress} />
+			<Stack.Screen name="TroubleShootActions" component={TroubleShootActions} />
+			<Stack.Screen name="TroubleShootFirmware" component={TroubleShootFirmware} />
+			<Stack.Screen name="filter" component={FilterScreen} />
+			<Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} />
 
 			{/* <Stack.Screen name="Verification" component={Verification_Screen} /> */}
-
-			{/* <Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} /> */}
 
 			{/* <Stack.Screen name ='Report_Completed_Screen' component={ReportCompletedScreen} /> */}
 			{/* <Stack.Screen name='BleListeners' component={BleListeners} /> */}

@@ -1,5 +1,4 @@
-import { apiService, body, log } from "@packages/shared";
-import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
+import { apiService, body, log, socketioEmit_Events } from "@packages/shared";
 
 export const getRouterList = async (payloadData) => {
 	try {
@@ -16,6 +15,7 @@ export const getRouterList = async (payloadData) => {
 			return finalData || [];
 		}
 	} catch (e) {
+		log.err("getRouterList", e);
 		return e;
 	}
 };
@@ -32,6 +32,7 @@ export const getDevicesByRouter = async (payloadData, value) => {
 			return response?.data?.data;
 		}
 	} catch (e) {
+		log.err("getDevicesByRouter", e);
 		return e;
 	}
 };
@@ -49,6 +50,7 @@ export const updateRouterStatus = async (payloadData) => {
 			return true;
 		}
 	} catch (e) {
+		log.err("updateRouterStatus", e);
 		return e;
 	}
 };
@@ -57,7 +59,7 @@ export const handleProceed = async (objectPreparation) => {
 	try {
 		log.sys("objectPreparation", objectPreparation);
 		if (objectPreparation.device_info.length > 0) {
-			socketEmit_Events(objectPreparation, "6");
+			socketioEmit_Events(objectPreparation, "6");
 		}
 		return true;
 	} catch (err) {

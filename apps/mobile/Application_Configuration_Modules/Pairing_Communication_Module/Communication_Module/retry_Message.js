@@ -140,6 +140,7 @@ class Retry_Message_Timer {
 	deleteTimer_State = (epoch_Starter) => {
 		clearTimeout(this.retryMessage_Data[epoch_Starter]?.timerID);
 		this.retryMessage_Data[epoch_Starter]?.FailureAction?.();
+		this.retryMessage_Data[epoch_Starter]?.callback?.();
 		delete this.retryMessage_Data[epoch_Starter];
 	};
 

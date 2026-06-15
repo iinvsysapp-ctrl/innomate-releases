@@ -2,7 +2,6 @@
 // import { instantOnOFF_Scene } from "@packages/shared";
 // import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 // import { DEFAULT_LIGHT_DIMMER, LIGHT_DIMMER } from "../constants";
-// import { socketEmit_Events } from "../InstantSocket/InstantSocketIntialize";
 
 // /**
 //  * Fetches scene serial numbers from the API.
@@ -90,7 +89,6 @@
 // 		// Emit to socket if devices exist
 // 		if (objectPreparation.device_info.length > 0) {
 // 			saveConsole("Emitting to socket with data:", JSON.stringify(objectPreparation));
-// 			socketEmit_Events(objectPreparation, "3");
 // 			toastShow("Scene triggered successfully");
 // 		}
 

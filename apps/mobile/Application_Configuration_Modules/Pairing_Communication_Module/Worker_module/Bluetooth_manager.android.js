@@ -16,6 +16,7 @@ import {
 	CHAR_UUID_WRITE,
 	fetchMtu,
 	BLE_MTU_DEVIATION,
+	CHAR_UUID_NOTIFY_BLE_LOGGING,
 } from "../config/bleConfiguration";
 import { BLE_SCAN_CONFIG, BLE_CONNECT_CONFIG, MODE } from "../config/pairingConfig";
 import { handleUpdateCharacteristicValue } from "../Pairing_Module/localSocket";
@@ -238,12 +239,45 @@ export const Bluetooth_connect = async (mac_address, service_UUIDS, TIMEOUT) => 
 													}
 													await Ble_Manager.startNotification(mac_address, service_UUIDS, CHAR_UUID_NOTIFY)
 														.then(
-															() => {
-																log.sys("BLE NOTIFICATION LISTENER RESOLVED MTU", { mac_address, deviceMtu });
-																resolve({
-																	listner: "Listener",
-																	mtu: deviceMtu,
-																});
+															async () => {
+																log.sys(
+																	"BLE NOTIFICATION LISTENER RESOLVED" + mac_address + " MTU " + deviceMtu,
+																);
+																// Start second notification channel for BLE device logging (msg ID 15)
+																await Ble_Manager.startNotification(
+																	mac_address,
+																	service_UUIDS,
+																	CHAR_UUID_NOTIFY_BLE_LOGGING,
+																)
+																	.then(
+																		() => {
+																			log.sys(
+																				"BLE NOTIFICATION LISTENER RESOLVED FOR BLE LOGGING CHANNEL " +
+																					mac_address +
+																					" MTU " +
+																					deviceMtu,
+																			);
+																			resolve({
+																				listner: "Listener",
+																				mtu: deviceMtu,
+																			});
+																		},
+																		(err) => {
+																			log.err(
+																				"ERROR FAILED TO NOTIFICATION LISTENER FOR BLE LOGGING CHANNEL " +
+																					mac_address,
+																			);
+																			reject("BLE Connect Start Notification Failed for logging channel", err);
+																		},
+																	)
+																	.catch((err) => {
+																		log.err(
+																			"ERROR FAILED TO CONNECT BLE LOGGING CHANNEL MAC " +
+																				mac_address +
+																				JSON.stringify(err),
+																		);
+																		return err;
+																	});
 															},
 															(err) => {
 																log.sys("FAILED TO NOTIFICATION LISTENER", { mac_address, err });

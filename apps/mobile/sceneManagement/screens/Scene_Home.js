@@ -1,11 +1,10 @@
 import {
-	KebabMenuIcon,
 	sceneListCreation,
 	useTheme,
-	NetworkErrorScreen,
-	useNetworkFetch,
 	elementProps,
 	getAllScene,
+	NetworkErrorScreen,
+	useNetworkFetch,
 } from "@packages/shared";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import {
@@ -201,6 +200,7 @@ const SceneCard = ({
 	theme,
 	isTriggering,
 }) => {
+	console.error("Rendering SceneCard for", JSON.stringify(item));
 	const scaleAnim = useRef(new Animated.Value(1)).current;
 
 	const handlePressIn = () => {

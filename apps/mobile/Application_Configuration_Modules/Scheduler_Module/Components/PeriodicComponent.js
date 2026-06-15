@@ -8,7 +8,7 @@ import {
 	reset_periodic_electrical_data1_ProductType_five,
 } from "../../Utility_Layer/home_helper";
 import { rfFromPx, useResponsive } from "../scheduler_component/config";
-import { log, elementProps, store } from "@packages/shared";
+import { log, elementProps, store, appEventEmitter } from "@packages/shared";
 import { useFocusEffect } from "@react-navigation/native";
 import ThreePhaseCard from "./Threephasecard";
 
@@ -29,7 +29,11 @@ const PeriodicComponent = ({ serial_no, associativeDevice, switchData }) => {
 			const isThreePhaseMotor = panelInfo.node_type === 4 || panelInfo.node_type === "4";
 			setIsThreePhase(isThreePhaseMotor);
 
-			log.sys("PeriodicComponent - Node Type Check", { node_type: panelInfo.node_type, isThreePhase: isThreePhaseMotor, serial_no: serial_no });
+			log.sys("PeriodicComponent - Node Type Check", {
+				node_type: panelInfo.node_type,
+				isThreePhase: isThreePhaseMotor,
+				serial_no: serial_no,
+			});
 		}
 	}, [panelInfo?.node_type, serial_no]);
 
@@ -38,14 +42,18 @@ const PeriodicComponent = ({ serial_no, associativeDevice, switchData }) => {
 			if (data?.serialNo === serial_no && data?.node_type) {
 				const isThreePhaseMotor = data.node_type === 4 || data.node_type === "4";
 				setIsThreePhase(isThreePhaseMotor);
-				log.sys("PeriodicComponent - Panel Info Event", { node_type: data.node_type, isThreePhase: isThreePhaseMotor, serial_no: serial_no });
+				log.sys("PeriodicComponent - Panel Info Event", {
+					node_type: data.node_type,
+					isThreePhase: isThreePhaseMotor,
+					serial_no: serial_no,
+				});
 			}
 		};
 
-		EventEmitter.on("panel_info", handlePanelInfo);
+		appEventEmitter.on("panel_info", handlePanelInfo);
 
 		return () => {
-			EventEmitter.off("panel_info", handlePanelInfo);
+			appEventEmitter.off("panel_info", handlePanelInfo);
 		};
 	}, [serial_no]);
 
@@ -103,8 +111,7 @@ const PeriodicComponent = ({ serial_no, associativeDevice, switchData }) => {
 	}
 
 	return (
-		<View
-          {...elementProps("PeriodicComponent_Container")} style={styles.cpvmainview}>
+		<View {...elementProps("PeriodicComponent_Container")} style={styles.cpvmainview}>
 			<View
 				style={[
 					styles.cpvcenterview,

@@ -34,6 +34,7 @@ import {
 	useTheme,
 	elementProps,
 	MARGIN,
+	NetworkErrorScreen,
 } from "@packages/shared";
 import HeaderComponent from "../../components/header_component";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
@@ -60,6 +61,8 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 	const [showConflictAlert, setShowConflictAlert] = useState(false);
 	const [showRemoveAlert, setShowRemoveAlert] = useState(false);
 	const [selectedLocationForRemove, setSelectedLocationForRemove] = useState(null);
+	const [error, setError] = useState(null);
+	const [loader, setloader] = useState(false);
 	const [roleAccess] = useState([
 		{ role_id: "1", role_name: "Full Access" },
 		{ role_id: "2", role_name: "Partial Access" },
@@ -76,9 +79,17 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 	);
 
 	const getHierarchyList = async (userId) => {
-		const result = await getSharedUsers(userId);
-		const raw = result?.data ?? result;
-		setAllData(normalizeGroups(buildGroupsFromSharedByMe(raw)));
+		try {
+			setError(null);
+			setloader(true);
+			const result = await getSharedUsers(userId);
+			const raw = result?.data ?? result;
+			setAllData(normalizeGroups(buildGroupsFromSharedByMe(raw)));
+		} catch (error) {
+			setError(error);
+		} finally {
+			setloader(false);
+		}
 	};
 
 	const removeLocationFromGroups = (groups, locationId) =>
@@ -148,11 +159,12 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 			});
 
 			toastShow(response?.message || response?.data?.message || "Access removed successfully");
+
+			setSelectedLocationForRemove(null);
 		} catch (error) {
-			toastShow(error?.message || "Failed to remove access");
+			log.err("Error removing access:", error);
 		} finally {
 			setShowRemoveAlert(false);
-			setSelectedLocationForRemove(null);
 		}
 	};
 
@@ -239,7 +251,7 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 				setShowConflictAlert(true);
 				return;
 			}
-			toastShow(error?.message || "Failed to save access changes");
+			log.err("Error saving access changes:", error);
 		} finally {
 			setSaveLoading(false);
 		}
@@ -253,7 +265,7 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 		try {
 			await submitRoleChanges(true);
 		} catch (error) {
-			toastShow(error?.message || "Failed to force save access changes");
+			log.err("Error force saving access changes:", error);
 		} finally {
 			setSaveLoading(false);
 		}
@@ -675,113 +687,121 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 				navigation={navigation}
 				title={"User Control"}
 			/>
-			<View {...elementProps("BodyView_EditUserControl")} style={styles.body}>
-				<View
-					{...elementProps("TopView_EditUserControl")}
-					style={[
-						styles.topView,
-						{
-							backgroundColor: theme.colors.card1,
-							borderRadius: wpFromPx(16),
-							paddingHorizontal: wpFromPx(14),
-							marginBottom: hpFromPx(15),
-							marginTop: hpFromPx(MARGIN),
-							justifyContent: "space-between",
-						},
-					]}
-				>
+			<NetworkErrorScreen
+				loading={loader}
+				error={error}
+				onRetry={() => getHierarchyList(selectedItem.user_id)}
+				theme={theme}
+				style={{ flex: 1 }}
+			>
+				<View {...elementProps("BodyView_EditUserControl")} style={styles.body}>
 					<View
-						{...elementProps("UserRow_EditUserControl")}
-						style={{ flexDirection: "row", alignItems: "center" }}
+						{...elementProps("TopView_EditUserControl")}
+						style={[
+							styles.topView,
+							{
+								backgroundColor: theme.colors.card1,
+								borderRadius: wpFromPx(16),
+								paddingHorizontal: wpFromPx(14),
+								marginBottom: hpFromPx(15),
+								marginTop: hpFromPx(MARGIN),
+								justifyContent: "space-between",
+							},
+						]}
 					>
-						<Avatar_Component
-							{...elementProps(`Avatar_${toPascalCase(selectedItem.username)}`)}
-							item={selectedItem}
-						/>
-						<Text
-							{...elementProps(`UsernameText_${toPascalCase(selectedItem.username)}`)}
-							style={[styles.username, { color: theme.colors.text }]}
+						<View
+							{...elementProps("UserRow_EditUserControl")}
+							style={{ flexDirection: "row", alignItems: "center" }}
 						>
-							{toPascalCase(selectedItem.username)}
-						</Text>
+							<Avatar_Component
+								{...elementProps(`Avatar_${toPascalCase(selectedItem.username)}`)}
+								item={selectedItem}
+							/>
+							<Text
+								{...elementProps(`UsernameText_${toPascalCase(selectedItem.username)}`)}
+								style={[styles.username, { color: theme.colors.text }]}
+							>
+								{toPascalCase(selectedItem.username)}
+							</Text>
+						</View>
+						<TouchableOpacity
+							{...elementProps("AddUserControl")}
+							style={styles.addButton}
+							onPress={() =>
+								navigation.navigate("shareControl", { assignedTo: selectedItem.username })
+							}
+						>
+							<Icon
+								{...elementProps("AddUserControl_Icon")}
+								name="plus"
+								size={wpFromPx(18)}
+								color="#fff"
+							/>
+							<Text {...elementProps("AddUserControl_Text")} style={styles.addText}>
+								Add
+							</Text>
+						</TouchableOpacity>
 					</View>
-					<TouchableOpacity
-						{...elementProps("AddUserControl")}
-						style={styles.addButton}
-						onPress={() =>
-							navigation.navigate("shareControl", { assignedTo: selectedItem.username })
-						}
-					>
-						<Icon
-							{...elementProps("AddUserControl_Icon")}
-							name="plus"
-							size={wpFromPx(18)}
-							color="#fff"
-						/>
-						<Text {...elementProps("AddUserControl_Text")} style={styles.addText}>
-							Add
-						</Text>
-					</TouchableOpacity>
-				</View>
 
-				<View {...elementProps("ListView_EditUserControl")} style={styles.listView}>
-					<FlatList
-						{...elementProps("FlatList_Rooms")}
-						data={allData}
-						renderItem={renderRoomItem}
-						keyExtractor={(_, idx) => idx.toString()}
-						showsVerticalScrollIndicator={false}
-						contentContainerStyle={{ paddingBottom: hpFromPx(50) }}
-						// numColumns={isTablet ? 3 : 2}
+					<View {...elementProps("ListView_EditUserControl")} style={styles.listView}>
+						<FlatList
+							{...elementProps("FlatList_Rooms")}
+							data={allData}
+							renderItem={renderRoomItem}
+							keyExtractor={(_, idx) => idx.toString()}
+							showsVerticalScrollIndicator={false}
+							contentContainerStyle={{ paddingBottom: hpFromPx(50) }}
+							// numColumns={isTablet ? 3 : 2}
+						/>
+					</View>
+
+					{allData.length > 0 && (
+						<View
+							{...elementProps("SaveButtonWrapper_EditUserControl")}
+							style={styles.saveBtnWrapper}
+						>
+							<ButtonComponent
+								{...elementProps("SaveUserControl")}
+								buttonName={"Save"}
+								onPress={handleSave}
+								loader={saveLoading}
+								disabled={!isSaveEnabled || saveLoading}
+							/>
+						</View>
+					)}
+
+					<Alert
+						{...elementProps("RemoveLocationAccessAlert")}
+						visible={showRemoveAlert}
+						onClose={() => {
+							setShowRemoveAlert(false);
+							setSelectedLocationForRemove(null);
+						}}
+						title={"Remove Access"}
+						message={"Are you sure you want to remove access for this location?"}
+						description={""}
+						primaryButtonTitle={"Remove"}
+						primaryButtonIcon={null}
+						onPrimaryPress={handleConfirmRemoveAccess}
+						secondaryButtonTitle={"Cancel"}
+						buttonType="active"
+					/>
+
+					<Alert
+						{...elementProps("AccessConflictAlert")}
+						visible={showConflictAlert}
+						onClose={() => setShowConflictAlert(false)}
+						title={"Access Conflict"}
+						message={"Child locations have higher access. Do you want to force save these changes?"}
+						description={""}
+						primaryButtonTitle={"Force Save"}
+						primaryButtonIcon={null}
+						onPrimaryPress={handleForceSave}
+						secondaryButtonTitle={"Cancel"}
+						buttonType="active"
 					/>
 				</View>
-
-				{allData.length > 0 && (
-					<View
-						{...elementProps("SaveButtonWrapper_EditUserControl")}
-						style={styles.saveBtnWrapper}
-					>
-						<ButtonComponent
-							{...elementProps("SaveUserControl")}
-							buttonName={"Save"}
-							onPress={handleSave}
-							loader={saveLoading}
-							disabled={!isSaveEnabled || saveLoading}
-						/>
-					</View>
-				)}
-
-				<Alert
-					{...elementProps("RemoveLocationAccessAlert")}
-					visible={showRemoveAlert}
-					onClose={() => {
-						setShowRemoveAlert(false);
-						setSelectedLocationForRemove(null);
-					}}
-					title={"Remove Access"}
-					message={"Are you sure you want to remove access for this location?"}
-					description={""}
-					primaryButtonTitle={"Remove"}
-					primaryButtonIcon={null}
-					onPrimaryPress={handleConfirmRemoveAccess}
-					secondaryButtonTitle={"Cancel"}
-					buttonType="active"
-				/>
-
-				<Alert
-					{...elementProps("AccessConflictAlert")}
-					visible={showConflictAlert}
-					onClose={() => setShowConflictAlert(false)}
-					title={"Access Conflict"}
-					message={"Child locations have higher access. Do you want to force save these changes?"}
-					description={""}
-					primaryButtonTitle={"Force Save"}
-					primaryButtonIcon={null}
-					onPrimaryPress={handleForceSave}
-					secondaryButtonTitle={"Cancel"}
-					buttonType="active"
-				/>
-			</View>
+			</NetworkErrorScreen>
 		</SafeAreaView>
 	);
 };

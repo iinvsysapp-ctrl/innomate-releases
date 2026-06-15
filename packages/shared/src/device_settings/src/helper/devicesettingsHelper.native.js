@@ -348,12 +348,12 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 // 	}
 // };
 
+//BLE Timer msg id 39 security not cleared in connecticity
 const receiveFrameAck = async (ack, serialNo) => {
 	let msg_id = getTransaction_info()?.msg_id;
 	let trans_id = getTransaction();
 	let serial_no = getTransaction_info()?.serial_no;
 	let factory_params = getFactoryParams();
-
 	if ((transactionID == ack || trans_id == ack) && serialNo == factory_params?.deviceIDLocal) {
 		await RetrySocketMsg_Timer.timer_Message_Data_Eliminator(
 			factory_params?.deviceIDLocal,

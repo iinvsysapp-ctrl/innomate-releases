@@ -15,7 +15,16 @@
 import { useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { motion, AnimatePresence } from "framer-motion";
-import { addPendingSetting, clearPendingSettings, SERVER, SETTINGS_KEY, TemperatureIcon, thermoStatSettings, elementProps } from "@packages/shared";
+import {
+	addPendingSetting,
+	clearPendingSettings,
+	SERVER,
+	SETTINGS_KEY,
+	TemperatureIcon,
+	thermoStatSettings,
+	elementProps,
+	setSettingsInfo,
+} from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 
 // ─── Slider thumb CSS (injected once, track fill now done via inline style) ───
@@ -316,6 +325,7 @@ export default function SetTemperatureModal({
 	currentTemp = 24,
 	theme,
 	serial_no,
+	deviceId,
 }) {
 	const dispatch = useDispatch();
 	const isMobile = useIsMobile();
@@ -326,7 +336,11 @@ export default function SetTemperatureModal({
 	const textPrimary = theme?.colors?.text ?? "#1A1A1A";
 	const textSecondary = theme?.colors?.textSecondary ?? "#888";
 	const divider = theme?.colors?.divider1 ?? "rgba(0,0,0,0.08)";
-
+	useEffect(() => {
+		if (visible) {
+			setTemp(currentTemp);
+		}
+	}, [visible, currentTemp]);
 	// Thumb CSS only — track fill is now inline
 	useEffect(() => {
 		injectThumbCSS(accent);
@@ -353,15 +367,12 @@ export default function SetTemperatureModal({
 			const frameData = { room_temp_setpoint: rounded, paramId: 2 };
 			const frame = await thermoStatSettings(frameData);
 			sendSocketIOMessage(frame, serial_no, SERVER, undefined, undefined, [84], "", "");
-			dispatch(clearPendingSettings());
-			dispatch(
-				addPendingSetting({
-					paramId: 2,
-					key: SETTINGS_KEY.SET_TEMP,
-					value: rounded,
-					status: "success",
-				}),
-			);
+			setSettingsInfo({
+				deviceId: deviceId,
+				paramId: 2,
+				key: SETTINGS_KEY.SET_TEMP,
+				value: rounded,
+			});
 		} catch (e) {
 			console.error("[SetTemperatureModal]", e);
 		}
@@ -423,7 +434,7 @@ export default function SetTemperatureModal({
 					) : (
 						/* ── DESKTOP: centred popup ──────────────────────────── */
 						<div
-          {...elementProps("SetTemperatureModal_Container")}
+							{...elementProps("SetTemperatureModal_Container")}
 							style={{
 								position: "fixed",
 								inset: 0,

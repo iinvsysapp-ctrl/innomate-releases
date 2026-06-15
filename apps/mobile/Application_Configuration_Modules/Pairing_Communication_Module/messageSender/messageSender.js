@@ -11,8 +11,8 @@ import {
 	getHeaderValues,
 	headerWithControlByte,
 	tailor,
+	socketioEmit_Events,
 } from "@packages/shared";
-import { emitMessage } from "../Communication_Module/socketIo/socketio";
 import { BLEWriteMessages } from "./bleMessageSender";
 import { sendThroughLocalSockets } from "../../Pairing_Communication_Module/Communication_Module/tcpSocket/Socket";
 import { encrypt_data } from "../../BluetoothSecurity/security";
@@ -176,7 +176,8 @@ const send_Message_After_Priority_Check = async (
 				(currentConnection == false || !currentConnection) &&
 				(interFace == undefined || interFace == SERVER)
 			) {
-				emitMessage(frame, {}, serial_no, false)
+				// emitMessage(frame, {}, serial_no, false)
+				socketioEmit_Events({ frame, data: {}, serial_no, readOnly: false }, "8")
 					.then((res) => {
 						resolve(res);
 					})

@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View, TouchableOpacity, Image, Appearance } from "react-native";
 
 import { useDispatch, useSelector } from "react-redux";
@@ -26,6 +26,8 @@ import {
 	apiService,
 	NetworkErrorScreen,
 	useNetworkFetch,
+	uploadDeviceLogApi,
+	log,
 } from "@packages/shared";
 import { AuthContext } from "../Store/context";
 import { getFirstLetter } from "./Config/Config";
@@ -64,7 +66,7 @@ const Setting_Screen = ({ navigation }) => {
 	const [showAlert, setShowAlert] = useState(false);
 	const [themePreference, setThemePreference] = useState("auto");
 	const { theme, mode, setMode } = useTheme();
-	const firstFocus = useRef(true);
+	const [error, setError] = useState(null);
 
 	const normalizeThemePreference = (value) => {
 		if (value == "light" || value == "dark" || value == "auto") return value;
@@ -148,43 +150,17 @@ const Setting_Screen = ({ navigation }) => {
 			icon: <ShareIconSVG />,
 			showArrow: false,
 		},
+		{
+			key: "sharedevicelog",
+			label: "Share Device Log",
+			icon: <ShareIconSVG />,
+			showArrow: false,
+		},
 	];
 
 	const appVersion = DeviceInfo.getVersion();
 
 	const [menuItems, setMenuItems] = useState(CONSOLE ? baseMenuItems_Dev : baseMenuItems_Prod);
-
-	const getHierarchyFunc = async () => {
-		var payload = {
-			url: SUB_URL.GET_HIERARCHY,
-			method: "get",
-		};
-		const response = await apiService(payload);
-
-		if (!response) throw new Error("Network error");
-		if (response?.status >= 200 && response?.status <= 299) {
-			if (response?.data?.hierarchy_level?.length === 0) {
-				setMenuItems((prev) => {
-					const alreadyAdded = prev.some((item) => item.key === "hierarchy");
-					if (alreadyAdded) return prev;
-
-					return [
-						{
-							key: "hierarchy",
-							label: "Hierarchy",
-							icon: <HierarchyIcon />,
-							showArrow: true,
-						},
-						...prev,
-					];
-				});
-			} else {
-				setMenuItems(CONSOLE ? baseMenuItems_Dev : baseMenuItems_Prod);
-			}
-		} else {
-			throw new Error("Network error");
-		}
-	};
 
 	const navigateFun = (key) => {
 		if (key === "logout") {
@@ -193,6 +169,8 @@ const Setting_Screen = ({ navigation }) => {
 			navigation.navigate("hierarchy");
 		} else if (key === "sharelog") {
 			uploadFilesApi();
+		} else if (key === "sharedevicelog") {
+			uploadDeviceLogApi();
 		} else if (key === "QRScanner") {
 			navigation.reset({
 				index: 1,
@@ -239,72 +217,74 @@ const Setting_Screen = ({ navigation }) => {
 	};
 
 	const handleDisconnect = async () => {
-		// Add your disconnect logic here
+		try {
+			const SessionId = await storage.getItem("session_id");
 
-		const SessionId = await storage.getItem("session_id");
+			var payload = {
+				url: SUB_URL.LOGOUT_SESSION(SessionId),
+				method: "get",
+			};
+			const response = await apiService(payload);
 
-		var payload = {
-			url: SUB_URL.LOGOUT_SESSION(SessionId),
-			method: "get",
-		};
-		const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				//    reducerDispatch(profileInfoAction(response.data.user));
 
-		if (response?.status >= 200 && response?.status <= 299) {
-			//    reducerDispatch(profileInfoAction(response.data.user));
+				signOut();
+				reducerDispatch(clearProfileInfo());
+				reducerDispatch(removeUserToken());
+				removeAsyncStorage(["SCREEN_SHARED"]);
+				reducerDispatch(clearShareScreen());
+				await storage.multiRemove([
+					"userToken",
+					"session_id",
+					USERID,
+					"socket_id",
+					"app",
+					"user_id",
+				]);
+			}
+		} catch (error) {
+			log.err("Error handleDisconnect", error);
+		} finally {
 			setShowAlert(false);
-			signOut();
-			reducerDispatch(clearProfileInfo());
-			reducerDispatch(removeUserToken());
-			removeAsyncStorage(["SCREEN_SHARED"]);
-			reducerDispatch(clearShareScreen());
-			await storage.multiRemove([
-				"userToken",
-				"session_id",
-				USERID,
-				"socket_id",
-				"app",
-				"user_id",
-			]);
 		}
 	};
-
 	const getProfileApi = async () => {
 		const storedTheme = normalizeThemePreference(await storage.getItem("appTheme"));
 		const profileThemeValue = preferenceToProfileCode(storedTheme);
 		setThemePreference(storedTheme);
+		try {
+			var payload = {
+				url: SUB_URL.PROFILE,
+				method: "get",
+			};
 
-		var payload = {
-			url: SUB_URL.PROFILE,
-			method: "get",
-		};
+			const response = await apiService(payload);
 
-		const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				var tempProfileData = response.data.data;
 
-		if (!response) throw new Error("Network error");
-		if (response?.status >= 200 && response?.status <= 299) {
-			var tempProfileData = response.data.user;
-
-			reducerDispatch(setProfileInfo(tempProfileData));
-		} else {
-			reducerDispatch(setProfileInfo({ app_theme: profileThemeValue }));
-			throw new Error("Network error");
+				reducerDispatch(setProfileInfo(tempProfileData));
+			} else {
+				reducerDispatch(setProfileInfo({ app_theme: profileThemeValue }));
+			}
+		} catch (error) {
+			setError(error);
 		}
 	};
-
-	const fetchInitial = useCallback(async () => {
-		await Promise.all([getProfileApi(), getHierarchyFunc()]);
-	}, []);
-
-	const { loading, error: networkError, retry } = useNetworkFetch(fetchInitial, []);
-
+	const fetchSettingsData = async () => {
+		setError(null);
+		setLoader(true);
+		try {
+			await getProfileApi();
+		} finally {
+			setLoader(false);
+		}
+	};
 	useFocusEffect(
 		useCallback(() => {
-			if (firstFocus.current) {
-				firstFocus.current = false;
-				return;
-			}
-			retry();
-		}, [retry]),
+			fetchSettingsData();
+		}, []),
 	);
 	// const updateTheme = (res) => {
 	// 	payload = {
@@ -443,167 +423,166 @@ const Setting_Screen = ({ navigation }) => {
 				{...elementProps("Settings_Header")}
 			/>
 
-			<NetworkErrorScreen
-				loading={false}
-				error={networkError}
-				onRetry={handleRetry}
-				theme={theme}
-				style={{ flex: 1 }}
-			>
-				{loading ? (
-					<SkeletonLoader type={"settings"} itemCount={menuItems?.length} />
-				) : (
-					<>
-						<ScrollView
-							showsVerticalScrollIndicator={false}
-							contentContainerStyle={styles.menuScrollContent}
-							{...elementProps("SettingScreen_ScrollView")}
-						>
-							<View style={[styles.container]} {...elementProps("SettingScreen_MainContainer")}>
-								<View
-									style={[
-										styles.profileContainer,
-										{
-											backgroundColor: app_theme.profileBoxColor,
-										},
-									]}
-									{...elementProps("SettingScreen_ProfileContainer")}
+			{loader ? (
+				<SkeletonLoader type={"settings"} itemCount={menuItems?.length} />
+			) : (
+				<NetworkErrorScreen
+					loading={false}
+					error={error}
+					onRetry={fetchSettingsData}
+					theme={theme}
+					{...elementProps("SettingScreen_NetworkError")}
+				>
+					<ScrollView
+						showsVerticalScrollIndicator={false}
+						contentContainerStyle={styles.menuScrollContent}
+						{...elementProps("SettingScreen_ScrollView")}
+					>
+						<View style={[styles.container]} {...elementProps("SettingScreen_MainContainer")}>
+							<View
+								style={[
+									styles.profileContainer,
+									{
+										backgroundColor: app_theme.profileBoxColor,
+									},
+								]}
+								{...elementProps("SettingScreen_ProfileContainer")}
+							>
+								<TouchableOpacity
+									{...elementProps("Settings_profileScreen_Button")}
+									onPress={() => {
+										navigation.navigate("profileScreen");
+									}}
 								>
-									<TouchableOpacity
-										onPress={() => {
-											navigation.navigate("profileScreen");
+									<View
+										style={{
+											flexDirection: "row",
+											justifyContent: "space-between",
+											// backgroundColor: "red",
+											// padding: "3%",
+											alignItems: "center",
+											paddingHorizontal: wpFromPx(isTablet ? 22 : 10),
 										}}
+										{...elementProps("SettingScreen_ProfileRow")}
 									>
 										<View
 											style={{
 												flexDirection: "row",
-												justifyContent: "space-between",
-												// backgroundColor: "red",
-												// padding: "3%",
 												alignItems: "center",
-												paddingHorizontal: wpFromPx(isTablet ? 22 : 10),
+												// backgroundColor: "red",
+												gap: wpFromPx(13),
 											}}
-											{...elementProps("SettingScreen_ProfileRow")}
+											{...elementProps("SettingScreen_ProfileInfo")}
 										>
-											<View
-												style={{
-													flexDirection: "row",
-													alignItems: "center",
-													// backgroundColor: "red",
-													gap: wpFromPx(13),
-												}}
-												{...elementProps("SettingScreen_ProfileInfo")}
-											>
-												{profileInfo?.profile_img != null ? (
-													<View style={[styles.profileAvatar]}>
-														<Image
-															//   key={idx}
-															source={{
-																uri:
-																	APP_CONFIG.BASEURL +
-																	`users/download-image?file_name=` +
-																	profileInfo?.profile_img,
-															}}
-															//  resizeMethod="resize"
-															//  resizeMode="stretch"
-															resizeMode="cover"
-															style={{
-																width: "100%",
-																height: "100%",
-																borderRadius: 10,
-															}}
-															{...elementProps("SettingScreen_ProfileImage")}
-														/>
-													</View>
-												) : (
-													<View
-														style={[styles.profileAvatar]}
-														{...elementProps("SettingScreen_ProfileAvatar_Text")}
-													>
-														<Text
-															style={{
-																fontFamily: FONT_FAMILY_BOLD,
-																color: "white",
-																fontSize: rfFromPx(isTablet ? 40 : 30),
-															}}
-															{...elementProps("SettingScreen_ProfileInitial")}
-														>
-															{getFirstLetter(
-																profileInfo?.username
-																	? capitalizeFirstLetter(profileInfo?.username)
-																	: "User Name",
-															)}
-														</Text>
-													</View>
-												)}
-												{/* <View style={[styles.profileAvatar]} /> */}
-												<Text
-													style={[styles.userNameText, { color: app_theme.text }]}
-													{...elementProps("SettingScreen_Username")}
+											{profileInfo?.profile_img != null ? (
+												<View style={[styles.profileAvatar]}>
+													<Image
+														//   key={idx}
+														source={{
+															uri:
+																APP_CONFIG.BASEURL +
+																`users/download-image?file_name=` +
+																profileInfo?.profile_img,
+														}}
+														//  resizeMethod="resize"
+														//  resizeMode="stretch"
+														resizeMode="cover"
+														style={{
+															width: "100%",
+															height: "100%",
+															borderRadius: 10,
+														}}
+														{...elementProps("SettingScreen_ProfileImage")}
+													/>
+												</View>
+											) : (
+												<View
+													style={[styles.profileAvatar]}
+													{...elementProps("SettingScreen_ProfileAvatar_Text")}
 												>
-													{profileInfo?.username
-														? capitalizeFirstLetter(profileInfo?.username)
-														: "User Name"}
-												</Text>
-											</View>
-											<View
-												style={{
-													paddingRight: wpFromPx(8),
-												}}
-												{...elementProps("SettingScreen_ProfileArrow")}
+													<Text
+														style={{
+															fontFamily: FONT_FAMILY_BOLD,
+															color: "white",
+															fontSize: rfFromPx(isTablet ? 40 : 30),
+														}}
+														{...elementProps("SettingScreen_ProfileInitial")}
+													>
+														{getFirstLetter(
+															profileInfo?.username
+																? capitalizeFirstLetter(profileInfo?.username)
+																: "User Name",
+														)}
+													</Text>
+												</View>
+											)}
+											{/* <View style={[styles.profileAvatar]} /> */}
+											<Text
+												style={[styles.userNameText, { color: app_theme.text }]}
+												{...elementProps("SettingScreen_Username")}
 											>
-												<RightArrowSvg />
-											</View>
+												{profileInfo?.username
+													? capitalizeFirstLetter(profileInfo?.username)
+													: "User Name"}
+											</Text>
 										</View>
-									</TouchableOpacity>
-								</View>
-								<View
-									style={{
-										height: hpFromPx(isTablet ? 223 : 155),
-										marginTop: hpFromPx(isTablet ? 24 : 15),
-									}}
-									{...elementProps("SettingScreen_ThemeComponentContainer")}
-								>
-									<ThemeComponent
-										app_theme={app_theme}
-										theme={themePreference}
-										themeUpdateFunc={themeUpdateFunc}
-										{...elementProps("SettingScreen_ThemeComponent")}
-									/>
-								</View>
-								<View
-									style={styles.menuSection}
-									{...elementProps("SettingScreen_MenuItemListContainer")}
-								>
-									<MenuItemList
-										menuItems={menuItems}
-										navigateFun={navigateFun}
-										navigation={navigation}
-										{...elementProps("SettingScreen_MenuItemList")}
-									/>
-								</View>
-								<Alert
-									visible={showAlert}
-									onClose={() => setShowAlert(false)}
-									title={"Logout"}
-									message={"Are you sure you want to log out of your account?"}
-									description={"You will need to sign in again to access your account."}
-									primaryButtonTitle={"Logout"}
-									// primaryButtonIcon={require("../../assets/icons/dark/disconnect.png")}
-									primaryButtonIcon={null}
-									onPrimaryPress={handleDisconnect}
-									secondaryButtonTitle={"Cancel"}
-									buttonType="active"
-									{...elementProps("SettingScreen_LogoutAlert")}
+										<View
+											style={{
+												paddingRight: wpFromPx(8),
+											}}
+											{...elementProps("SettingScreen_ProfileArrow")}
+										>
+											<RightArrowSvg />
+										</View>
+									</View>
+								</TouchableOpacity>
+							</View>
+							<View
+								style={{
+									height: hpFromPx(isTablet ? 223 : 155),
+									marginTop: hpFromPx(isTablet ? 24 : 15),
+								}}
+								{...elementProps("SettingScreen_ThemeComponentContainer")}
+							>
+								<ThemeComponent
+									app_theme={app_theme}
+									theme={themePreference}
+									themeUpdateFunc={themeUpdateFunc}
+									{...elementProps("SettingScreen_ThemeComponent")}
 								/>
 							</View>
-						</ScrollView>
-						<Text style={[styles.versionText, { color: app_theme.text }]}>
-							App Version : {appVersion}
-						</Text>
-					</>
-				)}
-			</NetworkErrorScreen>
+							<View
+								style={styles.menuSection}
+								{...elementProps("SettingScreen_MenuItemListContainer")}
+							>
+								<MenuItemList
+									menuItems={menuItems}
+									navigateFun={navigateFun}
+									navigation={navigation}
+									{...elementProps("SettingScreen_MenuItemList")}
+								/>
+							</View>
+							<Alert
+								visible={showAlert}
+								onClose={() => setShowAlert(false)}
+								title={"Logout"}
+								message={"Are you sure you want to log out of your account?"}
+								description={"You will need to sign in again to access your account."}
+								primaryButtonTitle={"Logout"}
+								// primaryButtonIcon={require("../../assets/icons/dark/disconnect.png")}
+								primaryButtonIcon={null}
+								onPrimaryPress={handleDisconnect}
+								secondaryButtonTitle={"Cancel"}
+								buttonType="active"
+								{...elementProps("SettingScreen_LogoutAlert")}
+							/>
+						</View>
+					</ScrollView>
+					<Text style={[styles.versionText, { color: app_theme.text }]}>
+						App Version : {appVersion}
+					</Text>
+				</NetworkErrorScreen>
+			)}
 		</View>
 	);
 };

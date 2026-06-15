@@ -1,9 +1,15 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { updateDeviceSettings, useTheme, elementProps, panel_energy_id } from "@packages/shared";
+import {
+	updateDeviceSettings,
+	useTheme,
+	elementProps,
+	panel_energy_id,
+} from "@packages/shared";
 
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { toastShow } from "@packages/shared/src/commonService/toast";
+import { FONT } from "../../../config/fontConfig";
 
 const LowVoltagePanel = ({
 	serial_no,
@@ -30,7 +36,7 @@ const LowVoltagePanel = ({
 		setLowVoltageValue(
 			settingsDetails?.low_volt_thrs !== undefined && settingsDetails?.low_volt_thrs !== null
 				? String(settingsDetails.low_volt_thrs)
-				: ""
+				: "",
 		);
 	}, [settingsDetails]);
 
@@ -74,7 +80,7 @@ const LowVoltagePanel = ({
 			console.log("No connectivity");
 			toastShow(
 				"Device lost connectivity. Please try again once the device is reconnected.",
-				"error"
+				"error",
 			);
 			return;
 		}
@@ -108,7 +114,7 @@ const LowVoltagePanel = ({
 			updateDeviceSettings({
 				serial_no,
 				settings: { ...deviceDetails_editedData },
-			})
+			}),
 		);
 
 		const msgData = {
@@ -169,11 +175,13 @@ const LowVoltagePanel = ({
 		saving || (lowVoltageToggle && (!lowVoltageValue || !!lowVoltageError));
 
 	return (
-		<div
-          {...elementProps("LowVoltagePanel_Container")} className="space-y-6">
+		<div {...elementProps("LowVoltagePanel_Container")} className="space-y-6">
 			<div className="flex items-start justify-between">
 				<div>
-					<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold">
+					<h2
+						style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+						className="text-md font-semibold "
+					>
 						Low Voltage Cutoff
 					</h2>
 					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
@@ -197,7 +205,7 @@ const LowVoltagePanel = ({
 			</div>
 
 			<div
-				style={{ backgroundColor: theme.colors.cardActive }}
+				style={{ backgroundColor: theme.colors.card1 }}
 				className="rounded-3xl p-6 flex items-start justify-between gap-4"
 			>
 				<div className="max-w-xl">
@@ -219,7 +227,7 @@ const LowVoltagePanel = ({
 					{...elementProps("LowVoltagePanel_Toggle_Button")}
 					onClick={handleToggle}
 					aria-pressed={lowVoltageToggle}
-					className={`flex-shrink-0 w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 ${
+					className={`flex-shrink-0 w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 cursor-pointer ${
 						lowVoltageToggle ? "bg-[#c9a35f]" : "bg-gray-300"
 					}`}
 				>
@@ -233,7 +241,7 @@ const LowVoltagePanel = ({
 
 			{lowVoltageToggle && (
 				<div
-					style={{ backgroundColor: theme.colors.cardActive }}
+					style={{ backgroundColor: theme.colors.card1 }}
 					className="rounded-3xl p-6 transition-all duration-300"
 				>
 					<h3 className="text-lg font-semibold mb-4" style={{ color: theme.colors.textPrimary }}>
@@ -241,7 +249,7 @@ const LowVoltagePanel = ({
 					</h3>
 
 					<div
-						style={{ backgroundColor: theme.colors.card3 }}
+						style={{ backgroundColor: theme.colors.card2 }}
 						className="flex items-center rounded-2xl px-4 h-12 mt-3"
 					>
 						<input

@@ -1,6 +1,30 @@
 import React from "react";
-import {log, APSTA_mdns_provisioning, auto_OnOff_Temperature, let_quiet_mode, wifi_config_encode, deviceFactoryReset, Energy_Configuration_Feature, Energy_driver_Config_Data, APSTA_WIFI_CONFIG_ENCODE, apiService, getAllDeviceList, getRouterConnectionStatus, getRouterdetails, getTransaction, getTransaction_info, setGeyserSocketTemp, setIsModifyRouter, setRouterdetails, setSelectedDeviceinPojo, setTransaction_info, store, setFactoryParams} from "@packages/shared";
-import {MODULE_NUMBER} from "../commonConfiguration/commonConstants";
+import {
+	log,
+	APSTA_mdns_provisioning,
+	auto_OnOff_Temperature,
+	let_quiet_mode,
+	wifi_config_encode,
+	deviceFactoryReset,
+	Energy_Configuration_Feature,
+	Energy_driver_Config_Data,
+	APSTA_WIFI_CONFIG_ENCODE,
+	apiService,
+	getAllDeviceList,
+	getRouterConnectionStatus,
+	getRouterdetails,
+	getTransaction,
+	getTransaction_info,
+	setGeyserSocketTemp,
+	setIsModifyRouter,
+	setRouterdetails,
+	setSelectedDeviceinPojo,
+	setTransaction_info,
+	store,
+	setFactoryParams,
+	DialogService,
+} from "@packages/shared";
+import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import Globalstrings from "../Localisation/Localisation";
@@ -23,7 +47,6 @@ import {
 } from "../commonFunctions/CallBack";
 import ConnectionHandler from "../Pairing_Communication_Module/Communication_Module/establish_Communication";
 import { BLE } from "../Pairing_Communication_Module/config/communicationConfig";
-import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import Siri_Shortcuts from "../Component_Layer/SIRI-Shortcuts/SiriHelper";
 import RetrySocketMsg_Timer from "@packages/shared/src/commonService/communicationModule/helper/communicationRetryHelper";
 // import RetryMsg_Timer from "../Pairing_Communication_Module/Communication_Module/retry_Message";
@@ -857,7 +880,11 @@ const send_router_credentials1 = async (
 	selectedDeviceIndex,
 	startTimer,
 ) => {
-	log.sys("send_router_credentials1 data: ` + `Associative_Device: ` + `All_Device", { datas: JSON.stringify(datas), associative_devices: JSON.stringify(associative_devices), allDevices: JSON.stringify(allDevices) });
+	log.sys("send_router_credentials1 data: ` + `Associative_Device: ` + `All_Device", {
+		datas: JSON.stringify(datas),
+		associative_devices: JSON.stringify(associative_devices),
+		allDevices: JSON.stringify(allDevices),
+	});
 
 	if (datas.bssid == null) {
 		datas.bssid = "";
@@ -873,7 +900,10 @@ const send_router_credentials1 = async (
 	var currentConnection = ConnectionHandler.connectionStatus.get(
 		allDevices[selectedDeviceIndex]?.serial_no,
 	);
-	log.sys("data", { currentConnection: JSON.stringify(currentConnection), datas: JSON.stringify(datas) });
+	log.sys("data", {
+		currentConnection: JSON.stringify(currentConnection),
+		datas: JSON.stringify(datas),
+	});
 	const connectivity =
 		store.getState().deviceStatus_state.connection[allDevices[selectedDeviceIndex]?.serial_no]
 			?.connection;

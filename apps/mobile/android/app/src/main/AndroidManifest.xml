@@ -25,8 +25,8 @@ xmlns:tools="http://schemas.android.com/tools" package="com.iinvsys.caazasmart">
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
     android:maxSdkVersion="28"/> 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <uses-permission android:name="android.permission.RECEIVE_SMS"/>
-<uses-permission android:name="android.permission.READ_SMS"/>
+    <!-- <uses-permission android:name="android.permission.RECEIVE_SMS"/>
+<uses-permission android:name="android.permission.READ_SMS"/> -->
 
 
 <uses-sdk tools:overrideLibrary="com.reactlibrary.rnwifi"/>

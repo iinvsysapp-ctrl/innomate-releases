@@ -22,7 +22,6 @@ const getRouterList = async (payloadData) => {
 };
 
 const getDevicesByRouter = async (payloadData, value) => {
-	console.log("getDevicesByRouter", payloadData, value);
 	try {
 		const payload = {
 			url: API_SUB_URL.GET_DEVICE_BY_ROUTER,

@@ -30,7 +30,6 @@ const { width, height } = Dimensions.get("window");
 import { useTheme } from "@innomate/theme";
 import { hpFromPx, rfFromPx, wpFromPx } from "../config/responsiveConvert";
 import ConfirmationModal from "../components/model/ConfirmationModal";
-import { checkAndRequestPermission } from "../helper/permission_helper";
 import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
 import Fontisto from "react-native-vector-icons/Fontisto";
 import { CommonActions, useFocusEffect } from "@react-navigation/native";
@@ -44,7 +43,6 @@ const Verification_Screen = ({ navigation, route }) => {
 	const [emailError, setEmailError] = useState("");
 	const [isPhoneVerified, setIsPhoneVerified] = useState(false);
 	const [isEmailVerified, setIsEmailVerified] = useState(false);
-	const [SMSPermissionGranted, setSMSPermissionGranted] = useState(false);
 	const [isSendingPhoneOTP, setIsSendingPhoneOTP] = useState(false);
 	const [isSendingEmailOTP, setIsSendingEmailOTP] = useState(false);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
@@ -87,19 +85,6 @@ const Verification_Screen = ({ navigation, route }) => {
 		const result = validateEmail(normalizedEmail);
 		return result.isValid;
 	};
-	const requestSMSPermission = async () => {
-		const result = await checkAndRequestPermission();
-		console.log("SMS Permission Granted:", result);
-		setSMSPermissionGranted(result);
-		return result;
-	};
-
-	useEffect(() => {
-		setTimeout(() => {
-			requestSMSPermission();
-		}, 2000); // Delay to ensure it runs after initial render
-		// Request SMS permission on mount so it's ready before user taps Send OTP
-	}, []);
 
 	useFocusEffect(
 		useCallback(() => {
@@ -169,7 +154,6 @@ const Verification_Screen = ({ navigation, route }) => {
 				navigation.navigate("otpScreen", {
 					phoneNumber: selectedCountry.dialCode + localPhoneNumber,
 					user_id: user_id,
-					smsPermissionGranted: SMSPermissionGranted,
 				});
 			} else {
 				setPhoneError("Failed to send OTP. Please try again.");
@@ -201,7 +185,6 @@ const Verification_Screen = ({ navigation, route }) => {
 				navigation.navigate("otpScreen", {
 					email: (email || "").trim(),
 					user_id: user_id,
-					smsPermissionGranted: false,
 				});
 			}
 		} finally {

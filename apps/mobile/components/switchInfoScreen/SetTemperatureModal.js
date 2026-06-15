@@ -10,6 +10,7 @@ import {
 	thermoStatSettings,
 	elementProps,
 	log,
+	setSettingsInfo,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { useDispatch } from "react-redux";
@@ -26,12 +27,17 @@ export default function SetTemperatureModal({
 	hpFromPx,
 	wpFromPx,
 	serial_no,
+	deviceId,
 }) {
 	const Dispatch = useDispatch();
 	const [pendingTemp, setPendingTemp] = useState(currentTemp);
 	const sheetHeight = useRef(0);
 	const slideAnim = useRef(new Animated.Value(800)).current; // start far off-screen
-
+	useEffect(() => {
+		if (visible) {
+			setPendingTemp(currentTemp);
+		}
+	}, [visible, currentTemp]);
 	const handleLayout = (e) => {
 		const h = e.nativeEvent.layout.height;
 		if (h && sheetHeight.current === 0) {
@@ -76,9 +82,14 @@ export default function SetTemperatureModal({
 		try {
 			const frameData = { room_temp_setpoint: tempValue, paramId: 2 };
 			const frame = await thermoStatSettings(frameData);
+
 			sendSocketIOMessage(frame, serial_no, SERVER, undefined, undefined, [84], "", "");
-			Dispatch(clearPendingSettings());
-			Dispatch(addPendingSetting({ paramId: 2, key: SETTINGS_KEY.SET_TEMP, value: tempValue }));
+			setSettingsInfo({
+				deviceId: deviceId,
+				paramId: 2,
+				key: SETTINGS_KEY.SET_TEMP,
+				value: tempValue,
+			});
 		} catch (e) {
 			log.err("handleSetTempConfirm", e);
 		}

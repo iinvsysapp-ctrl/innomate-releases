@@ -35,6 +35,7 @@ import {
 	body,
 	elementProps,
 	clear_console,
+	DialogService,
 } from "@packages/shared";
 import Dialog from "react-native-dialog";
 
@@ -62,7 +63,6 @@ import {
 	MODULE_NUMBER,
 } from "../../commonConfiguration/commonConstants";
 import RemoveAdminDialog from "./UI_Component/RemoveAdminDialogue";
-import DialogService from "../DialogBox/popUpClass";
 import { useSelector } from "react-redux";
 // import PhoneIcon from "react-native-vector-icons/Fontisto";
 import PhoneIcon from "react-native-vector-icons/FontAwesome5";

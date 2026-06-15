@@ -15,11 +15,10 @@ import { BLE, MODE } from "../config/pairingConfig";
 const { NativePermissions } = NativeModules;
 //*************Dependent Module change for multi product**************//
 import { singleAlert, toastShow } from "../../screenComponents/All_toast";
-import { setDeviceLocation, getDeviceLocation, log } from "@packages/shared";
+import { setDeviceLocation, getDeviceLocation, log, DialogService } from "@packages/shared";
 import DeviceInfo from "react-native-device-info";
 import { APP_NAME } from "../../../config/theme";
 import Globalstrings from "../../Localisation/Localisation";
-import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 
 var infoLog = "[info] ";
 var errorLog = "[err ] ";

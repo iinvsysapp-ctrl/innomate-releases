@@ -1,4 +1,3 @@
-import { log } from "../applicationLog";
 import { ENV } from "./env";
 const LONG_RUN_STATUS = ENV.LONG_RUN === true || ENV.LONG_RUN === "true";
 
@@ -73,9 +72,3 @@ const CONFIG_MAP = {
 };
 
 export const APP_CONFIG = CONFIG_MAP[ENV_MODE] || CONFIG_MAP.DEVELOPMENT;
-
-const IS_CONSOLE_ENABLED = APP_CONFIG?.CONSOLE === true;
-
-if (IS_CONSOLE_ENABLED) {
-	log.sys("APP_CONFIG", APP_CONFIG);
-}

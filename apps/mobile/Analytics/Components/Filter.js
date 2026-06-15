@@ -17,6 +17,9 @@ import {
 	safeGetCountLabel,
 	toBadgeText,
 	elementProps,
+	useTheme,
+	setStatisticsFilterData,
+	NetworkErrorScreen,
 } from "@packages/shared";
 import InfoIcon_SVG from "../SvgIcon/infoIcon_Svg";
 import BackIcon_SVG from "../SvgIcon/BackIcon";
@@ -24,6 +27,7 @@ import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import { hpFromPx, rfFromPx } from "../../config/responsiveConvert";
 import HeaderComponent from "../../components/header_component";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { useSelector } from "react-redux";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
 	UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -337,12 +341,14 @@ function TreeNodeRow({
 
 // ─── FilterScreen ─────────────────────────────────────────────────────────────
 export default function FilterScreen({
-	initialFilter = null,
-	onFilterSubmit = () => {},
-	onClose = () => {},
-	onResetFilter = null,
-	theme,
-	isTablet,
+	route,
+	navigation,
+	// initialFilter = null,
+	// onFilterSubmit = () => {},
+	// onClose = () => {},
+	// onResetFilter = null,
+	// theme,
+	// isTablet,
 }) {
 	const {
 		roots,
@@ -356,12 +362,17 @@ export default function FilterScreen({
 		breadcrumbParts,
 		canApply,
 		topHeading,
+		error,
 		toggleExpand,
 		handleSelectNode,
 		handleSelectSwitch,
 		buildResult,
 		resetSelection,
-	} = useFilterTree({ initialFilter });
+		fetchAllDescendants,
+	} = useFilterTree({ initialFilter: route?.params?.initialFilter });
+	const { theme } = useTheme();
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
+
 	const textButton = theme?.colors?.textButton || "#ffffff";
 	const [showResetConfirm, setShowResetConfirm] = useState(false);
 
@@ -450,7 +461,9 @@ export default function FilterScreen({
 
 	const handleApply = () => {
 		const result = buildResult();
-		if (result) onFilterSubmit(result);
+		if (!result) return;
+		setStatisticsFilterData(result);
+		navigation.goBack();
 	};
 
 	const swipeAnim = useRef(new Animated.Value(0)).current;
@@ -482,137 +495,143 @@ export default function FilterScreen({
 				</TouchableOpacity>
 				<Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>Filter</Text>
 				<View />
-			</View> */}
+				</View> */}
 			<HeaderComponent
-				onBackPress={onClose}
+				onBackPress={() => navigation.goBack()}
 				title={"Filter"}
 				theme={theme}
 				{...elementProps("Filter_CloseButton")}
 			/>
+			<NetworkErrorScreen
+				loading={loadingTop}
+				error={error}
+				theme={theme}
+				onRetry={fetchAllDescendants}
+			>
+				{/* Hint */}
+				<View style={styles.hintRow}>
+					<View style={[styles.hintPill, { backgroundColor: theme.colors.card1 }]}>
+						<InfoIcon_SVG isTablet={isTablet} color={theme.colors.textSecondary} />
 
-			{/* Hint */}
-			<View style={styles.hintRow}>
-				<View style={[styles.hintPill, { backgroundColor: theme.colors.card1 }]}>
-					<InfoIcon_SVG isTablet={isTablet} color={theme.colors.textSecondary} />
-
-					<Text style={[styles.hintText, { color: theme.colors.textSecondary }]}>
-						Choose devices to filter.
-					</Text>
-				</View>
-			</View>
-
-			{/* Card */}
-			<View style={[styles.card, { backgroundColor: theme.colors.card1 }]}>
-				<View style={styles.cardHeader}>
-					<Text style={[styles.cardTitle, { color: theme.colors.textPrimary }]}>
-						Hierarchy Tree
-					</Text>
-					{breadcrumbParts.length > 0 && (
-						<Text style={styles.cardBreadcrumb}>
-							{breadcrumbParents ? `${breadcrumbParents} > ` : ""}
-							<Text style={styles.cardBreadcrumbBold}>{breadcrumbLast}</Text>
+						<Text style={[styles.hintText, { color: theme.colors.textSecondary }]}>
+							Choose devices to filter.
 						</Text>
-					)}
+					</View>
 				</View>
-				<View style={[styles.cardDivider, { backgroundColor: theme.colors.divider1 }]} />
 
-				<ScrollView
-					{...elementProps("Filter_ScrollView")}
-					style={styles.treeScroll}
-					contentContainerStyle={styles.treeScrollContent}
-					showsVerticalScrollIndicator={false}
-				>
-					<GroupHeading label={topHeading.label} count={topHeading.count} theme={theme} />
-
-					{loadingTop || restoring ? (
-						<View style={styles.loadingRow}>
-							<ActivityIndicator size="small" color={T.brand} />
-							<Text style={styles.loadingText}>
-								{restoring ? "Restoring selection…" : "Loading hierarchy…"}
-							</Text>
-						</View>
-					) : (
-						roots.map((rootId) => <View key={rootId}>{renderNode(rootId)}</View>)
-					)}
-
-					<View style={{ height: 120 }} />
-				</ScrollView>
-			</View>
-
-			{/* Sticky bottom bar */}
-			{canApply && (
-				<View style={styles.bottomBar}>
-					<View style={styles.bottomLeft}>
+				{/* Card */}
+				<View style={[styles.card, { backgroundColor: theme.colors.card1 }]}>
+					<View style={styles.cardHeader}>
+						<Text style={[styles.cardTitle, { color: theme.colors.textPrimary }]}>
+							Hierarchy Tree
+						</Text>
 						{breadcrumbParts.length > 0 && (
-							<>
-								<Text style={styles.bottomSelectedLabel}>Selected</Text>
-								<Text style={styles.bottomBreadcrumb}>{breadcrumbStr}</Text>
-							</>
+							<Text style={styles.cardBreadcrumb}>
+								{breadcrumbParents ? `${breadcrumbParents} > ` : ""}
+								<Text style={styles.cardBreadcrumbBold}>{breadcrumbLast}</Text>
+							</Text>
 						)}
 					</View>
+					<View style={[styles.cardDivider, { backgroundColor: theme.colors.divider1 }]} />
 
-					<View style={styles.bottomActions}>
-						<View style={[styles.barWrapper, { borderRadius: 24 }]}>
-							{/* Reset row revealed on swipe */}
-							<View style={styles.resetRow}>
-								<TouchableOpacity
-									{...elementProps("Filter_Button4")}
-									onPress={() => {
-										resetSelection();
-										setShowResetConfirm(false);
-									}}
-									style={styles.removeBtn}
-								>
-									<Text style={styles.removeBtnText}>Remove</Text>
-								</TouchableOpacity>
+					<ScrollView
+						{...elementProps("Filter_ScrollView")}
+						style={styles.treeScroll}
+						contentContainerStyle={styles.treeScrollContent}
+						showsVerticalScrollIndicator={false}
+					>
+						<GroupHeading label={topHeading.label} count={topHeading.count} theme={theme} />
+
+						{loadingTop || restoring ? (
+							<View style={styles.loadingRow}>
+								<ActivityIndicator size="small" color={T.brand} />
+								<Text style={styles.loadingText}>
+									{restoring ? "Restoring selection…" : "Loading hierarchy…"}
+								</Text>
 							</View>
+						) : (
+							roots.map((rootId) => <View key={rootId}>{renderNode(rootId)}</View>)
+						)}
 
-							{/* Animated sliding bar */}
-							<Animated.View
-								style={[
-									styles.bar,
-									{
-										backgroundColor: "#FCF4E4", // ← matches Viewdevices, no white
-										borderRadius: BORDER_RADIUS.md,
-										transform: [{ translateX: swipeAnim }],
-									},
-								]}
-							>
-								{/* Labels on the left — mirrors Viewdevices barLabels */}
-								<View style={styles.barLabels}>
-									<Text numberOfLines={1} style={styles.selectionLabel}>
-										{/* reuse your existing label or breadcrumb here */}
-										{breadcrumbStr || "Filter Applied"}
-									</Text>
+						<View style={{ height: 120 }} />
+					</ScrollView>
+				</View>
+
+				{/* Sticky bottom bar */}
+				{canApply && (
+					<View style={styles.bottomBar}>
+						<View style={styles.bottomLeft}>
+							{breadcrumbParts.length > 0 && (
+								<>
+									<Text style={styles.bottomSelectedLabel}>Selected</Text>
+									<Text style={styles.bottomBreadcrumb}>{breadcrumbStr}</Text>
+								</>
+							)}
+						</View>
+
+						<View style={styles.bottomActions}>
+							<View style={[styles.barWrapper, { borderRadius: 24 }]}>
+								{/* Reset row revealed on swipe */}
+								<View style={styles.resetRow}>
+									<TouchableOpacity
+										{...elementProps("Filter_Button4")}
+										onPress={() => {
+											resetSelection();
+											setShowResetConfirm(false);
+										}}
+										style={styles.removeBtn}
+									>
+										<Text style={styles.removeBtnText}>Remove</Text>
+									</TouchableOpacity>
 								</View>
 
-								{/* Apply button */}
-								<TouchableOpacity
-									{...elementProps("Filter_Button5")}
-									onPress={() => {
-										setShowResetConfirm(false);
-										handleApply();
-									}}
-									style={[styles.nextBtn, { backgroundColor: theme?.colors?.primaryBrand }]}
-									activeOpacity={0.8}
+								{/* Animated sliding bar */}
+								<Animated.View
+									style={[
+										styles.bar,
+										{
+											backgroundColor: "#FCF4E4", // ← matches Viewdevices, no white
+											borderRadius: BORDER_RADIUS.md,
+											transform: [{ translateX: swipeAnim }],
+										},
+									]}
 								>
-									<Text style={[styles.nextBtnText, { color: textButton }]}>Apply</Text>
-								</TouchableOpacity>
+									{/* Labels on the left — mirrors Viewdevices barLabels */}
+									<View style={styles.barLabels}>
+										<Text numberOfLines={1} style={styles.selectionLabel}>
+											{/* reuse your existing label or breadcrumb here */}
+											{breadcrumbStr || "Filter Applied"}
+										</Text>
+									</View>
 
-								{/* ✕ toggles swipe-reveal (same as Viewdevices) */}
-								<TouchableOpacity
-									{...elementProps("Filter_Button6")}
-									onPress={() => setShowResetConfirm((prev) => !prev)}
-									style={styles.closeBarBtn}
-									hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-								>
-									<Text style={styles.closeBarText}>✕</Text>
-								</TouchableOpacity>
-							</Animated.View>
+									{/* Apply button */}
+									<TouchableOpacity
+										{...elementProps("Filter_Button5")}
+										onPress={() => {
+											setShowResetConfirm(false);
+											handleApply();
+										}}
+										style={[styles.nextBtn, { backgroundColor: theme?.colors?.primaryBrand }]}
+										activeOpacity={0.8}
+									>
+										<Text style={[styles.nextBtnText, { color: textButton }]}>Apply</Text>
+									</TouchableOpacity>
+
+									{/* ✕ toggles swipe-reveal (same as Viewdevices) */}
+									<TouchableOpacity
+										{...elementProps("Filter_Button6")}
+										onPress={() => setShowResetConfirm((prev) => !prev)}
+										style={styles.closeBarBtn}
+										hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+									>
+										<Text style={styles.closeBarText}>✕</Text>
+									</TouchableOpacity>
+								</Animated.View>
+							</View>
 						</View>
 					</View>
-				</View>
-			)}
+				)}
+			</NetworkErrorScreen>
 		</View>
 	);
 }
@@ -622,7 +641,7 @@ const styles = StyleSheet.create({
 	screen: {
 		flex: 1,
 		backgroundColor: T.bg,
-		marginBottom: Platform.OS === "ios" ? hpFromPx(120) : hpFromPx(110),
+		// marginBottom: hpFromPx(10),
 	},
 
 	headerBar: {
@@ -669,11 +688,11 @@ const styles = StyleSheet.create({
 		backgroundColor: T.card,
 		borderRadius: BORDER_RADIUS.md,
 		overflow: "hidden",
-		shadowColor: "#F1EBE6",
-		shadowOffset: { width: 0, height: 2 },
-		shadowOpacity: 0.06,
-		shadowRadius: 12,
-		elevation: 4,
+		// shadowColor: "#F1EBE6",
+		// shadowOffset: { width: 0, height: 2 },
+		// shadowOpacity: 0.06,
+		// shadowRadius: 12,
+		// elevation: 4,
 	},
 	cardHeader: {
 		paddingHorizontal: 20,
