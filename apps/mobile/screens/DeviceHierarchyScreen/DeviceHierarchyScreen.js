@@ -198,13 +198,13 @@ const DeviceHierarchyScreen = (props) => {
 				setlistOfDevices((prev) => mergeDeviceGroups(prev, deviceList));
 			}
 
-			const newDevices = deviceList.flatMap((item) => item.devices);
-			if (pageNum === 1) {
-				setAllDevicesList(newDevices);
-				await switchenablerFunc(newDevices);
-			} else {
-				setAllDevicesList((prev) => [...prev, ...newDevices]);
-			}
+			// const newDevices = deviceList.flatMap((item) => item.devices);
+			// if (pageNum === 1) {
+			// 	setAllDevicesList(newDevices);
+			// 	await switchenablerFunc(newDevices);
+			// } else {
+			// 	setAllDevicesList((prev) => [...prev, ...newDevices]);
+			// }
 			setHasMore(CurrentPage < TotalPage);
 			setPage(pageNum);
 		}
@@ -358,6 +358,7 @@ const DeviceHierarchyScreen = (props) => {
 			const deviceData = await getDeviceDataAPI(item?.serial_no);
 			console.log(JSON.stringify(deviceData), "handleNavigate");
 			if (deviceData) {
+				await switchenablerFunc([deviceData]);
 				setAllDevicesList([deviceData]);
 				const RoomData = childHierarchyList[hierarchyStage];
 				navigation.navigate("Switches", {
@@ -547,10 +548,10 @@ const DeviceHierarchyScreen = (props) => {
 				if (!deviceList?.length) {
 					toastShow("No device found");
 				}
-				const device = deviceList.flatMap((item) => item.devices);
-				setAllDevicesList(device);
+				// const device = deviceList.flatMap((item) => item.devices);
+				// setAllDevicesList(device);
 				setlistOfDevices(deviceList);
-				await switchenablerFunc(device);
+				// await switchenablerFunc(device);
 			}
 		} else {
 			refreshDeviceList();
