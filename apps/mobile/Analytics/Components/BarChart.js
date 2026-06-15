@@ -14,6 +14,7 @@ import { useSelector } from "react-redux";
 import { displayValue } from "../Utils";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ENERGY, WATER, elementProps } from "@packages/shared";
+import { TAB_BAR_HEIGHT } from "../../Application_Configuration_Modules/common_constants";
 
 const BarChart = ({ data = [], selectedUsageTab, theme }) => {
 	// ─── ALL HOOKS UNCONDITIONALLY AT THE TOP ────────────────────────────────
@@ -26,6 +27,10 @@ const BarChart = ({ data = [], selectedUsageTab, theme }) => {
 
 	// ✅ useMemo at top level — never inside a conditional
 	const animatedValues = React.useMemo(() => data.map(() => new Animated.Value(0)), [data]);
+
+	// Measured height for the empty state so it fills the remaining screen
+	const emptyRef = React.useRef(null);
+	const [emptyHeight, setEmptyHeight] = React.useState(null);
 
 	const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -138,10 +143,9 @@ const BarChart = ({ data = [], selectedUsageTab, theme }) => {
 		},
 		chartContainer1: {
 			width: "100%",
+			minHeight: hpFromPx(160),
 			alignItems: "center",
-			paddingVertical: isTablet ? hpFromPx(200) : hpFromPx(200),
 			justifyContent: "center",
-			flex: 1,
 		},
 		barsRow: {
 			flexDirection: "row",
@@ -186,7 +190,20 @@ const BarChart = ({ data = [], selectedUsageTab, theme }) => {
 	// Early return AFTER all hooks — this is valid
 	if (!data || data.length === 0) {
 		return (
-			<View style={styles.chartContainer1}>
+			<View
+				ref={emptyRef}
+				onLayout={() => {
+					// Measure the container's on-screen position and grow it to fill
+					// the remaining space down to the bottom of the screen.
+					emptyRef.current?.measureInWindow((x, y, width, height) => {
+						const available = SCREEN_HEIGHT - y - insets.bottom - TAB_BAR_HEIGHT - hpFromPx(20);
+						if (available > 0 && Math.abs(available - (emptyHeight || 0)) > 1) {
+							setEmptyHeight(available);
+						}
+					});
+				}}
+				style={[styles.chartContainer1, emptyHeight ? { height: emptyHeight } : null]}
+			>
 				<Text style={styles.noDataText}>No data available.</Text>
 			</View>
 		);
