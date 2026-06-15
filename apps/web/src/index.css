@@ -14,6 +14,11 @@
     flex: 1;
     margin-bottom: 0 !important;
   }
+  /* The row above strips its children's bottom margin in this range, so the
+     Device Health card directly below it loses its top spacing. Restore it. */
+  .cost-energy-row + * {
+    margin-top: 1rem;
+  }
 }
 
 .device-health-grid {
@@ -24,7 +29,7 @@
   flex: 1;
   min-height: 0;
 }
-@media (min-width: 768px) and (max-width: 1039px) {
+@media (min-width: 768px) and (max-width: 1023px) {
   .device-health-grid {
     grid-template-columns: repeat(4, 1fr);
     grid-auto-rows: auto;

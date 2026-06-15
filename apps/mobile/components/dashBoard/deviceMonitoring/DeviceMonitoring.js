@@ -3,6 +3,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import Svg, { Circle, Defs, Ellipse, G, Line, RadialGradient, Stop } from "react-native-svg";
 import { ArrowIcon, DeviceIcon, useTheme, elementProps } from "@packages/shared";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
@@ -112,9 +113,87 @@ const EmptyState = ({ theme }) => (
 	</View>
 );
 
+// ─── Skeleton loader ──────────────────────────────────────────────────────────
+
+const COL_FLEX = [2, 2.5, 1, 1.3, 1.3];
+
+const DeviceMonitoringSkeleton = ({ theme, rows = 3 }) => {
+	const isDark = theme.mode === "dark";
+	return (
+		<SkeletonPlaceholder
+			borderRadius={6}
+			backgroundColor={isDark ? "#1E2224" : "#E0E0E0"}
+			highlightColor={isDark ? "#23262A" : "#F5F5F5"}
+		>
+			<View style={skel.wrap}>
+				{/* Header row */}
+				<View style={skel.headerRow}>
+					{[60, 70, 45, 50, 50].map((w, i) => (
+						<View key={i} style={{ flex: COL_FLEX[i] }}>
+							<SkeletonPlaceholder.Item width={w} height={10} borderRadius={5} />
+						</View>
+					))}
+				</View>
+				{/* Data rows */}
+				{Array.from({ length: rows }).map((_, i) => (
+					<View key={i} style={[skel.dataRow, i < rows - 1 && skel.rowGap]}>
+						{/* Appliance */}
+						<View style={[skel.applianceCell, { flex: COL_FLEX[0] }]}>
+							<SkeletonPlaceholder.Item width={30} height={30} borderRadius={15} />
+							<View style={{ flex: 1, gap: 5 }}>
+								<SkeletonPlaceholder.Item width="75%" height={11} borderRadius={5} />
+								<SkeletonPlaceholder.Item width="50%" height={9} borderRadius={4} />
+							</View>
+						</View>
+						{/* Location */}
+						<View style={{ flex: COL_FLEX[1] }}>
+							<SkeletonPlaceholder.Item width="80%" height={10} borderRadius={4} />
+						</View>
+						{/* Status */}
+						<View style={{ flex: COL_FLEX[2] }}>
+							<SkeletonPlaceholder.Item width={40} height={18} borderRadius={99} />
+						</View>
+						{/* Energy */}
+						<View style={{ flex: COL_FLEX[3] }}>
+							<SkeletonPlaceholder.Item width={42} height={11} borderRadius={4} />
+						</View>
+						{/* Runtime */}
+						<View style={{ flex: COL_FLEX[4] }}>
+							<SkeletonPlaceholder.Item width={38} height={11} borderRadius={4} />
+						</View>
+					</View>
+				))}
+			</View>
+		</SkeletonPlaceholder>
+	);
+};
+
+const skel = StyleSheet.create({
+	wrap: { width: "100%" },
+	headerRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		borderRadius: 12,
+		paddingHorizontal: 16,
+		paddingVertical: 10,
+		marginBottom: 8,
+		gap: 6,
+	},
+	dataRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		borderRadius: 10,
+		paddingHorizontal: 16,
+		paddingVertical: 12,
+		gap: 6,
+	},
+	rowGap: { marginBottom: 4 },
+	applianceCell: { flexDirection: "row", alignItems: "center", gap: 8 },
+});
+
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
-export default function DeviceMonitoring({ data = [], onViewMore }) {
+export default function DeviceMonitoring({ data = [], onViewMore, loading = false }) {
 	const { theme } = useTheme();
 	const navigation = useNavigation();
 
@@ -156,7 +235,13 @@ export default function DeviceMonitoring({ data = [], onViewMore }) {
 				)}
 			</View>
 
-			{isEmpty ? <EmptyState theme={theme} /> : <DeviceTable devices={data} />}
+			{loading ? (
+				<DeviceMonitoringSkeleton theme={theme} />
+			) : isEmpty ? (
+				<EmptyState theme={theme} />
+			) : (
+				<DeviceTable devices={data} />
+			)}
 		</View>
 	);
 }

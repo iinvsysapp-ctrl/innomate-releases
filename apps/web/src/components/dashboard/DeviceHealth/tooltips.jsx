@@ -177,27 +177,35 @@ export const CriticalTooltip = ({ palette, data }) => (
 				marginBottom: 10,
 			}}
 		>
-			Critical Devices — {monthLabel}
+			Critical Devices
 		</p>
 
 		<TooltipStatGrid
 			stats={[
-				{ value: String(data?.totalDevices ?? 0), label: "Total devices", color: palette.title },
-
 				{ value: String(data?.critical ?? 0), label: "Critical", color: "#D92D20" },
+				{ value: String(data?.totalDevices ?? 0), label: "Total devices", color: palette.title },
 			]}
 			palette={palette}
 		/>
 
 		<TooltipBar
-			label="Critical devices"
-			pct={data?.totalDevices ? Math.round((data.critical / data.totalDevices) * 1000) / 10 : 0}
+			label="Critical ratio"
+			pct={data?.totalDevices ? Math.round((data.critical / data.totalDevices) * 100) : 0}
 			color="#D92D20"
 			palette={palette}
 		/>
 
+		<TooltipRow
+			noBorder
+			label="Status"
+			value="Not connected for 24+ hrs"
+			dot="#D92D20"
+			valueColor="#D92D20"
+			palette={palette}
+		/>
+
 		<TooltipFootnote
-			text="These devices have been offline or unresponsive for more than 24 hours. Check their power supply or network connection."
+			text="A device becomes critical when it hasn't connected to the server for more than 24 hours. The device may be switched off, not connected to the internet, or need to be checked."
 			palette={palette}
 		/>
 	</>
@@ -264,27 +272,21 @@ export const VoltageTooltip = ({ palette, data }) => (
 				marginBottom: 10,
 			}}
 		>
-			Voltage Fluctuations — {monthLabel}
+			Power Fluctuations — {monthLabel}
 		</p>
 
 		<TooltipStatGrid
 			stats={[
-				{ value: String(data?.totalEvents ?? 0), label: "Total events", color: "#2B7FFF" },
-				{ value: String(data?.highVoltage ?? 0), label: "High voltage", color: "#D97706" },
+				{ value: String(data?.highVoltage ?? 0), label: "High voltage", color: "#D92D20" },
+				{ value: String(data?.lowVoltage ?? 0), label: "Low voltage", color: "#2B7FFF" },
+				{ value: String(data?.highCurrent ?? 0), label: "High current", color: "#D97706" },
+				{ value: String(data?.lowCurrent ?? 0), label: "Low current", color: "#9C27B0" },
 			]}
 			palette={palette}
 		/>
 
-		<TooltipRow
-			noBorder
-			label="Low voltage events"
-			value={String(data?.lowVoltage ?? 0)}
-			dot="#3B82F6"
-			palette={palette}
-		/>
-
 		<TooltipFootnote
-			text="Voltage instability occurences logged across all locations"
+			text={`${data?.totalEvents ?? 0} total voltage & current fluctuation events logged this month across all locations`}
 			palette={palette}
 		/>
 	</>

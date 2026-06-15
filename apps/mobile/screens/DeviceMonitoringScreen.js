@@ -18,6 +18,7 @@ import {
 	Dimensions,
 	ScrollView,
 } from "react-native";
+import LinearGradient from "react-native-linear-gradient";
 import {
 	elementProps,
 	useTheme,
@@ -120,9 +121,12 @@ const HeroBanner = ({ devices = [], loading = false }) => {
 	];
 
 	return (
-		<View style={bannerStyles.wrap}>
-			<View style={bannerStyles.gradientBase} />
-			<View style={bannerStyles.gradientOverlay} />
+		<LinearGradient
+			colors={["#7C4A00", "#B8720F", "#D4922A", "#E8B84B", "#C8922A"]}
+			start={{ x: 0, y: 0 }}
+			end={{ x: 1, y: 1 }}
+			style={bannerStyles.wrap}
+		>
 			<View style={bannerStyles.circle1} />
 			<View style={bannerStyles.circle2} />
 
@@ -146,7 +150,7 @@ const HeroBanner = ({ devices = [], loading = false }) => {
 					</React.Fragment>
 				))}
 			</View>
-		</View>
+		</LinearGradient>
 	);
 };
 
@@ -158,23 +162,6 @@ const bannerStyles = StyleSheet.create({
 		marginBottom: 12,
 		overflow: "hidden",
 		position: "relative",
-		backgroundColor: "#B8720F",
-	},
-	gradientBase: {
-		...StyleSheet.absoluteFillObject,
-		backgroundColor: "#7C4A00",
-		opacity: 0.55,
-	},
-	gradientOverlay: {
-		position: "absolute",
-		top: 0,
-		right: 0,
-		width: "65%",
-		height: "100%",
-		backgroundColor: "#E8B84B",
-		opacity: 0.35,
-		borderTopRightRadius: 18,
-		borderBottomRightRadius: 18,
 	},
 	circle1: {
 		position: "absolute",
@@ -983,7 +970,9 @@ const useShimmer = () => {
 	return anim;
 };
 
-const SkeletonBox = ({ w, h, radius = 8, style, shimmer }) => {
+const SkeletonBox = ({ w, h, radius = 8, style, shimmer, color }) => {
+	const { theme } = useTheme();
+	const isDark = theme.mode === "dark";
 	const opacity = shimmer.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0.7] });
 	return (
 		<Animated.View
@@ -992,7 +981,7 @@ const SkeletonBox = ({ w, h, radius = 8, style, shimmer }) => {
 					width: w ?? "100%",
 					height: h,
 					borderRadius: radius,
-					backgroundColor: "#C9A35F",
+					backgroundColor: color ?? (isDark ? "#1E2224" : "#E0E0E0"),
 					opacity,
 				},
 				style,
@@ -1002,22 +991,25 @@ const SkeletonBox = ({ w, h, radius = 8, style, shimmer }) => {
 };
 
 const BannerSkeleton = ({ shimmer }) => (
-	<View style={[bannerStyles.wrap, { overflow: "hidden" }]}>
-		<View style={bannerStyles.gradientBase} />
-		<View style={bannerStyles.gradientOverlay} />
+	<LinearGradient
+		colors={["#7C4A00", "#B8720F", "#D4922A", "#E8B84B", "#C8922A"]}
+		start={{ x: 0, y: 0 }}
+		end={{ x: 1, y: 1 }}
+		style={[bannerStyles.wrap, { overflow: "hidden" }]}
+	>
 		<View style={bannerStyles.circle1} />
 		<View style={bannerStyles.circle2} />
 		{/* tag pill */}
-		<SkeletonBox h={22} w={120} radius={20} style={{ marginBottom: 10 }} shimmer={shimmer} />
+		<SkeletonBox h={22} w={120} radius={20} style={{ marginBottom: 10 }} shimmer={shimmer} color="rgba(255,255,255,0.35)" />
 		{/* title */}
-		<SkeletonBox h={26} w={200} radius={8} style={{ marginBottom: 14 }} shimmer={shimmer} />
+		<SkeletonBox h={26} w={200} radius={8} style={{ marginBottom: 14 }} shimmer={shimmer} color="rgba(255,255,255,0.35)" />
 		{/* stats row */}
 		<View style={{ flexDirection: "row", gap: 20 }}>
 			{[80, 60, 90, 60].map((w, i) => (
-				<SkeletonBox key={i} h={34} w={w} radius={6} shimmer={shimmer} />
+				<SkeletonBox key={i} h={34} w={w} radius={6} shimmer={shimmer} color="rgba(255,255,255,0.3)" />
 			))}
 		</View>
-	</View>
+	</LinearGradient>
 );
 
 const TableSkeleton = ({ theme, shimmer }) => {

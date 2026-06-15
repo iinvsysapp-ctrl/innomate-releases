@@ -3,6 +3,7 @@ import {
 	appEventEmitter,
 	elementProps,
 	KebabMenuIcon,
+	NetworkErrorScreen,
 	socketioEmit_Events,
 	useTheme,
 } from "@packages/shared";
@@ -214,6 +215,7 @@ const OnTheAir = () => {
 	const [starting, setStarting] = useState(false);
 	const [refreshLoader, setRefreshLoader] = useState(false);
 	const [skeletonLoader, setSkeletonLoader] = useState(false);
+	const [networkError, setNetworkError] = useState(null);
 
 	const handleStartOTA = async () => {
 		setStarting(true);
@@ -232,28 +234,32 @@ const OnTheAir = () => {
 	};
 
 	const getCountListAPI = async () => {
-		setRefreshLoader(true);
-		const payload = {
-			method: "get",
-			url: `v3/devices/ota-old-firmware/connectivity?user_id=${
-				userState?.shareScreen?.isSharedScreen
-					? userState?.shareScreen?.user_id
-					: userState?.user_id
-			}`,
-			data: "",
-		};
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			console.log(JSON.stringify(response.data));
-			const responseData = response?.data;
-			setConnectivityStatus({
-				total: responseData?.data?.old_firmware_count,
-				online: responseData?.data?.connected_count,
-				offline: responseData?.data?.disconnected_count,
-			});
-			setSkeletonLoader(false);
-			setRefreshLoader(false);
-		} else {
+		try {
+			setSkeletonLoader(true);
+			setNetworkError(null);
+			setRefreshLoader(true);
+			const payload = {
+				method: "get",
+				url: `v3/devices/ota-old-firmware/connectivity?user_id=${
+					userState?.shareScreen?.isSharedScreen
+						? userState?.shareScreen?.user_id
+						: userState?.user_id
+				}`,
+				data: "",
+			};
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				console.log(JSON.stringify(response.data));
+				const responseData = response?.data;
+				setConnectivityStatus({
+					total: responseData?.data?.old_firmware_count,
+					online: responseData?.data?.connected_count,
+					offline: responseData?.data?.disconnected_count,
+				});
+			}
+		} catch (e) {
+			setNetworkError(e);
+		} finally {
 			setSkeletonLoader(false);
 			setRefreshLoader(false);
 		}
@@ -293,7 +299,6 @@ const OnTheAir = () => {
 	};
 
 	useEffect(() => {
-		setSkeletonLoader(true);
 		getCountListAPI();
 		emitActionFirmwareStatus(true);
 		appEventEmitter.on("ota_fleet_progress", firmwareStatus);
@@ -309,7 +314,12 @@ const OnTheAir = () => {
 			{skeletonLoader ? (
 				<SkeletonLoader type={"ota"} />
 			) : (
-				<>
+				<NetworkErrorScreen
+					loading={skeletonLoader}
+					error={networkError}
+					onRetry={() => getCountListAPI()}
+					theme={theme}
+				>
 					<HeaderComponent
 						navigation={navigation}
 						title={"Firmware Update"}
@@ -426,7 +436,7 @@ const OnTheAir = () => {
 							</Text>
 						</View>
 					)}
-				</>
+				</NetworkErrorScreen>
 			)}
 		</SafeAreaView>
 	);

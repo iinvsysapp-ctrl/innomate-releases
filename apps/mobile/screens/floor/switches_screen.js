@@ -109,7 +109,6 @@ const Switches_Screen = (props) => {
 
 	const { Context_Socket_Establiment, deviceStateUpdate, removeDevice } =
 		React.useContext(AuthContext);
-	let assosciate_dev = getAllDeviceList();
 	const dispatch = useDispatch();
 	const listOfSwitch = props?.route?.params?.listOfDevice || [];
 	const room_id = props?.route?.params?.room_id || null;
@@ -117,7 +116,7 @@ const Switches_Screen = (props) => {
 	const serial_no = props?.route?.params?.serial_no || "";
 
 	const product_id = props?.route?.params?.listOfDevice?.[0]?.product_id || null;
-	const devIndex = findIndexConfig(assosciate_dev, serial_no);
+	const devIndex = findIndexConfig(listOfSwitch, serial_no);
 	const setlistOfDevices = props?.route?.params?.setlistOfDevices || null;
 	const [allDevices, setAllDevices] = useState(listOfSwitch);
 	const [listofSwithces, setListOfSwitches] = useState(

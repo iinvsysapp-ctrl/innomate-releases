@@ -119,7 +119,7 @@ const DeviceMonitoring = () => {
 					}}
 				>
 					<HeroBanner devices={devices} loading={loading} />
-					<DeviceList devices={filtered} selected={selected} onSelect={handleSelect} />
+					<DeviceList devices={filtered} selected={selected} onSelect={handleSelect} loading={loading} />
 				</div>
 
 				{isDesktop && (

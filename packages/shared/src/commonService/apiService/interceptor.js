@@ -76,6 +76,21 @@ axios.interceptors.response.use(
 				? `${error.config.baseURL || ""}${error.config.url}`
 				: "UNKNOWN_URL";
 
+			// Always surface the backend error body for diagnostics — even for
+			// skipToast requests (e.g. dashboard polls), where the detailed log
+			// below is otherwise skipped. This makes 4xx validation reasons (422
+			// detail, etc.) visible instead of just "Request failed with status …".
+			if (error?.response) {
+				saveConsole(
+					"API ERROR DETAIL",
+					`STATUS: ${error.response.status}
+						URL: ${responseUrl}
+						BODY: ${JSON.stringify(error.response.data)}`,
+					"",
+					"",
+				);
+			}
+
 			if (!toastCooldown && !skipToast) {
 				toastCooldown = true;
 				setTimeout(() => {

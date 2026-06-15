@@ -85,7 +85,7 @@ export default function DashboardScreen({ navigation }) {
 	const userId = profile?._id;
 	const sharedInfo = useSelector((s) => s.user_state.shareScreen);
 
-	const { data, loading, refreshing, refresh, lastUpdated, sectionErrors } = useDashboardData({
+	const { data, loading, refreshing, refresh, lastUpdated, sectionErrors, error: dashError } = useDashboardData({
 		userId,
 		sharedInfo,
 		deviceMonitoringConfig: {
@@ -102,6 +102,8 @@ export default function DashboardScreen({ navigation }) {
 	// ───────────────────────────────────────────────────────────────────────────
 	const [error, setError] = useState(null);
 	const [loader, setloader] = useState(false);
+	// Connectivity state — drives the network retry screen when there's no data
+	const [isOffline, setIsOffline] = useState(false);
 	/**
   @description 
   This hook manages side effects related to the component's lifecycle. It checks if there are associative devices available; if so, it calls the `localNetworkPermission` function to request local network permissions. 
@@ -118,7 +120,9 @@ export default function DashboardScreen({ navigation }) {
 		localNetworkPermission();
 		const backHandler = BackHandler.addEventListener("hardwareBackPress", goBack);
 		const subscription = AppState.addEventListener("change", backgroundAction);
-		const subscribe = NetInfo.addEventListener((data) => {});
+		const subscribe = NetInfo.addEventListener((state) => {
+			setIsOffline(state?.isConnected === false || state?.isInternetReachable === false);
+		});
 		return () => {
 			subscribe();
 			subscription.remove();
@@ -241,11 +245,24 @@ export default function DashboardScreen({ navigation }) {
 		}
 	});
 
+	// Retry the initial load from the network error screen
+	const handleRetry = useCallback(async () => {
+		const state = await NetInfo.fetch();
+		setIsOffline(state?.isConnected === false || state?.isInternetReachable === false);
+		fetchUserDetails();
+		refresh();
+	}, [refresh]);
+
 	useFocusEffect(
 		useCallback(() => {
 			fetchUserDetails();
 		}, [reducerDispatch, setProfileInfo]),
 	);
+
+	// Show the retry screen when we're offline or the initial load failed and
+	// there's no data yet. Transient failures after data has loaded are ignored
+	// so the dashboard doesn't flash away on a polling blip.
+	const showRetry = (isOffline || error || dashError) && !data;
 
 	return (
 		<SafeAreaView
@@ -296,6 +313,7 @@ export default function DashboardScreen({ navigation }) {
 				<VoltageMonitoring data={data?.powerChart} />
 				<DeviceMonitoring
 					data={data?.deviceMonitoring}
+					loading={loading}
 					onViewMore={() => navigation.navigate("DeviceMonitoring")}
 				/>
 				<EnergyComparisonChart data={data?.energyComparison} loading={loading} />
@@ -329,7 +347,15 @@ export default function DashboardScreen({ navigation }) {
 					<AddIconRoundSVG />
 				</TouchableOpacity>
 			)}
-			<NetworkErrorScreen />
+			{showRetry && (
+				<NetworkErrorScreen
+					loading={loader}
+					error={loader ? null : new Error("Network error")}
+					onRetry={handleRetry}
+					theme={theme}
+					style={StyleSheet.absoluteFillObject}
+				/>
+			)}
 		</SafeAreaView>
 	);
 }

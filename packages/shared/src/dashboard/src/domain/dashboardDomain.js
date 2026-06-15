@@ -1,7 +1,6 @@
 // shared/src/dashboard/domain/dashboardDomain.js
 import { ALL_DASHBOARD_SECTIONS, DASHBOARD_SECTIONS } from "../constants/urls";
 import {
-	getDeviceHealthAPI,
 	getUnackCountAPI,
 	getPowerChartAPI,
 	getAlertsAPI,
@@ -64,23 +63,18 @@ const SECTION_REGISTRY = {
 	},
 	[DASHBOARD_SECTIONS.DEVICE_HEALTH]: {
 		api: async (signal, ctx) => {
-			const [healthRes, unackRes] = await Promise.allSettled([
-				getDeviceHealthAPI(signal),
-				getUnackCountAPI(signal),
-			]);
-			const healthData =
-				healthRes.status === "fulfilled" && ok(healthRes.value)
-					? (healthRes.value?.data?.data ?? healthRes.value?.data ?? {})
-					: {};
+			// NOTE: `/dashboard/device-health` is not implemented on the backend (404).
+			// Device-health metrics are derived from the other dashboard sections; the
+			// only value this section needs from the network is the unacknowledged alert
+			// count. Re-introduce getDeviceHealthAPI here if/when that endpoint exists.
+			const unackRes = await getUnackCountAPI(signal).catch(() => null);
 			const unacknowledgedCount =
-				unackRes.status === "fulfilled"
-					? (unackRes.value?.data?.data?.unacknowledged_count ??
-					   unackRes.value?.data?.unacknowledged_count ??
-					   0)
-					: 0;
+				unackRes?.data?.data?.unacknowledged_count ??
+				unackRes?.data?.unacknowledged_count ??
+				0;
 			return {
 				status: 200,
-				data: { data: { ...healthData, unacknowledged_count: unacknowledgedCount } },
+				data: { data: { unacknowledged_count: unacknowledgedCount } },
 			};
 		},
 		normalize: normalizeDeviceHealth,

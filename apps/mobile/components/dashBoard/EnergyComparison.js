@@ -1,8 +1,7 @@
 // components/dashBoard/EnergyComparisonChart.jsx
 
-import React, { useMemo } from "react";
+import React from "react";
 import { View, Text, StyleSheet, Dimensions, ScrollView } from "react-native";
-import { BarChart } from "react-native-chart-kit";
 import Svg, { Path } from "react-native-svg";
 import { useTheme, elementProps } from "@packages/shared";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
@@ -54,7 +53,7 @@ const EmptyState = ({ theme, message }) => (
 
 const Skeleton = ({ theme }) => <SkeletonPrimary theme={theme} />;
 
-// Amber-toned skeleton matching primary brand
+// Skeleton matching hierarchy-screen loader palette
 const SkeletonPrimary = ({ theme }) => {
 	const isDark = theme.mode === "dark";
 	return (
@@ -62,7 +61,7 @@ const SkeletonPrimary = ({ theme }) => {
 			style={[
 				styles.skeleton,
 				{
-					backgroundColor: isDark ? "rgba(201,163,95,0.15)" : "rgba(201,163,95,0.2)",
+					backgroundColor: isDark ? "#1E2224" : "#E0E0E0",
 				},
 			]}
 		/>
@@ -79,6 +78,139 @@ const TotalPill = ({ total, unit }) => (
 	</View>
 );
 
+// ─── Comparison bar chart ──────────────────────────────────────────────────────
+// Custom View-based chart: y-axis pinned to the left corner, wide bars centered
+// across the full width (matches the web recharts layout).
+
+const SEGMENTS = 4;
+const Y_AXIS_W = wpFromPx(38);
+const BAR_W = wpFromPx(46);
+const SLOT_W = wpFromPx(96); // per-bar slot when the chart has to scroll
+
+const ComparisonBars = ({ locations, theme }) => {
+	const PLOT_H = hpFromPx(200);
+	const vals = locations.map((l) => Number(l.energy?.value ?? 0));
+	const rawMax = Math.max(...vals, 0);
+	const dp = rawMax < 1 ? 2 : rawMax < 10 ? 1 : 0;
+	// 15% headroom so the tallest bar + its value label fit inside the plot
+	const niceMax = rawMax > 0 ? rawMax * 1.15 : 10;
+
+	// y-axis tick values, top → bottom
+	const yLabels = Array.from(
+		{ length: SEGMENTS + 1 },
+		(_, i) => (niceMax / SEGMENTS) * (SEGMENTS - i),
+	);
+
+	// Fill the available width when few bars (centered & wide); scroll when many
+	const availWidth = SCREEN_WIDTH - wpFromPx(32) - Y_AXIS_W - wpFromPx(6);
+	const contentWidth = Math.max(availWidth, locations.length * SLOT_W);
+	const scrollable = contentWidth > availWidth + 1;
+	const slotStyle = scrollable ? { width: SLOT_W } : { flex: 1 };
+
+	const Plot = (
+		<View style={{ width: contentWidth }}>
+			<View style={{ height: PLOT_H }}>
+				{/* horizontal grid lines */}
+				{yLabels.map((_, i) => (
+					<View
+						key={`g${i}`}
+						style={{
+							position: "absolute",
+							left: 0,
+							right: 0,
+							top: (PLOT_H / SEGMENTS) * i,
+							height: StyleSheet.hairlineWidth,
+							backgroundColor: theme.colors.divider1,
+						}}
+					/>
+				))}
+				{/* bars */}
+				<View
+					style={{
+						flexDirection: "row",
+						alignItems: "flex-end",
+						justifyContent: "space-evenly",
+						height: PLOT_H,
+					}}
+				>
+					{locations.map((l, i) => {
+						const v = Number(l.energy?.value ?? 0);
+						const h = niceMax > 0 ? Math.max((v / niceMax) * PLOT_H, 2) : 2;
+						return (
+							<View key={`b${i}`} style={[slotStyle, { alignItems: "center", justifyContent: "flex-end" }]}>
+								<Text
+									style={{
+										fontSize: rfFromPx(9),
+										fontWeight: "700",
+										color: theme.colors.textPrimary,
+										marginBottom: 3,
+									}}
+								>
+									{v.toFixed(dp)}
+								</Text>
+								<View
+									style={{
+										width: BAR_W,
+										height: h,
+										backgroundColor: "#C8922A",
+										borderTopLeftRadius: wpFromPx(6),
+										borderTopRightRadius: wpFromPx(6),
+									}}
+								/>
+							</View>
+						);
+					})}
+				</View>
+			</View>
+			{/* x-axis labels */}
+			<View style={{ flexDirection: "row", justifyContent: "space-evenly", marginTop: hpFromPx(6) }}>
+				{locations.map((l, i) => (
+					<Text
+						key={`x${i}`}
+						numberOfLines={1}
+						style={[
+							slotStyle,
+							{ textAlign: "center", fontSize: rfFromPx(9), color: theme.colors.textSecondary },
+						]}
+					>
+						{l.name ?? "Unknown"}
+					</Text>
+				))}
+			</View>
+		</View>
+	);
+
+	return (
+		<View style={{ flexDirection: "row" }}>
+			{/* Y-axis pinned to the left corner */}
+			<View style={{ width: Y_AXIS_W, height: PLOT_H }}>
+				{yLabels.map((v, i) => (
+					<Text
+						key={`y${i}`}
+						style={{
+							position: "absolute",
+							right: wpFromPx(4),
+							top: (PLOT_H / SEGMENTS) * i - rfFromPx(6),
+							fontSize: rfFromPx(9),
+							color: theme.colors.textSecondary,
+						}}
+					>
+						{v.toFixed(dp)}
+					</Text>
+				))}
+			</View>
+			{/* Plot area */}
+			{scrollable ? (
+				<ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }}>
+					{Plot}
+				</ScrollView>
+			) : (
+				<View style={{ flex: 1, marginLeft: wpFromPx(6) }}>{Plot}</View>
+			)}
+		</View>
+	);
+};
+
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 export default function EnergyComparisonChart({
@@ -89,32 +221,6 @@ export default function EnergyComparisonChart({
 }) {
 	const { theme } = useTheme();
 
-	// Map locations → chart-kit data shape, normalised so max bar fills the chart
-	const { chartData, formatYLabel } = useMemo(() => {
-		if (!Array.isArray(data?.locations) || data.locations.length === 0)
-			return { chartData: null, formatYLabel: (v) => v };
-
-		const locs = data.locations;
-		const rawVals = locs.map((loc) => loc.energy?.value ?? 0);
-		const maxVal = Math.max(...rawVals, 0.001);
-		const scale = 100 / maxVal;
-		const dp = maxVal < 1 ? 2 : maxVal < 10 ? 1 : 0;
-
-		return {
-			chartData: {
-				labels: locs.map((loc) => {
-					const name = loc.name ?? "Unknown";
-					return name.length > 8 ? name.slice(0, 8) + "…" : name;
-				}),
-				datasets: [{ data: rawVals.map((v) => Math.round(v * scale * 100) / 100) }],
-			},
-			formatYLabel: (scaled) => {
-				const real = parseFloat(scaled) / scale;
-				return isNaN(real) ? "0" : real.toFixed(dp);
-			},
-		};
-	}, [data]);
-
 	const locations = Array.isArray(data?.locations) ? data.locations : [];
 	const hasLocations = locations.length > 0;
 	const hasData = data?.hasData === true;
@@ -124,38 +230,6 @@ export default function EnergyComparisonChart({
 	const emptyMessage = !hasLocations
 		? "No location hierarchy found. Add locations to start comparing energy usage."
 		: "No energy data recorded for these locations yet.";
-
-	// Chart width: scrollable if many locations
-	const chartWidth = Math.max(
-		SCREEN_WIDTH - wpFromPx(48), // card padding accounted for
-		chartData ? chartData.labels.length * wpFromPx(110) : SCREEN_WIDTH - wpFromPx(48),
-	);
-
-	const chartConfig = {
-		backgroundColor: theme.colors.card1,
-		backgroundGradientFrom: theme.colors.card1,
-		backgroundGradientTo: theme.colors.card1,
-		decimalPlaces: 0,
-		color: (opacity = 1) => `rgba(200, 146, 42, ${opacity})`,
-		labelColor: () => theme.colors.textSecondary,
-		barPercentage: 0.85,
-		fillShadowGradient: "#C8922A",
-		fillShadowGradientOpacity: 1,
-		propsForBackgroundLines: {
-			stroke: theme.colors.divider1,
-			strokeDasharray: "",
-		},
-		propsForLabels: {
-			fontSize: rfFromPx(10),
-		},
-		propsForVerticalLabels: {
-			fontSize: rfFromPx(10),
-		},
-		barRadius: wpFromPx(6),
-		paddingLeft: wpFromPx(20),
-		paddingRight: wpFromPx(8),
-		formatYLabel,
-	};
 
 	return (
 		<View
@@ -283,26 +357,7 @@ export default function EnergyComparisonChart({
 				<>
 					{data?.totalEnergy > 0 && <TotalPill total={data.totalEnergy} unit={data.unit} />}
 
-					<ScrollView
-						horizontal
-						showsHorizontalScrollIndicator={false}
-						contentContainerStyle={{ paddingRight: wpFromPx(8) }}
-					>
-						<BarChart
-							data={chartData}
-							width={chartWidth}
-							height={hpFromPx(280)}
-							chartConfig={chartConfig}
-							fromZero
-							withInnerLines
-							withHorizontalLabels
-							showValuesOnTopOfBars
-							yAxisSuffix=""
-							yLabelsOffset={4}
-							segments={4}
-							style={{ marginLeft: 0 }}
-						/>
-					</ScrollView>
+					<ComparisonBars locations={locations} theme={theme} />
 
 					<EnergyInsight locations={data?.locations ?? []} />
 				</>
