@@ -64,6 +64,13 @@ const GlobalCustomDialog = ({ dialogs = [], onHide }) => {
 		}
 	};
 
+	const secondary_submit_dismissModal = (dialogParams) => {
+		dialogParams?.but3Func?.();
+		if (dialogParams.isClose !== false) {
+			onHide?.();
+		}
+	};
+
 	const renderPopUp = (dialogParams) => {
 		switch (dialogParams.model) {
 			case 1:
@@ -129,7 +136,6 @@ const GlobalCustomDialog = ({ dialogs = [], onHide }) => {
 						submit_dismissModal={() => submit_dismissModal(dialogParams)}
 					/>
 				);
-
 			case 3:
 				return (
 					<DoubleButTitleDesc
@@ -138,8 +144,10 @@ const GlobalCustomDialog = ({ dialogs = [], onHide }) => {
 						note={dialogParams.note}
 						but1Text={dialogParams.but1Text}
 						but2Text={dialogParams.but2Text}
+						but3Text={dialogParams.but3Text}
 						cancel_dismissModal={() => cancel_dismissModal(dialogParams)}
 						submit_dismissModal={() => submit_dismissModal(dialogParams)}
+						secondary_submit_dismissModal={() => secondary_submit_dismissModal(dialogParams)}
 					/>
 				);
 
@@ -155,7 +163,6 @@ const GlobalCustomDialog = ({ dialogs = [], onHide }) => {
 						input2Value={dialogParams.input2Value}
 						isClose={dialogParams.isClose ?? true}
 						cancel_dismissModal={() => cancel_dismissModal(dialogParams)}
-						submit_dismissModal={() => submit_dismissModal(dialogParams)}
 					/>
 				);
 
