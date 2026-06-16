@@ -36,7 +36,7 @@ const ChartSkeleton = ({ theme }) => (
 					style={{
 						flex: 1,
 						height: `${h}%`,
-						background: theme.colors.cardPassive,
+						background: theme.colors.card2,
 						borderRadius: "4px 4px 0 0",
 					}}
 				/>

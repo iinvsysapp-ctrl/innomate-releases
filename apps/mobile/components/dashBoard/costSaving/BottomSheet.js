@@ -136,7 +136,7 @@ export default function BottomPopup({
 								style={[
 									styles.closeBtn,
 									{
-										backgroundColor: theme?.colors?.cardPassive ?? "#f0ece4",
+										backgroundColor: theme?.colors?.card2 ?? "#f0ece4",
 										borderColor: theme?.colors?.divider1 ?? "#ddd",
 									},
 								]}

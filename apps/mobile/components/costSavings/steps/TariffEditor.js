@@ -39,7 +39,7 @@ const CurrencyPicker = ({ value, onChange, theme }) => (
 		style={[
 			styles.currencyRow,
 			{
-				backgroundColor: theme.colors.cardPassive,
+				backgroundColor: theme.colors.card2,
 				borderColor: theme.colors.divider1,
 			},
 		]}
@@ -106,7 +106,7 @@ const SlabRow = ({ slab, idx, theme, canRemove, onUpdate, onRemove }) => (
 			style={[
 				styles.slabInput,
 				{
-					backgroundColor: theme.colors.cardPassive,
+					backgroundColor: theme.colors.card2,
 					borderColor: theme.colors.divider1,
 					color: theme.colors.textPrimary,
 				},
@@ -122,7 +122,7 @@ const SlabRow = ({ slab, idx, theme, canRemove, onUpdate, onRemove }) => (
 			style={[
 				styles.slabInput,
 				{
-					backgroundColor: theme.colors.cardPassive,
+					backgroundColor: theme.colors.card2,
 					borderColor: theme.colors.divider1,
 					color: theme.colors.textPrimary,
 				},
@@ -139,7 +139,7 @@ const SlabRow = ({ slab, idx, theme, canRemove, onUpdate, onRemove }) => (
 				styles.slabInput,
 				styles.slabRate,
 				{
-					backgroundColor: theme.colors.cardPassive,
+					backgroundColor: theme.colors.card2,
 					borderColor: theme.colors.divider1,
 					color: theme.colors.textPrimary,
 				},
@@ -254,7 +254,7 @@ export default function TariffEditor({
 			</TouchableOpacity>
 
 			{/* Hint */}
-			<View style={[styles.hintBox, { backgroundColor: theme.colors.cardPassive }]}>
+			<View style={[styles.hintBox, { backgroundColor: theme.colors.card2 }]}>
 				<Text style={{ color: theme.colors.primaryBrand, fontSize: rfFromPx(13) }}>⚡</Text>
 				<Text style={[styles.hintText, { color: theme.colors.textSecondary }]}>
 					Enter ranges from your latest bill — units 1–100 at ₹2.25, 101–200 at ₹4.50, etc.
