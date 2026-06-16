@@ -1468,7 +1468,8 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 				inset: 0,
 				background: "rgba(0,0,0,0.55)",
 				display: "flex",
-				alignItems: isDesktop ? "center" : "flex-end",
+				flexDirection: isDesktop ? "row" : "column",
+				alignItems: isDesktop ? "center" : "stretch",
 				justifyContent: "center",
 				padding: isDesktop ? 16 : 0,
 				zIndex: 1000,
@@ -1481,13 +1482,16 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 				style={{
 					width: "100%",
 					maxWidth: isDesktop ? 480 : "100%",
+					minHeight: isDesktop ? undefined : "75vh",
 					maxHeight: isDesktop ? "92vh" : "90vh",
+					marginTop: isDesktop ? undefined : "auto",
 					background: theme.colors.card1,
 					borderRadius: isDesktop ? 18 : "20px 20px 0 0",
 					display: "flex",
 					flexDirection: "column",
-					boxShadow: "0 24px 60px rgba(0,0,0,0.25)",
+					boxShadow: "0 -4px 32px rgba(0,0,0,0.18)",
 					overflow: "hidden",
+					paddingBottom: isDesktop ? undefined : "env(safe-area-inset-bottom, 0px)",
 					animation: isDesktop ? undefined : "ccmSlideUp 0.3s cubic-bezier(0.4,0,0.2,1)",
 				}}
 			>

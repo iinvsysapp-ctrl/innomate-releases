@@ -17,6 +17,7 @@ import {
 	Platform,
 	StatusBar,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@packages/shared";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
@@ -37,12 +38,14 @@ export default function BottomPopup({
 	open,
 	onClose,
 	children,
-	maxHeight = 0.85,
+	maxHeight = 0.9,
+	minHeight = 0.75,
 	showHandle = true,
 	showClose = true,
 	title,
 }) {
 	const { theme } = useTheme();
+	const insets = useSafeAreaInsets();
 	const translateY = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
 	const backdropOpacity = useRef(new Animated.Value(0)).current;
 
@@ -100,7 +103,9 @@ export default function BottomPopup({
 					styles.sheet,
 					{
 						backgroundColor: theme?.colors?.card1 ?? "#fff",
+						minHeight: SCREEN_HEIGHT * minHeight,
 						maxHeight: SCREEN_HEIGHT * maxHeight,
+						paddingBottom: insets.bottom,
 						transform: [{ translateY }],
 					},
 				]}
@@ -175,8 +180,6 @@ const styles = StyleSheet.create({
 		shadowOpacity: 0.2,
 		shadowRadius: 20,
 		elevation: 20,
-		// Ensure content sits above the status bar area on Android
-		paddingBottom: Platform.OS === "android" ? 8 : 0,
 	},
 	handleWrap: {
 		alignItems: "center",
