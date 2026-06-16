@@ -20,6 +20,7 @@ import {
 	goToBLESettings,
 } from "../Worker_module/Bluetooth_manager";
 import { openSettings } from "react-native-permissions";
+import ProvideInternetPopUp from "../../../components/ProvideInternetPopUp";
 
 import { SafeAreaView, View, Text, Platform, AppState, Image } from "react-native";
 import {
@@ -846,21 +847,25 @@ class AddNewDevice extends React.Component {
 							// } else {
 							if (!hasEmojiInSSID) {
 								DialogService.show({
-									model: Platform.OS === "android" ? 1 : 2,
+									model: 7,
+									ispopup: false,
+									notClosePopup: true,
 									title: Globalstrings.toProvideInternet,
-									desc: this.state.ssid,
-									input2Plac: Globalstrings.enterPassword,
-									input2Value: this.state.Password,
-									image: this.renderImage(),
-									but1Text: "Cancel",
-									but2Text: "Enter",
-									checkBoxText: "Show Password",
-									input2Func: null,
-									icon: this.renderIcon(),
-									iconText:
-										PRODUCT_TYPE == 5 ? Globalstrings.wifiCOnnectDescP5 : Globalstrings.wifiCOnnectDesc,
-									but1Func: this.routerCancelButton,
-									but2Func: this.routerPassword,
+									data: {
+										desc: this.state.ssid,
+										input2Plac: Globalstrings.enterPassword,
+										input2Value: this.state.Password,
+										Image: Platform.OS === "ios" ? this.renderImage() : null,
+										but1Text: "Cancel",
+										but2Text: "Submit",
+										checkBoxText: "Show Password",
+										icon: this.renderIcon(),
+										iconText: Globalstrings.wifiCOnnectDescP5,
+										iconText1: null,
+										but1Func: this.routerCancelButton,
+										but2Func: this.routerPassword,
+									},
+									component: ProvideInternetPopUp,
 								});
 							} else {
 								DialogService.show({
@@ -2023,20 +2028,25 @@ class AddNewDevice extends React.Component {
 			// 	}
 			// } else {
 			DialogService.show({
-				model: Platform.OS === "android" ? 1 : 2,
+				model: 7,
+				ispopup: false,
+				notClosePopup: true,
 				title: Globalstrings.toProvideInternet,
-				desc: this.state.ssid,
-				input2Plac: Globalstrings.enterPassword,
-				input2Value: this.state.Password,
-				image: this.renderImage(),
-				but1Text: "Cancel",
-				but2Text: "Enter",
-				checkBoxText: "Show Password",
-				input2Func: null,
-				icon: this.renderIcon(),
-				iconText: Globalstrings.wifiCantConnectDesc,
-				but1Func: this.routerCancelButton,
-				but2Func: this.routerPassword,
+				data: {
+					desc: this.state.ssid,
+					input2Plac: Globalstrings.enterPassword,
+					input2Value: this.state.Password,
+					Image: Platform.OS === "ios" ? this.renderImage() : null,
+					but1Text: "Cancel",
+					but2Text: "Submit",
+					checkBoxText: "Show Password",
+					icon: this.renderIcon(),
+					iconText: Globalstrings.wifiCantConnectDesc,
+					iconText1: null,
+					but1Func: this.routerCancelButton,
+					but2Func: this.routerPassword,
+				},
+				component: ProvideInternetPopUp,
 			});
 			// }
 		}, 1000);
