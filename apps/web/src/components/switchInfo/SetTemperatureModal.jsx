@@ -24,6 +24,7 @@ import {
 	thermoStatSettings,
 	elementProps,
 	setSettingsInfo,
+	SET_TEMP_RANGE,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 
@@ -84,10 +85,10 @@ function SheetContent({
 	handleConfirm,
 	onClose,
 	isMobile,
+	minTemp,
+	maxTemp,
 }) {
-	// FIX: compute track fill as a render-time value — no ref, no useEffect.
-	// This is applied as an inline style so it is always correct on first paint.
-	const fillPct = ((temp - 16) / (40 - 16)) * 100;
+	const fillPct = ((temp - minTemp) / (maxTemp - minTemp)) * 100;
 	const trackFill = `linear-gradient(to right, ${accent} 0%, ${accent} ${fillPct}%, ${divider} ${fillPct}%, ${divider} 100%)`;
 
 	return (
@@ -227,8 +228,8 @@ function SheetContent({
 				{/* Min / Max labels */}
 				<div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
 					{[
-						{ val: "16°C", hint: "Min" },
-						{ val: "40°C", hint: "Max" },
+						{ val: `${minTemp}°C`, hint: "Min" },
+						{ val: `${maxTemp}°C`, hint: "Max" },
 					].map(({ val, hint }) => (
 						<div key={hint}>
 							<p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: accent }}>{val}</p>
@@ -241,8 +242,8 @@ function SheetContent({
 				<input
 					{...elementProps("SetTemperatureModal_Range_Input")}
 					type="range"
-					min={16}
-					max={40}
+					min={minTemp}
+					max={maxTemp}
 					step={1}
 					value={temp}
 					onChange={(e) => setTemp(Number(e.target.value))}
@@ -390,6 +391,8 @@ export default function SetTemperatureModal({
 		handleConfirm,
 		onClose,
 		isMobile,
+		minTemp: SET_TEMP_RANGE.MIN,
+		maxTemp: SET_TEMP_RANGE.MAX,
 	};
 
 	return (
