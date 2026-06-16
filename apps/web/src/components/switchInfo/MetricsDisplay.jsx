@@ -30,7 +30,9 @@ const MetricsDisplay = ({
 	const [isThreePhase, setIsThreePhase] = useState(false);
 
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
-
+	const connection = useSelector(
+		(state) => state.deviceStatus_state?.connection[serial_no]?.connection || false,
+	);
 	const periodic_val = useSelector(
 		(state) => state.deviceStatus_state.periodic_data[serial_no],
 	);
@@ -112,12 +114,11 @@ const MetricsDisplay = ({
 			label: "Room Temp",
 			iconBg: "#FEF9C3",
 			color: theme?.colors?.yellow ?? "#C9A876",
-			value:
-				periodic_values?.room_temp != null
+			value: connection
+				? periodic_values?.room_temp != null
 					? `${periodic_values.room_temp}°C`
-					: periodic_values?.temp != null
-						? `${periodic_values.temp}°C`
-						: "--°C",
+					: "--°C"
+				: "--",
 		},
 		{
 			key: "humidity",
@@ -125,7 +126,11 @@ const MetricsDisplay = ({
 			label: "Humidity",
 			iconBg: "#DCFCE7",
 			color: theme?.colors?.darkGreen,
-			value: periodic_values?.humidity != null ? `${periodic_values.humidity}%` : "--%",
+			value: connection
+				? periodic_values?.humidity != null
+					? `${periodic_values.humidity}%`
+					: "--%"
+				: "--",
 		},
 		{
 			key: "coil_temp",
@@ -133,7 +138,11 @@ const MetricsDisplay = ({
 			label: "Coil Temp",
 			iconBg: "#EDE9FE",
 			color: theme?.colors?.purple ?? "#7C3AED",
-			value: periodic_values?.coil_temp != null ? `${periodic_values.coil_temp}°C` : "--°C",
+			value: connection
+				? periodic_values?.coil_temp != null
+					? `${periodic_values.coil_temp}°C`
+					: "--°C"
+				: "--",
 		},
 	];
 
@@ -150,21 +159,33 @@ const MetricsDisplay = ({
 			Icon: EnergyIcon,
 			label: "Current",
 			iconBg: "#FEF9C3",
-			value: periodic_values?.current != null ? `${periodic_values.current}A` : "0A",
+			value: connection
+				? periodic_values?.current != null
+					? `${periodic_values.current}A`
+					: "0A"
+				: "--",
 			color: theme.colors.yellow,
 		},
 		{
 			Icon: PowerIcon,
 			label: "Power",
 			iconBg: "#DCFCE7",
-			value: periodic_values?.power != null ? `${periodic_values.power}W` : "0kW",
+			value: connection
+				? periodic_values?.power != null
+					? `${periodic_values.power}W`
+					: "0kW"
+				: "--",
 			color: theme.colors.green,
 		},
 		{
 			Icon: WaveIcon,
 			label: "Voltage",
 			iconBg: "#DBEAFE",
-			value: periodic_values?.voltage != null ? `${periodic_values.voltage}V` : "0V",
+			value: connection
+				? periodic_values?.voltage != null
+					? `${periodic_values.voltage}V`
+					: "0V"
+				: "--",
 			color: theme.colors.blueIcon,
 		},
 	];
