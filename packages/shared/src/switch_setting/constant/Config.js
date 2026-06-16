@@ -105,6 +105,11 @@ const SETTINGS_KEY = {
 	COOLING_VALVE: "cooling_valve_sts",
 };
 
+const SET_TEMP_RANGE = {
+	MIN: 5,
+	MAX: 60,
+};
+
 export {
 	deviceConfigure,
 	API_URL,
@@ -112,4 +117,5 @@ export {
 	THERMO_MODE_STATUS,
 	THERMO_FAN_STATUS,
 	THERMO_MODE_KEY,
+	SET_TEMP_RANGE,
 };
