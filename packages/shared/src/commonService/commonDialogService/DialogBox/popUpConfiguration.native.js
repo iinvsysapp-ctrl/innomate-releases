@@ -28,7 +28,6 @@ import { BORDER_RADIUS } from "@innomate/theme/base/spacing";
 const GlobalCustomDialog = ({ dialogs = [], onHide }) => {
 	const [localDialogs, setLocalDialogs] = useState(dialogs);
 	const { theme } = useTheme();
-	const IOS_OFFSET = Platform.OS === "ios" ? 44 : 0;
 
 	const styles = StyleSheet.create({
 		modalContainer: {
@@ -256,7 +255,6 @@ const GlobalCustomDialog = ({ dialogs = [], onHide }) => {
 							<KeyboardAvoidingView
 								style={{ flex: 1, justifyContent: "center", alignItems: "center", width: "100%" }}
 								behavior={Platform.OS === "ios" ? "padding" : "height"}
-								keyboardVerticalOffset={IOS_OFFSET}
 							>
 								<ScrollView
 									contentContainerStyle={{
