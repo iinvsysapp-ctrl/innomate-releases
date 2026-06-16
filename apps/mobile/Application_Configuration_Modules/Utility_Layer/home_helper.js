@@ -2340,83 +2340,83 @@ const allDeviceStatus1 = async (
  *
  */
 
-const redirectOptions = async (
-	url,
-	setOptions,
-	setVisible,
-	loginState,
-	signOut,
-	getLatestState,
-	setRemoveDevice,
-	setViewTcAlert,
-	setDevice,
-	navigation,
-	selectedDevice,
-) => {
-	setOptions(false);
-	if (url == "Logout") {
-		api_buffer_call();
-		var offline_api_lengthCheck = await offline_api_length();
+// const redirectOptions = async (
+// 	url,
+// 	setOptions,
+// 	setVisible,
+// 	loginState,
+// 	signOut,
+// 	getLatestState,
+// 	setRemoveDevice,
+// 	setViewTcAlert,
+// 	setDevice,
+// 	navigation,
+// 	selectedDevice,
+// ) => {
+// 	setOptions(false);
+// 	if (url == "Logout") {
+// 		api_buffer_call();
+// 		var offline_api_lengthCheck = await offline_api_length();
 
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[7] + "50",
-			`Date buffer.length : ${JSON.stringify(offline_api_lengthCheck)}`,
-		);
-		if (offline_api_lengthCheck == 0) {
-			setVisible(true);
-		} else if (loginState.userToken == "") {
-			setVisible(true);
-		} else {
-			DialogService.show({
-				model: 3,
-				title: Globalstrings.LogoutAlert,
+// 		saveConsole(
+// 			LOG_TYPE[0],
+// 			CONSOLE_MODE[6],
+// 			MODULE_NUMBER[7] + "50",
+// 			`Date buffer.length : ${JSON.stringify(offline_api_lengthCheck)}`,
+// 		);
+// 		if (offline_api_lengthCheck == 0) {
+// 			setVisible(true);
+// 		} else if (loginState.userToken == "") {
+// 			setVisible(true);
+// 		} else {
+// 			DialogService.show({
+// 				model: 3,
+// 				title: Globalstrings.LogoutAlert,
 
-				desc: Globalstrings.SomeDataAreNotSyncedWithServer,
-				but1Text: Globalstrings.cancel,
-				but1Func: async () => {},
-				but2Text: Globalstrings.logout,
-				but2Func: async () => {
-					logout1(signOut, getLatestState);
-				},
-			});
-			//  Alert.alert(Globalstrings.LogoutAlert, Globalstrings.SomeDataAreNotSyncedWithServer, [
-			//   {
-			//    text: Globalstrings.cancel,
-			//    onPress: async () => {},
-			//    style: "cancel",
-			//   },
-			//   {
-			//    text: Globalstrings.logout,
-			//    onPress: async () => {
-			//     logout1(signOut, getLatestState);
-			//    },
-			//   },
-			//  ]);
-		}
-	} else if (url == "RemoveDevice") {
-		setRemoveDevice(true);
-	} else if (url == "Log") {
-		uploadFilesApi();
-	} else if (url == "Testcase") {
-		setViewTcAlert(true);
-	} else if (url == "virtualDevices") {
-		var data = {
-			id: _id,
-			serial_no: "SWH0123456789013",
-			name: "Test Device",
-			device_internet: true,
-		};
-		setDevice(data);
-	} else if (url == "report") {
-		navigation.navigate("reportScreen");
-	} else if (url == "Support") {
-		navigation.navigate("Support");
-	} else {
-		navigation.push(url, selectedDevice);
-	}
-};
+// 				desc: Globalstrings.SomeDataAreNotSyncedWithServer,
+// 				but1Text: Globalstrings.cancel,
+// 				but1Func: async () => {},
+// 				but2Text: Globalstrings.logout,
+// 				but2Func: async () => {
+// 					logout1(signOut, getLatestState);
+// 				},
+// 			});
+// 			//  Alert.alert(Globalstrings.LogoutAlert, Globalstrings.SomeDataAreNotSyncedWithServer, [
+// 			//   {
+// 			//    text: Globalstrings.cancel,
+// 			//    onPress: async () => {},
+// 			//    style: "cancel",
+// 			//   },
+// 			//   {
+// 			//    text: Globalstrings.logout,
+// 			//    onPress: async () => {
+// 			//     logout1(signOut, getLatestState);
+// 			//    },
+// 			//   },
+// 			//  ]);
+// 		}
+// 	} else if (url == "RemoveDevice") {
+// 		setRemoveDevice(true);
+// 	} else if (url == "Log") {
+// 		uploadFilesApi();
+// 	} else if (url == "Testcase") {
+// 		setViewTcAlert(true);
+// 	} else if (url == "virtualDevices") {
+// 		var data = {
+// 			id: _id,
+// 			serial_no: "SWH0123456789013",
+// 			name: "Test Device",
+// 			device_internet: true,
+// 		};
+// 		setDevice(data);
+// 	} else if (url == "report") {
+// 		navigation.navigate("reportScreen");
+// 	} else if (url == "Support") {
+// 		navigation.navigate("Support");
+// 	} else {
+// 		navigation.push(url, selectedDevice);
+// 	}
+// };
 
 /**
  * @description Logs out the user from the application, clearing any ongoing dynamic certificate processes
@@ -3978,11 +3978,11 @@ const localsetConnectionFunc2 = async (eventData) => {
 	}
 };
 
-const logout1 = async (signOut, getLatestState) => {
-	let associative_devices = await getAllDeviceList();
-	setDynamicCertInProgress({});
-	signOut(associative_devices);
-};
+// const logout1 = async (signOut, getLatestState) => {
+// 	let associative_devices = await getAllDeviceList();
+// 	setDynamicCertInProgress({});
+// 	signOut(associative_devices);
+// };
 
 const backgroundAction1 = async (appState, nextAppState) => {
 	saveConsole("addEventListener", nextAppState);
@@ -4772,7 +4772,7 @@ export {
 	user_control_params_update1,
 	periodic_data_update1,
 	allDeviceStatus1,
-	redirectOptions,
+	// redirectOptions,
 	loaderCallFunc1,
 	addNewDevice,
 	is_unread1,
@@ -4784,7 +4784,7 @@ export {
 	getUrlAsync,
 	closeApplication,
 	localNetworkPermission,
-	logout1,
+	// logout1,
 	backgroundAction1,
 	setON1_VA,
 	onOff_function_VA,

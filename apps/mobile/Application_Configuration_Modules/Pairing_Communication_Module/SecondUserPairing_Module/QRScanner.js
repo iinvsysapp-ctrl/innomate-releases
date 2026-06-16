@@ -42,8 +42,7 @@ const QRScanner = ({ navigation }) => {
 			});
 		},
 	});
-	const { loginState, signOut, setOnOFFStatus, testDevice, EmailId, removeDevice, setDevice } =
-		React.useContext(AuthContext);
+	const { loginState, setDevice } = React.useContext(AuthContext);
 	const { _id } =
 		loginState.userToken == ""
 			? loginState.guestDetails

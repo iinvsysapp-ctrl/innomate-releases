@@ -283,7 +283,7 @@ const reset_periodic_electrical_data1 = async (serialNO, getLatestState, peri_da
 	saveConsole("reset_periodic_electrical_data All_Devices", assosciate_devices, serialNO);
 
 	if (assosciate_devices && assosciate_devices?.length) {
-		const serial_exists = peri ? Object.keys(peri_data).includes(serialNO) : "";
+		const serial_exists = peri_data ? Object.keys(peri_data).includes(serialNO) : "";
 		let PeriodicData = serial_exists ? peri_data[serialNO] : {};
 		PeriodicData = {
 			...PeriodicData,

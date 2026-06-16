@@ -28,6 +28,7 @@ import {
 	getUserInfo,
 	setProfileInfo,
 	NetworkErrorScreen,
+	useUserSetting,
 } from "@packages/shared";
 import TopCardsSection from "../components/TopCardsSection";
 import EnableScreenSharing from "../components/EnableScreenSharing";
@@ -39,7 +40,6 @@ import {
 	backgroundAction1,
 	localNetworkPermission,
 } from "../Application_Configuration_Modules/Utility_Layer/home_helper";
-import { AuthContext } from "../Store/context";
 import { useDispatch, useSelector } from "react-redux";
 import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_constants";
 import AppScrollView from "../utils/AppScrollview";
@@ -69,12 +69,12 @@ import DeviceHealth from "../components/dashBoard/DeviceHealth";
 
 export default function DashboardScreen({ navigation }) {
 	const { theme } = useTheme();
+	const { handleLogoutConfirm } = useUserSetting();
 	const [showOptions, setOptions] = useState(false);
 	const [lastBackPressed, setLastBackPressed] = useState(false);
 	const backPressCount = useRef(0);
 	const backPressTimer = useRef(null);
 	const appState = useRef(AppState.currentState);
-	const { signOut } = React.useContext(AuthContext);
 	const reducerDispatch = useDispatch();
 	const userState = useSelector((state) => state.user_state);
 	const [acknowledging, setAcknowledging] = useState(null);
@@ -85,7 +85,15 @@ export default function DashboardScreen({ navigation }) {
 	const userId = profile?._id;
 	const sharedInfo = useSelector((s) => s.user_state.shareScreen);
 
-	const { data, loading, refreshing, refresh, lastUpdated, sectionErrors, error: dashError } = useDashboardData({
+	const {
+		data,
+		loading,
+		refreshing,
+		refresh,
+		lastUpdated,
+		sectionErrors,
+		error: dashError,
+	} = useDashboardData({
 		userId,
 		sharedInfo,
 		deviceMonitoringConfig: {
@@ -152,14 +160,6 @@ export default function DashboardScreen({ navigation }) {
 		sendMessage(frame, serial_no, interFace, auth, forceinterface, Msg_Id, Trans_Id, Data);
 	};
 
-	const logoutconfirm = async () => {
-		DialogService.hide();
-		signOut();
-		reducerDispatch(removeUserToken());
-		removeAsyncStorage(["SCREEN_SHARED"]);
-		reducerDispatch(clearShareScreen());
-	};
-
 	const foreLogoutOut = () => {
 		DialogService.hide();
 		setTimeout(() => {
@@ -168,7 +168,7 @@ export default function DashboardScreen({ navigation }) {
 				title: LocalStrings.Logout,
 				desc: LocalStrings.LogoutDescription,
 				but2Text: Globalstrings.ok,
-				but2Func: () => logoutconfirm(),
+				but2Func: () => handleLogoutConfirm(),
 			});
 		}, 100);
 	};
