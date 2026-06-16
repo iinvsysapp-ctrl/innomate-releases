@@ -85,7 +85,15 @@ export default function DashboardScreen({ navigation }) {
 	const userId = profile?._id;
 	const sharedInfo = useSelector((s) => s.user_state.shareScreen);
 
-	const { data, loading, refreshing, refresh, lastUpdated, sectionErrors, error: dashError } = useDashboardData({
+	const {
+		data,
+		loading,
+		refreshing,
+		refresh,
+		lastUpdated,
+		sectionErrors,
+		error: dashError,
+	} = useDashboardData({
 		userId,
 		sharedInfo,
 		deviceMonitoringConfig: {
@@ -320,7 +328,7 @@ export default function DashboardScreen({ navigation }) {
 
 				<DeviceHealth data={data} />
 			</AppScrollView>
-			{costSheetOpen && (
+			{/* {costSheetOpen && (
 				<BottomPopup
 					theme={theme}
 					onClose={() => setCostSheetOpen(false)}
@@ -334,7 +342,7 @@ export default function DashboardScreen({ navigation }) {
 						/>
 					)}
 				/>
-			)}
+			)} */}
 			{/* FAB — unchanged */}
 			{!userState?.shareScreen?.role && (
 				<TouchableOpacity

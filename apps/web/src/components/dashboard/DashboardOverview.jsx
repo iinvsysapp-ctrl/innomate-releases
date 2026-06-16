@@ -29,8 +29,8 @@ const getTooltipPalette = (theme) => {
 		mute: isDark ? "rgba(255,255,255,0.4)" : theme.colors.textSecondary,
 		divider: isDark ? "rgba(255,255,255,0.08)" : theme.colors.divider1,
 		caret: isDark ? "#0E0E10" : "#FFFFFF",
-		statBg: isDark ? "rgba(255,255,255,0.06)" : theme.colors.cardActive,
-		barTrack: isDark ? "rgba(255,255,255,0.1)" : theme.colors.cardPassive,
+		statBg: isDark ? "rgba(255,255,255,0.06)" : theme.colors.card1,
+		barTrack: isDark ? "rgba(255,255,255,0.1)" : theme.colors.card2,
 		footnote: isDark ? "rgba(255,255,255,0.38)" : theme.colors.textSecondary,
 		shadow: isDark
 			? "0 12px 40px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.25)"
@@ -667,7 +667,7 @@ const getColorSet = (token, theme) => {
 		case "yellow":
 			return { icon: "#D97706", bg: theme.colors.primaryLight };
 		default:
-			return { icon: theme.colors.textSecondary, bg: theme.colors.cardPassive };
+			return { icon: theme.colors.textSecondary, bg: theme.colors.card2 };
 	}
 };
 
