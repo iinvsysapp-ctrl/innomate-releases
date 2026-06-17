@@ -379,7 +379,6 @@ const styles = StyleSheet.create({
 		height: hpFromPx(260),
 		alignItems: "center",
 		justifyContent: "center",
-		paddingHorizontal: wpFromPx(24),
 		overflow: "hidden",
 	},
 	emptyIconWrap: {

@@ -82,6 +82,7 @@ import ActiveSessions from "./screens/activesession.js";
 import ManageHierarchy from "./screens/ManageHierarchy.js";
 import Active_Duration_Screen from "./Analytics/active_duration.js";
 import HierarchySetup from "./screens/hierarchy.js";
+import GlobalTimeZoneScreen from "./AccountsManagement/GlobalTimeZoneScreen.js";
 import DashboardScreen from "./screens/dashBoard.js";
 import CostSavings from "./screens/CostSavings.js";
 import RecentAlertScreen from "./screens/RecentAlertScreen.js";

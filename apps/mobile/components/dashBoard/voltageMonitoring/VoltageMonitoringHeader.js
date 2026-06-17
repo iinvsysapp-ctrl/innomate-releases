@@ -31,7 +31,7 @@ export default function VoltageMonitoringHeader({ theme, activeTab, setActiveTab
 					style={[
 						styles.tabsWrap,
 						{
-							backgroundColor: theme.colors.cardPassive,
+							backgroundColor: theme.colors.card2,
 							borderColor: theme.colors.divider1,
 						},
 					]}

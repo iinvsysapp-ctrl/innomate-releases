@@ -430,7 +430,7 @@ const AvatarUploadModal = ({
 						disabled={!hasChange || saving}
 						className="flex-1 flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold text-white transition"
 						style={{
-							backgroundColor: !hasChange || saving ? theme.colors.cardPassive : brandColor,
+							backgroundColor: !hasChange || saving ? theme.colors.card2 : brandColor,
 							color: !hasChange || saving ? theme.colors.textSecondary : theme.colors.textButton,
 							cursor: !hasChange || saving ? "not-allowed" : "pointer",
 						}}

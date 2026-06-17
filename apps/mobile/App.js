@@ -110,7 +110,8 @@ import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { RootSiblingParent } from "react-native-root-siblings";
 // import { createAppSocket } from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/socketIo/socketio";
 import { useTheme } from "@innomate/theme";
-import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
+// import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
+import { getConnectionStatus, subscribeToNetworkChanges } from "./helper/NetworkStatus";
 // import * as Sentry from "@sentry/react-native";
 
 // Sentry.init({
@@ -205,6 +206,11 @@ const App = () => {
 		reducerDispatch(setUserToken(token));
 		reducerDispatch(setUserId(user_id));
 		reducerDispatch(setIsOnboarding(isFirstTime));
+
+		// storage.setItem("app", "innomate");
+		// storage.getItem("app").then((value) => {
+		// 	// console.warn("storage value", value);
+		// });
 	};
 	//
 
@@ -217,35 +223,35 @@ const App = () => {
 
 	const context = React.useMemo(() => ({
 		// signOut: async (associative_devices) => {
-		//  // demolishConnection(associative_devices);
-		//  await ConnectionHandler.demolishConnection();
-		//  try {
-		//   if (loginState.userToken != "") {
-		//    removeAsyncStorage([
-		//     "userToken",
-		//     "userDetails",
-		//     "userinfo",
-		//     "offlinebuffer_api",
-		//     "OTA_Resume_status",
-		//     "LatestBuildNumber",
-		//     "Notifications",
-		//     "maintenance_event",
-		//     "GeyzerSocketData",
-		//     "GeyzerWaterData",
-		//     "ScheduleConfig",
-		//     "Scheduler_last_synced",
-		//    ]);
-		//    reducerDispatch(resetDeviceLoader());
-		//    setoffline_buffer_api(null);
-		//    await setGeyserSocketTemp(null);
-		//   } else {
-		//    removeAsyncStorage(["userToken"]);
-		//   }
-		//  } catch (e) {
-		//   saveConsole("signOut cache ==>", e);
-		//  }
-		//  await storage.removeItem("appTheme");
-		//  dispatch({ type: "LOGOUT" });
+		// 	// demolishConnection(associative_devices);
+		// 	await ConnectionHandler.demolishConnection();
+		// 	try {
+		// 		if (loginState.userToken != "") {
+		// 			removeAsyncStorage([
+		// 				"userToken",
+		// 				"userDetails",
+		// 				"userinfo",
+		// 				"offlinebuffer_api",
+		// 				"OTA_Resume_status",
+		// 				"LatestBuildNumber",
+		// 				"Notifications",
+		// 				"maintenance_event",
+		// 				"GeyzerSocketData",
+		// 				"GeyzerWaterData",
+		// 				"ScheduleConfig",
+		// 				"Scheduler_last_synced",
+		// 			]);
+		// 			reducerDispatch(resetDeviceLoader());
+		// 			setoffline_buffer_api(null);
+		// 			await setGeyserSocketTemp(null);
+		// 		} else {
+		// 			removeAsyncStorage(["userToken"]);
+		// 		}
+		// 	} catch (e) {
+		// 		saveConsole("signOut cache ==>", e);
+		// 	}
+		// 	await storage.removeItem("appTheme");
+		// 	dispatch({ type: "LOGOUT" });
 		// },
 		setOnOFFStatus: async (status) => {
 			dispatch({ type: "SETONOFF", setOnOFF: status });
@@ -836,6 +842,72 @@ const App = () => {
 			subscription.remove();
 			SocketEventEmitter.off("multi_session_termination", handleMultiSessionTermination);
 		};
+	}, []);
+
+	// Internet check validation
+
+	useEffect(() => {
+		// Subscribe first so the native callback registers (and FLAG_INCLUDE_LOCATION_INFO
+		// fires onCapabilitiesChanged with un-redacted WifiInfo) before the one-shot query runs.
+		const unsubscribe = subscribeToNetworkChanges((status) => {
+			console.log(
+				"=== [NetworkStatus] Changed ===\n" +
+					"  isWifiConnected       : " +
+					status.isWifiConnected +
+					"\n" +
+					"  isInternetConnected   : " +
+					status.isInternetConnected +
+					"\n" +
+					"  isWifiWithInternet    : " +
+					status.isWifiWithInternet +
+					"\n" +
+					"  connectionType        : " +
+					status.connectionType +
+					"\n" +
+					"  wifiSSID              : " +
+					(status.wifiSSID ?? "null") +
+					"\n" +
+					"  locationPermission    : " +
+					status.locationPermission +
+					"\n" +
+					"  locationServiceEnabled: " +
+					status.locationServiceEnabled,
+			);
+			//  setNetworkStatus(status);
+		});
+
+		setTimeout(() => {
+			getConnectionStatus()
+				.then((status) => {
+					console.log(
+						"=== [NetworkStatus] Initial ===\n" +
+							"  isWifiConnected       : " +
+							status.isWifiConnected +
+							"\n" +
+							"  isInternetConnected   : " +
+							status.isInternetConnected +
+							"\n" +
+							"  isWifiWithInternet    : " +
+							status.isWifiWithInternet +
+							"\n" +
+							"  connectionType        : " +
+							status.connectionType +
+							"\n" +
+							"  wifiSSID              : " +
+							(status.wifiSSID ?? "null") +
+							"\n" +
+							"  locationPermission    : " +
+							status.locationPermission +
+							"\n" +
+							"  locationServiceEnabled: " +
+							status.locationServiceEnabled,
+					);
+					//  setNetworkStatus(status);
+				})
+				.catch((err) => console.log("[NetworkStatus] Error:", err));
+		}, 500);
+
+		return unsubscribe;
 	}, []);
 
 	// if (loginState.isLoading) {

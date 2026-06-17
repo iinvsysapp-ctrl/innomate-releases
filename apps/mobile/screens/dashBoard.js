@@ -320,7 +320,7 @@ export default function DashboardScreen({ navigation }) {
 
 				<DeviceHealth data={data} />
 			</AppScrollView>
-			{costSheetOpen && (
+			{/* {costSheetOpen && (
 				<BottomPopup
 					theme={theme}
 					onClose={() => setCostSheetOpen(false)}
@@ -334,7 +334,7 @@ export default function DashboardScreen({ navigation }) {
 						/>
 					)}
 				/>
-			)}
+			)} */}
 			{/* FAB — unchanged */}
 			{!userState?.shareScreen?.role && (
 				<TouchableOpacity
