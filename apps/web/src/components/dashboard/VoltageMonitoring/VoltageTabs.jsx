@@ -4,7 +4,7 @@ export default function VoltageTabs({ theme, tabs, activeTab, setActiveTab }) {
 		<div
 			className="flex items-center rounded-full p-0.5 gap-0.5"
 			style={{
-				backgroundColor: theme.colors.cardPassive,
+				backgroundColor: theme.colors.card2,
 				border: `1px solid ${theme.colors.divider1}`,
 			}}
 		>

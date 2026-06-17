@@ -256,7 +256,7 @@ const InspectorPanel = ({ month }) => {
 							borderRadius: 10,
 							fontSize: 12,
 							fontWeight: 600,
-							background: theme.colors.cardPassive,
+							background: theme.colors.card2,
 							color: theme.colors.textSecondary,
 							border: `1px solid ${theme.colors.divider1}`,
 						}}

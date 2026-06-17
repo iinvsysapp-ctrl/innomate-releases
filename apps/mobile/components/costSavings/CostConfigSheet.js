@@ -33,7 +33,7 @@ const STEP_LABELS = [
 // ─── Step pills ───────────────────────────────────────────────────────────────
 
 const StepPills = ({ step, theme }) => (
-	<View style={[styles.pillsWrap, { backgroundColor: theme.colors.cardPassive }]}>
+	<View style={[styles.pillsWrap, { backgroundColor: theme.colors.card2 }]}>
 		{STEP_LABELS.map(({ n, label }) => {
 			const isActive = step === n;
 			const isDone = step > n;
@@ -158,27 +158,27 @@ export default function CostConfigSheet({ onClose, onSaved }) {
 
 	// ── Edit existing tariff — jump to step 3 pre-filled ─────────────────────
 	const handleEditTariff = useCallback((item) => {
-		const yr  = item.year  ?? new Date().getFullYear();
-		const mon = item.month ?? (new Date().getMonth() + 1);
+		const yr = item.year ?? new Date().getFullYear();
+		const mon = item.month ?? new Date().getMonth() + 1;
 		setBillMonth(`${yr}-${String(mon).padStart(2, "0")}`);
 		setCurrency(item.currency ?? "INR");
 		setSlabs(
 			(item.slabs ?? []).length > 0
 				? item.slabs.map((s, i) => ({
-						id:   Date.now() + i,
+						id: Date.now() + i,
 						from: s.from_kwh ?? 0,
-						to:   s.to_kwh === null ? "" : (s.to_kwh ?? ""),
+						to: s.to_kwh === null ? "" : s.to_kwh ?? "",
 						rate: s.cost_per_kwh ?? "",
 				  }))
 				: [{ id: Date.now(), from: 1, to: 100, rate: "" }],
 		);
 		const locPath = Array.isArray(item.location_path)
 			? item.location_path.join(" › ")
-			: (item.location_path ?? "");
+			: item.location_path ?? "";
 		setSelectedNode({
-			id:         item.parent_location_id,
-			name:       locPath || item.location_name || "Selected location",
-			path:       locPath,
+			id: item.parent_location_id,
+			name: locPath || item.location_name || "Selected location",
+			path: locPath,
 			applyToAll: false,
 		});
 		setSelectedLevel(null);

@@ -197,7 +197,7 @@ const LoadingSkeleton = ({ t }) => (
 				style={{
 					height: 80,
 					borderRadius: 14,
-					background: t.cardPassive ?? t.card2 ?? "#f3f4f6",
+					background: t.card2 ?? t.card2 ?? "#f3f4f6",
 					animation: "raPulse 1.4s ease-in-out infinite",
 					animationDelay: `${i * 0.1}s`,
 				}}

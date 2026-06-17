@@ -1,4 +1,16 @@
-import { ArrowIcon, CircleEnergyIcon, DurationIcon, IR_ControlSvg, LockIcon, MotionSensor_SVG, MultiSensor_SVG, NoConnection, TemperatureIcon, WaterTank_SVG, elementProps } from "@packages/shared";
+import {
+	ArrowIcon,
+	CircleEnergyIcon,
+	DurationIcon,
+	IR_ControlSvg,
+	LockIcon,
+	MotionSensor_SVG,
+	MultiSensor_SVG,
+	NoConnection,
+	TemperatureIcon,
+	WaterTank_SVG,
+	elementProps,
+} from "@packages/shared";
 import Toggle from "../../components/common/Toggle";
 import useBreakpoint from "../../hooks/useBreakpoint";
 import Loader from "../../utils/Loader";
@@ -74,6 +86,7 @@ const DeviceDetailCard = ({
 	const thermoModes = switchSetting?.hvac_mode_sts;
 
 	const tempStatus = periodicStatus?.temperQueryStatus ? periodicStatus?.temp : null;
+
 	const tempAvailable = tempStatus !== null && tempStatus != 255;
 
 	const mobileCardOpacity = !isDesktop && !connectivity ? 0.3 : 1;
@@ -82,7 +95,11 @@ const DeviceDetailCard = ({
 	const isThermostat = product_id == "9";
 
 	return (
-		<div {...elementProps("DeviceDetailCard_Container")} className="relative" style={{ borderRadius: isDesktop ? 56 : 28 }}>
+		<div
+			{...elementProps("DeviceDetailCard_Container")}
+			className="relative"
+			style={{ borderRadius: isDesktop ? 56 : 28 }}
+		>
 			{/* Card surface */}
 			<div
 				style={{
@@ -317,7 +334,7 @@ const DeviceDetailCard = ({
 							) : null}
 
 							{/* Temperature reading for product 6 */}
-							{product_id == "6" && showMetrics && (
+							{(product_id == "6" || product_id == "1") && showMetrics && (
 								<p
 									style={{
 										fontSize: "clamp(36px, 8vw, 40px)",
@@ -388,7 +405,7 @@ const DeviceDetailCard = ({
 						<div
 							className="hidden md:flex items-center justify-between p-3 rounded-[36px] flex-wrap gap-2"
 							style={{
-								background: theme.colors.cardActive || "#F5F0E8",
+								background: theme.colors.card1 || "#F5F0E8",
 								opacity: isDesktop && !connectivity ? 1 / mobileCardOpacity : 1,
 							}}
 						>

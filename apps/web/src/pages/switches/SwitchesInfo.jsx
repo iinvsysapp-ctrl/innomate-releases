@@ -639,15 +639,15 @@ export default function SwitchInfoScreen() {
 
 	useEffect(() => {
 		const run = async () => {
-			await fetchData();
-
-			if (productId == "6") {
-				const { frame } = await queryTemperature();
-				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 47);
+			if (!productId || !connectivity) return;
+			fetchData();
+			if (productId == "6" || productId == "1") {
+				const { frame, trancact } = await queryTemperature();
+				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 47, trancact);
 			}
 		};
 		run();
-	}, []);
+	}, [deviceData?.product_id, serial_no, connectivity]);
 
 	useEffect(() => {
 		let is_mount = true;
