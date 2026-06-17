@@ -368,6 +368,7 @@ const Report = ({ navigation }) => {
 			};
 
 			try {
+				console.error("file===>", APP_CONFIG.APP_LOG_URL);
 				RNFS.uploadFiles({
 					toUrl: APP_CONFIG.APP_LOG_URL,
 					files: files,
