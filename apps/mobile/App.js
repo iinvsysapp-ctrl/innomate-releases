@@ -111,7 +111,7 @@ import { RootSiblingParent } from "react-native-root-siblings";
 // import { createAppSocket } from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/socketIo/socketio";
 import { useTheme } from "@innomate/theme";
 // import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
-// import { getConnectionStatus, subscribeToNetworkChanges } from "./helper/NetworkStatus";
+import { getConnectionStatus, subscribeToNetworkChanges } from "./helper/NetworkStatus";
 // import * as Sentry from "@sentry/react-native";
 
 // Sentry.init({
@@ -846,69 +846,69 @@ const App = () => {
 
 	// Internet check validation
 
-	//  useEffect(() => {
-	//   // Subscribe first so the native callback registers (and FLAG_INCLUDE_LOCATION_INFO
-	//   // fires onCapabilitiesChanged with un-redacted WifiInfo) before the one-shot query runs.
-	//   const unsubscribe = subscribeToNetworkChanges((status) => {
-	//    console.log(
-	//     "=== [NetworkStatus] Changed ===\n" +
-	//      "  isWifiConnected       : " +
-	//      status.isWifiConnected +
-	//      "\n" +
-	//      "  isInternetConnected   : " +
-	//      status.isInternetConnected +
-	//      "\n" +
-	//      "  isWifiWithInternet    : " +
-	//      status.isWifiWithInternet +
-	//      "\n" +
-	//      "  connectionType        : " +
-	//      status.connectionType +
-	//      "\n" +
-	//      "  wifiSSID              : " +
-	//      (status.wifiSSID ?? "null") +
-	//      "\n" +
-	//      "  locationPermission    : " +
-	//      status.locationPermission +
-	//      "\n" +
-	//      "  locationServiceEnabled: " +
-	//      status.locationServiceEnabled,
-	//    );
-	//    //  setNetworkStatus(status);
-	//   });
+	useEffect(() => {
+		// Subscribe first so the native callback registers (and FLAG_INCLUDE_LOCATION_INFO
+		// fires onCapabilitiesChanged with un-redacted WifiInfo) before the one-shot query runs.
+		const unsubscribe = subscribeToNetworkChanges((status) => {
+			console.log(
+				"=== [NetworkStatus] Changed ===\n" +
+					"  isWifiConnected       : " +
+					status.isWifiConnected +
+					"\n" +
+					"  isInternetConnected   : " +
+					status.isInternetConnected +
+					"\n" +
+					"  isWifiWithInternet    : " +
+					status.isWifiWithInternet +
+					"\n" +
+					"  connectionType        : " +
+					status.connectionType +
+					"\n" +
+					"  wifiSSID              : " +
+					(status.wifiSSID ?? "null") +
+					"\n" +
+					"  locationPermission    : " +
+					status.locationPermission +
+					"\n" +
+					"  locationServiceEnabled: " +
+					status.locationServiceEnabled,
+			);
+			//  setNetworkStatus(status);
+		});
 
-	//   setTimeout(() => {
-	//    getConnectionStatus()
-	//     .then((status) => {
-	//      console.log(
-	//       "=== [NetworkStatus] Initial ===\n" +
-	//        "  isWifiConnected       : " +
-	//        status.isWifiConnected +
-	//        "\n" +
-	//        "  isInternetConnected   : " +
-	//        status.isInternetConnected +
-	//        "\n" +
-	//        "  isWifiWithInternet    : " +
-	//        status.isWifiWithInternet +
-	//        "\n" +
-	//        "  connectionType        : " +
-	//        status.connectionType +
-	//        "\n" +
-	//        "  wifiSSID              : " +
-	//        (status.wifiSSID ?? "null") +
-	//        "\n" +
-	//        "  locationPermission    : " +
-	//        status.locationPermission +
-	//        "\n" +
-	//        "  locationServiceEnabled: " +
-	//        status.locationServiceEnabled,
-	//      );
-	//      //  setNetworkStatus(status);
-	//     })
-	//     .catch((err) => console.log("[NetworkStatus] Error:", err));
-	//   }, 500);
+		setTimeout(() => {
+			getConnectionStatus()
+				.then((status) => {
+					console.log(
+						"=== [NetworkStatus] Initial ===\n" +
+							"  isWifiConnected       : " +
+							status.isWifiConnected +
+							"\n" +
+							"  isInternetConnected   : " +
+							status.isInternetConnected +
+							"\n" +
+							"  isWifiWithInternet    : " +
+							status.isWifiWithInternet +
+							"\n" +
+							"  connectionType        : " +
+							status.connectionType +
+							"\n" +
+							"  wifiSSID              : " +
+							(status.wifiSSID ?? "null") +
+							"\n" +
+							"  locationPermission    : " +
+							status.locationPermission +
+							"\n" +
+							"  locationServiceEnabled: " +
+							status.locationServiceEnabled,
+					);
+					//  setNetworkStatus(status);
+				})
+				.catch((err) => console.log("[NetworkStatus] Error:", err));
+		}, 500);
 
-	//   return unsubscribe;
-	//  }, []);
+		return unsubscribe;
+	}, []);
 
 	// if (loginState.isLoading) {
 	//  return <LoadingScreen width={width} height={height}></LoadingScreen>;
