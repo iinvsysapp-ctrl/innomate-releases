@@ -1719,7 +1719,7 @@ const SettingConfiguration = () => {
 						</Text>
 						<ToggleSwitch
 							onColor={theme.colors.primaryBrand}
-							offColor={theme.colors.cardPassive}
+							offColor={theme.colors.card2}
 							thumbOnStyle={{ backgroundColor: "#FFFFFF" }}
 							thumbOffStyle={{ backgroundColor: theme.colors.primaryBrand }}
 							size="medium"
@@ -1781,7 +1781,7 @@ const SettingConfiguration = () => {
 												{
 													backgroundColor: isSelected
 														? theme.colors.primaryBrand
-														: theme.colors.cardPassive,
+														: theme.colors.card2,
 												},
 											]}
 										>

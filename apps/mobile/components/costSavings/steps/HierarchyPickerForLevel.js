@@ -281,7 +281,7 @@ export default function HierarchyPickerForLevel({ theme, targetLevel, selected, 
 		return (
 			<View style={{ gap: hpFromPx(6), paddingVertical: hpFromPx(8) }}>
 				{[1, 2, 3].map((i) => (
-					<View key={i} style={[styles.skeleton, { backgroundColor: theme.colors.cardPassive }]} />
+					<View key={i} style={[styles.skeleton, { backgroundColor: theme.colors.card2 }]} />
 				))}
 			</View>
 		);
@@ -323,7 +323,7 @@ export default function HierarchyPickerForLevel({ theme, targetLevel, selected, 
 					style={[
 						styles.applyAllIcon,
 						{
-							backgroundColor: isAllSelected ? "rgba(201,146,42,0.18)" : theme.colors.cardPassive,
+							backgroundColor: isAllSelected ? "rgba(201,146,42,0.18)" : theme.colors.card2,
 						},
 					]}
 				>

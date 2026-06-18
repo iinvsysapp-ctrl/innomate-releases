@@ -123,7 +123,7 @@ const Skeleton = ({ theme }) => (
 				style={{
 					height: 72,
 					borderRadius: 14,
-					background: theme.colors.cardPassive,
+					background: theme.colors.card2,
 					animation: "csPulse 1.4s ease-in-out infinite",
 					animationDelay: `${i * 0.1}s`,
 				}}

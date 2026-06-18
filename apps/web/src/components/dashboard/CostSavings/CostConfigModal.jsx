@@ -219,7 +219,7 @@ const TariffCard = ({ item, theme, isDark, expandedId, setExpandedId, onEditTari
 					</svg>
 				</button>
 				<button type="button" onClick={() => setExpandedId(isExpanded ? null : item._id)}
-					style={{ width: 26, height: 26, borderRadius: 7, flexShrink: 0, border: `1px solid ${theme.colors.divider1}`, background: theme.colors.cardPassive, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
+					style={{ width: 26, height: 26, borderRadius: 7, flexShrink: 0, border: `1px solid ${theme.colors.divider1}`, background: theme.colors.card2, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}
 				>
 					{isExpanded ? <ChevronUp size={12} color={theme.colors.textSecondary} /> : <ChevronDown size={12} color={theme.colors.textSecondary} />}
 				</button>
@@ -319,7 +319,7 @@ const AllTariffsOverlay = ({ theme, tariffs, onClose, onEditTariff }) => {
 			}}>
 				{/* Header */}
 				<div style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 18px 12px", borderBottom: `1px solid ${theme.colors.divider1}`, flexShrink: 0 }}>
-					<button type="button" onClick={onClose} style={{ width: 32, height: 32, borderRadius: 9, border: `1px solid ${theme.colors.divider1}`, background: theme.colors.cardPassive, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
+					<button type="button" onClick={onClose} style={{ width: 32, height: 32, borderRadius: 9, border: `1px solid ${theme.colors.divider1}`, background: theme.colors.card2, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
 						<ChevronLeft size={14} color={theme.colors.textPrimary} />
 					</button>
 					<div style={{ flex: 1 }}>
@@ -339,7 +339,7 @@ const AllTariffsOverlay = ({ theme, tariffs, onClose, onEditTariff }) => {
 							<circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
 						</svg>
 						<input type="text" placeholder="Search location, month or currency…" value={search} onChange={(e) => setSearch(e.target.value)}
-							style={{ width: "100%", boxSizing: "border-box", padding: "8px 32px 8px 32px", fontSize: 12.5, borderRadius: 10, border: `1px solid ${theme.colors.divider1}`, background: theme.colors.cardPassive, color: theme.colors.textPrimary, outline: "none" }}
+							style={{ width: "100%", boxSizing: "border-box", padding: "8px 32px 8px 32px", fontSize: 12.5, borderRadius: 10, border: `1px solid ${theme.colors.divider1}`, background: theme.colors.card2, color: theme.colors.textPrimary, outline: "none" }}
 						/>
 						{search && (
 							<button type="button" onClick={() => setSearch("")} style={{ position: "absolute", right: 9, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", padding: 2 }}>
@@ -474,7 +474,7 @@ const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey, onEditTariff })
 					)}
 				</div>
 				<button type="button" onClick={fetchTariffs} disabled={loading} aria-label="Refresh tariffs"
-					style={{ width: 26, height: 26, borderRadius: 7, border: `1px solid ${theme.colors.divider1}`, background: theme.colors.cardPassive, display: "flex", alignItems: "center", justifyContent: "center", cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.5 : 1 }}
+					style={{ width: 26, height: 26, borderRadius: 7, border: `1px solid ${theme.colors.divider1}`, background: theme.colors.card2, display: "flex", alignItems: "center", justifyContent: "center", cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.5 : 1 }}
 				>
 					<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={theme.colors.textSecondary} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
 						style={{ animation: loading ? "ccmSpinR 0.7s linear infinite" : "none" }}
@@ -490,9 +490,9 @@ const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey, onEditTariff })
 				<div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 14 }}>
 					{[1, 2].map((g) => (
 						<div key={g}>
-							<div style={{ height: 11, width: 100, borderRadius: 6, marginBottom: 8, background: theme.colors.cardPassive, animation: `ccmPulse ${1.3 + g * 0.1}s ease-in-out infinite` }} />
+							<div style={{ height: 11, width: 100, borderRadius: 6, marginBottom: 8, background: theme.colors.card2, animation: `ccmPulse ${1.3 + g * 0.1}s ease-in-out infinite` }} />
 							{[1, 2].map((i) => (
-								<div key={i} style={{ height: 58, borderRadius: 10, marginBottom: 6, background: theme.colors.cardPassive, animation: `ccmPulse ${1.2 + i * 0.15}s ease-in-out infinite` }} />
+								<div key={i} style={{ height: 58, borderRadius: 10, marginBottom: 6, background: theme.colors.card2, animation: `ccmPulse ${1.2 + i * 0.15}s ease-in-out infinite` }} />
 							))}
 						</div>
 					))}
@@ -508,7 +508,7 @@ const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey, onEditTariff })
 
 			{/* ── Empty state ── */}
 			{!loading && !error && tariffs.length === 0 && (
-				<div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "28px 16px", marginBottom: 14, background: theme.colors.cardPassive, borderRadius: 14, textAlign: "center" }}>
+				<div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "28px 16px", marginBottom: 14, background: theme.colors.card2, borderRadius: 14, textAlign: "center" }}>
 					<div style={{ width: 44, height: 44, borderRadius: 13, background: "rgba(201,146,42,0.1)", display: "flex", alignItems: "center", justifyContent: "center" }}>
 						<Bolt size={20} color={theme.colors.primaryBrand} />
 					</div>
@@ -643,7 +643,7 @@ const LevelPicker = ({ theme, levels, selected, onSelect }) => (
 									width: 26,
 									height: 26,
 									borderRadius: 7,
-									background: isSelected ? "rgba(201,146,42,0.16)" : theme.colors.cardPassive,
+									background: isSelected ? "rgba(201,146,42,0.16)" : theme.colors.card2,
 									display: "flex",
 									alignItems: "center",
 									justifyContent: "center",
@@ -840,7 +840,7 @@ const HierarchyPickerForLevel = ({ theme, targetLevel, selected, onSelect }) => 
 						key={`skel-${i}`}
 						style={{
 							height: 56,
-							background: theme.colors.cardPassive,
+							background: theme.colors.card2,
 							borderRadius: 12,
 							animation: "ccmPulse 1.4s ease-in-out infinite",
 						}}
@@ -895,7 +895,7 @@ const HierarchyPickerForLevel = ({ theme, targetLevel, selected, onSelect }) => 
 						width: 34,
 						height: 34,
 						borderRadius: 9,
-						background: isAllSelected ? "rgba(201,146,42,0.18)" : theme.colors.cardPassive,
+						background: isAllSelected ? "rgba(201,146,42,0.18)" : theme.colors.card2,
 						display: "flex",
 						alignItems: "center",
 						justifyContent: "center",
@@ -997,7 +997,7 @@ const inputStyle = (theme) => ({
 	padding: "0 8px",
 	border: `1px solid ${theme.colors.divider1}`,
 	borderRadius: 7,
-	background: theme.colors.cardPassive,
+	background: theme.colors.card2,
 	fontSize: 12,
 	color: theme.colors.textPrimary,
 	outline: "none",
@@ -1094,20 +1094,23 @@ const TariffEditor = ({
 					>
 						BILL MONTH
 					</label>
+					{/* Read-only — bill month is derived, not user-editable */}
 					<input
 						type="month"
 						value={billMonth}
-						onChange={(e) => setBillMonth(e.target.value)}
+						readOnly
+						tabIndex={-1}
 						style={{
 							width: "100%",
 							height: 36,
 							padding: "0 10px",
-							background: theme.colors.card1,
+							background: theme.colors.card2,
 							border: `1px solid ${theme.colors.divider1}`,
 							borderRadius: 8,
 							fontSize: 12,
 							color: theme.colors.textPrimary,
 							outline: "none",
+							pointerEvents: "none",
 						}}
 					/>
 				</div>
@@ -1273,7 +1276,7 @@ const TariffEditor = ({
 				style={{
 					marginTop: 14,
 					padding: "10px 12px",
-					background: theme.colors.cardPassive,
+					background: theme.colors.card2,
 					borderRadius: 10,
 					display: "flex",
 					gap: 8,
@@ -1468,7 +1471,8 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 				inset: 0,
 				background: "rgba(0,0,0,0.55)",
 				display: "flex",
-				alignItems: isDesktop ? "center" : "flex-end",
+				flexDirection: isDesktop ? "row" : "column",
+				alignItems: isDesktop ? "center" : "stretch",
 				justifyContent: "center",
 				padding: isDesktop ? 16 : 0,
 				zIndex: 1000,
@@ -1481,13 +1485,16 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 				style={{
 					width: "100%",
 					maxWidth: isDesktop ? 480 : "100%",
+					minHeight: isDesktop ? undefined : "75vh",
 					maxHeight: isDesktop ? "92vh" : "90vh",
+					marginTop: isDesktop ? undefined : "auto",
 					background: theme.colors.card1,
 					borderRadius: isDesktop ? 18 : "20px 20px 0 0",
 					display: "flex",
 					flexDirection: "column",
-					boxShadow: "0 24px 60px rgba(0,0,0,0.25)",
+					boxShadow: "0 -4px 32px rgba(0,0,0,0.18)",
 					overflow: "hidden",
+					paddingBottom: isDesktop ? undefined : "env(safe-area-inset-bottom, 0px)",
 					animation: isDesktop ? undefined : "ccmSlideUp 0.3s cubic-bezier(0.4,0,0.2,1)",
 				}}
 			>
@@ -1559,7 +1566,7 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 							gap: 6,
 							padding: "6px",
 							margin: "0 20px",
-							background: theme.colors.cardPassive,
+							background: theme.colors.card2,
 							borderRadius: 12,
 							marginBottom: 12,
 						}}
@@ -1719,7 +1726,7 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 								background:
 									(canContinue || step === 0) && !saving
 										? theme.colors.primaryBrand
-										: theme.colors.cardPassive,
+										: theme.colors.card2,
 								border: "none",
 								color: (canContinue || step === 0) && !saving ? "#fff" : theme.colors.textSecondary,
 								fontSize: 13,
