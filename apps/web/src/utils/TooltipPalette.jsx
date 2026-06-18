@@ -9,8 +9,8 @@ export const getTooltipPalette = (theme) => {
 		text: isDark ? "rgba(255,255,255,0.55)" : theme.colors.textSecondary,
 		divider: isDark ? "rgba(255,255,255,0.08)" : theme.colors.divider1,
 		caret: isDark ? "#0E0E10" : "#FFFFFF",
-		statBg: isDark ? "rgba(255,255,255,0.06)" : theme.colors.cardActive,
-		barTrack: isDark ? "rgba(255,255,255,0.1)" : theme.colors.cardPassive,
+		statBg: isDark ? "rgba(255,255,255,0.06)" : theme.colors.card1,
+		barTrack: isDark ? "rgba(255,255,255,0.1)" : theme.colors.card2,
 		mute: isDark ? "rgba(255,255,255,0.4)" : theme.colors.textSecondary,
 		footnote: isDark ? "rgba(255,255,255,0.38)" : theme.colors.textSecondary,
 		shadow: isDark

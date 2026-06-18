@@ -105,6 +105,8 @@
 	<string>innomate app needs access to Microphone to recored audio to verifying identity</string>
 	<key>NSMotionUsageDescription</key>
 	<string>innomate app needs access to Motion sensor to detect shake on inout fields</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>innomate requires permission to save images to your photo library</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>innomate requires access to your photo library to upload images for verification</string>
 	<key>NSSiriUsageDescription</key>

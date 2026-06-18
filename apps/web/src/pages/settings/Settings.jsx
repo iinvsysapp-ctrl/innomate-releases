@@ -6,6 +6,7 @@ import Contactinformation from "../../components/settingsComponent/Contactinform
 import Activesessions from "../../components/settingsComponent/Activesessions";
 import Changespass from "../../components/settingsComponent/Changespass";
 import Helpsupport from "../../components/settingsComponent/Helpsupport";
+import TimeZoneSettings from "../../components/settingsComponent/TimeZoneSettings";
 import ProfilePage from "./MobileSettings";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -99,6 +100,22 @@ export function ShieldGlyph({ size = 20, color = "currentColor", ...props }) {
 				stroke={color}
 				strokeWidth="1.25"
 				strokeLinecap="round"
+			/>
+		</svg>
+	);
+}
+
+/** Clock face — timezone */
+export function ClockGlyph({ size = 20, color = "currentColor", ...props }) {
+	return (
+		<svg {...glyphProps} width={size} height={size} {...props}>
+			<circle cx="10" cy="10" r="7.5" stroke={color} strokeWidth="1.5" />
+			<path
+				d="M10 6v4l2.5 2.5"
+				stroke={color}
+				strokeWidth="1.5"
+				strokeLinecap="round"
+				strokeLinejoin="round"
 			/>
 		</svg>
 	);

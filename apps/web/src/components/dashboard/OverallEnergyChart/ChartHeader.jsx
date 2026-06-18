@@ -35,7 +35,7 @@ const ChartHeader = () => {
 				style={{
 					borderColor: theme.colors.divider1,
 					color: theme.colors.textSecondary,
-					backgroundColor: theme.colors.cardPassive,
+					backgroundColor: theme.colors.card2,
 				}}
 			>
 				This Month ▾

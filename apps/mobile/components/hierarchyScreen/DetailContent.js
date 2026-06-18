@@ -28,6 +28,7 @@ import { rfFromPx } from "../../config/responsiveConvert";
 import { useNavigation } from "@react-navigation/native";
 import FullscreenLoader from "../FullScreenLoader";
 import ErrorTooltip from "../ToolTip"; // ← existing shared tooltip
+import RoomImagePicker from "../RoomImagePicker";
 
 const PlusIcon = () => <Text style={{ fontSize: 15, color: "#fff" }}>＋</Text>;
 
@@ -44,6 +45,7 @@ const DetailContent = ({
 	nodeDepth: nodeDepthProp,
 	onClose,
 }) => {
+	//  console.error("Node ID ==========================>", node._id);
 	const { theme } = useTheme();
 	const { editNode } = useHierarchy();
 	const navigation = useNavigation();
@@ -62,7 +64,7 @@ const DetailContent = ({
 
 	const nodeDepth = nodeDepthProp ?? (breadcrumb.length > 0 ? breadcrumb.length - 1 : 0);
 	const isLastLevel = !levelHierarchy[nodeDepth + 1];
-
+	//  console.error("Set selection option in during ", selectedOption);
 	// Reset all state when the selected node changes
 	useEffect(() => {
 		setCommitted(null);
@@ -275,84 +277,128 @@ const DetailContent = ({
 							/>
 						</View>
 
-						{/* Type — last level only */}
+						{/* Type + Image — last level only */}
 						{isLastLevel && (
-							<View style={styles.field}>
-								<Text style={[styles.fieldLabel, { color: theme.colors.textSecondary }]}>Type</Text>
-								<TouchableOpacity
-									{...elementProps("DetailContent_Button3")}
-									onPress={() => roomTypes.length > 0 && setCatOpen((prev) => !prev)}
-									disabled={roomTypes.length === 0}
-									style={[
-										styles.dropdown,
-										{
-											backgroundColor: theme.colors.background,
-											borderColor: catOpen ? theme.colors.primaryBrand : "transparent",
-											opacity: roomTypes.length === 0 ? 0.6 : 1,
-										},
-									]}
-								>
-									<Text
-										style={{
-											flex: 1,
-											fontSize: rfFromPx(14),
-											color: displayOption.value ? theme.colors.text : theme.colors.textSecondary,
-										}}
-									>
-										{displayOption.label}
-									</Text>
-									<ArrowIcon
-										direction={catOpen ? "up" : "down"}
-										height={11}
-										color={theme.colors.textSecondary}
-									/>
-								</TouchableOpacity>
-
-								{catOpen && (
-									<View
+							<>
+								<View style={styles.field}>
+									<Text style={[styles.fieldLabel, { color: theme.colors.textSecondary }]}>Type</Text>
+									<TouchableOpacity
+										{...elementProps("DetailContent_Button3")}
+										onPress={() => roomTypes.length > 0 && setCatOpen((prev) => !prev)}
+										disabled={roomTypes.length === 0}
 										style={[
-											styles.inlineOptions,
+											styles.dropdown,
 											{
-												backgroundColor: theme.colors.card1,
-												borderColor: theme.colors.divider1,
+												backgroundColor: theme.colors.background,
+												borderColor: catOpen ? theme.colors.primaryBrand : "transparent",
+												opacity: roomTypes.length === 0 ? 0.6 : 1,
 											},
 										]}
 									>
-										{roomTypes.map((opt, i) => (
-											<TouchableOpacity
-												{...elementProps("DetailContent_Button4")}
-												key={opt.value}
-												onPress={() => {
-													setSelectedOption(opt);
-													setCatOpen(false);
-												}}
+										<Text
+											style={{
+												flex: 1,
+												fontSize: rfFromPx(14),
+												color: displayOption.value ? theme.colors.text : theme.colors.textSecondary,
+											}}
+										>
+											{displayOption.label}
+										</Text>
+										<ArrowIcon
+											direction={catOpen ? "up" : "down"}
+											height={11}
+											color={theme.colors.textSecondary}
+										/>
+									</TouchableOpacity>
+
+									{catOpen && (
+										<View
+											style={[
+												styles.inlineOptions,
+												{
+													backgroundColor: theme.colors.card1,
+													borderColor: theme.colors.divider1,
+												},
+											]}
+										>
+											{roomTypes.map((opt, i) => (
+												<TouchableOpacity
+													{...elementProps("DetailContent_Button4")}
+													key={opt.value}
+													onPress={() => {
+														setSelectedOption(opt);
+														setCatOpen(false);
+														// console.error("Room seletect option ===>", opt);
+													}}
+													style={[
+														styles.inlineOption,
+														{
+															backgroundColor:
+																opt.value === selectedOption?.value
+																	? theme.colors.primaryHover
+																	: "transparent",
+															borderBottomColor: theme.colors.divider1,
+															borderBottomWidth: i < roomTypes.length - 1 ? 1 : 0,
+														},
+													]}
+												>
+													<Text
+														style={{
+															fontSize: 14,
+															fontWeight: "500",
+															color:
+																opt.value === selectedOption?.value
+																	? theme.colors.primaryBrand
+																	: theme.colors.text,
+														}}
+													>
+														{opt.label}
+													</Text>
+												</TouchableOpacity>
+											))}
+										</View>
+									)}
+								</View>
+
+								{/* Image upload */}
+								<View style={{ marginTop: 4 }}>
+									<Text style={[styles.fieldLabel, { color: theme.colors.textSecondary }]}>Image</Text>
+									<View style={{ marginTop: 6 }}>
+										{selectedOption?.value ? (
+											<>
+												<RoomImagePicker
+													imageId={node._id}
+													size={100}
+													placeholderTextColor={theme.colors.textSecondary}
+													style={{ backgroundColor: theme.colors.background, borderRadius: 16 }}
+												/>
+												<View>
+													<Text
+														style={{
+															color: theme.colors.textSecondary,
+															fontSize: 11,
+															paddingTop: "1%",
+														}}
+													>
+														*Note : Tap long press to delete image
+													</Text>
+												</View>
+											</>
+										) : (
+											<View
 												style={[
-													styles.inlineOption,
-													{
-														backgroundColor:
-															opt.value === selectedOption?.value ? theme.colors.primaryHover : "transparent",
-														borderBottomColor: theme.colors.divider1,
-														borderBottomWidth: i < roomTypes.length - 1 ? 1 : 0,
-													},
+													styles.dropdown,
+													{ backgroundColor: theme.colors.background, borderColor: "transparent" },
 												]}
 											>
-												<Text
-													style={{
-														fontSize: 14,
-														fontWeight: "500",
-														color:
-															opt.value === selectedOption?.value
-																? theme.colors.primaryBrand
-																: theme.colors.text,
-													}}
-												>
-													{opt.label}
+												<Text style={{ fontSize: rfFromPx(14), color: theme.colors.textSecondary }}>
+													Select a type to add image
 												</Text>
-											</TouchableOpacity>
-										))}
+											</View>
+										)}
 									</View>
-								)}
-							</View>
+								</View>
+							</>
 						)}
 					</View>
 
