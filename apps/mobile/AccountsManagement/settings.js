@@ -32,6 +32,7 @@ import { AuthContext } from "../Store/context";
 import { getFirstLetter } from "./Config/Config";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import HierarchyIcon from "./ProfileSvg/HierarchyIconSvg";
+import TimezoneIconSvg from "./MenuItemsSvg/TimezoneIconSvg";
 import ShareIconSVG from "../assets/Svg/share_svg";
 import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
@@ -102,7 +103,12 @@ const Setting_Screen = ({ navigation }) => {
 			icon: <Router_SVG />,
 			showArrow: true,
 		},
-
+		{
+			key: "globalTimezone",
+			label: "Time Zone",
+			icon: <TimezoneIconSvg />,
+			showArrow: true,
+		},
 		{
 			key: "logout",
 			label: "Logout",
@@ -137,7 +143,12 @@ const Setting_Screen = ({ navigation }) => {
 			icon: <Router_SVG />,
 			showArrow: true,
 		},
-
+		{
+			key: "globalTimezone",
+			label: "Time Zone",
+			icon: <TimezoneIconSvg />,
+			showArrow: true,
+		},
 		{
 			key: "logout",
 			label: "Logout",
@@ -165,6 +176,8 @@ const Setting_Screen = ({ navigation }) => {
 	const navigateFun = (key) => {
 		if (key === "logout") {
 			setShowAlert(true);
+		} else if (key === "globalTimezone") {
+			navigation.navigate("GlobalTimezone");
 		} else if (key === "hierarchy") {
 			navigation.navigate("hierarchy");
 		} else if (key === "sharelog") {

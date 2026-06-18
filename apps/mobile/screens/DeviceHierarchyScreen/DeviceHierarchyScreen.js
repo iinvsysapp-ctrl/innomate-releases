@@ -1,9 +1,10 @@
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	FlatList,
 	ImageBackground,
+	RefreshControl,
 	SafeAreaView,
 	ScrollView,
 	StyleSheet,
@@ -41,6 +42,8 @@ import {
 	getDeviceDataAPI,
 	getListOfDeviceCommonAPI,
 	NetworkErrorScreen,
+	Globalstrings,
+	appEventEmitter,
 } from "@packages/shared";
 import { MARGIN, useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
@@ -49,6 +52,8 @@ import EditIconSVG from "../../assets/Svg/edit_svg";
 import { TAB_BAR_HEIGHT } from "../../Application_Configuration_Modules/common_constants";
 import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { frim_Update_Info_Handler } from "../../Application_Configuration_Modules/OTA/binFileDownload";
+import { getImage } from "../../helper/imageStorage";
 
 const DeviceHierarchyScreen = (props) => {
 	const dispatch = useDispatch();
@@ -77,6 +82,8 @@ const DeviceHierarchyScreen = (props) => {
 	const [hasMore, setHasMore] = useState(true);
 	const [isFetchingMore, setIsFetchingMore] = useState(false);
 	const [locationId, setLocationId] = useState(null);
+	const [isRefreshing, setIsRefreshing] = useState(false);
+
 	const LIMIT = 10;
 
 	const shareUserRemove = async () => {
@@ -143,9 +150,11 @@ const DeviceHierarchyScreen = (props) => {
 
 	// Call this whenever location changes or you need a fresh fetch
 	const refreshDeviceList = (location_id = null) => {
+		setIsRefreshing(true);
 		setHasMore(true);
 		setPage(1);
 		getListOfDeviceAPI(location_id, 1);
+		setIsRefreshing(false);
 	};
 
 	const mergeDeviceGroups = (prevList, newList) => {
@@ -195,13 +204,6 @@ const DeviceHierarchyScreen = (props) => {
 				setlistOfDevices((prev) => mergeDeviceGroups(prev, deviceList));
 			}
 
-			// const newDevices = deviceList.flatMap((item) => item.devices);
-			// if (pageNum === 1) {
-			// 	setAllDevicesList(newDevices);
-			// 	await switchenablerFunc(newDevices);
-			// } else {
-			// 	setAllDevicesList((prev) => [...prev, ...newDevices]);
-			// }
 			setHasMore(CurrentPage < TotalPage);
 			setPage(pageNum);
 		}
@@ -209,28 +211,6 @@ const DeviceHierarchyScreen = (props) => {
 		setSkeleton(false);
 		setIsFetchingMore(false);
 	};
-
-	// const getListOfDeviceAPI = async (location_id = null) => {
-	// 	const payload = {
-	// 		method: "get",
-	// 		url: `v3/devices/list-of-device-v2?location_id=${location_id}&shared_user_id=${
-	// 			userState?.shareScreen?.isSharedScreen ? userState?.shareScreen?.user_id : null
-	// 		}&is_recursive=${true}&page=1&limit=10`,
-	// 		data: "",
-	// 	};
-	// 	const response = await apiService(payload);
-	// 	if (response?.status >= 200 && response?.status <= 299) {
-	// 		const deviceList = response.data.data;
-	// 		const device = deviceList.flatMap((item) => item.devices);
-	// 		setAllDevicesList(device);
-	// 		console.error(deviceList, "deviceList");
-	// 		setlistOfDevices(deviceList);
-	// 		await switchenablerFunc(device);
-	// 		setSkeleton(false);
-	// 	} else {
-	// 		setSkeleton(false);
-	// 	}
-	// };
 
 	const switchenablerFunc = async (listOfSwitches) => {
 		if (listOfSwitches.length) {
@@ -309,6 +289,26 @@ const DeviceHierarchyScreen = (props) => {
 			// };
 		}, [userState?.shareScreen]),
 	);
+
+	const dialogServiceAlert = (data) => {
+		DialogService.show({
+			model: 3,
+			title: Globalstrings.alert,
+			desc: Globalstrings.YourDeviceResetSuccessfully,
+
+			but2Text: Globalstrings.ok,
+			but2Func: async () => {},
+		});
+	};
+
+	useEffect(() => {
+		appEventEmitter.on("dialogServiceAlert", dialogServiceAlert);
+		appEventEmitter.on("firmwareInfoHandler", frim_Update_Info_Handler);
+		return () => {
+			appEventEmitter.off("dialogServiceAlert", dialogServiceAlert);
+			appEventEmitter.off("firmwareInfoHandler", frim_Update_Info_Handler);
+		};
+	}, []);
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);
 
@@ -405,99 +405,6 @@ const DeviceHierarchyScreen = (props) => {
 		}
 	};
 
-	const PopUpComponent = ({ data, title, onSubmit, onClose }) => {
-		return (
-			<View style={styles.popUpView}>
-				<ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
-					<View style={styles.popUpTitleView}>
-						<Text style={[styles.popUpTitle, { fontSize: 24 }]}>
-							Select {hierarchyLevel[hierarchyStage]}
-						</Text>
-						<TouchableOpacity
-							{...elementProps("DeviceHierarchyScreen_Button1")}
-							onPress={() => onClose()}
-						>
-							<CloseIconSVG />
-						</TouchableOpacity>
-					</View>
-					<Text style={styles.popUpSubTitle}>
-						Select a {hierarchyLevel[hierarchyStage]} to move selected devices
-					</Text>
-					{data.map((item, index) => (
-						<TouchableOpacity
-							{...elementProps("DeviceHierarchyScreen_Button2")}
-							onPress={() => handleChildNode(item, index, () => onClose())}
-							key={index}
-							style={[
-								styles.hierarchyView,
-								item?.catagory_image
-									? {
-											padding: 10,
-											width: "100%",
-									  }
-									: { borderRadius: 24, height: 50 },
-							]}
-						>
-							{item?.catagory_image && (
-								<ImageBackground
-									source={{
-										uri: `${BASEURL}users/v2/download-room-images?user_id=${
-											userState?.shareScreen?.isSharedScreen
-												? userState?.shareScreen?.user_id
-												: userState?.user_id
-										}&file_name=${encodeURIComponent(item?.catagory_image)}`,
-									}}
-									style={styles.card}
-									resizeMode="cover"
-								/>
-							)}
-							<View style={{ alignSelf: "center" }}>
-								<Text style={{ fontSize: 16, padding: 10, color: theme.colors.textSecondary }}>
-									{item?.name}
-								</Text>
-								{/* <Text style={styles.popUpSubTitle}>
-									{item?.device_count}
-									{item?.device_count > 1 ? " Devices" : " Device"}
-								</Text> */}
-							</View>
-						</TouchableOpacity>
-					))}
-				</ScrollView>
-			</View>
-		);
-	};
-
-	const handleShowPopup = async () => {
-		const payload = {
-			method: "get",
-			url: `v3/locations/child-locations?parent_location_id=${
-				childHierarchyList.length == 0 ? null : childHierarchyList[hierarchyStage - 1]?._id
-			}${
-				userState?.shareScreen?.isSharedScreen
-					? `&shared_user_id=${userState?.shareScreen?.user_id}`
-					: ""
-			}`,
-			data: "",
-		};
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			const hierarchyList = response.data.data;
-			console.log("childList", hierarchyList);
-			hierarchyList.length > 0
-				? DialogService.show({
-						model: 7,
-						ispopup: false,
-						notClosePopup: true,
-						but2Func: async () => {
-							console.log("button");
-						},
-						data: hierarchyList,
-						component: PopUpComponent,
-				  })
-				: toastShow("No hierarchy");
-		}
-	};
-
 	const handleNavigateMenu = async (index) => {
 		try {
 			const user_id = userState?.shareScreen?.isSharedScreen
@@ -555,6 +462,150 @@ const DeviceHierarchyScreen = (props) => {
 		}
 	};
 
+	const HierarchyItemCard = ({ item, onPress }) => {
+		const [localUri, setLocalUri] = useState(null);
+
+		useEffect(() => {
+			if (!item?._id) return;
+			getImage(item._id).then((res) => {
+				if (res.success) setLocalUri(res.uri);
+			});
+		}, [item?._id]);
+
+		const serverUri = item?.catagory_image
+			? `${BASEURL}users/v2/download-room-images?user_id=${
+					userState?.shareScreen?.isSharedScreen
+						? userState?.shareScreen?.user_id
+						: userState?.user_id
+			  }&file_name=${encodeURIComponent(item.catagory_image)}`
+			: null;
+
+		const imageUri = localUri ?? serverUri;
+
+		return (
+			<TouchableOpacity
+				{...elementProps("DeviceHierarchyScreen_Button2")}
+				onPress={onPress}
+				style={[
+					styles.hierarchyView,
+					imageUri
+						? { padding: 10, borderRadius: 20 }
+						: { borderRadius: 50, height: hpFromPx(isTablet ? 90 : 70) },
+				]}
+			>
+				{imageUri && (
+					<ImageBackground source={{ uri: imageUri }} style={styles.card} resizeMode="cover" />
+				)}
+				<View style={{ alignSelf: "center" }}>
+					<Text
+						style={[
+							//  styles.popUpTitle,
+							{ fontSize: 16, color: theme.colors.textSecondary, padding: 10 },
+						]}
+					>
+						{item?.name}
+					</Text>
+				</View>
+			</TouchableOpacity>
+		);
+	};
+
+	const PopUpComponent = ({ data, title, onSubmit, onClose }) => {
+		return (
+			<View style={styles.popUpView}>
+				<ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+					<View style={styles.popUpTitleView}>
+						<Text style={[styles.popUpTitle, { fontSize: 24 }]}>
+							Select {hierarchyLevel[hierarchyStage]}
+						</Text>
+						<TouchableOpacity
+							{...elementProps("DeviceHierarchyScreen_Button1")}
+							onPress={() => onClose()}
+						>
+							<CloseIconSVG />
+						</TouchableOpacity>
+					</View>
+					<Text style={styles.popUpSubTitle}>
+						Select a {hierarchyLevel[hierarchyStage]} to move selected devices
+					</Text>
+					{/* {data.map((item, index) => (
+      <TouchableOpacity
+       {...elementProps("DeviceHierarchyScreen_Button2")}
+       onPress={() => handleChildNode(item, index, () => onClose())}
+       key={index}
+       style={[
+        styles.hierarchyView,
+        item?.catagory_image
+         ? {
+            padding: 10,
+            width: "100%",
+           }
+         : { borderRadius: 24, height: 50 },
+       ]}
+      >
+       {item?.catagory_image && (
+        <ImageBackground
+         source={{
+          uri: `${BASEURL}users/v2/download-room-images?user_id=${
+           userState?.shareScreen?.isSharedScreen
+            ? userState?.shareScreen?.user_id
+            : userState?.user_id
+          }&file_name=${encodeURIComponent(item?.catagory_image)}`,
+         }}
+         style={styles.card}
+         resizeMode="cover"
+        />
+       )}
+       <View style={{ alignSelf: "center" }}>
+        <Text style={{ fontSize: 16, padding: 10, color: theme.colors.textSecondary }}>
+         {item?.name}
+        </Text>
+       </View>
+      </TouchableOpacity>
+     ))} */}
+					{data.map((item, index) => (
+						<HierarchyItemCard
+							key={index}
+							item={item}
+							onPress={() => handleChildNode(item, index, () => onClose())}
+						/>
+					))}
+				</ScrollView>
+			</View>
+		);
+	};
+
+	const handleShowPopup = async () => {
+		const payload = {
+			method: "get",
+			url: `v3/locations/child-locations?parent_location_id=${
+				childHierarchyList.length == 0 ? null : childHierarchyList[hierarchyStage - 1]?._id
+			}${
+				userState?.shareScreen?.isSharedScreen
+					? `&shared_user_id=${userState?.shareScreen?.user_id}`
+					: ""
+			}`,
+			data: "",
+		};
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			const hierarchyList = response.data.data;
+			console.log("childList", hierarchyList);
+			hierarchyList.length > 0
+				? DialogService.show({
+						model: 7,
+						ispopup: false,
+						notClosePopup: true,
+						but2Func: async () => {
+							console.log("button");
+						},
+						data: hierarchyList,
+						component: PopUpComponent,
+				  })
+				: toastShow("No hierarchy");
+		}
+	};
+
 	const searchDevice = (text) => {
 		setIsSearching(text.trim().length > 0);
 		clearTimeout(searchTimeout.current);
@@ -574,16 +625,36 @@ const DeviceHierarchyScreen = (props) => {
 
 	const RenderRoomCard = () => {
 		const RoomData = childHierarchyList[hierarchyStage];
+		const [localUri, setLocalUri] = useState(null);
+
+		useEffect(() => {
+			if (!RoomData?._id) return;
+			getImage(RoomData._id).then((res) => {
+				if (res.success) setLocalUri(res.uri);
+			});
+		}, [RoomData?._id]);
+
+		const serverUri = RoomData?.catagory_image
+			? `${BASEURL}users/v2/download-room-images?user_id=${
+					userState?.shareScreen?.isSharedScreen
+						? userState?.shareScreen?.user_id
+						: userState?.user_id
+			  }&file_name=${encodeURIComponent(RoomData.catagory_image)}`
+			: null;
+
+		const imageUri = localUri ?? serverUri;
+		if (!imageUri) return null;
 		return (
 			<ImageBackground
 				key={RoomData?._id}
-				source={{
-					uri: `${BASEURL}users/v2/download-room-images?user_id=${
-						userState?.shareScreen?.isSharedScreen
-							? userState?.shareScreen?.user_id
-							: userState?.user_id
-					}&file_name=${encodeURIComponent(RoomData?.catagory_image)}`,
-				}}
+				source={{ uri: imageUri }}
+				// source={{
+				//  uri: `${BASEURL}users/v2/download-room-images?user_id=${
+				//   userState?.shareScreen?.isSharedScreen
+				//    ? userState?.shareScreen?.user_id
+				//    : userState?.user_id
+				//  }&file_name=${encodeURIComponent(RoomData?.catagory_image)}`,
+				// }}
 				style={styles.card1}
 				resizeMode="cover"
 				{...elementProps(`RoomCardContainer_${toPascalCase(RoomData?.name)}`)}
@@ -889,6 +960,9 @@ const DeviceHierarchyScreen = (props) => {
 										isFetchingMore ? (
 											<ActivityIndicator size="small" style={{ marginVertical: 12 }} />
 										) : null
+									}
+									refreshControl={
+										<RefreshControl refreshing={isRefreshing} onRefresh={refreshDeviceList} />
 									}
 									onEndReached={handleLoadMore}
 									onEndReachedThreshold={0.4}
