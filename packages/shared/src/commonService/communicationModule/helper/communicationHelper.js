@@ -298,7 +298,7 @@ const reset_periodic_electrical_data1 = async (serialNO, getLatestState, peri_da
 		let final = {
 			...peri_data,
 			[serialNO]: {
-				...(!serial_exists && peri_data[serialNO]),
+				...(!serial_exists && peri_data ? peri_data[serialNO] : {}),
 				...PeriodicData,
 			},
 		};

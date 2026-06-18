@@ -74,6 +74,7 @@ import {
 	getFilteredSwitchType,
 	getRequiredSwitchTypes,
 	NetworkErrorScreen,
+	setDimmerUpdateFromMe,
 } from "@packages/shared";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
 import ActiveTodayCard from "../../../components/switchInfoScreen/ActiveTodayCard.js";
@@ -378,8 +379,6 @@ const SwitchScheduleComponent = (props) => {
 	const debouncedOnOff = useRef(withPreventDoubleClickFunc(OnOffControl, 300)).current;
 
 	const onSliderValueChange = async (value) => {
-		console.warn("uuuuuuuuuuuuuuuuu", JSON.stringify(value));
-
 		if (!INSTANT_DIMMER_FLAG) return;
 		const data = {
 			rly_id: currentSwitch?.switch_id,
@@ -389,6 +388,7 @@ const SwitchScheduleComponent = (props) => {
 		};
 		if (productId != "9") {
 			const { frame, trancact } = await setDimmerLevel(data);
+			setDimmerUpdateFromMe(true);
 			sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
 		} else {
 			const frameData = {
@@ -412,6 +412,7 @@ const SwitchScheduleComponent = (props) => {
 						percent_type: selectedSwitch?.switch_type == LIGHT_DIMMER ? 0 : 1,
 					};
 					const { frame, trancact } = await setDimmerLevel(data);
+					setDimmerUpdateFromMe(true);
 					sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
 				} else {
 					const frameData = {

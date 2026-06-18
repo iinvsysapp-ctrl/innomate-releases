@@ -48,12 +48,18 @@ import {
 	DialogService,
 	socketioEmit_Events,
 	socketio_room_Join,
+	setAddDevicePayload,
 } from "@packages/shared";
 import { BASEURL_COMMON } from "../api/base_url";
 import Globalstrings from "../Localisation/Localisation.js";
 import {
 	APPLOG_NAME,
+	Default_Duration_OFF,
+	Default_Duration_ON,
+	Default_HighTemperature,
+	Default_Infinity_Toggle,
 	DEFAULT_LIGHT_DIMMER,
+	Default_LowTemperature,
 	LIGHT_DIMMER,
 	PRODUCT_TYPE,
 	SUB_URL,
@@ -104,6 +110,7 @@ import { showAlertWithoutCancel } from "../Pairing_Communication_Module/Worker_m
 import { toastShow } from "../screenComponents/All_toast.js";
 import {
 	api_buffer_call,
+	NewbufferForDuplicateRemoving,
 	offline_api_length,
 	remove_buffer,
 } from "../commonFunctions/offlineBuffer.js";
@@ -118,6 +125,9 @@ import { fetchBinFile } from "../api/auth/http_api.js";
 import { Notification_ReAckowledgement } from "../commonFunctions/Listeners.js";
 import Siri_Shortcuts from "../Component_Layer/SIRI-Shortcuts/SiriHelper.js";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage.js";
+import ConnectionHandler from "../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
+import { Energy_Saving_Config } from "@packages/shared/src/commonService/commonConfiguration/commonConstants.js";
+import { internetState } from "../Pairing_Communication_Module/helper/NetworkListner.js";
 
 let invalid_cert_received_count = 0;
 const max_invalid_cert_recevied_count = 5;
@@ -4745,6 +4755,105 @@ const getDeviceZone = async (payloadData) => {
 // 	setQueryDimmerControlValue(data);
 // };
 
+const setNewDeviceData = async (data) => {
+	saveConsole("setNewDeviceData data ==> ", JSON.stringify(data));
+	var details = getAllDeviceList();
+	await ConnectionHandler.demolishConnection();
+	var info = {
+		serial_no: data.serial_no,
+		name: data.name,
+		is_admin: data.is_admin,
+		router_ssid: data.router_ssid,
+		router_mac: data?.router_mac,
+		heating_dur_usg_limit: Default_Duration_ON,
+		inverse_schedule_dur: Default_Duration_OFF,
+		infinityOn_Toggle: Default_Infinity_Toggle,
+		brand_name: data?.brand_name, //- Either empty string or a string trim space
+		model_name: data?.model_name,
+		capacity: data?.capacity,
+		room_size: "",
+		// malfun_notify_recovery: false,
+		auto_onoff_enable: false,
+		sch_ovr_auto_onoff: false,
+		dev_led_quiet_mode: false,
+		high_temp_thrs: Default_HighTemperature,
+		low_temp_thrs: Default_LowTemperature,
+		latitude: data?.latitude,
+		longitude: data?.longitude,
+		cur_firm_vrs: data.cur_firm_vrs,
+		hw_vrs: data?.hw_vrs,
+		product_type: data?.product_type,
+		svr_ota: data.svr_ota,
+		max_alaram_supported: data?.max_alaram_supported ? data?.max_alaram_supported : 0,
+		device_OTA_State: data.device_OTA_State,
+		update_Status: data.update_Status,
+		// Wifi_mac: data.Wifi_mac,
+		BLE_mac: data.BLE_mac + "",
+		app_id: 0,
+		token_key: 0,
+		build_number: data?.build_number,
+		IP_add: data.IP_add,
+		energy_config_mode: Energy_Saving_Config.E_Default.energy_config_mode,
+		low_volt_thrs: 160,
+		high_volt_thrsh: 275,
+		enable_low_volt: false, //0- disable 1-enable
+		enable_high_volt: false, //0- disable 1-enable
+	};
+	var a = details || [];
+	var associative_devices = a?.concat(info);
+	associative_devices.forEach((element) => {
+		element.is_appid_exist = true;
+		element.loading = false;
+		element.auth_status = 2;
+	});
+
+	// saveConsole("INFOLOG", "app.js", !internetState, !netInfo.isConnected);
+	var addDeviceApiData = {
+		is_admin: data?.is_admin, //-Either true or false not empty
+		serial_no: data?.serial_no, // - Mandatory
+		cur_firm_vrs: data?.cur_firm_vrs, //data?.cur_firm_vrs , //- Mandatory
+		hw_vrs: data?.hw_vrs, // - Mandatory
+		svr_ota: data.svr_ota, //- Mandatory
+		// Wifi_mac: data?.Wifi_mac, //- Mandatory
+		BLE_mac: data?.BLE_mac + "", //- Mandatory
+		latitude: data?.latitude, //- Eiher a number or null
+		longitude: data?.longitude, //- Eiher a number or null
+		router_ssid: data.router_ssid,
+		router_mac: data.router_mac + "", //- Mandatory
+		product_id: data?.product_type, //- Mandatory
+		// location_id: location_id, // Optional
+
+		build_number: data?.build_number,
+	};
+	saveConsole(
+		"App.js addDevice API call data ==> 0000000000000000000000000",
+		addDeviceApiData,
+		data,
+	);
+
+	let NewbufferForDuplicateRemove = await NewbufferForDuplicateRemoving(data.serial_no);
+	saveConsole(
+		"CheckNewbufferForDuplicateRemovingAfter=================>",
+		NewbufferForDuplicateRemove,
+	);
+	const payload = {
+		method: "post",
+		url: "v3/devices/add-device",
+		data: addDeviceApiData,
+	};
+	setAddDevicePayload(payload);
+
+	try {
+		setAllDevicesList(associative_devices, "app1");
+		let index = await associative_devices?.findIndex(
+			(asso_device) => asso_device.serial_no == data.serial_no,
+		);
+		ConnectionHandler.establishCommunication([associative_devices[index]]);
+	} catch (e) {
+		saveConsole("add device setDevice function failed,", e);
+	}
+};
+
 export {
 	checkCertVersCompareAPI,
 	CheckFirmwareUpdateStatus,
@@ -4798,4 +4907,5 @@ export {
 	getDeviceZone,
 	// dimerControlUpdateFromDevice,
 	binVersionNewAllUpdate,
+	setNewDeviceData,
 };

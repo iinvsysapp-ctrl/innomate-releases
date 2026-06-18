@@ -11,7 +11,6 @@ import AddDevice from "./components/AddDevice";
 import AddNewDevice from "./Application_Configuration_Modules/Pairing_Communication_Module/Pairing_Module/pairing_Screen";
 import UserConfig from "./components/UserConfig";
 import Analytics from "./Application_Configuration_Modules/Analytics_Application_Config/Analytics_screens/Analytics";
-import QRScanner from "./Application_Configuration_Modules/Pairing_Communication_Module/SecondUserPairing_Module/QRScanner";
 import Pairing from "./Application_Configuration_Modules/commonScreen/Pairing";
 // import TokenEntry from "./components/TokenEntry";
 import ShareDevice from "./Application_Configuration_Modules/commonScreen/shareDevice";
