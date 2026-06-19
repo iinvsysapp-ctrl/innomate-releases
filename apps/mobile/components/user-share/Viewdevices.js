@@ -345,11 +345,11 @@ const styles = StyleSheet.create({
 	},
 	sheet: {
 		position: "absolute",
-		top: "30%",
+		top: "12%",
 		left: 0,
 		right: 0,
 		bottom: 0,
-		maxHeight: SCREEN_H * 0.92,
+		maxHeight: SCREEN_H * 0.99,
 		backgroundColor: "#fff",
 		borderTopLeftRadius: 24,
 		borderTopRightRadius: 24,

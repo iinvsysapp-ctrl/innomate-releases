@@ -15,6 +15,7 @@ import Svg, { Path, Circle, Defs, LinearGradient, Stop } from "react-native-svg"
 import { useTheme, elementProps, EnergyIcon } from "@packages/shared";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import ChartHeader from "./ChartHeader";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -300,7 +301,7 @@ export default function OverallEnergyChart({ data, loading, error, onRetry }) {
 const styles = StyleSheet.create({
 	card: {
 		marginBottom: hpFromPx(16),
-		borderRadius: wpFromPx(20),
+		borderRadius: BORDER_RADIUS.sm,
 		paddingTop: wpFromPx(16),
 		paddingBottom: wpFromPx(8),
 		overflow: "hidden",
@@ -391,7 +392,7 @@ const styles = StyleSheet.create({
 	emptyIconCircle: {
 		width: wpFromPx(64),
 		height: wpFromPx(64),
-		borderRadius: wpFromPx(32),
+		borderRadius: BORDER_RADIUS.lg,
 		borderWidth: 1,
 		alignItems: "center",
 		justifyContent: "center",
@@ -402,7 +403,7 @@ const styles = StyleSheet.create({
 		left: -5,
 		right: -5,
 		bottom: -5,
-		borderRadius: wpFromPx(37),
+		borderRadius: BORDER_RADIUS.lg,
 		borderWidth: 1,
 	},
 	emptyTitle: {

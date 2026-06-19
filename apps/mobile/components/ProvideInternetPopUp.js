@@ -72,7 +72,7 @@ const ProvideInternetPopUp = ({ data, title, onSubmit, onClose }) => {
 		},
 		desc: {
 			fontSize: rfFromPx(isTablet ? 18 : 15),
-			color: theme.colors.textSecondary,
+			color: theme.colors.textPrimary,
 			fontFamily: "ApercuPro-Regular",
 			marginBottom: "4%",
 		},
@@ -100,8 +100,8 @@ const ProvideInternetPopUp = ({ data, title, onSubmit, onClose }) => {
 		infoText: {
 			flex: 1,
 			fontSize: rfFromPx(isTablet ? 14 : 12),
-			fontWeight: "600",
-			color: theme.colors.textPrimary,
+
+			color: theme.colors.textSecondary,
 			lineHeight: isTablet ? 20 : 17,
 		},
 		submitBtn: {
@@ -152,7 +152,11 @@ const ProvideInternetPopUp = ({ data, title, onSubmit, onClose }) => {
 					<Text style={s.title}>{title}</Text>
 
 					{data?.Image && (
-						<View style={{ alignItems: "center", justifyContent: "center" }}>{data.Image}</View>
+						<View
+							style={{ alignItems: "center", justifyContent: "center", marginBottom: hpFromPx(10) }}
+						>
+							{data.Image}
+						</View>
 					)}
 
 					{data?.desc && <Text style={s.desc}>{data.desc}</Text>}

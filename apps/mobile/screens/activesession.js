@@ -8,6 +8,7 @@ import {
 	ScrollView,
 	ActivityIndicator,
 } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import Entypo from "react-native-vector-icons/Entypo";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";

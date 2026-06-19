@@ -7,6 +7,7 @@ import { colors, spacing, radius, shadow } from "./Theme";
 import { ArrowIcon, useTheme, DeviceIcon, WaveIcon, elementProps } from "@packages/shared";
 import { useNavigation } from "@react-navigation/native";
 import DeviceTable from "./deviceMonitoring/DeviceTable";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 // ---------------------------------------------------------------------------
 // Empty State
@@ -170,7 +171,7 @@ export default function DeviceMonitoring({ data = [] }) {
 const styles = StyleSheet.create({
 	section: {
 		marginBottom: spacing.md,
-		borderRadius: radius.lg,
+		borderRadius: BORDER_RADIUS.sm,
 		padding: spacing.md,
 		...shadow.card,
 	},
@@ -222,7 +223,7 @@ const styles = StyleSheet.create({
 	emptyIconInner: {
 		width: 76,
 		height: 76,
-		borderRadius: 38,
+		borderRadius: BORDER_RADIUS.lg,
 		borderWidth: 1,
 		alignItems: "center",
 		justifyContent: "center",

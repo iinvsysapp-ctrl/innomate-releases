@@ -35,6 +35,7 @@ import { hasEmoji } from "../../Application_Configuration_Modules/Utility_Layer/
 import HeaderComponent from "../../components/header_component";
 import ButtonComponent from "../../components/btn_Component";
 import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
+import ProvideInternetPopUp from "../../components/ProvideInternetPopUp";
 
 const SelectedRouterList_Screen = ({ navigation, route }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
@@ -285,29 +286,27 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 										hasEmoji(state.details?.bssid) || hasEmoji(state.details?.ssid);
 									if (!hasEmojiInSSID) {
 										DialogService.show({
-											model: 1,
+											model: 7,
+											ispopup: false,
+											notClosePopup: true,
 											title: Globalstrings.toProvideInternet,
-											desc: "",
-											input1Plac: "Enter ssid",
-											input1Func: (ssid) => router_ssid_edit(ssid),
-											input1Value: connectedRouterDetails[0].ssid,
-											input2Plac: "Enter Password",
-											input2Func: (password) => router_password_edit(password),
-											input2Value: connectedRouterDetails[0].password,
-											image: renderImage(),
-											extraTag: true,
-											isClose: false,
-											but1Text: "Cancel",
-											but2Text: "Enter",
-											checkBoxText: "Show Password",
-											icon: renderIcon(),
-											iconText:
-												"The innomate device only supports 2.4GHz routers. Ensure to connect to a 2.4GHz router",
-											icon1: renderIcon(),
-											iconText1:
-												"Make sure your mobile is connected to the router, which should be powered on during the setup. This router has been sent to your device",
-											but1Func: () => {},
-											but2Func: onEntering,
+											data: {
+												desc: temp[0].ssid,
+												input2Plac: "Enter Password",
+												input2Value: temp[0].password,
+												Image: Platform.OS === "ios" ? renderImage() : null,
+												but1Text: "Cancel",
+												but2Text: "Submit",
+												// checkBoxText: "Show Password",
+												icon: renderIcon(),
+												iconText:
+													"The innomate device only supports 2.4GHz routers. Ensure to connect to a 2.4GHz router",
+												iconText1:
+													"Make sure your mobile is connected to the router, which should be powered on during the setup. This router has been sent to your device",
+												but1Func: () => {},
+												but2Func: onEntering,
+											},
+											component: ProvideInternetPopUp,
 										});
 										setConnectedRouterDetails(temp);
 									} else {

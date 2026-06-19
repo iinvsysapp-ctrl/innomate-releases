@@ -223,7 +223,10 @@ class BlinkingPrompt extends Component {
 										: theme.colors.cardPassive,
 									height: hpFromPx(isTablet ? 62 : 55),
 									width: "45%",
-
+									borderColor: this.state.checkbox1
+										? theme.colors.primaryBrand
+										: theme.colors.cardPassive,
+									borderWidth: 1,
 									borderRadius: BORDER_RADIUS.md,
 									alignItems: "center",
 									justifyContent: "center",

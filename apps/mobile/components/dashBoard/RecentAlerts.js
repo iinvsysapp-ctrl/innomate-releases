@@ -5,6 +5,7 @@ import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from "rea
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import { ArrowIcon, useTheme, WarningIcon, elementProps } from "@packages/shared";
 import { useNavigation } from "@react-navigation/native";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 // ─── Label → display config ───────────────────────────────────────────────────
 
@@ -286,7 +287,7 @@ export default function RecentAlerts({
 const styles = StyleSheet.create({
 	section: {
 		marginBottom: hpFromPx(16),
-		borderRadius: wpFromPx(20),
+		borderRadius: BORDER_RADIUS.sm,
 		padding: wpFromPx(16),
 	},
 
@@ -328,7 +329,7 @@ const styles = StyleSheet.create({
 
 	// Card
 	card: {
-		borderRadius: wpFromPx(16),
+		borderRadius: BORDER_RADIUS.sm,
 		borderWidth: 1,
 		padding: wpFromPx(14),
 		marginBottom: hpFromPx(10),
@@ -385,7 +386,7 @@ const styles = StyleSheet.create({
 	iconCircle: {
 		width: wpFromPx(28),
 		height: wpFromPx(28),
-		borderRadius: wpFromPx(14),
+		borderRadius: BORDER_RADIUS.sm,
 		justifyContent: "center",
 		alignItems: "center",
 		flexShrink: 0,
@@ -424,7 +425,7 @@ const styles = StyleSheet.create({
 	ackBadge: {
 		paddingHorizontal: wpFromPx(10),
 		paddingVertical: hpFromPx(4),
-		borderRadius: wpFromPx(36),
+		borderRadius: BORDER_RADIUS.lg,
 		flexShrink: 0,
 	},
 	ackText: {
@@ -435,7 +436,7 @@ const styles = StyleSheet.create({
 	ackBtn: {
 		paddingHorizontal: wpFromPx(12),
 		paddingVertical: hpFromPx(6),
-		borderRadius: wpFromPx(36),
+		borderRadius: BORDER_RADIUS.lg,
 		alignItems: "center",
 		flexShrink: 0,
 	},
@@ -459,7 +460,7 @@ const styles = StyleSheet.create({
 	emptyIconCircle: {
 		width: wpFromPx(64),
 		height: wpFromPx(64),
-		borderRadius: wpFromPx(32),
+		borderRadius: BORDER_RADIUS.lg,
 		borderWidth: 1,
 		justifyContent: "center",
 		alignItems: "center",
