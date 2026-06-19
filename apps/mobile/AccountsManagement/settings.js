@@ -27,8 +27,8 @@ import {
 	uploadDeviceLogApi,
 	NetworkErrorScreen,
 	saveConsole,
+	useUserSetting,
 } from "@packages/shared";
-import { AuthContext } from "../Store/context";
 import { getFirstLetter } from "./Config/Config";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import HierarchyIcon from "./ProfileSvg/HierarchyIconSvg";
@@ -59,9 +59,7 @@ const Setting_Screen = ({ navigation }) => {
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
-	const { signOut, userDetailUpdate } = React.useContext(AuthContext);
-	// const { loginState, signOut, userDetailUpdate, languageUpdate } =
-	//  React.useContext(AuthContext);
+	const { handleLogoutConfirm } = useUserSetting();
 	const reducerDispatch = useDispatch();
 	const [showAlert, setShowAlert] = useState(false);
 	const [loader, setLoader] = useState(false);
@@ -241,20 +239,12 @@ const Setting_Screen = ({ navigation }) => {
 
 			if (response?.status >= 200 && response?.status <= 299) {
 				//    reducerDispatch(profileInfoAction(response.data.user));
-
-				signOut();
-				reducerDispatch(clearProfileInfo());
-				reducerDispatch(removeUserToken());
-				removeAsyncStorage(["SCREEN_SHARED"]);
-				reducerDispatch(clearShareScreen());
-				await storage.multiRemove([
-					"userToken",
-					"session_id",
-					USERID,
-					"socket_id",
-					"app",
-					"user_id",
-				]);
+				handleLogoutConfirm();
+				// reducerDispatch(clearProfileInfo());
+				// reducerDispatch(removeUserToken());
+				// removeAsyncStorage(["SCREEN_SHARED"]);
+				// reducerDispatch(clearShareScreen());
+				// await storage.multiRemove(["userToken", "session_id", USERID, "socket_id"]);
 			}
 		} catch (error) {
 			saveConsole("Error handleDisconnect", error);

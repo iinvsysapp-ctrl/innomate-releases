@@ -67,7 +67,7 @@ const ThemedProgressBar = ({ currentValue, theme }) => {
 };
 
 const OTA_Screen = ({ deviceIndex, overrideAdmin = false }) => {
-	const { loginState, deviceStateUpdate, userDetailUpdate } = React.useContext(AuthContext);
+	const { loginState, deviceStateUpdate } = React.useContext(AuthContext);
 	const { theme } = useTheme();
 
 	const { _id } =
@@ -175,68 +175,69 @@ const OTA_Screen = ({ deviceIndex, overrideAdmin = false }) => {
 			` downloadBinFunction URL ==>  ${url}`,
 		);
 		fetchBinFile(url)
-			.then(async (resp) => {
-				let decodedBinData = await decode(resp);
-				if (decodedBinData[0] == 233) {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "143",
-						` downloadBinFunction bin file downloaded Length ==>  ${decodedBinData.length}`,
-					);
-					toastShow(Globalstrings.SoftwareDownloadedSuccessfully);
-					saveConsole(otaLog + ":4 bin file downloaded", "", "", "");
-					store_binData(decodedBinData, latest_build_num_state)
-						.then(async (res) => {
-							userDetailUpdate(userDetails, {
-								latest_Bin_File_Length: decodedBinData.length,
-								latest_build_num: latest_build_num_state,
-								curCacheBuildNum: latest_build_num_state,
+			.then(
+				async (resp) => {
+					let decodedBinData = await decode(resp);
+					if (decodedBinData[0] == 233) {
+						saveConsole(
+							LOG_TYPE[0],
+							CONSOLE_MODE[6],
+							MODULE_NUMBER[3] + "143",
+							` downloadBinFunction bin file downloaded Length ==>  ${decodedBinData.length}`,
+						);
+						toastShow(Globalstrings.SoftwareDownloadedSuccessfully);
+						saveConsole(otaLog + ":4 bin file downloaded", "", "", "");
+						store_binData(decodedBinData, latest_build_num_state)
+							.then(async (res) => {
+								// userDetailUpdate(userDetails, {
+								// 	latest_Bin_File_Length: decodedBinData.length,
+								// 	latest_build_num: latest_build_num_state,
+								// 	curCacheBuildNum: latest_build_num_state,
+								// });
+								setOTA_downloading(false);
+								checkBinAvailableInCache(latest_build_num_state);
+							})
+							.catch((err) => {
+								setOTA_downloading(false);
+								saveConsole(
+									LOG_TYPE[2],
+									CONSOLE_MODE[6],
+									MODULE_NUMBER[3] + "144",
+									`  downloadBinFunction retriveBinData  ${err}`,
+								);
 							});
-							setOTA_downloading(false);
-							checkBinAvailableInCache(latest_build_num_state);
-						})
-						.catch((err) => {
-							setOTA_downloading(false);
-							saveConsole(
-								LOG_TYPE[2],
-								CONSOLE_MODE[6],
-								MODULE_NUMBER[3] + "144",
-								`  downloadBinFunction retriveBinData  ${err}`,
-							);
-						});
-				} else {
+					} else {
+						setOTA_downloading(false);
+						saveConsole(
+							LOG_TYPE[2],
+							CONSOLE_MODE[6],
+							MODULE_NUMBER[3] + "145",
+							` downloadBinFunction Invalid magic bit found in downloaded bin  ${decodedBinData[0]}`,
+						);
+						toastShow(Globalstrings.DeviceFirmwareDownloadFailed);
+					}
+				},
+				(err) => {
 					setOTA_downloading(false);
+					toastShow(Globalstrings.DeviceFirmwareDownloadFailed);
 					saveConsole(
 						LOG_TYPE[2],
 						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "145",
-						` downloadBinFunction Invalid magic bit found in downloaded bin  ${decodedBinData[0]}`,
+						MODULE_NUMBER[3] + "146",
+						` downloadBinFunction err in bin file downloaded  ${err}`,
 					);
-					toastShow(Globalstrings.DeviceFirmwareDownloadFailed);
-				}
-			},
-			(err) => {
+				},
+			)
+			.catch((e) => {
 				setOTA_downloading(false);
 				toastShow(Globalstrings.DeviceFirmwareDownloadFailed);
 				saveConsole(
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "146",
-					` downloadBinFunction err in bin file downloaded  ${err}`,
+					MODULE_NUMBER[3] + "147",
+					` downloadBinFunction e in bin file downloaded  ${e}`,
 				);
-			},
-		)
-		.catch((e) => {
-			setOTA_downloading(false);
-			toastShow(Globalstrings.DeviceFirmwareDownloadFailed);
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[3] + "147",
-				` downloadBinFunction e in bin file downloaded  ${e}`,
-			);
-		});
+			});
 	};
 
 	const appStateFun = async () => {
@@ -540,12 +541,15 @@ const OTA_Screen = ({ deviceIndex, overrideAdmin = false }) => {
 		associative_devices[deviceIndex]?.update_Status == FirmwareUpdateInprogress;
 	const isUpToDate =
 		(ServerState && OTACheckNoInternet) ||
-		(!ServerState && OTACheckNoInternet &&
+		(!ServerState &&
+			OTACheckNoInternet &&
 			associative_devices[deviceIndex]?.update_Status == FirmwareUpdated) ||
 		(!ServerState && device_version_update_flag && OTACheckNoInternet);
 	const isAlreadyRunning = OTA_Inprogress_Flag == true && !isInProgress;
 	const isBinReady =
-		!isOTA_downloading && !ServerState && isAdmin &&
+		!isOTA_downloading &&
+		!ServerState &&
+		isAdmin &&
 		associative_devices[deviceIndex]?.update_Status == "NotUpdated" &&
 		isBinFileAvailable;
 	const needsDownload =
@@ -565,11 +569,7 @@ const OTA_Screen = ({ deviceIndex, overrideAdmin = false }) => {
 		}
 		if (isUpToDate) {
 			return (
-				<MaterialCommunityIcons
-					name="check-circle-outline"
-					size={48}
-					color={theme.colors.green}
-				/>
+				<MaterialCommunityIcons name="check-circle-outline" size={48} color={theme.colors.green} />
 			);
 		}
 		return (
@@ -612,30 +612,18 @@ const OTA_Screen = ({ deviceIndex, overrideAdmin = false }) => {
 				<>
 					{progressPct >= 100 ? (
 						<View style={s.upToDateCard}>
-							<MaterialCommunityIcons
-								name="check-circle"
-								size={20}
-								color={theme.colors.green}
-							/>
-							<Text style={s.upToDateText}>
-								{Globalstrings.FirmwareVersionUpToDateFor}
-							</Text>
+							<MaterialCommunityIcons name="check-circle" size={20} color={theme.colors.green} />
+							<Text style={s.upToDateText}>{Globalstrings.FirmwareVersionUpToDateFor}</Text>
 						</View>
 					) : (
 						currentSegmentNum > 0 && (
 							<View style={s.progressWrap}>
 								<Text style={s.progressTitle}>
-									{Globalstrings.formatString(
-										Globalstrings.FirmwareUpdateInProgressFor,
-										deviceName,
-									)}
+									{Globalstrings.formatString(Globalstrings.FirmwareUpdateInProgressFor, deviceName)}
 								</Text>
 								<ThemedProgressBar currentValue={progressPct} theme={theme} />
 								<Text style={s.progressSub}>
-									{Globalstrings.formatString(
-										Globalstrings.YourUpdateIsComplete,
-										progressPct,
-									)}
+									{Globalstrings.formatString(Globalstrings.YourUpdateIsComplete, progressPct)}
 								</Text>
 							</View>
 						)
@@ -655,10 +643,7 @@ const OTA_Screen = ({ deviceIndex, overrideAdmin = false }) => {
 			{!isUpToDate && !isInProgress && !isAlreadyRunning && !isChecking && isBinReady && (
 				<>
 					<Text style={s.statusLabel}>
-						{Globalstrings.formatString(
-							Globalstrings.FirmwareUpdateRequiredFor,
-							deviceName,
-						)}
+						{Globalstrings.formatString(Globalstrings.FirmwareUpdateRequiredFor, deviceName)}
 					</Text>
 					<TouchableOpacity
 						{...elementProps("OTAScreen_Button1")}
@@ -675,10 +660,7 @@ const OTA_Screen = ({ deviceIndex, overrideAdmin = false }) => {
 			{!isUpToDate && !isInProgress && !isAlreadyRunning && !isChecking && needsDownload && (
 				<>
 					<Text style={s.statusLabel}>
-						{Globalstrings.formatString(
-							Globalstrings.FirmwareUpdateRequiredFor,
-							deviceName,
-						)}
+						{Globalstrings.formatString(Globalstrings.FirmwareUpdateRequiredFor, deviceName)}
 					</Text>
 					<TouchableOpacity
 						{...elementProps("OTAScreen_Button2")}
@@ -698,9 +680,7 @@ const OTA_Screen = ({ deviceIndex, overrideAdmin = false }) => {
 						<ActivityIndicator size="small" color={theme.colors.primaryBrand} />
 						<Text style={s.checkingText}>{Globalstrings.FirmwareDownloading}</Text>
 					</View>
-					<Text style={[s.statusSub, { marginTop: 4 }]}>
-						{Globalstrings.DownloadInProgress}
-					</Text>
+					<Text style={[s.statusSub, { marginTop: 4 }]}>{Globalstrings.DownloadInProgress}</Text>
 				</>
 			)}
 		</View>

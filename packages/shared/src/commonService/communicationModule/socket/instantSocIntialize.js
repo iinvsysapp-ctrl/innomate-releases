@@ -523,7 +523,6 @@ const socketioIntialize_Func = async () => {
 	socketInformation = socket;
 	socketInformation["X-Request-Id"] = uuidString;
 
-	setSocketInfo(socket?.id);
 	socketioListener(socketInformation);
 };
 
@@ -531,6 +530,7 @@ const socketioListener = (socket) => {
 	// socketRetry(soc, serial_no);
 
 	socket.on("connect", async () => {
+		setSocketInfo(socket?.id);
 		console.log("✅ Socket Connected! ID:", socket.id, socket.io.uri);
 	});
 

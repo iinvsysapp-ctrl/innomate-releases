@@ -54,6 +54,7 @@ import {
 	DialogService,
 	socketio_room_Join,
 	queryMetricsData,
+	setDimmerUpdateFromMe,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import {
@@ -769,6 +770,7 @@ export default function SwitchInfoScreen() {
 				app_id: appid,
 				percent_type: selectedSwitch?.switch_type === LIGHT_DIMMER ? 0 : 1,
 			};
+			setDimmerUpdateFromMe(true);
 			setDimmerLevel(data).then(({ frame, trancact }) => {
 				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 80, trancact, data);
 			});
@@ -786,6 +788,7 @@ export default function SwitchInfoScreen() {
 					app_id: appid,
 					percent_type: selectedSwitch?.switch_type === LIGHT_DIMMER ? 0 : 1,
 				};
+				setDimmerUpdateFromMe(true);
 				const { frame, trancact } = await setDimmerLevel(data);
 				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 80, trancact, data);
 			}

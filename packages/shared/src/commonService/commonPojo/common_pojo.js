@@ -71,6 +71,7 @@ let factoryResetParams = {};
 let thermoSettingsPayload = {};
 let statisticsFilterData = "";
 let settingsInfo = {};
+let dimmerUpdateFromMe = false;
 
 export const getThermoSettingsPayload = () => {
 	return thermoSettingsPayload;
@@ -674,4 +675,17 @@ const getStatisticsFilterData = () => {
 	return statisticsFilterData;
 };
 
-export { setStatisticsFilterData, getStatisticsFilterData };
+const setDimmerUpdateFromMe = (data) => {
+	dimmerUpdateFromMe = data;
+};
+
+const getDimmerUpdateFromMe = () => {
+	return dimmerUpdateFromMe;
+};
+
+export {
+	setStatisticsFilterData,
+	getStatisticsFilterData,
+	setDimmerUpdateFromMe,
+	getDimmerUpdateFromMe,
+};
