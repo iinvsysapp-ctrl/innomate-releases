@@ -426,128 +426,128 @@ const HierarchySetup = ({ navigation, route }) => {
 								loading={false}
 								error={networkError}
 								onRetry={loadHierarchy}
-								theme={app_theme}
+								theme={theme}
 								style={{ flex: 1 }}
 							/>
 						) : (
 							<>
-						<ScrollView
-							{...elementProps("CreateHierarchy_ScrollView")}
-							ref={scrollViewRef}
-							showsVerticalScrollIndicator={false}
-							keyboardShouldPersistTaps="handled"
-							contentContainerStyle={styles.scrollContent}
-						>
-							<Text
-								{...elementProps("CreateHierarchy_SubHeading")}
-								style={[styles.subheading, { fontSize: ds.subheadingSize }]}
-							>
-								Organize your home by creating spaces like Premise, Floor, Unit or Room. You can add
-								between 1 and 4 levels and change them anytime.
-							</Text>
-							<View
-								{...elementProps("CreateHierarchy_InputMainView")}
-								style={[styles.inputMainView, { paddingTop: ds.paddingTop }]}
-							>
-								{/* Input rows */}
-								<View
-									{...elementProps("CreateHierarchy_InputContainer")}
-									style={styles.inputContainer}
-								>
-									{hierarchy.map((val, index) => (
-										<HierarchyInputRow
-											key={val.id}
-											index={index}
-											val={val}
-											enabled
-											ds={ds}
-											CONNECTOR_WIDTH={CONNECTOR_WIDTH}
-											inputRefs={inputRefs}
-											handleTextChange={handleTextChange}
-											theme={theme}
-											handleRemove={handleRemoveWithAnimation}
-											isLast={index === lastIndex}
-											rowId={val.id}
-											hasError={errorIndex === index}
-											errorMessage={errorMessages[index] ?? "Only letters, numbers and _ allowed"}
-										/>
-									))}
-								</View>
-
-								{/* ── Inline error strip — shown for both empty-field and duplicate errors ── */}
-								{errorIndex !== null && errorMessages[errorIndex] && (
-									<View style={[styles.errorStrip, { backgroundColor: theme.colors.redSubtleBg }]}>
-										<InfoIcon height={14} color={theme.colors.red} />
-										<Text style={[styles.errorStripText, { color: theme.colors.red }]}>
-											{errorMessages[errorIndex]}
-										</Text>
-									</View>
-								)}
-
-								{/* Add level button / max label */}
-								{canAddMore ? (
-									<View style={styles.addButtonContainer}>
-										<TransparentButton
-											onPress={() => handleAdd(lastIndex)}
-											ref={buttonRef}
-											Icon={CirclePlusIcon}
-											buttonWidth={buttonWidth}
-											leftIndent={buttonLeftIndent}
-										/>
-									</View>
-								) : (
-									<View style={styles.maxLabelContainer}>
-										<InfoIcon height={15} color={theme.colors.textSecondary} />
-										<Text style={[styles.maxLabel, { color: theme.colors.textSecondary }]}>
-											Maximum 4 levels reached
-										</Text>
-									</View>
-								)}
-							</View>
-						</ScrollView>
-
-						{/* Footer */}
-						<View {...elementProps("CreateHierarchy_BottomContainer")} style={styles.footer}>
-							<ButtonComponent
-								{...elementProps("CreateHierarchyButton")}
-								// Disabled if: nothing filled, empties exist, or duplicates exist
-								disabled={!isFilled || !canSave || dupeExists}
-								buttonName={buttonText}
-								onPress={handleSave}
-								loader={false}
-							/>
-
-							{auth && initialHierarchy.length === 0 && (
-								<TouchableOpacity
-									{...elementProps("SkipButton")}
-									onPress={() => navigation.navigate("initalScreen", { screen: "DashBoard" })}
-									style={styles.skipWrapper}
+								<ScrollView
+									{...elementProps("CreateHierarchy_ScrollView")}
+									ref={scrollViewRef}
+									showsVerticalScrollIndicator={false}
+									keyboardShouldPersistTaps="handled"
+									contentContainerStyle={styles.scrollContent}
 								>
 									<Text
-										{...elementProps("SkipButton_Text")}
-										style={[
-											styles.skipText,
-											{
-												textAlign: "center",
-												fontSize: rfFromPx(14),
-												color: theme.colors.text,
-												// textDecorationLine: "underline",
-											},
-										]}
+										{...elementProps("CreateHierarchy_SubHeading")}
+										style={[styles.subheading, { fontSize: ds.subheadingSize }]}
 									>
-										{"Skip"}
+										Organize your home by creating spaces like Premise, Floor, Unit or Room. You can add
+										between 1 and 4 levels and change them anytime.
 									</Text>
-									{/* <View
+									<View
+										{...elementProps("CreateHierarchy_InputMainView")}
+										style={[styles.inputMainView, { paddingTop: ds.paddingTop }]}
+									>
+										{/* Input rows */}
+										<View
+											{...elementProps("CreateHierarchy_InputContainer")}
+											style={styles.inputContainer}
+										>
+											{hierarchy.map((val, index) => (
+												<HierarchyInputRow
+													key={val.id}
+													index={index}
+													val={val}
+													enabled
+													ds={ds}
+													CONNECTOR_WIDTH={CONNECTOR_WIDTH}
+													inputRefs={inputRefs}
+													handleTextChange={handleTextChange}
+													theme={theme}
+													handleRemove={handleRemoveWithAnimation}
+													isLast={index === lastIndex}
+													rowId={val.id}
+													hasError={errorIndex === index}
+													errorMessage={errorMessages[index] ?? "Only letters, numbers and _ allowed"}
+												/>
+											))}
+										</View>
+
+										{/* ── Inline error strip — shown for both empty-field and duplicate errors ── */}
+										{errorIndex !== null && errorMessages[errorIndex] && (
+											<View style={[styles.errorStrip, { backgroundColor: theme.colors.redSubtleBg }]}>
+												<InfoIcon height={14} color={theme.colors.red} />
+												<Text style={[styles.errorStripText, { color: theme.colors.red }]}>
+													{errorMessages[errorIndex]}
+												</Text>
+											</View>
+										)}
+
+										{/* Add level button / max label */}
+										{canAddMore ? (
+											<View style={styles.addButtonContainer}>
+												<TransparentButton
+													onPress={() => handleAdd(lastIndex)}
+													ref={buttonRef}
+													Icon={CirclePlusIcon}
+													buttonWidth={buttonWidth}
+													leftIndent={buttonLeftIndent}
+												/>
+											</View>
+										) : (
+											<View style={styles.maxLabelContainer}>
+												<InfoIcon height={15} color={theme.colors.textSecondary} />
+												<Text style={[styles.maxLabel, { color: theme.colors.textSecondary }]}>
+													Maximum 4 levels reached
+												</Text>
+											</View>
+										)}
+									</View>
+								</ScrollView>
+
+								{/* Footer */}
+								<View {...elementProps("CreateHierarchy_BottomContainer")} style={styles.footer}>
+									<ButtonComponent
+										{...elementProps("CreateHierarchyButton")}
+										// Disabled if: nothing filled, empties exist, or duplicates exist
+										disabled={!isFilled || !canSave || dupeExists}
+										buttonName={buttonText}
+										onPress={handleSave}
+										loader={false}
+									/>
+
+									{auth && initialHierarchy.length === 0 && (
+										<TouchableOpacity
+											{...elementProps("SkipButton")}
+											onPress={() => navigation.navigate("initalScreen", { screen: "DashBoard" })}
+											style={styles.skipWrapper}
+										>
+											<Text
+												{...elementProps("SkipButton_Text")}
+												style={[
+													styles.skipText,
+													{
+														textAlign: "center",
+														fontSize: rfFromPx(14),
+														color: theme.colors.text,
+														// textDecorationLine: "underline",
+													},
+												]}
+											>
+												{"Skip"}
+											</Text>
+											{/* <View
 										{...elementProps("SkipButton_Underline")}
 										style={[
 											styles.underLine,
 											{ height: ds.underlineH, backgroundColor: app_theme.colors.text },
 										]}
 									/> */}
-								</TouchableOpacity>
-							)}
-						</View>
-						</>
+										</TouchableOpacity>
+									)}
+								</View>
+							</>
 						)}
 					</View>
 				</KeyboardAvoidingView>

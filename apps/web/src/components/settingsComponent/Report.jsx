@@ -6,6 +6,7 @@ import {
 	toastSuccess,
 	elementProps,
 	ArrowIcon,
+	logs,
 } from "@packages/shared";
 import {
 	APP_NAME,
@@ -182,6 +183,7 @@ export default function Report({ onBack }) {
 	};
 
 	const uploadReport = async (values) => {
+		console.log("LOGS CONTENT:\n", logs?.join("\n")); // readable format
 		if (!navigator.onLine) {
 			toastError("Check your internet connection!");
 			return;
@@ -200,34 +202,102 @@ export default function Report({ onBack }) {
 			userName,
 		});
 
-		const applogBlob = new Blob(["\n"], { type: "text/plain" });
-		const descBlob = new Blob([descText], { type: "text/plain" });
+		const UploadApplogpath = `${userName}.txt`;
+		const path = `${IssueReportDescription}.txt`;
+
+		const getFile = {
+			uri: UploadApplogpath,
+			name: `${userName}.txt`,
+			type: "text/plain",
+		};
+		const issueFile = {
+			uri: path,
+			name: `${IssueReportDescription}.txt`,
+			type: "text/plain",
+		};
+		const uploadBegin = (response) => {
+			const jobId = response.jobId;
+		};
+		const uploadProgress = (response) => {
+			const percentage = Math.floor(
+				(response.totalBytesSent / response.totalBytesExpectedToSend) * 100,
+			);
+			setUploadPct(percentage);
+		};
+
+		const files = [];
+		const applogText = logs?.length ? logs.join("\n") : "\n";
+		files.push({
+			name: "applog_file",
+			filename: `${userName}.txt`,
+			file: new Blob([applogText], { type: getFile.type }),
+			filetype: getFile.type,
+		});
+		files.push({
+			name: "description_file",
+			filename: `${IssueReportDescription}.txt`,
+			file: new Blob([descText], { type: issueFile.type }),
+			filetype: issueFile.type,
+		});
+
+		images.forEach((imageSource) => {
+			files.push({
+				name: "images",
+				filename: imageSource.name,
+				file: imageSource,
+				filetype: imageSource.type || "image/jpeg",
+			});
+		});
+
+		const metadata = {
+			product_Type: APP_NAME,
+			UserName: userName,
+			UserEmail: values.EmailId,
+		};
 
 		const formData = new FormData();
-		formData.append("product_Type", APP_NAME);
-		formData.append("UserName", userName);
-		formData.append("UserEmail", values.EmailId);
-		formData.append("applog_file", applogBlob, `${userName}.txt`);
-		formData.append("description_file", descBlob, `${IssueReportDescription}.txt`);
-		images.forEach((file) => {
-			formData.append("images", file, file.name);
+		Object.entries(metadata).forEach(([key, value]) => {
+			formData.append(key, value);
+		});
+		files.forEach((fileEntry) => {
+			if (fileEntry.file instanceof Blob) {
+				formData.append(fileEntry.name, fileEntry.file, fileEntry.filename);
+			} else {
+				formData.append(fileEntry.name, fileEntry.file, fileEntry.filename);
+			}
 		});
 
 		try {
 			await new Promise((resolve, reject) => {
 				const xhr = new XMLHttpRequest();
+				console.error("Upload URL:", JSON.stringify(APP_CONFIG.APP_LOG_URL));
 				xhr.open("POST", APP_CONFIG.APP_LOG_URL);
 				xhr.setRequestHeader("Accept", "application/json");
+				uploadBegin({ jobId: 0 });
+				xhr.timeout = 30000;
+
 				xhr.upload.onprogress = (ev) => {
 					if (ev.lengthComputable) {
-						setUploadPct(Math.min(100, Math.round((ev.loaded / ev.total) * 100)));
+						uploadProgress({ totalBytesSent: ev.loaded, totalBytesExpectedToSend: ev.total });
 					}
 				};
+
 				xhr.onload = () => {
 					if (xhr.status >= 200 && xhr.status < 300) resolve();
-					else reject(new Error(`Upload failed (${xhr.status})`));
+					else {
+						const body = xhr.responseText ? ` - ${xhr.responseText.slice(0, 300)}` : "";
+						reject(new Error(`Upload failed (${xhr.status})${body}`));
+					}
 				};
-				xhr.onerror = () => reject(new Error("Network error"));
+				xhr.onerror = () => {
+					reject(new Error(`Network error while uploading to ${APP_CONFIG.APP_LOG_URL}`));
+				};
+				xhr.ontimeout = () => {
+					reject(new Error(`Upload timeout after ${xhr.timeout}ms`));
+				};
+				xhr.onabort = () => {
+					reject(new Error("Upload aborted"));
+				};
 				xhr.send(formData);
 			});
 			setCompleted(true);

@@ -38,12 +38,12 @@ import {
 	elementProps,
 	capitalizeFirstLetter,
 	DialogService,
+	useUserSetting,
 } from "@packages/shared";
 import {
 	toastShow,
 	toastShowONOFF,
 } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { AuthContext } from "../Store/context";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import FastImage from "react-native-fast-image";
 
@@ -60,11 +60,11 @@ import { MOBILE_SCREEN_PADDING } from "../utils/Utils";
 const ProfileScreen = ({ navigation }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
+	const { handleLogoutConfirm } = useUserSetting();
 	const [showAlert, setShowAlert] = useState(false);
 	const [isModalVisible, setModalVisible] = useState(false);
 	const [profileEdit, setProfileEdit] = useState(false);
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
-	const { signOut } = React.useContext(AuthContext);
 	const [showFullImage, setShowFullImage] = useState(false);
 	const reducerDispatch = useDispatch();
 	const { theme } = useTheme();
@@ -95,10 +95,7 @@ const ProfileScreen = ({ navigation }) => {
 						but2Func: async () => {},
 					});
 				} else {
-					signOut();
-					reducerDispatch(clearProfileInfo());
-
-					reducerDispatch(removeUserToken());
+					handleLogoutConfirm();
 				}
 			}
 		} catch (error) {

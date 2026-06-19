@@ -54,6 +54,7 @@ import {
 	DialogService,
 	socketio_room_Join,
 	queryMetricsData,
+	setDimmerUpdateFromMe,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import {
@@ -639,15 +640,15 @@ export default function SwitchInfoScreen() {
 
 	useEffect(() => {
 		const run = async () => {
-			await fetchData();
-
-			if (productId == "6") {
-				const { frame } = await queryTemperature();
-				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 47);
+			if (!productId || !connectivity) return;
+			fetchData();
+			if (productId == "6" || productId == "1") {
+				const { frame, trancact } = await queryTemperature();
+				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 47, trancact);
 			}
 		};
 		run();
-	}, []);
+	}, [deviceData?.product_id, serial_no, connectivity]);
 
 	useEffect(() => {
 		let is_mount = true;
@@ -769,6 +770,7 @@ export default function SwitchInfoScreen() {
 				app_id: appid,
 				percent_type: selectedSwitch?.switch_type === LIGHT_DIMMER ? 0 : 1,
 			};
+			setDimmerUpdateFromMe(true);
 			setDimmerLevel(data).then(({ frame, trancact }) => {
 				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 80, trancact, data);
 			});
@@ -786,6 +788,7 @@ export default function SwitchInfoScreen() {
 					app_id: appid,
 					percent_type: selectedSwitch?.switch_type === LIGHT_DIMMER ? 0 : 1,
 				};
+				setDimmerUpdateFromMe(true);
 				const { frame, trancact } = await setDimmerLevel(data);
 				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 80, trancact, data);
 			}

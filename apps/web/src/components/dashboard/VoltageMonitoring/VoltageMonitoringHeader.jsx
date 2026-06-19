@@ -57,7 +57,7 @@ export default function VoltageMonitoringHeader({ theme, activeTab, setActiveTab
 						gap: 2,
 						padding: 3,
 						borderRadius: 999,
-						backgroundColor: theme.colors.cardPassive,
+						backgroundColor: theme.colors.card2,
 						border: `1px solid ${theme.colors.divider1}`,
 						flexShrink: 0,
 					}}
