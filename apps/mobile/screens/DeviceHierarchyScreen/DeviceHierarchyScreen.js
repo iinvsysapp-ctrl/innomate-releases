@@ -32,8 +32,6 @@ import {
 	SearchIcon,
 	setPanelInfo,
 	updateMultipleDeviceSettings,
-	useNetworkFetch,
-	NetworkErrorScreen,
 	elementProps,
 	setAllDevicesList,
 	setSwitchesDetails_Temp,

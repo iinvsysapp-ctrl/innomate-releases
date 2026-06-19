@@ -66,6 +66,7 @@ const Setting_Screen = ({ navigation }) => {
 	const [themePreference, setThemePreference] = useState("auto");
 	const { theme, mode, setMode } = useTheme();
 	const [error, setError] = useState(null);
+	const [loader, setLoader] = useState(false);
 
 	const normalizeThemePreference = (value) => {
 		if (value == "light" || value == "dark" || value == "auto") return value;
