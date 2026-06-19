@@ -29,7 +29,6 @@ import TextInputComponent from "../../components/textinput_component";
 import { securityQuestionSchema } from "../../config/validator";
 import ButtonComponent from "../../components/btn_Component";
 import { SUB_URL, USERTOKEN } from "../../constants";
-import { AuthContext } from "../../Store/context";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import Icon from "react-native-vector-icons/Feather";
 import { CHANGE_PASSWORD_VALIDATION } from "../Config/Config";
@@ -47,7 +46,6 @@ import { AUTH_SUB_URL, passwordValidationSchema } from "@repo/auth";
 
 const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 	const { theme } = useTheme();
-	const { changeBearerToken } = React.useContext(AuthContext);
 	const [popUpMangement, setPopUpMangement] = useState(0);
 	const user_id = useSelector((state) => state.user_state?.user_id);
 
@@ -172,7 +170,6 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 				setActionLocked(true);
 				await storage.setItem(USERTOKEN, response.data?.token);
 				dispatch(setUserToken(response.data?.token));
-				await changeBearerToken(response.data?.token);
 				toastShow("Password changed successfully");
 				handleModalClose();
 			}

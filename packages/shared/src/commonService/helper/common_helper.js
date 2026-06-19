@@ -14,11 +14,13 @@ import {
 import { DialogService } from "../commonDialogService";
 import {
 	getAllDeviceList,
+	getDimmerUpdateFromMe,
 	getFactoryDefault,
 	getScreenInitalize,
 	getSettingsInfo,
 	getSwitchesDetails_Temp,
 	setAllDevicesList,
+	setDimmerUpdateFromMe,
 	setSwitchesDetails_Temp,
 	setTempPanel_Info,
 	setThermoSettingsPayload,
@@ -262,6 +264,7 @@ const dimerControlUpdateFromDevice = (data) => {
 	let index = associative_devices?.findIndex(
 		(asso_device) => asso_device?.serial_no == data?.serial_no,
 	);
+	if (index == -1) return;
 	const serialNo = data?.serial_no;
 	const relayId = String(data?.rly_id);
 	const deviceDetails_editedData = {
@@ -273,8 +276,8 @@ const dimerControlUpdateFromDevice = (data) => {
 		relayId: relayId,
 		settings: { ...deviceDetails_editedData },
 	};
-
-	if (associative_devices[index]?.app_id != data?.app_id) {
+	let dimmerUpdateFromMe = getDimmerUpdateFromMe();
+	if (!dimmerUpdateFromMe) {
 		store.dispatch(updateDeviceSettings(updateData));
 	}
 	if (data?.qry_not == 0) {
@@ -288,6 +291,7 @@ const dimerControlUpdateFromDevice = (data) => {
 			},
 		});
 	}
+	setDimmerUpdateFromMe(false);
 };
 
 /**

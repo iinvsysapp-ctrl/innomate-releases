@@ -492,8 +492,8 @@ let socketInformation;
 let allowToListen = false;
 let serial_no_Local;
 
-const socketioIntialize_Func = () => {
-	const userid = getUserDetails()?.user_id || storage.getItem("user_id");
+const socketioIntialize_Func = async () => {
+	const userid = getUserDetails()?.user_id || (await storage.getItem("user_id"));
 	const uuidString = generateUUID();
 	const user_id = userid || "";
 	const socketConnectionUrl = APP_CONFIG.SOCKET_IO_FALSE;
@@ -504,7 +504,7 @@ const socketioIntialize_Func = () => {
 		transports: ["websocket"],
 		extraHeaders: {
 			"X-Request-Id": uuidString,
-			userId: user_id,
+			...(user_id && { userId: user_id }),
 		},
 		rejectUnauthorized: false,
 		secure: true,
@@ -513,7 +513,6 @@ const socketioIntialize_Func = () => {
 	socketInformation = socket;
 	socketInformation["X-Request-Id"] = uuidString;
 
-	setSocketInfo(socket?.id);
 	socketioListener(socketInformation);
 };
 

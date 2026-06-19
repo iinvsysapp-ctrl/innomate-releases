@@ -64,8 +64,6 @@ const MetricsCard = ({
 			value: connection
 				? periodic_values?.room_temp != null
 					? `${periodic_values.room_temp}°C`
-					: periodic_values?.temp != null
-					? `${periodic_values.temp}°C`
 					: "--°C"
 				: "--°C",
 		},

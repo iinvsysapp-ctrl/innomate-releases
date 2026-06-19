@@ -20,12 +20,8 @@ import Lock_SVG from "../assets/Svg/lock_svg";
 import { resetPasswordSchema } from "../config/validator";
 import { SUB_URL, USERTOKEN } from "../constants";
 import { useContext, useEffect, useState } from "react";
-import { AuthContext } from "../Store/context";
 import messaging from "@react-native-firebase/messaging";
-import {
-	apiService, log, setUserId, storage,
-	elementProps
-} from "@packages/shared";
+import { apiService, log, setUserId, storage, elementProps } from "@packages/shared";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTheme } from "@innomate/theme";
 
@@ -34,7 +30,6 @@ const Reset_Password = ({ navigation, route }) => {
 	const dispatch = useDispatch();
 	const { user_id } = route.params?.value;
 	const [loader, setLoader] = useState(false);
-	const { signIn } = useContext(AuthContext);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 	const { theme } = useTheme();

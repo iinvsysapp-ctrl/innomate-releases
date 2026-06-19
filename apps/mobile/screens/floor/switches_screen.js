@@ -90,6 +90,7 @@ import {
 	Bin_Download_Msg_Handler,
 	updated_firm_status_handler,
 } from "../../Application_Configuration_Modules/OTA/binFileDownload";
+import { getImage } from "../../helper/imageStorage";
 
 const Switches_Screen = (props) => {
 	const navigation = useNavigation();
@@ -120,6 +121,8 @@ const Switches_Screen = (props) => {
 	);
 	const user_id = useSelector((state) => state.user_state.user_id);
 	const [imageData, setImageData] = useState({});
+	const [localUri, setLocalUri] = useState(null);
+
 	const deviceName = panelInfo?.name ?? listOfSwitch[0]?.name;
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
@@ -342,6 +345,15 @@ const Switches_Screen = (props) => {
 		};
 	}, []);
 
+	useEffect(() => {
+		if (!imageData?.location_id) return;
+		console.error("mageData?._id in the switch screen ", JSON.stringify(imageData));
+		getImage(imageData.location_id).then((res) => {
+			console.error("Response from local image storage ==>", JSON.stringify(res));
+			if (res.success) setLocalUri(res.uri);
+		});
+	}, [imageData?.location_id]);
+
 	const removeFunc = async () => {
 		navigation.pop(2);
 		// const filteredList = listOfDevices.filter((item) => item?.serial_no !== data);
@@ -514,18 +526,29 @@ const Switches_Screen = (props) => {
 	});
 
 	const renderHeader = () => {
+		const serverUri = imageData?.catagory_image
+			? `${BASEURL}users/v2/download-room-images?user_id=${
+					userState?.shareScreen?.isSharedScreen
+						? userState?.shareScreen?.user_id
+						: userState?.user_id
+			  }&file_name=${encodeURIComponent(imageData.catagory_image)}`
+			: null;
+
+		const imageUri = localUri ?? serverUri;
+		if (!imageUri) return null;
 		return (
 			<>
 				{imageData?.catagory_image && (
 					<ImageBackground
 						{...elementProps("RoomImageBackground")}
-						source={{
-							uri: `${BASEURL}users/v2/download-room-images?user_id=${
-								userState?.shareScreen?.isSharedScreen
-									? userState?.shareScreen?.user_id
-									: userState?.user_id
-							}&file_name=${encodeURIComponent(imageData?.catagory_image)}`,
-						}}
+						source={{ uri: imageUri }}
+						// source={{
+						// 	uri: `${BASEURL}users/v2/download-room-images?user_id=${
+						// 		userState?.shareScreen?.isSharedScreen
+						// 			? userState?.shareScreen?.user_id
+						// 			: userState?.user_id
+						// 	}&file_name=${encodeURIComponent(imageData?.catagory_image)}`,
+						// }}
 						style={styles.background}
 					>
 						{/* Bottom fade gradient - blends image to background */}

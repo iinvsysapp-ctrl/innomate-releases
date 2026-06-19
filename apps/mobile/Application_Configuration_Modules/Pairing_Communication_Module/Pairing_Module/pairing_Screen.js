@@ -94,9 +94,9 @@ import {
 	setRouterIp,
 	setSecurity_context,
 	device_config_availbilty,
+	log,
 	elementProps,
 	DialogService,
-	log,
 } from "@packages/shared";
 import {
 	APP_NAME,
@@ -140,6 +140,7 @@ import { connect } from "react-redux";
 import { FONT_FAMILY_REGULAR } from "../../common_constants";
 import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";
 import { hasEmoji } from "../../Utility_Layer/helperFunction";
+import { setNewDeviceData } from "../../Utility_Layer/home_helper";
 
 class AddNewDevice extends React.Component {
 	// cosole.
@@ -1317,6 +1318,7 @@ class AddNewDevice extends React.Component {
 				await this.delay(3000);
 			}
 			await setDevice(data);
+			// await setNewDeviceData(data);
 			this.proceedWIFIPairing(CLEAN_UP);
 			// this.setState({ Isalert: true });
 

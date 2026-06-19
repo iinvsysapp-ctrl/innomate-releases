@@ -23,6 +23,7 @@ import {
 	apiService,
 	setProfileInfo,
 	setSettingsData,
+	removeDeviceSettings,
 	setUserId,
 	socketioIntialize_Func,
 	log,
@@ -47,6 +48,7 @@ import {
 	setUserToken,
 	storage,
 	elementProps,
+	DialogService,
 } from "@packages/shared";
 import ConnectionHandler from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
 import DeviceInfo from "react-native-device-info";
@@ -106,10 +108,10 @@ import SocketEventEmitter from "./InstantSocket/eventEmitterStore";
 import { navigationRef, tryPendingNavigation } from "./components/navigationService";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { RootSiblingParent } from "react-native-root-siblings";
-import DialogService from "./Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 // import { createAppSocket } from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/socketIo/socketio";
 import { useTheme } from "@innomate/theme";
 // import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
+// import { getConnectionStatus, subscribeToNetworkChanges } from "./helper/NetworkStatus";
 // import * as Sentry from "@sentry/react-native";
 
 // Sentry.init({
@@ -193,26 +195,22 @@ const App = () => {
 	}, []);
 
 	const initialFetch = async () => {
-		try {
-			const isFirstTime = await storage.getItem("onboarding");
-			const deviceInfo = DeviceInfo.isTablet();
-			reducerDispatch(setIsTablet(deviceInfo));
-			let getSharedData = (await storage.getItem("SCREEN_SHARED")) || {};
-			let token = await storage.getItem(USERTOKEN);
-			let user_id = await storage.getItem(USERID);
-			// let status = await getAsyncStorage(ON_BOARDING);
-			reducerDispatch(setShareScreen(getSharedData));
-			reducerDispatch(setUserToken(token));
-			reducerDispatch(setUserId(user_id));
-			reducerDispatch(setIsOnboarding(isFirstTime));
+		const isFirstTime = await storage.getItem("onboarding");
+		const deviceInfo = DeviceInfo.isTablet();
+		reducerDispatch(setIsTablet(deviceInfo));
+		let getSharedData = (await storage.getItem("SCREEN_SHARED")) || {};
+		let token = await storage.getItem(USERTOKEN);
+		let user_id = await storage.getItem(USERID);
+		// let status = await getAsyncStorage(ON_BOARDING);
+		reducerDispatch(setShareScreen(getSharedData));
+		reducerDispatch(setUserToken(token));
+		reducerDispatch(setUserId(user_id));
+		reducerDispatch(setIsOnboarding(isFirstTime));
 
-			storage.setItem("app", "innomate");
-			storage.getItem("app").then((value) => {
-				// console.warn("storage value", value);
-			});
-		} catch (error) {
-			log.err("initialFetch", error);
-		}
+		// storage.setItem("app", "innomate");
+		// storage.getItem("app").then((value) => {
+		// 	// console.warn("storage value", value);
+		// });
 	};
 	//
 
@@ -224,45 +222,45 @@ const App = () => {
 	};
 
 	const context = React.useMemo(() => ({
-		signOut: async (associative_devices) => {
-			// demolishConnection(associative_devices);
-			await ConnectionHandler.demolishConnection();
-			try {
-				if (loginState.userToken != "") {
-					removeAsyncStorage([
-						"userToken",
-						"userDetails",
-						"userinfo",
-						"offlinebuffer_api",
-						"OTA_Resume_status",
-						"LatestBuildNumber",
-						"Notifications",
-						"maintenance_event",
-						"GeyzerSocketData",
-						"GeyzerWaterData",
-						"ScheduleConfig",
-						"Scheduler_last_synced",
-					]);
-					reducerDispatch(resetDeviceLoader());
-					setoffline_buffer_api(null);
-					await setGeyserSocketTemp(null);
-				} else {
-					removeAsyncStorage(["userToken"]);
-				}
-			} catch (e) {
-				log.err("SIGNOUT", e);
-			}
-			await storage.removeItem("appTheme");
-			dispatch({ type: "LOGOUT" });
-		},
-		setOnOFFStatus: async (status) => {
-			dispatch({ type: "SETONOFF", setOnOFF: status });
-		},
-		setDeviceStatus: async (status) => {
-			dispatch({ type: "DEVICESTATUS", deviceStatus: status });
-		},
+		// signOut: async (associative_devices) => {
+		// 	// demolishConnection(associative_devices);
+		// 	await ConnectionHandler.demolishConnection();
+		// 	try {
+		// 		if (loginState.userToken != "") {
+		// 			removeAsyncStorage([
+		// 				"userToken",
+		// 				"userDetails",
+		// 				"userinfo",
+		// 				"offlinebuffer_api",
+		// 				"OTA_Resume_status",
+		// 				"LatestBuildNumber",
+		// 				"Notifications",
+		// 				"maintenance_event",
+		// 				"GeyzerSocketData",
+		// 				"GeyzerWaterData",
+		// 				"ScheduleConfig",
+		// 				"Scheduler_last_synced",
+		// 			]);
+		// 			reducerDispatch(resetDeviceLoader());
+		// 			setoffline_buffer_api(null);
+		// 			await setGeyserSocketTemp(null);
+		// 		} else {
+		// 			removeAsyncStorage(["userToken"]);
+		// 		}
+		// 	} catch (e) {
+		// 		saveConsole("signOut cache ==>", e);
+		// 	}
+		// 	await storage.removeItem("appTheme");
+		// 	dispatch({ type: "LOGOUT" });
+		// },
+		// setOnOFFStatus: async (status) => {
+		// 	dispatch({ type: "SETONOFF", setOnOFF: status });
+		// },
+		// setDeviceStatus: async (status) => {
+		// 	dispatch({ type: "DEVICESTATUS", deviceStatus: status });
+		// },
 		setDevice: async (data) => {
-			log.sys("SETDEVICE", data);
+			log.sys("setDevice ", data);
 			var details = getAllDeviceList();
 			var test = await details?.findIndex(
 				(asso_device) => asso_device?.serial_no == data?.serial_no,
@@ -373,33 +371,35 @@ const App = () => {
 			// 	// await ConnectionHandler.establishCommunication(details);
 			// }
 		},
-		changeBearerToken: async (user_id) => {
-			dispatch({
-				type: "BEARER_TOKEN",
-				token: user_id,
-			});
-		},
+		// changeBearerToken: async (user_id) => {
+		// 	dispatch({
+		// 		type: "BEARER_TOKEN",
+		// 		token: user_id,
+		// 	});
+		// },
 
-		signIn: async (userDetailsResp, user_id) => {
-			const { user_Details, associative_devices } = await login_Handler(userDetailsResp, user_id);
-			log.sys("Signin details, user_Details, associative_devices", {
-				user_Details,
-				associative_devices,
-			});
-			setUser(userDetailsResp.user_id);
-			setUserDetails(user_Details);
-			dispatch({
-				type: "LOGIN",
-				details: user_Details,
-				token: user_id,
-				associative_devices: associative_devices,
-			});
-		},
+		// signIn: async (userDetailsResp, user_id) => {
+		// 	const { user_Details, associative_devices } = await login_Handler(userDetailsResp, user_id);
+		// 	saveConsole(
+		// 		"Sign details after modification, user_Details, associative_devices",
+		// 		user_Details,
+		// 		associative_devices,
+		// 	);
+		// 	setUser(userDetailsResp.user_id);
+		// 	setUserDetails(user_Details);
+		// 	dispatch({
+		// 		type: "LOGIN",
+		// 		details: user_Details,
+		// 		token: user_id,
+		// 		associative_devices: associative_devices,
+		// 	});
+		// },
 
 		removeDevice: async (data, alldevice, module_number = "", removeDeviceAPI = true) => {
 			try {
-				log.sys("removeDevice", data);
+				log.sys("removeDevice", safeStringify(data));
 				var associative_devices = getAllDeviceList();
+				log.sys("ASSOCIATIVE DEVICES CONTEXT", safeStringify(associative_devices));
 				var index = associative_devices?.findIndex(
 					(asso_device) => asso_device.serial_no == data.serial_no,
 				);
@@ -418,7 +418,7 @@ const App = () => {
 				// console.log("RemoveDevice=====>",data,alldevice);
 
 				store.dispatch(removeConnection(data.serial_no));
-				store.dispatch(setSettingsData({}));
+				store.dispatch(removeDeviceSettings(data.serial_no));
 
 				try {
 					setAllDevicesList([...associative_devices], "app2");
@@ -565,49 +565,44 @@ const App = () => {
 			dispatch({ type: "ALLDEVICESTATE", associative_devices: data });
 		},
 
-		languageUpdate: async (data, module_number) => {
-			log.sys("languageUpdate", data);
-			Globalstrings.setLanguage(data);
-			Globalstrings.setLanguage(data);
-			dispatch({ type: "LANGUAGE", language: data });
-		},
+		// languageUpdate: async (data, module_number) => {
+		// 	saveConsole(
+		// 		LOG_TYPE[0],
+		// 		CONSOLE_MODE[6],
+		// 		module_number,
+		// 		`Data: languageUpdate ${JSON.stringify(data)} `,
+		// 	);
+		// 	Globalstrings.setLanguage(data);
+		// 	Globalstrings.setLanguage(data);
+		// 	dispatch({ type: "LANGUAGE", language: data });
+		// },
 
-		userDetailUpdate: async (userDetails, source, module_number) => {
-			log.sys("received in userDetailUpdate ` + `source", {
-				userDetails: JSON.stringify(userDetails),
-				source: JSON.stringify(source),
-			});
-			//  saveConsole("USERDETAILS update data ==> ", userDetails, source);
-			let updated_data = await ModifyUserDetailsFunc(userDetails, source, module_number);
-			log.sys("ModifyUserDetailsFunc", updated_data);
-			//  saveConsole("userDetailUpdate ==================>", updated_data);
-			setUserDetails(updated_data);
-			await setAsyncStorage(
-				["userDetails"],
-				[updated_data],
-				"userDetailUpdate App.js",
-				module_number,
-			);
-			dispatch({ type: "USERDETAILS", details: updated_data });
-		},
-
-		/**
-//   Smart panel Associative device update
-//    */
-		// 		Context_Socket_Establiment: async (associative_devices = [], All_Devices = []) => {
-		// 			try {
-		// 				setAllDevicesList([...All_Devices]);
-		// 				locationPermission();
-		// 				ConnectionHandler.establishCommunication(associative_devices);
-		// 			} catch (e) {
-		// 				saveConsole("app.js error in useeffect line no 567 ==> ", e);
-		// 			}
-		// 			dispatch({
-		// 				type: "ALLDEVICESTATE",
-		// 				associative_devices: All_Devices,
-		// 			});
-		// 		},
-		// 	}));
+		// userDetailUpdate: async (userDetails, source, module_number) => {
+		// 	saveConsole(
+		// 		LOG_TYPE[0],
+		// 		CONSOLE_MODE[1],
+		// 		module_number,
+		// 		`Data: received in userDetailUpdate ${JSON.stringify(userDetails)} ` +
+		// 			`source ${JSON.stringify(source)} `,
+		// 	);
+		// 	//  saveConsole("USERDETAILS update data ==> ", userDetails, source);
+		// 	let updated_data = await ModifyUserDetailsFunc(userDetails, source, module_number);
+		// 	saveConsole(
+		// 		LOG_TYPE[0],
+		// 		CONSOLE_MODE[6],
+		// 		module_number,
+		// 		`Data: ModifyUserDetailsFunc ${JSON.stringify(updated_data)} `,
+		// 	);
+		// 	//  saveConsole("userDetailUpdate ==================>", updated_data);
+		// 	setUserDetails(updated_data);
+		// 	await setAsyncStorage(
+		// 		["userDetails"],
+		// 		[updated_data],
+		// 		"userDetailUpdate App.js",
+		// 		module_number,
+		// 	);
+		// 	dispatch({ type: "USERDETAILS", details: updated_data });
+		// },
 
 		//Smart panel Associative device update
 
@@ -618,7 +613,7 @@ const App = () => {
 				locationPermission();
 				ConnectionHandler.establishCommunication(associative_devices, false);
 			} catch (e) {
-				log.err("CONTEXT SOCKET ESTABLISHMENT", e);
+				log.err("Context_Socket_Establiment", e);
 			}
 			dispatch({
 				type: "ALLDEVICESTATE",
@@ -683,29 +678,7 @@ const App = () => {
 		return () => unsubscribe();
 	}, []);
 
-	// const url_config = () => {
-	// 	const config = {
-	// 		env: "PRODUCTION",
-	// 		VITE_STAGE_CORE_API_URL: "https://ftp.iinvsys.com:55576/core1/spl/",
-	// 		VITE_STAGE_ANALYTICS_API_URL: "https://ftp.iinvsys.com:55576/analytical1/spl/",
-	// 		VITE_STAGE_SERVER_PROVISIONING: "wss://ftp.iinvsys.com:55568",
-	// 		VITE_STAGE_SOCKET_IO_ADDRESS_FALSE: "https://ftp.iinvsys.com:55576/false",
-	// 		VITE_STAGE_SOCKET_IO_ADDRESS_TRUE: "https://ftp.iinvsys.com:55576/true",
-	// 		VITE_STAGE_CORE_API_URL_COMMON: "https://ftp.iinvsys.com:55576/core1/",
-	// 		VITE_STAGE_CORE_LOG_URL: "http://ftp.iinvsys.com:55571/applogs/upload_log",
-	// 		VITE_STAGE_CORE_MANUAL_URL: "http://ftp.iinvsys.com:55571/manual/download?file_name=",
-	// 		VITE_STAGE_FILE_ACCESS_SERVICE_URL: "http://ftp.iinvsys.com:55571/",
-	// 	};
-
-	// 	const encoded = encodeURIComponent(JSON.stringify(config));
-
-	// 	const link = `https://innomateweb-68a02.web.app/setup?config=${encoded}`;
-
-	// 	console.error("link:", link);
-	// };
-
 	useEffect(() => {
-		// url_config();
 		NotificationHandler();
 		// socketIntialize_Func();
 		// common socket initial module need to work
@@ -731,7 +704,7 @@ const App = () => {
 				]);
 				await AsyncStorage.removeItem("appTheme");
 			} catch (e) {
-				console.log("Multi-session termination cleanup error:", e);
+				log.err("Multi-session termination cleanup error:", e);
 			}
 			dispatch({ type: "LOGOUT" });
 			Alert.alert(
@@ -746,7 +719,7 @@ const App = () => {
 		const subscription = Appearance.addChangeListener(async ({ colorScheme }) => {
 			const token = await storage.getItem("userToken");
 			const currentTheme = await storage.getItem("appTheme");
-			console.log("Appearance changed, new color scheme 1:", colorScheme, token);
+			log.sys("Appearance changed, new color scheme 1:", colorScheme, token);
 
 			if (token) {
 				await appThemeSetFunc(currentTheme, token);
@@ -773,9 +746,8 @@ const App = () => {
 					await appThemeSetFunc(appTheme, token);
 				}
 
-				log.sys("APP_CONFIG", APP_CONFIG);
+				log.sys("Application URL config====>", APP_CONFIG);
 				userToken = await storage.getItem("userToken");
-				log.sys("Retrieved userToken", userToken);
 				lang = await getAsyncStorage("Language");
 
 				if (lang) {
@@ -785,14 +757,13 @@ const App = () => {
 					lang = "English";
 				}
 				if (userToken != null) {
-					userDetails = await storage.getItem("userDetails");
-					log.sys("Retrieved userDetails", userDetails);
+					userDetails = await getAsyncStorage("userDetails");
 					setUser(userDetails.user_id);
 				} else {
-					log.sys("userToken", userToken);
+					log.sys("userToken != null");
 				}
 			} catch (e) {
-				log.err("RETRIEVE TOKEN", e.message);
+				log.err("retrieve in Initial Fetch ", e);
 			}
 			setUserDetails(userDetails);
 			reducerDispatch(setUserToken(userToken));
@@ -832,6 +803,72 @@ const App = () => {
 			SocketEventEmitter.off("multi_session_termination", handleMultiSessionTermination);
 		};
 	}, []);
+
+	// Internet check validation
+
+	// useEffect(() => {
+	// 	// Subscribe first so the native callback registers (and FLAG_INCLUDE_LOCATION_INFO
+	// 	// fires onCapabilitiesChanged with un-redacted WifiInfo) before the one-shot query runs.
+	// 	const unsubscribe = subscribeToNetworkChanges((status) => {
+	// 		console.log(
+	// 			"=== [NetworkStatus] Changed ===\n" +
+	// 				"  isWifiConnected       : " +
+	// 				status.isWifiConnected +
+	// 				"\n" +
+	// 				"  isInternetConnected   : " +
+	// 				status.isInternetConnected +
+	// 				"\n" +
+	// 				"  isWifiWithInternet    : " +
+	// 				status.isWifiWithInternet +
+	// 				"\n" +
+	// 				"  connectionType        : " +
+	// 				status.connectionType +
+	// 				"\n" +
+	// 				"  wifiSSID              : " +
+	// 				(status.wifiSSID ?? "null") +
+	// 				"\n" +
+	// 				"  locationPermission    : " +
+	// 				status.locationPermission +
+	// 				"\n" +
+	// 				"  locationServiceEnabled: " +
+	// 				status.locationServiceEnabled,
+	// 		);
+	// 		//  setNetworkStatus(status);
+	// 	});
+
+	// 	setTimeout(() => {
+	// 		getConnectionStatus()
+	// 			.then((status) => {
+	// 				console.log(
+	// 					"=== [NetworkStatus] Initial ===\n" +
+	// 						"  isWifiConnected       : " +
+	// 						status.isWifiConnected +
+	// 						"\n" +
+	// 						"  isInternetConnected   : " +
+	// 						status.isInternetConnected +
+	// 						"\n" +
+	// 						"  isWifiWithInternet    : " +
+	// 						status.isWifiWithInternet +
+	// 						"\n" +
+	// 						"  connectionType        : " +
+	// 						status.connectionType +
+	// 						"\n" +
+	// 						"  wifiSSID              : " +
+	// 						(status.wifiSSID ?? "null") +
+	// 						"\n" +
+	// 						"  locationPermission    : " +
+	// 						status.locationPermission +
+	// 						"\n" +
+	// 						"  locationServiceEnabled: " +
+	// 						status.locationServiceEnabled,
+	// 				);
+	// 				//  setNetworkStatus(status);
+	// 			})
+	// 			.catch((err) => console.log("[NetworkStatus] Error:", err));
+	// 	}, 500);
+
+	// 	return unsubscribe;
+	// }, []);
 
 	// if (loginState.isLoading) {
 	//  return <LoadingScreen width={width} height={height}></LoadingScreen>;

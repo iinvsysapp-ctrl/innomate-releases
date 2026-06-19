@@ -82,7 +82,7 @@ const SkeletonRow = ({ theme }) => (
 	<div
 		style={{
 			height: 88,
-			background: theme.colors.cardPassive,
+			background: theme.colors.card2,
 			borderRadius: 14,
 			animation: "ecPulse 1.4s ease-in-out infinite",
 		}}
@@ -223,7 +223,7 @@ const TariffCard = ({ item, theme }) => {
 						height: 28,
 						borderRadius: 8,
 						border: `1px solid ${theme.colors.divider1}`,
-						background: theme.colors.cardPassive,
+						background: theme.colors.card2,
 						display: "flex",
 						alignItems: "center",
 						justifyContent: "center",
@@ -437,7 +437,7 @@ const EnergyCostCard = ({ userId, onAddNew, refreshKey = 0 }) => {
 							height: 32,
 							borderRadius: 9,
 							border: `1px solid ${theme.colors.divider1}`,
-							background: theme.colors.cardPassive,
+							background: theme.colors.card2,
 							display: "flex",
 							alignItems: "center",
 							justifyContent: "center",
@@ -528,7 +528,7 @@ const EnergyCostCard = ({ userId, onAddNew, refreshKey = 0 }) => {
 						alignItems: "center",
 						gap: 10,
 						padding: "24px 16px",
-						background: theme.colors.cardPassive,
+						background: theme.colors.card2,
 						borderRadius: 14,
 						textAlign: "center",
 					}}

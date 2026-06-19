@@ -14,6 +14,9 @@ import {
 	Pressable,
 	Platform,
 	KeyboardAvoidingView,
+	Dimensions,
+	Animated,
+	TouchableWithoutFeedback,
 } from "react-native";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import {
@@ -27,6 +30,7 @@ import {
 } from "@packages/shared";
 import { useNavigation } from "@react-navigation/native";
 import PrimarySkeletonCard from "./PrimarySkeletonCard";
+import SectionLabel from "../hierarchyScreen/SectionLabel";
 import Svg, {
 	Ellipse,
 	Circle,
@@ -39,6 +43,9 @@ import Svg, {
 } from "react-native-svg";
 import { useSelector } from "react-redux";
 import { useCostConfig } from "@packages/shared/src/dashboard/src/hooks/useCostConfig";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+
+const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 // ─── Month name → number map ──────────────────────────────────────────────────
 const MONTH_TO_NUM = {
@@ -334,57 +341,83 @@ const GridIcon = ({ size = 16, color }) => (
 
 // ─── Savings Row — matches web SavingsRow.jsx exactly ────────────────────────
 const getSavingsTokens = (state, isDark) => {
-	if (state === "first") return {
-		bg:     isDark ? "rgba(201,163,95,0.08)" : "rgba(201,163,95,0.06)",
-		border: isDark ? "rgba(201,163,95,0.22)" : "rgba(201,163,95,0.2)",
-		month:  isDark ? "#E2C27D" : "#92620A",
-		amount: isDark ? "rgba(255,255,255,0.88)" : "#1C1208",
-		kwh:    isDark ? "rgba(226,194,125,0.55)" : "rgba(146,98,10,0.55)",
-		pillBg: isDark ? "rgba(201,163,95,0.15)" : "rgba(201,163,95,0.12)",
-		pillFg: isDark ? "#E2C27D" : "#92620A",
-		sub:    isDark ? "rgba(255,255,255,0.28)" : "rgba(146,98,10,0.45)",
-	};
-	if (state === "up") return {
-		bg:     isDark ? "rgba(16,185,129,0.08)" : "#F0FDF4",
-		border: isDark ? "rgba(16,185,129,0.22)" : "#BBF7D0",
-		month:  isDark ? "#6ee7b7" : "#047857",
-		amount: isDark ? "rgba(255,255,255,0.88)" : "#064e3b",
-		kwh:    isDark ? "rgba(110,231,183,0.6)" : "rgba(16,185,129,0.55)",
-		pillBg: isDark ? "rgba(16,185,129,0.15)" : "rgba(16,185,129,0.1)",
-		pillFg: isDark ? "#6ee7b7" : "#047857",
-		sub:    isDark ? "rgba(255,255,255,0.3)" : "rgba(16,185,129,0.5)",
-	};
+	if (state === "first")
+		return {
+			bg: isDark ? "rgba(201,163,95,0.08)" : "rgba(201,163,95,0.06)",
+			border: isDark ? "rgba(201,163,95,0.22)" : "rgba(201,163,95,0.2)",
+			month: isDark ? "#E2C27D" : "#92620A",
+			amount: isDark ? "rgba(255,255,255,0.88)" : "#1C1208",
+			kwh: isDark ? "rgba(226,194,125,0.55)" : "rgba(146,98,10,0.55)",
+			pillBg: isDark ? "rgba(201,163,95,0.15)" : "rgba(201,163,95,0.12)",
+			pillFg: isDark ? "#E2C27D" : "#92620A",
+			sub: isDark ? "rgba(255,255,255,0.28)" : "rgba(146,98,10,0.45)",
+		};
+	if (state === "up")
+		return {
+			bg: isDark ? "rgba(16,185,129,0.08)" : "#F0FDF4",
+			border: isDark ? "rgba(16,185,129,0.22)" : "#BBF7D0",
+			month: isDark ? "#6ee7b7" : "#047857",
+			amount: isDark ? "rgba(255,255,255,0.88)" : "#064e3b",
+			kwh: isDark ? "rgba(110,231,183,0.6)" : "rgba(16,185,129,0.55)",
+			pillBg: isDark ? "rgba(16,185,129,0.15)" : "rgba(16,185,129,0.1)",
+			pillFg: isDark ? "#6ee7b7" : "#047857",
+			sub: isDark ? "rgba(255,255,255,0.3)" : "rgba(16,185,129,0.5)",
+		};
 	return {
-		bg:     isDark ? "rgba(239,68,68,0.08)" : "#FFF5F5",
+		bg: isDark ? "rgba(239,68,68,0.08)" : "#FFF5F5",
 		border: isDark ? "rgba(239,68,68,0.22)" : "#FECACA",
-		month:  isDark ? "#fca5a5" : "#991b1b",
+		month: isDark ? "#fca5a5" : "#991b1b",
 		amount: isDark ? "rgba(255,255,255,0.88)" : "#450a0a",
-		kwh:    isDark ? "rgba(252,165,165,0.6)" : "rgba(239,68,68,0.5)",
+		kwh: isDark ? "rgba(252,165,165,0.6)" : "rgba(239,68,68,0.5)",
 		pillBg: isDark ? "rgba(239,68,68,0.15)" : "rgba(239,68,68,0.08)",
 		pillFg: isDark ? "#fca5a5" : "#dc2626",
-		sub:    isDark ? "rgba(255,255,255,0.3)" : "rgba(239,68,68,0.45)",
+		sub: isDark ? "rgba(255,255,255,0.3)" : "rgba(239,68,68,0.45)",
 	};
 };
 
 // Inline TrendUp/Down for native (matching web icons visually)
 const TrendUpIconRow = ({ color }) => (
 	<Svg width={10} height={10} viewBox="0 0 24 24" fill="none">
-		<Path d="M3 17L9 11L13 15L21 7" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-		<Path d="M15 7H21V13" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+		<Path
+			d="M3 17L9 11L13 15L21 7"
+			stroke={color}
+			strokeWidth="2.2"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		/>
+		<Path
+			d="M15 7H21V13"
+			stroke={color}
+			strokeWidth="2.2"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		/>
 	</Svg>
 );
 const TrendDownIconRow = ({ color }) => (
 	<Svg width={10} height={10} viewBox="0 0 24 24" fill="none">
-		<Path d="M3 7L9 13L13 9L21 17" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-		<Path d="M15 17H21V11" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+		<Path
+			d="M3 7L9 13L13 9L21 17"
+			stroke={color}
+			strokeWidth="2.2"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		/>
+		<Path
+			d="M15 17H21V11"
+			stroke={color}
+			strokeWidth="2.2"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		/>
 	</Svg>
 );
 
 const SavingsRow = ({ item, theme }) => {
-	const isDark  = theme.mode === "dark";
+	const isDark = theme.mode === "dark";
 	const isFirst = item.isFirstMonth === true;
-	const state   = isFirst ? "first" : item.trendUp ? "up" : "down";
-	const t       = getSavingsTokens(state, isDark);
+	const state = isFirst ? "first" : item.trendUp ? "up" : "down";
+	const t = getSavingsTokens(state, isDark);
 
 	return (
 		<View style={[rowStyles.row, { backgroundColor: t.bg, borderColor: t.border }]}>
@@ -400,9 +433,11 @@ const SavingsRow = ({ item, theme }) => {
 					</View>
 				) : (
 					<View style={[rowStyles.pill, { backgroundColor: t.pillBg }]}>
-						{item.trendUp
-							? <TrendUpIconRow color={t.pillFg} />
-							: <TrendDownIconRow color={t.pillFg} />}
+						{item.trendUp ? (
+							<TrendUpIconRow color={t.pillFg} />
+						) : (
+							<TrendDownIconRow color={t.pillFg} />
+						)}
 						<Text style={[rowStyles.pillText, { color: t.pillFg }]}>{item.trend}</Text>
 					</View>
 				)}
@@ -412,9 +447,7 @@ const SavingsRow = ({ item, theme }) => {
 			<View style={rowStyles.amountRow}>
 				<View style={rowStyles.amountLeft}>
 					<Text style={[rowStyles.amount, { color: t.amount }]}>{item.amount}</Text>
-					{!!item.label && (
-						<Text style={[rowStyles.kwh, { color: t.kwh }]}>{item.label}</Text>
-					)}
+					{!!item.label && <Text style={[rowStyles.kwh, { color: t.kwh }]}>{item.label}</Text>}
 				</View>
 				{!isFirst && !!item.vs && (
 					<Text style={[rowStyles.vsText, { color: t.sub }]}>{item.vs}</Text>
@@ -458,8 +491,13 @@ const rowStyles = StyleSheet.create({
 		justifyContent: "space-between",
 	},
 	amountLeft: { flexDirection: "row", alignItems: "baseline", gap: wpFromPx(5) },
-	amount: { fontSize: rfFromPx(20), fontWeight: "900", letterSpacing: -0.5, lineHeight: rfFromPx(24) },
-	kwh:    { fontSize: rfFromPx(10), fontWeight: "500" },
+	amount: {
+		fontSize: rfFromPx(20),
+		fontWeight: "900",
+		letterSpacing: -0.5,
+		lineHeight: rfFromPx(24),
+	},
+	kwh: { fontSize: rfFromPx(10), fontWeight: "500" },
 	vsText: { fontSize: rfFromPx(9), fontWeight: "500" },
 });
 
@@ -660,7 +698,7 @@ const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey, onEditTariff })
 						modalStyles.iconBtn,
 						{
 							borderColor: theme.colors.divider1,
-							backgroundColor: theme.colors.cardPassive,
+							backgroundColor: theme.colors.card2,
 							opacity: loading ? 0.5 : 1,
 						},
 					]}
@@ -673,10 +711,7 @@ const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey, onEditTariff })
 			{loading && (
 				<View style={{ gap: hpFromPx(8), marginBottom: hpFromPx(14) }}>
 					{[1, 2].map((i) => (
-						<View
-							key={i}
-							style={[modalStyles.skeleton, { backgroundColor: theme.colors.cardPassive }]}
-						/>
+						<View key={i} style={[modalStyles.skeleton, { backgroundColor: theme.colors.card2 }]} />
 					))}
 				</View>
 			)}
@@ -691,7 +726,7 @@ const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey, onEditTariff })
 
 			{/* Empty */}
 			{!loading && !error && tariffs.length === 0 && (
-				<View style={[modalStyles.emptyTariff, { backgroundColor: theme.colors.cardPassive }]}>
+				<View style={[modalStyles.emptyTariff, { backgroundColor: theme.colors.card2 }]}>
 					<View style={[modalStyles.emptyIconWrap, { backgroundColor: "rgba(201,146,42,0.1)" }]}>
 						<BoltIcon size={18} color={theme.colors.primaryBrand} />
 					</View>
@@ -721,7 +756,7 @@ const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey, onEditTariff })
 								key={item._id}
 								style={[
 									modalStyles.tariffCard,
-									{ backgroundColor: theme.colors.cardPassive, borderColor: theme.colors.divider1 },
+									{ backgroundColor: theme.colors.card2, borderColor: theme.colors.divider1 },
 								]}
 							>
 								{/* Card header */}
@@ -873,7 +908,7 @@ const LevelPicker = ({ theme, levels, selected, onSelect }) => (
 							<View
 								style={[
 									modalStyles.levelNum,
-									{ backgroundColor: isSelected ? "rgba(201,146,42,0.16)" : theme.colors.cardPassive },
+									{ backgroundColor: isSelected ? "rgba(201,146,42,0.16)" : theme.colors.card2 },
 								]}
 							>
 								<Text
@@ -909,6 +944,50 @@ const LevelPicker = ({ theme, levels, selected, onSelect }) => (
 		</Text>
 	</View>
 );
+
+// ─── Tree-style node styles (match ManageHierarchy TreeNode) ─────────────────
+const treeStyles = StyleSheet.create({
+	row: {
+		flexDirection: "row",
+		alignItems: "center",
+		paddingHorizontal: 10,
+		paddingVertical: 10,
+		borderRadius: 36,
+		marginBottom: 2,
+	},
+	toggleBtn: {
+		width: 20,
+		height: 20,
+		alignItems: "center",
+		justifyContent: "center",
+		marginRight: 4,
+	},
+	avatar: {
+		width: 34,
+		height: 34,
+		borderRadius: 17,
+		alignItems: "center",
+		justifyContent: "center",
+		marginRight: 10,
+	},
+	avatarText: { fontSize: 11, fontWeight: "700" },
+	nameBlock: { flex: 1, minWidth: 0 },
+	name: { fontSize: 13, fontWeight: "600" },
+	type: { fontSize: 11, marginTop: 1, textTransform: "capitalize" },
+	childrenWrapper: {
+		marginLeft: 20,
+		borderLeftWidth: 1,
+		paddingLeft: 4,
+	},
+	checkCircle: {
+		width: 18,
+		height: 18,
+		borderRadius: 9,
+		alignItems: "center",
+		justifyContent: "center",
+		marginLeft: 6,
+	},
+});
 
 // ─── Hierarchy Picker ─────────────────────────────────────────────────────────
 const HierarchyPickerForLevel = ({ theme, targetLevel, selected, onSelect }) => {
@@ -1051,7 +1130,7 @@ const HierarchyPickerForLevel = ({ theme, targetLevel, selected, onSelect }) => 
 						key={i}
 						style={[
 							modalStyles.skeleton,
-							{ backgroundColor: theme.colors.cardPassive, height: hpFromPx(56) },
+							{ backgroundColor: theme.colors.card2, height: hpFromPx(56) },
 						]}
 					/>
 				))}
@@ -1059,63 +1138,86 @@ const HierarchyPickerForLevel = ({ theme, targetLevel, selected, onSelect }) => 
 		);
 	}
 
-	// Simple flat list node renderer (replaces TreeNode for RN)
+	// Tree-style node renderer — mirrors the ManageHierarchy TreeNode UI
+	// (arrow toggle, circular avatar with initials, name + type, children
+	// nested under a left-border rail with a SectionLabel).
 	const renderNode = (id, depth = 0) => {
 		const node = nodeMap.get(id);
 		if (!node) return null;
 		const isSelected = !isAllSelected && selected?.id === id;
-		const children = childMap[id] ?? [];
-		const hasChildren = (node.children_count ?? 0) > 0 || node.has_children;
+		const childIds = childMap[id] ?? [];
+		const isExpandable = (node.children_count ?? 0) > 0 || node.has_children;
+		const firstChildType = childIds.length > 0 ? nodeMap.get(childIds[0])?.type : null;
+
+		const initials = (node.name ?? "")
+			.split(" ")
+			.map((w) => w[0])
+			.join("")
+			.slice(0, 2)
+			.toUpperCase();
+
+		const rowBg = isSelected ? theme.colors.primaryActive : "transparent";
+		const avatarBg = isSelected ? theme.colors.primaryBrand : theme.colors.primaryHover;
+		const avatarTextColor = isSelected ? theme.colors.textButton : theme.colors.textSecondary;
+		const nameColor = isSelected ? theme.colors.primaryBrand : theme.colors.text;
+
 		return (
 			<View key={id}>
 				<TouchableOpacity
 					onPress={() => handleSelect(node)}
-					onLongPress={() => hasChildren && handleToggle(id)}
 					activeOpacity={0.8}
-					style={[
-						modalStyles.nodeRow,
-						{
-							marginLeft: wpFromPx(depth * 14),
-							borderColor: isSelected ? theme.colors.primaryBrand : theme.colors.divider1,
-							borderWidth: isSelected ? 1.5 : 1,
-							backgroundColor: isSelected ? "rgba(201,146,42,0.06)" : theme.colors.card1,
-						},
-					]}
+					style={[treeStyles.row, { backgroundColor: rowBg }]}
 				>
-					<View style={{ flex: 1 }}>
-						<Text style={[modalStyles.nodeName, { color: theme.colors.textPrimary }]}>
+					{/* Expand toggle */}
+					<TouchableOpacity
+						onPress={() => isExpandable && handleToggle(id)}
+						disabled={!isExpandable}
+						hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+						style={[treeStyles.toggleBtn, { opacity: isExpandable ? 1 : 0 }]}
+					>
+						{node.loading ? (
+							<ActivityIndicator size="small" color={theme.colors.primaryBrand} />
+						) : (
+							<ArrowIcon
+								direction={node.expanded ? "down" : "right"}
+								color={theme.colors.textSecondary}
+								height={10}
+							/>
+						)}
+					</TouchableOpacity>
+
+					{/* Avatar */}
+					<View style={[treeStyles.avatar, { backgroundColor: avatarBg }]}>
+						<Text style={[treeStyles.avatarText, { color: avatarTextColor }]}>{initials}</Text>
+					</View>
+
+					{/* Name + type */}
+					<View style={treeStyles.nameBlock}>
+						<Text numberOfLines={1} style={[treeStyles.name, { color: nameColor }]}>
 							{node.name}
 						</Text>
 						{!!node.type && (
-							<Text style={[modalStyles.nodeType, { color: theme.colors.textSecondary }]}>
+							<Text style={[treeStyles.type, { color: theme.colors.textSecondary }]}>
 								{node.type}
 							</Text>
 						)}
 					</View>
-					{hasChildren && (
-						<TouchableOpacity
-							onPress={() => handleToggle(id)}
-							hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-						>
-							{node.expanded ? (
-								<ChevronUpIcon size={12} color={theme.colors.textSecondary} />
-							) : (
-								<ChevronDownIcon size={12} color={theme.colors.textSecondary} />
-							)}
-						</TouchableOpacity>
-					)}
+
+					{/* Selected check */}
 					{isSelected && (
-						<View
-							style={[
-								modalStyles.checkCircle,
-								{ backgroundColor: theme.colors.primaryBrand, marginLeft: wpFromPx(6) },
-							]}
-						>
+						<View style={[treeStyles.checkCircle, { backgroundColor: theme.colors.primaryBrand }]}>
 							<CheckIcon size={10} color="#fff" />
 						</View>
 					)}
 				</TouchableOpacity>
-				{node.expanded && children.map((cid) => renderNode(cid, depth + 1))}
+
+				{/* Children */}
+				{isExpandable && node.expanded && (
+					<View style={[treeStyles.childrenWrapper, { borderLeftColor: theme.colors.divider1 }]}>
+						{firstChildType && <SectionLabel type={firstChildType} count={childIds.length} />}
+						{childIds.map((cid) => renderNode(cid, depth + 1))}
+					</View>
+				)}
 			</View>
 		);
 	};
@@ -1150,7 +1252,7 @@ const HierarchyPickerForLevel = ({ theme, targetLevel, selected, onSelect }) => 
 				<View
 					style={[
 						modalStyles.applyAllIcon,
-						{ backgroundColor: isAllSelected ? "rgba(201,146,42,0.18)" : theme.colors.cardPassive },
+						{ backgroundColor: isAllSelected ? "rgba(201,146,42,0.18)" : theme.colors.card2 },
 					]}
 				>
 					<GridIcon
@@ -1181,7 +1283,7 @@ const HierarchyPickerForLevel = ({ theme, targetLevel, selected, onSelect }) => 
 				<View style={[modalStyles.dividerLine, { backgroundColor: theme.colors.divider1 }]} />
 			</View>
 			{/* Nodes */}
-			<View style={{ gap: hpFromPx(6), opacity: isAllSelected ? 0.5 : 1 }}>
+			<View style={{ opacity: isAllSelected ? 0.5 : 1 }}>
 				{rootIds.map((id) => renderNode(id, 0))}
 			</View>
 		</View>
@@ -1245,16 +1347,16 @@ const TariffEditor = ({
 					<Text style={[editorStyles.fieldLabel, { color: theme.colors.textSecondary }]}>
 						BILL MONTH
 					</Text>
-					{/* RN doesn't have a month picker — use two dropdowns or a text input */}
+					{/* Read-only — bill month is derived, not user-editable */}
 					<TextInput
 						value={billMonth}
-						onChangeText={setBillMonth}
+						editable={false}
 						placeholder="YYYY-MM"
 						placeholderTextColor={theme.colors.textSecondary}
 						style={[
 							editorStyles.input,
 							{
-								backgroundColor: theme.colors.card1,
+								backgroundColor: theme.colors.card2,
 								borderColor: theme.colors.divider1,
 								color: theme.colors.textPrimary,
 							},
@@ -1336,7 +1438,7 @@ const TariffEditor = ({
 							style={[
 								editorStyles.slabInput,
 								{
-									backgroundColor: theme.colors.cardPassive,
+									backgroundColor: theme.colors.card2,
 									borderColor: theme.colors.divider1,
 									color: theme.colors.textPrimary,
 								},
@@ -1352,7 +1454,7 @@ const TariffEditor = ({
 							style={[
 								editorStyles.slabInput,
 								{
-									backgroundColor: theme.colors.cardPassive,
+									backgroundColor: theme.colors.card2,
 									borderColor: theme.colors.divider1,
 									color: theme.colors.textPrimary,
 								},
@@ -1369,7 +1471,7 @@ const TariffEditor = ({
 								editorStyles.slabInput,
 								editorStyles.rateInput,
 								{
-									backgroundColor: theme.colors.cardPassive,
+									backgroundColor: theme.colors.card2,
 									borderColor: theme.colors.divider1,
 									color: theme.colors.textPrimary,
 								},
@@ -1394,7 +1496,7 @@ const TariffEditor = ({
 				</Text>
 			</TouchableOpacity>
 
-			<View style={[editorStyles.hint, { backgroundColor: theme.colors.cardPassive }]}>
+			<View style={[editorStyles.hint, { backgroundColor: theme.colors.card2 }]}>
 				<BoltIcon size={14} color={theme.colors.primaryBrand} />
 				<Text style={[editorStyles.hintText, { color: theme.colors.textSecondary }]}>
 					Enter ranges from your latest bill — units 1–100 at ₹2.25, 101–200 at ₹4.50, etc.
@@ -1433,9 +1535,12 @@ const editorStyles = StyleSheet.create({
 	input: {
 		height: hpFromPx(36),
 		paddingHorizontal: wpFromPx(10),
+		paddingVertical: 0,
 		borderWidth: 1,
 		borderRadius: wpFromPx(8),
 		fontSize: rfFromPx(12),
+		textAlignVertical: "center",
+		includeFontPadding: false,
 	},
 	select: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
 	dropdown: {
@@ -1468,13 +1573,17 @@ const editorStyles = StyleSheet.create({
 	slabNumText: { fontSize: rfFromPx(10), fontWeight: "700" },
 	slabInput: {
 		flex: 1,
-		height: hpFromPx(30),
+		minWidth: 0,
+		height: hpFromPx(36),
 		paddingHorizontal: wpFromPx(8),
+		paddingVertical: 0,
 		borderWidth: 1,
 		borderRadius: wpFromPx(7),
 		fontSize: rfFromPx(12),
+		textAlignVertical: "center",
+		includeFontPadding: false,
 	},
-	rateInput: { maxWidth: wpFromPx(70) },
+	rateInput: { flex: 0, width: wpFromPx(64) },
 	slabSep: { fontSize: rfFromPx(11) },
 	removeBtn: {
 		width: wpFromPx(26),
@@ -1513,6 +1622,26 @@ const CostConfigSheet = ({ open, onClose, onSave, saving = false, saveError = nu
 	const { theme } = useTheme();
 	const { getHierarchyLevels } = useHierarchy();
 
+	// Sheet slides; backdrop only fades — so the overlay stays put (doesn't
+	// travel up with the sheet the way Modal's animationType="slide" did).
+	const translateY = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
+	const backdropOpacity = useRef(new Animated.Value(0)).current;
+
+	const animateClose = useCallback(() => {
+		Animated.parallel([
+			Animated.timing(translateY, {
+				toValue: SCREEN_HEIGHT,
+				duration: 240,
+				useNativeDriver: true,
+			}),
+			Animated.timing(backdropOpacity, {
+				toValue: 0,
+				duration: 240,
+				useNativeDriver: true,
+			}),
+		]).start(() => onClose?.());
+	}, [onClose, translateY, backdropOpacity]);
+
 	const [step, setStep] = useState(0);
 	const [refreshKey, setRefreshKey] = useState(0);
 	const [levels, setLevels] = useState([]);
@@ -1531,6 +1660,13 @@ const CostConfigSheet = ({ open, onClose, onSave, saving = false, saveError = nu
 
 	useEffect(() => {
 		if (!open) return;
+		// Reset + play the entrance animation each time the sheet opens.
+		translateY.setValue(SCREEN_HEIGHT);
+		backdropOpacity.setValue(0);
+		Animated.parallel([
+			Animated.timing(translateY, { toValue: 0, duration: 280, useNativeDriver: true }),
+			Animated.timing(backdropOpacity, { toValue: 0.55, duration: 220, useNativeDriver: true }),
+		]).start();
 		setIsEditMode(false);
 		setStep(0);
 		setSelectedLevel(null);
@@ -1594,7 +1730,7 @@ const CostConfigSheet = ({ open, onClose, onSave, saving = false, saveError = nu
 	};
 
 	const handleBack = () => {
-		if (step === 1 || step === 3) {
+		if (step === 1) {
 			setStep(0);
 			setIsEditMode(false);
 			return;
@@ -1637,21 +1773,25 @@ const CostConfigSheet = ({ open, onClose, onSave, saving = false, saveError = nu
 			: "Enter the latest bill slabs";
 
 	return (
-		<Modal visible={open} animationType="slide" transparent onRequestClose={onClose}>
-			<Pressable style={sheetStyles.backdrop} onPress={onClose}>
+		<Modal visible={open} animationType="none" transparent onRequestClose={() => {}}>
+			<View style={sheetStyles.root}>
+				{/* Backdrop — fixed full-screen layer, only fades (never moves) */}
+				<TouchableWithoutFeedback onPress={() => {}}>
+					<Animated.View
+						style={[StyleSheet.absoluteFill, sheetStyles.backdrop, { opacity: backdropOpacity }]}
+					/>
+				</TouchableWithoutFeedback>
+
 				<KeyboardAvoidingView
 					behavior={Platform.OS === "ios" ? "padding" : "height"}
-					style={{ width: "100%" }}
+					style={sheetStyles.kav}
 				>
-					<Pressable
-						onPress={(e) => e.stopPropagation()}
-						style={[sheetStyles.sheet, { backgroundColor: theme.colors.card1 }]}
+					<Animated.View
+						style={[
+							sheetStyles.sheet,
+							{ backgroundColor: theme.colors.card1, transform: [{ translateY }] },
+						]}
 					>
-						{/* Drag handle */}
-						<View style={sheetStyles.handleWrap}>
-							<View style={[sheetStyles.handle, { backgroundColor: theme.colors.divider1 }]} />
-						</View>
-
 						{/* Header */}
 						<View style={sheetStyles.sheetHeader}>
 							<View style={{ flex: 1 }}>
@@ -1667,24 +1807,22 @@ const CostConfigSheet = ({ open, onClose, onSave, saving = false, saveError = nu
 								</Text>
 							</View>
 							<TouchableOpacity
-								onPress={onClose}
+								onPress={animateClose}
 								disabled={saving}
 								style={[
 									sheetStyles.closeBtn,
 									{
-										borderColor: theme.colors.divider1,
-										backgroundColor: theme.colors.card1,
 										opacity: saving ? 0.5 : 1,
 									},
 								]}
 							>
-								<XIcon size={13} color={theme.colors.primaryBrand} />
+								<XIcon size={22} color={theme.colors.primaryBrand} />
 							</TouchableOpacity>
 						</View>
 
 						{/* Step pills */}
 						{step > 0 && (
-							<View style={[sheetStyles.pills, { backgroundColor: theme.colors.cardPassive }]}>
+							<View style={[sheetStyles.pills, { backgroundColor: theme.colors.card2 }]}>
 								{stepLabels.map(({ n, label }) => (
 									<View
 										key={n}
@@ -1794,13 +1932,13 @@ const CostConfigSheet = ({ open, onClose, onSave, saving = false, saveError = nu
 											backgroundColor:
 												(canContinue || step === 0) && !saving
 													? theme.colors.primaryBrand
-													: theme.colors.cardPassive,
+													: theme.colors.card2,
 										},
 									]}
 								>
 									{step === 0 ? (
 										<View style={sheetStyles.btnInner}>
-											<PlusIcon size={13} color="#fff" />
+											<PlusIcon size={14} color="#fff" />
 											<Text style={[sheetStyles.primaryBtnText, { color: "#fff" }]}>Set up tariff</Text>
 										</View>
 									) : step < 3 ? (
@@ -1839,9 +1977,9 @@ const CostConfigSheet = ({ open, onClose, onSave, saving = false, saveError = nu
 								</TouchableOpacity>
 							</View>
 						</View>
-					</Pressable>
+					</Animated.View>
 				</KeyboardAvoidingView>
-			</Pressable>
+			</View>
 		</Modal>
 	);
 };
@@ -1882,27 +2020,36 @@ export default function CostSavings({ data, onConfigSaved }) {
 		: data;
 
 	const isLoading = data === undefined;
-	const noConfig  = data === null && configuredKeys.size === 0;
-	const noData    = (data === null && configuredKeys.size > 0) ||
+	const noConfig = data === null && configuredKeys.size === 0;
+	const noData =
+		(data === null && configuredKeys.size > 0) ||
 		(Array.isArray(visibleData) && visibleData.length === 0 && configuredKeys.size > 0);
 
 	// ── Compute header stats ──────────────────────────────────────────────────
-	const fmtAmt = (n) => n != null && !isNaN(n)
-		? "₹" + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-		: "—";
+	const fmtAmt = (n) =>
+		n != null && !isNaN(n)
+			? "₹" +
+			  Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+			: "—";
 
 	const monthsWithData = Array.isArray(visibleData)
 		? visibleData.filter((m) => (m.amount_raw ?? 0) > 0)
 		: [];
 
-	const avgPerMonth = monthsWithData.length > 0
-		? fmtAmt(monthsWithData.reduce((s, m) => s + (m.amount_raw ?? 0), 0) / monthsWithData.length)
-		: "—";
+	const avgPerMonth =
+		monthsWithData.length > 0
+			? fmtAmt(
+					monthsWithData.reduce((s, m) => s + (m.amount_raw ?? 0), 0) / monthsWithData.length,
+			  )
+			: "—";
 
-	const bestMonthItem = monthsWithData.length > 0
-		? monthsWithData.reduce((best, m) => (m.amount_raw ?? 0) < (best.amount_raw ?? 0) ? m : best)
-		: null;
-	const bestMonthLabel = bestMonthItem ? ((bestMonthItem.month ?? "").slice(0, 3)) : "—";
+	const bestMonthItem =
+		monthsWithData.length > 0
+			? monthsWithData.reduce((best, m) =>
+					(m.amount_raw ?? 0) < (best.amount_raw ?? 0) ? m : best,
+			  )
+			: null;
+	const bestMonthLabel = bestMonthItem ? (bestMonthItem.month ?? "").slice(0, 3) : "—";
 
 	// Max 3 items in the dashboard widget
 	const listData = Array.isArray(visibleData) ? visibleData.slice(0, 3) : [];
@@ -1928,7 +2075,7 @@ export default function CostSavings({ data, onConfigSaved }) {
 							<View style={styles.gradTagDot} />
 							<Text style={styles.gradTagText}>MONTHLY OVERVIEW</Text>
 						</View>
-						{(!isLoading && !noConfig && !noData) && (
+						{!isLoading && !noConfig && !noData && (
 							<TouchableOpacity
 								onPress={() => navigation.navigate("CostSavings")}
 								activeOpacity={0.8}
@@ -1946,9 +2093,12 @@ export default function CostSavings({ data, onConfigSaved }) {
 							<View style={styles.gradStats}>
 								{[
 									{ label: "Avg / Month", value: avgPerMonth },
-									{ label: "Best Month",  value: bestMonthLabel },
+									{ label: "Best Month", value: bestMonthLabel },
 								].map((s, i, arr) => (
-									<View key={s.label} style={[styles.gradStat, i < arr.length - 1 && styles.gradStatDivider]}>
+									<View
+										key={s.label}
+										style={[styles.gradStat, i < arr.length - 1 && styles.gradStatDivider]}
+									>
 										<Text style={styles.gradStatLabel}>{s.label}</Text>
 										<Text style={styles.gradStatValue}>{s.value}</Text>
 									</View>
@@ -1959,7 +2109,9 @@ export default function CostSavings({ data, onConfigSaved }) {
 					</View>
 				</View>
 
-				{isLoading ? <PrimarySkeletonCard rows={3} rowHeight={62} gap={10} /> : noConfig ? (
+				{isLoading ? (
+					<PrimarySkeletonCard rows={3} rowHeight={62} gap={10} />
+				) : noConfig ? (
 					<NoConfigState theme={theme} isDark={isDark} onConfigure={openConfig} />
 				) : noData ? (
 					<NoDataState isDark={isDark} onViewConfig={openConfig} />
@@ -2078,7 +2230,7 @@ const modalStyles = StyleSheet.create({
 	ctaHint: { fontSize: rfFromPx(10.5), lineHeight: rfFromPx(16), marginTop: hpFromPx(8) },
 	// Level picker
 	levelGrid: { flexDirection: "row", flexWrap: "wrap", gap: wpFromPx(8) },
-	levelCard: { width: "48%", padding: wpFromPx(14), borderRadius: wpFromPx(12) },
+	levelCard: { width: "48%", padding: wpFromPx(14), borderRadius: BORDER_RADIUS.sm },
 	levelCardTop: {
 		flexDirection: "row",
 		alignItems: "center",
@@ -2120,7 +2272,7 @@ const modalStyles = StyleSheet.create({
 		alignItems: "center",
 		gap: wpFromPx(10),
 		padding: wpFromPx(12),
-		borderRadius: wpFromPx(11),
+		borderRadius: BORDER_RADIUS.sm,
 		marginBottom: hpFromPx(10),
 	},
 	applyAllIcon: {
@@ -2145,12 +2297,14 @@ const modalStyles = StyleSheet.create({
 
 // ─── Bottom sheet styles ──────────────────────────────────────────────────────
 const sheetStyles = StyleSheet.create({
-	backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "flex-end" },
+	root: { flex: 1, justifyContent: "flex-end" },
+	kav: { width: "100%" },
+	backdrop: { backgroundColor: "#000" },
 	sheet: {
-		borderTopLeftRadius: wpFromPx(20),
-		borderTopRightRadius: wpFromPx(20),
-		maxHeight: "90%",
-		minHeight: "50%",
+		borderTopLeftRadius: BORDER_RADIUS.lg,
+		borderTopRightRadius: BORDER_RADIUS.lg,
+
+		height: SCREEN_HEIGHT * 0.9,
 		flexDirection: "column",
 		shadowColor: "#000",
 		shadowOffset: { width: 0, height: -4 },
@@ -2173,8 +2327,8 @@ const sheetStyles = StyleSheet.create({
 	closeBtn: {
 		width: wpFromPx(26),
 		height: wpFromPx(26),
-		borderRadius: wpFromPx(13),
-		borderWidth: 1,
+		// borderRadius: wpFromPx(13),
+		// borderWidth: 1,
 		alignItems: "center",
 		justifyContent: "center",
 	},
@@ -2183,17 +2337,17 @@ const sheetStyles = StyleSheet.create({
 		gap: wpFromPx(6),
 		padding: wpFromPx(6),
 		marginHorizontal: wpFromPx(20),
-		borderRadius: wpFromPx(12),
+		borderRadius: BORDER_RADIUS.sm,
 		marginBottom: hpFromPx(12),
 	},
 	pill: {
 		flex: 1,
-		height: hpFromPx(28),
-		borderRadius: wpFromPx(8),
+		paddingVertical: hpFromPx(12),
+		borderRadius: BORDER_RADIUS.sm,
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	pillText: { fontSize: rfFromPx(10.5), fontWeight: "600" },
+	pillText: { fontSize: rfFromPx(12), fontWeight: "600" },
 	bodyContent: { paddingHorizontal: wpFromPx(20), paddingBottom: hpFromPx(14) },
 	footer: {
 		paddingHorizontal: wpFromPx(20),
@@ -2202,9 +2356,9 @@ const sheetStyles = StyleSheet.create({
 	},
 	footerBtns: { flexDirection: "row", gap: wpFromPx(10) },
 	backBtn: {
-		height: hpFromPx(42),
+		paddingVertical: hpFromPx(18),
 		paddingHorizontal: wpFromPx(16),
-		borderRadius: wpFromPx(10),
+		borderRadius: BORDER_RADIUS.md,
 		borderWidth: 1,
 		flexDirection: "row",
 		alignItems: "center",
@@ -2213,12 +2367,12 @@ const sheetStyles = StyleSheet.create({
 	backBtnText: { fontSize: rfFromPx(13), fontWeight: "600" },
 	primaryBtn: {
 		flex: 1,
-		height: hpFromPx(42),
-		borderRadius: wpFromPx(10),
+		paddingVertical: hpFromPx(18),
+		borderRadius: BORDER_RADIUS.md,
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	primaryBtnText: { fontSize: rfFromPx(13), fontWeight: "600" },
+	primaryBtnText: { fontSize: rfFromPx(14), fontWeight: "600" },
 	btnInner: { flexDirection: "row", alignItems: "center", gap: wpFromPx(6) },
 	errorBox: {
 		flexDirection: "row",
@@ -2248,9 +2402,10 @@ const styles = StyleSheet.create({
 		paddingHorizontal: wpFromPx(16),
 		paddingTop: hpFromPx(10),
 		paddingBottom: hpFromPx(12),
-		backgroundColor: "#7C4A00",   // darkest stop (top-left of 135deg)
+		backgroundColor: "#7C4A00", // darkest stop (top-left of 135deg)
 	},
-	gradHeaderMid: {                  // mid-overlay to simulate the gradient sweep
+	gradHeaderMid: {
+		// mid-overlay to simulate the gradient sweep
 		...StyleSheet.absoluteFillObject,
 		backgroundColor: "#E8B84B",
 		opacity: 0.55,
@@ -2278,19 +2433,51 @@ const styles = StyleSheet.create({
 		paddingVertical: hpFromPx(2),
 	},
 	gradTagDot: { width: 4, height: 4, borderRadius: 2, backgroundColor: "#FFE066" },
-	gradTagText: { fontSize: rfFromPx(8), fontWeight: "700", letterSpacing: 0.8, color: "rgba(255,255,255,0.88)" },
-	gradTitle: { fontSize: rfFromPx(17), fontWeight: "700", color: "#fff", letterSpacing: -0.3, marginBottom: hpFromPx(6) },
+	gradTagText: {
+		fontSize: rfFromPx(8),
+		fontWeight: "700",
+		letterSpacing: 0.8,
+		color: "rgba(255,255,255,0.88)",
+	},
+	gradTitle: {
+		fontSize: rfFromPx(17),
+		fontWeight: "700",
+		color: "#fff",
+		letterSpacing: -0.3,
+		marginBottom: hpFromPx(6),
+	},
 	gradStats: { flexDirection: "row", alignItems: "center", gap: wpFromPx(12) },
 	gradStat: { paddingRight: wpFromPx(12) },
 	gradStatDivider: { borderRightWidth: 1, borderRightColor: "rgba(255,255,255,0.18)" },
-	gradStatLabel: { fontSize: rfFromPx(9), color: "rgba(255,255,255,0.55)", fontWeight: "500", lineHeight: rfFromPx(13) },
-	gradStatValue: { fontSize: rfFromPx(13), fontWeight: "700", color: "#fff", letterSpacing: -0.3, lineHeight: rfFromPx(16) },
-	gradViewMore: {
-		flexDirection: "row", alignItems: "center", gap: wpFromPx(4),
-		backgroundColor: "rgba(255,255,255,0.12)", borderWidth: 1, borderColor: "rgba(255,255,255,0.2)",
-		paddingHorizontal: wpFromPx(10), paddingVertical: hpFromPx(4), borderRadius: wpFromPx(20),
+	gradStatLabel: {
+		fontSize: rfFromPx(9),
+		color: "rgba(255,255,255,0.55)",
+		fontWeight: "500",
+		lineHeight: rfFromPx(13),
 	},
-	gradViewMoreText: { fontSize: rfFromPx(10), fontWeight: "600", color: "rgba(255,255,255,0.88)" },
+	gradStatValue: {
+		fontSize: rfFromPx(13),
+		fontWeight: "700",
+		color: "#fff",
+		letterSpacing: -0.3,
+		lineHeight: rfFromPx(16),
+	},
+	gradViewMore: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: wpFromPx(4),
+		backgroundColor: "rgba(255,255,255,0.12)",
+		borderWidth: 1,
+		borderColor: "rgba(255,255,255,0.2)",
+		paddingHorizontal: wpFromPx(10),
+		paddingVertical: hpFromPx(4),
+		borderRadius: wpFromPx(20),
+	},
+	gradViewMoreText: {
+		fontSize: rfFromPx(10),
+		fontWeight: "600",
+		color: "rgba(255,255,255,0.88)",
+	},
 	// 3 SavingsRow cards — each ~72dp tall, 10dp gaps, 28dp padding = 266dp total
 	listWrap: {
 		paddingHorizontal: wpFromPx(14),

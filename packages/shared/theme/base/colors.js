@@ -19,11 +19,8 @@ export const light = {
 	// ── Cards ────────────────────────────────────────────────────
 	card1: "#FFFFFF", // from file2: input background
 	card2: "#F4F4F4", // from file2
-	cardActive: "#FAFAFA",
-	cardPassive: "#E5E7EB",
 	card3: "#DADADA", // from file2
 	activeCard: "#FFFAF1",
-
 	// ── Borders & Dividers ───────────────────────────────────────
 	border: "#CBCED4",
 	divider1: "#D8D2CA", // from file2
@@ -83,8 +80,6 @@ export const dark = {
 	// ── Cards ────────────────────────────────────────────────────
 	card1: "#1E1E22", // from file2
 	card2: "#2A2A2E", // from file2
-	cardActive: "#2A2B31",
-	cardPassive: "#2A2D35",
 	card3: "#3A3A3A", // from file2
 	activeCard: "#E2D2AC33",
 

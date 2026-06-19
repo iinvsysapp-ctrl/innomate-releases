@@ -79,7 +79,7 @@ const DeviceDetailCardSkeleton = () => {
 					{/* Analytics strip — desktop only */}
 					<div
 						className="hidden md:flex items-center justify-between p-3 rounded-[36px] flex-wrap gap-2"
-						style={{ background: "var(--cardActive, #F5F0E8)" }}
+						style={{ background: "var(--card1, #F5F0E8)" }}
 					>
 						<div className="flex items-center gap-2.5">
 							{/* DurationIcon placeholder */}

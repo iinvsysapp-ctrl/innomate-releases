@@ -75,6 +75,7 @@ import {
 	getRequiredSwitchTypes,
 	NetworkErrorScreen,
 	log,
+	setDimmerUpdateFromMe,
 } from "@packages/shared";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
 import ActiveTodayCard from "../../../components/switchInfoScreen/ActiveTodayCard.js";
@@ -235,7 +236,7 @@ const SwitchScheduleComponent = (props) => {
 
 	useEffect(() => {
 		const fetchTemperature = async () => {
-			if (productId == "6") {
+			if (productId == "6" || productId == "1") {
 				const { frame } = await queryTemperature();
 				sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 47);
 			}
@@ -248,57 +249,6 @@ const SwitchScheduleComponent = (props) => {
 		if (switchSetting?.app_switch_lock !== undefined)
 			setAppLockOn(switchSetting.app_switch_lock);
 	}, [switchSetting?.app_switch_lock]);
-
-	// useEffect(() => {
-	// 	const processSettings = async () => {
-	// 		for (const item of pendingSettings) {
-	// 			if (item.status !== "success") continue;
-
-	// 			try {
-	// 				const hasValue = item.value !== undefined;
-	// 				const hasToggle = item.toggle !== undefined;
-	// 				const setting_value =
-	// 					hasValue && hasToggle
-	// 						? { value: item.value, status: item.toggle }
-	// 						: hasValue
-	// 						? item.value
-	// 						: item.toggle;
-
-	// 				let payload = {
-	// 					device_id: props.associativeDevice?.device_Id,
-	// 					setting_key: item.key,
-	// 					switch_id: props?.switchData?.switch_id,
-	// 					setting_value: setting_value,
-	// 				};
-	// 				const response = await apiService({
-	// 					url: "devices/update-thermo-info",
-	// 					data: payload,
-	// 				});
-	// 				if (response?.status >= 200 && response?.status <= 299) {
-	// 					let updateData = {
-	// 						serial_no: props?.serial_no,
-	// 						relayId: relayId,
-	// 						settings: {
-	// 							[item.key]: setting_value,
-	// 						},
-	// 					};
-	// 					Dispatch(updateDeviceSettings(updateData));
-	// 					if (item.paramId == 2) {
-	// 						toastShow("Temperature updated successfully");
-	// 					}
-	// 				}
-
-	// 				Dispatch(removePendingSetting({ paramId: item.paramId }));
-	// 			} catch (err) {
-	// 				console.error("Update failed:", err);
-	// 			}
-	// 		}
-	// 	};
-
-	// 	if (pendingSettings.length) {
-	// 		processSettings();
-	// 	}
-	// }, [pendingSettings]);
 
 	useEffect(() => {
 		if (connectivity && onOffStatus !== undefined) {
@@ -434,8 +384,6 @@ const SwitchScheduleComponent = (props) => {
 	const debouncedOnOff = useRef(withPreventDoubleClickFunc(OnOffControl, 300)).current;
 
 	const onSliderValueChange = async (value) => {
-		console.warn("uuuuuuuuuuuuuuuuu", JSON.stringify(value));
-
 		if (!INSTANT_DIMMER_FLAG) return;
 		const data = {
 			rly_id: currentSwitch?.switch_id,
@@ -445,6 +393,7 @@ const SwitchScheduleComponent = (props) => {
 		};
 		if (productId != "9") {
 			const { frame, trancact } = await setDimmerLevel(data);
+			setDimmerUpdateFromMe(true);
 			sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
 		} else {
 			const frameData = {
@@ -468,6 +417,7 @@ const SwitchScheduleComponent = (props) => {
 						percent_type: selectedSwitch?.switch_type == LIGHT_DIMMER ? 0 : 1,
 					};
 					const { frame, trancact } = await setDimmerLevel(data);
+					setDimmerUpdateFromMe(true);
 					sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
 				} else {
 					const frameData = {

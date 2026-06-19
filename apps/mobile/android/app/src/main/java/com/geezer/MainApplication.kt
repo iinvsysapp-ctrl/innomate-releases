@@ -34,6 +34,7 @@ class MainApplication : Application(), ReactApplication {
             packages.add(AESCryptoPackage())
             packages.add(RCTSmartconfigPackage())
             packages.add(TcpSocketPackage())
+            packages.add(NetworkStatusPackage())
             return packages
         }
  

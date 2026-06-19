@@ -65,7 +65,7 @@ const ThemedProgressBar = ({ currentValue, theme }) => {
 };
 
 const OTA_Screen = ({ deviceIndex, overrideAdmin = false }) => {
-	const { loginState, deviceStateUpdate, userDetailUpdate } = React.useContext(AuthContext);
+	const { loginState, deviceStateUpdate } = React.useContext(AuthContext);
 	const { theme } = useTheme();
 
 	const { _id } =
@@ -154,13 +154,14 @@ const OTA_Screen = ({ deviceIndex, overrideAdmin = false }) => {
 					if (decodedBinData[0] == 233) {
 						log.sys("downloadBinFunction bin file downloaded Length", decodedBinData.length);
 						toastShow(Globalstrings.SoftwareDownloadedSuccessfully);
+						saveConsole(otaLog + ":4 bin file downloaded", "", "", "");
 						store_binData(decodedBinData, latest_build_num_state)
 							.then(async (res) => {
-								userDetailUpdate(userDetails, {
-									latest_Bin_File_Length: decodedBinData.length,
-									latest_build_num: latest_build_num_state,
-									curCacheBuildNum: latest_build_num_state,
-								});
+								// userDetailUpdate(userDetails, {
+								// 	latest_Bin_File_Length: decodedBinData.length,
+								// 	latest_build_num: latest_build_num_state,
+								// 	curCacheBuildNum: latest_build_num_state,
+								// });
 								setOTA_downloading(false);
 								checkBinAvailableInCache(latest_build_num_state);
 							})

@@ -33,7 +33,7 @@ export default function LevelPicker({ theme, levels, selected, onSelect }) {
 									style={[
 										styles.numBox,
 										{
-											backgroundColor: isSelected ? "rgba(201,146,42,0.16)" : theme.colors.cardPassive,
+											backgroundColor: isSelected ? "rgba(201,146,42,0.16)" : theme.colors.card2,
 										},
 									]}
 								>
