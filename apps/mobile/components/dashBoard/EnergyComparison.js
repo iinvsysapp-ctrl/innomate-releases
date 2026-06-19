@@ -6,6 +6,7 @@ import Svg, { Path } from "react-native-svg";
 import { useTheme, elementProps } from "@packages/shared";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import EnergyInsight from "./EnergyComparison/EnergyInsight";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -137,7 +138,10 @@ const ComparisonBars = ({ locations, theme }) => {
 						const v = Number(l.energy?.value ?? 0);
 						const h = niceMax > 0 ? Math.max((v / niceMax) * PLOT_H, 2) : 2;
 						return (
-							<View key={`b${i}`} style={[slotStyle, { alignItems: "center", justifyContent: "flex-end" }]}>
+							<View
+								key={`b${i}`}
+								style={[slotStyle, { alignItems: "center", justifyContent: "flex-end" }]}
+							>
 								<Text
 									style={{
 										fontSize: rfFromPx(9),
@@ -163,7 +167,9 @@ const ComparisonBars = ({ locations, theme }) => {
 				</View>
 			</View>
 			{/* x-axis labels */}
-			<View style={{ flexDirection: "row", justifyContent: "space-evenly", marginTop: hpFromPx(6) }}>
+			<View
+				style={{ flexDirection: "row", justifyContent: "space-evenly", marginTop: hpFromPx(6) }}
+			>
 				{locations.map((l, i) => (
 					<Text
 						key={`x${i}`}
@@ -371,7 +377,7 @@ export default function EnergyComparisonChart({
 const styles = StyleSheet.create({
 	card: {
 		marginBottom: hpFromPx(16),
-		borderRadius: wpFromPx(20),
+		borderRadius: BORDER_RADIUS.sm,
 		padding: wpFromPx(16),
 	},
 
@@ -411,7 +417,7 @@ const styles = StyleSheet.create({
 	emptyIconInner: {
 		width: wpFromPx(64),
 		height: wpFromPx(64),
-		borderRadius: wpFromPx(32),
+		borderRadius: BORDER_RADIUS.lg,
 		borderWidth: 1,
 		alignItems: "center",
 		justifyContent: "center",

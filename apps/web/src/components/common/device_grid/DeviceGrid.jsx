@@ -343,7 +343,7 @@ const DeviceGrid = ({
 			(d) =>
 				d.deviceItem.device_id
 					? d.deviceItem.device_id === deviceItem.device_id // flat API
-					: d.deviceItem._id === deviceItem._id // nested API
+					: d.deviceItem._id === deviceItem._id, // nested API
 		);
 
 	const getVisiblePages = () => {
@@ -363,8 +363,8 @@ const DeviceGrid = ({
 				(item?.devices || []).map((deviceItem) => ({
 					deviceItem,
 					hierarchyPath: item?.hierarchyPath || [],
-				}))
-		  );
+				})),
+			);
 
 	const viewSwitch = (deviceItem, hierarchyPath) => {
 		// console.log(deviceItem, "deviceItem");
@@ -377,7 +377,7 @@ const DeviceGrid = ({
 		console.log(deviceItem.serial_no, "viewSwitch");
 		const encrypted = CryptoJS.AES.encrypt(
 			JSON.stringify(deviceItem.serial_no),
-			DEVICEID_SECRET_KEY
+			DEVICEID_SECRET_KEY,
 		).toString();
 
 		navigate(`/switches?id=${encodeURIComponent(encrypted)}`);
@@ -533,7 +533,7 @@ const DeviceGrid = ({
 			</AnimatePresence>
 
 			{/* Device Cards Grid */}
-			<div className="flex-1 grid gap-3 grid-cols-[repeat(auto-fill,minmax(210px,1fr))] overflow-y-auto overflow-x-hidden mt-2 p-2">
+			<div className="flex-1 grid gap-3 grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(210px,1fr))] overflow-y-auto overflow-x-hidden mt-2 p-2">
 				{normalizedDevices.map((item, idx) => renderCard(item, idx))}
 			</div>
 

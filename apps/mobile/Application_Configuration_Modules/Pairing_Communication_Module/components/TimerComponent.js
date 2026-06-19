@@ -1,21 +1,10 @@
 import React, { Component } from "react";
-import {
-	SafeAreaView,
-	View,
-	Text,
-	Alert,
-	NativeModules,
-	Platform,
-	Linking,
-	AppState,
-} from "react-native";
+import { View, Text } from "react-native";
 import BackgroundTimer from "react-native-background-timer";
 import Globalstrings from "../../Localisation/Localisation";
 import { elementProps } from "@packages/shared";
-import { connect } from "react-redux";
 import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";
 import { FONT_FAMILY_REGULAR } from "../../common_constants";
-import { PRODUCT_TYPE } from "../../../constants";
 /**
  * timer component
  */
@@ -37,7 +26,7 @@ class TimerComponent extends Component {
 							this.props.timerCallBack(this.props.timingNotification[x]);
 						}
 					}
-				}
+				},
 			);
 		}, this.props.interval);
 	};
@@ -59,7 +48,7 @@ class TimerComponent extends Component {
 		}
 	}
 	render() {
-		const { app_theme, isTablet } = this.props;
+		const { theme, isTablet } = this.props;
 		const { rfFromPx } = useResponsive("class");
 
 		return (
@@ -68,9 +57,9 @@ class TimerComponent extends Component {
 					<Text
 						{...elementProps("Timer_Comp_TimeLeft")}
 						style={{
-							color: app_theme?.text || "#fff",
+							color: theme.colors.textPrimary,
 							fontSize: rfFromPx(isTablet ? 24 : 20),
-							fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_REGULAR : "ApercuPro-Regular",
+							fontFamily: FONT_FAMILY_REGULAR,
 						}}
 					>
 						{Globalstrings.formatString(Globalstrings.TimeLeftThisStateTimeSecs, this.state.time)}

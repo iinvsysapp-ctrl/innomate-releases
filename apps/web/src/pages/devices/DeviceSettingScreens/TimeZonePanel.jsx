@@ -43,6 +43,14 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 	const [showConfirm, setShowConfirm] = useState(false);
 	const [confirmMode, setConfirmMode] = useState(null);
 	const [saving, setSaving] = useState(false);
+	const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+	useEffect(() => {
+		const handleResize = () => setIsMobile(window.innerWidth < 768);
+
+		window.addEventListener("resize", handleResize);
+		return () => window.removeEventListener("resize", handleResize);
+	}, []);
 
 	const regionRef = useRef(null);
 	const timezoneRef = useRef(null);
@@ -302,17 +310,19 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 
 	return (
 		<div {...elementProps("TimeZonePanel_Container")} className="space-y-5">
-			<div>
-				<h2
-					style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
-					className="text-md font-semibold "
-				>
-					Time Zone Configuration
-				</h2>
-				<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
-					Configure the time zone to keep device operations and data timestamps accurate.
-				</p>
-			</div>
+			{!isMobile && (
+				<div>
+					<h2
+						style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+						className="text-md font-semibold "
+					>
+						Time Zone Configuration
+					</h2>
+					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
+						Configure the time zone to keep device operations and data timestamps accurate.
+					</p>
+				</div>
+			)}
 
 			<div
 				style={{

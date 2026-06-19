@@ -108,6 +108,7 @@ import ConnectionHandler from "../Application_Configuration_Modules/Pairing_Comm
 
 import { pingInternet } from "../routerManagement/utlis/helper.js";
 import ToggleSwitch from "toggle-switch-react-native";
+import AddDeviceIllustration from "@packages/shared/src/commonService/commonDialogService/DialogBox/AddDeviceIllustration.js";
 
 const RegistrationvalidationSchema = Yup.object().shape({
 	switches: Yup.array()
@@ -446,10 +447,12 @@ const AddDevices = ({ route, navigation }) => {
 				model: 4,
 				title: "Add Device",
 				desc: "Device name",
-				input2Plac: "Type here",
-				input2Value: panelName,
+				input2Plac: "e.g. Living Room AC",
+				input2Value: "",
 				but1Text: "",
-				but2Text: "Save",
+				but2Text: "Save Device",
+				illustration: () => <AddDeviceIllustration />,
+				hint: "Give your device a unique name to find it easily.",
 				isClose: false,
 				but1Func: () => {},
 				but2Func: async (name) => {
@@ -990,10 +993,12 @@ const AddDevices = ({ route, navigation }) => {
 						model: 4,
 						title: "Add Device",
 						desc: "Device name",
-						input2Plac: "Type here",
-						input2Value: panelName,
+						input2Plac: "e.g. Living Room AC",
+						input2Value: "",
 						but1Text: "",
-						but2Text: "Save",
+						but2Text: "Save Device",
+						illustration: () => <AddDeviceIllustration />,
+						hint: "Give your device a unique name to find it easily.",
 						isClose: isClose,
 						but1Func: () => {},
 						but2Func: async (name) => {

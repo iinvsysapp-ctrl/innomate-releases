@@ -138,16 +138,15 @@ const styles = StyleSheet.create({
 	grid: {
 		flexDirection: "row",
 		flexWrap: "wrap",
-		gap: 4,
+		justifyContent: "space-between",
 	},
 	monthCell: {
-		width: "30%",
-		paddingVertical: 8,
-		paddingHorizontal: 4,
+		width: "32%",
+		paddingVertical: 10,
 		borderRadius: 12,
 		alignItems: "center",
-		marginHorizontal: "1.5%",
-		marginVertical: 2,
+		justifyContent: "center",
+		marginBottom: 6,
 	},
 	monthCellDisabled: {
 		opacity: 0.35,
