@@ -295,7 +295,7 @@ const AddDeviceIllustration = React.memo(() => {
 				</Svg>
 			</Animated.View>
 
-			<Text style={styles.label}>Pair your smart device</Text>
+			<Text style={styles.label}>Add your smart device</Text>
 		</View>
 	);
 });

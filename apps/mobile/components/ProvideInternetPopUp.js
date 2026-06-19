@@ -100,7 +100,6 @@ const ProvideInternetPopUp = ({ data, title, onSubmit, onClose }) => {
 		infoText: {
 			flex: 1,
 			fontSize: rfFromPx(isTablet ? 14 : 12),
-
 			color: theme.colors.textSecondary,
 			lineHeight: isTablet ? 20 : 17,
 		},
