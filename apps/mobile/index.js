@@ -7,30 +7,28 @@ import { CustomCodepush } from "./Application_Configuration_Modules/App_CodePush
 import {
 	APP_CONFIG,
 	APP_CONFIG_STORAGE_KEY,
+	PENDING_SETUP_STORAGE_KEY,
 	applyAppConfigData,
 	decodeSetupLink,
 	store,
 	storage,
 } from "@packages/shared";
 import { ThemeProvider } from "@innomate/theme";
+import { notifyServerSetupPending } from "./helper/serverSetupBridge";
 
 const RootApp = () => {
 	const [isBootstrapped, setIsBootstrapped] = useState(false);
 
 	useEffect(() => {
-		setTimeout(() => {}, 15000);
-		console.error("RootApp useEffect: bootstrapping app config from storage and deep link");
 		let isMounted = true;
 		const handleUrl = async (url) => {
-			// Only setup links carry config; ignore any other deep link.
 			if (!url || !url.includes("config=")) return;
 			try {
-				// decodeSetupLink accepts the full URL and pulls out ?config= itself.
-				const config = decodeSetupLink(url);
-				await storage.setItem(APP_CONFIG_STORAGE_KEY, config);
-				applyAppConfigData(config);
+				const payload = decodeSetupLink(url);
+				await storage.setItem(PENDING_SETUP_STORAGE_KEY, payload);
+				notifyServerSetupPending(payload);
 			} catch (error) {
-				console.error("Failed to bootstrap app config from URL", error);
+				console.error("Failed to decode setup link", error);
 			}
 		};
 

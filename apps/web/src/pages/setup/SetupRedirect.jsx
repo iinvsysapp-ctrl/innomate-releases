@@ -14,6 +14,78 @@ const getPlatform = () => {
 	return "desktop";
 };
 
+// ─── Animated illustrations (one per state) ─────────────────────────────────
+const SKY = "#0ea5e9";
+const GREEN = "#22c55e";
+const AMBER = "#f59e0b";
+const RED = "#ef4444";
+const ringStyle = (color, delay = 0) => ({
+	transformBox: "fill-box",
+	transformOrigin: "center",
+	animation: `innomate-ring 1.8s ease-out ${delay}s infinite`,
+});
+
+// validating / opening — config packets flying into a phone, pulsing rings
+const OpeningArt = () => (
+	<svg width="128" height="128" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+		<circle cx="64" cy="64" r="30" stroke={SKY} strokeWidth="2" style={ringStyle(SKY, 0)} />
+		<circle cx="64" cy="64" r="30" stroke={SKY} strokeWidth="2" style={ringStyle(SKY, 0.9)} />
+		<g style={{ animation: "innomate-float 2.6s ease-in-out infinite" }}>
+			<rect x="48" y="38" width="32" height="54" rx="7" fill={SKY} fillOpacity="0.12" stroke={SKY} strokeWidth="2.5" />
+			<rect x="58" y="84" width="12" height="3" rx="1.5" fill={SKY} />
+			<circle cx="64" cy="58" r="3.5" fill={SKY} style={{ animation: "innomate-travel 1.4s ease-in-out 0s infinite" }} />
+			<circle cx="64" cy="58" r="3.5" fill={SKY} style={{ animation: "innomate-travel 1.4s ease-in-out 0.45s infinite" }} />
+			<circle cx="64" cy="58" r="3.5" fill={SKY} style={{ animation: "innomate-travel 1.4s ease-in-out 0.9s infinite" }} />
+		</g>
+	</svg>
+);
+
+// done — popping circle + self-drawing tick + ripple
+const DoneArt = () => (
+	<svg width="128" height="128" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+		<circle cx="64" cy="64" r="30" fill={GREEN} fillOpacity="0.18" style={ringStyle(GREEN, 0)} />
+		<g style={{ transformBox: "fill-box", transformOrigin: "center", animation: "innomate-pop 0.5s ease-out" }}>
+			<circle cx="64" cy="64" r="28" fill={GREEN} />
+			<path d="M50 64 l9 9 l19 -20" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="48" strokeDashoffset="48" style={{ animation: "innomate-draw 0.5s ease-out 0.35s forwards" }} />
+		</g>
+	</svg>
+);
+
+// notinstalled — bouncing download arrow into a phone
+const DownloadArt = () => (
+	<svg width="128" height="128" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+		<rect x="44" y="40" width="40" height="56" rx="7" fill={AMBER} fillOpacity="0.12" stroke={AMBER} strokeWidth="2.5" />
+		<rect x="56" y="88" width="16" height="3" rx="1.5" fill={AMBER} />
+		<g style={{ animation: "innomate-bounce 1.2s ease-in-out infinite" }}>
+			<path d="M64 48 v20" stroke={AMBER} strokeWidth="5" strokeLinecap="round" />
+			<path d="M54 60 l10 10 l10 -10" fill="none" stroke={AMBER} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+		</g>
+	</svg>
+);
+
+// desktop — monitor handing off to a bobbing phone
+const DesktopArt = () => (
+	<svg width="150" height="128" viewBox="0 0 150 128" fill="none" aria-hidden="true">
+		<rect x="14" y="40" width="52" height="36" rx="5" fill={AMBER} fillOpacity="0.12" stroke={AMBER} strokeWidth="2.5" />
+		<path d="M32 84 h16 M40 76 v8" stroke={AMBER} strokeWidth="2.5" strokeLinecap="round" />
+		<path d="M70 58 h18" stroke={AMBER} strokeWidth="3" strokeLinecap="round" strokeDasharray="3 6" style={{ animation: "innomate-dash 1s linear infinite" }} />
+		<path d="M86 52 l8 6 l-8 6" fill="none" stroke={AMBER} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+		<g style={{ animation: "innomate-float 2s ease-in-out infinite" }}>
+			<rect x="104" y="42" width="30" height="48" rx="6" fill={AMBER} fillOpacity="0.18" stroke={AMBER} strokeWidth="2.5" />
+			<circle cx="119" cy="83" r="2.2" fill={AMBER} />
+		</g>
+	</svg>
+);
+
+// invalid — shaking warning triangle
+const InvalidArt = () => (
+	<svg width="128" height="128" viewBox="0 0 128 128" fill="none" aria-hidden="true" style={{ animation: "innomate-shake 1.6s ease-in-out infinite" }}>
+		<path d="M64 34 L94 86 H34 Z" fill={RED} fillOpacity="0.15" stroke={RED} strokeWidth="3.5" strokeLinejoin="round" />
+		<path d="M64 52 v16" stroke={RED} strokeWidth="5.5" strokeLinecap="round" />
+		<circle cx="64" cy="77" r="3.2" fill={RED} />
+	</svg>
+);
+
 export default function SetupRedirect() {
 	// status: validating | opening | done | notinstalled | desktop | invalid
 	const [status, setStatus] = useState("validating");
@@ -78,21 +150,37 @@ export default function SetupRedirect() {
 
 	return (
 		<div style={styles.page}>
-			<div style={styles.card}>
+			<div key={status} style={styles.card}>
 				<h1 style={styles.brand}>Innomate</h1>
-				{renderStatus(status)}
+				<div style={styles.art}>{renderArt(status)}</div>
+				{renderText(status)}
 			</div>
 		</div>
 	);
 }
 
-function renderStatus(status) {
+function renderArt(status) {
+	switch (status) {
+		case "validating":
+		case "opening":
+			return <OpeningArt />;
+		case "done":
+			return <DoneArt />;
+		case "notinstalled":
+			return <DownloadArt />;
+		case "desktop":
+			return <DesktopArt />;
+		default:
+			return <InvalidArt />;
+	}
+}
+
+function renderText(status) {
 	switch (status) {
 		case "validating":
 		case "opening":
 			return (
 				<>
-					<div style={styles.spinner} />
 					<p style={styles.title}>Opening the Innomate app…</p>
 					<p style={styles.sub}>Hang on while we send your server setup to the app.</p>
 				</>
@@ -100,7 +188,6 @@ function renderStatus(status) {
 		case "done":
 			return (
 				<>
-					<div style={{ ...styles.badge, ...styles.badgeOk }}>✓</div>
 					<p style={styles.title}>Server setup done</p>
 					<p style={styles.sub}>
 						Your Innomate app received the configuration. You can return to the app to continue.
@@ -110,7 +197,6 @@ function renderStatus(status) {
 		case "notinstalled":
 			return (
 				<>
-					<div style={{ ...styles.badge, ...styles.badgeWarn }}>↓</div>
 					<p style={styles.title}>Innomate isn’t installed</p>
 					<p style={styles.sub}>
 						We’re taking you to the store to install the app.{" "}
@@ -121,7 +207,6 @@ function renderStatus(status) {
 		case "desktop":
 			return (
 				<>
-					<div style={{ ...styles.badge, ...styles.badgeWarn }}>📱</div>
 					<p style={styles.title}>Open this link on your phone</p>
 					<p style={styles.sub}>
 						This setup link configures the Innomate mobile app. Please open it on the Android or iOS
@@ -133,11 +218,8 @@ function renderStatus(status) {
 		default:
 			return (
 				<>
-					<div style={{ ...styles.badge, ...styles.badgeErr }}>!</div>
 					<p style={styles.title}>This setup link is invalid</p>
-					<p style={styles.sub}>
-						The link may be corrupted or expired. Please request a new setup link.
-					</p>
+					<p style={styles.sub}>The link may be corrupted or expired. Please request a new setup link.</p>
 				</>
 			);
 	}
@@ -157,44 +239,33 @@ const styles = {
 		width: "100%",
 		maxWidth: 380,
 		background: "#fff",
-		borderRadius: 16,
-		padding: "32px 24px",
+		borderRadius: 20,
+		padding: "36px 24px",
 		textAlign: "center",
 		boxShadow: "0 10px 40px rgba(0,0,0,0.25)",
+		animation: "innomate-fadeup 0.45s ease-out",
 	},
-	brand: { margin: 0, marginBottom: 24, fontSize: 22, fontWeight: 700, color: "#0ea5e9" },
-	title: { margin: "16px 0 8px", fontSize: 18, fontWeight: 600, color: "#0f172a" },
+	brand: { margin: 0, marginBottom: 8, fontSize: 22, fontWeight: 700, color: "#0ea5e9" },
+	art: { height: 128, display: "flex", alignItems: "center", justifyContent: "center" },
+	title: { margin: "12px 0 8px", fontSize: 18, fontWeight: 600, color: "#0f172a" },
 	sub: { margin: 0, fontSize: 14, lineHeight: 1.5, color: "#475569" },
-	spinner: {
-		width: 40,
-		height: 40,
-		margin: "0 auto",
-		border: "4px solid #e2e8f0",
-		borderTopColor: "#0ea5e9",
-		borderRadius: "50%",
-		animation: "innomate-spin 0.9s linear infinite",
-	},
-	badge: {
-		width: 48,
-		height: 48,
-		margin: "0 auto",
-		borderRadius: "50%",
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		fontSize: 24,
-		fontWeight: 700,
-		color: "#fff",
-	},
-	badgeOk: { background: "#22c55e" },
-	badgeWarn: { background: "#f59e0b" },
-	badgeErr: { background: "#ef4444" },
 };
 
-// Inject the keyframes once (inline styles can't declare @keyframes).
-if (typeof document !== "undefined" && !document.getElementById("innomate-spin-kf")) {
+// Inject keyframes once (inline styles can't declare @keyframes).
+if (typeof document !== "undefined" && !document.getElementById("innomate-setup-kf")) {
 	const el = document.createElement("style");
-	el.id = "innomate-spin-kf";
-	el.textContent = "@keyframes innomate-spin{to{transform:rotate(360deg)}}";
+	el.id = "innomate-setup-kf";
+	el.textContent = `
+		@keyframes innomate-spin{to{transform:rotate(360deg)}}
+		@keyframes innomate-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+		@keyframes innomate-ring{0%{transform:scale(.55);opacity:.7}100%{transform:scale(1.7);opacity:0}}
+		@keyframes innomate-pop{0%{transform:scale(0)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+		@keyframes innomate-draw{to{stroke-dashoffset:0}}
+		@keyframes innomate-bounce{0%,100%{transform:translateY(-4px)}50%{transform:translateY(5px)}}
+		@keyframes innomate-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+		@keyframes innomate-travel{0%{transform:translateY(-16px);opacity:0}30%{opacity:1}100%{transform:translateY(16px);opacity:0}}
+		@keyframes innomate-dash{to{stroke-dashoffset:-18}}
+		@keyframes innomate-fadeup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+	`;
 	document.head.appendChild(el);
 }

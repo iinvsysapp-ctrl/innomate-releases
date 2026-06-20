@@ -5,7 +5,7 @@ const LONG_RUN_STATUS = ENV.LONG_RUN === true || ENV.LONG_RUN === "true";
 
 const DEFAULT_ENV_MODE = "DEVELOPMENT";
 // const ENV_MODE = (ENV.ENV_MODE || DEFAULT_ENV_MODE).toString().trim().toUpperCase();
-console.log("Env======>", DEFAULT_ENV_MODE);
+// console.log("Env======>", DEFAULT_ENV_MODE);
 const ENV_MODE = DEFAULT_ENV_MODE;
 
 const CONFIG_MAP = {
@@ -95,6 +95,7 @@ export let APP_CONFIG = { ...DEFAULT_APP_CONFIG };
 setRuntimeConfig(DEFAULT_APP_CONFIG);
 
 export const APP_CONFIG_STORAGE_KEY = "APP_CONFIG_DATA";
+export const PENDING_SETUP_STORAGE_KEY = "PENDING_SERVER_SETUP";
 
 export const applyAppConfigData = (config = {}) => {
 	const normalizedConfig = normalizeAppConfigData(config, {

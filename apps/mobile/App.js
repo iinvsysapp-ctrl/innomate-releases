@@ -61,6 +61,7 @@ import { loginReducer } from "./Store/reducer";
 import { useNetInfo } from "@react-native-community/netinfo";
 import { toastShow } from "./Application_Configuration_Modules/screenComponents/All_toast";
 import { AppContainer } from "./AppContainer";
+import ServerSetupModal from "./components/ServerSetupModal";
 import { getFCMToken, NotificationHandler } from "./components/FcmToken";
 import {
 	internetState,
@@ -913,11 +914,8 @@ const App = () => {
 					<MenuProvider>
 						<AuthContext.Provider value={{ ...context, loginState }}>
 							{/* <GlobalCustomDialog /> */}
-							<AppContainer
-								userToken={user_token}
-								onboarding={onboarding}
-								MyTheme={MyTheme}
-							></AppContainer>
+							<AppContainer userToken={user_token} onboarding={onboarding} MyTheme={MyTheme} />
+							<ServerSetupModal />
 						</AuthContext.Provider>
 					</MenuProvider>
 				</SafeAreaView>
