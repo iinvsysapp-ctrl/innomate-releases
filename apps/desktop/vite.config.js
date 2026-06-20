@@ -167,7 +167,8 @@ function nativeModuleBlockerPlugin() {
 export default defineConfig({
 	root: webDir,
 	base: "./",
-	envDir: desktopDir,
+	// Read VITE_* vars from the repo-root .env shared across web/desktop/mobile
+	envDir: monorepoRoot,
 
 	plugins: [
 		nativeModuleBlockerPlugin(),

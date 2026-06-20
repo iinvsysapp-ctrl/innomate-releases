@@ -14,6 +14,9 @@ export const ROUTE_PATHS = {
 	VERIFICATION: "/verification",
 	SECURITY_OTP: "/security-otp",
 
+	// Native app deep link (handled by SetupRedirect, outside the auth gate)
+	SETUP: "/setup",
+
 	// Main Routes (LoggedInStack)
 	HOME: "/home",
 	DASHBOARD: "/dashboard",

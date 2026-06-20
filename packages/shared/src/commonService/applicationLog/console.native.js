@@ -6,7 +6,7 @@ import { interval, Subject } from "@react-native-community/rxjs";
 import {
 	CONSOLE_MODE,
 	consoleCropSize,
-	ConsoleStorageSize,
+	logLineCount,
 	LOG_TYPE,
 	MODULE_NUMBER,
 	APPLOG_NAME,
@@ -97,7 +97,7 @@ export const saveConsole = async (newLogEntry) => {
 				"\n";
 
 			logs.push(platformConfig);
-		} else if (logs.length <= ConsoleStorageSize && fixlength == 1) {
+		} else if (logs.length <= logLineCount && fixlength == 1) {
 			logs.push(line);
 		} else {
 			log_crop();

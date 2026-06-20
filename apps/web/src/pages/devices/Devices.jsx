@@ -8,8 +8,6 @@ import {
 	BASEURL,
 	CircleCancelIcon,
 	DotVerticalIcon,
-	InfoRoundIcon,
-	NetworkErrorScreen,
 	elementProps,
 	FirmwareIcon,
 	InfoRoundIcon,

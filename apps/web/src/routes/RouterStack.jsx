@@ -6,6 +6,13 @@ import LoggedInStack from "./LoggedInStack";
 import LoadingScreen from "../components/common/LoadingScreen";
 import { setShareScreen, setUserId, setUserToken, storage } from "@packages/shared";
 import { ToastProvider } from "../components/common/Toast";
+import SetupRedirect from "../pages/setup/SetupRedirect";
+
+// The /setup deep link must be handled before the auth gate (which would
+// otherwise bounce unknown routes to /login). It opens the native app or sends
+// the user to the app store — it never loads the web app.
+const isSetupLink =
+	typeof window !== "undefined" && window.location.pathname.startsWith("/setup");
 
 // Electron loads production builds via file:// protocol where BrowserRouter
 // (HTML5 pushState) cannot work.  HashRouter keeps the route in the URL hash
@@ -87,6 +94,12 @@ const RouterStack = () => {
 	}, [token, isAuthenticated, profileInfo, dispatch]);
 
 	console.log("Authentication status:", isAuthenticated);
+
+	// Setup deep link: short-circuit before auth/splash so it works whether or
+	// not the user is logged in.
+	if (isSetupLink) {
+		return <SetupRedirect />;
+	}
 
 	return (
 		<Router>

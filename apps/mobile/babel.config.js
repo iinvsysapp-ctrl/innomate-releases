@@ -5,7 +5,8 @@ module.exports = {
 			"module:react-native-dotenv",
 			{
 				moduleName: "@env",
-				path: ".env",
+				// Single shared .env at the monorepo root (resolved from apps/mobile)
+				path: "../../.env",
 			},
 		],
 		[

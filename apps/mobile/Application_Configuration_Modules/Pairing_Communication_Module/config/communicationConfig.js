@@ -60,8 +60,8 @@ export const wifiProcessThrottleTime = 5000; //ms>
 
 // export var SOCKETIOADDRESSFALSE = "wss://ftp.iinvsys.com/false";
 // export var SOCKETIOADDRESSTRUE = "wss://ftp.iinvsys.com/true";
-export var SOCKETIOADDRESSFALSE = APP_CONFIG.SOCKET_IO_FALSE;
-export var SOCKETIOADDRESSTRUE = APP_CONFIG.SOCKET_IO_TRUE;
+export const getSOCKETIOADDRESSFALSE = () => APP_CONFIG.SOCKET_IO_FALSE;
+export const getSOCKETIOADDRESSTRUE = () => APP_CONFIG.SOCKET_IO_TRUE;
 
 export const WiFi_MTU_SIZE = 1000;
 export const BLE_CONNECT_TIMEOUT = 20000;

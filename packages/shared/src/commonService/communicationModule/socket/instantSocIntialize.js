@@ -483,9 +483,12 @@ import { setSocketInfo, getUserDetails } from "../../commonPojo";
 import { decodePayload } from "../../encodeDecodeModule";
 import { messageDistributer } from "../../messageTransfer";
 import appEventEmitter from "../../appEventEmitter";
-import { SERVER } from "../helper/communicationConfig";
+import {
+	SERVER,
+	getSOCKETIOADDRESSFALSE,
+	getSOCKETIOADDRESSTRUE,
+} from "../helper/communicationConfig";
 import { storage } from "../../storage";
-import { APP_CONFIG } from "../../config";
 import { setconnectionCommonFunc1 } from "../helper";
 
 let socketInformation;
@@ -493,10 +496,17 @@ let allowToListen = false;
 let serial_no_Local;
 
 const socketioIntialize_Func = async () => {
+	let status = false;
 	const userid = getUserDetails()?.user_id || (await storage.getItem("user_id"));
 	const uuidString = generateUUID();
 	const user_id = userid || "";
-	const socketConnectionUrl = APP_CONFIG.SOCKET_IO_FALSE;
+	let socketIOAddress;
+	if (status) {
+		socketIOAddress = getSOCKETIOADDRESSTRUE();
+	} else {
+		socketIOAddress = getSOCKETIOADDRESSFALSE();
+	}
+	const socketConnectionUrl = socketIOAddress;
 
 	log.sys("CREATE SOCKET IO FOR COMMON USES WITH X-Request-Id", uuidString);
 	let socket = io(socketConnectionUrl, {

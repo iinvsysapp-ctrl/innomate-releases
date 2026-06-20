@@ -1,6 +1,6 @@
 // Vite → applicationLog/index.js → console.js (web stub)
 // Metro → applicationLog/index.native.js → console.native.js (full RN logger)
-import { BASEURL } from "./base_url";
+import { APP_CONFIG } from "../config";
 import { apiInterceptor } from "./interceptor";
 import axios from "axios";
 import { toastShow } from "../toast";
@@ -39,7 +39,7 @@ export const apiService = async (payload) => {
 			const axiosPromise = apiInterceptor({
 				method: payload?.method || "post",
 				url: payload?.url || "",
-				baseURL: payload?.baseUrl || BASEURL,
+				baseURL: payload?.baseUrl || APP_CONFIG.BASEURL,
 				timeout: 0,
 				cancelToken: source.token,
 				headers: payload?.headers || API_CONFIG.APPLICATION_JSON,

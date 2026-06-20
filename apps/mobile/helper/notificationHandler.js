@@ -31,13 +31,12 @@ export const handleNotifyAction = async (remoteMessage) => {
 export const handleNotificationTap = async (remoteMessage) => {
 	if (!remoteMessage?.data) return;
 
-	const { notifyType, user, ...params } = remoteMessage.data;
-	navigate("Notification", params);
-	// switch (notifyType) {
-	//   case "11":
-
-	//     break;
-	//   default:
-	//     break;
-	// }
+	const { content, notifyType, user, ...params } = remoteMessage.data;
+	console.error(JSON.stringify(remoteMessage?.data));
+	if (
+		content == "Firmware update is available for your device." ||
+		notifyType == 10 ||
+		"Firmware Update Available"
+	)
+		navigate("Notification", { ...params, tab: "Devices" });
 };

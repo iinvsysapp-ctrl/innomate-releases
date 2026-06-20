@@ -60,21 +60,26 @@ xmlns:tools="http://schemas.android.com/tools" package="com.iinvsys.caazasmart">
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
+       <!-- App Link: only /setup links open the app; the rest of the site stays in the browser.
+            Requires https://innomateweb-68a02.web.app/.well-known/assetlinks.json to be deployed. -->
        <intent-filter android:autoVerify="true">
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data
+                android:scheme="https"
+                android:host="innomateweb-68a02.web.app"
+                android:pathPrefix="/setup" />
+       </intent-filter>
+       <!-- Custom-scheme fallback: caazasmart://setup?config=<token> always opens the app,
+            no domain verification needed (handy for QR codes and testing). -->
+       <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="caazasmart" android:host="setup" />
+       </intent-filter>
 
-    <action android:name="android.intent.action.VIEW" />
-
-    <category android:name="android.intent.category.DEFAULT" />
-
-    <category android:name="android.intent.category.BROWSABLE" />
-
-    <data
-        android:scheme="https"
-        android:host="innomateweb-68a02.web.app"
-        android:pathPrefix="/" />
-
-</intent-filter>
-    
       </activity>
       <!-- <activity android:name="com.facebook.react.devsupport.DevSettingsActivity" 
        android:exported="false" > -->

@@ -54,11 +54,16 @@ const apiServiceDir = path.resolve(
 	"../../packages/shared/src/commonService/apiService",
 );
 
+const monorepoRoot = path.resolve(__dirname, "../..");
+
 export default defineConfig(({ mode }) => {
-	loadEnv(mode, __dirname, "");
+	// Load the single shared .env from the monorepo root (not apps/web/.env)
+	loadEnv(mode, monorepoRoot, "");
 
 	return {
 		base: "./",
+		// Read VITE_* vars from the repo-root .env shared across web/desktop/mobile
+		envDir: monorepoRoot,
 
 		plugins: [
 			// Must be FIRST so it intercepts before react/esbuild touches native files

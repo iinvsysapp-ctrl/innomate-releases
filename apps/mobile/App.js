@@ -206,13 +206,9 @@ const App = () => {
 		reducerDispatch(setUserToken(token));
 		reducerDispatch(setUserId(user_id));
 		reducerDispatch(setIsOnboarding(isFirstTime));
-
-		// storage.setItem("app", "innomate");
-		// storage.getItem("app").then((value) => {
-		// 	// console.warn("storage value", value);
-		// });
 	};
-	//
+	// Deep-link config (cold start + warm links) and config restore are owned
+	// entirely by index.js's bootstrap gate — handled before this tree mounts.
 
 	const createchannels = () => {
 		PushNotification.createChannel({

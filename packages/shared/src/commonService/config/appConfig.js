@@ -1,7 +1,9 @@
 import { ENV } from "./env";
+import { setRuntimeConfig } from "./runtimeConfig";
+import { normalizeAppConfigData } from "./normalizeConfig";
 const LONG_RUN_STATUS = ENV.LONG_RUN === true || ENV.LONG_RUN === "true";
 
-const DEFAULT_ENV_MODE = "STAGING";
+const DEFAULT_ENV_MODE = "DEVELOPMENT";
 // const ENV_MODE = (ENV.ENV_MODE || DEFAULT_ENV_MODE).toString().trim().toUpperCase();
 console.log("Env======>", DEFAULT_ENV_MODE);
 const ENV_MODE = DEFAULT_ENV_MODE;
@@ -69,6 +71,45 @@ const CONFIG_MAP = {
 		FILE_SERVICE: ENV.CLOUD_FILE_ACCESS_SERVICE_URL,
 		ENV_MODE: ENV_MODE,
 	},
+	// ONPREMISE: {
+	// 	CONSOLE: true,
+	// 	BASEURL: ENV.ONPREMISE_CORE_API_URL,
+	// 	BASEURL1: ENV.ONPREMISE_ANALYTICS_API_URL,
+	// 	SOCKET_IO_FALSE: ENV.ONPREMISE_SOCKET_IO_ADDRESS_FALSE,
+	// 	SOCKET_IO_TRUE: ENV.ONPREMISE_SOCKET_IO_ADDRESS_TRUE,
+	// 	SERVER_PROVISIONING: ENV.ONPREMISE_SERVER_PROVISIONING,
+	// 	BASEURL_COMMON: ENV.ONPREMISE_CORE_API_URL_COMMON,
+	// 	APP_LOG_URL: ENV.ONPREMISE_CORE_LOG_URL,
+	// 	MANUAL_URL: ENV.ONPREMISE_CORE_MANUAL_URL,
+	// 	srv_typ: 2,
+	// 	LONG_RUN: LONG_RUN_STATUS,
+	// 	FILE_SERVICE: ENV.ONPREMISE_CORE_API_URL_COMMON_CODEPUSH,
+	// 	ENV_MODE: ENV_MODE,
+	// },
 };
 
-export const APP_CONFIG = CONFIG_MAP[ENV_MODE] || CONFIG_MAP.DEVELOPMENT;
+const DEFAULT_APP_CONFIG = CONFIG_MAP[ENV_MODE] || CONFIG_MAP.DEVELOPMENT;
+
+export let APP_CONFIG = { ...DEFAULT_APP_CONFIG };
+
+setRuntimeConfig(DEFAULT_APP_CONFIG);
+
+export const APP_CONFIG_STORAGE_KEY = "APP_CONFIG_DATA";
+
+export const applyAppConfigData = (config = {}) => {
+	const normalizedConfig = normalizeAppConfigData(config, {
+		ENV_MODE: APP_CONFIG.ENV_MODE || ENV_MODE,
+		srv_typ: APP_CONFIG.srv_typ,
+	});
+	APP_CONFIG = {
+		...APP_CONFIG,
+		...normalizedConfig,
+	};
+	setRuntimeConfig(APP_CONFIG);
+
+	if (APP_CONFIG?.CONSOLE === true) {
+		console.error("APP_CONFIG", JSON.stringify(APP_CONFIG));
+	}
+
+	return APP_CONFIG;
+};
