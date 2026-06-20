@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
 import RightArrowSVG from "../Application_Configuration_Modules/commonAssets/svg/right_arrow_svg";
-import { APP_CONFIG, getSharedToMe, useTheme, elementProps } from "@packages/shared";
+import { APP_CONFIG, getSharedToMe, IMAGES, useTheme, elementProps } from "@packages/shared";
 import {
 	FONT_FAMILY_BOLD,
 	FONT_FAMILY_REGULAR,
@@ -20,7 +20,9 @@ const EnableScreenSharing = ({ usersShared }) => {
 	const image = isSharedScreen
 		? shareScreenInfo?.sharedBy?.profile_img
 		: profileInfo?.profile_img;
-	const name = isSharedScreen ? shareScreenInfo?.sharedBy?.username : profileInfo?.name;
+	const name = isSharedScreen
+		? shareScreenInfo?.sharedBy?.username
+		: profileInfo?.username || profileInfo?.name;
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();

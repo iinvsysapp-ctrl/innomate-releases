@@ -15,7 +15,6 @@ import {
 	APP_CONFIG,
 	elementProps,
 	capitalizeFirstLetter,
-	CommonText,
 } from "@packages/shared";
 import UnlinkedSVG from "../../assets/Svg/unlinked_svg";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
@@ -90,7 +89,7 @@ export default function Header() {
 				</Text>
 
 				<Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
-					Welcome to your {CommonText.SmartEco}
+					Welcome to your Home
 				</Text>
 			</View>
 
@@ -162,26 +161,13 @@ export default function Header() {
 						>
 							<Text
 								style={{
-									height: "100%",
-									width: "100%",
-									borderRadius: 10,
-									alignItems: "center",
-									justifyContent: "center",
+									textTransform: "uppercase",
+									fontWeight: "bold",
+									fontSize: rfFromPx(isTablet ? 29 : 20),
+									color: theme.colors.textPrimary,
 								}}
 							>
-								<Text
-									style={{
-										textTransform: "uppercase",
-										fontWeight: "400",
-										fontSize: rfFromPx(isTablet ? 29 : 15),
-										// backgroundColor: theme.colors.card1,
-										color: theme.colors.dimGray,
-									}}
-								>
-									{userDetails?.username
-										? capitalizeFirstLetter(userDetails.username.slice(0, 1))
-										: "U"}
-								</Text>
+								{userDetails?.username ? capitalizeFirstLetter(userDetails.username.slice(0, 1)) : "U"}
 							</Text>
 						</View>
 					)}
