@@ -1,74 +1,51 @@
-import { storage } from "../storage";
 import { getLogMeta } from "./logMeta";
 import { socketioEmit_Events } from "../communicationModule";
 import { store } from "../redux";
+import { storage } from "../storage";
 
-const BUFFER_KEY = "app_log_buffer";
-const MAX_BUFFER_LOG_LINE = 2000;
-
-export let isConnected = false;
-let isInitialized = false;
-let userId = "";
-let logBuffer = [];
-
+const LOG_EVENT_ID = "12";
 const meta = getLogMeta?.() || { platform: "unknown", app_version: "0.0.0" };
 
-async function init() {
-	if (!userId) {
-		userId =
-			store.getState().user_state?.initialState?.user_id || (await storage.getItem("userId"));
-	}
+let userId = "";
+let isConnected = false;
+let appOpenLogged = false;
 
-	if (isInitialized) return;
-
-	isInitialized = true;
-	logBuffer = (await storage.getItem(BUFFER_KEY)) || [];
-}
-
-export async function saveLogBuffer() {
-	try {
-		await storage.setItem(BUFFER_KEY, logBuffer);
-	} catch (err) {
-		console.log("Buffer save failed", err);
-	}
+async function cacheUserId() {
+	if (userId) return;
+	userId = store.getState().user_state?.user_id || (await storage.getItem("userId")) || "";
 }
 
 function createPayload(data) {
-	return { userId, platform: meta.platform, app_version: meta.app_version, data };
+	return {
+		userId,
+		platform: meta.platform,
+		app_version: meta.app_version,
+		data,
+	};
 }
 
-async function flushLogs() {
-	if (logBuffer.length == 0) return;
-	while (logBuffer.length > 0) {
-		socketioEmit_Events(logBuffer.shift(), "12");
-	}
-	await saveLogBuffer();
-}
-
-export async function enqueueServerLog(data) {
+export function enqueueServerLog(data) {
 	try {
-		await init();
-		if (!userId) return;
-		const payload = createPayload(data);
+		if (!isConnected || !data || !userId) return;
 
-		if (isConnected) {
-			socketioEmit_Events(payload, "12");
+		if (!appOpenLogged) {
+			appOpenLogged = true;
+			socketioEmit_Events(
+				createPayload(`APP_OPENED platform:${meta.platform} version:${meta.app_version}`),
+				LOG_EVENT_ID,
+			);
 			return;
 		}
 
-		logBuffer.push(payload);
-		if (logBuffer.length > MAX_BUFFER_LOG_LINE) {
-			logBuffer.shift();
-		}
-		// await saveBuffer(); //setItem should happen only when app is closed until store it in local variable
+		socketioEmit_Events(createPayload(String(data)), LOG_EVENT_ID);
 	} catch (err) {
-		console.log("Log enqueue error", err);
+		console.log("Log send error", err);
 	}
 }
 
 export async function SocketonlineListener() {
+	await cacheUserId();
 	isConnected = true;
-	await flushLogs();
 }
 
 export function SocketofflineListener() {
