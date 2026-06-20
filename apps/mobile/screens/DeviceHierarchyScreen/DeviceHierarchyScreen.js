@@ -875,9 +875,7 @@ const DeviceHierarchyScreen = (props) => {
 							<View
 								style={{
 									flex: 1,
-									paddingHorizontal: isTablet
-										? wpFromPx(TAB_SCREEN_PADDING)
-										: wpFromPx(MOBILE_SCREEN_PADDING),
+									paddingHorizontal: isTablet ? TAB_SCREEN_PADDING : wpFromPx(MOBILE_SCREEN_PADDING),
 								}}
 							>
 								{!userState?.shareScreen?.role && (

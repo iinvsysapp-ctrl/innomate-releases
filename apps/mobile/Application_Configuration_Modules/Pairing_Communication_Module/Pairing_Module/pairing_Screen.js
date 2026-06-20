@@ -20,6 +20,7 @@ import {
 	goToBLESettings,
 } from "../Worker_module/Bluetooth_manager";
 import { openSettings } from "react-native-permissions";
+import ProvideInternetPopUp from "../../../components/ProvideInternetPopUp";
 
 import { SafeAreaView, View, Text, Platform, AppState, Image } from "react-native";
 import {
@@ -67,7 +68,6 @@ import {
 	SMART_CONFIG_TIMEOUT,
 	PAIRING_WIFI_PASSWORD,
 	MANUAL_ACTIONS,
-	ROUTER_AUTO_CONNECT_TIME,
 	DEVICE_AP_SSID,
 	WIFI_CONNECT_CONFIG,
 	CLEAN_UP,
@@ -84,11 +84,9 @@ import {
 import { toastShow } from "../../screenComponents/All_toast";
 import { AuthContext } from "../../../Store/context";
 import {
-	getConnectionSuccess,
 	getcrediantial,
 	getDeviceLocation,
 	getFactoryDefault,
-	getRouterIp,
 	setcrediantial,
 	setDeviceLocation,
 	setRouterIp,
@@ -97,15 +95,9 @@ import {
 	log,
 	elementProps,
 	DialogService,
+	useTheme,
 } from "@packages/shared";
-import {
-	APP_NAME,
-	height,
-	PRIMARY,
-	PRIMARY_COLOR,
-	SECONDARY,
-	width,
-} from "../../../config/theme";
+import { APP_NAME, height, width } from "../../../config/theme";
 import LocalStrings from "../../../config/localization";
 import LottiComponent from "../components/lottiComponent";
 import { ADDDEVICE_ANIMATION_FILTERS, ADDDEVICE_ANIMATION_PATH } from "../config/lottiConfig";
@@ -556,7 +548,9 @@ class AddNewDevice extends React.Component {
 	};
 
 	renderIcon = () => {
-		return <Entypo name="info-with-circle" size={20} color={SECONDARY} />;
+		return (
+			<Entypo name="info-with-circle" size={20} color={this.props.theme.colors.primaryBrand} />
+		);
 	};
 
 	renderImage = () => {
@@ -627,21 +621,25 @@ class AddNewDevice extends React.Component {
 							// } else {
 							if (!hasEmojiInSSID) {
 								DialogService.show({
-									model: Platform.OS === "android" ? 1 : 2,
+									model: 7,
+									ispopup: false,
+									notClosePopup: true,
 									title: Globalstrings.toProvideInternet,
-									desc: this.state.ssid,
-									input2Plac: Globalstrings.enterPassword,
-									input2Value: this.state.Password,
-									image: this.renderImage(),
-									but1Text: "Cancel",
-									but2Text: "Enter",
-									checkBoxText: "Show Password",
-									input2Func: null,
-									icon: this.renderIcon(),
-									iconText:
-										PRODUCT_TYPE == 5 ? Globalstrings.wifiCOnnectDescP5 : Globalstrings.wifiCOnnectDesc,
-									but1Func: this.routerCancelButton,
-									but2Func: this.routerPassword,
+									data: {
+										desc: this.state.ssid,
+										input2Plac: Globalstrings.enterPassword,
+										input2Value: this.state.Password,
+										Image: Platform.OS === "ios" ? this.renderImage() : null,
+										but1Text: "Cancel",
+										but2Text: "Submit",
+										checkBoxText: "Show Password",
+										icon: this.renderIcon(),
+										iconText: Globalstrings.wifiCOnnectDescP5,
+										iconText1: null,
+										but1Func: this.routerCancelButton,
+										but2Func: this.routerPassword,
+									},
+									component: ProvideInternetPopUp,
 								});
 							} else {
 								DialogService.show({
@@ -1544,20 +1542,25 @@ class AddNewDevice extends React.Component {
 			// 	}
 			// } else {
 			DialogService.show({
-				model: Platform.OS === "android" ? 1 : 2,
+				model: 7,
+				ispopup: false,
+				notClosePopup: true,
 				title: Globalstrings.toProvideInternet,
-				desc: this.state.ssid,
-				input2Plac: Globalstrings.enterPassword,
-				input2Value: this.state.Password,
-				image: this.renderImage(),
-				but1Text: "Cancel",
-				but2Text: "Enter",
-				checkBoxText: "Show Password",
-				input2Func: null,
-				icon: this.renderIcon(),
-				iconText: Globalstrings.wifiCantConnectDesc,
-				but1Func: this.routerCancelButton,
-				but2Func: this.routerPassword,
+				data: {
+					desc: this.state.ssid,
+					input2Plac: Globalstrings.enterPassword,
+					input2Value: this.state.Password,
+					Image: Platform.OS === "ios" ? this.renderImage() : null,
+					but1Text: "Cancel",
+					but2Text: "Submit",
+					checkBoxText: "Show Password",
+					icon: this.renderIcon(),
+					iconText: Globalstrings.wifiCantConnectDesc,
+					iconText1: null,
+					but1Func: this.routerCancelButton,
+					but2Func: this.routerPassword,
+				},
+				component: ProvideInternetPopUp,
 			});
 			// }
 		}, 1000);
@@ -1869,7 +1872,7 @@ class AddNewDevice extends React.Component {
 	};
 
 	render() {
-		const { app_theme, isTablet } = this.props;
+		const { isTablet, theme } = this.props;
 		const { rfFromPx } = useResponsive("class");
 		return (
 			<>
@@ -1889,7 +1892,7 @@ class AddNewDevice extends React.Component {
 				<SafeAreaView
 					style={{
 						flex: 1,
-						backgroundColor: app_theme.background,
+						backgroundColor: theme.colors.background,
 						flexDirection: "column",
 						alignItems: "center",
 					}}
@@ -1925,7 +1928,7 @@ class AddNewDevice extends React.Component {
 									]}
 									timerCallBack={this.timerCallBack}
 									showUI={true}
-									app_theme={this.props.app_theme}
+									theme={this.props.theme}
 									isTablet={this.props.isTablet}
 								/>
 								<LottiComponent
@@ -1939,8 +1942,8 @@ class AddNewDevice extends React.Component {
 									<Text
 										{...elementProps("TimeLeft_Bottom_Line")}
 										style={{
-											color: app_theme?.text || "white",
-											fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_REGULAR : "ApercuPro-Regular",
+											color: theme.colors.textPrimary,
+											fontFamily: FONT_FAMILY_REGULAR,
 											textAlign: "center",
 											marginHorizontal: "5%",
 											fontSize: rfFromPx(isTablet ? 18 : 14),
@@ -1960,8 +1963,11 @@ class AddNewDevice extends React.Component {
 	}
 }
 const mapStateToProps = (state) => ({
-	app_theme: state.ui_state.app_theme,
 	isTablet: state.ui_state.isTablet,
 });
+const AddNewDeviceWrapper = (props) => {
+	const { theme } = useTheme();
+	return <AddNewDevice {...props} theme={theme} />;
+};
 
-export default connect(mapStateToProps)(AddNewDevice);
+export default connect(mapStateToProps)(AddNewDeviceWrapper);

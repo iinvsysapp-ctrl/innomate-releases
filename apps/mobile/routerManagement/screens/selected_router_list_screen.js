@@ -10,8 +10,7 @@ import {
 } from "react-native";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import RightArrowSVG from "../../AccountsManagement/HelpSupportSvg/RightArrowSvg";
-import { AuthContext } from "../../Store/context";
-import { useContext, useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { paringLocation_enable } from "../../Application_Configuration_Modules/Pairing_Communication_Module/helper/permission";
 import { router_connection_details_new } from "../../Application_Configuration_Modules/Pairing_Communication_Module/Worker_module/Wifi_manager";
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
@@ -19,7 +18,6 @@ import { toastShow } from "../../Application_Configuration_Modules/screenCompone
 import Entypo from "react-native-vector-icons/Entypo";
 import { FONT_FAMILY_REGULAR, height } from "../../config/theme";
 import { useSelector } from "react-redux";
-import BackIcon_Component from "../../UserControl_Management/components/back_icon";
 import {
 	appEventEmitter,
 	handleProceedModify,
@@ -34,6 +32,10 @@ import {
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import { hasEmoji } from "../../Application_Configuration_Modules/Utility_Layer/helperFunction";
+import HeaderComponent from "../../components/header_component";
+import ButtonComponent from "../../components/btn_Component";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
+import ProvideInternetPopUp from "../../components/ProvideInternetPopUp";
 
 const SelectedRouterList_Screen = ({ navigation, route }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
@@ -120,14 +122,9 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 	const styles = StyleSheet.create({
 		lastItem: {
 			borderRadius: 24,
-			// borderBottomLeftRadius: 10,
-			// borderBottomRightRadius: 10,
 		},
 		firstItem: {
 			borderRadius: 24,
-
-			// borderTopStartRadius: 10,
-			// borderTopEndRadius: 10,
 		},
 	});
 
@@ -141,7 +138,7 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 	};
 
 	const renderIcon = () => {
-		return <Entypo name="info-with-circle" size={20} color={theme.colors.textSecondary} />;
+		return <Entypo name="info-with-circle" size={20} color={theme.colors.primaryBrand} />;
 	};
 
 	const router_ssid_edit = (ssid) => {
@@ -289,29 +286,27 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 										hasEmoji(state.details?.bssid) || hasEmoji(state.details?.ssid);
 									if (!hasEmojiInSSID) {
 										DialogService.show({
-											model: 1,
+											model: 7,
+											ispopup: false,
+											notClosePopup: true,
 											title: Globalstrings.toProvideInternet,
-											desc: "",
-											input1Plac: "Enter ssid",
-											input1Func: (ssid) => router_ssid_edit(ssid),
-											input1Value: connectedRouterDetails[0].ssid,
-											input2Plac: "Enter Password",
-											input2Func: (password) => router_password_edit(password),
-											input2Value: connectedRouterDetails[0].password,
-											image: renderImage(),
-											extraTag: true,
-											isClose: false,
-											but1Text: "Cancel",
-											but2Text: "Enter",
-											checkBoxText: "Show Password",
-											icon: renderIcon(),
-											iconText:
-												"The innomate device only supports 2.4GHz routers. Ensure to connect to a 2.4GHz router",
-											icon1: renderIcon(),
-											iconText1:
-												"Make sure your mobile is connected to the router, which should be powered on during the setup. This router has been sent to your device",
-											but1Func: () => {},
-											but2Func: onEntering,
+											data: {
+												desc: temp[0].ssid,
+												input2Plac: "Enter Password",
+												input2Value: temp[0].password,
+												Image: Platform.OS === "ios" ? renderImage() : null,
+												but1Text: "Cancel",
+												but2Text: "Submit",
+												// checkBoxText: "Show Password",
+												icon: renderIcon(),
+												iconText:
+													"The innomate device only supports 2.4GHz routers. Ensure to connect to a 2.4GHz router",
+												iconText1:
+													"Make sure your mobile is connected to the router, which should be powered on during the setup. This router has been sent to your device",
+												but1Func: () => {},
+												but2Func: onEntering,
+											},
+											component: ProvideInternetPopUp,
 										});
 										setConnectedRouterDetails(temp);
 									} else {
@@ -408,10 +403,10 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 				backgroundColor: theme.colors.background,
 			}}
 		>
-			<BackIcon_Component
+			<HeaderComponent
 				title={"Router Configuration"}
 				navigation={navigation}
-				{...elementProps("SelectedRouterScreen_BackIcon")}
+				{...elementProps("SelectedRouterScreen_Header")}
 			/>
 
 			{loader && (
@@ -451,7 +446,11 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 				</>
 			)}
 
-			<View style={{ paddingHorizontal: wpFromPx(22) }}>
+			<View
+				style={{
+					paddingHorizontal: isTablet ? TAB_SCREEN_PADDING : wpFromPx(MOBILE_SCREEN_PADDING),
+				}}
+			>
 				<Text
 					style={{
 						fontFamily: FONT_FAMILY_REGULAR,
@@ -478,7 +477,7 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 				style={{
 					flexDirection: "row",
 					alignItems: "center",
-					bottom: 50,
+					bottom: 20,
 					position: "absolute",
 					flex: 1,
 					justifyContent: "space-around",
@@ -486,28 +485,13 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 					zIndex: 999,
 				}}
 			>
-				<TouchableOpacity
+				<ButtonComponent
 					{...elementProps("SelectedRouterListScreen_ProceedInnerFunction_Button")}
-					style={{
-						backgroundColor: theme.colors.primaryBrand,
-						width: wpFromPx(isTablet ? 150 : 137),
-						height: hpFromPx(isTablet ? 55 : 50),
-						borderRadius: 24,
-						justifyContent: "center",
-						alignItems: "center",
-					}}
+					buttonName="Proceed"
 					onPress={handleProceedInnerFunction}
-				>
-					<Text
-						style={{
-							fontFamily: FONT_FAMILY_REGULAR,
-							color: "#FFF",
-							fontSize: rfFromPx(isTablet ? 20 : 16),
-						}}
-					>
-						Proceed
-					</Text>
-				</TouchableOpacity>
+					backgroundColor={theme.colors.primaryBrand}
+					color={theme.colors.white}
+				/>
 			</View>
 		</SafeAreaView>
 	);

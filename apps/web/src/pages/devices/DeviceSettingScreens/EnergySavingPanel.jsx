@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toastShow } from "@packages/shared/src/commonService/toast";
 import { Energy_Saving_Config } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
@@ -47,6 +47,14 @@ const EnergySavingPanel = ({
 	const [enabled, setEnabled] = useState(currentMode !== 0);
 	const [selectedMode, setSelectedMode] = useState(currentMode !== 0 ? currentMode : 1);
 	const [saving, setSaving] = useState(false);
+	const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+	useEffect(() => {
+		const handleResize = () => setIsMobile(window.innerWidth < 768);
+
+		window.addEventListener("resize", handleResize);
+		return () => window.removeEventListener("resize", handleResize);
+	}, []);
 
 	const handleSave = async () => {
 		console.log("EnergySaving Save Clicked", {
@@ -114,7 +122,10 @@ const EnergySavingPanel = ({
 
 	const { theme } = useTheme();
 
-	const isSaveDisabled = saving || (enabled && !selectedMode);
+	const hasChanged =
+		enabled !== (currentMode !== 0) || (enabled && selectedMode !== currentMode);
+
+	const isSaveDisabled = saving || !hasChanged || (enabled && !selectedMode);
 
 	const modeDescription = useMemo(() => {
 		if (!enabled) return null;
@@ -128,33 +139,35 @@ const EnergySavingPanel = ({
 
 	return (
 		<div {...elementProps("EnergySavingPanel_Container")} className="space-y-8">
-			<div className="flex items-start justify-between">
-				<div>
-					<h2
-						style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
-						className="text-md font-semibold "
-					>
-						Energy Saving
-					</h2>
-					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
-						Save energy without compromising comfort. Select an AC operating profile based on your
-						preference.
-					</p>
-				</div>
+			{!isMobile && (
+				<div className="flex items-start justify-between">
+					<div>
+						<h2
+							style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+							className="text-md font-semibold "
+						>
+							Energy Saving
+						</h2>
+						<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
+							Save energy without compromising comfort. Select an AC operating profile based on your
+							preference.
+						</p>
+					</div>
 
-				<button
-					{...elementProps("EnergySavingPanel_Save_Button")}
-					onClick={handleSave}
-					disabled={isSaveDisabled}
-					className={`px-6 py-2 rounded-full shadow-md transition cursor-pointer ${
-						isSaveDisabled
-							? "bg-gray-300 text-gray-500 cursor-not-allowed"
-							: "bg-[#c9a35f] text-white hover:opacity-90"
-					}`}
-				>
-					{saving ? "Saving…" : "Save"}
-				</button>
-			</div>
+					<button
+						{...elementProps("EnergySavingPanel_Save_Button")}
+						onClick={handleSave}
+						disabled={isSaveDisabled}
+						className={`px-6 py-2 rounded-full shadow-md transition ${
+							isSaveDisabled
+								? "bg-gray-300 text-gray-500 cursor-not-allowed"
+								: "bg-[#c9a35f] text-white hover:opacity-90 cursor-pointer"
+						}`}
+					>
+						{saving ? "Saving…" : "Save"}
+					</button>
+				</div>
+			)}
 
 			<div
 				className="rounded-3xl p-6 flex items-start justify-between"
@@ -180,7 +193,7 @@ const EnergySavingPanel = ({
 						console.log("Toggle Energy Saving:", !enabled);
 						setEnabled((prev) => !prev);
 					}}
-					className={`w-12 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
+					className={`flex-shrink-0 w-12 h-6 flex items-center rounded-full p-1 transition cursor-pointer ${
 						enabled ? "bg-[#c9a35f]" : "bg-gray-300"
 					}`}
 				>
@@ -195,13 +208,16 @@ const EnergySavingPanel = ({
 			{enabled && (
 				<div
 					style={{ backgroundColor: theme.colors.card1 }}
-					className="rounded-3xl p-6 space-y-6 transition-all duration-300"
+					className="rounded-3xl p-4 sm:p-6 space-y-4 sm:space-y-6 transition-all duration-300"
 				>
-					<h3 style={{ color: theme.colors.textPrimary }} className="text-xl font-semibold">
+					<h3
+						style={{ color: theme.colors.textPrimary }}
+						className="text-lg sm:text-xl font-semibold"
+					>
 						Mode Selection
 					</h3>
 
-					<div className="flex gap-6">
+					<div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-row gap-3 sm:gap-4 lg:gap-6">
 						{modes.map((mode) => {
 							const isActive = selectedMode === mode.id;
 
@@ -259,6 +275,21 @@ const EnergySavingPanel = ({
 							<p style={{ color: theme.colors.textSecondary }}>{modeDescription}</p>
 						</div>
 					)}
+				</div>
+			)}
+			{isMobile && (
+				<div className="sticky bottom-[10px] ">
+					<button
+						onClick={handleSave}
+						disabled={isSaveDisabled}
+						className={`w-full py-3 rounded-full transition ${
+							isSaveDisabled
+								? "bg-gray-300 text-gray-500 cursor-not-allowed"
+								: "bg-[#c9a35f] text-white"
+						}`}
+					>
+						{saving ? "Saving…" : "Save"}
+					</button>
 				</div>
 			)}
 		</div>

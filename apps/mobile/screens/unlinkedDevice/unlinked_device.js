@@ -497,9 +497,7 @@ const Unlinked_Device = (props) => {
 			<View
 				style={{
 					flex: 1,
-					paddingHorizontal: isTablet
-						? wpFromPx(TAB_SCREEN_PADDING)
-						: wpFromPx(MOBILE_SCREEN_PADDING),
+					paddingHorizontal: isTablet ? TAB_SCREEN_PADDING : wpFromPx(MOBILE_SCREEN_PADDING),
 				}}
 			>
 				{networkError ? (
@@ -830,7 +828,6 @@ const Unlinked_Device = (props) => {
 							borderRadius: 20,
 							alignItems: "center",
 							width: "85%",
-							height: "50%",
 							justifyContent: "space-around",
 						}}
 					>

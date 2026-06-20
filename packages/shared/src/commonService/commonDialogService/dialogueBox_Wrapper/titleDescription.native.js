@@ -1,8 +1,29 @@
 import { View, Text, StyleSheet } from "react-native";
 import React from "react";
 import { elementProps } from "../../helper";
+import { useTheme } from "@packages/shared";
 
 const TitleDescription = (props) => {
+	const { theme } = useTheme();
+	const styles = StyleSheet.create({
+		groupStyle: {
+			width: "90%",
+			marginVertical: "3%",
+		},
+		titleStyle: {
+			color: theme.colors.textPrimary,
+			fontSize: 19,
+			fontFamily: "OpenSans-Bold",
+			marginBottom: "4%",
+			textAlign: "center",
+		},
+		descriptionStyle: {
+			fontSize: 16,
+			color: theme.colors.textSecondary,
+			fontFamily: "ApercuPro-Regular",
+			marginBottom: "4%",
+		},
+	});
 	return (
 		<View {...elementProps("titleDescription_Container")} style={styles.groupStyle}>
 			<Text style={styles.titleStyle}>{props.Title}</Text>
@@ -18,23 +39,5 @@ const TitleDescription = (props) => {
 		</View>
 	);
 };
-
-const styles = StyleSheet.create({
-	groupStyle: {
-		width: "90%",
-		marginVertical: "5%",
-	},
-	titleStyle: {
-		color: "black",
-		fontSize: 19,
-		fontFamily: "OpenSans-Bold",
-		marginBottom: "3%",
-	},
-	descriptionStyle: {
-		fontSize: 16,
-		color: "#555555",
-		fontFamily: "ApercuPro-Regular",
-	},
-});
 
 export default TitleDescription;

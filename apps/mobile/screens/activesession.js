@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
 	View,
 	Text,
@@ -8,24 +8,21 @@ import {
 	ScrollView,
 	ActivityIndicator,
 } from "react-native";
-import BackIcon_Component from "../AccountsManagement/Components/back_icon";
-import { useSelector } from "react-redux";
 import { useFocusEffect } from "@react-navigation/native";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import Entypo from "react-native-vector-icons/Entypo";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { useTheme } from "@innomate/theme";
 import EvilIcons from "react-native-vector-icons/EvilIcons";
 import ConfirmationModal from "../components/model/ConfirmationModal";
+import HeaderComponent from "../components/header_component";
 import {
 	apiService,
 	storage,
-	log,
+	saveConsole,
 	elementProps,
 	NetworkErrorScreen,
-	useNetworkFetch,
 } from "@packages/shared";
 
 // ── Platform flag → label & icon ─────────────────────────────────────────────
@@ -67,12 +64,15 @@ const ActiveSessions = ({ navigation }) => {
 	const [currentSessionId, setCurrentSessionId] = useState(null);
 	const [selectedSessions, setSelectedSessions] = useState([]);
 	const [isEditMode, setIsEditMode] = useState(false);
+	const [loading, setLoading] = useState(true);
 	const [removing, setRemoving] = useState(false);
 	const [showConfirmation, setShowConfirmation] = useState(false);
-	const firstFocus = useRef(true);
+	const [networkError, setNetworkError] = useState(null);
 
 	// ── Fetch sessions + current session id from storage ─────────────────────
 	const getSessions = async () => {
+		setNetworkError(null);
+		setLoading(true);
 		try {
 			const [storedSessionId, payload] = await Promise.all([
 				storage.getItem("session_id"),
@@ -83,27 +83,21 @@ const ActiveSessions = ({ navigation }) => {
 
 			const response = await apiService(payload);
 			if (!response) throw new Error("Network error");
-			if (response?.status >= 200 && response?.status < 499) {
+			if (response?.status >= 200 && response?.status < 300) {
 				setSessions(response.data?.sessions ?? []);
-			} else {
-				throw new Error("Network error");
 			}
 		} catch (err) {
-			log.err("Failed to fetch sessions", err);
-			throw err;
+			saveConsole("Failed to fetch sessions:", err);
+			setNetworkError(err instanceof Error ? err : new Error("Network error"));
+		} finally {
+			setLoading(false);
 		}
 	};
 
-	const { loading, error, retry } = useNetworkFetch(getSessions, []);
-
 	useFocusEffect(
 		useCallback(() => {
-			if (firstFocus.current) {
-				firstFocus.current = false;
-				return;
-			}
-			retry();
-		}, [retry]),
+			getSessions();
+		}, []),
 	);
 
 	// ── Group sessions by platform_flag ───────────────────────────────────────
@@ -158,7 +152,7 @@ const ActiveSessions = ({ navigation }) => {
 				setIsEditMode(false);
 			}
 		} catch (err) {
-			log.err("Failed to remove sessions", err);
+			saveConsole("Failed to remove sessions:", err);
 		} finally {
 			setShowConfirmation(false);
 			// setRemoving(false);
@@ -238,11 +232,11 @@ const ActiveSessions = ({ navigation }) => {
 				{ backgroundColor: theme.colors.background, position: "relative" },
 			]}
 		>
-			<BackIcon_Component
+			<HeaderComponent
 				title="Active Sessions"
-				onPressFunc={() => navigation.pop()}
+				navigation={navigation}
 				theme={theme}
-				{...elementProps("Profile_BackButton")}
+				{...elementProps("Activesession_Header")}
 			/>
 			<Text
 				style={{
@@ -254,68 +248,67 @@ const ActiveSessions = ({ navigation }) => {
 				Manage devices where your account is currently {"\n"} logged in
 			</Text>
 
-			<NetworkErrorScreen
-				loading={loading}
-				error={error}
-				onRetry={retry}
-				theme={theme}
-				style={{ flex: 1 }}
-			>
-				{loading ? (
-					<ActivityIndicator style={{ marginTop: 40 }} color={theme.colors.text} />
-				) : (
-					<ScrollView style={styles.content}>
-						{isEditMode && (
-							<View style={styles.selectAllSection}>
-								<Text style={styles.selectedCount}>Selected {selectedSessions.length}</Text>
-								<TouchableOpacity
-									{...elementProps("Activesession_SelectAll_Button")}
-									onPress={handleSelectAll}
-								>
-									<Text style={[styles.selectAllText, { color: theme.colors.primaryBrand }]}>
-										{selectedSessions.length === removableSessions.length
-											? "Deselect All"
-											: "Select All"}
-									</Text>
-								</TouchableOpacity>
+			{loading ? (
+				<ActivityIndicator style={{ marginTop: 40 }} color={theme.colors.text} />
+			) : networkError ? (
+				<NetworkErrorScreen
+					loading={false}
+					error={networkError}
+					onRetry={getSessions}
+					theme={theme}
+					style={{ flex: 1 }}
+				/>
+			) : (
+				<ScrollView style={styles.content}>
+					{isEditMode && (
+						<View style={styles.selectAllSection}>
+							<Text style={styles.selectedCount}>Selected {selectedSessions.length}</Text>
+							<TouchableOpacity
+								{...elementProps("Activesession_SelectAll_Button")}
+								onPress={handleSelectAll}
+							>
+								<Text style={[styles.selectAllText, { color: theme.colors.primaryBrand }]}>
+									{selectedSessions.length === removableSessions.length ? "Deselect All" : "Select All"}
+								</Text>
+							</TouchableOpacity>
+						</View>
+					)}
+
+					{/* Render each platform group */}
+					{Object.entries(groupedSessions).map(([flag, group], index) => (
+						<View key={flag} style={styles.section}>
+							<View style={styles.sectionHeader}>
+								<Text style={[styles.sectionTitle, { color: theme.colors.textSecondary }]}>
+									{PLATFORM_MAP[flag]?.label ?? "DEVICES"}
+								</Text>
+								{index === 0 && (
+									<TouchableOpacity
+										{...elementProps("Activesession_EditToggle_Button")}
+										style={styles.editButtonHeader}
+										onPress={handleEditToggle}
+										activeOpacity={0.7}
+									>
+										<EvilIcons name="pencil" color={theme.colors.primaryBrand} size={22} />
+										<Text style={[styles.editButtonHeaderText, { color: theme.colors.primaryBrand }]}>
+											{isEditMode ? "Cancel" : "Edit"}
+										</Text>
+									</TouchableOpacity>
+								)}
 							</View>
-						)}
 
-						{/* Render each platform group */}
-						{Object.entries(groupedSessions).map(([flag, group], index) => (
-							<View key={flag} style={styles.section}>
-								<View style={styles.sectionHeader}>
-									<Text style={[styles.sectionTitle, { color: theme.colors.textSecondary }]}>
-										{PLATFORM_MAP[flag]?.label ?? "DEVICES"}
-									</Text>
-									{index === 0 && (
-										<TouchableOpacity
-											style={styles.editButtonHeader}
-											onPress={handleEditToggle}
-											activeOpacity={0.7}
-										>
-											<EvilIcons name="pencil" color={theme.colors.primaryBrand} size={22} />
-											<Text style={[styles.editButtonHeaderText, { color: theme.colors.primaryBrand }]}>
-												{isEditMode ? "Cancel" : "Edit"}
-											</Text>
-										</TouchableOpacity>
-									)}
-								</View>
+							{group.map(renderSession)}
+						</View>
+					))}
 
-								{group.map(renderSession)}
-							</View>
-						))}
+					{sessions.length === 0 && (
+						<Text style={[styles.emptyText, { color: theme.colors.textPrimary }]}>
+							No active sessions found.
+						</Text>
+					)}
+				</ScrollView>
+			)}
 
-						{sessions.length === 0 && (
-							<Text style={[styles.emptyText, { color: theme.colors.textPrimary }]}>
-								No active sessions found.
-							</Text>
-						)}
-					</ScrollView>
-				)}
-			</NetworkErrorScreen>
-
-			{!loading && !error && isEditMode && selectedSessions.length > 0 && (
+			{isEditMode && selectedSessions.length > 0 && (
 				<View style={styles.footer}>
 					<TouchableOpacity
 						{...elementProps("Activesession_Remove_Button")}

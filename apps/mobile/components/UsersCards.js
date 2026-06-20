@@ -103,7 +103,7 @@ const UsersCards = ({ navigation }) => {
 				container: {
 					width: "100%",
 					height: hpFromPx(isTablet ? 167 : 133),
-					borderRadius: wpFromPx(BORDER_RADIUS.md),
+					borderRadius: wpFromPx(BORDER_RADIUS.sm),
 					paddingHorizontal: wpFromPx(isTablet ? 30 : 20),
 					paddingBottom: hpFromPx(20),
 					justifyContent: "flex-end",

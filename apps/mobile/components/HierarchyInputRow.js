@@ -26,7 +26,7 @@ const HierarchyInputRow = ({
 	CONNECTOR_WIDTH = 40,
 	inputRefs,
 	handleTextChange,
-	app_theme,
+	theme,
 	handleRemove,
 	isLast,
 	rowId,
@@ -40,9 +40,7 @@ const HierarchyInputRow = ({
 	const connectorOpacity = useRef(new Animated.Value(1)).current;
 	const { shakeX, shake } = useShakeAnim();
 
-	const connectorColor = isFocused
-		? app_theme?.colors?.primaryBrand ?? "#C9A35F"
-		: app_theme?.colors?.divider1 ?? "#D0CBC1";
+	const connectorColor = isFocused ? theme.colors.primaryBrand : theme.colors.divider1;
 
 	useEffect(() => {
 		removalAnim.setValue(0);
@@ -61,8 +59,7 @@ const HierarchyInputRow = ({
 	const rowPaddingTop = index > 0 ? 16 : 0;
 
 	return (
-		<View
-          {...elementProps("HierarchyInputRow_Container")} style={{ overflow: "visible" }}>
+		<View {...elementProps("HierarchyInputRow_Container")} style={{ overflow: "visible" }}>
 			{index > 0 && (
 				<Animated.View
 					style={{
@@ -95,7 +92,7 @@ const HierarchyInputRow = ({
 						value={val.value}
 						inputRef={(ref) => (inputRefs.current[index] = ref)}
 						onChangeText={(text) => handleTextChange(text, index)}
-						app_theme={app_theme}
+						theme={theme}
 						placeholder={`Level ${index + 1}`}
 						handleRemove={() => handleRemove(rowId)}
 						onFocus={() => setIsFocused(true)}

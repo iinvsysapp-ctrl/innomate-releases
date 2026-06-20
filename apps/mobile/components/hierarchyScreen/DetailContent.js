@@ -134,6 +134,9 @@ const DetailContent = ({
 			model: 3,
 			title: `Delete "${node?.name}"?`,
 			desc: "This action will permanently delete this hierarchy.",
+			variant: "danger",
+			icon: () => <DeleteIcon color={theme.colors.redLight} height={24} width={20} />,
+			iconBgColor: theme.colors.redVeryLight,
 			but1Text: "Cancel",
 			but2Text: "Delete",
 			but2Func: async () => {
@@ -172,7 +175,7 @@ const DetailContent = ({
 		}, 300);
 	}, []);
 
-	const errorColor = theme?.colors?.red ?? "#E05252";
+	const errorColor = theme.colors.red;
 	return (
 		<KeyboardAvoidingView
 			style={{ flex: 1 }}

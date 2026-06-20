@@ -587,7 +587,7 @@ export default function ManageHierarchy() {
 		<>
 			<div
 				{...elementProps("ManageHierarchy_Container")}
-				className="w-full h-full min-h-0 flex flex-col px-3 sm:px-5"
+				className="w-full h-full min-h-0 flex flex-col"
 			>
 				<NetworkErrorScreen
 					loading={false}
@@ -618,39 +618,28 @@ export default function ManageHierarchy() {
 						}
 					/>
 
-					<div className="flex gap-4 items-start pb-0 h-full min-h-0 mt-3">
+					<div className="flex gap-4 items-start pb-0 h-full min-h-0 mt-4">
 						{/* ── Tree panel ──────────────────────────────────────── */}
 						<div
 							className="flex-1 min-w-0 rounded-2xl shadow-sm overflow-hidden flex flex-col h-full min-h-0 transition-all duration-300 ease-in-out px-4"
 							style={{ backgroundColor: theme.colors.card1 }}
 						>
-							<div
-								className="py-3 xl:py-4 shrink-0 flex flex-col items-start justify-center"
-								style={{ borderBottom: `1px solid ${theme.colors.divider1}` }}
-							>
-								<div className="flex w-full items-center justify-between gap-2">
-									<h3
-										className="font-bold"
-										style={{ color: theme.colors.text, fontSize: FONT.SUBTITLE }}
+							<div className="flex w-full items-center justify-between gap-2">
+								{hasData && (
+									<button
+										onClick={() =>
+											levelHierarchy.length > 0
+												? openAddPopup(null, null)
+												: navigate(ROUTE_PATHS.CREATE_HIERARCHY)
+										}
+										style={{ color: theme.colors.primaryBrand, fontSize: FONT.SECONDARY }}
+										className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full font-semibold transition-all active:scale-95 cursor-pointer"
 									>
-										Hierarchy Tree
-									</h3>
-									{hasData && (
-										<button
-											{...elementProps("ManageHierarchy_Button")}
-											onClick={() =>
-												levelHierarchy.length > 0
-													? openAddPopup(null, null)
-													: navigate(ROUTE_PATHS.CREATE_HIERARCHY)
-											}
-											style={{ color: theme.colors.primaryBrand, fontSize: FONT.SECONDARY }}
-											className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full font-semibold transition-all active:scale-95 cursor-pointer"
-										>
-											<PlusIcon size={11} />
-											<span>Add {firstLevelLabel}</span>
-										</button>
-									)}
-								</div>
+										<PlusIcon size={11} />
+										<span>Add {firstLevelLabel}</span>
+									</button>
+								)}
+
 								{selectedId && !rootLoading && (
 									<div className="lg:hidden mt-2">
 										<Breadcrumb items={breadcrumb} onNavigate={handleBreadcrumbNavigate} />

@@ -228,11 +228,11 @@ const Contactinformation = ({ navigation }) => {
 	// ─── Render ─────────────────────────────────────────────────────────────────
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
-			<BackIcon_Component
+			<HeaderComponent
 				title="Contact Information"
-				onPressFunc={() => navigation.pop()}
+				navigation={navigation}
 				theme={theme}
-				{...elementProps("Profile_BackButton")}
+				{...elementProps("ContactInformation_Header")}
 			/>
 
 			<NetworkErrorScreen

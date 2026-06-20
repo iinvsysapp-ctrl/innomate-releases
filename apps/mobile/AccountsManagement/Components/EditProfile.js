@@ -4,25 +4,17 @@ import {
 	Text,
 	StyleSheet,
 	TouchableOpacity,
-	TextInput,
 	Image,
 	Platform,
 	UIManager,
 	LayoutAnimation,
-	Alert,
 	PermissionsAndroid,
 	Linking,
 } from "react-native";
 import { launchCamera, launchImageLibrary } from "react-native-image-picker";
 
 import { useSelector } from "react-redux";
-import {
-	hp,
-	hpFromPx,
-	rfFromPx,
-	useResponsive,
-	wpFromPx,
-} from "../../config/responsiveConvert";
+import { useResponsive } from "../../config/responsiveConvert";
 import {
 	FONT_FAMILY_BOLD,
 	FONT_FAMILY_REGULAR,
@@ -50,6 +42,7 @@ import {
 	cameraPermission,
 	checkPermission,
 } from "../../Application_Configuration_Modules/Pairing_Communication_Module/helper/permission";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 if (Platform.OS === "android") UIManager.setLayoutAnimationEnabledExperimental(true);
 
 const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
@@ -66,44 +59,8 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 	const [showDatePicker, setShowDatePicker] = useState(false);
 	const [genderExpanded, setGenderExpanded] = useState(false);
 	const [gender, setGender] = useState(profileInfo?.gender || "Gender");
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [isModalVisible, setModalVisible] = useState(false);
-
-	//  const openGallery = async () => {
-	//   const result = await launchImageLibrary({
-	//    mediaType: "photo",
-	//    includeBase64: false,
-	//    cropping: true,
-	//    width: 300,
-	//    height: 400,
-	//   });
-
-	//   const maxSize = 2 * 1024 * 1024; // 2 MB in bytes
-
-	//   if (result?.assets?.[0]) {
-	//    const { uri } = result.assets[0];
-
-	//    try {
-	//     const compressedUri = await CompressorImage.compress(uri, {
-	//      maxSize: 2, // MB
-	//      quality: 0.8,
-	//     });
-
-	//     // Get file size using react-native-fs
-	//     const fileStat = await RNFS.stat(compressedUri);
-	//     const fileSize = fileStat.size;
-
-	//     if (fileSize <= maxSize) {
-	//      setProfileImage(compressedUri);
-	//     } else {
-	//      toastShow("Image is still larger than 2 MB after compression.");
-	//     }
-	//    } catch (error) {
-
-	//     toastShow("Something went wrong while compressing the image.", "error");
-	//    }
-	//   }
-	//  };
+	const SIZE = wpFromPx(isTablet ? 181 : 135);
 
 	const requestCameraPermission = async () => {
 		if (Platform.OS === "android") {
@@ -179,11 +136,6 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 	};
 	const showImageSourceOptions = () => {
 		setModalVisible(true);
-		// Alert.alert("Select Image Source", "Choose an image from gallery or take a new photo.", [
-		//  { text: "Camera", onPress: () => openImagePicker("camera") },
-		//  { text: "Gallery", onPress: () => openImagePicker("gallery") },
-		//  { text: "Cancel", style: "cancel" },
-		// ]);
 	};
 
 	const onDateChange = async (selectedDate) => {
@@ -241,16 +193,6 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 		}
 	};
 	const epoch_To_Date_Conversion = async (data) => {
-		// var pressedDate = new Date(data);
-		// var formatedDate =
-		//  pressedDate.getFullYear()
-		//   +
-		//  "-" +
-		//  (pressedDate.getMonth() + 1) +
-		//  "-" +
-		//  pressedDate.getDate();
-
-		// return formatedDate;
 		const timestamp = "2023-08-07T00:00:00.000Z";
 
 		// Create a new Date object from the timestamp
@@ -261,15 +203,15 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 			dateEpoch.getMonth() + 1,
 		).padStart(2, "0")}-${String(dateEpoch.getDate()).padStart(2, "0")}`;
 		return formattedDate;
-		// Output: 2023-07-08
 	};
 
 	const styles = StyleSheet.create({
 		container: {
 			flex: 1,
-			width: "90%",
+			width: "100%",
 			alignSelf: "center",
 			justifyContent: "space-between",
+			paddingHorizontal: isTablet ? TAB_SCREEN_PADDING : wpFromPx(MOBILE_SCREEN_PADDING),
 		},
 		headerContainer: {
 			flexDirection: "row",
@@ -295,14 +237,13 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 			marginBottom: hpFromPx(16),
 		},
 		image: {
-			height: hpFromPx(isTablet ? 181 : 135),
-			width: wpFromPx(isTablet ? 181 : 135),
+			height: SIZE,
+			width: SIZE,
 			borderRadius: 100,
 		},
 		imagePlaceholder: {
-			height: hpFromPx(isTablet ? 181 : 135),
-			width: wpFromPx(isTablet ? 181 : 135),
-			// backgroundColor: "rgba(121, 121, 121, 1)",
+			height: SIZE,
+			width: SIZE,
 			borderRadius: 100,
 			alignItems: "center",
 			justifyContent: "center",
@@ -316,20 +257,15 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 			padding: wpFromPx(isTablet ? 11 : 9),
 		},
 		formCard: {
-			//   backgroundColor: "#fff",
 			borderRadius: 10,
-			//   padding: 16,
-
 			marginTop: hpFromPx(25),
 			gap: hpFromPx(2),
 		},
 		input: {
-			//   borderWidth: 1,
 			borderTopEndRadius: 10,
 			borderTopStartRadius: 10,
 			borderColor: "#ddd",
 			borderRadius: 10,
-			//   padding: 12,
 			flexDirection: "row",
 			justifyContent: "space-between",
 			alignItems: "center",
@@ -398,16 +334,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 						</View>
 					) : (
 						// <FastImage
-						//  style={[styles.image,{
-						//   backgroundColor:'red'
-						//  }]}
-						//  source={{
-						//   uri: profileImage,
-						//   //    headers: { Authorization: "someAuthToken" },
-						//   priority: FastImage.priority.high,
-						//  }}
-						//  resizeMode={FastImage.resizeMode.cover}
-						// />
+
 						<View
 							style={[
 								styles.imagePlaceholder,
@@ -435,16 +362,12 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 							},
 						]}
 					>
-						{/* <Ionicons name="pencil" size={16} color="#fff" /> */}
-						{/* <Ionicons name="pencil" size={16} color="#fff" /> */}
 						<EditIcon />
 					</View>
 				</TouchableOpacity>
 				<View style={styles.formCard}>
 					{/* DOB Field */}
-					{/* <TouchableOpacity {...elementProps("EditProfile_Button1")} onPress={() => setShowDatePicker(true)} style={styles.input}>
-     <Text style={{ color: dob ? "#000" : "#aaa" }}>{dob || "DOB"}</Text>
-    </TouchableOpacity> */}
+
 					<TouchableOpacity
 						{...elementProps("EditableProfile_DobButton")}
 						onPress={() => setShowDatePicker(true)}
@@ -455,7 +378,6 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 							},
 						]}
 					>
-						{/* <Ionicons name="server-outline" size={20} color="#333" style={styles.leftIcon} /> */}
 						<View style={styles.leftIcon}>
 							<DateOfBirthIcon />
 						</View>
@@ -470,7 +392,6 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 						>
 							{dob || "DOB"}
 						</Text>
-						{/* <Ionicons name="calendar-outline" size={20} color="#333" style={styles.rightIcon} /> */}
 						<View style={styles.rightIcon}>
 							<DateOfBirthRightIcon />
 						</View>
@@ -496,14 +417,6 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 								}}
 							/>
 						</View>
-						// <DateTimePicker
-						//  mode="date"
-						//  display="default"
-						//  value={dob ? new Date(dob) : new Date()}
-						//  maximumDate={new Date()}
-						//  onChange={onDateChange}
-						//  //  themeVariant="light" // or "light"
-						// />
 					)}
 
 					{/* Gender Field */}
@@ -516,24 +429,18 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 							backgroundColor: theme.colors.card1,
 						}}
 					>
-						{/* <TouchableOpacity {...elementProps("EditProfile_ToggleGenderAccordion_Button")} onPress={toggleGenderAccordion} style={styles.input}>
-      <Text style={{ color: gender ? "#000" : "#aaa" }}>{gender || "Gender"}</Text>
-      <Ionicons name={genderExpanded ? "chevron-up" : "chevron-down"} size={18} />
-     </TouchableOpacity> */}
 						<TouchableOpacity
 							{...elementProps("EditableProfile_GenderButton")}
 							onPress={toggleGenderAccordion}
 							style={[
 								styles.input,
 								{
-									//  backgroundColor: "red",
 									borderBottomStartRadius: 10,
 									borderBottomEndRadius: 10,
 									backgroundColor: theme.colors.card1,
 								},
 							]}
 						>
-							{/* <Ionicons name="male-female-outline" size={20} color="#333" style={styles.leftIcon} /> */}
 							<View style={styles.leftIcon}>
 								<GenderIconSvg />
 							</View>
@@ -547,12 +454,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 							>
 								{gender || "Gender"}
 							</Text>
-							{/* <Ionicons
-        name={genderExpanded ? "chevron-up" : "chevron-down"}
-        size={18}
-        color={app_theme.text}
-        style={styles.rightIcon}
-       /> */}
+
 							<View style={styles.rightIcon}>
 								{genderExpanded ? <UpArrowSvg /> : <DownArrowSvg />}
 							</View>
@@ -575,11 +477,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 									}}
 								>
 									<View>{gender === item ? <RadioButtonOnIcon /> : <RadioButtonOffIcon />}</View>
-									{/* <Ionicons
-          name={gender === item ? "radio-button-on" : "radio-button-off"}
-          size={18}
-          color={app_theme.alertButtonColor}
-         /> */}
+
 									<Text
 										style={[
 											styles.radioLabel,
@@ -602,21 +500,6 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 					paddingBottom: hpFromPx(30),
 				}}
 			>
-				{/* <TouchableOpacity {...elementProps("EditProfile_Button4")} style={styles.saveBtn}>
-     <Text
-      style={[
-       styles.saveText,
-       {
-        color: app_theme.alertButtonTextColor,
-        opacity: isModified ? 1 : 0.5,
-       },
-      ]}
-      disabled={!isModified}
-      onPress={submitFunc}
-     >
-      Save
-     </Text>
-    </TouchableOpacity> */}
 				<ButtonComponent
 					buttonName={"Save"}
 					onPress={submitFunc}

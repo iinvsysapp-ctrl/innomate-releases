@@ -258,7 +258,10 @@ const TreeNode = ({
 								}}
 							>
 								{node.total_device_count}
-								<span className="hidden sm:inline ml-1"> Devices</span>
+								<span className="hidden sm:inline ml-1">
+									{" "}
+									{node.total_device_count > 1 ? "Devices" : "Device"}
+								</span>
 							</span>
 						)}
 						<button
@@ -341,8 +344,14 @@ const TreeNode = ({
 									device={device}
 									parentName={node.name}
 									theme={theme}
-									onSelect={() => onDeviceSelect?.(device, node)}
-									onInfoClick={() => onDeviceSelect?.(device, node)}
+									onSelect={() => {
+										onSelect(node);
+										onDeviceSelect?.(device, node);
+									}}
+									onInfoClick={() => {
+										onSelect(node);
+										onDeviceSelect?.(device, node);
+									}}
 									isRelocateMode={!!checkedIds}
 									isChecked={deviceCheckedIds?.has(deviceId)}
 									onCheck={() => onDeviceCheck?.(deviceId, nodeId)}

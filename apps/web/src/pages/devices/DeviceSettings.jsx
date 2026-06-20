@@ -13,6 +13,7 @@ import useBreakpoint from "../../hooks/useBreakpoint";
 import {
 	apiService,
 	appEventEmitter,
+	ArrowIcon,
 	elementProps,
 	getAllDeviceList,
 	getDeviceDataAPI,
@@ -136,6 +137,9 @@ const DeviceSettings = () => {
 	const userState = useSelector((state) => state.user_state);
 	const breakPoint = useBreakpoint();
 	const isDesktop = breakPoint >= 1024;
+	const isMobile = breakPoint < 768;
+
+	const [showSettingsList, setShowSettingsList] = useState(true);
 
 	// ── Device identity ───────────────────────────────────────────────────────
 	const [serial_no, setSerial_no] = useState(location.state?.serial_no || null);
@@ -459,125 +463,139 @@ const DeviceSettings = () => {
 
 	// ── Render ───────────────────────────────────────────────────────────────
 	return (
-		<div {...elementProps("DeviceSettings_Container")} className={`flex flex-col min-h-screen `}>
+		<div {...elementProps("DeviceSettings_Container")} className="flex flex-col h-full">
 			{loading && (
 				<div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center">
 					<Spinner size={40} />
 				</div>
 			)}
-			<ScreenHeader
-				title="Device Settings"
-				subtitle={isDesktop ? "Manage your device configuration and preferences." : null}
-				rightSlot={
-					isDesktop ? (
-						<div className="hidden lg:flex h-full items-center gap-2">
-							<button
-								onClick={() => setShowRemoveModal(true)}
-								style={{ color: theme.colors.textButton, backgroundColor: theme.colors.primaryBrand }}
-								className="flex items-center gap-1.5 px-5 py-2.5 rounded-full hover:opacity-70 text-sm font-medium transition-colors cursor-pointer"
-							>
-								<svg
-									width="13"
-									height="13"
-									viewBox="0 0 24 24"
-									fill="none"
-									stroke="currentColor"
-									strokeWidth="2"
-									strokeLinecap="round"
-								>
-									<polyline points="3 6 5 6 21 6" />
-									<path d="M19 6l-1 14H6L5 6" />
-									<path d="M10 11v6M14 11v6" />
-									<path d="M9 6V4h6v2" />
-								</svg>
-								Remove Device
-							</button>
-							<button
-								onClick={() => setShowFactoryResetModal(true)}
-								style={{ backgroundColor: theme.colors.primaryBrand, color: theme.colors.textButton }}
-								className="flex items-center gap-1.5 px-5 py-2.5 rounded-full hover:opacity-70 text-sm font-medium transition-colors cursor-pointer"
-							>
-								<svg
-									width="13"
-									height="13"
-									viewBox="0 0 24 24"
-									fill="none"
-									stroke="currentColor"
-									strokeWidth="2"
-									strokeLinecap="round"
-								>
-									<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-									<path d="M3 3v5h5" />
-								</svg>
-								Reset Device
-							</button>
-						</div>
-					) : (
-						<ContextMenu
-							items={[
-								{ label: "Remove Device", onClick: () => setShowRemoveModal(true) },
-								{ label: "Reset Device", onClick: () => setShowFactoryResetModal(true) },
-							]}
-						/>
-					)
-				}
-			/>
-
-			<div className="flex flex-col flex-1 min-h-0 mt-4">
-				{/* Sidebar */}
-				<div className="w-full">
-					<SettingsSidebar
-						items={filteredNavItems}
-						activeItem={activeTab}
-						firmwareVersion={firmwareVersion}
-						textColor={theme.colors.textPrimary}
-						onSelect={(id) => {
-							if (id === "remove") {
-								if (access !== null) {
-									toastShow("You don't have permission to modify these settings.", "error");
-									return;
-								}
-								setShowRemoveModal(true);
-								return;
-							}
-							if (id === "reset") {
-								if (access !== null) {
-									toastShow("You don't have permission to modify these settings.", "error");
-									return;
-								}
-								setShowFactoryResetModal(true);
-								return;
-							}
-							setActiveTab(id);
+			{(!isMobile || showSettingsList) && (
+				<div className="flex items-center gap-3">
+					<button
+						onClick={() => navigate(-1)}
+						className="flex rounded-full border border-[rgba(216,210,202,0.6)] cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors justify-center items-center h-8 w-8 shrink-0 hover:opacity-70"
+						style={{
+							backgroundColor: theme.colors.card1,
 						}}
-					/>
+					>
+						<ArrowIcon color={theme.colors.textPrimary} height={12} />
+					</button>
+
+					<h1
+						style={{
+							fontSize: "20px",
+							fontWeight: 600,
+							color: theme.colors.textPrimary,
+						}}
+					>
+						Device Settings
+					</h1>
 				</div>
+			)}
 
-				{/* Vertical divider */}
-				{/* <div style={{ width: "1px", backgroundColor: "#c9a35f", flexShrink: 0 }} /> */}
+			<div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
+				{isMobile ? (
+					showSettingsList ? (
+						<SettingsSidebar
+							items={filteredNavItems}
+							activeItem={activeTab}
+							onSelect={(id) => {
+								if (id === "remove") {
+									setShowRemoveModal(true);
+									return;
+								}
 
-				{/* Panel */}
-				<div className="flex-1 pt-3 md:pt-4 overflow-y-auto">
-					{!hasFullAccess && (
-						<div className="mb-4 flex items-start sm:items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs sm:text-sm">
-							<svg
-								width="16"
-								height="16"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								strokeWidth="2"
-							>
-								<rect x="3" y="11" width="18" height="11" rx="2" />
-								<path d="M7 11V7a5 5 0 0 1 10 0v4" />
-							</svg>
-							{access === "2"
-								? "You have Partial Access — some settings may be restricted."
-								: "You have View Only access — settings cannot be modified."}
+								if (id === "reset") {
+									setShowFactoryResetModal(true);
+									return;
+								}
+
+								setActiveTab(id);
+								setShowSettingsList(false);
+							}}
+						/>
+					) : (
+						<div className="flex-1 overflow-y-auto ">
+							<div className="flex items-center gap-3 mb-4">
+								<button
+									{...elementProps("DeviceSettings_Button")}
+									onClick={() => setShowSettingsList(true)}
+									className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
+									style={{
+										backgroundColor: theme.colors.card1,
+									}}
+								>
+									<ArrowIcon height={12} />
+								</button>
+								<h2
+									style={{
+										fontSize: "20px",
+										fontWeight: 600,
+										color: theme.colors.textPrimary,
+										margin: 0,
+									}}
+								>
+									{filteredNavItems.find((item) => item.id === activeTab)?.label}
+								</h2>
+							</div>
+
+							{renderPanel()}
 						</div>
-					)}
-					{renderPanel()}
-				</div>
+					)
+				) : (
+					<>
+						<div className="flex-shrink-0">
+							<SettingsSidebar
+								items={filteredNavItems}
+								activeItem={activeTab}
+								firmwareVersion={firmwareVersion}
+								textColor={theme.colors.textPrimary}
+								onSelect={(id) => {
+									if (id === "remove") {
+										if (access !== null) {
+											toastShow("You don't have permission to modify these settings.", "error");
+											return;
+										}
+										setShowRemoveModal(true);
+										return;
+									}
+									if (id === "reset") {
+										if (access !== null) {
+											toastShow("You don't have permission to modify these settings.", "error");
+											return;
+										}
+										setShowFactoryResetModal(true);
+										return;
+									}
+									setActiveTab(id);
+								}}
+							/>
+						</div>
+
+						{/* Panel */}
+						<div className="flex-1 pt-3 md:pt-4 overflow-y-auto px-3 md:pl-6 md:pr-0">
+							{!hasFullAccess && (
+								<div className="mb-4 flex items-start sm:items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs sm:text-sm">
+									<svg
+										width="16"
+										height="16"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										strokeWidth="2"
+									>
+										<rect x="3" y="11" width="18" height="11" rx="2" />
+										<path d="M7 11V7a5 5 0 0 1 10 0v4" />
+									</svg>
+									{access === "2"
+										? "You have Partial Access — some settings may be restricted."
+										: "You have View Only access — settings cannot be modified."}
+								</div>
+							)}
+							{renderPanel()}
+						</div>
+					</>
+				)}
 			</div>
 
 			{/* ✅ Remove Device Modal */}

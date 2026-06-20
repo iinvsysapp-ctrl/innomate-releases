@@ -3,8 +3,10 @@ import { PRIMARY, SECONDARY } from "@packages/shared";
 import TitleDescription from "../dialogueBox_Wrapper/titleDescription.native";
 import CheckBox from "@react-native-community/checkbox";
 import { elementProps } from "../../helper";
+import { useTheme } from "@packages/shared";
 
 const DoubleButInpCheckIcon = (props) => {
+	const { theme } = useTheme();
 	return (
 		<>
 			<TitleDescription Title={props.title} Description={props.desc} />
@@ -13,7 +15,7 @@ const DoubleButInpCheckIcon = (props) => {
 					{...elementProps("DoubleButInpCheckIcon_Input1")}
 					placeholder={props.placeholder}
 					style={{
-						color: "#000",
+						color: theme.colors.textPrimary,
 						fontFamily: "OpenSans-Regular",
 						width: "90%",
 						borderBottomColor: SECONDARY,
@@ -27,10 +29,10 @@ const DoubleButInpCheckIcon = (props) => {
 
 			<TextInput
 				{...elementProps("DoubleButInpCheckIcon_Input2")}
-				placeholderTextColor={"black"}
+				placeholderTextColor={theme.colors.textSecondary}
 				placeholder={props.input2Plac}
 				style={{
-					color: "#000",
+					color: theme.colors.textPrimary,
 					fontFamily: "OpenSans-Regular",
 					width: "90%",
 					borderBottomColor: SECONDARY,
@@ -56,14 +58,14 @@ const DoubleButInpCheckIcon = (props) => {
 				<CheckBox
 					value={props.isChecked}
 					tintColors={{
-						true: PRIMARY,
-						false: SECONDARY,
+						true: theme.colors.primaryBrand,
+						false: theme.colors.avatarActive,
 					}}
 					onValueChange={() => props.setIsChecked(!props.isChecked)}
 				/>
 				<Text
 					style={{
-						color: "rgba(0,0,0,0.8)",
+						color: theme.colors.textPrimary,
 						fontFamily: "OpenSans-Regular",
 						marginLeft: "2%",
 					}}
@@ -79,14 +81,14 @@ const DoubleButInpCheckIcon = (props) => {
 			>
 				<Text
 					style={{
-						color: "black",
+						color: theme.colors.textPrimary,
 						fontFamily: "OpenSans-Regular",
 						fontSize: 13,
 						textAlign: "left",
 						fontFamily: "OpenSans-Regular",
 					}}
 				>
-					{props.icon} {props.iconText}
+					<Text style={{ color: theme.colors.primaryBrand }}>{props.icon}</Text> {props.iconText}
 				</Text>
 			</View>
 			{props?.iconText1 && (
@@ -97,14 +99,14 @@ const DoubleButInpCheckIcon = (props) => {
 				>
 					<Text
 						style={{
-							color: "black",
+							color: theme.colors.textPrimary,
 							fontFamily: "OpenSans-Regular",
 							fontSize: 13,
 							textAlign: "left",
 							fontFamily: "OpenSans-Regular",
 						}}
 					>
-						{props.icon1} {props.iconText1}
+						<Text style={{ color: theme.colors.primaryBrand }}>{props.icon}</Text> {props.iconText}
 					</Text>
 				</View>
 			)}
@@ -127,16 +129,16 @@ const DoubleButInpCheckIcon = (props) => {
 							borderWidth: 1,
 							alignItems: "center",
 							justifyContent: "center",
-							backgroundColor: "#FFFFFF",
+							backgroundColor: theme.colors.card1,
 							padding: "2%",
-
+							borderColor: theme.colors.primaryBrand,
 							width: 110,
 							borderRadius: 25,
 						}}
 					>
 						<Text
 							style={{
-								color: "black",
+								color: theme.colors.primaryBrand,
 								fontFamily: "OpenSans-Regular",
 								fontSize: 18,
 								fontWeight: "normal",
@@ -154,7 +156,7 @@ const DoubleButInpCheckIcon = (props) => {
 						style={{
 							alignItems: "center",
 							justifyContent: "center",
-							backgroundColor: PRIMARY,
+							backgroundColor: theme.colors.primaryBrand,
 							padding: "2%",
 							borderRadius: 25,
 							width: 110,
@@ -162,7 +164,7 @@ const DoubleButInpCheckIcon = (props) => {
 					>
 						<Text
 							style={{
-								color: "white",
+								color: theme.colors.textButton,
 								fontFamily: "OpenSans-Regular",
 								fontSize: 18,
 								fontWeight: "normal",

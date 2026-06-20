@@ -18,6 +18,7 @@ import ChangePasswordMobile from "../../components/settingsComponent/MobileSetti
 import { Lock, Pencil } from "lucide-react";
 import { DeleteAcount } from "@repo/auth";
 import ConfirmationModal from "../../components/common/ConformationModel";
+import HelpSupportMobile from "../../components/settingsComponent/MobileSettings/HelpSupportMobile";
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 const GENDER_OPTIONS = [
@@ -176,6 +177,29 @@ const ArrowLeft = () => (
 		strokeWidth={2}
 	>
 		<path d="M19 12H5M12 5l-7 7 7 7" />
+	</svg>
+);
+const HelpIcon = () => (
+	<svg className="w-4 h-4" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+		{/* Bubble */}
+		<path
+			d="M10 2.5a7.5 7.5 0 1 0 4.33 13.6L17.5 17.5l-1.4-3.17A7.5 7.5 0 0 0 10 2.5Z"
+			stroke="currentColor"
+			strokeWidth="1.5"
+			strokeLinejoin="round"
+		/>
+
+		{/* Question mark stem */}
+		<path
+			d="M8 7.75A2 2 0 0 1 12 8.5c0 1.5-2 1.5-2 3"
+			stroke="currentColor"
+			strokeWidth="1.5"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		/>
+
+		{/* Dot */}
+		<circle cx="10" cy="13.25" r="0.75" fill="currentColor" />
 	</svg>
 );
 
@@ -697,14 +721,131 @@ function EditProfile({ info, onClose, onSave, theme, updateProfileFunc }) {
 		</motion.div>
 	);
 }
+function ThemeCard({ theme, mode, setMode }) {
+	const options = [
+		{
+			value: "auto",
+			label: "Auto",
+			Icon: () => (
+				<svg
+					className="w-5 h-5"
+					viewBox="7 7 20 20"
+					fill="none"
+					stroke="currentColor"
+					strokeWidth="1.5"
+					strokeLinecap="round"
+					strokeLinejoin="round"
+					xmlns="http://www.w3.org/2000/svg"
+				>
+					<path d="M12.7905 16.4519C12.7905 18.7018 14.6752 20.5256 17.0001 20.5256V12.3782C14.6752 12.3782 12.7905 14.202 12.7905 16.4519Z" />
+					<path d="M17 8.30444V9.5579" />
+					<path d="M17 23.3459V24.5994" />
+					<path d="M25.4193 16.4519H24.124" />
+					<path d="M9.87629 16.4519H8.58105" />
+					<path d="M22.9582 10.686L22.0386 11.576" />
+					<path d="M11.9616 21.3279L11.042 22.2178" />
+					<path d="M22.9582 22.2178L22.0386 21.3279" />
+					<path d="M11.9616 11.576L11.042 10.686" />
+				</svg>
+			),
+		},
+		{
+			value: "dark",
+			label: "Dark",
+			Icon: () => (
+				<svg
+					className="w-5 h-5"
+					viewBox="0 0 17 20"
+					fill="none"
+					xmlns="http://www.w3.org/2000/svg"
+				>
+					<path
+						d="M15.716 4.12286C12.5146 4.12286 9.91943 6.71807 9.91943 9.91945C9.91943 13.1208 12.5146 15.716 15.716 15.716C16.306 15.716 16.7566 16.4253 16.324 16.8265C14.6434 18.3856 12.3927 19.3389 9.91943 19.3389C4.71721 19.3389 0.5 15.1216 0.5 9.91945C0.5 4.71724 4.71721 0.5 9.91943 0.5C12.3927 0.5 14.6434 1.45323 16.324 3.01236C16.7566 3.41359 16.306 4.12286 15.716 4.12286Z"
+						stroke="currentColor"
+						strokeWidth="1.5"
+						strokeLinecap="round"
+						strokeLinejoin="round"
+					/>
+				</svg>
+			),
+		},
+		{
+			value: "light",
+			label: "Light",
+			Icon: () => (
+				<svg
+					className="w-5 h-5"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					strokeWidth={1.6}
+				>
+					<circle cx="12" cy="12" r="4" />
+					<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+				</svg>
+			),
+		},
+	];
 
+	return (
+		<div
+			style={{ backgroundColor: theme.colors.card1 }}
+			className="mb-3 rounded-2xl  px-4 pt-4 pb-0"
+		>
+			<SectionLabel theme={theme}>Theme Setting</SectionLabel>
+			<div className="flex justify-around pt-1">
+				{options.map(({ value, label, Icon }) => {
+					const selected =
+						mode === value || (value === "auto" && !["dark", "light"].includes(mode));
+					return (
+						<button
+							key={value}
+							type="button"
+							onClick={() => setMode(value)}
+							className="flex flex-col items-center gap-1.5 pt-1 pb-0"
+							style={{ background: "transparent", border: "none", flex: 1 }}
+						>
+							<motion.div
+								animate={{
+									borderColor: selected ? theme.colors.primaryBrand : theme.colors.divider1,
+									borderWidth: selected ? "2px" : "1.5px",
+								}}
+								className="w-12 h-12 rounded-full flex items-center justify-center border"
+								style={{
+									color: selected ? theme.colors.primaryBrand : theme.colors.textSecondary,
+								}}
+							>
+								<Icon />
+							</motion.div>
+							<span
+								className="text-xs font-medium"
+								style={{
+									color: selected ? theme.colors.primaryBrand : theme.colors.textSecondary,
+								}}
+							>
+								{label}
+							</span>
+							{selected && (
+								<motion.div
+									layoutId="mobile-theme-bar"
+									className="rounded-full"
+									style={{ height: 3, width: 28, backgroundColor: theme.colors.primaryBrand }}
+								/>
+							)}
+						</button>
+					);
+				})}
+			</div>
+		</div>
+	);
+}
 export default function ProfileScreen() {
 	const [profile, setProfile] = useState({});
 	const [view, setView] = useState("main");
 	const [showDeleteModal, setShowDeleteModal] = useState(false);
 	const [showPasswordModal, setShowPasswordModal] = useState(false);
 	const [showConformation, setConformation] = useState(false);
-	const { theme } = useTheme();
+	const { theme, mode, setMode } = useTheme();
 	const dispatch = useDispatch();
 
 	useEffect(() => {
@@ -849,7 +990,9 @@ export default function ProfileScreen() {
 						theme={theme}
 					/>
 				)}
-
+				{view === "help" && (
+					<HelpSupportMobile key="help" onBack={() => setView("main")} theme={theme} />
+				)}
 				{view === "main" && (
 					<motion.div
 						key="main"
@@ -917,6 +1060,8 @@ export default function ProfileScreen() {
 							</Card>
 						</div>
 
+						<ThemeCard theme={theme} mode={mode} setMode={setMode} />
+
 						{/* Security */}
 						<div style={{ backgroundColor: theme.colors.card1 }} className="mb-3 rounded-2xl p-3">
 							<SectionLabel theme={theme}>Security & Settings</SectionLabel>
@@ -940,6 +1085,18 @@ export default function ProfileScreen() {
 									icon={<LockIcon />}
 									label="Change Password"
 									onClick={() => setShowPasswordModal(true)}
+								/>
+							</Card>
+						</div>
+
+						<div style={{ backgroundColor: theme.colors.card1 }} className="mb-3 rounded-2xl p-3">
+							<SectionLabel theme={theme}>Support</SectionLabel>
+							<Card index={1.5}>
+								<NavRow
+									theme={theme}
+									icon={<HelpIcon />}
+									label="Help & Support"
+									onClick={() => setView("help")}
 								/>
 							</Card>
 						</div>

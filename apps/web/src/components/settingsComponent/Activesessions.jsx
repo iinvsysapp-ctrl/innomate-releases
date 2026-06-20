@@ -408,7 +408,7 @@ export default function ActiveSessions() {
 
 	return (
 		<>
-			<div style={{ background: theme.colors.background }} className="h-full ">
+			<div style={{ background: theme.colors.background }} className="min-h-screen mt-4">
 				{/* ── Header ── */}
 				<div className="top-0 z-30  ">
 					<div className="w-full  flex items-center justify-between ">
@@ -430,7 +430,7 @@ export default function ActiveSessions() {
 									initial={{ opacity: 0, x: 10 }}
 									animate={{ opacity: 1, x: 0 }}
 									onClick={handleRevokeAll}
-									className="px-4 py-2 rounded-full  border border-[#C9343A]/40 text-[#C9343A] text-sm font-medium  transition-colors cursor-pointer"
+									className="min-w-[140px] px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border border-red text-[#C9343A] text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
 								>
 									Revoke All
 								</motion.button>
@@ -450,10 +450,10 @@ export default function ActiveSessions() {
 								}}
 								whileTap={{ scale: 0.97 }}
 								style={{
-									backgroundColor: selectedSessions.length > 0 ? "#C9343A" : theme.colors.primaryBrand,
+									backgroundColor: theme.colors.red,
 									color: theme.colors.textButton,
 								}}
-								className="px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 flex items-center gap-1.5 cursor-pointer"
+								className=" min-w-[140px] px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer"
 							>
 								{isEditMode ? (
 									selectedSessions.length > 0 ? (
@@ -491,22 +491,7 @@ export default function ActiveSessions() {
 									)
 								) : (
 									// ✅ Edit button when not in edit mode
-									<>
-										<svg
-											viewBox="0 0 24 24"
-											fill="none"
-											stroke="currentColor"
-											strokeWidth={2}
-											className="w-3.5 h-3.5"
-										>
-											<path
-												strokeLinecap="round"
-												strokeLinejoin="round"
-												d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-											/>
-										</svg>
-										Edit
-									</>
+									<>Delete Session</>
 								)}
 							</motion.button>
 						</div>
@@ -577,7 +562,7 @@ export default function ActiveSessions() {
 							<p className="text-[#9A8E82] text-sm">You're not logged in anywhere else.</p>
 						</motion.div>
 					) : (
-						<div className="grid grid-cols-1 xl:grid-cols-3 gap-x-6 gap-y-8">
+						<div className="grid grid-cols-1 xl:grid-cols-2 gap-x-12 gap-y-12">
 							{Object.entries(groupedSessions).map(([flag, group]) => {
 								const platform = PLATFORM_MAP[flag] ?? PLATFORM_MAP.Others;
 								return (

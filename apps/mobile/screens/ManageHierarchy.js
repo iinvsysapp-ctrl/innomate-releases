@@ -38,6 +38,7 @@ export default function ManageHierarchy(props) {
 	const [checkedIds, setCheckedIds] = useState(new Set());
 	const [deviceCheckedIds, setDeviceCheckedIds] = useState(new Set());
 	const [relocateMode, setRelocateMode] = useState(false);
+	const [hasChanges, setHasChanges] = useState(false);
 	const [error, setError] = useState(null);
 
 	const deviceListeners = useRef({});
@@ -282,6 +283,7 @@ export default function ManageHierarchy(props) {
 			const node = nodeMap.get(nodeId);
 			const res = await removeNode(nodeId);
 			if (res?.success) {
+				setHasChanges(true);
 				setNodeMap((prev) => {
 					const next = new Map(prev);
 					next.delete(nodeId);
@@ -419,6 +421,7 @@ export default function ManageHierarchy(props) {
 				setRootIds([]);
 				setRootLoading(true);
 				await getDescendantHierarchy(null);
+				setHasChanges(true);
 				return;
 			}
 			setChildMap((prev) => {
@@ -458,6 +461,7 @@ export default function ManageHierarchy(props) {
 					return next;
 				});
 				setChildMap((prev) => ({ ...prev, [parentId]: children.map((c) => c._id) }));
+				setHasChanges(true);
 			} catch {}
 		},
 		[getDescendantHierarchy],
@@ -469,6 +473,8 @@ export default function ManageHierarchy(props) {
 		: [];
 	const firstLevelLabel = levelHierarchy[0]?.value ?? "Apartment";
 	const ancestorIds = new Set(breadcrumb.slice(0, -1).map((b) => b.id));
+
+	const showContinueButton = rootIds.length === 0 || hasChanges;
 
 	return (
 		<SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
@@ -534,7 +540,7 @@ export default function ManageHierarchy(props) {
 					onNavigate={handleBreadcrumbNavigate}
 					auth={auth}
 				/>
-				{auth && rootIds.length === 0 ? null : (
+				{showContinueButton && (
 					<View style={{ paddingVertical: 12 }}>
 						<ButtonComponent
 							{...elementProps("hierarchy_next_btn")}

@@ -139,7 +139,7 @@ function PasswordField({
 		<div className="space-y-1.5">
 			<label
 				htmlFor={id}
-				style={{ color: theme.colors.textSecondary, fontSize: FONT.SMALL }}
+				style={{ color: theme.colors.text, fontSize: FONT.SECONDARY }}
 				className="block  font-semibold tracking-widest uppercase "
 			>
 				{label}
@@ -238,7 +238,7 @@ function ChangePasswordPage({ onForgot, onSubmit, theme }) {
 			animate={{ opacity: 1, x: 0 }}
 			exit={{ opacity: 0, x: -30 }}
 			transition={{ duration: 0.3, ease: "easeInOut" }}
-			className="space-y-4  max-w-lg"
+			className="space-y-4 w-full max-w-2xl  "
 		>
 			{/* <StepBar current={0} /> */}
 			<PasswordField
@@ -372,7 +372,7 @@ function SecurityPage({ onVerified, onBack, theme }) {
 			animate={{ opacity: 1, x: 0 }}
 			exit={{ opacity: 0, x: -30 }}
 			transition={{ duration: 0.3, ease: "easeInOut" }}
-			className="space-y-3  max-w-lg"
+			className="space-y-4 w-full max-w-2xl "
 		>
 			{questions.map((q, i) => (
 				<div
@@ -678,7 +678,7 @@ export default function Changepass() {
 			initial={{ opacity: 0, y: 24 }}
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ duration: 0.5, ease: "easeOut" }}
-			className="relative w-full "
+			className="relative w-full mt-4 "
 		>
 			{/* Card */}
 			<div className=" overflow-hidden">
@@ -693,7 +693,7 @@ export default function Changepass() {
 								{step === 0 ? "Change Password" : step === 1 ? "Verify Identity" : "Reset Password"}
 							</h2>
 							<p style={{ color: theme.colors.textSecondary }} className=" text-xs mt-0.5">
-								Update your login credentials to secure your account.
+								Update your account password to keep your account secure
 							</p>
 						</div>
 					</div>
