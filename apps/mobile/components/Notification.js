@@ -29,16 +29,13 @@ import {
 	getTimeDisplay,
 	KebabMenuIcon,
 	removeNotificationAPI,
-	elementProps,
 	NetworkErrorScreen,
+	elementProps,
+	log,
 } from "@packages/shared";
 import SettingIconSVG from "../assets/Svg/SettingsIconSVG";
 import EditIconSVG from "../assets/Svg/edit_svg";
 import HeaderComponent from "./header_component";
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Constants — defined OUTSIDE the component so they are never recreated
-// ─────────────────────────────────────────────────────────────────────────────
 
 const NOTIFICATION_TYPES = [
 	{ type: 5, Icon: HighCurrentSVG },
@@ -48,9 +45,7 @@ const NOTIFICATION_TYPES = [
 	{ type: 11, Icon: SuccessSVG },
 ];
 
-// ─────────────────────────────────────────────────────────────────────────────
-// TickSelectedIcon — animated golden tick that pops in on selection
-// ─────────────────────────────────────────────────────────────────────────────
+const FIRMWARE_NOTIFICATION_TYPE = 10;
 
 const TickSelectedIcon = memo(({ size, color, textColor, testProps }) => {
 	const scaleAnim = useRef(new Animated.Value(0)).current;
@@ -177,6 +172,7 @@ const NotificationCard = memo(
 		isMultiSelectMode,
 		isSelected,
 		onToggle,
+		onOpen,
 		theme,
 		isDark,
 		iconSize,
@@ -308,6 +304,18 @@ const NotificationCard = memo(
 			);
 		}
 
+		if (Number(item.type) === FIRMWARE_NOTIFICATION_TYPE) {
+			return (
+				<TouchableOpacity
+					activeOpacity={0.8}
+					onPress={() => onOpen?.(item)}
+					{...elementProps(`Notification_OpenCard_${item.id}`)}
+				>
+					{cardBody}
+				</TouchableOpacity>
+			);
+		}
+
 		return cardBody;
 	},
 );
@@ -398,11 +406,13 @@ const createStyles = (wpFromPx, hpFromPx, rfFromPx, isTablet) =>
 // Main component
 // ─────────────────────────────────────────────────────────────────────────────
 
-const Notification = ({ navigation }) => {
+const Notification = ({ navigation, route }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const { theme } = useTheme();
+
+	const initialTab = route?.params?.tab === "Devices" ? "Devices" : "Users";
 
 	const isDark = app_theme?.mode === "dark";
 	const iconSize = wpFromPx(isTablet ? 40 : 32);
@@ -416,9 +426,9 @@ const Notification = ({ navigation }) => {
 	// ── Notification list state ──────────────────────────────────────────────
 	const viewableNotificationIds = useRef(new Set());
 	const markReadTimeout = useRef(null);
-	const selectedTabRef = useRef("Users");
+	const selectedTabRef = useRef(initialTab);
 
-	const [selectedTab, setSelectedTab] = useState("Users");
+	const [selectedTab, setSelectedTab] = useState(initialTab);
 	const [notifications, setNotifications] = useState([]);
 	const [sectionData, setSectionData] = useState({});
 	const [userAllRead, setUserAllRead] = useState(true);
@@ -519,9 +529,9 @@ const Notification = ({ navigation }) => {
 	}, [fetchNotifications]);
 
 	useEffect(() => {
-		selectedTabRef.current = "Users";
+		selectedTabRef.current = initialTab;
 		setLoader(true);
-		fetchNotifications("Users", 1);
+		fetchNotifications(initialTab, 1);
 		return () => {
 			if (markReadTimeout.current) clearTimeout(markReadTimeout.current);
 		};
@@ -545,6 +555,10 @@ const Notification = ({ navigation }) => {
 		},
 		[fetchNotifications],
 	);
+	useEffect(() => {
+		const tab = route?.params?.tab;
+		if (tab === "Devices" || tab === "Users") handleTabSwitch(tab);
+	}, [route?.params?.tab, handleTabSwitch]);
 
 	const loadMore = useCallback(() => {
 		if (page < totalPages && !loading) {
@@ -562,6 +576,7 @@ const Notification = ({ navigation }) => {
 			if (
 				item?.itemType === "notification" &&
 				!item?.is_read &&
+				item?.type != FIRMWARE_NOTIFICATION_TYPE &&
 				!viewableNotificationIds.current.has(item.id)
 			) {
 				viewableNotificationIds.current.add(item.id);
@@ -631,7 +646,7 @@ const Notification = ({ navigation }) => {
 				fetchNotifications(selectedTabRef.current, 1);
 			}
 		} catch (err) {
-			console.error("Delete notifications error:", err);
+			log.err("Delete notifications", err);
 		} finally {
 			setIsDeleting(false);
 		}
@@ -651,6 +666,30 @@ const Notification = ({ navigation }) => {
 		});
 	}, []);
 
+	const handleCardOpen = useCallback(
+		(item) => {
+			if (item?.type == FIRMWARE_NOTIFICATION_TYPE && item.is_read == true) return;
+			const ids = [item.id];
+			markAsReadAPI(ids, selectedTabRef.current === "Users" ? 0 : 1);
+			setNotifications((prev) =>
+				prev.map((n) => (n.id === item.id ? { ...n, is_read: true } : n)),
+			);
+			setSectionData((prev) => {
+				const updated = { ...prev };
+				Object.keys(updated).forEach((section) => {
+					updated[section] = updated[section].map((it) =>
+						it.id === item.id ? { ...it, is_read: true } : it,
+					);
+				});
+				return updated;
+			});
+			navigation.navigate("OnTheAir", {
+				title: "Firmware Update",
+			});
+		},
+		[navigation],
+	);
+
 	// ── Stable keyExtractor (use item id, not index, for correct diffing) ─────
 	const keyExtractor = useCallback(
 		(item, idx) => (item?.id ? item.id.toString() : idx.toString()),
@@ -665,6 +704,7 @@ const Notification = ({ navigation }) => {
 				isMultiSelectMode={isMultiSelectMode}
 				isSelected={selectedIds.has(item.id)}
 				onToggle={toggleSelectItem}
+				onOpen={handleCardOpen}
 				theme={theme}
 				isDark={isDark}
 				iconSize={iconSize}
@@ -677,6 +717,7 @@ const Notification = ({ navigation }) => {
 			isMultiSelectMode,
 			selectedIds,
 			toggleSelectItem,
+			handleCardOpen,
 			theme,
 			isDark,
 			iconSize,
