@@ -1,4 +1,12 @@
-import { getDeviceTimeZone, getHoursInTimezone, getMinutesInTimezone, RelocateIcon, scheduleEndTime_Func, ScheduleIcon, SyncOff, elementProps } from "@packages/shared";
+import {
+	getDeviceTimeZone,
+	getHoursInTimezone,
+	getMinutesInTimezone,
+	RelocateIcon,
+	scheduleEndTime_Func,
+	ScheduleIcon,
+	SyncOff,
+} from "@packages/shared";
 import { Text, TouchableOpacity, View } from "react-native";
 import ToggleSwitch from "toggle-switch-react-native";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
@@ -53,7 +61,6 @@ const ScheduleCard = ({
 		<PressableEx
 			onPress={onPress}
 			style={{
-				marginHorizontal: wpFromPx(16),
 				marginBottom: hpFromPx(10),
 				backgroundColor: theme.colors.secondary,
 				borderRadius: 28,

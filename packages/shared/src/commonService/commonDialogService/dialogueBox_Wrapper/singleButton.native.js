@@ -1,26 +1,68 @@
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { PRIMARY } from "@innomate/theme";
 import { elementProps } from "../../helper";
+import { useTheme } from "@packages/shared";
+import { BORDER_RADIUS } from "@innomate/theme/base/spacing";
 
-const SingleButton = (props) => {
+const SingleButton = ({ text, onClick, variant = "primary" }) => {
+	const { theme } = useTheme();
+	const variantStyles = {
+		primary: {
+			background: theme.colors.primaryBrand,
+			color: theme.colors.textButton,
+			borderColor: "transparent",
+		},
+		danger: {
+			background: theme.colors.red,
+			color: theme.colors.textButton,
+			borderColor: "transparent",
+		},
+		outline: {
+			background: "transparent",
+			color: theme.colors.textPrimary,
+			borderColor: theme.colors.border,
+		},
+		brand: {
+			background: theme.colors.card1,
+			color: theme.colors.primaryBrand,
+			borderColor: theme.colors.primaryBrand,
+		},
+	};
+
+	const style = variantStyles[variant];
+
 	return (
-		<View {...elementProps("Single_Button_container")} style={styles.buttonView}>
-			<TouchableOpacity {...elementProps("Single_Button")} onPress={() => props.onClick()}>
-				<Text style={styles.buttonStyle}>{props.text}</Text>
-			</TouchableOpacity>
-		</View>
+		<TouchableOpacity
+			{...elementProps("SingleButton_Button")}
+			onPress={onClick}
+			style={[
+				styles.button,
+				{
+					backgroundColor: style.background,
+					borderColor: style.borderColor,
+				},
+			]}
+		>
+			<Text style={[styles.text, { color: style.color }]}>{text}</Text>
+		</TouchableOpacity>
 	);
 };
 
 const styles = StyleSheet.create({
-	buttonView: {
-		marginRight: "5%",
-		marginBottom: "4%",
+	button: {
+		borderWidth: 1,
+		borderRadius: BORDER_RADIUS.md,
+		width: "100%",
+		height: 40,
+		alignItems: "center",
+		justifyContent: "center",
 	},
-	buttonStyle: {
-		color: PRIMARY,
+
+	text: {
 		fontSize: 15,
-		padding: "2%",
+		fontFamily: "OpenSans-Regular",
+		fontWeight: "600",
+		textAlign: "center",
 	},
 });
 

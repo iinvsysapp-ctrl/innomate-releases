@@ -1,16 +1,7 @@
 import { useLayoutEffect, useState } from "react";
-import {
-	FlatList,
-	SafeAreaView,
-	StyleSheet,
-	Text,
-	TouchableOpacity,
-	View,
-} from "react-native";
+import { FlatList, SafeAreaView, StyleSheet, Text, View } from "react-native";
 import { hpFromPx } from "../../Application_Configuration_Modules/Scheduler_Module/scheduler_component/config";
 import { useSelector } from "react-redux";
-import BackIcon_Component from "../../UserControl_Management/components/back_icon";
-import { AuthContext } from "../../Store/context";
 import { rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import { FONT_FAMILY_REGULAR } from "../../config/theme";
 import CheckBox from "@react-native-community/checkbox";
@@ -24,6 +15,9 @@ import {
 	elementProps,
 	NetworkErrorScreen,
 } from "@packages/shared";
+import HeaderComponent from "../../components/header_component";
+import ButtonComponent from "../../components/btn_Component";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 
 const DevicesByRouter_Screen = ({ navigation, route }) => {
 	const { theme } = useTheme();
@@ -178,189 +172,140 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 				backgroundColor: theme.colors.background,
 			}}
 		>
-			<BackIcon_Component
+			<HeaderComponent
 				title={"Router Configuration"}
 				navigation={navigation}
 				{...elementProps("DeviceByRouterScreen_BackIcon")}
 			/>
 			{loader && <SkeletonLoader type="skeletonlist" />}
-			{networkError ? (
-				<NetworkErrorScreen
-					loading={false}
-					error={networkError}
-					onRetry={fetchDevices}
-					theme={theme}
-					style={{ flex: 1 }}
-				/>
-			) : (
-				<>
-					<View style={{ paddingHorizontal: wpFromPx(22), flex: 1 }}>
-						<View
-							style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
-						>
-							<Text
-								style={{
-									fontFamily: FONT_FAMILY_REGULAR,
-									fontSize: rfFromPx(isTablet ? 20 : 16),
-									color: "#797979",
-									marginBottom: hpFromPx(screen != "routList" ? 20 : 0),
-								}}
-							>
-								{routerDetails?.router_ssid}
-							</Text>
-							{screen == "routList" && (
-								<View
-									style={{
-										flexDirection: "row",
-										alignItems: "center",
-										gap: 5,
-										paddingVertical: hpFromPx(6),
-									}}
-								>
-									<CheckBox
-										{...elementProps("Device_Select_All_CheckBox")}
-										type={"checkbox"}
-										tintColors={{
-											true: theme.colors.primaryBrand,
-											false: theme.colors.primaryBrand,
-										}}
-										name="device_select_all"
-										disabled={false}
-										value={show.routerSelectAll}
-										onValueChange={(value) => {
-											setShow((prev) => {
-												return { ...prev, routerSelectAll: value };
-											});
-											setAllDeviceList((prev) =>
-												prev?.map((router, i) => ({ ...router, selected: value })),
-											);
-										}}
-									/>
-									<Text
-										style={{
-											color: theme.colors.primaryBrand,
-											fontSize: rfFromPx(isTablet ? 18 : 16),
-											fontFamily: FONT_FAMILY_REGULAR,
-											paddingVertical: hpFromPx(6),
-										}}
-									>
-										Select All
-									</Text>
-								</View>
-							)}
-						</View>
 
-						<FlatList
-							{...elementProps("Device_List_By_Router")}
-							data={allDeviceList}
-							renderItem={renderRoomItem}
-							keyExtractor={(_, idx) => idx.toString()}
-							showsVerticalScrollIndicator={false}
-							contentContainerStyle={{
-								paddingBottom: hpFromPx(250),
-							}}
-							// onEndReached={handleLoadMore}
-							// onEndReachedThreshold={0.2}
-							// ListFooterComponent={
-							// 	loadingMore && (
-							// 		<ActivityIndicator
-							// 			{...elementProps("Scene_ListLoader")}
-							// 			size="small"
-							// 			color={theme.colors.primaryBrand}
-							// 		/>
-							// 	)
-							// }
-						/>
-					</View>
-					<View
+			<View
+				style={{
+					paddingHorizontal: isTablet ? TAB_SCREEN_PADDING : wpFromPx(MOBILE_SCREEN_PADDING),
+					flex: 1,
+				}}
+			>
+				<View
+					style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
+				>
+					<Text
 						style={{
-							flexDirection: "row",
-							alignItems: "center",
-							bottom: 50,
-							position: "absolute",
-							flex: 1,
-							paddingHorizontal: wpFromPx(22),
-							justifyContent: "space-around",
-							width: "100%",
-							zIndex: 999,
+							fontFamily: FONT_FAMILY_REGULAR,
+							fontSize: rfFromPx(isTablet ? 20 : 16),
+							color: "#797979",
+							marginBottom: hpFromPx(screen != "routList" ? 20 : 0),
 						}}
 					>
-						{screen == "routList" ? (
-							<>
-								<TouchableOpacity
-									{...elementProps("DeviceByRouterScreen_Button1")}
-									onPress={() => navigation.goBack()}
-									style={{
-										backgroundColor: theme.colors.card2,
-										width: wpFromPx(isTablet ? 150 : 137),
-										height: hpFromPx(isTablet ? 55 : 50),
-										borderRadius: 10,
-										borderWidth: 1,
-										borderColor: theme.colors.primaryBrand,
-										justifyContent: "center",
-										alignItems: "center",
-									}}
-								>
-									<Text
-										style={{
-											fontFamily: FONT_FAMILY_REGULAR,
-											color: theme.colors.primaryBrand,
-											fontSize: rfFromPx(isTablet ? 20 : 16),
-										}}
-									>
-										Cancel
-									</Text>
-								</TouchableOpacity>
-								<TouchableOpacity
-									{...elementProps("DeviceByRouterScreen_Done_Button")}
-									onPress={handleDone}
-									style={{
-										backgroundColor: theme.colors.primaryBrand,
-										width: wpFromPx(isTablet ? 150 : 137),
-										height: hpFromPx(isTablet ? 55 : 50),
-										borderRadius: 36,
-										justifyContent: "center",
-										alignItems: "center",
-									}}
-								>
-									<Text
-										style={{
-											fontFamily: FONT_FAMILY_REGULAR,
-											color: "#FFF",
-											fontSize: rfFromPx(isTablet ? 20 : 16),
-										}}
-									>
-										Done
-									</Text>
-								</TouchableOpacity>
-							</>
-						) : (
-							<TouchableOpacity
-								{...elementProps("DeviceByRouterScreen_Button3")}
-								onPress={() => navigation.goBack()}
+						{routerDetails?.router_ssid}
+					</Text>
+					{screen == "routList" && (
+						<View
+							style={{
+								flexDirection: "row",
+								alignItems: "center",
+								gap: 5,
+								paddingVertical: hpFromPx(6),
+							}}
+						>
+							<CheckBox
+								{...elementProps("Device_Select_All_CheckBox")}
+								type={"checkbox"}
+								tintColors={{
+									true: theme.colors.primaryBrand,
+									false: theme.colors.primaryBrand,
+								}}
+								name="device_select_all"
+								disabled={false}
+								value={show.routerSelectAll}
+								onValueChange={(value) => {
+									setShow((prev) => {
+										return { ...prev, routerSelectAll: value };
+									});
+									setAllDeviceList((prev) =>
+										prev?.map((router, i) => ({ ...router, selected: value })),
+									);
+								}}
+							/>
+							<Text
 								style={{
-									backgroundColor: theme.colors.primaryBrand,
-									width: wpFromPx(isTablet ? 150 : 137),
-									height: hpFromPx(isTablet ? 55 : 50),
-									borderRadius: 36,
-									justifyContent: "center",
-									alignItems: "center",
+									color: theme.colors.primaryBrand,
+									fontSize: rfFromPx(isTablet ? 18 : 16),
+									fontFamily: FONT_FAMILY_REGULAR,
+									paddingVertical: hpFromPx(6),
 								}}
 							>
-								<Text
-									style={{
-										fontFamily: FONT_FAMILY_REGULAR,
-										color: "#FFF",
-										fontSize: rfFromPx(isTablet ? 20 : 16),
-									}}
-								>
-									Done
-								</Text>
-							</TouchableOpacity>
-						)}
-					</View>
-				</>
-			)}
+								Select All
+							</Text>
+						</View>
+					)}
+				</View>
+
+				<FlatList
+					{...elementProps("Device_List_By_Router")}
+					data={allDeviceList}
+					renderItem={renderRoomItem}
+					keyExtractor={(_, idx) => idx.toString()}
+					showsVerticalScrollIndicator={false}
+					contentContainerStyle={{
+						paddingBottom: hpFromPx(250),
+					}}
+					// onEndReached={handleLoadMore}
+					// onEndReachedThreshold={0.2}
+					// ListFooterComponent={
+					// 	loadingMore && (
+					// 		<ActivityIndicator
+					// 			{...elementProps("Scene_ListLoader")}
+					// 			size="small"
+					// 			color={theme.colors.primaryBrand}
+					// 		/>
+					// 	)
+					// }
+				/>
+			</View>
+			<View
+				style={{
+					flexDirection: "column",
+					alignItems: "center",
+					bottom: 20,
+					position: "absolute",
+					flex: 1,
+					paddingHorizontal: wpFromPx(22),
+					justifyContent: "space-around",
+					width: "100%",
+					zIndex: 999,
+					gap: 12,
+				}}
+			>
+				{screen == "routList" ? (
+					<>
+						<ButtonComponent
+							{...elementProps("DeviceByRouterScreen_Button1")}
+							buttonName="Cancel"
+							onPress={() => navigation.goBack()}
+							backgroundColor={theme.colors.card2}
+							color={theme.colors.primaryBrand}
+							isNotPrimary={true}
+							borderWidth={1}
+							borderColor={theme.colors.primaryBrand}
+						/>
+						<ButtonComponent
+							{...elementProps("DeviceByRouterScreen_Done_Button")}
+							buttonName="Done"
+							onPress={handleDone}
+							backgroundColor={theme.colors.primaryBrand}
+							color={theme.colors.white}
+						/>
+					</>
+				) : (
+					<ButtonComponent
+						{...elementProps("DeviceByRouterScreen_Button3")}
+						buttonName="Done"
+						onPress={() => navigation.goBack()}
+						backgroundColor={theme.colors.primaryBrand}
+						color={theme.colors.white}
+					/>
+				)}
+			</View>
 		</SafeAreaView>
 	);
 };

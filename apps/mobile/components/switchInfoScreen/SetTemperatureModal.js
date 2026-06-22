@@ -10,6 +10,7 @@ import {
 	thermoStatSettings,
 	elementProps,
 	setSettingsInfo,
+	SET_TEMP_RANGE,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { useDispatch } from "react-redux";
@@ -213,8 +214,8 @@ export default function SetTemperatureModal({
 					{/* Slider */}
 					<Slider
 						style={styles.slider}
-						minimumValue={16}
-						maximumValue={40}
+						minimumValue={SET_TEMP_RANGE.MIN}
+						maximumValue={SET_TEMP_RANGE.MAX}
 						step={1}
 						value={pendingTemp}
 						onValueChange={setPendingTemp}

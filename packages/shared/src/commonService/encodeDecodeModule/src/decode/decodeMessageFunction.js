@@ -1393,36 +1393,121 @@ export const periodic_status_decode = async (data) => {
 			16,
 		);
 		store["enrg_id"] = 6;
-	} else if (parameterID == 12) {
+	}
+
+	// else if (parameterID == 12) {
+	// 	store["R_phase_voltage"] = await mergeBit(
+	// 		await mergeBit(data[4], data[3], 8),
+	// 		await mergeBit(data[2], data[1], 8),
+	// 		16,
+	// 	);
+	// 	store["R_phase_current"] = await mergeBit(data[6], data[5], 8);
+	// 	store["R_phase_power"] = await mergeBit(data[8], data[7], 8);
+
+	// 	store["Y_phase_voltage"] = await mergeBit(
+	// 		await mergeBit(data[12], data[11], 8),
+	// 		await mergeBit(data[10], data[9], 8),
+	// 		16,
+	// 	);
+	// 	store["Y_phase_current"] = await mergeBit(data[14], data[13], 8);
+	// 	store["Y_phase_power"] = await mergeBit(data[16], data[15], 8);
+
+	// 	store["B_phase_voltage"] = await mergeBit(
+	// 		await mergeBit(data[20], data[19], 8),
+	// 		await mergeBit(data[18], data[17], 8),
+	// 		16,
+	// 	);
+	// 	store["B_phase_current"] = await mergeBit(data[22], data[21], 8);
+	// 	store["B_phase_power"] = await mergeBit(data[24], data[23], 8);
+
+	// 	store["energyIC_prd_time"] = await mergeBit(
+	// 		await mergeBit(data[28], data[27], 8),
+	// 		await mergeBit(data[26], data[25], 8),
+	// 		16,
+	// 	);
+	// }
+	else if (parameterID == 12) {
+		// R Phase
 		store["R_phase_voltage"] = await mergeBit(
 			await mergeBit(data[4], data[3], 8),
 			await mergeBit(data[2], data[1], 8),
 			16,
 		);
 		store["R_phase_current"] = await mergeBit(data[6], data[5], 8);
-		store["R_phase_power"] = await mergeBit(data[8], data[7], 8);
 
+		// Y Phase
 		store["Y_phase_voltage"] = await mergeBit(
-			await mergeBit(data[12], data[11], 8),
 			await mergeBit(data[10], data[9], 8),
+			await mergeBit(data[8], data[7], 8),
 			16,
 		);
-		store["Y_phase_current"] = await mergeBit(data[14], data[13], 8);
-		store["Y_phase_power"] = await mergeBit(data[16], data[15], 8);
+		store["Y_phase_current"] = await mergeBit(data[12], data[11], 8);
 
+		// B Phase
 		store["B_phase_voltage"] = await mergeBit(
-			await mergeBit(data[20], data[19], 8),
-			await mergeBit(data[18], data[17], 8),
+			await mergeBit(data[16], data[15], 8),
+			await mergeBit(data[14], data[13], 8),
 			16,
 		);
-		store["B_phase_current"] = await mergeBit(data[22], data[21], 8);
-		store["B_phase_power"] = await mergeBit(data[24], data[23], 8);
+		store["B_phase_current"] = await mergeBit(data[18], data[17], 8);
+
+		store["Active_power"] = await mergeBit(
+			await mergeBit(data[22], data[21], 8),
+			await mergeBit(data[20], data[19], 8),
+			16,
+		);
+		store["Reactive_power"] = await mergeBit(
+			await mergeBit(data[26], data[25], 8),
+			await mergeBit(data[24], data[23], 8),
+			16,
+		);
+
+		store["Power_factor"] = await mergeBit(data[28], data[27], 8);
+		store["frequency"] = await mergeBit(data[30], data[29], 8);
+
+		store["rly_sts"] = data[31];
 
 		store["energyIC_prd_time"] = await mergeBit(
-			await mergeBit(data[28], data[27], 8),
-			await mergeBit(data[26], data[25], 8),
+			await mergeBit(data[35], data[34], 8),
+			await mergeBit(data[33], data[32], 8),
 			16,
 		);
+
+		store["R_phase_Active_power"] = await mergeBit(
+			await mergeBit(data[39], data[38], 8),
+			await mergeBit(data[37], data[36], 8),
+			16,
+		);
+		store["Y_phase_Active_power"] = await mergeBit(
+			await mergeBit(data[43], data[42], 8),
+			await mergeBit(data[41], data[40], 8),
+			16,
+		);
+		store["B_phase_Active_power"] = await mergeBit(
+			await mergeBit(data[47], data[46], 8),
+			await mergeBit(data[45], data[44], 8),
+			16,
+		);
+
+		store["R_phase_reactive_power"] = await mergeBit(
+			await mergeBit(data[51], data[50], 8),
+			await mergeBit(data[49], data[48], 8),
+			16,
+		);
+		store["Y_phase_reactive_power"] = await mergeBit(
+			await mergeBit(data[55], data[54], 8),
+			await mergeBit(data[53], data[52], 8),
+			16,
+		);
+		store["B_phase_reactive_power"] = await mergeBit(
+			await mergeBit(data[59], data[58], 8),
+			await mergeBit(data[57], data[56], 8),
+			16,
+		);
+
+		store["R_phase_Power_factor"] = await mergeBit(data[61], data[60], 8);
+		store["Y_phase_Power_factor"] = await mergeBit(data[63], data[62], 8);
+		store["B_phase_Power_factor"] = await mergeBit(data[65], data[64], 8);
 	} else if (parameterID == 13) {
 		// store["LTE_WIFI_status"] = data[1];
 		// store["sign_indication"] = data[2];
@@ -1742,5 +1827,13 @@ export const periodic_notify_set_msg_decode = async (data, set_query) => {
 	}
 
 	console.log("periodic_notify_set_msg_decode ~ store:", store);
+	return store;
+};
+
+export const device_log_msg = async (data) => {
+	var store = {};
+	var len = await mergeBit(data[1], data[0], 8);
+	store["msg_log_buf_len"] = len;
+	store["msg_log_buf"] = await bin2String(data.slice(1, len + 1));
 	return store;
 };

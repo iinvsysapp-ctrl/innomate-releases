@@ -51,6 +51,7 @@ import {
 	resetConnection,
 	saveConsole,
 	queryMetricsData,
+	socketioEmit_Events,
 } from "@packages/shared";
 import {
 	binVersionNewAllUpdate,
@@ -80,7 +81,6 @@ import EventEmitter from "react-native-eventemitter";
 import { energy_id_Param, threePhase_energy_id_Param, LIGHT_DIMMER } from "../../constants";
 import ControlIcon_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/controlSvg";
 import FanControl_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/fan_ControlSvg";
-import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
 import { useTheme } from "@packages/shared/theme";
 import {
 	communicationStatusUpdate,
@@ -88,11 +88,13 @@ import {
 } from "../../Application_Configuration_Modules/commonFunctions/CallBack";
 import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import TroubleshootSVG from "../../assets/Svg/TroubleshootSVG";
 import { destroyParticularClient } from "../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/tcpSocket/Socket";
 import {
 	Bin_Download_Msg_Handler,
 	updated_firm_status_handler,
 } from "../../Application_Configuration_Modules/OTA/binFileDownload";
+import { getImage } from "../../helper/imageStorage";
 
 const Switches_Screen = (props) => {
 	const navigation = useNavigation();
@@ -108,7 +110,6 @@ const Switches_Screen = (props) => {
 
 	const { Context_Socket_Establiment, deviceStateUpdate, removeDevice } =
 		React.useContext(AuthContext);
-	let assosciate_dev = getAllDeviceList();
 	const dispatch = useDispatch();
 	const listOfSwitch = props?.route?.params?.listOfDevice || [];
 	const room_id = props?.route?.params?.room_id || null;
@@ -116,7 +117,7 @@ const Switches_Screen = (props) => {
 	const serial_no = props?.route?.params?.serial_no || "";
 
 	const product_id = props?.route?.params?.listOfDevice?.[0]?.product_id || null;
-	const devIndex = findIndexConfig(assosciate_dev, serial_no);
+	const devIndex = findIndexConfig(listOfSwitch, serial_no);
 	const setlistOfDevices = props?.route?.params?.setlistOfDevices || null;
 	const [allDevices, setAllDevices] = useState(listOfSwitch);
 	const [listofSwithces, setListOfSwitches] = useState(
@@ -124,6 +125,8 @@ const Switches_Screen = (props) => {
 	);
 	const user_id = useSelector((state) => state.user_state.user_id);
 	const [imageData, setImageData] = useState({});
+	const [localUri, setLocalUri] = useState(null);
+
 	const deviceName = panelInfo?.name ?? listOfSwitch[0]?.name;
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
@@ -203,6 +206,9 @@ const Switches_Screen = (props) => {
 	};
 
 	const contextual_Func = async () => {
+		switchDataRef.current = listOfSwitch[0];
+		setImageData(listOfSwitch[0]);
+		settingsUpdateFromDevice(listOfSwitch[0], dispatch);
 		setLocation_Id(listOfSwitch[0].location_id);
 		Context_Socket_Establiment([...listofSwithces]);
 		setTimeout(() => {
@@ -219,6 +225,7 @@ const Switches_Screen = (props) => {
 	};
 
 	const backHandler = async () => {
+		console.log("getting changessfdfadsf");
 		clearRedux();
 		setRouterdetails(null);
 		await handler.demolishConnection();
@@ -326,8 +333,7 @@ const Switches_Screen = (props) => {
 		appEventEmitter.on("updated_firm_status_handler", updated_firm_status_handler);
 
 		return () => {
-			console.log("return called - switches screen");
-			socketEmit_Events(switchDataRef.current?.serial_no, "9");
+			socketioEmit_Events(serial_no, "9");
 			appEventEmitter.off("routerDetailsUpdate", router_credentials_update);
 			appEventEmitter.off("Device_Params", deviceParamUpdater);
 			EventEmitter.off("user_control_params_update", user_control_params_update);
@@ -346,6 +352,15 @@ const Switches_Screen = (props) => {
 			periodic_data_reset();
 		};
 	}, []);
+
+	useEffect(() => {
+		if (!imageData?.location_id) return;
+		console.error("mageData?._id in the switch screen ", JSON.stringify(imageData));
+		getImage(imageData.location_id).then((res) => {
+			console.error("Response from local image storage ==>", JSON.stringify(res));
+			if (res.success) setLocalUri(res.uri);
+		});
+	}, [imageData?.location_id]);
 
 	const removeFunc = async () => {
 		navigation.pop(2);
@@ -373,15 +388,15 @@ const Switches_Screen = (props) => {
 		// }
 	};
 
-	const getDeviceData = async () => {
-		switchDataRef.current = listOfSwitch[0];
-		const deviceData = await getDeviceDataAPI(listOfSwitch[0].serial_no);
-		setImageData(deviceData);
-		settingsUpdateFromDevice(deviceData, dispatch);
-	};
+	// const getDeviceData = async () => {
+	// 	switchDataRef.current = listOfSwitch[0];
+	// 	const deviceData = await getDeviceDataAPI(listOfSwitch[0].serial_no);
+	// 	setImageData(deviceData);
+	// 	settingsUpdateFromDevice(deviceData, dispatch);
+	// };
 
 	useLayoutEffect(() => {
-		getDeviceData();
+		// getDeviceData();
 
 		contextual_Func();
 	}, []);
@@ -524,18 +539,29 @@ const Switches_Screen = (props) => {
 	});
 
 	const renderHeader = () => {
+		const serverUri = imageData?.catagory_image
+			? `${BASEURL}users/v2/download-room-images?user_id=${
+					userState?.shareScreen?.isSharedScreen
+						? userState?.shareScreen?.user_id
+						: userState?.user_id
+			  }&file_name=${encodeURIComponent(imageData.catagory_image)}`
+			: null;
+
+		const imageUri = localUri ?? serverUri;
+		if (!imageUri) return null;
 		return (
 			<>
 				{imageData?.catagory_image && (
 					<ImageBackground
 						{...elementProps("RoomImageBackground")}
-						source={{
-							uri: `${BASEURL}users/v2/download-room-images?user_id=${
-								userState?.shareScreen?.isSharedScreen
-									? userState?.shareScreen?.user_id
-									: userState?.user_id
-							}&file_name=${encodeURIComponent(imageData?.catagory_image)}`,
-						}}
+						source={{ uri: imageUri }}
+						// source={{
+						// 	uri: `${BASEURL}users/v2/download-room-images?user_id=${
+						// 		userState?.shareScreen?.isSharedScreen
+						// 			? userState?.shareScreen?.user_id
+						// 			: userState?.user_id
+						// 	}&file_name=${encodeURIComponent(imageData?.catagory_image)}`,
+						// }}
 						style={styles.background}
 					>
 						{/* Bottom fade gradient - blends image to background */}
@@ -951,6 +977,23 @@ const Switches_Screen = (props) => {
 											onPress: async () => {
 												if (listOfSwitch?.length > 0) {
 													navigation.navigate("SettingsIndex", {
+														room_id,
+														Access,
+														setlistOfDevices,
+														serial_no,
+														product_id,
+													});
+												} else {
+													toastShow("Pair a Device first");
+												}
+											},
+										},
+										{
+											label: "Troubleshoot",
+											icon: TroubleshootSVG,
+											onPress: async () => {
+												if (listOfSwitch?.length > 0) {
+													navigation.navigate("TroubleShootIndex", {
 														room_id,
 														Access,
 														setlistOfDevices,

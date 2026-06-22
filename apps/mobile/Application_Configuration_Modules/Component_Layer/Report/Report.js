@@ -37,6 +37,7 @@ import {
 	elementProps,
 	logs,
 	MARGIN,
+	deviceLogs,
 } from "@packages/shared";
 
 import ReportCompletedScreen from "./ReportCompletedScreen";
@@ -46,6 +47,7 @@ import {
 	IssueReportDescription,
 	LOG_TYPE,
 	MODULE_NUMBER,
+	DEVICE_LOG_NAME,
 } from "../../commonConfiguration/commonConstants";
 import { checkPermission } from "../../Pairing_Communication_Module/helper/permission";
 import NetInfo from "@react-native-community/netinfo";
@@ -199,11 +201,7 @@ const Report = ({ navigation }) => {
 		var state = await NetInfo.fetch();
 
 		if (!state.isInternetReachable) {
-			if (Platform.OS === "android") {
-				toastShow("Check your internet connection!");
-			} else {
-				Alert.alert("Network Error", "Check your internet connection!");
-			}
+			toastShow("Check your internet connection!");
 			loaderFun(false);
 			return;
 		}
@@ -215,6 +213,16 @@ const Report = ({ navigation }) => {
 				}) + "/uploadLogs.txt";
 			RNFS.unlink(UploadApplogpathUnlink);
 		} catch (e) {}
+
+		try {
+			let UploadDeviceLogpathUnlink =
+				Platform.select({
+					android: "file://" + RNFS.DocumentDirectoryPath,
+					ios: RNFS.DocumentDirectoryPath,
+				}) + "/uploadDeviceLogs.txt";
+			RNFS.unlink(UploadDeviceLogpathUnlink);
+		} catch (e) {}
+
 		try {
 			loaderFun(true);
 
@@ -224,10 +232,35 @@ const Report = ({ navigation }) => {
 					ios: RNFS.DocumentDirectoryPath,
 				}) + "/uploadLogs.txt";
 
+			var UploadDeviceLoglogpath =
+				Platform.select({
+					android: "file://" + RNFS.DocumentDirectoryPath,
+					ios: RNFS.DocumentDirectoryPath,
+				}) + "/uploadDeviceLogs.txt";
+
 			try {
 				const formattedLogs = logs.join("\n");
 				await RNFS.writeFile(UploadApplogpath, formattedLogs, "utf8");
+				console.log("gettting data changes1");
+				if (deviceLogs?.length) {
+					const formattedDeviceLogs = deviceLogs.join("\n");
+					await RNFS.writeFile(UploadDeviceLoglogpath, formattedDeviceLogs, "utf8");
+					console.log("gettting data changes");
+				}
 			} catch (error) {}
+
+			// // Snapshot device log to a temp file so it won't change size during upload
+			// var deviceLogSnapshotPath = null;
+			// try {
+			// 	const deviceLogSrc = RNFS.DocumentDirectoryPath + "/" + DEVICE_LOG_NAME + ".txt";
+			// 	const exists = await RNFS.exists(deviceLogSrc);
+			// 	if (exists) {
+			// 		deviceLogSnapshotPath = RNFS.DocumentDirectoryPath + "/uploadDeviceLogs.txt";
+			// 		await RNFS.copyFile(deviceLogSrc, deviceLogSnapshotPath);
+			// 	}
+			// } catch (e) {
+			// 	deviceLogSnapshotPath = null;
+			// }
 
 			let path =
 				Platform.select({
@@ -305,6 +338,15 @@ const Report = ({ navigation }) => {
 				},
 			];
 
+			if (deviceLogs?.length) {
+				files.push({
+					name: "devicelog_file",
+					filename: DEVICE_LOG_NAME + ".txt",
+					filepath: RNFS.DocumentDirectoryPath + "/uploadDeviceLogs.txt",
+					filetype: "text/plain",
+				});
+			}
+
 			imageSources.forEach((imageSource, index) => {
 				const profilePictureFilename =
 					Platform.OS === "ios"
@@ -326,6 +368,7 @@ const Report = ({ navigation }) => {
 			};
 
 			try {
+				console.error("file===>", APP_CONFIG.APP_LOG_URL);
 				RNFS.uploadFiles({
 					toUrl: APP_CONFIG.APP_LOG_URL,
 					files: files,
@@ -342,9 +385,11 @@ const Report = ({ navigation }) => {
 							.then(() => {})
 							.catch((error) => {
 								RNFS.unlink(path);
-
 								saveConsole("Error deleting file:", error);
 							});
+						// if (deviceLogSnapshotPath) {
+						// 	RNFS.unlink(deviceLogSnapshotPath).catch(() => {});
+						// }
 						loaderFun(false);
 						if (response.statusCode == 200) {
 							setIsThanksReport(true);
@@ -354,6 +399,9 @@ const Report = ({ navigation }) => {
 					})
 					.catch((err) => {
 						saveConsole("Detailed error: ", JSON.stringify(err));
+						// if (deviceLogSnapshotPath) {
+						// 	RNFS.unlink(deviceLogSnapshotPath).catch(() => {});
+						// }
 						if (
 							err.message ===
 							'Unable to resolve host "ftp.iinvsys.com": No address associated with hostname'

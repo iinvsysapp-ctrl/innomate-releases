@@ -24,13 +24,15 @@ import {
 	clearProfileInfo,
 	setIsOnboarding,
 	apiService,
+	uploadDeviceLogApi,
 	NetworkErrorScreen,
 	saveConsole,
+	useUserSetting,
 } from "@packages/shared";
-import { AuthContext } from "../Store/context";
 import { getFirstLetter } from "./Config/Config";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import HierarchyIcon from "./ProfileSvg/HierarchyIconSvg";
+import TimezoneIconSvg from "./MenuItemsSvg/TimezoneIconSvg";
 import ShareIconSVG from "../assets/Svg/share_svg";
 import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
@@ -57,9 +59,7 @@ const Setting_Screen = ({ navigation }) => {
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
-	const { signOut, userDetailUpdate } = React.useContext(AuthContext);
-	// const { loginState, signOut, userDetailUpdate, languageUpdate } =
-	//  React.useContext(AuthContext);
+	const { handleLogoutConfirm } = useUserSetting();
 	const reducerDispatch = useDispatch();
 	const [showAlert, setShowAlert] = useState(false);
 	const [loader, setLoader] = useState(false);
@@ -101,7 +101,12 @@ const Setting_Screen = ({ navigation }) => {
 			icon: <Router_SVG />,
 			showArrow: true,
 		},
-
+		{
+			key: "globalTimezone",
+			label: "Time Zone",
+			icon: <TimezoneIconSvg />,
+			showArrow: true,
+		},
 		{
 			key: "logout",
 			label: "Logout",
@@ -136,7 +141,12 @@ const Setting_Screen = ({ navigation }) => {
 			icon: <Router_SVG />,
 			showArrow: true,
 		},
-
+		{
+			key: "globalTimezone",
+			label: "Time Zone",
+			icon: <TimezoneIconSvg />,
+			showArrow: true,
+		},
 		{
 			key: "logout",
 			label: "Logout",
@@ -149,6 +159,12 @@ const Setting_Screen = ({ navigation }) => {
 			icon: <ShareIconSVG />,
 			showArrow: false,
 		},
+		{
+			key: "sharedevicelog",
+			label: "Share Device Log",
+			icon: <ShareIconSVG />,
+			showArrow: false,
+		},
 	];
 
 	const appVersion = DeviceInfo.getVersion();
@@ -158,10 +174,14 @@ const Setting_Screen = ({ navigation }) => {
 	const navigateFun = (key) => {
 		if (key === "logout") {
 			setShowAlert(true);
+		} else if (key === "globalTimezone") {
+			navigation.navigate("GlobalTimezone");
 		} else if (key === "hierarchy") {
 			navigation.navigate("hierarchy");
 		} else if (key === "sharelog") {
 			uploadFilesApi();
+		} else if (key === "sharedevicelog") {
+			uploadDeviceLogApi();
 		} else if (key === "QRScanner") {
 			navigation.reset({
 				index: 1,
@@ -219,20 +239,12 @@ const Setting_Screen = ({ navigation }) => {
 
 			if (response?.status >= 200 && response?.status <= 299) {
 				//    reducerDispatch(profileInfoAction(response.data.user));
-
-				signOut();
-				reducerDispatch(clearProfileInfo());
-				reducerDispatch(removeUserToken());
-				removeAsyncStorage(["SCREEN_SHARED"]);
-				reducerDispatch(clearShareScreen());
-				await storage.multiRemove([
-					"userToken",
-					"session_id",
-					USERID,
-					"socket_id",
-					"app",
-					"user_id",
-				]);
+				handleLogoutConfirm();
+				// reducerDispatch(clearProfileInfo());
+				// reducerDispatch(removeUserToken());
+				// removeAsyncStorage(["SCREEN_SHARED"]);
+				// reducerDispatch(clearShareScreen());
+				// await storage.multiRemove(["userToken", "session_id", USERID, "socket_id"]);
 			}
 		} catch (error) {
 			saveConsole("Error handleDisconnect", error);

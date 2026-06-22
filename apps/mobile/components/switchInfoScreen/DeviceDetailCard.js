@@ -500,7 +500,7 @@ const DeviceDetailCard = ({
 						)}
 
 						{/* Temperature display for product 6 */}
-						{productId == "6" && showMetrics ? (
+						{(productId == "6" || productId == "1") && showMetrics ? (
 							<Text
 								style={{
 									fontSize: rfFromPx(40),

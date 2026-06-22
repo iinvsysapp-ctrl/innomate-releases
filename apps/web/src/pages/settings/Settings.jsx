@@ -6,6 +6,7 @@ import Contactinformation from "../../components/settingsComponent/Contactinform
 import Activesessions from "../../components/settingsComponent/Activesessions";
 import Changespass from "../../components/settingsComponent/Changespass";
 import Helpsupport from "../../components/settingsComponent/Helpsupport";
+import TimeZoneSettings from "../../components/settingsComponent/TimeZoneSettings";
 import ProfilePage from "./MobileSettings";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -45,22 +46,22 @@ export function ProfileGlyph({ size = 20, color = "currentColor", ...props }) {
 }
 
 /** Envelope with @ symbol implied — email/contact */
-// export function ContactGlyph({ size = 20, color = "currentColor", ...props }) {
-// 	return (
-// 		<svg {...glyphProps} width={size} height={size} {...props}>
-// 			{/* Envelope body */}
-// 			<rect x="2.5" y="5" width="15" height="11" rx="1.5" stroke={color} strokeWidth="1.5" />
-// 			{/* Chevron flap */}
-// 			<path
-// 				d="M2.5 6.5L10 12l7.5-5.5"
-// 				stroke={color}
-// 				strokeWidth="1.5"
-// 				strokeLinecap="round"
-// 				strokeLinejoin="round"
-// 			/>
-// 		</svg>
-// 	);
-// }
+export function ContactGlyph({ size = 20, color = "currentColor", ...props }) {
+	return (
+		<svg {...glyphProps} width={size} height={size} {...props}>
+			{/* Envelope body */}
+			<rect x="2.5" y="5" width="15" height="11" rx="1.5" stroke={color} strokeWidth="1.5" />
+			{/* Chevron flap */}
+			<path
+				d="M2.5 6.5L10 12l7.5-5.5"
+				stroke={color}
+				strokeWidth="1.5"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+			/>
+		</svg>
+	);
+}
 
 /** Monitor with a pulse / wifi dot — active session */
 export function SessionGlyph({ size = 20, color = "currentColor", ...props }) {
@@ -99,6 +100,22 @@ export function ShieldGlyph({ size = 20, color = "currentColor", ...props }) {
 				stroke={color}
 				strokeWidth="1.25"
 				strokeLinecap="round"
+			/>
+		</svg>
+	);
+}
+
+/** Clock face — timezone */
+export function ClockGlyph({ size = 20, color = "currentColor", ...props }) {
+	return (
+		<svg {...glyphProps} width={size} height={size} {...props}>
+			<circle cx="10" cy="10" r="7.5" stroke={color} strokeWidth="1.5" />
+			<path
+				d="M10 6v4l2.5 2.5"
+				stroke={color}
+				strokeWidth="1.5"
+				strokeLinecap="round"
+				strokeLinejoin="round"
 			/>
 		</svg>
 	);
@@ -153,16 +170,16 @@ export function LogoutGlyph({ size = 20, color = "currentColor", ...props }) {
 const navBlueprint = [
 	{
 		id: "profile",
-		label: "Profile & Contact",
+		label: "Account",
 		description: "Personal information & visibility",
 		icon: <ProfileGlyph />,
 	},
-	// {
-	// 	id: "contact",
-	// 	label: "Contact Information",
-	// 	description: "Email, phone & addresses",
-	// 	icon: <ContactGlyph />,
-	// },
+	{
+		id: "contact",
+		label: "Contact Information",
+		description: "Email, phone & addresses",
+		icon: <ContactGlyph />,
+	},
 	{
 		id: "sessions",
 		label: "Active Sessions",
@@ -186,7 +203,7 @@ const navBlueprint = [
 /* ---------------- PANEL MAPPING ---------------- */
 const panelComponentById = {
 	profile: Profile,
-	// contact: Contactinformation,
+	contact: Contactinformation,
 	sessions: Activesessions,
 	password: Changespass,
 	help: Helpsupport,
@@ -221,7 +238,7 @@ const Settings = () => {
 	return (
 		<div {...elementProps("Settings_Container")} className="h-full">
 			<div className="hidden md:block h-full">
-				<div className="relative flex flex-col h-full">
+				<div className="relative flex flex-row h-full">
 					<SettingsSidebar
 						items={navBlueprint}
 						activeItem={activeTab}
@@ -229,7 +246,7 @@ const Settings = () => {
 							setActiveTab(id);
 						}}
 					/>
-					<section className="pb-6 h-full overflow-y-auto pt-4 px-4">
+					<section className="pb-6 h-full overflow-y-auto pt-4 px-10 flex-1 min-w-0">
 						<ActivePanel activeLabel={activeMeta?.label} />
 					</section>
 				</div>

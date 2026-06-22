@@ -5,7 +5,7 @@ export const light = {
 	primaryActive: "#EFE4CF",
 	primaryHover: "#F8F6F2",
 	primarybg: "#F0EAE3",
-
+	primaryGradientLight: "linear-gradient(135deg, #FDF6E3 0%, #FAF0CC 50%, #F5E8B0 100%)",
 	// ── Backgrounds & Surfaces ───────────────────────────────────
 	background: "#F6F1EC",
 	secondary: "#FFFFFF",
@@ -19,11 +19,8 @@ export const light = {
 	// ── Cards ────────────────────────────────────────────────────
 	card1: "#FFFFFF", // from file2: input background
 	card2: "#F4F4F4", // from file2
-	cardActive: "#FAFAFA",
-	cardPassive: "#E5E7EB",
 	card3: "#DADADA", // from file2
 	activeCard: "#FFFAF1",
-
 	// ── Borders & Dividers ───────────────────────────────────────
 	border: "#CBCED4",
 	divider1: "#D8D2CA", // from file2
@@ -66,6 +63,7 @@ export const dark = {
 	primaryActive: "#C9A35F4D",
 	primaryHover: "#C9A35F14",
 	primarybg: "#F0EAE3",
+	primaryGradientLight: "linear-gradient(135deg, #1E1A0F 0%, #211C10 50%, #1A1608 100%)",
 
 	// ── Backgrounds & Surfaces ───────────────────────────────────
 	background: "#000",
@@ -80,8 +78,6 @@ export const dark = {
 	// ── Cards ────────────────────────────────────────────────────
 	card1: "#1E1E22", // from file2
 	card2: "#2A2A2E", // from file2
-	cardActive: "#2A2B31",
-	cardPassive: "#2A2D35",
 	card3: "#3A3A3A", // from file2
 	activeCard: "#E2D2AC33",
 

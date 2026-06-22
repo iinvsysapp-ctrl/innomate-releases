@@ -623,7 +623,7 @@ const MACHINES = [
 	},
 	{
 		icon: "🔩",
-		iconBg: "cardPassive",
+		iconBg: "card2",
 		name: "Motor Drive C",
 		meta: "Standby · Last run: 2h ago",
 		barPct: 0,

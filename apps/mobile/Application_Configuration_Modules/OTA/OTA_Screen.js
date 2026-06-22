@@ -7,7 +7,7 @@ import {
 	AppState,
 } from "react-native";
 import React from "react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
 	CONSOLE_MODE,
 	FirmwareUpdated,
@@ -15,9 +15,7 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../commonConfiguration/commonConstants";
-import { PRIMARY } from "../../config/theme";
 import Globalstrings from "../Localisation/Localisation";
-import ProgressBar from "./progressBar";
 import { BLE } from "../Pairing_Communication_Module/config/communicationConfig";
 import ConnectionHandler from "../Pairing_Communication_Module/Communication_Module/establish_Communication";
 import EventEmitter from "react-native-eventemitter";
@@ -30,16 +28,48 @@ import {
 } from "./binFileDownload";
 import { toastShow } from "../screenComponents/All_toast";
 import { saveConsole, setAllDevicesList, setLoginState, elementProps } from "@packages/shared";
+import { useTheme } from "@packages/shared/theme";
 
 import { PRODUCT_TYPE } from "../../constants";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import { AuthContext } from "../../Store/context";
 import { deviceVersionCheck, fetchBinFile } from "../api/auth/http_api";
 import { read_binData, store_binData } from "./cacheStorage";
+import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
+import { FONT_FAMILY_BOLD } from "../../config/theme";
 
 var otaLog = "OTA Devices.js";
-const OTA_Screen = ({ deviceIndex }) => {
-	const { loginState, deviceStateUpdate, userDetailUpdate } = React.useContext(AuthContext);
+
+// ── Themed horizontal progress bar ────────────────────────────────────────────
+const ThemedProgressBar = ({ currentValue, theme }) => {
+	const pct = Math.min(Math.max(currentValue || 0, 0), 100);
+	return (
+		<View style={{ width: "100%", marginTop: 14 }}>
+			<View
+				style={{
+					height: 6,
+					borderRadius: 6,
+					backgroundColor: theme.colors.border,
+					overflow: "hidden",
+				}}
+			>
+				<View
+					style={{
+						height: 6,
+						borderRadius: 6,
+						width: pct + "%",
+						backgroundColor: theme.colors.primaryBrand,
+					}}
+				/>
+			</View>
+		</View>
+	);
+};
+
+const OTA_Screen = ({ deviceIndex, overrideAdmin = false }) => {
+	const { loginState, deviceStateUpdate } = React.useContext(AuthContext);
+	const { theme } = useTheme();
+
 	const { _id } =
 		loginState.userToken == ""
 			? loginState.guestDetails
@@ -49,6 +79,10 @@ const OTA_Screen = ({ deviceIndex }) => {
 			? loginState.userDetails
 			: {};
 	const { associative_devices, userDetails } = loginState;
+
+	const isAdmin = associative_devices[deviceIndex]?.is_admin || overrideAdmin;
+	const deviceName = associative_devices[deviceIndex]?.name || "";
+
 	const [isOTA_downloading, setOTA_downloading] = useState(false);
 	const [OTACheckNoInternet, setOTACheckInternet] = useState(false);
 	const [currentSegmentNum, setCurrentSegmentNum] = useState(
@@ -63,24 +97,16 @@ const OTA_Screen = ({ deviceIndex }) => {
 		ConnectionHandler.connectionStatus.get(associative_devices[deviceIndex]?.serial_no),
 	);
 	const [OTA_Inprogress_Flag, setOTA_Inprogress_Flag] = useState(latest_OTAinProgressStatus());
-	// const [isLoading, setIsLoading] = useState(true);
 	const [allDevices, setAllDevices] = useState(associative_devices);
 	const [latest_build_num_state, set_latest_build_num_state] = useState("");
 	const [isBinFileAvailable, setisBinFileAvailable] = useState(null);
-	var data = {
-		user_id: _id,
-	};
 
-	const currentSegmentNumUpdate = (val) => {
-		setCurrentSegmentNum(val);
-	};
-	const totalSegmentNumUpdate = (val) => {
-		setTotalSegmentNum(val);
-	};
+	var data = { user_id: _id };
 
-	const updateOTAProgressState = (val) => {
-		setOTA_Inprogress_Flag(val);
-	};
+	const currentSegmentNumUpdate = (val) => setCurrentSegmentNum(val);
+	const totalSegmentNumUpdate = (val) => setTotalSegmentNum(val);
+	const updateOTAProgressState = (val) => setOTA_Inprogress_Flag(val);
+
 	const updateBinFunc = async () => {
 		setCurrentSegmentNum(0);
 		setTotalSegmentNum(381);
@@ -140,7 +166,6 @@ const OTA_Screen = ({ deviceIndex }) => {
 		);
 		setOTA_downloading(true);
 		toastShow(Globalstrings.DownloadingDeviceFirmware);
-		// let url = "_" + latest_build_num_state + ".bin";
 		let url =
 			"_" + associative_devices[deviceIndex]?.hw_vrs + "_" + latest_build_num_state + ".bin";
 		saveConsole(
@@ -164,11 +189,11 @@ const OTA_Screen = ({ deviceIndex }) => {
 						saveConsole(otaLog + ":4 bin file downloaded", "", "", "");
 						store_binData(decodedBinData, latest_build_num_state)
 							.then(async (res) => {
-								userDetailUpdate(userDetails, {
-									latest_Bin_File_Length: decodedBinData.length,
-									latest_build_num: latest_build_num_state,
-									curCacheBuildNum: latest_build_num_state,
-								});
+								// userDetailUpdate(userDetails, {
+								// 	latest_Bin_File_Length: decodedBinData.length,
+								// 	latest_build_num: latest_build_num_state,
+								// 	curCacheBuildNum: latest_build_num_state,
+								// });
 								setOTA_downloading(false);
 								checkBinAvailableInCache(latest_build_num_state);
 							})
@@ -182,7 +207,6 @@ const OTA_Screen = ({ deviceIndex }) => {
 								);
 							});
 					} else {
-						// else condition for invalid magic bit
 						setOTA_downloading(false);
 						saveConsole(
 							LOG_TYPE[2],
@@ -215,6 +239,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 				);
 			});
 	};
+
 	const appStateFun = async () => {
 		var LatestBuildNumber = await getAsyncStorage("LatestBuildNumber");
 		saveConsole(
@@ -226,6 +251,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 		set_latest_build_num_state(LatestBuildNumber);
 		checkBinAvailableInCache(LatestBuildNumber);
 	};
+
 	const checkBinAvailableInCache = (LatestBuildNumber) => {
 		saveConsole(
 			LOG_TYPE[0],
@@ -279,8 +305,19 @@ const OTA_Screen = ({ deviceIndex }) => {
 				});
 		}
 	};
+
 	useEffect(() => {
-		//  var appVersion = requireAppVersion();
+		if (
+			associative_devices[deviceIndex]?.update_Status === "Inprogress" &&
+			!latest_OTAinProgressStatus()
+		) {
+			deviceStateUpdate(
+				associative_devices,
+				{ update_Status: "NotUpdated" },
+				associative_devices[deviceIndex]?.serial_no,
+			);
+		}
+
 		const requireLatestDeviceVersion = async () => {
 			saveConsole(
 				LOG_TYPE[0],
@@ -307,60 +344,29 @@ const OTA_Screen = ({ deviceIndex }) => {
 				);
 			}
 		};
-		// setIsLoading(false);
+
 		requireLatestDeviceVersion();
+
 		var versionCheckData = {
 			product_type: PRODUCT_TYPE,
 			build_number: associative_devices[deviceIndex]?.build_number,
 			hardware_vers: associative_devices[deviceIndex]?.hw_vrs,
 		};
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "134",
-			` useEffect deviceVersionCheck API data ==> ${versionCheckData}`,
-		);
+
 		deviceVersionCheck(versionCheckData, MODULE_NUMBER[3] + "132")
 			.then(async (response) => {
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[3] + "135",
-					` useEffect deviceVersionCheck API resp =======> ${response}`,
-				);
 				if (response) {
 					setOTACheckInternet(true);
 					if (response.vers_sts == 1) {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE[6],
-							MODULE_NUMBER[3] + "136",
-							` useEffect deviceVersionCheck associative_devices.length ==> ${associative_devices.length}`,
-						);
 						if (associative_devices[deviceIndex]?.update_Status != "Inprogress") {
 							await deviceStateUpdate(
 								associative_devices,
-								{
-									update_Status: "NotUpdated",
-								},
+								{ update_Status: "NotUpdated" },
 								associative_devices[deviceIndex]?.serial_no,
 							);
 						}
-						var LatestBuildNumber = await getAsyncStorage("LatestBuildNumber");
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE[6],
-							MODULE_NUMBER[3] + "137",
-							` useEffect deviceVersionCheck latest Device Version local ==> ${LatestBuildNumber}`,
-						);
 						set_latest_build_num_state(response?.currentBinVers?.build_number);
 						checkBinAvailableInCache(response?.currentBinVers?.build_number);
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE[6],
-							MODULE_NUMBER[3] + "138",
-							` useEffect deviceVersionCheck latest bin version from server ==>  ${data}`,
-						);
 						await setAsyncStorage(
 							["LatestBuildNumber"],
 							[response?.currentBinVers?.build_number],
@@ -391,260 +397,294 @@ const OTA_Screen = ({ deviceIndex }) => {
 					` useEffect deviceVersionCheck API Error ${e}`,
 				);
 			});
+
 		EventEmitter.on("otaCurrentSegment", currentSegmentNumUpdate);
 		EventEmitter.on("otaTotalSegment", totalSegmentNumUpdate);
 		EventEmitter.on("otaProgressState", updateOTAProgressState);
+
+		const handleOtaState = (index, state) => {
+			if (index === deviceIndex) {
+				if (state === "Inprogress") {
+					deviceStateUpdate(
+						associative_devices,
+						{ update_Status: "Inprogress" },
+						associative_devices[deviceIndex]?.serial_no,
+					);
+				} else if (state === "NotUpdated") {
+					deviceStateUpdate(
+						associative_devices,
+						{ update_Status: "NotUpdated" },
+						associative_devices[deviceIndex]?.serial_no,
+					);
+				}
+			}
+		};
+
+		EventEmitter.on("otaState", handleOtaState);
 		const appStates = AppState.addEventListener("change", appStateFun);
+
 		return () => {
 			EventEmitter.off("otaCurrentSegment", currentSegmentNumUpdate);
 			EventEmitter.off("otaTotalSegment", totalSegmentNumUpdate);
-			EventEmitter.on("otaProgressState", updateOTAProgressState);
+			EventEmitter.off("otaProgressState", updateOTAProgressState);
+			EventEmitter.off("otaState", handleOtaState);
 			appStates.remove();
 		};
 	}, []);
+
+	// ── Styles ────────────────────────────────────────────────────────────────
+	const s = StyleSheet.create({
+		// Outer ring + inner white circle icon area
+		iconArea: {
+			alignItems: "center",
+			marginTop: 32,
+			marginBottom: 28,
+		},
+		outerRing: {
+			width: 160,
+			height: 160,
+			borderRadius: 80,
+			backgroundColor: theme.colors.card2,
+			alignItems: "center",
+			justifyContent: "center",
+		},
+		innerCircle: {
+			width: 110,
+			height: 110,
+			borderRadius: 55,
+			backgroundColor: theme.colors.card1,
+			alignItems: "center",
+			justifyContent: "center",
+		},
+		// Status text area
+		statusLabel: {
+			fontSize: 16,
+			fontFamily: FONT_FAMILY_BOLD,
+			color: theme.colors.text,
+			textAlign: "center",
+			marginHorizontal: 24,
+		},
+		statusSub: {
+			fontSize: 14,
+			color: theme.colors.textSecondary,
+			textAlign: "center",
+			marginTop: 6,
+			lineHeight: 20,
+			marginHorizontal: 24,
+		},
+		// Primary pill button
+		pillBtn: {
+			marginHorizontal: 24,
+			marginTop: 28,
+			paddingVertical: 16,
+			borderRadius: 30,
+			backgroundColor: theme.colors.primaryBrand,
+			alignItems: "center",
+			justifyContent: "center",
+		},
+		pillBtnText: {
+			fontSize: 15,
+			fontFamily: FONT_FAMILY_BOLD,
+			color: "#FFFFFF",
+		},
+		// Up to date card
+		upToDateCard: {
+			marginHorizontal: 24,
+			marginTop: 16,
+			padding: 16,
+			borderRadius: 14,
+			backgroundColor: theme.colors.greenLight,
+			alignItems: "center",
+			flexDirection: "row",
+			gap: 10,
+		},
+		upToDateText: {
+			flex: 1,
+			fontSize: 14,
+			color: theme.colors.green,
+			fontFamily: FONT_FAMILY_BOLD,
+			lineHeight: 18,
+		},
+		// Checking loader
+		checkingRow: {
+			flexDirection: "row",
+			alignItems: "center",
+			justifyContent: "center",
+			gap: 10,
+			marginTop: 12,
+		},
+		checkingText: {
+			fontSize: 14,
+			color: theme.colors.textSecondary,
+		},
+		// Progress section
+		progressWrap: {
+			marginHorizontal: 24,
+			marginTop: 8,
+		},
+		progressTitle: {
+			fontSize: 16,
+			fontFamily: FONT_FAMILY_BOLD,
+			color: theme.colors.text,
+		},
+		progressSub: {
+			fontSize: 13,
+			color: theme.colors.textSecondary,
+			marginTop: 6,
+		},
+	});
+
+	// ── Determine current state ────────────────────────────────────────────────
+	const progressPct =
+		totalSegmentNum > 0 ? Math.floor((currentSegmentNum / totalSegmentNum) * 100) : 0;
+	const isInProgress =
+		associative_devices[deviceIndex]?.update_Status == FirmwareUpdateInprogress;
+	const isUpToDate =
+		(ServerState && OTACheckNoInternet) ||
+		(!ServerState &&
+			OTACheckNoInternet &&
+			associative_devices[deviceIndex]?.update_Status == FirmwareUpdated) ||
+		(!ServerState && device_version_update_flag && OTACheckNoInternet);
+	const isAlreadyRunning = OTA_Inprogress_Flag == true && !isInProgress;
+	const isBinReady =
+		!isOTA_downloading &&
+		!ServerState &&
+		isAdmin &&
+		associative_devices[deviceIndex]?.update_Status == "NotUpdated" &&
+		isBinFileAvailable;
+	const needsDownload =
+		!isOTA_downloading && !ServerState && OTACheckNoInternet && isAdmin && !isBinFileAvailable;
+	const isChecking = isBinFileAvailable === null;
+
+	// ── Icon to show in the center circle ─────────────────────────────────────
+	const renderCenterIcon = () => {
+		if (isInProgress || isOTA_downloading) {
+			return (
+				<MaterialCommunityIcons
+					name="cloud-download-outline"
+					size={48}
+					color={theme.colors.primaryBrand}
+				/>
+			);
+		}
+		if (isUpToDate) {
+			return (
+				<MaterialCommunityIcons name="check-circle-outline" size={48} color={theme.colors.green} />
+			);
+		}
+		return (
+			<MaterialCommunityIcons
+				name="tray-arrow-down"
+				size={48}
+				color={theme.colors.primaryBrand}
+			/>
+		);
+	};
+
 	return (
 		<View>
-			{ServerState && OTACheckNoInternet && (
-				<View style={[styles.profile]}>
-					<Text style={styles.profileText1}>{Globalstrings.FirmwareVersionUpToDateFor}</Text>
+			{/* ── Center icon area ─────────────────────────────────────────────── */}
+			<View style={s.iconArea}>
+				<View style={s.outerRing}>
+					<View style={s.innerCircle}>{renderCenterIcon()}</View>
+				</View>
+			</View>
+
+			{/* ── Up to date ───────────────────────────────────────────────────── */}
+			{isUpToDate && (
+				<View style={s.upToDateCard}>
+					<MaterialCommunityIcons name="check-circle" size={20} color={theme.colors.green} />
+					<Text style={s.upToDateText}>{Globalstrings.FirmwareVersionUpToDateFor}</Text>
 				</View>
 			)}
 
-			{(!ServerState &&
-				OTACheckNoInternet &&
-				associative_devices[deviceIndex]?.update_Status == FirmwareUpdated) ||
-			(!ServerState && device_version_update_flag && OTACheckNoInternet) ? (
-				<View style={styles.profile}>
-					<Text style={styles.profileText1}>{Globalstrings.FirmwareVersionUpToDateFor}</Text>
-				</View>
-			) : (
+			{/* ── Already in progress on another device ────────────────────────── */}
+			{!isUpToDate && isAlreadyRunning && (
 				<>
-					{associative_devices[deviceIndex]?.update_Status == FirmwareUpdateInprogress ? (
-						<>
-							{(currentSegmentNum / totalSegmentNum) * 100 == 100 ? (
-								<View style={styles.profile}>
-									<Text style={styles.profileText1}>{Globalstrings.FirmwareVersionUpToDateFor}</Text>
-									<View style={styles.progressbar}></View>
-								</View>
-							) : (
-								<>
-									{currentSegmentNum > 0 && (
-										<View style={styles.profile}>
-											<Text style={styles.profileText1}>
-												{Globalstrings.formatString(
-													Globalstrings.FirmwareUpdateInProgressFor,
-													associative_devices[deviceIndex]?.name,
-												)}
-											</Text>
-											<View style={styles.progressbar}>
-												<ProgressBar
-													currentValue={Math.floor((currentSegmentNum / totalSegmentNum) * 100)}
-													height={10}
-													color={PRIMARY}
-												/>
-												<Text style={styles.softwareUpdateProgressViewText}>
-													{Globalstrings.formatString(
-														Globalstrings.YourUpdateIsComplete,
-														Math.floor((currentSegmentNum / totalSegmentNum) * 100),
-													)}
-												</Text>
-											</View>
-										</View>
-									)}
-								</>
-							)}
-						</>
-					) : (
-						<>
-							{OTA_Inprogress_Flag == true ? (
-								<View style={styles.profile}>
-									<Text style={styles.profileText1}>
-										{Globalstrings.FirmwareUpdateIsAlreadyInProgressForAnotherDevice}
-									</Text>
-								</View>
-							) : (
-								<>
-									{isBinFileAvailable == null ? (
-										<>
-											<View style={styles.profile}>
-												<View
-													style={{
-														flexDirection: "row",
-														justifyContent: "center",
-														paddingHorizontal: "3%",
-														// height: 30,
-														alignItems: "center",
-													}}
-												>
-													<Text
-														style={{
-															textAlign: "center",
-															color: "#fff",
-															flexWrap: "wrap",
-															borderRadius: 20,
-															fontSize: 17,
-														}}
-													>
-														Checking for firmware update...
-													</Text>
-													<View style={{ paddingLeft: "2%" }}>
-														<ActivityIndicator size="small" color="#2ebfbf" />
-													</View>
-												</View>
-											</View>
-										</>
-									) : (
-										<>
-											{!isOTA_downloading &&
-												!ServerState &&
-												associative_devices[deviceIndex].is_admin &&
-												associative_devices[deviceIndex].update_Status == "NotUpdated" &&
-												latest_build_num_state == userDetails?.curCacheBuildNum &&
-												isBinFileAvailable && (
-													<View style={styles.profile}>
-														<Text style={styles.profileText1}>
-															{Globalstrings.formatString(
-																Globalstrings.FirmwareUpdateRequiredFor,
-																associative_devices[deviceIndex]?.name,
-															)}
-														</Text>
-														<View style={styles.progressbar}>
-															<TouchableOpacity
-																{...elementProps("OTAScreen_Button1")}
-																style={styles.DownloadBinButton}
-																activeOpacity={0.1}
-																onPress={() => {
-																	updateBinFunc();
-																}}
-															>
-																<Text style={styles.softwareUpdateButtonText}>
-																	{Globalstrings.firmwareUpdate}
-																</Text>
-															</TouchableOpacity>
-														</View>
-													</View>
-												)}
-											{!isOTA_downloading &&
-												!ServerState &&
-												OTACheckNoInternet &&
-												associative_devices[deviceIndex].is_admin &&
-												!isBinFileAvailable && (
-													<View style={styles.profile}>
-														<Text style={styles.profileText1}>
-															{Globalstrings.formatString(
-																Globalstrings.FirmwareUpdateRequiredFor,
-																associative_devices[deviceIndex]?.name,
-															)}
-														</Text>
-														<View
-															{...elementProps("sZep_info_downld_firmware_cont1")}
-															style={styles.progressbar}
-														>
-															<TouchableOpacity
-																{...elementProps("OTAScreen_Button2")}
-																style={styles.DownloadBinButton}
-																activeOpacity={0.1}
-																onPress={() => {
-																	downloadBinFunction();
-																}}
-															>
-																<Text
-																	{...elementProps("sZep_info_downld_firmware_txt1")}
-																	style={styles.softwareUpdateButtonText}
-																>
-																	{"Download Firmware"}
-																</Text>
-															</TouchableOpacity>
-														</View>
-													</View>
-												)}
+					<Text style={s.statusLabel}>
+						{Globalstrings.FirmwareUpdateIsAlreadyInProgressForAnotherDevice}
+					</Text>
+				</>
+			)}
 
-											{isOTA_downloading && (
-												<View style={styles.profile}>
-													<Text style={styles.profileText1}>{Globalstrings.FirmwareDownloading}</Text>
-													<View style={styles.progressbar}>
-														<Text style={styles.softwareUpdateViewText}>
-															{Globalstrings.DownloadInProgress}
-														</Text>
-													</View>
-												</View>
-											)}
-										</>
-									)}
-								</>
-							)}
-						</>
+			{/* ── OTA currently in progress ─────────────────────────────────────── */}
+			{isInProgress && (
+				<>
+					{progressPct >= 100 ? (
+						<View style={s.upToDateCard}>
+							<MaterialCommunityIcons name="check-circle" size={20} color={theme.colors.green} />
+							<Text style={s.upToDateText}>{Globalstrings.FirmwareVersionUpToDateFor}</Text>
+						</View>
+					) : (
+						currentSegmentNum > 0 && (
+							<View style={s.progressWrap}>
+								<Text style={s.progressTitle}>
+									{Globalstrings.formatString(Globalstrings.FirmwareUpdateInProgressFor, deviceName)}
+								</Text>
+								<ThemedProgressBar currentValue={progressPct} theme={theme} />
+								<Text style={s.progressSub}>
+									{Globalstrings.formatString(Globalstrings.YourUpdateIsComplete, progressPct)}
+								</Text>
+							</View>
+						)
 					)}
+				</>
+			)}
+
+			{/* ── Checking state (null = loading) ───────────────────────────────── */}
+			{!isUpToDate && !isInProgress && !isAlreadyRunning && isChecking && (
+				<View style={s.checkingRow}>
+					<ActivityIndicator size="small" color={theme.colors.primaryBrand} />
+					<Text style={s.checkingText}>Checking for firmware update...</Text>
+				</View>
+			)}
+
+			{/* ── Bin already downloaded → show "Firmware Update" button ──────── */}
+			{!isUpToDate && !isInProgress && !isAlreadyRunning && !isChecking && isBinReady && (
+				<>
+					<Text style={s.statusLabel}>
+						{Globalstrings.formatString(Globalstrings.FirmwareUpdateRequiredFor, deviceName)}
+					</Text>
+					<TouchableOpacity
+						{...elementProps("OTAScreen_Button1")}
+						style={s.pillBtn}
+						activeOpacity={0.8}
+						onPress={updateBinFunc}
+					>
+						<Text style={s.pillBtnText}>{Globalstrings.firmwareUpdate}</Text>
+					</TouchableOpacity>
+				</>
+			)}
+
+			{/* ── Need to download bin ──────────────────────────────────────────── */}
+			{!isUpToDate && !isInProgress && !isAlreadyRunning && !isChecking && needsDownload && (
+				<>
+					<Text style={s.statusLabel}>
+						{Globalstrings.formatString(Globalstrings.FirmwareUpdateRequiredFor, deviceName)}
+					</Text>
+					<TouchableOpacity
+						{...elementProps("OTAScreen_Button2")}
+						style={s.pillBtn}
+						activeOpacity={0.8}
+						onPress={downloadBinFunction}
+					>
+						<Text style={s.pillBtnText}>{"Download Firmware"}</Text>
+					</TouchableOpacity>
+				</>
+			)}
+
+			{/* ── Downloading in progress ───────────────────────────────────────── */}
+			{isOTA_downloading && (
+				<>
+					<View style={s.checkingRow}>
+						<ActivityIndicator size="small" color={theme.colors.primaryBrand} />
+						<Text style={s.checkingText}>{Globalstrings.FirmwareDownloading}</Text>
+					</View>
+					<Text style={[s.statusSub, { marginTop: 4 }]}>{Globalstrings.DownloadInProgress}</Text>
 				</>
 			)}
 		</View>
 	);
 };
-
-const styles = StyleSheet.create({
-	profile: {
-		flex: 1,
-		flexDirection: "column",
-		justifyContent: "flex-start",
-		marginHorizontal: "5%",
-		marginTop: "5%",
-		padding: "5%",
-		paddingHorizontal: "5%",
-		borderRadius: 25,
-		backgroundColor: "#202020",
-	},
-	profileText1: {
-		fontFamily: "ApercuPro-Medium",
-		fontSize: 17,
-		color: "white",
-	},
-	SecondaryButton: {
-		height: 50,
-		color: PRIMARY,
-		marginHorizontal: 20,
-		borderRadius: 35,
-		borderColor: PRIMARY,
-		borderWidth: 1,
-		alignItems: "center",
-		justifyContent: "center",
-		paddingHorizontal: 40,
-		marginVertical: 20,
-		paddingVertical: 10,
-	},
-	DownloadBinButton: {
-		// width: "80%",
-		backgroundColor: PRIMARY,
-		marginTop: "5%",
-		paddingVertical: "5%",
-		borderRadius: 25,
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	progressbar: {
-		padding: 15,
-		// width: width,
-		// height:3,
-		right: 13,
-		marginBottom: 10,
-		borderRadius: 25,
-	},
-	softwareUpdateButtonText: {
-		fontFamily: "ApercuPro-Medium",
-		fontSize: 15,
-		color: "#fff",
-	},
-	softwareUpdateViewText: {
-		fontFamily: "ApercuPro-Medium",
-		fontSize: 13,
-		color: "#fff",
-	},
-	softwareUpdateProgressViewText: {
-		fontFamily: "ApercuPro-Medium",
-		fontSize: 13,
-		color: "#fff",
-		paddingTop: "3%",
-	},
-});
 
 export default OTA_Screen;

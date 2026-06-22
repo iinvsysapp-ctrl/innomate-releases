@@ -49,6 +49,7 @@
 		9C4606AD52E94683A73C83FE /* ApercuPro-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 556C108E5D844F248FDB101A /* ApercuPro-ExtraLight.ttf */; };
 		9D84BDEADFC84B39AB291073 /* OpenSans-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5172CA8F87A2433B864B1EC1 /* OpenSans-Regular.ttf */; };
 		A43D0BA922F14B56AA61EAB6 /* ApercuPro.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AC274DAF06374832A4231789 /* ApercuPro.ttf */; };
+		AABB001100AABB0011000001 /* NetworkStatusModule.m in Sources */ = {isa = PBXBuildFile; fileRef = AABB001100AABB0011000002 /* NetworkStatusModule.m */; };
 		B896BF7A739C41B19BB3E24A /* Lato-ThinItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 50925ED32F504E60B17F39A1 /* Lato-ThinItalic.ttf */; };
 		C7769E63C11A40E283CC0671 /* digital-7.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8DE3E51ADE5749749DC1DC31 /* digital-7.ttf */; };
 		CB91F434205845C2A60CE655 /* cacert.pem in Resources */ = {isa = PBXBuildFile; fileRef = C167D5F7E3404BEBA96C7F16 /* cacert.pem */; };
@@ -147,6 +148,8 @@
 		8FE1FCDA107A4ECA9A28BB7E /* ApercuPro-Black.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "ApercuPro-Black.ttf"; path = "../assets/fonts/ApercuPro-Black.ttf"; sourceTree = "<group>"; };
 		97F16850632D4119BF6DEBCF /* TickingTimebombBB_ital.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = TickingTimebombBB_ital.ttf; path = ../assets/fonts/TickingTimebombBB_ital.ttf; sourceTree = "<group>"; };
 		9F908EE859C1422F881EE610 /* ApercuPro-Thin.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "ApercuPro-Thin.ttf"; path = "../assets/fonts/ApercuPro-Thin.ttf"; sourceTree = "<group>"; };
+		AABB001100AABB0011000002 /* NetworkStatusModule.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = NetworkStatusModule.m; path = Geezer/NetworkStatusModule.m; sourceTree = "<group>"; };
+		AABB001100AABB0011000003 /* NetworkStatusModule.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = NetworkStatusModule.h; path = Geezer/NetworkStatusModule.h; sourceTree = "<group>"; };
 		AC274DAF06374832A4231789 /* ApercuPro.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = ApercuPro.ttf; path = ../assets/fonts/ApercuPro.ttf; sourceTree = "<group>"; };
 		ACADD971C536431387283CBE /* Apercu Pro Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Apercu Pro Regular.ttf"; path = "../assets/fonts/Apercu Pro Regular.ttf"; sourceTree = "<group>"; };
 		B1344ED8CFE447778FA5902F /* Apercu Pro Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Apercu Pro Medium.ttf"; path = "../assets/fonts/Apercu Pro Medium.ttf"; sourceTree = "<group>"; };
@@ -230,6 +233,8 @@
 				7FABEB8F2837A6D800C9E7FB /* Geezer.entitlements */,
 				008F07F21AC5B25A0029DE68 /* main.jsbundle */,
 				13B07FAF1A68108700A75B9A /* AppDelegate.h */,
+				AABB001100AABB0011000003 /* NetworkStatusModule.h */,
+				AABB001100AABB0011000002 /* NetworkStatusModule.m */,
 				7F95E6322935F7BF0035F467 /* Native Permissions */,
 				7F7D33112859B2DF000C1F57 /* SSL */,
 				13B07FB01A68108700A75B9A /* AppDelegate.mm */,
@@ -809,6 +814,7 @@
 				7FD559672930E08B00F4B8B3 /* NativePermissions.swift in Sources */,
 				F25309B22D22D64500BD8C4D /* TcpSocketClient.m in Sources */,
 				13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */,
+				AABB001100AABB0011000001 /* NetworkStatusModule.m in Sources */,
 				7F3B97A3292BABDB00447A61 /* RCTAes.m in Sources */,
 				7F72F3C9286B0BFC0035C981 /* mCastBrowser.swift in Sources */,
 				13B07FC11A68108700A75B9A /* main.m in Sources */,
@@ -1105,7 +1111,7 @@
 					"$(PROJECT_DIR)/lib",
 					"$(PROJECT_DIR)",
 				);
-				MARKETING_VERSION = 21453;
+				MARKETING_VERSION = 1375;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu99 c++20";
 				OTHER_LDFLAGS = (
 					"$(inherited)",
@@ -1142,6 +1148,7 @@
 				CURRENT_PROJECT_VERSION = 1.0;
 				DEFINES_MODULE = YES;
 				DEVELOPMENT_TEAM = 433S65WBL7;
+				"DEVELOPMENT_TEAM[sdk=*]" = 433S65WBL7;
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 433S65WBL7;
 				ENABLE_MODULE_VERIFIER = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -1259,7 +1266,7 @@
 					"$(PROJECT_DIR)/lib",
 					"$(PROJECT_DIR)",
 				);
-				MARKETING_VERSION = 21453;
+				MARKETING_VERSION = 1375;
 				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu99 c++20";
 				OTHER_LDFLAGS = (
 					"$(inherited)",

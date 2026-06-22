@@ -1,31 +1,19 @@
 import React, { Component } from "react";
-import {
-	Text,
-	Dimensions,
-	View,
-	Pressable,
-	TouchableOpacity,
-	Image,
-	Platform,
-} from "react-native";
+import { Text, Dimensions, View, TouchableOpacity, Image, Platform } from "react-native";
 import LottieView from "lottie-react-native";
 import CheckBox from "@react-native-community/checkbox";
-import {
-	BUTTON_BACKGROUND_COLOR,
-	BUTTON_TEXT_COLOR,
-	height,
-	width,
-} from "../../../config/theme";
+import { BUTTON_TEXT_COLOR, height, width } from "../../../config/theme";
 import withPreventDoubleClick from "../../commonScreen/withPreventDoubleClick";
 import Globalstrings from "../../Localisation/Localisation";
 import { elementProps } from "@packages/shared";
 import MobileWifiSvg from "../../commonAssets/svg/MobileWifi_Svg";
 import PairingClickSvg from "../../commonAssets/svg/PairingClick_Svg";
 import { PRODUCT_TYPE } from "../../../constants";
-import LottiComponent from "../../../components/lottiComponent";
 import { connect } from "react-redux";
 import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";
-import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../common_constants";
+import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../common_constants";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { useTheme } from "@packages/shared";
 
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
@@ -42,42 +30,31 @@ class BlinkingPrompt extends Component {
 		};
 	}
 
-	componentDidMount() {
-		// if (this.props.show) this.animation.play();
-	}
-	componentDidUpdate(prevProps) {
-		// if (this.props.show !== prevProps.show) {
-		//   this.props.show ? this.animation.play() : false;
-		// }
-	}
+	componentDidMount() {}
+	componentDidUpdate(prevProps) {}
 	componentWillUnmount() {
 		this.setState = (state, callback) => {
 			return;
 		};
 	}
 	changeStep = () => {
-		this.setState(
-			{ step: 2 },
-			// () => {
-			// this.animation2.play();
-			// }
-		);
+		this.setState({ step: 2 });
 	};
 	render() {
-		const { app_theme, isTablet } = this.props;
-		const { wpFromPx, rfFromPx, hpFromPx } = useResponsive("class");
+		const { isTablet, theme } = this.props;
+		const { rfFromPx, hpFromPx } = useResponsive("class");
 		return (
 			<View
 				style={{
 					height: windowHeight / 1.25,
 					width: windowWidth - 40,
-					backgroundColor:
-						PRODUCT_TYPE == "5" ? (app_theme?.mode == "dark" ? "#23262A" : "#FFFFFF") : "#fff",
+					backgroundColor: theme.colors.card1,
+
 					position: "absolute",
 					zIndex: 1,
 					alignItems: "center",
 					justifyContent: "center",
-					top: windowHeight / 8,
+					top: Platform.OS === "ios" ? windowHeight / 20 : windowHeight / 12,
 					borderRadius: 20,
 					alignSelf: "center",
 				}}
@@ -88,7 +65,6 @@ class BlinkingPrompt extends Component {
 							height: windowHeight / 1.35,
 							alignItems: "center",
 							justifyContent: "space-between",
-							// backgroundColor: "yellow",
 						}}
 					>
 						<View>
@@ -99,9 +75,9 @@ class BlinkingPrompt extends Component {
 									paddingHorizontal: 30,
 									paddingBottom: 10,
 									alignItems: "center",
-									color: PRODUCT_TYPE == "5" ? app_theme.text : "#000",
+									color: theme.colors.textPrimary,
 									fontSize: rfFromPx(isTablet ? 22 : 16),
-									fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_BOLD : "OpenSans-Bold",
+									fontFamily: FONT_FAMILY_BOLD,
 								}}
 							>
 								{Globalstrings.switchDeviceIntoPairingMode}
@@ -111,11 +87,11 @@ class BlinkingPrompt extends Component {
 							<Text
 								{...elementProps("Pairing_mode_Desciption")}
 								style={{
-									color: PRODUCT_TYPE == "5" ? app_theme.text : "#000",
+									color: theme.colors.textPrimary,
 									paddingHorizontal: "5%",
 									alignItems: "center",
 									fontSize: rfFromPx(isTablet ? 18 : 14),
-									fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_REGULAR : "ApercuPro-Medium",
+									fontFamily: FONT_FAMILY_REGULAR,
 								}}
 							>
 								{PRODUCT_TYPE === "5"
@@ -126,12 +102,12 @@ class BlinkingPrompt extends Component {
 								<Text
 									{...elementProps("Pairing_mode_Note")}
 									style={{
-										color: PRODUCT_TYPE == "5" ? app_theme.text : "#888",
+										color: theme.colors.textSecondary,
 										paddingTop: 10,
 										paddingHorizontal: "5%",
 										// alignItems: "center",
 										fontSize: 13,
-										fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_REGULAR : "ApercuPro-Medium",
+										fontFamily: FONT_FAMILY_REGULAR,
 									}}
 								>
 									{Globalstrings.tipDeviceIntoBlinkingMode}
@@ -142,7 +118,6 @@ class BlinkingPrompt extends Component {
 						</View>
 						<View
 							style={{
-								// marginTop: 30,
 								alignItems: "center",
 								justifyContent: "center",
 							}}
@@ -167,33 +142,26 @@ class BlinkingPrompt extends Component {
 						</View>
 						<View
 							style={{
-								// height: Platform.OS == "ios" ? windowHeight / 13 : "auto",
 								marginHorizontal: 20,
 								flexDirection: "row",
 								alignItems: "center",
-								// backgroundColor: "blue",
 							}}
 						>
 							<CheckBox
 								{...elementProps("Pairing_mode_Checkbox")}
 								type={"checkbox"}
-								tintColors={{ true: "#F15927", false: "#aaa" }}
+								tintColors={{ true: theme.colors.primaryBrand, false: "#aaa" }}
 								name="red"
 								style={{ color: "#333", borderColor: "#fff" }} //, borderWidth: 1}}
 								value={this.state.checkbox1}
 								onValueChange={(nextValue) => this.setState({ checkbox1: nextValue })}
-								//onChange={()=>setFieldValue('red', true)}
 							/>
 							<Text
 								{...elementProps("Pairing_mode_Text")}
 								style={{
-									color: this.state.checkbox1
-										? PRODUCT_TYPE == "5"
-											? app_theme.text
-											: "#000"
-										: "#888",
+									color: this.state.checkbox1 ? theme.colors.textPrimary : theme.colors.textSecondary,
 									fontSize: rfFromPx(isTablet ? 18 : 14),
-									fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_REGULAR : "ApercuPro-Medium",
+									fontFamily: FONT_FAMILY_REGULAR,
 									marginLeft: "2%",
 								}}
 							>
@@ -203,14 +171,11 @@ class BlinkingPrompt extends Component {
 
 						<View
 							style={{
-								// height: Platform.OS == "ios" ? windowHeight / 13 : "auto",
 								overflow: "hidden",
-								// width: PRODUCT_TYPE == "5" ? "100%" : wpFromPx(isTablet ? 460 : 272),
 								width: "100%",
-								borderRadius: PRODUCT_TYPE == "5" ? 10 : 35,
+								borderRadius: BORDER_RADIUS.sm,
 								margin: 30,
 								alignSelf: "center",
-								// backgroundColor: "blue",
 								flexDirection: "row",
 								justifyContent: "space-between",
 								paddingHorizontal: "5%",
@@ -218,18 +183,13 @@ class BlinkingPrompt extends Component {
 						>
 							<TouchableOpacity
 								style={{
-									// backgroundColor: this.state.checkbox1
-									// 	? PRODUCT_TYPE == "5"
-									// 		? PRIMARY_COLOR
-									// 		: BUTTON_BACKGROUND_COLOR
-									// 	: "#fff",
-
-									backgroundColor: "#fff",
-									// opacity: this.state.checkbox1 ? 1 : 0.4,
+									backgroundColor: theme.colors.card1,
 									height: hpFromPx(isTablet ? 62 : 55),
 									width: "45%",
-									borderRadius: PRODUCT_TYPE == "5" ? 10 : 35,
-									borderColor: this.state.checkbox1 ? BUTTON_BACKGROUND_COLOR : "#d4cfcf",
+									borderRadius: BORDER_RADIUS.md,
+									borderColor: this.state.checkbox1
+										? theme.colors.primaryBrand
+										: theme.colors.cardPassive,
 
 									borderWidth: 1,
 									alignItems: "center",
@@ -241,17 +201,15 @@ class BlinkingPrompt extends Component {
 								onPress={() => {
 									this.props.navigation.pop();
 								}}
-								// android_ripple={{ color: "rgba(0,0,0,0.1)", borderless: false }}
 								{...elementProps("Pairing_mode_Button1")}
 							>
 								<Text
 									{...elementProps("Pairing_mode_ButtonText1")}
 									style={{
-										fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_REGULAR : "ApercuPro-Medium",
+										fontFamily: FONT_FAMILY_REGULAR,
 										alignSelf: "center",
 										fontSize: rfFromPx(isTablet ? 20 : 16),
-										color: this.state.checkbox1 ? BUTTON_BACKGROUND_COLOR : "#6b6868",
-										// color: "#6b6868",
+										color: this.state.checkbox1 ? theme.colors.primaryBrand : theme.colors.textSecondary,
 									}}
 								>
 									{Globalstrings.cancelSmall}
@@ -261,16 +219,15 @@ class BlinkingPrompt extends Component {
 							<TouchableOpacity
 								style={{
 									backgroundColor: this.state.checkbox1
-										? PRODUCT_TYPE == "5"
-											? PRIMARY_COLOR
-											: BUTTON_BACKGROUND_COLOR
-										: "#d4cfcf",
-									// opacity: this.state.checkbox1 ? 1 : 0.4,
+										? theme.colors.primaryBrand
+										: theme.colors.cardPassive,
 									height: hpFromPx(isTablet ? 62 : 55),
 									width: "45%",
-									// backgroundColor: "red",
-
-									borderRadius: PRODUCT_TYPE == "5" ? 10 : 35,
+									borderColor: this.state.checkbox1
+										? theme.colors.primaryBrand
+										: theme.colors.cardPassive,
+									borderWidth: 1,
+									borderRadius: BORDER_RADIUS.md,
 									alignItems: "center",
 									justifyContent: "center",
 									shadowOffset: { width: 2, height: 2 },
@@ -278,16 +235,15 @@ class BlinkingPrompt extends Component {
 									shadowOpacity: 0.2,
 								}}
 								onPress={() => (this.state.checkbox1 ? this.changeStep() : false)}
-								// android_ripple={{ color: "rgba(0,0,0,0.1)", borderless: false }}
 								{...elementProps("Pairing_mode_Button")}
 							>
 								<Text
 									{...elementProps("Pairing_mode_ButtonText")}
 									style={{
-										fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_REGULAR : "ApercuPro-Medium",
+										fontFamily: FONT_FAMILY_REGULAR,
 										alignSelf: "center",
 										fontSize: rfFromPx(isTablet ? 20 : 16),
-										color: this.state.checkbox1 ? BUTTON_TEXT_COLOR : "#6b6868",
+										color: this.state.checkbox1 ? theme.colors.textButton : theme.colors.textSecondary,
 									}}
 								>
 									{Globalstrings.next}
@@ -302,7 +258,6 @@ class BlinkingPrompt extends Component {
 							flex: 1,
 							alignItems: "center",
 							justifyContent: "space-between",
-							//  backgroundColor: "red",
 						}}
 					>
 						<Text
@@ -311,10 +266,9 @@ class BlinkingPrompt extends Component {
 								paddingTop: 45,
 								paddingHorizontal: 30,
 								paddingBottom: 10,
-								// alignItems: "center",
-								color: PRODUCT_TYPE == "5" ? app_theme.text : "#000",
+								color: theme.colors.textPrimary,
 								fontSize: rfFromPx(isTablet ? 22 : 16),
-								fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_BOLD : "OpenSans-Bold",
+								fontFamily: FONT_FAMILY_BOLD,
 								textAlign: "center",
 							}}
 						>
@@ -324,11 +278,11 @@ class BlinkingPrompt extends Component {
 							<Text
 								{...elementProps("Start_Pairing_Description")}
 								style={{
-									color: PRODUCT_TYPE == "5" ? app_theme.text : "#000",
+									color: theme.colors.textPrimary,
 									paddingHorizontal: 30,
 									alignItems: "center",
 									fontSize: rfFromPx(isTablet ? 18 : 14),
-									fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_REGULAR : "ApercuPro-Medium",
+									fontFamily: FONT_FAMILY_REGULAR,
 								}}
 							>
 								{Globalstrings.checkYouAreCloseToDevice}
@@ -337,83 +291,63 @@ class BlinkingPrompt extends Component {
 								{...elementProps("Start_Pairing_Note")}
 								style={{
 									paddingTop: 10,
-									color: PRODUCT_TYPE == "5" ? app_theme.text : "#888",
+									color: theme.colors.textPrimary,
 									paddingHorizontal: 30,
 									alignItems: "center",
 									fontSize: rfFromPx(isTablet ? 18 : 14),
-									fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_REGULAR : "ApercuPro-Medium",
+									fontFamily: FONT_FAMILY_REGULAR,
 								}}
 							>
 								{Globalstrings.dontTurnBlluetoothOrWifi}
 							</Text>
 						</View>
 
-						<View style={{ marginTop: PRODUCT_TYPE == "5" ? 70 : 20, marginLeft: 25 }}>
+						<View style={{ marginTop: Platform.OS === "ios" ? 20 : 70, marginLeft: 25 }}>
 							<MobileWifiSvg width={width * 0.6} height={height * 0.25} />
 						</View>
 
 						<View
 							style={{
-								// overflow: "hidden",
-								// // width: windowWidth / 2,
-								// borderRadius: PRODUCT_TYPE == "5" ? 0 : 35,
-								// width: PRODUCT_TYPE == "5" ? "100%" : wpFromPx(isTablet ? 460 : 272),
-
-								// // marginTop: 50,
-								// marginTop: PRODUCT_TYPE == "5" ? 55 : 30,
-								// flexDirection: "row",
-
-								// backgroundColor: "red",
 								overflow: "hidden",
 								width: "100%",
-								borderRadius: PRODUCT_TYPE == "5" ? 10 : 35,
-								// margin: 10,
+								borderRadius: BORDER_RADIUS.lg,
 								alignSelf: "center",
-								// backgroundColor: "blue",
 								flexDirection: "row",
 								justifyContent: "space-between",
 								paddingHorizontal: "5%",
-								marginTop: 50,
+								marginTop: Platform.OS === "ios" ? 20 : 50,
 							}}
 						>
 							<PressableEx
 								{...elementProps("Start_Pairing_Button")}
 								style={{
-									// backgroundColor: PRODUCT_TYPE == "5" ? PRIMARY_COLOR : BUTTON_BACKGROUND_COLOR,
-									backgroundColor: "#fff",
-									// padding: 10,
-									// height: 25,
-									borderColor: this.state.checkbox1 ? BUTTON_BACKGROUND_COLOR : "#d4cfcf",
+									backgroundColor: theme.colors.card1,
+
+									borderColor: this.state.checkbox1 ? theme.colors.primaryBrand : "#d4cfcf",
 
 									borderWidth: 1,
-									color: "#fff",
+									color: theme.colors.card1,
 									height: hpFromPx(isTablet ? 62 : 55),
-									// width: wpFromPx(isTablet ? 460 : 272),
 									width: "45%",
 									alignItems: "center",
 									justifyContent: "center",
-									borderRadius: PRODUCT_TYPE == "5" ? 10 : 30,
+									borderRadius: BORDER_RADIUS.md,
 
 									shadowOffset: { width: 2, height: 2 },
 									shadowColor: "black",
 									shadowOpacity: 0.2,
 								}}
-								// onPress={this.props.startPairing}
 								onPress={() => {
 									this.props.navigation.pop();
 								}}
-								// android_ripple={{ color: "rgba(0,0,0,0.1)", borderless: false }}
 							>
 								<Text
 									{...elementProps("Start_Pairing_Button_Text")}
 									style={{
-										fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_REGULAR : "ApercuPro-Medium",
+										fontFamily: FONT_FAMILY_REGULAR,
 										alignSelf: "center",
 										fontSize: rfFromPx(isTablet ? 20 : 16),
-										color: this.state.checkbox1 ? BUTTON_BACKGROUND_COLOR : "#6b6868",
-
-										// color: BUTTON_TEXT_COLOR,
-										// height: 30,
+										color: this.state.checkbox1 ? theme.colors.primaryBrand : "#6b6868",
 									}}
 								>
 									{Globalstrings.cancelSmall}
@@ -422,89 +356,41 @@ class BlinkingPrompt extends Component {
 							<PressableEx
 								{...elementProps("Start_Pairing_Button")}
 								style={{
-									backgroundColor: PRODUCT_TYPE == "5" ? PRIMARY_COLOR : BUTTON_BACKGROUND_COLOR,
-									// padding: 10,
-									// height: 25,
-									color: "#fff",
+									backgroundColor: theme.colors.primaryBrand,
+
+									color: theme.colors.textButton,
 									height: hpFromPx(isTablet ? 62 : 55),
-									// width: wpFromPx(isTablet ? 460 : 272),
 									width: "45%",
 
 									alignItems: "center",
 									justifyContent: "center",
-									borderRadius: PRODUCT_TYPE == "5" ? 10 : 30,
+									borderRadius: BORDER_RADIUS.md,
 
 									shadowOffset: { width: 2, height: 2 },
 									shadowColor: "black",
 									shadowOpacity: 0.2,
 								}}
 								onPress={this.props.startPairing}
-								// android_ripple={{ color: "rgba(0,0,0,0.1)", borderless: false }}
 							>
 								<Text
 									{...elementProps("Start_Pairing_Button_Text")}
 									style={{
-										fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_REGULAR : "ApercuPro-Medium",
+										fontFamily: FONT_FAMILY_REGULAR,
 										alignSelf: "center",
 										fontSize: rfFromPx(isTablet ? 20 : 16),
 										color: BUTTON_TEXT_COLOR,
-										// height: 30,
 									}}
 								>
 									{Globalstrings.startPairing}
 								</Text>
 							</PressableEx>
-
-							{/* {PRODUCT_TYPE == 5 && (
-								<TouchableOpacity
-									style={{
-										// backgroundColor: this.state.checkbox1
-										// 	? PRODUCT_TYPE == "5"
-										// 		? PRIMARY_COLOR
-										// 		: BUTTON_BACKGROUND_COLOR
-										// 	: "#fff",
-										backgroundColor: "#fff",
-										// opacity: this.state.checkbox1 ? 1 : 0.4,
-										height: hpFromPx(isTablet ? 62 : 55),
-
-										borderRadius: PRODUCT_TYPE == "5" ? 10 : 35,
-										borderColor: this.state.checkbox1 ? BUTTON_BACKGROUND_COLOR : "#d4cfcf",
-
-										borderWidth: 1,
-										alignItems: "center",
-										justifyContent: "center",
-										shadowOffset: { width: 2, height: 2 },
-										shadowColor: "black",
-										shadowOpacity: 0.2,
-										marginTop: 10,
-									}}
-									onPress={() => {
-										this.props.navigation.pop();
-									}}
-									// android_ripple={{ color: "rgba(0,0,0,0.1)", borderless: false }}
-									{...elementProps("Pairing_mode_Button1")}
-								>
-									<Text
-										{...elementProps("Pairing_mode_ButtonText1")}
-										style={{
-											fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_REGULAR : "ApercuPro-Medium",
-											alignSelf: "center",
-											fontSize: rfFromPx(isTablet ? 20 : 16),
-											color: this.state.checkbox1 ? BUTTON_BACKGROUND_COLOR : "#6b6868",
-											// color: "#6b6868",
-										}}
-									>
-										{Globalstrings.cancelSmall}
-									</Text>
-								</TouchableOpacity>
-							)} */}
 						</View>
 
 						<View
 							style={{
 								overflow: "hidden",
 								// width: windowWidth / 2,
-								borderRadius: PRODUCT_TYPE == "5" ? 10 : 35,
+								borderRadius: 35,
 								marginBottom: 30,
 							}}
 						></View>
@@ -516,8 +402,12 @@ class BlinkingPrompt extends Component {
 }
 
 const mapStateToProps = (state) => ({
-	app_theme: state.ui_state.app_theme,
 	isTablet: state.ui_state.isTablet,
 });
 
-export default connect(mapStateToProps)(BlinkingPrompt);
+const AddNewDeviceWrapper = (props) => {
+	const { theme } = useTheme();
+	return <BlinkingPrompt {...props} theme={theme} />;
+};
+
+export default connect(mapStateToProps)(AddNewDeviceWrapper);

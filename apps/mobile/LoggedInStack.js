@@ -1,7 +1,7 @@
 import React from "react";
 import { Easing, Text } from "react-native";
 // import Accounts from "./Application_Configuration_Modules/Component_Layer/accounts";
-import Accounts from "./Application_Configuration_Modules/Component_Layer/Accounts/accountsMain";
+// import Accounts from "./Application_Configuration_Modules/Component_Layer/Accounts/accountsMain";
 import Devices from "./screens/devices";
 import Home from "./screens/home";
 import Maintenance from "./components/Maintenance";
@@ -11,9 +11,8 @@ import AddDevice from "./components/AddDevice";
 import AddNewDevice from "./Application_Configuration_Modules/Pairing_Communication_Module/Pairing_Module/pairing_Screen";
 import UserConfig from "./components/UserConfig";
 import Analytics from "./Application_Configuration_Modules/Analytics_Application_Config/Analytics_screens/Analytics";
-import QRScanner from "./Application_Configuration_Modules/Pairing_Communication_Module/SecondUserPairing_Module/QRScanner";
 import Pairing from "./Application_Configuration_Modules/commonScreen/Pairing";
-import TokenEntry from "./components/TokenEntry";
+// import TokenEntry from "./components/TokenEntry";
 import ShareDevice from "./Application_Configuration_Modules/commonScreen/shareDevice";
 import Scheduler from "./Application_Configuration_Modules/Scheduler_Module/Scheduler";
 import UsageLimit from "./components/settings/UsageLimit";
@@ -21,7 +20,7 @@ import { Stack } from "./App";
 import Report from "./Application_Configuration_Modules/Component_Layer/Report/Report";
 import MultiChoice from "./screens/MultiChoice";
 import SingleChoice from "./screens/SingleChoice";
-import PairedDevice from "./Application_Configuration_Modules/commonScreen/PairedDevice";
+// import PairedDevice from "./Application_Configuration_Modules/commonScreen/PairedDevice";
 import Energy_Savings from "./Application_Configuration_Modules/commonScreen/Energy_Savings";
 import Support from "./Application_Configuration_Modules/Component_Layer/Report/Support";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
@@ -82,14 +81,20 @@ import ActiveSessions from "./screens/activesession.js";
 import ManageHierarchy from "./screens/ManageHierarchy.js";
 import Active_Duration_Screen from "./Analytics/active_duration.js";
 import HierarchySetup from "./screens/hierarchy.js";
+import GlobalTimeZoneScreen from "./AccountsManagement/GlobalTimeZoneScreen.js";
 import DashboardScreen from "./screens/dashBoard.js";
 import CostSavings from "./screens/CostSavings.js";
-import AlertsScreen from "./screens/AlertScreen.js";
+import RecentAlertScreen from "./screens/RecentAlertScreen.js";
 import DeviceMonitoringScreen from "./screens/DeviceMonitoringScreen.js";
 import Scene_Home from "./sceneManagement/screens/Scene_Home.js";
 import SceneSVG from "./assets/Svg/SceneSVG.js";
 import { useTheme } from "@packages/shared";
 import OnTheAir from "./screens/onTheAir/onTheAir.js";
+import TroubleShootIndex from "./screens/settingsModule/TroubleShootIndex.js";
+import TroubleShootProgress from "./screens/settingsModule/TroubleShootProgress.js";
+import TroubleShootActions from "./screens/settingsModule/TroubleShootActions.js";
+import TroubleShootFirmware from "./screens/settingsModule/TroubleShootFirmware.js";
+import OTADevicesCard from "./screens/onTheAir/OtaDevicesCard.js";
 import FilterScreen from "./Analytics/Components/Filter.js";
 import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
@@ -307,7 +312,7 @@ export function LoggedInStack() {
 			<Stack.Screen name="hierarchy" component={ManageHierarchy} />
 			<Stack.Screen name="DashBoard" component={DashboardScreen} />
 			<Stack.Screen name="AddNewDevice" component={AddNewDevice} />
-			<Stack.Screen name="Accounts" component={Accounts} />
+			{/* <Stack.Screen name="Accounts" component={Accounts} /> */}
 			<Stack.Screen name="Devices" component={Devices} />
 			<Stack.Screen name="Maintenance" component={Maintenance} />
 			<Stack.Screen name="Notification" component={Notification} />
@@ -322,10 +327,10 @@ export function LoggedInStack() {
 			<Stack.Screen name="QRScanner" component={QRScanner_Screen} />
 			<Stack.Screen name="CostSavings" component={CostSavings} />
 			<Stack.Screen name="DeviceMonitoring" component={DeviceMonitoringScreen} />
-			<Stack.Screen name="AlertScreen" component={AlertsScreen} />
+			<Stack.Screen name="AlertScreen" component={RecentAlertScreen} />
 			<Stack.Screen name="SharedScreen" component={SharedScreen} />
-			<Stack.Screen name="TokenEntry" component={TokenEntry} />
-			<Stack.Screen name="PairedDevice" component={PairedDevice} />
+			{/* <Stack.Screen name="TokenEntry" component={TokenEntry} /> */}
+			{/* <Stack.Screen name="PairedDevice" component={PairedDevice} /> */}
 			<Stack.Screen name="UserConfig" component={UserConfig} />
 			<Stack.Screen name="MultiChoice" component={MultiChoice} />
 			<Stack.Screen name="SingleChoice" component={SingleChoice} />
@@ -347,6 +352,7 @@ export function LoggedInStack() {
 			<Stack.Screen name="SettingConfiguration" component={SettingConfiguration} />
 			<Stack.Screen name="FirmwareIndex" component={FirmwareIndex} />
 			<Stack.Screen name="OnTheAir" component={OnTheAir} />
+			<Stack.Screen name="OTADevicesCard" component={OTADevicesCard} />
 			<Stack.Screen name="SwitchBoardEdit" component={SwitchBoardEdit} />
 			<Stack.Screen name="createScene" component={Create_Scene_Screen} />
 			<Stack.Screen name="scene" component={Scene_Screen} />
@@ -363,6 +369,10 @@ export function LoggedInStack() {
 			<Stack.Screen name="otpScreen" component={OTP_Screen} />
 			<Stack.Screen name="Verification" component={Verification_Screen} />
 			<Stack.Screen name="activeDuration" component={Active_Duration_Screen} />
+			<Stack.Screen name="TroubleShootIndex" component={TroubleShootIndex} />
+			<Stack.Screen name="TroubleShootProgress" component={TroubleShootProgress} />
+			<Stack.Screen name="TroubleShootActions" component={TroubleShootActions} />
+			<Stack.Screen name="TroubleShootFirmware" component={TroubleShootFirmware} />
 			<Stack.Screen name="filter" component={FilterScreen} />
 			<Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} />
 

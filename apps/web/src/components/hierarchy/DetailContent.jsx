@@ -3,7 +3,16 @@ import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import Breadcrumb from "../common/BreadCrumb";
 import StatCard from "./StatCard";
-import { HierarchyIcon, DeviceIcon, PlusIcon, ArrowIcon, useHierarchy, toastSuccess, elementProps , DialogService } from "@packages/shared";
+import {
+	HierarchyIcon,
+	DeviceIcon,
+	PlusIcon,
+	ArrowIcon,
+	useHierarchy,
+	toastSuccess,
+	elementProps,
+	DialogService,
+} from "@packages/shared";
 import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
 import TransparentButton from "../../utils/TransparentButton";
 import { useNavigate } from "react-router-dom";
@@ -126,8 +135,8 @@ export default function DetailContent({
 
 	return (
 		<div
-          {...elementProps("DetailContent_Container")}
-			className="flex flex-col h-full w-full min-h-0 overflow-hidden px-4 sm:px-8"
+			{...elementProps("DetailContent_Container")}
+			className="flex flex-col h-full w-full min-h-0 overflow-hidden px-2 sm:px-4"
 			style={{ backgroundColor: theme.colors.card1 }}
 		>
 			{/* ── HEADER ────────────────────────────────────────────── */}
@@ -306,7 +315,7 @@ export default function DetailContent({
 			{/* ── FOOTER ────────────────────────────────────────────── */}
 			<div
 				className="w-full shrink-0 py-3 flex flex-col gap-3"
-				style={{ borderTop: `1px solid ${theme.colors.divider1}` }}
+				style={{ borderTop: isLastLevel ? "transparent" : `1px solid ${theme.colors.divider1}` }}
 			>
 				{/* Add child — only when not last level */}
 				{!isLastLevel && (

@@ -1,6 +1,29 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { apiService, collectSelectedDevicesBfs, getHierarchyDetails, getlistofdevices, saveConsole, toastError, toastSuccess, toastWarning, normalizeDeviceListWithBreadcrumb, getDayEndEpoch, getDayStartEpoch, getExportFile, APP_CONFIG, storage, socketioEmit_Events, appEventEmitter, elementProps, getBreadcrumb, hasChildrenByType, normalizeDeviceList, normalizeSubHierarchy, normalizeTopHierarchy } from "@packages/shared";
+import {
+	apiService,
+	collectSelectedDevicesBfs,
+	getHierarchyDetails,
+	getlistofdevices,
+	saveConsole,
+	toastError,
+	toastSuccess,
+	toastWarning,
+	normalizeDeviceListWithBreadcrumb,
+	getDayEndEpoch,
+	getDayStartEpoch,
+	getExportFile,
+	APP_CONFIG,
+	storage,
+	socketioEmit_Events,
+	appEventEmitter,
+	elementProps,
+	getBreadcrumb,
+	hasChildrenByType,
+	normalizeDeviceList,
+	normalizeSubHierarchy,
+	normalizeTopHierarchy,
+} from "@packages/shared";
 import { AUTH_REGEX, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@repo/auth";
 import { SUB_URL } from "../../constant";
 import TreeNodeRow from "./TreeNodeRow";
@@ -905,8 +928,7 @@ export default function ShareUserWorkspace({
 			].filter((group) => group.count > 0);
 
 			return (
-				<div
-          {...elementProps("ShareUserWorkspace_Container")} key={nodeId} className="mt-2">
+				<div {...elementProps("ShareUserWorkspace_Container")} key={nodeId} className="mt-2">
 					<TreeNodeRow
 						node={node}
 						level={node.level || 0}
@@ -926,7 +948,7 @@ export default function ShareUserWorkspace({
 	);
 
 	return (
-		<div className="px-4 pb-24 xl:pb-6 h-[calc(100vh-84px)] mt-7">
+		<div className="pb-24 xl:pb-6 h-[calc(100vh-84px)] ">
 			<motion.div
 				initial={{ opacity: 0, y: 20 }}
 				animate={{ opacity: 1, y: 0 }}

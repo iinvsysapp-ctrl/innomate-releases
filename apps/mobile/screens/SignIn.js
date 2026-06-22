@@ -9,6 +9,7 @@ import {
 	Platform,
 	TouchableOpacity,
 	SafeAreaView,
+	ScrollView,
 } from "react-native";
 import { useSelector, useDispatch } from "react-redux";
 import { Formik } from "formik";
@@ -199,127 +200,133 @@ const SignIn = ({ navigation }) => {
 					style={{ flex: 1 }}
 					behavior={Platform.OS === "ios" ? "padding" : ""}
 				>
-					{CONSOLE && (
-						<TouchableOpacity
-							{...elementProps("SignIn_ShareIconButton")}
-							style={{ paddingTop: hpFromPx(20), paddingLeft: wpFromPx(20) }}
-							onPress={() => uploadFilesApi()}
-						>
-							<ShareIconSVG
-								{...elementProps("SignIn_ShareIconSVG")}
-								width={wpFromPx(40)}
-								height={hpFromPx(40)}
-							/>
-						</TouchableOpacity>
-					)}
-					<DeviceLimitModal
-						visible={limitReached}
-						sessionList={sessionList}
-						max_sessions={maxSessions}
-						token={token}
-						user_id={userId}
-						onClose={() => setLimitReached(false)}
-						theme={theme}
-					/>
-					<Formik
-						initialValues={{ UserName: "", password: "" }}
-						validationSchema={signInSchema}
-						onSubmit={onSubmit}
+					<ScrollView
+						contentContainerStyle={{ flexGrow: 1 }}
+						keyboardShouldPersistTaps="handled"
+						showsVerticalScrollIndicator={false}
 					>
-						{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
-							<View {...elementProps("SignIn_FormContainer")} style={styles.form_body}>
-								<Text
-									{...elementProps("SignInText")}
-									style={[styles.title, { color: theme.colors.primaryBrand }]}
-								>
-									Sign In
-								</Text>
-								<TextInputComponent
-									inputField={inputField}
-									handleChange={handleChange}
-									handleBlur={handleBlur}
-									values={values}
-									errors={errors}
-									touched={touched}
-									theme={theme}
+						{CONSOLE && (
+							<TouchableOpacity
+								{...elementProps("SignIn_ShareIconButton")}
+								style={{ paddingTop: hpFromPx(20), paddingLeft: wpFromPx(20) }}
+								onPress={() => uploadFilesApi()}
+							>
+								<ShareIconSVG
+									{...elementProps("SignIn_ShareIconSVG")}
+									width={wpFromPx(40)}
+									height={hpFromPx(40)}
 								/>
-								<TouchableOpacity
-									{...elementProps("Sign_In_Forgot_Password")}
-									style={{ marginBottom: hpFromPx(34), alignSelf: "flex-end" }}
-									onPress={() => navigation.navigate("forgotPassword")}
-								>
+							</TouchableOpacity>
+						)}
+						<DeviceLimitModal
+							visible={limitReached}
+							sessionList={sessionList}
+							max_sessions={maxSessions}
+							token={token}
+							user_id={userId}
+							onClose={() => setLimitReached(false)}
+							theme={theme}
+						/>
+						<Formik
+							initialValues={{ UserName: "", password: "" }}
+							validationSchema={signInSchema}
+							onSubmit={onSubmit}
+						>
+							{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
+								<View {...elementProps("SignIn_FormContainer")} style={styles.form_body}>
 									<Text
-										{...elementProps("Sign_In_ForgotPasswordText")}
-										style={[styles.forgotPassword, { color: theme.colors.primaryBrand }]}
+										{...elementProps("SignInText")}
+										style={[styles.title, { color: theme.colors.primaryBrand }]}
 									>
-										Forgot Password ?
+										Sign In
 									</Text>
-								</TouchableOpacity>
-								<ButtonComponent
-									{...elementProps("SignInButton")}
-									buttonName={Globalstrings.signIn}
-									onPress={handleSubmit}
-									loader={loader}
-									theme={theme}
-								/>
-								<View
-									{...elementProps("SignIn_FooterContainer")}
-									style={{
-										flexDirection: "row",
-										justifyContent: "center",
-										alignItems: "center",
-										marginTop: hpFromPx(18),
-									}}
-								>
-									<Text
-										{...elementProps("DontHaveAccountText")}
-										style={[styles.dont_have_account, { color: theme.colors.textSecondary }]}
-									>
-										Don't have an account?
-									</Text>
+									<TextInputComponent
+										inputField={inputField}
+										handleChange={handleChange}
+										handleBlur={handleBlur}
+										values={values}
+										errors={errors}
+										touched={touched}
+										theme={theme}
+									/>
 									<TouchableOpacity
-										{...elementProps("SignUpButton")}
-										onPress={() => navigation.navigate("Register")}
+										{...elementProps("Sign_In_Forgot_Password")}
+										style={{ marginBottom: hpFromPx(34), alignSelf: "flex-end" }}
+										onPress={() => navigation.navigate("forgotPassword")}
 									>
 										<Text
-											{...elementProps("SignUpButtonText")}
-											style={[
-												styles.forgotPassword,
-												{ paddingLeft: wpFromPx(5), color: theme.colors.primaryBrand },
-											]}
+											{...elementProps("Sign_In_ForgotPasswordText")}
+											style={[styles.forgotPassword, { color: theme.colors.primaryBrand }]}
 										>
-											{" "}
-											Sign Up
+											Forgot Password ?
 										</Text>
 									</TouchableOpacity>
-								</View>
-								<View
-									style={{ flexDirection: "column", justifyContent: "center", alignItems: "center" }}
-								>
-									<TouchableOpacity
-										{...elementProps("SignIn_ForgetPassOTP_Button")}
-										style={[styles.OTP_button, { borderColor: theme.colors.divider1 }]}
-										onPress={() =>
-											navigation.navigate("ForgetPass_OTP", { Type: "Mobile", signIn: true })
-										}
+									<ButtonComponent
+										{...elementProps("SignInButton")}
+										buttonName={Globalstrings.signIn}
+										onPress={handleSubmit}
+										loader={loader}
+										theme={theme}
+									/>
+									<View
+										{...elementProps("SignIn_FooterContainer")}
+										style={{
+											flexDirection: "row",
+											justifyContent: "center",
+											alignItems: "center",
+											marginTop: hpFromPx(18),
+										}}
 									>
-										<Entypo name="mobile" size={20} color={theme.colors.textPrimary} />
-										<Text style={{ color: theme.colors.textPrimary }}>SignIn via Mobile</Text>
-									</TouchableOpacity>
-									<TouchableOpacity
-										{...elementProps("SignIn_ForgetPassOTP_Button")}
-										style={[styles.OTP_button, { borderColor: theme.colors.divider1 }]}
-										onPress={() =>
-											navigation.navigate("ForgetPass_OTP", { Type: "Email", signIn: true })
-										}
+										<Text
+											{...elementProps("DontHaveAccountText")}
+											style={[styles.dont_have_account, { color: theme.colors.textSecondary }]}
+										>
+											Don't have an account?
+										</Text>
+										<TouchableOpacity
+											{...elementProps("SignUpButton")}
+											onPress={() => navigation.navigate("Register")}
+										>
+											<Text
+												{...elementProps("SignUpButtonText")}
+												style={[
+													styles.forgotPassword,
+													{ paddingLeft: wpFromPx(5), color: theme.colors.primaryBrand },
+												]}
+											>
+												{" "}
+												Sign Up
+											</Text>
+										</TouchableOpacity>
+									</View>
+									<View
+										style={{ flexDirection: "column", justifyContent: "center", alignItems: "center" }}
 									>
-										<Fontisto color={theme.colors.textPrimary} name="email" size={20} />
-										<Text style={{ color: theme.colors.textPrimary }}>SignIn via Email</Text>
-									</TouchableOpacity>
+										<TouchableOpacity
+											{...elementProps("SignIn_ForgetPassOTP_Button")}
+											style={[styles.OTP_button, { borderColor: theme.colors.divider1 }]}
+											onPress={() =>
+												navigation.navigate("ForgetPass_OTP", { Type: "Mobile", signIn: true })
+											}
+										>
+											<Entypo name="mobile" size={20} color={theme.colors.textPrimary} />
+											<Text style={{ color: theme.colors.textPrimary }}>SignIn via Mobile</Text>
+										</TouchableOpacity>
+										<TouchableOpacity
+											{...elementProps("SignIn_ForgetPassOTP_Button")}
+											style={[styles.OTP_button, { borderColor: theme.colors.divider1 }]}
+											onPress={() =>
+												navigation.navigate("ForgetPass_OTP", { Type: "Email", signIn: true })
+											}
+										>
+											<Fontisto color={theme.colors.textPrimary} name="email" size={20} />
+											<Text style={{ color: theme.colors.textPrimary }}>SignIn via Email</Text>
+										</TouchableOpacity>
+									</View>
 								</View>
-							</View>
-						)}
-					</Formik>
+							)}
+						</Formik>
+					</ScrollView>
 				</KeyboardAvoidingView>
 			</TouchableWithoutFeedback>
 		</SafeAreaView>

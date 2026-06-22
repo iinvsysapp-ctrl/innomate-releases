@@ -38,7 +38,8 @@ const TreeNode = ({
 	onDeviceCheck,
 	onDeviceSelect,
 	onStoreDevices,
-	deviceListeners, // ← only new prop needed
+	deviceListeners,
+	hideDevices = false, // ← only new prop needed
 }) => {
 	const [isHover, setIsHover] = useState(false);
 	const [deviceList, setDeviceList] = useState(null);
@@ -135,7 +136,7 @@ const TreeNode = ({
 	const handleToggle = () => {
 		if (!isExpandable) return;
 		onToggle(nodeId);
-
+		if (hideDevices) return;
 		// ← Block if no devices at all
 		if (!hasTotalDevices || (node?.total_device_count ?? 0) === 0) return;
 
@@ -148,8 +149,7 @@ const TreeNode = ({
 	};
 
 	return (
-		<div
-          {...elementProps("TreeNode_Container")} className={depth > 0 ? "ml-2 sm:ml-5" : " "}>
+		<div {...elementProps("TreeNode_Container")} className={depth > 0 ? "ml-2 sm:ml-5" : " "}>
 			<div className="relative">
 				{depth > 0 && (
 					<div className="absolute -left-1.5 sm:-left-3.5 top-4.75 w-1.5 sm:w-3.5 h-px" />
@@ -237,26 +237,33 @@ const TreeNode = ({
 						</p>
 						<p style={{ fontSize: FONT.SECONDARY, color: theme.colors.textSecondary }}>
 							{node.type}
-							<span className="lg:hidden">
-								<span className="mx-1">·</span>
-								{node?.total_device_count}
-								<span> Devices</span>
-							</span>
+							{!hideDevices && (
+								<span className="lg:hidden">
+									<span className="mx-1">·</span>
+									{node?.total_device_count}
+									<span> Devices</span>
+								</span>
+							)}
 						</p>
 					</div>
 
 					<div className="flex items-center justify-center gap-1 sm:gap-1.5 shrink-0">
-						<span
-							className="hidden lg:inline-flex rounded-full font-semibold whitespace-nowrap transition-all duration-200 px-1.5 py-0.5 sm:px-2.5 sm:py-1"
-							style={{
-								fontSize: FONT.SECONDARY,
-								backgroundColor: isSelected ? theme.colors.primaryBrand : theme.colors.card2,
-								color: isSelected ? theme.colors.textButton : theme.colors.textSecondary,
-							}}
-						>
-							{node.total_device_count}
-							<span className="hidden sm:inline ml-1"> Devices</span>
-						</span>
+						{!hideDevices && (
+							<span
+								className="hidden lg:inline-flex rounded-full font-semibold whitespace-nowrap transition-all duration-200 px-1.5 py-0.5 sm:px-2.5 sm:py-1"
+								style={{
+									fontSize: FONT.SECONDARY,
+									backgroundColor: isSelected ? theme.colors.primaryBrand : theme.colors.card2,
+									color: isSelected ? theme.colors.textButton : theme.colors.textSecondary,
+								}}
+							>
+								{node.total_device_count}
+								<span className="hidden sm:inline ml-1">
+									{" "}
+									{node.total_device_count > 1 ? "Devices" : "Device"}
+								</span>
+							</span>
+						)}
 						<button
 							{...elementProps("TreeNode_Button2")}
 							onClick={(e) => {
@@ -284,6 +291,7 @@ const TreeNode = ({
 					) : (
 						<>
 							{firstChildType && <SectionLabel type={firstChildType} count={childIds.length} />}
+
 							{childIds.map((cid, i) => (
 								<div key={cid} className="hz-node" style={{ animationDelay: `${i * 0.035}s` }}>
 									<TreeNode
@@ -304,6 +312,7 @@ const TreeNode = ({
 										onStoreDevices={onStoreDevices}
 										deviceListeners={deviceListeners}
 										selectedDevice={selectedDevice}
+										hideDevices={hideDevices}
 									/>
 								</div>
 							))}
@@ -313,7 +322,7 @@ const TreeNode = ({
 			) : null}
 
 			{/* Devices */}
-			{hasTotalDevices && node.expanded && deviceList?.length ? (
+			{!hideDevices && hasTotalDevices && node.expanded && deviceList?.length ? (
 				<div className="relative ml-2 sm:ml-5 hz-children">
 					<div
 						className="absolute left-0.5 top-0 bottom-5 w-px"
@@ -335,8 +344,14 @@ const TreeNode = ({
 									device={device}
 									parentName={node.name}
 									theme={theme}
-									onSelect={() => onDeviceSelect?.(device, node)}
-									onInfoClick={() => onDeviceSelect?.(device, node)}
+									onSelect={() => {
+										onSelect(node);
+										onDeviceSelect?.(device, node);
+									}}
+									onInfoClick={() => {
+										onSelect(node);
+										onDeviceSelect?.(device, node);
+									}}
 									isRelocateMode={!!checkedIds}
 									isChecked={deviceCheckedIds?.has(deviceId)}
 									onCheck={() => onDeviceCheck?.(deviceId, nodeId)}

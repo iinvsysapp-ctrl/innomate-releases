@@ -10,10 +10,8 @@ import Success_SVG from "../svg/success_svg";
 import Failure_SVG from "../svg/Failure_svg";
 import { useEffect, useRef } from "react";
 import { useNavigation } from "@react-navigation/native";
-import {
-	useTheme,
-	elementProps
-} from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
+import HeaderComponent from "../../components/header_component";
 
 const RouterUpdateStatus_Screen = ({ route }) => {
 	const navigation = useNavigation();
@@ -510,11 +508,11 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 				backgroundColor: theme.colors.background,
 			}}
 		>
-			<BackIcon_Component
+			<HeaderComponent
 				title={"Router Configuration"}
 				navigation={navigation}
 				onPress={() => manualGoBack()}
-				{...elementProps("RouterUpdateStatusScreen_BackIcon")}
+				{...elementProps("RouterUpdateStatusScreen_Header")}
 			/>
 			<ScrollView style={{ flex: 1, marginBottom: hpFromPx(20) }}>
 				<View style={{ flex: 1, alignItems: "center" }}>

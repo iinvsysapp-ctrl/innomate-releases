@@ -28,13 +28,13 @@ const DeviceNode = ({
 	};
 
 	const rowBg = isSelected
-		? theme.colors.cardActive
+		? theme.colors.card1
 		: isChecked
 		? theme.colors.primaryActive
 		: "transparent";
 
 	const avatarBg =
-		isSelected || isChecked ? theme.colors.cardPassive : theme.colors.primaryHover;
+		isSelected || isChecked ? theme.colors.card2 : theme.colors.primaryHover;
 
 	const avatarTextColor =
 		isSelected || isChecked ? theme.colors.textSecondary : theme.colors.textSecondary;

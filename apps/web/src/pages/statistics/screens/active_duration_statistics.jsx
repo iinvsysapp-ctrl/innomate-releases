@@ -1,6 +1,21 @@
 import React, { useState, useEffect, useMemo, useReducer } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { analyticsReducer, DURATION, filterAPIPayload, filterReducer, getCummulationAPI, getCurrentEpoch, getDeviceZone, getMonthlySessionAPI, getMonthStartEpoch, getUserBasedPayload, groupDataByWeek, setAnalyticsCard, elementProps } from "@packages/shared";
+import {
+	analyticsReducer,
+	DURATION,
+	filterAPIPayload,
+	filterReducer,
+	getCummulationAPI,
+	getCurrentEpoch,
+	getDeviceZone,
+	getMonthlySessionAPI,
+	getMonthStartEpoch,
+	getUserBasedPayload,
+	groupDataByWeek,
+	setAnalyticsCard,
+	elementProps,
+	ArrowIcon,
+} from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import SummaryCard from "../components/summarCard";
 import BarChart from "../components/barChart";
@@ -11,6 +26,7 @@ import StatisticsTab from "../components/statisticsTab";
 import StatisticsSkeleton from "../components/statistics_skeletonLoader";
 import { useLocation, useNavigate } from "react-router-dom";
 import { decryptRouteId } from "../../switches/SwitchesInfo";
+import { FONT } from "../../../config/fontConfig";
 
 const DownloadIcon = () => (
 	<svg
@@ -53,7 +69,7 @@ const InfoModal = ({ visible, onClose, darkMode }) => {
 	];
 	return (
 		<div
-          {...elementProps("active_duration_statistics_Container")}
+			{...elementProps("active_duration_statistics_Container")}
 			style={{
 				position: "fixed",
 				inset: 0,
@@ -373,9 +389,9 @@ const ActiveDuration_Statistics = () => {
 	return (
 		<div style={{ minHeight: "100vh", overflowY: "auto", background: theme.colors.background }}>
 			{/* ── Header ── */}
-			<header className="stats-header" style={{ background: theme.colors.background }}>
-				<div className="stats-header-left pt-4">
-					<div className="flex items-center gap-3 mb-1">
+			<header className="stats-header pb-4" style={{ background: theme.colors.background }}>
+				<div className="stats-header-left ">
+					<div className="flex items-start gap-3 mb-1">
 						{/* {pageType !== "stats" && ( */}
 						<button
 							{...elementProps("ActiveDurationStatistics_Button3")}
@@ -384,27 +400,41 @@ const ActiveDuration_Statistics = () => {
 
 								pageType == "export" ? setPageType("stats") : navigate(-1);
 							}}
-							className="text-stone-500 hover:text-stone-800 transition-colors text-lg"
-							style={{ color: theme.colors.textPrimary }}
+							className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
+							style={{
+								backgroundColor: theme.colors.card1,
+							}}
 						>
-							←
+							<ArrowIcon height={12} color={theme.colors.textPrimary} />
 						</button>
-						{/* )} */}
-						<h1 className="stats-title font-semibold" style={{ color: theme.colors.textPrimary }}>
-							{pageType === "filter"
-								? "Filter Statistics"
-								: pageType === "export"
-									? "Download Report"
-									: "Statistics"}
-						</h1>
+
+						<div className="flex flex-col items-start">
+							<h1
+								className="font-bold leading-tight"
+								style={{
+									color: theme.colors.text,
+									fontSize: FONT.SCREENTITLE,
+									margin: 0,
+								}}
+							>
+								{pageType === "filter"
+									? "Filter Statistics"
+									: pageType === "export"
+										? "Download Report"
+										: "Statistics"}
+							</h1>
+							<p
+								className="font-normal hidden md:block "
+								style={{ color: theme.colors.textSecondary, fontSize: FONT.SECONDARY, margin: 0 }}
+							>
+								{pageType === "filter"
+									? "Select a hierarchy level, device, or individual switch to include in the report."
+									: pageType === "export"
+										? "Export analytics data based on hierarchy and time range."
+										: "Monitor performance and analyze key insights across your devices and network."}
+							</p>
+						</div>
 					</div>
-					<p className={"stats-subtitle ml-8"} style={{ color: theme.colors.textSecondary }}>
-						{pageType === "filter"
-							? "Select a hierarchy level, device, or individual switch to include in the report."
-							: pageType === "export"
-								? "Export analytics data based on hierarchy and time range."
-								: "Monitor performance and analyze key insights across your devices and network."}
-					</p>
 				</div>
 
 				<div className="stats-header-actions">
@@ -458,7 +488,7 @@ const ActiveDuration_Statistics = () => {
 			)}
 
 			{/* ── Main Content ── */}
-			<main className="stats-main">
+			<main>
 				{pageType === "filter" ? (
 					<FilterComponent
 						onClose={() => setShowFilter(false)}
@@ -554,7 +584,7 @@ const ActiveDuration_Statistics = () => {
 					align-items: flex-start;
 					justify-content: space-between;
 					gap: 12px;
-					padding: 12px 24px;
+					{/* padding: 12px 24px; */}
 					flex-wrap: wrap;
 				}
 				.stats-header-left {
