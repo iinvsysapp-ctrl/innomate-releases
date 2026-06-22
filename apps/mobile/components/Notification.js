@@ -31,7 +31,6 @@ import {
 	removeNotificationAPI,
 	NetworkErrorScreen,
 	elementProps,
-	log,
 } from "@packages/shared";
 import SettingIconSVG from "../assets/Svg/SettingsIconSVG";
 import EditIconSVG from "../assets/Svg/edit_svg";
@@ -646,7 +645,7 @@ const Notification = ({ navigation, route }) => {
 				fetchNotifications(selectedTabRef.current, 1);
 			}
 		} catch (err) {
-			log.err("Delete notifications", err);
+			// log("Error deleting notifications:", err);
 		} finally {
 			setIsDeleting(false);
 		}
