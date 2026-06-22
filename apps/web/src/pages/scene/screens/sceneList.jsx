@@ -15,12 +15,14 @@ import {
 	useTheme,
 	getSceneNameError,
 	elementProps,
+	ArrowIcon,
 } from "@packages/shared";
 import { useState, useCallback, useRef, useEffect } from "react";
 import { SCENE_LIMIT } from "../../../constant";
 import DimmerSlider from "../../switches/DimmerSlider";
 import { useSelector } from "react-redux";
 import { THERMOSTAT } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
+import { FONT } from "../../../config/fontConfig";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function getBadge(name = "") {
@@ -621,7 +623,7 @@ function SceneList({
 	return (
 		<div className="flex flex-col h-full">
 			{/* ── Scrollable body ── */}
-			<div className="flex-1 overflow-y-auto p-6">
+			<div className="flex-1 overflow-y-auto ">
 				{/* Header row */}
 				<div className="flex items-center justify-between mb-1">
 					<h1 className="text-2xl font-bold" style={{ color: theme.colors.textPrimary }}>
@@ -993,27 +995,29 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 	};
 
 	return (
-		<div className="flex flex-col h-full overflow-hidden">
-			{/* Header – always visible */}
-			<div className="shrink-0 px-6 pt-6">
+		<div className="flex flex-col h-full">
+			{/* ── Sticky header ── */}
+			<div className="flex-shrink-0 pb-4 border-b" style={{ borderColor: theme.colors.divider1 }}>
 				<div className="flex items-center justify-between mb-1">
 					<div className="flex items-center gap-3">
 						<button
 							{...elementProps("SceneList_Back_Button")}
 							onClick={onBack}
-							className="transition-colors"
-							style={{ color: theme.colors.textSecondary }}
+							className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
+							style={{
+								backgroundColor: theme.colors.card1,
+							}}
 						>
-							<svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-								<path
-									d="M19 12H5M12 19l-7-7 7-7"
-									stroke={theme.colors.textPrimary}
-									strokeWidth="2"
-									strokeLinecap="round"
-								/>
-							</svg>
+							<ArrowIcon height={12} color={theme.colors.textPrimary} />
 						</button>
-						<h1 className="text-2xl font-semibold" style={{ color: theme.colors.textPrimary }}>
+						<h1
+							className="font-bold leading-tight"
+							style={{
+								color: theme.colors.text,
+								fontSize: FONT.SCREENTITLE,
+								margin: 0,
+							}}
+						>
 							Smart Scene
 						</h1>
 					</div>
@@ -1074,7 +1078,7 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 						</button>
 					</div>
 				</div>
-				<p className="text-sm ml-9" style={{ color: theme.colors.textSecondary }}>
+				<p className="text-sm ml-11" style={{ color: theme.colors.textSecondary }}>
 					Easily control multiple devices at once using a single ON/OFF action.{" "}
 					<span
 						className="underline cursor-pointer"
@@ -1086,30 +1090,48 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 				</p>
 			</div>
 
-			{/* Fills remaining height */}
-			<div style={{ flex: 1, position: "relative", minHeight: 0 }}>
-				<NetworkErrorScreen
-					loading={loading}
-					error={mapError}
-					onRetry={retryMapping}
-					theme={theme}
-					style={{ position: "absolute", inset: 0 }}
-				>
-					<div style={{ position: "absolute", inset: 0, overflowY: "auto" }} className="px-6 pb-6">
-						{/* Scene Name – read-only */}
-						<div className="mb-6 pt-2">
-							<label
-								className="block text-sm font-semibold mb-2"
-								style={{ color: theme.colors.textPrimary }}
-							>
-								Scene Name
-							</label>
-							<div
-								className="w-full max-w-lg px-4 py-3 rounded-xl text-sm"
-								style={{ background: theme.colors.card1, color: theme.colors.textPrimary }}
-							>
-								{sceneName}
-							</div>
+			{/* ── Scrollable body ── */}
+			<div className="flex-1 overflow-y-auto  pt-4 pb-6">
+				{/* Scene Name – read-only */}
+				<div className="mb-6 pt-2">
+					<label
+						className="block text-sm font-semibold mb-2"
+						style={{ color: theme.colors.textPrimary }}
+					>
+						Scene Name
+					</label>
+					<div
+						className="w-full max-w-lg px-4 py-3 rounded-xl text-sm"
+						style={{ background: theme.colors.card1, color: theme.colors.textPrimary }}
+					>
+						{sceneName}
+					</div>
+				</div>
+
+				<p className="text-sm font-medium mb-4" style={{ color: theme.colors.textPrimary }}>
+					Define what happens when this scene is activated.
+				</p>
+
+				{loading ? (
+					<div className="flex flex-wrap gap-4">
+						{Array.from({ length: Math.max(locationData.length, 1) }).map((_, i) => (
+							<LocationCardSkeleton key={i} theme={theme} rows={2} />
+						))}
+					</div>
+				) : (
+					<>
+						<div className="flex flex-wrap gap-4">
+							{locationData.map((loc) => (
+								<LocationCard
+									key={loc.location_id}
+									loc={loc}
+									switchStates={switchStates}
+									onStateChange={() => {}}
+									onLevelChange={() => {}}
+									readOnly
+									theme={theme}
+								/>
+							))}
 						</div>
 
 						<p className="text-sm font-medium mb-4" style={{ color: theme.colors.textPrimary }}>
@@ -1143,8 +1165,8 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 							onChange={setCurrentPage}
 							theme={theme}
 						/>
-					</div>
-				</NetworkErrorScreen>
+					</>
+				)}
 			</div>
 
 			{showRemoveConfirm && (
@@ -1301,27 +1323,29 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 	const isButtonDisabled = saving || (isEdit ? !canSave : !canCreate);
 
 	return (
-		<div className="flex flex-col h-full overflow-hidden">
-			{/* Header – always visible */}
-			<div className="shrink-0 px-6 pt-6">
+		<div className="flex flex-col h-full">
+			{/* ── Sticky header ── */}
+			<div className="flex-shrink-0 pb-4 border-b" style={{ borderColor: theme.colors.divider1 }}>
 				<div className="flex items-center justify-between mb-1">
 					<div className="flex items-center gap-3">
 						<button
 							{...elementProps("SceneList_Back_Button")}
 							onClick={onBack}
-							className="transition-colors"
-							style={{ color: theme.colors.textSecondary }}
+							className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
+							style={{
+								backgroundColor: theme.colors.card1,
+							}}
 						>
-							<svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-								<path
-									d="M19 12H5M12 19l-7-7 7-7"
-									stroke={theme.colors.textPrimary}
-									strokeWidth="2"
-									strokeLinecap="round"
-								/>
-							</svg>
+							<ArrowIcon height={12} color={theme.colors.textPrimary} />
 						</button>
-						<h1 className="text-2xl font-semibold" style={{ color: theme.colors.textPrimary }}>
+						<h1
+							className="font-bold leading-tight"
+							style={{
+								color: theme.colors.text,
+								fontSize: FONT.SCREENTITLE,
+								margin: 0,
+							}}
+						>
 							{isEdit ? "Update Scene" : "Smart Scene Creation"}
 						</h1>
 					</div>
@@ -1350,7 +1374,7 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 						</button>
 					</div>
 				</div>
-				<p className="text-sm mb-4 ml-9" style={{ color: theme.colors.textSecondary }}>
+				<p className="text-sm ml-12" style={{ color: theme.colors.textSecondary }}>
 					Easily control multiple devices at once using a single ON/OFF action.{" "}
 					<span
 						className="underline cursor-pointer"
@@ -1362,37 +1386,73 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 				</p>
 			</div>
 
-			{/* Fills remaining height */}
-			<div style={{ flex: 1, position: "relative", minHeight: 0 }}>
-				<NetworkErrorScreen
-					loading={false}
-					error={detailsError}
-					onRetry={retryDetails}
-					theme={theme}
-					style={{ position: "absolute", inset: 0 }}
-				>
-					<div style={{ position: "absolute", inset: 0, overflowY: "auto" }} className="px-6 pb-6">
-						{/* Scene Name */}
-						<div className="mb-6 pt-2">
-							<label
-								className="block text-sm font-semibold mb-2"
-								style={{ color: theme.colors.textPrimary }}
-							>
-								Scene Name
-							</label>
-							<input
-								value={sceneName}
-								onChange={(e) => setSceneName(e.target.value)}
-								placeholder="Enter the Scene Name"
-								className="w-full max-w-lg px-4 py-3 rounded-xl border text-sm outline-none transition-colors"
-								style={{
-									background: theme.colors.card1,
-									borderColor: theme.colors.divider1,
-									color: theme.colors.textPrimary,
-								}}
-								onFocus={(e) => (e.target.style.borderColor = theme.colors.primaryBrand)}
-								onBlur={(e) => (e.target.style.borderColor = theme.colors.divider1)}
-							/>
+			{/* ── Scrollable body ── */}
+			<div className="flex-1 overflow-y-auto pt-4 pb-6">
+				{/* Scene Name */}
+				<div className="mb-6 pt-2">
+					<label
+						className="block text-sm font-semibold mb-2"
+						style={{ color: theme.colors.textPrimary }}
+					>
+						Scene Name
+					</label>
+					<input
+						{...elementProps("SceneList_EnterTheSceneName_Input")}
+						value={sceneName}
+						onChange={(e) => {
+							setSceneNameTouched(true);
+							setSceneName(e.target.value);
+						}}
+						placeholder="Enter the Scene Name"
+						className="w-full max-w-lg px-4 py-3 rounded-xl border text-sm outline-none transition-colors"
+						style={{
+							background: theme.colors.card1,
+							borderColor: theme.colors.divider1,
+							color: theme.colors.textPrimary,
+						}}
+						onFocus={(e) => (e.target.style.borderColor = theme.colors.primaryBrand)}
+						onBlur={(e) => {
+							setSceneNameTouched(true);
+							e.target.style.borderColor = theme.colors.divider1;
+						}}
+					/>
+					{showSceneNameError && (
+						<p className="mt-2 text-xs font-medium" style={{ color: theme.colors.red }}>
+							{sceneNameError}
+						</p>
+					)}
+				</div>
+
+				<p className="text-sm font-medium mb-4" style={{ color: theme.colors.textPrimary }}>
+					Define what happens when this scene is activated.
+				</p>
+
+				{loading ? (
+					<div className="flex flex-wrap gap-4">
+						{Array.from({ length: Math.max(locationData.length, 1) }).map((_, i) => (
+							<LocationCardSkeleton key={i} theme={theme} rows={2} />
+						))}
+					</div>
+				) : (
+					<>
+						<div className="flex flex-wrap gap-4">
+							{locationData.length === 0 ? (
+								<div className="flex flex-col items-center justify-center h-40 gap-4 w-full font-semibold">
+									<h1>No Location Found</h1>
+								</div>
+							) : (
+								locationData.map((loc) => (
+									<LocationCard
+										key={loc.location_id}
+										loc={loc}
+										switchStates={switchStates}
+										onStateChange={updateState}
+										onLevelChange={updateLevel}
+										readOnly={false}
+										theme={theme}
+									/>
+								))
+							)}
 						</div>
 
 						<p className="text-sm font-medium mb-4" style={{ color: theme.colors.textPrimary }}>
@@ -1432,8 +1492,8 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 							onChange={setCurrentPage}
 							theme={theme}
 						/>
-					</div>
-				</NetworkErrorScreen>
+					</>
+				)}
 			</div>
 
 			{showRemoveConfirm && (

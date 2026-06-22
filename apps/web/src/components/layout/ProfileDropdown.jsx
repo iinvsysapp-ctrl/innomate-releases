@@ -2,22 +2,16 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { useTheme } from "@innomate/theme";
-import { apiService, DialogService, storage, elementProps } from "@packages/shared";
-import { AUTH_SUB_URL } from "@repo/auth";
 import {
-	ProfileGlyph,
-	SessionGlyph,
-	ShieldGlyph,
-	HelpGlyph,
-	LogoutGlyph,
-} from "../../pages/settings/Settings";
-
-const MENU_ITEMS = [
-	{ id: "profile", label: "Profile & Contact", icon: <ProfileGlyph size={15} /> },
-	{ id: "sessions", label: "Active Sessions", icon: <SessionGlyph size={15} /> },
-	{ id: "password", label: "Change Password", icon: <ShieldGlyph size={15} /> },
-	{ id: "help", label: "Help & Support", icon: <HelpGlyph size={15} /> },
-];
+	apiService,
+	capitalizeFirstLetter,
+	DialogService,
+	storage,
+	elementProps,
+	SettingsIcon,
+} from "@packages/shared";
+import { AUTH_SUB_URL } from "@repo/auth";
+import { LogoutGlyph } from "../../pages/settings/Settings";
 
 const ProfileDropdown = ({ isOpen, onClose, profileInfo, triggerRef }) => {
 	const { theme } = useTheme();
@@ -63,14 +57,14 @@ const ProfileDropdown = ({ isOpen, onClose, profileInfo, triggerRef }) => {
 				.pd-row {
 					display: flex;
 					align-items: center;
-					gap: 4px;
-					padding: 8px 14px;
+					gap: 10px;
+					padding: 10px 14px;
 					width: 100%;
 					border: none;
 					background: transparent;
 					cursor: pointer;
 					text-align: left;
-					border-radius: 24px;
+					border-radius: 10px;
 					transition: background 0.15s;
 				}
 				.pd-row:hover {
@@ -89,101 +83,97 @@ const ProfileDropdown = ({ isOpen, onClose, profileInfo, triggerRef }) => {
 					top: 48,
 					right: 0,
 					zIndex: 100,
-					width: 248,
+					width: 240,
 					borderRadius: 16,
 					overflow: "hidden",
 					background: theme.colors.card1,
 					border: `1px solid ${theme.colors.divider1}`,
+					boxShadow: "0 4px 24px rgba(0,0,0,0.08)",
 				}}
 			>
-				{/* Header */}
-				<div style={{ display: "flex", alignItems: "center", gap: 12, padding: "16px 14px 13px" }}>
+				{/* Centered Avatar + Name + Email */}
+				<div
+					style={{
+						display: "flex",
+						flexDirection: "column",
+						alignItems: "center",
+						padding: "24px 16px 18px",
+					}}
+				>
 					<div
 						style={{
-							width: 38,
-							height: 38,
+							width: 64,
+							height: 64,
 							borderRadius: "50%",
 							backgroundColor: theme.colors.primaryBrand,
 							color: theme.colors.textButton,
 							display: "flex",
 							alignItems: "center",
 							justifyContent: "center",
-							fontSize: 14,
-							fontWeight: 600,
+							fontSize: 22,
+							fontWeight: 700,
 							flexShrink: 0,
+							marginBottom: 4,
 						}}
 					>
 						{initials}
 					</div>
-					<div style={{ minWidth: 0 }}>
-						<p
-							style={{
-								fontSize: 13,
-								fontWeight: 600,
-								color: theme.colors.textPrimary,
-								whiteSpace: "nowrap",
-								overflow: "hidden",
-								textOverflow: "ellipsis",
-							}}
-						>
-							{profileInfo?.username || "User"}
-						</p>
-						<p
-							style={{
-								fontSize: 11,
-								color: theme.colors.textSecondary,
-								marginTop: 2,
-								whiteSpace: "nowrap",
-								overflow: "hidden",
-								textOverflow: "ellipsis",
-							}}
-						>
-							{profileInfo?.email || ""}
-						</p>
-					</div>
-				</div>
-
-				{/* Menu items */}
-				<div style={{ padding: "2px 6px" }}>
-					{MENU_ITEMS.map((item) => (
-						<button
-							{...elementProps(`ProfileDropdown_${item.id}_Button`)}
-							key={item.id}
-							className="pd-row"
-							onClick={() => {
-								navigate(`${ROUTE_PATHS.SETTINGS}?tab=${item.id}`);
-								onClose();
-							}}
-						>
-							<div
-								style={{
-									width: 28,
-									height: 28,
-									display: "flex",
-									alignItems: "center",
-									justifyContent: "center",
-									flexShrink: 0,
-									color: theme.colors.textSecondary,
-								}}
-							>
-								{item.icon}
-							</div>
-							<span
-								style={{ flex: 1, fontSize: 13, fontWeight: 500, color: theme.colors.textSecondary }}
-							>
-								{item.label}
-							</span>
-						</button>
-					))}
+					<p
+						style={{
+							fontSize: 15,
+							fontWeight: 700,
+							color: theme.colors.textPrimary,
+							margin: 0,
+							textAlign: "center",
+						}}
+					>
+						{profileInfo?.username ? capitalizeFirstLetter(profileInfo.username) : "User"}
+					</p>
+					<p
+						style={{
+							fontSize: 12,
+							color: theme.colors.textSecondary,
+							margin: 0,
+							textAlign: "center",
+						}}
+					>
+						{profileInfo?.email || ""}
+					</p>
 				</div>
 
 				{/* Divider */}
-				<div style={{ padding: "0 12px" }}>
+				<div style={{ padding: "0 0" }}>
 					<div style={{ height: 1, background: theme.colors.divider1 }} />
 				</div>
 
-				{/* Logout */}
-				<div style={{ padding: "4px 6px 6px" }}>
+				{/* Settings + Logout */}
+				<div style={{ padding: "8px 10px 10px" }}>
+					<button
+						{...elementProps("ProfileDropdown_settings_Button")}
+						className="pd-row"
+						onClick={() => {
+							navigate(`${ROUTE_PATHS.SETTINGS}?tab=profile`);
+							onClose();
+						}}
+					>
+						<div
+							style={{
+								width: 22,
+								height: 22,
+								display: "flex",
+								alignItems: "center",
+								justifyContent: "center",
+								flexShrink: 0,
+								color: theme.colors.textSecondary,
+							}}
+						>
+							<SettingsIcon width={18} height={18} />
+						</div>
+						<span style={{ fontSize: 13, fontWeight: 500, color: theme.colors.textSecondary }}>
+							Settings
+						</span>
+					</button>
+
 					<button
 						{...elementProps("ProfileDropdown_Logout_Button")}
 						className="pd-row pd-row-logout"
@@ -204,15 +194,15 @@ const ProfileDropdown = ({ isOpen, onClose, profileInfo, triggerRef }) => {
 					>
 						<div
 							style={{
-								width: 28,
-								height: 28,
+								width: 22,
+								height: 22,
 								display: "flex",
 								alignItems: "center",
 								justifyContent: "center",
 								flexShrink: 0,
 							}}
 						>
-							<LogoutGlyph size={15} color={theme.colors.red} />
+							<LogoutGlyph size={18} color={theme.colors.red} />
 						</div>
 						<span style={{ fontSize: 13, fontWeight: 500, color: theme.colors.red }}>Logout</span>
 					</button>

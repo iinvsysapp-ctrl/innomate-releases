@@ -639,9 +639,7 @@ const SettingsIndex = (props) => {
 					zIndex: 10,
 					width: "100%",
 					alignSelf: "center",
-					paddingHorizontal: isTablet
-						? wpFromPx(TAB_SCREEN_PADDING)
-						: wpFromPx(MOBILE_SCREEN_PADDING),
+					paddingHorizontal: isTablet ? TAB_SCREEN_PADDING : wpFromPx(MOBILE_SCREEN_PADDING),
 				}}
 			>
 				<ScrollView

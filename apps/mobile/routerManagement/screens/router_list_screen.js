@@ -29,7 +29,8 @@ import {
 	MARGIN,
 } from "@packages/shared";
 import HeaderComponent from "../../components/header_component";
-import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
+import ButtonComponent from "../../components/btn_Component";
 
 const RouterList_Screen = ({ navigation, route }) => {
 	const { theme } = useTheme();
@@ -274,7 +275,12 @@ const RouterList_Screen = ({ navigation, route }) => {
 				/>
 			) : routerList.length > 0 ? (
 				<>
-					<View style={{ paddingHorizontal: wpFromPx(MOBILE_SCREEN_PADDING), marginTop: MARGIN }}>
+					<View
+						style={{
+							paddingHorizontal: isTablet ? TAB_SCREEN_PADDINGG : wpFromPx(MOBILE_SCREEN_PADDING),
+							marginTop: MARGIN,
+						}}
+					>
 						<Text
 							style={{
 								fontFamily: FONT_FAMILY_REGULAR,
@@ -366,67 +372,38 @@ const RouterList_Screen = ({ navigation, route }) => {
 					{(show.isMultiSelect || screen == "deviceList") && (
 						<View
 							style={{
-								flexDirection: "row",
+								flexDirection: "column",
 								alignItems: "center",
-								bottom: 50,
+								bottom: 20,
 								position: "absolute",
 								flex: 1,
 								paddingHorizontal: wpFromPx(22),
 								justifyContent: "space-around",
 								width: "100%",
 								zIndex: 999,
+								gap: 12,
 							}}
 						>
 							{screen != "deviceList" && (
-								<TouchableOpacity
+								<ButtonComponent
 									{...elementProps("RouterListScreen_Button4")}
-									style={{
-										backgroundColor: theme.colors.card2,
-										width: wpFromPx(isTablet ? 150 : 137),
-										height: hpFromPx(isTablet ? 55 : 50),
-										borderRadius: 36,
-										borderWidth: 1,
-										borderColor: theme.colors.primaryBrand,
-										justifyContent: "center",
-										alignItems: "center",
-									}}
-									onPress={() => {
-										handleMultiSelect(false);
-									}}
-								>
-									<Text
-										style={{
-											fontFamily: FONT_FAMILY_REGULAR,
-											color: theme.colors.primaryBrand,
-											fontSize: rfFromPx(isTablet ? 20 : 16),
-										}}
-									>
-										Cancel
-									</Text>
-								</TouchableOpacity>
+									buttonName="Cancel"
+									onPress={() => handleMultiSelect(false)}
+									backgroundColor={theme.colors.card2}
+									color={theme.colors.primaryBrand}
+									isNotPrimary={true}
+									borderWidth={1}
+									borderColor={theme.colors.primaryBrand}
+								/>
 							)}
-							<TouchableOpacity
+
+							<ButtonComponent
 								{...elementProps("RouterListScreen_Next_Button")}
+								buttonName="Next"
 								onPress={handleNext}
-								style={{
-									backgroundColor: theme.colors.primaryBrand,
-									width: wpFromPx(isTablet ? 150 : 137),
-									height: hpFromPx(isTablet ? 55 : 50),
-									borderRadius: 36,
-									justifyContent: "center",
-									alignItems: "center",
-								}}
-							>
-								<Text
-									style={{
-										fontFamily: FONT_FAMILY_REGULAR,
-										color: "#FFF",
-										fontSize: rfFromPx(isTablet ? 20 : 16),
-									}}
-								>
-									Next
-								</Text>
-							</TouchableOpacity>
+								backgroundColor={theme.colors.primaryBrand}
+								color={theme.colors.white}
+							/>
 						</View>
 					)}
 				</>

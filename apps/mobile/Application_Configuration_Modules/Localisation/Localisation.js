@@ -555,7 +555,7 @@ export default Globalstrings = new LocalizedStrings({
 		ConnectToManuallyUsingThePasswordTheAppSettings:
 			"Connect to {0} manually using the password {1} in the WI-FI settings. After connecting return back to app",
 		PairingInBle: "Wi-Fi not enabled. Proceeding with Bluetooth pairing",
-		ExitPairing: "Exit Pairing",
+		ExitPairing: "Exit Pairing?",
 		AreYouSureDoYouWantToExitPairing: "Do you want to exit pairing?",
 		AreYouSureDoYouWantToExitPairingProcess: `Do you want to exit pairing?`,
 		YourDeviceIsAlreadyPaired: "your device is already paired",
@@ -743,7 +743,7 @@ export default Globalstrings = new LocalizedStrings({
 		firmwareVersionUpToDateFor: "Firmware version up to date for",
 		NotePleaseDontLockPutYourMobileInTheBackgroundWhilePairing:
 			"Note : Please Don't lock or put your mobile in the background while pairing",
-		AreYouSureThatHasNoPassword: "Are You Sure That {0} Has No Password",
+		AreYouSureThatHasNoPassword: "Are you sure that {0} has no password?",
 		pleaseEnterAValue: "Please enter a value",
 		cannotEnterDecimalValue: "Cannot enter decimal value",
 		enterAValueLessThan60: "Enter a value less than 60",
@@ -901,10 +901,10 @@ export default Globalstrings = new LocalizedStrings({
 		dontTurnBlluetoothOrWifi:
 			"Note : Please don't turn off Bluetooth or WiFi while pairing is in progress",
 		startPairing: "Start Pairing",
-		AreYouSureDoYouWantToExitPairingPopUp: "Are you sure, Do you want to exit pairing",
+		AreYouSureDoYouWantToExitPairingPopUp: "Are you sure, do you want to exit pairing?",
 		cancel: "CANCEL",
 		ok: "OK",
-		AreYouSureThatHasNoPassword: "Are You Sure That {0} Has No Password",
+		AreYouSureThatHasNoPassword: "Are you sure that {0} has no password?",
 		yes: "YES",
 		no: "NO",
 		beforeRetryingRestartTheDevice: "Before Retrying Restart The Device",

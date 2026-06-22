@@ -222,8 +222,8 @@ const styles = StyleSheet.create({
 	},
 	todayRow: {
 		borderTopWidth: 1,
-		marginTop: 8,
-		paddingTop: 8,
+		// marginTop: 8,
+		paddingTop: 4,
 		alignItems: "center",
 	},
 	todayText: {

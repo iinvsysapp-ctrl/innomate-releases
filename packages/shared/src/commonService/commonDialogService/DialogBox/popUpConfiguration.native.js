@@ -9,8 +9,9 @@ import {
 	Platform,
 	BackHandler,
 	Dimensions,
+	StatusBar,
+	ScrollView,
 } from "react-native";
-// import { width } from "../../../config/theme";
 const { width } = Dimensions.get("window");
 
 import DoubleButInpCheckIcon from "../dialogTypes/doubleButInpCheckIcon.native";
@@ -21,9 +22,44 @@ import SingleButTitleDesc from "../dialogTypes/singleButIconTitleDesc.native";
 import DoubleButTitleDesc1 from "../dialogTypes/doubleButTitleDesc1.native";
 import BottomPopup from "../dialogTypes/BottomPopup.native";
 import { elementProps } from "../../helper";
+import { useTheme } from "@packages/shared";
+import { BORDER_RADIUS } from "@innomate/theme/base/spacing";
 
 const GlobalCustomDialog = ({ dialogs = [], onHide }) => {
 	const [localDialogs, setLocalDialogs] = useState(dialogs);
+	const { theme } = useTheme();
+
+	const styles = StyleSheet.create({
+		modalContainer: {
+			position: "absolute",
+			top: 0,
+			left: 0,
+			right: 0,
+			bottom: 0,
+			justifyContent: "center",
+			alignItems: "center",
+			zIndex: 9999,
+			elevation: 9999,
+			flex: 1,
+		},
+		backdrop: {
+			position: "absolute",
+			top: 0,
+			left: 0,
+			right: 0,
+			bottom: 0,
+			backgroundColor: "rgba(0,0,0,0.4)",
+		},
+		modalView: {
+			width: width * 0.8,
+			padding: "2%",
+			backgroundColor: theme.colors.card1,
+			borderRadius: BORDER_RADIUS.md,
+			alignItems: "center",
+			elevation: 10000,
+			zIndex: 10000,
+		},
+	});
 
 	// Sync when dialogs prop changes from DialogService
 	useEffect(() => {
@@ -65,6 +101,7 @@ const GlobalCustomDialog = ({ dialogs = [], onHide }) => {
 	};
 
 	const secondary_submit_dismissModal = (dialogParams) => {
+		Keyboard.dismiss();
 		dialogParams?.but3Func?.();
 		if (dialogParams.isClose !== false) {
 			onHide?.();
@@ -144,7 +181,9 @@ const GlobalCustomDialog = ({ dialogs = [], onHide }) => {
 						note={dialogParams.note}
 						but1Text={dialogParams.but1Text}
 						but2Text={dialogParams.but2Text}
-						but3Text={dialogParams.but3Text}
+						variant={dialogParams.variant}
+						icon={dialogParams.icon}
+						iconBgColor={dialogParams.iconBgColor}
 						cancel_dismissModal={() => cancel_dismissModal(dialogParams)}
 						submit_dismissModal={() => submit_dismissModal(dialogParams)}
 						secondary_submit_dismissModal={() => secondary_submit_dismissModal(dialogParams)}
@@ -158,11 +197,15 @@ const GlobalCustomDialog = ({ dialogs = [], onHide }) => {
 						desc={dialogParams.desc}
 						but1Text={dialogParams.but1Text}
 						but2Text={dialogParams.but2Text}
+						variant={dialogParams.variant}
 						placeholder={dialogParams.input2Plac}
 						handleChange={dialogParams.input2Func || handleChangeText}
 						input2Value={dialogParams.input2Value}
 						isClose={dialogParams.isClose ?? true}
+						illustration={dialogParams.illustration}
+						hint={dialogParams.hint}
 						cancel_dismissModal={() => cancel_dismissModal(dialogParams)}
+						submit_dismissModal={() => submit_dismissModal(dialogParams)}
 					/>
 				);
 
@@ -218,12 +261,23 @@ const GlobalCustomDialog = ({ dialogs = [], onHide }) => {
 
 							{/* Dialog box */}
 							<KeyboardAvoidingView
-								behavior="position"
-								keyboardVerticalOffset={Platform.OS === "ios" ? 40 : 0}
+								style={{ flex: 1, justifyContent: "center", alignItems: "center", width: "100%" }}
+								behavior={Platform.OS === "ios" ? "padding" : "height"}
 							>
-								<TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
-									<View style={styles.modalView}>{renderPopUp(dialogParams)}</View>
-								</TouchableWithoutFeedback>
+								<ScrollView
+									contentContainerStyle={{
+										flexGrow: 1,
+										justifyContent: "center",
+										alignItems: "center",
+										paddingVertical: 20,
+									}}
+									keyboardShouldPersistTaps="handled"
+									showsVerticalScrollIndicator={false}
+								>
+									<TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
+										<View style={styles.modalView}>{renderPopUp(dialogParams)}</View>
+									</TouchableWithoutFeedback>
+								</ScrollView>
 							</KeyboardAvoidingView>
 						</View>
 					</TouchableWithoutFeedback>
@@ -241,36 +295,5 @@ const GlobalCustomDialog = ({ dialogs = [], onHide }) => {
 		</>
 	);
 };
-
-const styles = StyleSheet.create({
-	modalContainer: {
-		position: "absolute",
-		top: 0,
-		left: 0,
-		right: 0,
-		bottom: 0,
-		justifyContent: "center",
-		alignItems: "center",
-		zIndex: 9999,
-		elevation: 9999,
-	},
-	backdrop: {
-		position: "absolute",
-		top: 0,
-		left: 0,
-		right: 0,
-		bottom: 0,
-		backgroundColor: "rgba(0, 0, 0, 0.15)",
-	},
-	modalView: {
-		width: width * 0.8,
-		padding: "2%",
-		backgroundColor: "white",
-		borderRadius: 5,
-		alignItems: "center",
-		elevation: 10000,
-		zIndex: 10000,
-	},
-});
 
 export default GlobalCustomDialog;

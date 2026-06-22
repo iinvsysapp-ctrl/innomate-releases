@@ -19,8 +19,9 @@ import StatisticsTabSelector from "./statisticsTabSelector";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import { rfFromPx } from "../../config/responsiveConvert";
 import { ViewAllDrawer } from "../../components/user-share/SelectedDevicesPanel";
-import { ENERGY, elementProps } from "@packages/shared";
+import { ENERGY, elementProps, getDayEndEpoch } from "@packages/shared";
 import { RootSiblingParent } from "react-native-root-siblings";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 // ─── Device Badge Row ─────────────────────────────────────────────────────────
 function DeviceBadgeRow({ device, onRemove, theme }) {
@@ -78,6 +79,22 @@ export default function ExportStatisticsPanel({
 	const [fromDate, setFromDate] = useState(null);
 	const [toDate, setToDate] = useState(null);
 	const [showAllDevices, setShowAllDevices] = useState(false);
+	const scrollRef = useRef(null);
+	const fromRowRef = useRef(null);
+	const toRowRef = useRef(null);
+
+	const scrollFieldIntoView = useCallback((rowRef, deficit) => {
+		if (!rowRef.current || !scrollRef.current) return;
+
+		rowRef.current.measureLayout(
+			scrollRef.current.getInnerViewNode(),
+			(x, y) => {
+				const target = y - 12 + deficit;
+				scrollRef.current.scrollTo({ y: Math.max(0, target), animated: true });
+			},
+			() => {},
+		);
+	}, []);
 
 	// Duration badge animation
 	const durationAnim = useRef(new Animated.Value(0)).current;
@@ -124,9 +141,7 @@ export default function ExportStatisticsPanel({
 			resolvedFrom = new Date(fromDate.getFullYear(), fromDate.getMonth(), 1);
 
 			const lastDayOfMonth = new Date(toDate.getFullYear(), toDate.getMonth() + 1, 0);
-			const today = new Date();
-			today.setHours(23, 59, 59, 999); // include full today
-
+			const today = getDayEndEpoch(Date.now(), deviceTimeZone?.timezone);
 			// Cap to today if the selected to-month is the current month
 			resolvedTo = lastDayOfMonth > today ? today : lastDayOfMonth;
 		}
@@ -167,6 +182,7 @@ export default function ExportStatisticsPanel({
 
 				{/* ── Scrollable Body ── */}
 				<ScrollView
+					ref={scrollRef}
 					style={styles.scrollBody}
 					contentContainerStyle={styles.scrollContent}
 					showsVerticalScrollIndicator={false}
@@ -256,7 +272,7 @@ export default function ExportStatisticsPanel({
 						{/* ── From / To date pickers ── */}
 						<View style={styles.datePickerBlock}>
 							{/* From */}
-							<View style={styles.datePickerRow}>
+							<View ref={fromRowRef} style={styles.datePickerRow}>
 								<Text style={[styles.dateLabel, { color: textPrimary }]}>From</Text>
 								<DatePickerInput
 									value={fromDate}
@@ -264,6 +280,7 @@ export default function ExportStatisticsPanel({
 										setFromDate(d);
 										if (toDate && d > toDate) setToDate(null);
 									}}
+									onOpen={(deficit) => scrollFieldIntoView(fromRowRef, deficit)}
 									placeholder={intervalMode === "month" ? "Start month" : "Start date"}
 									intervalMode={intervalMode}
 									minDate={
@@ -271,7 +288,11 @@ export default function ExportStatisticsPanel({
 											? new Date(deviceTimeZone.installationEpoch)
 											: undefined
 									}
-									maxDate={new Date()}
+									maxDate={
+										new Date(
+											new Date().toLocaleDateString("en-CA", { timeZone: deviceTimeZone?.timezone }),
+										)
+									}
 									theme={theme}
 								/>
 							</View>
@@ -282,15 +303,20 @@ export default function ExportStatisticsPanel({
 							</View>
 
 							{/* To */}
-							<View style={styles.datePickerRow}>
+							<View ref={toRowRef} style={styles.datePickerRow}>
 								<Text style={[styles.dateLabel, { color: textPrimary }]}>To</Text>
 								<DatePickerInput
 									value={toDate}
 									onChange={setToDate}
+									onOpen={(deficit) => scrollFieldIntoView(toRowRef, deficit)}
 									placeholder={intervalMode === "month" ? "End month" : "End date"}
 									intervalMode={intervalMode}
 									minDate={fromDate || undefined}
-									maxDate={new Date()}
+									maxDate={
+										new Date(
+											new Date().toLocaleDateString("en-CA", { timeZone: deviceTimeZone?.timezone }),
+										)
+									}
 									theme={theme}
 								/>
 							</View>
@@ -328,7 +354,7 @@ export default function ExportStatisticsPanel({
 					</View>
 
 					{/* ── File Format ── */}
-					<View style={styles.section}>
+					<View style={[styles.section, { marginBottom: 40 }]}>
 						<Text style={[styles.sectionLabel, { color: textPrimary }]}>File Format</Text>
 						<View
 							style={[styles.fileFormatCard, { backgroundColor: card2, borderColor: dividerColor }]}
@@ -434,7 +460,7 @@ const styles = StyleSheet.create({
 		overflow: "hidden",
 	},
 	panelDesktop: {
-		borderRadius: 24,
+		borderRadius: BORDER_RADIUS.md,
 		borderWidth: 1,
 	},
 	panelSheet: {
@@ -503,7 +529,7 @@ const styles = StyleSheet.create({
 
 	// ── Device list card ─────────────────────────────────────────────────────────
 	deviceListCard: {
-		borderRadius: 16,
+		borderRadius: BORDER_RADIUS.sm,
 		borderWidth: 1,
 		overflow: "hidden",
 		...Platform.select({
@@ -618,7 +644,7 @@ const styles = StyleSheet.create({
 		justifyContent: "space-between",
 		paddingHorizontal: 12,
 		paddingVertical: 8,
-		borderRadius: 24,
+		borderRadius: BORDER_RADIUS.md,
 	},
 	durationText: {
 		fontSize: 12,
@@ -632,7 +658,7 @@ const styles = StyleSheet.create({
 		justifyContent: "space-between",
 		paddingHorizontal: 16,
 		paddingVertical: 14,
-		borderRadius: 16,
+		borderRadius: BORDER_RADIUS.sm,
 		borderWidth: 1,
 	},
 	fileFormatLeft: {

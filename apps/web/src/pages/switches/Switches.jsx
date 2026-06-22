@@ -381,7 +381,7 @@ const Switches = () => {
 			: switchData?.location_name || "";
 
 	return (
-		<div {...elementProps("Switches_Container")} className="h-full flex flex-col  ">
+		<div {...elementProps("Switches_Container")} className="flex flex-col min-h-screen">
 			{/* ── HEADER ── */}
 			<ScreenHeader
 				title={switchData?.name || "Hall Devices"}
@@ -430,7 +430,7 @@ const Switches = () => {
 			{/* ── ROOM INFO CARD ── */}
 			<div
 				style={{ background: theme.colors.card1 }}
-				className="w-full  rounded-[1.25rem] border border-[rgba(216,210,202,0.5)] flex items-center gap-5 px-5 py-4 mb-5"
+				className="w-full  rounded-3xl border border-[rgba(216,210,202,0.5)] flex items-center gap-5 px-5 py-4 mt-4 mb-5"
 			>
 				{/* Room image */}
 				<div

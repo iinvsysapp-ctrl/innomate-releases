@@ -25,7 +25,8 @@ import {
 	elementProps,
 	DialogService,
 } from "@packages/shared";
-import { DeleteIcon, InfoIcon } from "@packages/shared/src/commonAssets";
+import { InfoIcon } from "@packages/shared/src/commonAssets";
+import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
 import { useResponsive } from "../config/responsiveConvert";
 import { FONT_FAMILY_REGULAR, width } from "../config/theme";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
@@ -84,7 +85,7 @@ const HierarchySetup = ({ navigation, route }) => {
 		removeLevel,
 	} = useHierarchy();
 
-	const { theme: app_theme } = useTheme();
+	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { rfFromPx, hpFromPx } = useResponsive();
 	const [initialHierarchy, setInitialHierarchy] = useState([]);
@@ -267,8 +268,9 @@ const HierarchySetup = ({ navigation, route }) => {
 				desc: "This action will permanently delete this hierarchy.",
 				but1Text: "Cancel",
 				but2Text: "Delete",
-				but2Variant: "danger",
-				icon: () => <DeleteIcon color={app_theme.colors.redLight} height={24} width={20} />,
+				variant: "danger",
+				icon: () => <DeleteIcon color={theme.colors.redLight} height={24} width={20} />,
+				iconBgColor: theme.colors.redVeryLight,
 				but2Func: async () => {
 					startLoading();
 					try {
@@ -304,7 +306,7 @@ const HierarchySetup = ({ navigation, route }) => {
 				},
 			});
 		},
-		[removeLevel, navigation, app_theme.colors.redLight, startLoading, stopLoading],
+		[removeLevel, navigation, theme.colors.redLight, startLoading, stopLoading],
 	);
 
 	// ─────────────────────────────────────────────────────────────────────────
@@ -389,16 +391,13 @@ const HierarchySetup = ({ navigation, route }) => {
 	return (
 		<SafeAreaView
 			{...elementProps("CreateHierarchy_SafeAreaView")}
-			style={[styles.container, { backgroundColor: app_theme.colors.background }]}
+			style={[styles.container, { backgroundColor: theme.colors.background }]}
 		>
 			{/* Loader */}
 			<Modal visible={isLoading} transparent animationType="fade">
 				<View style={styles.loaderOverlay}>
 					<View style={styles.loaderBox}>
-						<ActivityIndicator
-							size="large"
-							color={app_theme.colors.primaryBrand ?? app_theme.colors.primary}
-						/>
+						<ActivityIndicator size="large" color={theme.colors.primaryBrand} />
 					</View>
 				</View>
 			</Modal>
@@ -427,7 +426,7 @@ const HierarchySetup = ({ navigation, route }) => {
 								loading={false}
 								error={networkError}
 								onRetry={loadHierarchy}
-								theme={app_theme}
+								theme={theme}
 								style={{ flex: 1 }}
 							/>
 						) : (
@@ -465,7 +464,7 @@ const HierarchySetup = ({ navigation, route }) => {
 													CONNECTOR_WIDTH={CONNECTOR_WIDTH}
 													inputRefs={inputRefs}
 													handleTextChange={handleTextChange}
-													app_theme={app_theme}
+													theme={theme}
 													handleRemove={handleRemoveWithAnimation}
 													isLast={index === lastIndex}
 													rowId={val.id}
@@ -477,16 +476,9 @@ const HierarchySetup = ({ navigation, route }) => {
 
 										{/* ── Inline error strip — shown for both empty-field and duplicate errors ── */}
 										{errorIndex !== null && errorMessages[errorIndex] && (
-											<View
-												style={[
-													styles.errorStrip,
-													{ backgroundColor: app_theme.colors.redSubtleBg ?? "#FEE2E2" },
-												]}
-											>
-												<InfoIcon height={14} color={app_theme.colors.red ?? "#E05252"} />
-												<Text
-													style={[styles.errorStripText, { color: app_theme.colors.red ?? "#E05252" }]}
-												>
+											<View style={[styles.errorStrip, { backgroundColor: theme.colors.redSubtleBg }]}>
+												<InfoIcon height={14} color={theme.colors.red} />
+												<Text style={[styles.errorStripText, { color: theme.colors.red }]}>
 													{errorMessages[errorIndex]}
 												</Text>
 											</View>
@@ -505,8 +497,8 @@ const HierarchySetup = ({ navigation, route }) => {
 											</View>
 										) : (
 											<View style={styles.maxLabelContainer}>
-												<InfoIcon height={15} color={app_theme.colors.textSecondary} />
-												<Text style={[styles.maxLabel, { color: app_theme.colors.textSecondary }]}>
+												<InfoIcon height={15} color={theme.colors.textSecondary} />
+												<Text style={[styles.maxLabel, { color: theme.colors.textSecondary }]}>
 													Maximum 4 levels reached
 												</Text>
 											</View>
@@ -538,7 +530,7 @@ const HierarchySetup = ({ navigation, route }) => {
 													{
 														textAlign: "center",
 														fontSize: rfFromPx(14),
-														color: app_theme.colors.text,
+														color: theme.colors.text,
 														// textDecorationLine: "underline",
 													},
 												]}

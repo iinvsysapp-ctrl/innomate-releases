@@ -1,18 +1,7 @@
-/**
- * DatePickerInput.js – React Native
- *
- * A pressable field that opens either MiniCalendar (day mode) or
- * MonthYearPicker (month mode) in a bottom-anchored overlay Modal.
- *
- * Mirrors the web DatePickerInput exactly:
- *  • Calendar icon + formatted value / placeholder
- *  • Border highlight + background tint when open
- *  • Animated fade-in dropdown
- */
-
 import React, { useRef, useState } from "react";
 import {
 	Animated,
+	Dimensions,
 	Modal,
 	StyleSheet,
 	Text,
@@ -28,10 +17,7 @@ import { FONT_FAMILY_REGULAR } from "../../config/theme";
 import { rfFromPx } from "../../config/responsiveConvert";
 import { elementProps } from "@packages/shared";
 
-// Tiny inline calendar SVG as text replacement
-const CalendarIcon = ({ color = "#C9A35F", size = 14 }) => (
-	<Text style={{ fontSize: size, color, lineHeight: size + 4 }}>📅</Text>
-);
+const SCREEN_MARGIN = 16; // keep this much clearance from the bottom edge
 
 export default function DatePickerInput({
 	value,
@@ -41,13 +27,14 @@ export default function DatePickerInput({
 	minDate,
 	maxDate,
 	theme,
+	onOpen, // (deficit: number) => void — parent scrolls up by exactly this much
 }) {
 	const [open, setOpen] = useState(false);
-	// Anchor measurement for positioning the picker
 	const triggerRef = useRef(null);
 	const [triggerLayout, setTriggerLayout] = useState(null);
+	const [measuringHeight, setMeasuringHeight] = useState(false);
+	const hasMeasuredRef = useRef(false);
 
-	// Fade animation for the picker dropdown
 	const fadeAnim = useRef(new Animated.Value(0)).current;
 	const scaleAnim = useRef(new Animated.Value(0.97)).current;
 
@@ -63,15 +50,49 @@ export default function DatePickerInput({
 		Animated.parallel([
 			Animated.timing(fadeAnim, { toValue: 0, duration: 140, useNativeDriver: true }),
 			Animated.timing(scaleAnim, { toValue: 0.97, duration: 140, useNativeDriver: true }),
-		]).start(() => setOpen(false));
+		]).start(() => {
+			setOpen(false);
+			setMeasuringHeight(false);
+			hasMeasuredRef.current = false;
+		});
 	};
 
 	const handleMeasure = () => {
-		if (triggerRef.current) {
-			triggerRef.current.measure((fx, fy, width, height, px, py) => {
-				setTriggerLayout({ x: px, y: py, width, height });
-				openPicker();
-			});
+		if (!triggerRef.current) return;
+
+		triggerRef.current.measure((fx, fy, width, height, px, py) => {
+			setTriggerLayout({ x: px, y: py, width, height });
+			hasMeasuredRef.current = false;
+			setOpen(true);
+			setMeasuringHeight(true); // first render invisibly, to learn the calendar's real height
+		});
+	};
+
+	// Fires once the invisible calendar has laid out and we know its true height.
+	const handleHiddenLayout = (e) => {
+		if (hasMeasuredRef.current || !triggerLayout) return;
+		hasMeasuredRef.current = true;
+
+		const { height: pickerHeight } = e.nativeEvent.layout;
+		const screenHeight = Dimensions.get("window").height;
+		const bottomEdge = triggerLayout.y + triggerLayout.height + 6 + pickerHeight;
+		const deficit = bottomEdge + SCREEN_MARGIN - screenHeight; // exact amount missing, 0 if it already fits
+
+		setMeasuringHeight(false);
+
+		if (deficit > 0 && onOpen) {
+			onOpen(deficit);
+
+			// Wait for the parent's scroll to finish, then re-measure the trigger's
+			// real final position before showing the calendar there.
+			setTimeout(() => {
+				triggerRef.current?.measure((fx2, fy2, width2, height2, px2, py2) => {
+					setTriggerLayout({ x: px2, y: py2, width: width2, height: height2 });
+					openPicker();
+				});
+			}, 300);
+		} else {
+			openPicker();
 		}
 	};
 
@@ -83,9 +104,29 @@ export default function DatePickerInput({
 
 	const displayText = value ? formatDisplayDate(value, intervalMode) : null;
 
+	const renderCalendar = () =>
+		intervalMode === "month" ? (
+			<MonthYearPicker
+				value={value}
+				onChange={onChange}
+				onClose={closePicker}
+				minDate={minDate}
+				maxDate={maxDate}
+				theme={theme}
+			/>
+		) : (
+			<MiniCalendar
+				value={value}
+				onChange={onChange}
+				onClose={closePicker}
+				minDate={minDate}
+				maxDate={maxDate}
+				theme={theme}
+			/>
+		);
+
 	return (
 		<View {...elementProps("DatePickerInput_Container")} style={styles.wrapper}>
-			{/* ── Trigger button ── */}
 			<TouchableOpacity
 				{...elementProps("DatePickerInput_TriggerButton")}
 				ref={triggerRef}
@@ -109,7 +150,6 @@ export default function DatePickerInput({
 				</Text>
 			</TouchableOpacity>
 
-			{/* ── Picker Modal ── */}
 			{open && (
 				<Modal
 					{...elementProps("DatePickerInput_Modal")}
@@ -119,52 +159,41 @@ export default function DatePickerInput({
 					onRequestClose={closePicker}
 					statusBarTranslucent
 				>
-					{/* Backdrop - dismiss on tap */}
 					<TouchableWithoutFeedback onPress={closePicker}>
 						<View style={StyleSheet.absoluteFill} />
 					</TouchableWithoutFeedback>
 
-					{/* Picker positioned near the trigger */}
-					<Animated.View
-						style={[
-							styles.pickerContainer,
-							triggerLayout && {
-								top: triggerLayout.y + triggerLayout.height + 6,
-								left: Math.min(
-									triggerLayout.x,
-									// prevent overflow off right edge
-									// picker max width ~264, screen width handled by caller
-								),
-							},
-							{
-								opacity: fadeAnim,
-								transform: [
-									{ translateY: fadeAnim.interpolate({ inputRange: [0, 1], outputRange: [-8, 0] }) },
-									{ scale: scaleAnim },
-								],
-							},
-						]}
-					>
-						{intervalMode === "month" ? (
-							<MonthYearPicker
-								value={value}
-								onChange={onChange}
-								onClose={closePicker}
-								minDate={minDate}
-								maxDate={maxDate}
-								theme={theme}
-							/>
-						) : (
-							<MiniCalendar
-								value={value}
-								onChange={onChange}
-								onClose={closePicker}
-								minDate={minDate}
-								maxDate={maxDate}
-								theme={theme}
-							/>
-						)}
-					</Animated.View>
+					{measuringHeight && (
+						// Invisible pass — purely to learn the calendar's real height
+						// on this device. Never visible to the user (opacity 0, off-screen).
+						<View
+							onLayout={handleHiddenLayout}
+							style={[styles.pickerContainer, { top: -9999, left: -9999, opacity: 0 }]}
+						>
+							{renderCalendar()}
+						</View>
+					)}
+
+					{!measuringHeight && triggerLayout && (
+						<Animated.View
+							style={[
+								styles.pickerContainer,
+								{
+									top: triggerLayout.y + triggerLayout.height + 6,
+									left: triggerLayout.x,
+								},
+								{
+									opacity: fadeAnim,
+									transform: [
+										{ translateY: fadeAnim.interpolate({ inputRange: [0, 1], outputRange: [-8, 0] }) },
+										{ scale: scaleAnim },
+									],
+								},
+							]}
+						>
+							{renderCalendar()}
+						</Animated.View>
+					)}
 				</Modal>
 			)}
 		</View>
@@ -172,9 +201,7 @@ export default function DatePickerInput({
 }
 
 const styles = StyleSheet.create({
-	wrapper: {
-		flex: 1,
-	},
+	wrapper: { flex: 1 },
 	trigger: {
 		flexDirection: "row",
 		alignItems: "center",

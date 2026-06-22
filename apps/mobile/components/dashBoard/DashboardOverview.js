@@ -26,6 +26,7 @@ import {
 } from "./TooltipPrimitive";
 import useTooltipState from "../../hooks/useTooltipState";
 import RefreshIndicator from "./RefreshIndicator";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const { width: SCREEN_W } = Dimensions.get("window");
 
@@ -647,18 +648,13 @@ const DashboardOverviewSkeleton = ({ chipW }) => {
 				</View>
 
 				{/* Hero card skeleton — mirrors actual heroCard layout */}
-				<SkeletonPlaceholder.Item
-					width="100%"
-					height={150}
-					borderRadius={18}
-					marginBottom={10}
-				/>
+				<SkeletonPlaceholder.Item width="100%" height={150} borderRadius={18} marginBottom={10} />
 
 				{/* 3 rows × 2 chips — each chip matches statChip height 152px */}
 				{[0, 1, 2].map((row) => (
 					<View key={row} style={[styles.chipRow, { marginBottom: 10 }]}>
-						<SkeletonPlaceholder.Item width={chipW} height={152} borderRadius={16} />
-						<SkeletonPlaceholder.Item width={chipW} height={152} borderRadius={16} />
+						<SkeletonPlaceholder.Item width={chipW} height={152} borderRadius={BORDER_RADIUS.sm} />
+						<SkeletonPlaceholder.Item width={chipW} height={152} borderRadius={BORDER_RADIUS.sm} />
 					</View>
 				))}
 			</SkeletonPlaceholder>
@@ -728,7 +724,7 @@ const styles = StyleSheet.create({
 
 	// ── Hero card
 	heroCard: {
-		borderRadius: 18,
+		borderRadius: BORDER_RADIUS.sm,
 		padding: 18,
 		borderWidth: 1,
 		marginBottom: 10,
@@ -744,7 +740,7 @@ const styles = StyleSheet.create({
 		left: 0,
 		right: 0,
 		bottom: 0,
-		borderRadius: 18,
+		borderRadius: BORDER_RADIUS.sm,
 		overflow: "hidden",
 	},
 	heroOrbWrap: {
@@ -808,7 +804,7 @@ const styles = StyleSheet.create({
 
 	// ── Stat chip — fixed height so ALL cards are identical
 	statChip: {
-		borderRadius: 16,
+		borderRadius: BORDER_RADIUS.sm,
 		paddingHorizontal: 14,
 		paddingTop: 14,
 		paddingBottom: 14,
@@ -823,7 +819,7 @@ const styles = StyleSheet.create({
 	statIconBg: {
 		width: 30,
 		height: 30,
-		borderRadius: 9,
+		borderRadius: BORDER_RADIUS.sm,
 		alignItems: "center",
 		justifyContent: "center",
 		marginBottom: 10,
@@ -848,7 +844,7 @@ const styles = StyleSheet.create({
 	infoBtn: {
 		width: 18,
 		height: 18,
-		borderRadius: 9,
+		borderRadius: BORDER_RADIUS.sm,
 		alignItems: "center",
 		justifyContent: "center",
 	},

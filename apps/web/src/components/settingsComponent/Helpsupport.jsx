@@ -162,7 +162,7 @@ export default function HelpSupport({ onReportClick }) {
 				style={{ marginBottom: 36 }}
 			>
 				<h1
-					className=" font-semibold text-md"
+					className=" font-semibold text-md mt-4"
 					style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
 				>
 					Help & Support
@@ -181,7 +181,7 @@ export default function HelpSupport({ onReportClick }) {
 				{/* FAQ */}
 				<motion.section variants={fadeUp}>
 					<h2
-						style={{ color: theme.colors.textSecondary, fontSize: FONT.SMALL }}
+						style={{ color: theme.colors.text, fontSize: FONT.SECONDARY }}
 						className="block  font-semibold tracking-widest uppercase mb-4 "
 					>
 						Frequently Asked Questions

@@ -5,6 +5,7 @@ import { View, Text, StyleSheet, Dimensions, ScrollView } from "react-native";
 import { LineChart } from "react-native-chart-kit";
 import Svg, { Path, Circle, Line as SvgLine } from "react-native-svg";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../../config/responsiveConvert";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -259,7 +260,7 @@ const styles = StyleSheet.create({
 	emptyIconCircle: {
 		width: wpFromPx(48),
 		height: wpFromPx(48),
-		borderRadius: wpFromPx(24),
+		borderRadius: BORDER_RADIUS.md,
 		borderWidth: 1,
 		alignItems: "center",
 		justifyContent: "center",

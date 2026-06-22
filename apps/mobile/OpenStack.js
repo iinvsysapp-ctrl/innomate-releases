@@ -1,5 +1,4 @@
 import React from "react";
-import OTP from "./screens/OTP";
 import Register from "./screens/Register";
 import LoginNew from "./screens/LoginNew";
 import SignIn from "./screens/SignIn";
@@ -34,7 +33,6 @@ export function OpenStack(props) {
 			<Stack.Screen name="forgotPassword" component={ForgotPassword} />
 			<Stack.Screen name="resetPassword" component={Reset_Password} />
 			<Stack.Screen name="PrivacyPolicy" component={PrivacyPolicy} />
-			<Stack.Screen name="OTP" component={OTP} />
 			<Stack.Screen name="ForgetPass_OTP" component={ForgetPass_OTP} />
 			<Stack.Screen name="otpScreen" component={OTP_Screen} />
 		</Stack.Navigator>

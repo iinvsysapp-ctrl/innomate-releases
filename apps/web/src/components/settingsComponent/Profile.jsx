@@ -602,9 +602,75 @@ const Profile = () => {
 	const handleThemeToggle = () => {
 		setMode(isDarkMode ? "light" : "dark");
 	};
-
+	const themeOptions = [
+		{
+			value: "auto",
+			label: "Auto",
+			Icon: () => (
+				<svg
+					width="22"
+					height="22"
+					viewBox="7 7 20 20"
+					fill="none"
+					stroke="currentColor"
+					strokeWidth="1.5"
+					strokeLinecap="round"
+					strokeLinejoin="round"
+					xmlns="http://www.w3.org/2000/svg"
+				>
+					<path d="M12.7905 16.4519C12.7905 18.7018 14.6752 20.5256 17.0001 20.5256V12.3782C14.6752 12.3782 12.7905 14.202 12.7905 16.4519Z" />
+					<path d="M17 8.30444V9.5579" />
+					<path d="M17 23.3459V24.5994" />
+					<path d="M25.4193 16.4519H24.124" />
+					<path d="M9.87629 16.4519H8.58105" />
+					<path d="M22.9582 10.686L22.0386 11.576" />
+					<path d="M11.9616 21.3279L11.042 22.2178" />
+					<path d="M22.9582 22.2178L22.0386 21.3279" />
+					<path d="M11.9616 11.576L11.042 10.686" />
+				</svg>
+			),
+		},
+		{
+			value: "dark",
+			label: "Dark",
+			Icon: () => (
+				<svg
+					width="17"
+					height="20"
+					viewBox="0 0 17 20"
+					fill="none"
+					xmlns="http://www.w3.org/2000/svg"
+				>
+					<path
+						d="M15.716 4.12286C12.5146 4.12286 9.91943 6.71807 9.91943 9.91945C9.91943 13.1208 12.5146 15.716 15.716 15.716C16.306 15.716 16.7566 16.4253 16.324 16.8265C14.6434 18.3856 12.3927 19.3389 9.91943 19.3389C4.71721 19.3389 0.5 15.1216 0.5 9.91945C0.5 4.71724 4.71721 0.5 9.91943 0.5C12.3927 0.5 14.6434 1.45323 16.324 3.01236C16.7566 3.41359 16.306 4.12286 15.716 4.12286Z"
+						stroke="currentColor"
+						strokeWidth="1.5"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
+				</svg>
+			),
+		},
+		{
+			value: "light",
+			label: "Light",
+			Icon: () => (
+				<svg
+					width="22"
+					height="22"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					strokeWidth="1.5"
+				>
+					<circle cx="12" cy="12" r="4" />
+					<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+				</svg>
+			),
+		},
+	];
 	return (
-		<div className="space-y-6">
+		<div className="space-y-6 w-full py-4">
 			{/* ── Profile Header ──────────────────────────────── */}
 			<div className="flex items-center justify-between gap-5">
 				{/* Clickable avatar */}
@@ -709,23 +775,85 @@ const Profile = () => {
 				</motion.button> */}
 			</div>
 
+			{/* ── Theme Setting Card ──────────────────────────────── */}
+			<motion.div
+				initial={{ opacity: 0, y: 20 }}
+				animate={{ opacity: 1, y: 0 }}
+				className="rounded-[36px] px-6 pt-6 pb-0 shadow-sm"
+				style={{ backgroundColor: theme.colors.card1 }}
+			>
+				<h3 style={{ color: theme.colors.textPrimary }} className="font-semibold mb-5">
+					Theme Setting
+				</h3>
+
+				<div className="grid grid-cols-3 gap-4">
+					{themeOptions.map(({ value, label, Icon }) => {
+						const selected =
+							mode === value || (value === "auto" && !["dark", "light"].includes(mode));
+						return (
+							<button
+								key={value}
+								type="button"
+								onClick={() => setMode(value)}
+								className="flex flex-col items-center gap-2 py-3 relative cursor-pointer"
+								style={{ background: "transparent", border: "none" }}
+								aria-pressed={selected}
+							>
+								{/* Circle with icon */}
+								<motion.div
+									animate={{
+										borderColor: selected
+											? theme.colors.primaryBrand
+											: theme.colors.textSecondary + "40",
+										borderWidth: selected ? "2px" : "1.5px",
+									}}
+									transition={{ duration: 0.2 }}
+									className="w-14 h-14 rounded-full flex items-center justify-center border"
+									style={{
+										backgroundColor: "transparent",
+										color: selected ? theme.colors.primaryBrand : theme.colors.textSecondary,
+									}}
+								>
+									<Icon />
+								</motion.div>
+
+								{/* Label */}
+								<span
+									className="text-sm font-medium"
+									style={{ color: selected ? theme.colors.primaryBrand : theme.colors.textSecondary }}
+								>
+									{label}
+								</span>
+
+								{/* Underline */}
+								{selected && (
+									<motion.div
+										layoutId="theme-underline"
+										className="absolute bottom-0 left-1/2 -translate-x-1/2 rounded-full"
+										style={{
+											backgroundColor: theme.colors.primaryBrand,
+											height: "3.5px",
+											width: "36px",
+										}}
+									/>
+								)}
+							</button>
+						);
+					})}
+				</div>
+			</motion.div>
+
 			{/* ── Personal Information Card ────────────────────── */}
 			<div className="space-y-4">
-				<h3
-					className=" font-semibold text-md"
-					style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
-				>
-					Personal Information
-				</h3>
 				<motion.div
 					initial={{ opacity: 0, y: 20 }}
 					animate={{ opacity: 1, y: 0 }}
 					className="rounded-[36px] p-6 shadow-sm"
 					style={{ backgroundColor: theme.colors.card1 }}
 				>
-					{/* <h3 style={{ color: theme.colors.textPrimary }} className="font-semibold mb-5">
-					Personal Information
-				</h3> */}
+					<h3 style={{ color: theme.colors.textPrimary }} className="font-semibold mb-5">
+						Personal Information
+					</h3>
 
 					<div className="grid grid-cols-2 gap-5">
 						{/* Username — read-only */}
@@ -839,14 +967,10 @@ const Profile = () => {
 				</motion.div>
 			</div>
 
-			<div className="mt-8">
-				<ContactInformation />
-			</div>
-
 			{/* ── Delete Account ───────────────────────────────── */}
 			<motion.div
 				style={{ backgroundColor: theme.colors.card1 }}
-				className=" rounded-[36px] p-5 flex items-center justify-between shadow-sm mt-10"
+				className=" rounded-[36px] p-5 flex items-center justify-between shadow-sm "
 			>
 				<div className="flex items-center gap-4">
 					<div className="bg-[#f8d7da] p-3 rounded-full">
@@ -877,7 +1001,7 @@ const Profile = () => {
 							},
 						});
 					}}
-					className="bg-red-600 text-white px-6 py-2 rounded-full hover:bg-red-700 transition cursor-pointer"
+					className="bg-red-600 text-white px-6 py-2 rounded-full hover:bg-red-700 transition cursor-pointer w-full sm:w-auto shrink-0"
 				>
 					Delete
 				</motion.button>

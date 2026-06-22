@@ -587,7 +587,7 @@ export default function ManageHierarchy() {
 		<>
 			<div
 				{...elementProps("ManageHierarchy_Container")}
-				className="w-full h-full min-h-0 flex flex-col px-3 sm:px-5"
+				className="w-full h-full min-h-0 flex flex-col"
 			>
 				<ScreenHeader
 					title="Hierarchy"
@@ -611,7 +611,7 @@ export default function ManageHierarchy() {
 					}
 				/>
 
-				<div className="flex gap-4 items-start pb-0 h-full min-h-0 mt-3">
+				<div className="flex gap-4 items-start pb-0 h-full min-h-0 mt-4">
 					{/* ── Tree panel ──────────────────────────────────────── */}
 					<div
 						className="flex-1 min-w-0 rounded-2xl shadow-sm overflow-hidden flex flex-col h-full min-h-0 transition-all duration-300 ease-in-out px-4"
