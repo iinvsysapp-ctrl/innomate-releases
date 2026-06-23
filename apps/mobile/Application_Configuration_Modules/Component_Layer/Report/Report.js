@@ -64,13 +64,13 @@ const Report = ({ navigation }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { rfFromPx, hpFromPx } = useResponsive();
 	const { loginState } = React.useContext(AuthContext);
-	const { associative_devices, userDetails } = loginState;
+	const { associative_devices } = loginState;
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const UserName = profileInfo?.username;
 	const [pairedDeviceName_Array, setPairedDeviceName_Array] = useState(["No device found"]);
 	const [isThanksReport, setIsThanksReport] = useState(false);
 	const [description, setDescription] = useState("");
-	const [EmailAddress, setEmailAddress] = useState(userDetails?.EmailId || "");
+	const [EmailAddress, setEmailAddress] = useState(profileInfo?.email || "");
 	const [IssueType, setIssueType] = useState("");
 	const [DeviceName, setDeviceName] = useState("");
 	const [colorPicker, setColorPicker] = useState(0);

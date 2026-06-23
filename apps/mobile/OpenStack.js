@@ -1,6 +1,6 @@
 import React from "react";
 import Register from "./screens/Register";
-import LoginNew from "./screens/LoginNew";
+// import LoginNew from "./screens/LoginNew";
 import SignIn from "./screens/SignIn";
 import PrivacyPolicy from "./components/PrivacyPolicy";
 import { Stack } from "./App";
@@ -26,7 +26,7 @@ export function OpenStack(props) {
 			}}
 		>
 			<Stack.Screen name="onBoarding" component={OnBoarding_Screen} />
-			<Stack.Screen name="LoginNew" component={LoginNew} />
+			{/* <Stack.Screen name="LoginNew" component={LoginNew} /> */}
 			<Stack.Screen name="SignIn" component={SignIn} />
 			<Stack.Screen name="Register" component={Register} />
 			<Stack.Screen name="Security" component={Security_Question} />

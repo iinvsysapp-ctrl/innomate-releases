@@ -268,15 +268,15 @@ const AddDevices = ({ route, navigation }) => {
 	const [filterList, setFilterList] = useState([]);
 	const isVerifySuccessRef = useRef(true);
 
-	const { _id } =
-		loginState.userToken == ""
-			? loginState.guestDetails
-				? loginState.guestDetails
-				: {}
-			: loginState.userDetails
-			? loginState.userDetails
-			: {};
-	const { associative_devices, userDetails } = loginState;
+	// const { _id } =
+	// 	loginState.userToken == ""
+	// 		? loginState.guestDetails
+	// 			? loginState.guestDetails
+	// 			: {}
+	// 		: loginState.userDetails
+	// 		? loginState.userDetails
+	// 		: {};
+	const { associative_devices } = loginState;
 	const [panelName, setPanelName] = useState("");
 	const [isClose, setIsClose] = useState(false);
 	const [loader, setLoader] = useState(false);
@@ -322,7 +322,7 @@ const AddDevices = ({ route, navigation }) => {
 	let productTypeinString = serial.hardware_type;
 	productTypeinString = String(productTypeinString);
 	var data = {
-		id: _id,
+		id: user_id,
 		cur_firm_vrs: serial.cur_firm_vrs,
 		hw_vrs: serial.hw_vrs,
 		product_type: productTypeinString,
