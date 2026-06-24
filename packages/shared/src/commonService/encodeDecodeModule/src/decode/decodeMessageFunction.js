@@ -1159,6 +1159,7 @@ export const smart_Panel_session_decode = async (data, msginfo) => {
 
 export const Panel_Compatibility_Info = async (data) => {
 	let store = {};
+	console.warn("daataaaaaaaaaaa", JSON.stringify(data));
 	store["no_pwr_src_support"] = await getSetBitPositions(data[0]); // raw how many
 	store["no_inv_pwr_src_support"] = await getSetBitPositions(data[1]); //how many inverter
 	store["src_rly"] = await getSetBitPositions(await mergeBit(data[3], data[2], 8)); //number of relays
@@ -1167,25 +1168,31 @@ export const Panel_Compatibility_Info = async (data) => {
 	let tempIndex = 0;
 	let Maxrelays = store["src_rly"].length + store["inv_rly"].length;
 	for (let i = 1; i <= 6; i++) {
-		const dataIndex = 7 + i - 1;
-		tempIndex = dataIndex;
-		store[`relay_current_rating_relay_${i}`] = data[dataIndex];
+		const dataIndex = 7 + (i - 1) * 2;
+		tempIndex = dataIndex + 1;
+		store[`relay_current_rating_relay_${i}`] = await mergeBit(
+			data[dataIndex + 1],
+			data[dataIndex],
+			8,
+		);
 	}
-
+	console.error("temeeeeeeeee", JSON.stringify(tempIndex));
 	tempIndex = tempIndex + 1;
 	let Energy_Length =
 		store["no_pwr_src_support"].length + store["no_inv_pwr_src_support"].length;
 	for (let i = 1; i <= 6; i++) {
-		const dataIndex = tempIndex + i - 1;
-		store[`max_curr_capacity_pwr_src_${i}`] = data[dataIndex];
+		const index = tempIndex + i - 1;
+		store[`max_curr_capacity_pwr_src_${i}`] = data[index];
 	}
 	store["rly_dmr_fan_spt"] = await getSetBitPositions(data[25]);
-
-	store["therm_feature"] = await getSetBitPositions(
-		await mergeBit(data[29], data[28], 8),
-		await mergeBit(data[27], data[26], 8),
-		16,
+	console.warn(
+		"theeeeeeeeeeee",
+		// await mergeBit(data[29], data[28], 8),
+		JSON.stringify(await mergeBit(data[27], data[26], 8)),
 	);
+	const therm_feature_value = await mergeBit(data[29], data[28], 8);
+	store["therm_feature"] = await getSetBitPositions(65535);
+	// store["therm_feature"] = await getSetBitPositions(therm_feature_value);
 	store["mode_selection"] = data[30];
 	store["sens_connected"] = await getSetBitPositions(await mergeBit(data[32], data[31], 8));
 	store["sens_support_rly"] = await getSetBitPositions(data[33]);

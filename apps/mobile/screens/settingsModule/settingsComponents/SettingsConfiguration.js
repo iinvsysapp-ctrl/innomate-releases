@@ -37,14 +37,12 @@ import {
 	ValveIcon,
 	TemperatureIcon,
 	thermoStatSettings,
-	addPendingSetting,
-	removePendingSetting,
 	SETTINGS_KEY,
-	clearPendingSettings,
 	elementProps,
 	saveConsole,
 	MARGIN,
 	socketioEmit_Events,
+	setSettingsInfo,
 } from "@packages/shared";
 import ToggleSwitch from "toggle-switch-react-native";
 import HeaderComponent from "../../../components/header_component";
@@ -339,7 +337,6 @@ const SettingConfiguration = () => {
 	const { theme } = useTheme();
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
-	const pendingSettings = useSelector((state) => state.ui_state.pendingSetting);
 
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const { loginState } = React.useContext(AuthContext);
@@ -395,7 +392,10 @@ const SettingConfiguration = () => {
 		settingsDetails?.energy_config_mode ?? 0,
 	);
 	const [ledQuietMode, setLedQuietMode] = useState(!!settingsDetails?.dev_led_quiet_mode);
-
+	// 0 = Room (default) | 1 = Setpoint
+	const [displaySetpointToggle, setDisplaySetpointToggle] = useState(
+		!!settingsDetails?.display_temp_sel_sts,
+	);
 	const hours = String(Math.floor((switchSetting?.timer_dur ?? 0) / 60));
 	const minutes = String((switchSetting?.timer_dur ?? 0) % 60);
 	const [durationHours, setDurationHours] = useState(hours);
@@ -436,51 +436,6 @@ const SettingConfiguration = () => {
 		}
 	}, [switchSetting?.app_switch_lock]);
 
-	useEffect(() => {
-		const processSettings = async () => {
-			for (const item of pendingSettings) {
-				if (item.status !== "success") continue;
-
-				try {
-					const hasValue = item.value !== undefined;
-					const hasToggle = item.toggle !== undefined;
-					const setting_value =
-						hasValue && hasToggle
-							? { value: item.value, status: item.toggle }
-							: hasValue
-							? item.value
-							: item.toggle;
-
-					let payload = {
-						device_id: device_Id,
-						setting_key: item.key,
-						switch_id: relay_id,
-						setting_value: setting_value,
-					};
-					console.warn("demoeeeeeeeeeee", JSON.stringify(payload));
-					const response = await apiService({
-						url: "devices/update-thermo-info",
-						data: payload,
-					});
-					if (response?.status >= 200 && response?.status <= 299) {
-						toastShow(
-							item.value ? `${item.key} enabled successfully!` : `${item.key} disabled successfully!`,
-						);
-					}
-
-					dispatch(removePendingSetting({ paramId: item.paramId }));
-				} catch (err) {
-					console.error("Update failed:", err);
-				}
-			}
-
-			setLoading(false);
-		};
-
-		if (pendingSettings.length) {
-			processSettings();
-		}
-	}, [pendingSettings]);
 	// ─── Validation helpers (unchanged) ───────────────────────────────────────
 	const isNumeric = (val) => /^\d+$/.test(val);
 	const getSwitchLockTabs = (productId, data) => {
@@ -624,6 +579,7 @@ const SettingConfiguration = () => {
 			voltageType !== "TemperatureSetting" &&
 			voltageType !== "LowTemperature" &&
 			voltageType !== "EcoMode" &&
+			voltageType !== "DisplayTemp" &&
 			voltageType !== "SleepMode"
 		) {
 			toastShow("Device lost connectivity. Please try again once the device is reconnected.");
@@ -811,7 +767,6 @@ const SettingConfiguration = () => {
 				setLoading(true);
 
 				dispatch(updateDeviceSettings({ serial_no, settings: { lock_on: lockOn } }));
-				dispatch(clearPendingSettings());
 
 				try {
 					const frameData = {
@@ -821,13 +776,12 @@ const SettingConfiguration = () => {
 					};
 					const { frame } = await thermoStatSettings(frameData);
 					await sendMessage(frame, serial_no);
-					dispatch(
-						addPendingSetting({
-							paramId: 11,
-							key: SETTINGS_KEY.BUTTON_LOCK,
-							toggle: lockOn,
-						}),
-					);
+					setSettingsInfo({
+						deviceId: device_Id,
+						paramId: 11,
+						key: SETTINGS_KEY.BUTTON_LOCK,
+						toggle: lockOn,
+					});
 				} catch (e) {
 					saveConsole("error", "AutoFan Setting Update", e);
 				}
@@ -1011,7 +965,6 @@ const SettingConfiguration = () => {
 			setLoading(true);
 
 			dispatch(updateDeviceSettings({ serial_no, settings: { auto_fan: autoFanToggle } }));
-			dispatch(clearPendingSettings());
 			try {
 				const frameData = {
 					auto_fan: !!autoFanToggle,
@@ -1020,13 +973,12 @@ const SettingConfiguration = () => {
 				};
 				const { frame } = await thermoStatSettings(frameData);
 				await sendMessage(frame, serial_no);
-				dispatch(
-					addPendingSetting({
-						paramId: 9,
-						key: SETTINGS_KEY.AUTO_FAN,
-						toggle: autoFanToggle,
-					}),
-				);
+				setSettingsInfo({
+					deviceId: device_Id,
+					paramId: 9,
+					key: SETTINGS_KEY.AUTO_FAN,
+					toggle: autoFanToggle,
+				});
 			} catch (e) {
 				saveConsole("error", "AutoFan Setting Update", e);
 			}
@@ -1038,7 +990,6 @@ const SettingConfiguration = () => {
 			dispatch(
 				updateDeviceSettings({ serial_no, settings: { cooling_valve: coolingValveToggle } }),
 			);
-			dispatch(clearPendingSettings());
 
 			try {
 				const frameData = {
@@ -1048,13 +999,12 @@ const SettingConfiguration = () => {
 				};
 				const frame = await thermoStatSettings(frameData);
 				await sendMessage(frame, serial_no);
-				dispatch(
-					addPendingSetting({
-						paramId: 4,
-						key: SETTINGS_KEY.COOLING_VALVE,
-						toggle: coolingValveToggle,
-					}),
-				);
+				setSettingsInfo({
+					deviceId: device_Id,
+					paramId: 4,
+					key: SETTINGS_KEY.COOLING_VALVE,
+					toggle: coolingValveToggle,
+				});
 			} catch (e) {
 				saveConsole("error", "AutoFan Setting Update", e);
 			}
@@ -1066,7 +1016,6 @@ const SettingConfiguration = () => {
 			dispatch(
 				updateDeviceSettings({ serial_no, settings: { room_temp_setpoint: tempSettingValue } }),
 			);
-			dispatch(clearPendingSettings());
 
 			try {
 				const frameData = {
@@ -1076,13 +1025,12 @@ const SettingConfiguration = () => {
 				};
 				const frame = await thermoStatSettings(frameData);
 				await sendMessage(frame, serial_no);
-				dispatch(
-					addPendingSetting({
-						paramId: 2,
-						key: SETTINGS_KEY.SET_TEMP,
-						value: tempSettingValue,
-					}),
-				);
+				setSettingsInfo({
+					deviceId: device_Id,
+					paramId: 2,
+					key: SETTINGS_KEY.SET_TEMP,
+					value: tempSettingValue,
+				});
 			} catch (e) {
 				saveConsole("error", "AutoFan Setting Update", e);
 			}
@@ -1097,7 +1045,6 @@ const SettingConfiguration = () => {
 					settings: { low_temp_toggle: lowTempToggle, low_temp_value: lowTempValue },
 				}),
 			);
-			dispatch(clearPendingSettings());
 
 			try {
 				const frameData = {
@@ -1108,14 +1055,13 @@ const SettingConfiguration = () => {
 				};
 				const frame = await thermoStatSettings(frameData);
 				await sendMessage(frame, serial_no);
-				dispatch(
-					addPendingSetting({
-						paramId: 7,
-						key: SETTINGS_KEY.LOW_TEMP,
-						value: lowTempValue,
-						toggle: lowTempToggle,
-					}),
-				);
+				setSettingsInfo({
+					deviceId: device_Id,
+					paramId: 7,
+					key: SETTINGS_KEY.LOW_TEMP,
+					value: lowTempValue,
+					toggle: lowTempToggle,
+				});
 			} catch (e) {
 				saveConsole("error", "AutoFan Setting Update", e);
 			}
@@ -1124,7 +1070,6 @@ const SettingConfiguration = () => {
 			setLoading(true);
 
 			dispatch(updateDeviceSettings({ serial_no, settings: { eco_mode: ecoModeToggle } }));
-			dispatch(clearPendingSettings());
 
 			try {
 				const frameData = {
@@ -1134,13 +1079,12 @@ const SettingConfiguration = () => {
 				};
 				const frame = await thermoStatSettings(frameData);
 				await sendMessage(frame, serial_no);
-				dispatch(
-					addPendingSetting({
-						paramId: 5,
-						key: SETTINGS_KEY.ECO_MODE,
-						toggle: ecoModeToggle,
-					}),
-				);
+				setSettingsInfo({
+					deviceId: device_Id,
+					paramId: 5,
+					key: SETTINGS_KEY.ECO_MODE,
+					toggle: ecoModeToggle,
+				});
 			} catch (e) {
 				saveConsole("error", "AutoFan Setting Update", e);
 			}
@@ -1149,7 +1093,6 @@ const SettingConfiguration = () => {
 			setLoading(true);
 
 			dispatch(updateDeviceSettings({ serial_no, settings: { sleep_mode: sleepModeToggle } }));
-			dispatch(clearPendingSettings());
 
 			try {
 				const frameData = {
@@ -1159,15 +1102,41 @@ const SettingConfiguration = () => {
 				};
 				const frame = await thermoStatSettings(frameData);
 				await sendMessage(frame, serial_no);
-				dispatch(
-					addPendingSetting({
-						paramId: 6,
-						key: SETTINGS_KEY.SLEEP_MODE,
-						toggle: sleepModeToggle,
-					}),
-				);
+				setSettingsInfo({
+					deviceId: device_Id,
+					paramId: 6,
+					key: SETTINGS_KEY.SLEEP_MODE,
+					toggle: sleepModeToggle,
+				});
 			} catch (e) {
-				saveConsole("error", "AutoFan Setting Update", e);
+				saveConsole("error", "sleepmode Setting Update", e);
+			}
+		} else if (voltageType === "DisplayTemp") {
+			setLoading(true);
+
+			dispatch(
+				updateDeviceSettings({
+					serial_no,
+					settings: { display_temp_sel_sts: displaySetpointToggle ? 1 : 0 },
+				}),
+			);
+
+			try {
+				const frameData = {
+					display_temp_sel: displaySetpointToggle ? 1 : 0, // 0 = Room, 1 = Setpoint
+					paramId: 8, // TODO: confirm correct paramId with firmware/protocol docs
+					setorquery: 1,
+				};
+				const { frame } = await thermoStatSettings(frameData);
+				await sendMessage(frame, serial_no);
+				setSettingsInfo({
+					deviceId: device_Id,
+					paramId: 8, // TODO: keep in sync with paramId above
+					key: SETTINGS_KEY.DISPLAY_TEMP, // TODO: add this key to @packages/shared if it doesn't exist yet
+					value: displaySetpointToggle ? 1 : 0,
+				});
+			} catch (e) {
+				saveConsole("error", "DisplayTemp Setting Update", e);
 			}
 		}
 	};
@@ -1779,9 +1748,7 @@ const SettingConfiguration = () => {
 											style={[
 												styles.esIconCircle,
 												{
-													backgroundColor: isSelected
-														? theme.colors.primaryBrand
-														: theme.colors.card2,
+													backgroundColor: isSelected ? theme.colors.primaryBrand : theme.colors.card2,
 												},
 											]}
 										>
@@ -1989,7 +1956,30 @@ const SettingConfiguration = () => {
 			)}
 		</View>
 	);
-
+	const renderDisplayTempContent = () => (
+		<ToggleCard
+			icon={<TemperatureIcon size={20} color={theme.colors.darkBlueShade} />}
+			titleEnabled="Showing Setpoint Temperature"
+			titleDisabled="Showing Room Temperature"
+			isOn={displaySetpointToggle}
+			onToggle={(val) => {
+				if (access == null || access == "1") setDisplaySetpointToggle(val);
+				else toastShow("You don't have permission to modify these settings.");
+			}}
+			description={
+				displaySetpointToggle
+					? "The thermostat's display is currently showing the configured setpoint temperature instead of the live room reading. Useful when you want to glance at the target temperature rather than the current one."
+					: "By default, the thermostat's display shows the live room (ambient) temperature. Turn this on to have the display show the configured setpoint temperature instead."
+			}
+			cardBg={cardBgColor}
+			textColor={textColorValue}
+			secondaryTextColor={secondaryTextColor}
+			rfFromPx={rfFromPx}
+			hpFromPx={hpFromPx}
+			wpFromPx={wpFromPx}
+			isTablet={isTablet}
+		/>
+	);
 	const renderTimeZoneContent = () => (
 		<KeyboardAvoidingView
 			style={{ flex: 1 }}
@@ -2367,6 +2357,8 @@ const SettingConfiguration = () => {
 				return "Eco Mode";
 			case "SleepMode":
 				return "Sleep Mode";
+			case "DisplayTemp":
+				return "Display Temperature";
 			default:
 				return "Timer Configuration";
 		}
@@ -2404,6 +2396,8 @@ const SettingConfiguration = () => {
 				return renderEcoModeContent();
 			case "SleepMode":
 				return renderSleepModeContent();
+			case "DisplayTemp":
+				return renderDisplayTempContent();
 			default:
 				return renderDurationForOnContent();
 		}
