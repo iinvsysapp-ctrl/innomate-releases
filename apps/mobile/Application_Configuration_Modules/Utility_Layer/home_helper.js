@@ -77,13 +77,12 @@ import {
 	setAsyncStorage,
 } from "../commonFunctions/common_appStateHandler.js";
 import { firmwareStorageURL, TextExtention } from "../../constants";
-import {
-	Offline_Data_Trigger_Func_Call,
-	device_app_disconnect,
-	device_connection_table,
-	electrical_periodic_Data_Sync,
-	temperature_periodic_Data_Sync,
-} from "../AI_Analytics/Compute_analytics";
+// import // Offline_Data_Trigger_Func_Call,
+// // device_app_disconnect,
+// // device_connection_table,
+// // electrical_periodic_Data_Sync,
+// // temperature_periodic_Data_Sync,
+// "../AI_Analytics/Compute_analytics";
 
 import {
 	CONSOLE_MODE,
@@ -95,7 +94,7 @@ import {
 import { downloadAllCert, retriveRequestedCertFile } from "../certFileTransfer/fileTranfer.js";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender.js";
 import RNExitApp from "react-native-exit-app";
-import { onoff_recommend } from "../Analytics_Application_Config/Analytics_Helper";
+// import { onoff_recommend } from "../Analytics_Application_Config/Analytics_Helper";
 import RetryMsg_Timer from "../Pairing_Communication_Module/Communication_Module/retry_Message.js";
 import {
 	initial_ServerConnection_Data1,
@@ -117,7 +116,7 @@ import {
 import { Linking, Platform } from "react-native";
 import handler from "../Pairing_Communication_Module/Communication_Module/establish_Communication.js";
 import { SERVER } from "../Pairing_Communication_Module/config/communicationConfig.js";
-import { Geyser_session_data_sync_with_server } from "../Analytics_Application_Config/usage_Analytics.js";
+// import { Geyser_session_data_sync_with_server } from "../Analytics_Application_Config/usage_Analytics.js";
 import { ios_localNetworkPermission } from "../Pairing_Communication_Module/helper/permission";
 import RNFS from "react-native-fs";
 import { readFileData, storeFileData } from "../Service_Layer/storage_handler.js";
@@ -1902,7 +1901,7 @@ const periodic_data_update2 = async (data, getLatestState) => {
 
 		switch (data.data.parameterID) {
 			case 1:
-				electrical_periodic_Data_Sync(data, associative_devices);
+				// electrical_periodic_Data_Sync(data, associative_devices);
 				PeriodicData = {
 					...PeriodicData,
 					//  current: (parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
@@ -1925,7 +1924,7 @@ const periodic_data_update2 = async (data, getLatestState) => {
 
 				break;
 			case 2:
-				temperature_periodic_Data_Sync(data, associative_devices);
+				// temperature_periodic_Data_Sync(data, associative_devices);
 				PeriodicData = {
 					...PeriodicData,
 					temp: Math.round((data.data.temp / 1000) * 10) / 10,
@@ -2909,8 +2908,8 @@ const setconnectionFunc1 = async (
 						//Run heavy tasks in background
 						setTimeout(() => {
 							api_buffer_call();
-							Offline_Data_Trigger_Func_Call(associative_devices);
-							Geyser_session_data_sync_with_server(associative_devices);
+							// Offline_Data_Trigger_Func_Call(associative_devices);
+							// Geyser_session_data_sync_with_server(associative_devices);
 						}, 0);
 					} else {
 						saveConsole(warnLog, js, "TRYING TO UPDATE CONNECTION TWICE IN SERVER CONNECTION", "");
@@ -2945,87 +2944,87 @@ const setconnectionFunc1 = async (
  * @copyright Last modified 06/11/2024.
  * @returns {void} - Updates device state, displays status messages, and controls loader state.
  */
-const instantonoffstatusFunc1 = async (
-	data,
-	getLatestState,
-	setAllDevices,
-	deviceStateUpdate,
-) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[18] + "4",
-		`Data : ${JSON.stringify(data)}`,
-	);
-	let associative_devices = await getAllDeviceList();
-	//console.error("egeasfdaskkj");
-	// let prevData = store.getState().OnOff_status.onOff_data;
-	if (associative_devices && associative_devices?.length) {
-		let index = findIndexConfig(associative_devices, data.serial_no);
-		// associative_devices[index].onOffStatus = data.relay_status;
-		let dispatchData = {
-			serial_no: data.serial_no,
-			data: !!data.relay_status,
-			relayId: 1,
-		};
-		store.dispatch(setOnOffState(dispatchData));
-		// store.dispatch(await OnOff_Structure_Form(data.serial_no, !!data.relay_status, prevData));
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[18] + "5",
-			`Data : ${JSON.stringify(associative_devices)}`,
-		);
+// const instantonoffstatusFunc1 = async (
+// 	data,
+// 	getLatestState,
+// 	setAllDevices,
+// 	deviceStateUpdate,
+// ) => {
+// 	saveConsole(
+// 		LOG_TYPE[0],
+// 		CONSOLE_MODE[6],
+// 		MODULE_NUMBER[18] + "4",
+// 		`Data : ${JSON.stringify(data)}`,
+// 	);
+// 	let associative_devices = await getAllDeviceList();
+// 	//console.error("egeasfdaskkj");
+// 	// let prevData = store.getState().OnOff_status.onOff_data;
+// 	if (associative_devices && associative_devices?.length) {
+// 		let index = findIndexConfig(associative_devices, data.serial_no);
+// 		// associative_devices[index].onOffStatus = data.relay_status;
+// 		let dispatchData = {
+// 			serial_no: data.serial_no,
+// 			data: !!data.relay_status,
+// 			relayId: 1,
+// 		};
+// 		store.dispatch(setOnOffState(dispatchData));
+// 		// store.dispatch(await OnOff_Structure_Form(data.serial_no, !!data.relay_status, prevData));
+// 		saveConsole(
+// 			LOG_TYPE[0],
+// 			CONSOLE_MODE[6],
+// 			MODULE_NUMBER[18] + "5",
+// 			`Data : ${JSON.stringify(associative_devices)}`,
+// 		);
 
-		// setAllDevices([...associative_devices]);
-		// setAllDevicesList([...associative_devices]);
+// 		// setAllDevices([...associative_devices]);
+// 		// setAllDevicesList([...associative_devices]);
 
-		await getUrlAsync();
-		//query_notify 0 - means query, 1 - means notify
-		if (data?.query_notify) {
-			const connectivity =
-				store.getState().deviceStatus_state.connection[associative_devices[index].serial_no]
-					?.connection;
+// 		await getUrlAsync();
+// 		//query_notify 0 - means query, 1 - means notify
+// 		if (data?.query_notify) {
+// 			const connectivity =
+// 				store.getState().deviceStatus_state.connection[associative_devices[index].serial_no]
+// 					?.connection;
 
-			if (data?.state === 1 && data?.app_id !== associative_devices[index].app_id) {
-				data?.relay_status === 1
-					? toastShow(`${associative_devices[index].name} ${Globalstrings.AppButtonON}`)
-					: toastShow(`${associative_devices[index].name} ${Globalstrings.AppButtonOFF}`);
-			} else if (data?.state == 2) {
-				data?.relay_status === 1
-					? toastShow(`${associative_devices[index].name} ${Globalstrings.DeviceButtonON}`)
-					: toastShow(`${associative_devices[index].name} ${Globalstrings.DeviceButtonOFF}`);
-				isAutoTemp_Check_Disabled(associative_devices, index, deviceStateUpdate);
-			} else if (data?.state == 3 && connectivity) {
-				data?.relay_status === 1
-					? toastShow(`${associative_devices[index].name} ${Globalstrings.ScheduleON}`)
-					: toastShow(`${associative_devices[index].name} ${Globalstrings.ScheduleOFF}`);
-			} else {
-				saveConsole("relay_status state ===> ", data?.state);
-			}
-		}
-	}
+// 			if (data?.state === 1 && data?.app_id !== associative_devices[index].app_id) {
+// 				data?.relay_status === 1
+// 					? toastShow(`${associative_devices[index].name} ${Globalstrings.AppButtonON}`)
+// 					: toastShow(`${associative_devices[index].name} ${Globalstrings.AppButtonOFF}`);
+// 			} else if (data?.state == 2) {
+// 				data?.relay_status === 1
+// 					? toastShow(`${associative_devices[index].name} ${Globalstrings.DeviceButtonON}`)
+// 					: toastShow(`${associative_devices[index].name} ${Globalstrings.DeviceButtonOFF}`);
+// 				isAutoTemp_Check_Disabled(associative_devices, index, deviceStateUpdate);
+// 			} else if (data?.state == 3 && connectivity) {
+// 				data?.relay_status === 1
+// 					? toastShow(`${associative_devices[index].name} ${Globalstrings.ScheduleON}`)
+// 					: toastShow(`${associative_devices[index].name} ${Globalstrings.ScheduleOFF}`);
+// 			} else {
+// 				saveConsole("relay_status state ===> ", data?.state);
+// 			}
+// 		}
+// 	}
 
-	if ("response_sts" in data) {
-		if (associative_devices && associative_devices?.length) {
-			let localConnection =
-				store.getState().deviceStatus_state.connection[data.serial_no].localConnection;
-			if (localConnection && data?.response_sts === false) {
-				toastShow(Globalstrings.PleaseTryAfterOneSecond);
-			}
-		}
+// 	if ("response_sts" in data) {
+// 		if (associative_devices && associative_devices?.length) {
+// 			let localConnection =
+// 				store.getState().deviceStatus_state.connection[data.serial_no].localConnection;
+// 			if (localConnection && data?.response_sts === false) {
+// 				toastShow(Globalstrings.PleaseTryAfterOneSecond);
+// 			}
+// 		}
 
-		deviceLoadingControl(
-			data.serial_no,
-			false,
-			undefined,
-			"instantonoffstatusFunc",
-			getLatestState,
-			setAllDevices,
-		);
-		clearTimeout(LoaderSettimeoutObject[data.serial_no]);
-	}
-};
+// 		deviceLoadingControl(
+// 			data.serial_no,
+// 			false,
+// 			undefined,
+// 			"instantonoffstatusFunc",
+// 			getLatestState,
+// 			setAllDevices,
+// 		);
+// 		clearTimeout(LoaderSettimeoutObject[data.serial_no]);
+// 	}
+// };
 
 /**
  * @description Handles the instant on/off status update for devices, manages associated device state changes, and displays toast messages based on device and app status.
@@ -3315,50 +3314,50 @@ const update_AutoONOFF = async (associative_devices, index, deviceStateUpdate) =
  * @returns {Promise<string>} A promise that resolves to the initial URL or the provided URL.
  */
 
-const getUrlAsync = async (url, getLatestState) => {
-	var initialUrl = await Linking.getInitialURL();
-	let associative_devices = [];
-	if (url) {
-		initialUrl = url;
-		associative_devices =
-			PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
-	}
+// const getUrlAsync = async (url, getLatestState) => {
+// 	var initialUrl = await Linking.getInitialURL();
+// 	let associative_devices = [];
+// 	if (url) {
+// 		initialUrl = url;
+// 		associative_devices =
+// 			PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+// 	}
 
-	if (initialUrl && isFromUrl == false) {
-		var stringValue = initialUrl.split("/").pop();
+// 	if (initialUrl && isFromUrl == false) {
+// 		var stringValue = initialUrl.split("/").pop();
 
-		const connectivity =
-			store.getState().deviceStatus_state.connection[selectedDevice]?.connection || false;
+// 		const connectivity =
+// 			store.getState().deviceStatus_state.connection[selectedDevice]?.connection || false;
 
-		const onOff = store.getState()?.deviceStatus_state?.onOffState?.[serialNo] ?? false;
-		if (stringValue) {
-			saveConsole("### stringValue ===> ", stringValue);
-			if (connectivity) {
-				if (onOff == false && stringValue == "turnoff") {
-					saveConsole("stringValue 1", stringValue, onOff);
-					toastShow(Globalstrings.deviceAlreadyOFF);
-				} else if (onOff == true && stringValue == "turnon") {
-					saveConsole("stringValue 2", stringValue, onOff);
-					toastShow(Globalstrings.deviceAlreadyON);
-				} else if (onOff == false && stringValue == "turnon") {
-					saveConsole("stringValue 3", stringValue, onOff);
-					toastShow(Globalstrings.deviceTurningON);
-					setON1();
-				} else if (onOff == true && stringValue == "turnoff") {
-					saveConsole("stringValue 4", stringValue, onOff);
-					toastShow(Globalstrings.deviceTurningOFF);
-					setON1();
-				} else {
-					saveConsole("stringValue 5", stringValue, onOff);
-				}
-				isFromUrl = true;
-			} else {
-				toastShow(Globalstrings.plsConnectWithDevice);
-			}
-		}
-	}
-	strDeepLinkUrl = "";
-};
+// 		const onOff = store.getState()?.deviceStatus_state?.onOffState?.[serialNo] ?? false;
+// 		if (stringValue) {
+// 			saveConsole("### stringValue ===> ", stringValue);
+// 			if (connectivity) {
+// 				if (onOff == false && stringValue == "turnoff") {
+// 					saveConsole("stringValue 1", stringValue, onOff);
+// 					toastShow(Globalstrings.deviceAlreadyOFF);
+// 				} else if (onOff == true && stringValue == "turnon") {
+// 					saveConsole("stringValue 2", stringValue, onOff);
+// 					toastShow(Globalstrings.deviceAlreadyON);
+// 				} else if (onOff == false && stringValue == "turnon") {
+// 					saveConsole("stringValue 3", stringValue, onOff);
+// 					toastShow(Globalstrings.deviceTurningON);
+// 					setON1();
+// 				} else if (onOff == true && stringValue == "turnoff") {
+// 					saveConsole("stringValue 4", stringValue, onOff);
+// 					toastShow(Globalstrings.deviceTurningOFF);
+// 					setON1();
+// 				} else {
+// 					saveConsole("stringValue 5", stringValue, onOff);
+// 				}
+// 				isFromUrl = true;
+// 			} else {
+// 				toastShow(Globalstrings.plsConnectWithDevice);
+// 			}
+// 		}
+// 	}
+// 	strDeepLinkUrl = "";
+// };
 
 /**
  * @description Updates the energy drive configuration for a specific device.
@@ -3481,20 +3480,20 @@ const panelSettingsUpdate = async (data) => {
 //    @returns void
 //   */
 
-const pageRedirection1 = async (
-	page,
-	setPressed,
-	navigation,
-	getLatestState,
-	getLatestSelectedDevice,
-	setON,
-) => {
-	setPressed(true);
-	navigateTo1(navigation, page, getLatestState, getLatestSelectedDevice, setON);
-	setTimeout(() => {
-		setPressed(false);
-	}, 1000);
-};
+// const pageRedirection1 = async (
+// 	page,
+// 	setPressed,
+// 	navigation,
+// 	getLatestState,
+// 	getLatestSelectedDevice,
+// 	setON,
+// ) => {
+// 	setPressed(true);
+// 	navigateTo1(navigation, page, getLatestState, getLatestSelectedDevice, setON);
+// 	setTimeout(() => {
+// 		setPressed(false);
+// 	}, 1000);
+// };
 
 // /**
 //  * @description Navigates to a specified screen; if the target is "ShareDevice",
@@ -3505,41 +3504,41 @@ const pageRedirection1 = async (
 //  * @returns {Promise<void>} This function returns a promise that resolves when navigation is complete.
 //  */
 
-const navigateTo1 = async (
-	navigation,
-	value,
-	getLatestState,
-	getLatestSelectedDevice,
-	setON,
-) => {
-	const selectedDevice = await getLatestSelectedDevice();
+// const navigateTo1 = async (
+// 	navigation,
+// 	value,
+// 	getLatestState,
+// 	getLatestSelectedDevice,
+// 	setON,
+// ) => {
+// 	const selectedDevice = await getLatestSelectedDevice();
 
-	if (value == "ShareDevice") {
-		MaxUsersCheck(getLatestState, selectedDevice);
-	} else {
-		let statevalue = true;
-		navigation.navigate(value, { selectedDevice, statevalue, setON });
-	}
-};
+// 	if (value == "ShareDevice") {
+// 		MaxUsersCheck(getLatestState, selectedDevice);
+// 	} else {
+// 		let statevalue = true;
+// 		navigation.navigate(value, { selectedDevice, statevalue, setON });
+// 	}
+// };
 
-const MaxUsersCheck = async (getLatestState, selectedDevice) => {
-	let assosciate_devices =
-		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
-	let Selected_device = selectedDevice;
-	const connectivity =
-		store.getState().deviceStatus_state.connection[assosciate_devices[Selected_device].serial_no]
-			?.connection || false;
-	if (connectivity) {
-		var { frame } = await appid_status_query(assosciate_devices[Selected_device].app_id);
-		sendMessage(frame, assosciate_devices[Selected_device].serial_no)
-			.then(() => {})
-			.catch(() => {
-				toastShow(Globalstrings.MakesureDevice);
-			});
-	} else {
-		navigation.navigate("ShareDevice", assosciate_devices[Selected_device]);
-	}
-};
+// const MaxUsersCheck = async (getLatestState, selectedDevice) => {
+// 	let assosciate_devices =
+// 		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+// 	let Selected_device = selectedDevice;
+// 	const connectivity =
+// 		store.getState().deviceStatus_state.connection[assosciate_devices[Selected_device].serial_no]
+// 			?.connection || false;
+// 	if (connectivity) {
+// 		var { frame } = await appid_status_query(assosciate_devices[Selected_device].app_id);
+// 		sendMessage(frame, assosciate_devices[Selected_device].serial_no)
+// 			.then(() => {})
+// 			.catch(() => {
+// 				toastShow(Globalstrings.MakesureDevice);
+// 			});
+// 	} else {
+// 		navigation.navigate("ShareDevice", assosciate_devices[Selected_device]);
+// 	}
+// };
 
 // const closeApplication = async () => {
 //  await handler.demolishConnection();
@@ -3569,20 +3568,20 @@ const recomm_cancel1 = async (setView, getLatestState, energy_saved_wasted) => {
  
  */
 
-const recomm_apply1 = async (setView, getLatestState, energy_saved_wasted) => {
-	associative_devices = PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState;
-	setView(false);
-	var saved = (20 - r_time) * 50;
-	// onOff_function(r_time);
-	var session = {
-		serial_no: associative_devices[selectedDevice]?.serial_no,
-		app_id: associative_devices[selectedDevice]?.app_id,
-		relay_start_time: new Date().getTime(),
-		energy_saved: saved,
-		energy_wasted: 0,
-	};
-	energy_saved_wasted(session);
-};
+// const recomm_apply1 = async (setView, getLatestState, energy_saved_wasted) => {
+// 	associative_devices = PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState;
+// 	setView(false);
+// 	var saved = (20 - r_time) * 50;
+// 	// onOff_function(r_time);
+// 	var session = {
+// 		serial_no: associative_devices[selectedDevice]?.serial_no,
+// 		app_id: associative_devices[selectedDevice]?.app_id,
+// 		relay_start_time: new Date().getTime(),
+// 		energy_saved: saved,
+// 		energy_wasted: 0,
+// 	};
+// 	energy_saved_wasted(session);
+// };
 
 const testcaseNum1 = (setTestCase, setViewTcAlert, tcnum) => {
 	setTestCase(tcnum);
@@ -3680,55 +3679,55 @@ const reset_periodic_electrical_data1_ProductType_five = async (
 	}
 };
 
-const setON1 = async (getLatestState, setAllDevices, getLatestSelectedDevice, setr_time) => {
-	let assosciate_devices =
-		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
-	let selectedDevice = await getLatestSelectedDevice();
-	let onOff =
-		store.getState().deviceStatus_state.onOffState[
-			assosciate_devices[selectedDevice]?.serial_no
-		] || false;
+// const setON1 = async (getLatestState, setAllDevices, getLatestSelectedDevice, setr_time) => {
+// 	let assosciate_devices =
+// 		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+// 	let selectedDevice = await getLatestSelectedDevice();
+// 	let onOff =
+// 		store.getState().deviceStatus_state.onOffState[
+// 			assosciate_devices[selectedDevice]?.serial_no
+// 		] || false;
 
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[18] + "1",
-		`heating_dur_usg_limit : ${assosciate_devices[selectedDevice]?.heating_dur_usg_limit} onOffStatus : ${onOff} infinityOn_Toggle : ${assosciate_devices[selectedDevice]?.infinityOn_Toggle}`,
-	);
+// 	saveConsole(
+// 		LOG_TYPE[0],
+// 		CONSOLE_MODE[6],
+// 		MODULE_NUMBER[18] + "1",
+// 		`heating_dur_usg_limit : ${assosciate_devices[selectedDevice]?.heating_dur_usg_limit} onOffStatus : ${onOff} infinityOn_Toggle : ${assosciate_devices[selectedDevice]?.infinityOn_Toggle}`,
+// 	);
 
-	deviceLoadingControl(
-		assosciate_devices[selectedDevice]?.serial_no,
-		true,
-		8000,
-		"assosciate_devices",
-		getLatestState,
-		setAllDevices,
-	);
+// 	deviceLoadingControl(
+// 		assosciate_devices[selectedDevice]?.serial_no,
+// 		true,
+// 		8000,
+// 		"assosciate_devices",
+// 		getLatestState,
+// 		setAllDevices,
+// 	);
 
-	if (onOff == false) {
-		var t = await onoff_recommend(assosciate_devices[selectedDevice]?.serial_no);
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[18] + "2",
-			`Data : ${JSON.stringify(t)}`,
-		);
-		if (t.show == false) {
-			// onOff_function(
-			// 	assosciate_devices[selectedDevice]?.infinityOn_Toggle == true
-			// 		? 0
-			// 		: assosciate_devices[selectedDevice]?.heating_dur_usg_limit,
-			// 	assosciate_devices,
-			// 	selectedDevice,
-			// ); // i passed extra two parameter assosciate devices and selecteddevice
-		} else if (t.show == true) {
-			setr_time(t.time);
-			setView(true);
-		}
-	} else if (onOff == true) {
-		// onOff_function(0, assosciate_devices, selectedDevice); //// i passed extra two parameter assosciate devices and selecteddevice
-	}
-};
+// 	if (onOff == false) {
+// 		var t = await onoff_recommend(assosciate_devices[selectedDevice]?.serial_no);
+// 		saveConsole(
+// 			LOG_TYPE[0],
+// 			CONSOLE_MODE[6],
+// 			MODULE_NUMBER[18] + "2",
+// 			`Data : ${JSON.stringify(t)}`,
+// 		);
+// 		if (t.show == false) {
+// 			// onOff_function(
+// 			// 	assosciate_devices[selectedDevice]?.infinityOn_Toggle == true
+// 			// 		? 0
+// 			// 		: assosciate_devices[selectedDevice]?.heating_dur_usg_limit,
+// 			// 	assosciate_devices,
+// 			// 	selectedDevice,
+// 			// ); // i passed extra two parameter assosciate devices and selecteddevice
+// 		} else if (t.show == true) {
+// 			setr_time(t.time);
+// 			setView(true);
+// 		}
+// 	} else if (onOff == true) {
+// 		// onOff_function(0, assosciate_devices, selectedDevice); //// i passed extra two parameter assosciate devices and selecteddevice
+// 	}
+// };
 
 /**
  * @description Sends an on/off command to a device for a specified heating duration.
@@ -3856,14 +3855,14 @@ const localsetConnectionFunc2 = async (eventData) => {
 						);
 						if (data.data) {
 							socketioEmit_Events(data?.serial_no, "9");
-							device_connection_table(
-								{
-									conn_sts_time: Math.round(new Date().getTime() / 1000),
-									con_status: data.data,
-									serial_no: data?.serial_no,
-								},
-								assosciate_devices,
-							);
+							// device_connection_table(
+							// 	{
+							// 		conn_sts_time: Math.round(new Date().getTime() / 1000),
+							// 		con_status: data.data,
+							// 		serial_no: data?.serial_no,
+							// 	},
+							// 	assosciate_devices,
+							// );
 						} else {
 							let prevData = store.getState().deviceStatus_state.periodic_data;
 							const serial_exists = Object.keys(prevData).includes(data.serial_no);
@@ -3901,18 +3900,18 @@ const localsetConnectionFunc2 = async (eventData) => {
 							//  reset_periodic_electrical_data1(data?.serial_no, getLatestState, setAllDevices);
 							await socketio_room_Join([data?.serial_no]);
 							ota_connectionLostUpdate();
-							device_app_disconnect({
-								serial_no: data?.serial_no,
-								timeStamp: Math.round(new Date().getTime() / 1000),
-							});
-							device_connection_table(
-								{
-									conn_sts_time: Math.round(new Date().getTime() / 1000),
-									con_status: data.data,
-									serial_no: data?.serial_no,
-								},
-								assosciate_devices,
-							);
+							// device_app_disconnect({
+							// 	serial_no: data?.serial_no,
+							// 	timeStamp: Math.round(new Date().getTime() / 1000),
+							// });
+							// device_connection_table(
+							// 	{
+							// 		conn_sts_time: Math.round(new Date().getTime() / 1000),
+							// 		con_status: data.data,
+							// 		serial_no: data?.serial_no,
+							// 	},
+							// 	assosciate_devices,
+							// );
 						}
 						saveConsole(
 							infoLog,
@@ -4040,64 +4039,64 @@ const backgroundAction1 = async (appState, nextAppState) => {
 	saveConsole("AppState", appState.current);
 };
 
-const setON1_VA = async (
-	getLatestState,
-	setAllDevices,
-	getLatestSelectedDevice,
-	setr_time,
-	serial_no,
-	action,
-) => {
-	try {
-		let assosciate_devices =
-			PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
-		let selectedDevice = findIndexConfig(assosciate_devices, serial_no);
-		let onOff = store.getState().deviceStatus_state.onOffState[serial_no] ?? false;
-		Siri_Shortcuts.stopTimerVA(assosciate_devices[selectedDevice]?.serial_no);
-		if (onOff == action) return;
+// const setON1_VA = async (
+// 	getLatestState,
+// 	setAllDevices,
+// 	getLatestSelectedDevice,
+// 	setr_time,
+// 	serial_no,
+// 	action,
+// ) => {
+// 	try {
+// 		let assosciate_devices =
+// 			PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+// 		let selectedDevice = findIndexConfig(assosciate_devices, serial_no);
+// 		let onOff = store.getState().deviceStatus_state.onOffState[serial_no] ?? false;
+// 		Siri_Shortcuts.stopTimerVA(assosciate_devices[selectedDevice]?.serial_no);
+// 		if (onOff == action) return;
 
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[18] + "1",
-			`heating_dur_usg_limit : ${assosciate_devices[selectedDevice]?.heating_dur_usg_limit} onOffStatus : ${onOff} infinityOn_Toggle : ${assosciate_devices[selectedDevice]?.infinityOn_Toggle}`,
-		);
+// 		saveConsole(
+// 			LOG_TYPE[0],
+// 			CONSOLE_MODE[6],
+// 			MODULE_NUMBER[18] + "1",
+// 			`heating_dur_usg_limit : ${assosciate_devices[selectedDevice]?.heating_dur_usg_limit} onOffStatus : ${onOff} infinityOn_Toggle : ${assosciate_devices[selectedDevice]?.infinityOn_Toggle}`,
+// 		);
 
-		deviceLoadingControl(
-			assosciate_devices[selectedDevice]?.serial_no,
-			true,
-			8000,
-			"assosciate_devices",
-			getLatestState,
-			setAllDevices,
-		);
+// 		deviceLoadingControl(
+// 			assosciate_devices[selectedDevice]?.serial_no,
+// 			true,
+// 			8000,
+// 			"assosciate_devices",
+// 			getLatestState,
+// 			setAllDevices,
+// 		);
 
-		if (onOff == false) {
-			var t = await onoff_recommend(assosciate_devices[selectedDevice]?.serial_no);
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[18] + "2",
-				`Data : ${JSON.stringify(t)}`,
-			);
-			if (t.show == false) {
-				onOff_function_VA(
-					assosciate_devices[selectedDevice]?.infinityOn_Toggle == true
-						? 0
-						: assosciate_devices[selectedDevice]?.heating_dur_usg_limit,
-					assosciate_devices,
-					selectedDevice,
-					action,
-				); // i passed extra two parameter assosciate devices and selecteddevice
-			} else if (t.show == true) {
-				setr_time(t.time);
-				setView(true);
-			}
-		} else if (onOff == true) {
-			onOff_function_VA(0, assosciate_devices, selectedDevice, action); //// i passed extra two parameter assosciate devices and selecteddevice
-		}
-	} catch (err) {}
-};
+// 		if (onOff == false) {
+// 			var t = await onoff_recommend(assosciate_devices[selectedDevice]?.serial_no);
+// 			saveConsole(
+// 				LOG_TYPE[0],
+// 				CONSOLE_MODE[6],
+// 				MODULE_NUMBER[18] + "2",
+// 				`Data : ${JSON.stringify(t)}`,
+// 			);
+// 			if (t.show == false) {
+// 				onOff_function_VA(
+// 					assosciate_devices[selectedDevice]?.infinityOn_Toggle == true
+// 						? 0
+// 						: assosciate_devices[selectedDevice]?.heating_dur_usg_limit,
+// 					assosciate_devices,
+// 					selectedDevice,
+// 					action,
+// 				); // i passed extra two parameter assosciate devices and selecteddevice
+// 			} else if (t.show == true) {
+// 				setr_time(t.time);
+// 				setView(true);
+// 			}
+// 		} else if (onOff == true) {
+// 			onOff_function_VA(0, assosciate_devices, selectedDevice, action); //// i passed extra two parameter assosciate devices and selecteddevice
+// 		}
+// 	} catch (err) {}
+// };
 
 /**
  * @description Sends an on/off command to a device for a specified heating duration.
@@ -4292,57 +4291,57 @@ const switchDetailsApiFunc = async (receiveddata) => {
 	}
 };
 
-const setONPanel = async (switchId, onoffValue, index) => {
-	let assosciate_devices = await getAllDeviceList();
-	let selectedDevice = index;
+// const setONPanel = async (switchId, onoffValue, index) => {
+// 	let assosciate_devices = await getAllDeviceList();
+// 	let selectedDevice = index;
 
-	await deviceLoadingControl_Panel(
-		assosciate_devices[selectedDevice]?.serial_no,
-		true,
-		8000,
-		"Switch ON assosciate_devices",
-		switchId,
-	);
-	let relaySettings =
-		store.getState().settings_state?.settings_data[
-			assosciate_devices[selectedDevice]?.serial_no
-		]?.[switchId];
-	let current_level = relaySettings ? relaySettings?.current_level : DEFAULT_LIGHT_DIMMER;
+// 	await deviceLoadingControl_Panel(
+// 		assosciate_devices[selectedDevice]?.serial_no,
+// 		true,
+// 		8000,
+// 		"Switch ON assosciate_devices",
+// 		switchId,
+// 	);
+// 	let relaySettings =
+// 		store.getState().settings_state?.settings_data[
+// 			assosciate_devices[selectedDevice]?.serial_no
+// 		]?.[switchId];
+// 	let current_level = relaySettings ? relaySettings?.current_level : DEFAULT_LIGHT_DIMMER;
 
-	let percent_type = relaySettings ? (relaySettings?.switch_type == LIGHT_DIMMER ? 0 : 1) : 0;
+// 	let percent_type = relaySettings ? (relaySettings?.switch_type == LIGHT_DIMMER ? 0 : 1) : 0;
 
-	if (onoffValue == true) {
-		var t = await onoff_recommend(assosciate_devices[selectedDevice]?.serial_no);
+// 	if (onoffValue == true) {
+// 		var t = await onoff_recommend(assosciate_devices[selectedDevice]?.serial_no);
 
-		if (t.show == false) {
-			let infinityOn_Toggle = false;
-			let heating_dur_usg_limit = 0;
+// 		if (t.show == false) {
+// 			let infinityOn_Toggle = false;
+// 			let heating_dur_usg_limit = 0;
 
-			infinityOn_Toggle = relaySettings ? relaySettings?.set_timer || false : false;
-			heating_dur_usg_limit = relaySettings ? relaySettings?.timer_dur || 0 : 0;
+// 			infinityOn_Toggle = relaySettings ? relaySettings?.set_timer || false : false;
+// 			heating_dur_usg_limit = relaySettings ? relaySettings?.timer_dur || 0 : 0;
 
-			onOff_Function1(
-				infinityOn_Toggle == true ? heating_dur_usg_limit : 0,
-				assosciate_devices,
-				selectedDevice,
-				switchId,
-				onoffValue,
-				current_level,
-				percent_type,
-			); // i passed extra two parameter assosciate devices and selecteddevice
-		}
-	} else if (onoffValue == false) {
-		onOff_Function1(
-			0,
-			assosciate_devices,
-			selectedDevice,
-			switchId,
-			onoffValue,
-			current_level,
-			percent_type,
-		); //// i passed extra two parameter assosciate devices and selecteddevice
-	}
-};
+// 			onOff_Function1(
+// 				infinityOn_Toggle == true ? heating_dur_usg_limit : 0,
+// 				assosciate_devices,
+// 				selectedDevice,
+// 				switchId,
+// 				onoffValue,
+// 				current_level,
+// 				percent_type,
+// 			); // i passed extra two parameter assosciate devices and selecteddevice
+// 		}
+// 	} else if (onoffValue == false) {
+// 		onOff_Function1(
+// 			0,
+// 			assosciate_devices,
+// 			selectedDevice,
+// 			switchId,
+// 			onoffValue,
+// 			current_level,
+// 			percent_type,
+// 		); //// i passed extra two parameter assosciate devices and selecteddevice
+// 	}
+// };
 
 const deviceLoadingControl_Panel = async (
 	serial_no,
@@ -4859,17 +4858,17 @@ export {
 	CheckFirmwareUpdateStatus,
 	setOtaStateFunc1,
 	dynamic_cert_sts_handler1,
-	pageRedirection1,
+	// pageRedirection1,
 	OTA_handler,
 	findFirmwareUpdateIndex,
 	//  closeApplication,
 	recomm_cancel1,
-	recomm_apply1,
+	// recomm_apply1,
 	testcaseNum1,
 	Energy_Saving_Update_Func1,
-	navigateTo1,
+	// navigateTo1,
 	reset_periodic_electrical_data1,
-	setON1,
+	// setON1,
 	localsetConnectionFunc1,
 	binVersionUpdateAfterOTAUpdate1,
 	// remove_device_func1,
@@ -4888,19 +4887,19 @@ export {
 	goBack1,
 	App_ID_Full_Status_Check1,
 	setconnectionFunc1,
-	instantonoffstatusFunc1,
+	// instantonoffstatusFunc1,
 	energy_drive_config_update1,
-	getUrlAsync,
+	// getUrlAsync,
 	closeApplication,
 	localNetworkPermission,
 	// logout1,
 	backgroundAction1,
-	setON1_VA,
+	// setON1_VA,
 	onOff_function_VA,
 	PanelInfoUpdate,
 	periodic_data_update_ProuctType_five,
 	reset_periodic_electrical_data1_ProductType_five,
-	setONPanel,
+	// setONPanel,
 	instantonoffstatusFunc2,
 	deviceLoadingControl_Panel,
 	remove_device_func_panel,

@@ -4,7 +4,7 @@ import UsersCards from "./UsersCards";
 // import EnergySavingCard from "./EnergySavingCard";
 import { useSelector } from "react-redux";
 import { hpFromPx, useResponsive } from "../config/responsiveConvert";
-import { electrical_periodic_Data_Sync } from "../Application_Configuration_Modules/AI_Analytics/Compute_analytics";
+// import { electrical_periodic_Data_Sync } from "../Application_Configuration_Modules/AI_Analytics/Compute_analytics";
 import { elementProps } from "@packages/shared";
 const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
 

@@ -309,128 +309,128 @@ const sendFactoryResetData = async (
 	}
 };
 
-const deviceFactoryResetAPI = (serial_no) => {
-	let payload = {
-		serial_no: serial_no,
-	};
-	updateDeviceBasedOnIdAPI(payload, MODULE_NUMBER[8] + "42")
-		.then((response) => {
-			if (response) {
-				if (response?.status == "success") {
-				} else {
-				}
-			} else {
-				api_buffer_storage({ data: payload, id: 8 });
-			}
-		})
-		.catch(async (err) => {
-			api_buffer_storage({ data: payload, id: 8 });
-		});
-};
+// const deviceFactoryResetAPI = (serial_no) => {
+// 	let payload = {
+// 		serial_no: serial_no,
+// 	};
+// 	updateDeviceBasedOnIdAPI(payload, MODULE_NUMBER[8] + "42")
+// 		.then((response) => {
+// 			if (response) {
+// 				if (response?.status == "success") {
+// 				} else {
+// 				}
+// 			} else {
+// 				api_buffer_storage({ data: payload, id: 8 });
+// 			}
+// 		})
+// 		.catch(async (err) => {
+// 			api_buffer_storage({ data: payload, id: 8 });
+// 		});
+// };
 
-const remove_schedule = async (serial_no) => {
-	return new Promise(async (resolve, reject) => {
-		try {
-			var scheduleconfig = await getAsyncStorage("ScheduleConfig", MODULE_NUMBER[8] + "24");
-			scheduleconfig = scheduleconfig ? scheduleconfig : {};
+// const remove_schedule = async (serial_no) => {
+// 	return new Promise(async (resolve, reject) => {
+// 		try {
+// 			var scheduleconfig = await getAsyncStorage("ScheduleConfig", MODULE_NUMBER[8] + "24");
+// 			scheduleconfig = scheduleconfig ? scheduleconfig : {};
 
-			if (scheduleconfig && scheduleconfig[serial_no]) {
-				scheduleconfig[serial_no] = [];
+// 			if (scheduleconfig && scheduleconfig[serial_no]) {
+// 				scheduleconfig[serial_no] = [];
 
-				await setAsyncStorage(
-					["ScheduleConfig"],
-					[scheduleconfig],
-					"remove_schedule ",
-					MODULE_NUMBER[8] + "30",
-				);
-			}
-			resolve(true);
-		} catch (e) {
-			7;
-			reject(false);
-		}
-	});
-};
+// 				await setAsyncStorage(
+// 					["ScheduleConfig"],
+// 					[scheduleconfig],
+// 					"remove_schedule ",
+// 					MODULE_NUMBER[8] + "30",
+// 				);
+// 			}
+// 			resolve(true);
+// 		} catch (e) {
+// 			7;
+// 			reject(false);
+// 		}
+// 	});
+// };
 
-const remove_geyzerdata = async (serial_no) => {
-	return new Promise(async (resolve, reject) => {
-		try {
-			var geyzerSocketTemp = await Geyser_data_availability(0);
-			var periodic_data = await getAsyncStorage(
-				"periodic_Compute_storage",
-				MODULE_NUMBER[8] + "25",
-			);
-			periodic_data = periodic_data ? periodic_data : {};
-			var temperature_data = await getAsyncStorage(
-				"temperature_Compute_storage",
-				MODULE_NUMBER[8] + "26",
-			);
-			temperature_data = temperature_data ? temperature_data : {};
-			var Device_data = await getAsyncStorage(
-				"Device_Info_Compute_storage",
-				MODULE_NUMBER[8] + "27",
-			);
-			Device_data = Device_data ? Device_data : {};
-			var Device_Disconnect = await getAsyncStorage(
-				"Device_app_disconnect_Compute_storage",
-				MODULE_NUMBER[8] + "28",
-			);
-			Device_Disconnect = Device_Disconnect ? Device_Disconnect : {};
+// const remove_geyzerdata = async (serial_no) => {
+// 	return new Promise(async (resolve, reject) => {
+// 		try {
+// 			var geyzerSocketTemp = await Geyser_data_availability(0);
+// 			var periodic_data = await getAsyncStorage(
+// 				"periodic_Compute_storage",
+// 				MODULE_NUMBER[8] + "25",
+// 			);
+// 			periodic_data = periodic_data ? periodic_data : {};
+// 			var temperature_data = await getAsyncStorage(
+// 				"temperature_Compute_storage",
+// 				MODULE_NUMBER[8] + "26",
+// 			);
+// 			temperature_data = temperature_data ? temperature_data : {};
+// 			var Device_data = await getAsyncStorage(
+// 				"Device_Info_Compute_storage",
+// 				MODULE_NUMBER[8] + "27",
+// 			);
+// 			Device_data = Device_data ? Device_data : {};
+// 			var Device_Disconnect = await getAsyncStorage(
+// 				"Device_app_disconnect_Compute_storage",
+// 				MODULE_NUMBER[8] + "28",
+// 			);
+// 			Device_Disconnect = Device_Disconnect ? Device_Disconnect : {};
 
-			if (periodic_data && periodic_data[serial_no]) {
-				delete periodic_data[serial_no];
-				await setAsyncStorage(
-					["periodic_Compute_storage"],
-					[periodic_data],
-					"periodic_data " + Js,
-					MODULE_NUMBER[8] + "31",
-				);
-			}
-			if (temperature_data && temperature_data[serial_no]) {
-				delete temperature_data[serial_no];
-				await setAsyncStorage(
-					["temperature_Compute_storage"],
-					[temperature_data],
-					"temperature_data " + Js,
-					MODULE_NUMBER[8] + "32",
-				);
-			}
-			if (Device_data && Device_data[serial_no]) {
-				delete Device_data[serial_no];
-				await setAsyncStorage(
-					["Device_Info_Compute_storage"],
-					[Device_data],
-					"Device_data " + Js,
-					MODULE_NUMBER[8] + "33",
-				);
-			}
-			if (Device_Disconnect && Device_Disconnect[serial_no]) {
-				delete Device_Disconnect[serial_no];
-				await setAsyncStorage(
-					["Device_app_disconnect_Compute_storage"],
-					[Device_Disconnect],
-					"Device_Disconnect " + Js,
-					MODULE_NUMBER[8] + "34",
-				);
-			}
+// 			if (periodic_data && periodic_data[serial_no]) {
+// 				delete periodic_data[serial_no];
+// 				await setAsyncStorage(
+// 					["periodic_Compute_storage"],
+// 					[periodic_data],
+// 					"periodic_data " + Js,
+// 					MODULE_NUMBER[8] + "31",
+// 				);
+// 			}
+// 			if (temperature_data && temperature_data[serial_no]) {
+// 				delete temperature_data[serial_no];
+// 				await setAsyncStorage(
+// 					["temperature_Compute_storage"],
+// 					[temperature_data],
+// 					"temperature_data " + Js,
+// 					MODULE_NUMBER[8] + "32",
+// 				);
+// 			}
+// 			if (Device_data && Device_data[serial_no]) {
+// 				delete Device_data[serial_no];
+// 				await setAsyncStorage(
+// 					["Device_Info_Compute_storage"],
+// 					[Device_data],
+// 					"Device_data " + Js,
+// 					MODULE_NUMBER[8] + "33",
+// 				);
+// 			}
+// 			if (Device_Disconnect && Device_Disconnect[serial_no]) {
+// 				delete Device_Disconnect[serial_no];
+// 				await setAsyncStorage(
+// 					["Device_app_disconnect_Compute_storage"],
+// 					[Device_Disconnect],
+// 					"Device_Disconnect " + Js,
+// 					MODULE_NUMBER[8] + "34",
+// 				);
+// 			}
 
-			if (geyzerSocketTemp && geyzerSocketTemp[serial_no]) {
-				delete geyzerSocketTemp[serial_no];
-				await setAsyncStorage(
-					["GeyzerSocketData"],
-					[geyzerSocketTemp],
-					"remove_geyzerdata " + Js,
-					MODULE_NUMBER[8] + "35",
-				);
-				setGeyserSocketTemp(geyzerSocketTemp);
-			}
+// 			if (geyzerSocketTemp && geyzerSocketTemp[serial_no]) {
+// 				delete geyzerSocketTemp[serial_no];
+// 				await setAsyncStorage(
+// 					["GeyzerSocketData"],
+// 					[geyzerSocketTemp],
+// 					"remove_geyzerdata " + Js,
+// 					MODULE_NUMBER[8] + "35",
+// 				);
+// 				setGeyserSocketTemp(geyzerSocketTemp);
+// 			}
 
-			resolve(true);
-		} catch (e) {
-			reject(false);
-		}
-	});
-};
+// 			resolve(true);
+// 		} catch (e) {
+// 			reject(false);
+// 		}
+// 	});
+// };
 
 const settings_API_update_func1 = async (updateValue) => {
 	device_details_update_api(updateValue, MODULE_NUMBER[8] + "6")

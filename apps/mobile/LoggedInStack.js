@@ -5,7 +5,7 @@ import { Easing, Text } from "react-native";
 // import Devices from "./screens/devices";
 // import Home from "./screens/home";
 // import Maintenance from "./components/Maintenance";
-import Settings from "./components/Settings";
+// import Settings from "./components/Settings";
 import AddDevice from "./components/AddDevice";
 // import AddNewDevice from "./screens/addNewDevice";
 import AddNewDevice from "./Application_Configuration_Modules/Pairing_Communication_Module/Pairing_Module/pairing_Screen";
@@ -13,7 +13,7 @@ import AddNewDevice from "./Application_Configuration_Modules/Pairing_Communicat
 // import Analytics from "./Application_Configuration_Modules/Analytics_Application_Config/Analytics_screens/Analytics";
 import Pairing from "./Application_Configuration_Modules/commonScreen/Pairing";
 // import TokenEntry from "./components/TokenEntry";
-import ShareDevice from "./Application_Configuration_Modules/commonScreen/shareDevice";
+// import ShareDevice from "./Application_Configuration_Modules/commonScreen/shareDevice";
 import Scheduler from "./Application_Configuration_Modules/Scheduler_Module/Scheduler";
 import UsageLimit from "./components/settings/UsageLimit";
 import { Stack } from "./App";
@@ -323,7 +323,7 @@ export function LoggedInStack() {
 			<Stack.Screen name="UnlinkedDevice" component={Unlinked_Device} />
 			<Stack.Screen name="EditDevice" component={EditDevice} />
 			<Stack.Screen name="Pairing" component={Pairing} />
-			<Stack.Screen name="ShareDevice" component={ShareDevice} />
+			{/* <Stack.Screen name="ShareDevice" component={ShareDevice} /> */}
 			<Stack.Screen name="QRScanner" component={QRScanner_Screen} />
 			<Stack.Screen name="CostSavings" component={CostSavings} />
 			<Stack.Screen name="DeviceMonitoring" component={DeviceMonitoringScreen} />

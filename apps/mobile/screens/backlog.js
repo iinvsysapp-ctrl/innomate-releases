@@ -1,5 +1,3 @@
-Home.js;
-
 //  const [energySaved, setEnergySaved] = useState(0);
 // const [energyWasted, setEnergyWasted] = useState(0);
 
@@ -44,57 +42,57 @@ Home.js;
 //   return swf_version_compare_value;
 // };
 
-const Temperature_sensor_Connect_status = async (data) => {
-  saveConsole("temperature sensor connected status message data ====>", data);
-  let All_Devices = await getAllDeviceList();
-  saveConsole("getting data from the all pojo data ======>", All_Devices);
-  if ("temp_connect_status" in data) {
-    await temp_connect_status({
-      serial_no: data.serial_no,
-      temp_connect_status: data.temp_connect_status,
-    });
-    if (All_Devices && All_Devices?.length) {
-      let index = All_Devices.findIndex((device) => device.serial_no == data.serial_no);
-      saveConsole("Temperature sensor data before update", data.temp_connect_status, data);
-      All_Devices[index].temp_connect_status = data.temp_connect_status;
-      var localData = { temp_connect_status: data.temp_connect_status };
-      if (data.temp_connect_status) {
-        localData.temp = "";
-        All_Devices[index].temp = "";
-      }
-      setAllDevices(All_Devices);
-      await deviceStateUpdate(All_Devices, localData, All_Devices[index]?.serial_no);
-    }
-  } else {
-    saveConsole("Current device data not coming on current device status", data);
-  }
-};
+// const Temperature_sensor_Connect_status = async (data) => {
+//   saveConsole("temperature sensor connected status message data ====>", data);
+//   let All_Devices = await getAllDeviceList();
+//   saveConsole("getting data from the all pojo data ======>", All_Devices);
+//   if ("temp_connect_status" in data) {
+//     await temp_connect_status({
+//       serial_no: data.serial_no,
+//       temp_connect_status: data.temp_connect_status,
+//     });
+//     if (All_Devices && All_Devices?.length) {
+//       let index = All_Devices.findIndex((device) => device.serial_no == data.serial_no);
+//       saveConsole("Temperature sensor data before update", data.temp_connect_status, data);
+//       All_Devices[index].temp_connect_status = data.temp_connect_status;
+//       var localData = { temp_connect_status: data.temp_connect_status };
+//       if (data.temp_connect_status) {
+//         localData.temp = "";
+//         All_Devices[index].temp = "";
+//       }
+//       setAllDevices(All_Devices);
+//       await deviceStateUpdate(All_Devices, localData, All_Devices[index]?.serial_no);
+//     }
+//   } else {
+//     saveConsole("Current device data not coming on current device status", data);
+//   }
+// };
 
-const onload = (loadTime) => {
-  setTimeout(() => {
-    if (loading) {
-      //  <Toast message="Device Added Successfully" type="error" />
-      // toastShowWithGravityAndOffset("Couldn't Connect To Device",ToastAndroid.SHORT,ToastAndroid.BOTTOM,0,250)
-    }
-    setLoading(false);
-  }, loadTime);
-};
+// const onload = (loadTime) => {
+// 	setTimeout(() => {
+// 		if (loading) {
+// 			//  <Toast message="Device Added Successfully" type="error" />
+// 			// toastShowWithGravityAndOffset("Couldn't Connect To Device",ToastAndroid.SHORT,ToastAndroid.BOTTOM,0,250)
+// 		}
+// 		setLoading(false);
+// 	}, loadTime);
+// };
 
-const wattCalculation = (value) => {
-  // saveConsole("Function Name wattCalculation", value);
-  var value1;
-  if (value >= 1000) {
-    value1 = value / 1000;
-    if (value1 >= 1000) {
-      value1 = value1 / 1000;
-      return value1.toFixed(1) + "" + "M";
-    } else {
-      return value1.toFixed(1) + "" + "K";
-    }
-  } else {
-    return value;
-  }
-};
+// const wattCalculation = (value) => {
+// 	// saveConsole("Function Name wattCalculation", value);
+// 	var value1;
+// 	if (value >= 1000) {
+// 		value1 = value / 1000;
+// 		if (value1 >= 1000) {
+// 			value1 = value1 / 1000;
+// 			return value1.toFixed(1) + "" + "M";
+// 		} else {
+// 			return value1.toFixed(1) + "" + "K";
+// 		}
+// 	} else {
+// 		return value;
+// 	}
+// };
 
 // update_AddRouter_messages(All_Devices[ind]?.serial_no, All_Devices);
 // let frame = await serverProvisioning()
@@ -1516,7 +1514,7 @@ const wattCalculation = (value) => {
 //Muthu Header Code
 
 {
-  /* <PressableEx onPress={() => props.OptionsEnable(true)}>
+	/* <PressableEx onPress={() => props.OptionsEnable(true)}>
         <Ionicons {...elementProps("Options_Icon")} name="menu" size={30} color="#fff" />
        </PressableEx> */
 }
@@ -3046,7 +3044,7 @@ import { elementProps } from "@packages/shared";
 //! Close App popup is not required now
 
 {
-  /* {closeApp &&
+	/* {closeApp &&
 				DialogService.show({
 					model: 3,
 					title: LocalStrings.exitSmaZer,

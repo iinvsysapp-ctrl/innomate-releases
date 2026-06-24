@@ -52,6 +52,7 @@ import {
 	saveConsole,
 	queryMetricsData,
 	socketioEmit_Events,
+	setONPanel,
 } from "@packages/shared";
 import {
 	binVersionNewAllUpdate,
@@ -59,7 +60,6 @@ import {
 	dynamic_cert_sts_handler1,
 	Energy_Saving_Update_Func1,
 	remove_device_func_panel,
-	setONPanel,
 	user_control_params_update1,
 } from "../../Application_Configuration_Modules/Utility_Layer/home_helper";
 import { findIndexConfig } from "../../Application_Configuration_Modules/Logic_Layer/logicMethod";
@@ -406,8 +406,8 @@ const Switches_Screen = (props) => {
 		return unsubscribe;
 	}, [navigation, backHandler]);
 
-	const OnOffControl = (toggle, switch_id, panelIndex) => {
-		setONPanel(switch_id, toggle, panelIndex);
+	const OnOffControl = (toggle, switch_id) => {
+		setONPanel(switch_id, toggle, listOfSwitch[devIndex]);
 	};
 
 	const router_credentials_update = (communicationStatusData) => {

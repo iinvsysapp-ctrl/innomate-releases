@@ -17,7 +17,6 @@ import {
 } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
-import { AuthContext } from "../../../Store/context";
 import { sendMessage } from "../../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import {
 	auto_OnOff_Temperature,
@@ -342,8 +341,7 @@ const SettingConfiguration = () => {
 	const pendingSettings = useSelector((state) => state.ui_state.pendingSetting);
 
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
-	const { loginState } = React.useContext(AuthContext);
-	const { associative_devices } = loginState;
+	const associative_devices = getAllDeviceList() || [];
 
 	const { voltageType, serial_no, relay_id, access } = route.params;
 
@@ -1779,9 +1777,7 @@ const SettingConfiguration = () => {
 											style={[
 												styles.esIconCircle,
 												{
-													backgroundColor: isSelected
-														? theme.colors.primaryBrand
-														: theme.colors.card2,
+													backgroundColor: isSelected ? theme.colors.primaryBrand : theme.colors.card2,
 												},
 											]}
 										>

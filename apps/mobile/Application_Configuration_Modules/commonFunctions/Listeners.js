@@ -1,26 +1,58 @@
 import EventEmitter from "react-native-eventemitter";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+// import AsyncStorage from "@react-native-async-storage/async-storage";
+// import {
+// 	// geyser_session_store,
+// 	usage_session_store,
+// } from "../Analytics_Application_Config/Analtytics_Storage";
+// import { manitenance_evnt, notify_events } from "../../Appanalytics/notify";
+// import {
+// 	Device_ID_Sync_Check,
+// 	// Geyser_session_data_sync_with_server,
+// 	// Socket_session_data_sync_with_server,
+// 	Water_session_data_sync_with_server,
+// 	// decrease_rate,
+// 	// increase_rate,
+// 	// profile_device_analysis,
+// 	session_data_syncwith_server,
+// } from "../Analytics_Application_Config/usage_Analytics";
 import {
-	geyser_session_store,
-	usage_session_store,
-} from "../Analytics_Application_Config/Analtytics_Storage";
-import { manitenance_evnt, notify_events } from "../../Appanalytics/notify";
-import {
-	Device_ID_Sync_Check,
-	Geyser_session_data_sync_with_server,
-	Socket_session_data_sync_with_server,
-	Water_session_data_sync_with_server,
-	decrease_rate,
-	increase_rate,
-	profile_device_analysis,
-	session_data_syncwith_server,
-} from "../Analytics_Application_Config/usage_Analytics";
-import { saveConsole, getAllDeviceList, getGeyserTemp, setGeysertemp, getLoginState, getdatacount, getreceived_data, setreceived_data, setClearReceived_data, setdatacount, setoffline_info, getoffline_info, setlastSchedule_Synced, getlastSchedule_Synced, set_analytics_sync, getGeyserSocketTemp, getGeyserWaterTemp, setGeyserSocketTemp, setGeyserWaterTemp, getUserDetails, getFactoryDefault, getSerialNumbers, queryAlaram, time_sync_request, offline_msg_info_json, set_current_device_status, APP_CONFIG, storage, apiService, store , DialogService } from "@packages/shared";
+	saveConsole,
+	getAllDeviceList,
+	getGeyserTemp,
+	setGeysertemp,
+	getLoginState,
+	getdatacount,
+	getreceived_data,
+	setreceived_data,
+	setClearReceived_data,
+	setdatacount,
+	setoffline_info,
+	getoffline_info,
+	setlastSchedule_Synced,
+	getlastSchedule_Synced,
+	set_analytics_sync,
+	getGeyserSocketTemp,
+	getGeyserWaterTemp,
+	setGeyserSocketTemp,
+	setGeyserWaterTemp,
+	getUserDetails,
+	getFactoryDefault,
+	getSerialNumbers,
+	queryAlaram,
+	time_sync_request,
+	offline_msg_info_json,
+	set_current_device_status,
+	APP_CONFIG,
+	storage,
+	apiService,
+	store,
+	DialogService,
+} from "@packages/shared";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import { groupBy, mergeMap, throttle } from "@react-native-community/rxjs/operators";
 import { interval, Subject } from "@react-native-community/rxjs";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
-import { Geyser_data_availability } from "../Analytics_Application_Config/Analytics_Helper";
+// import { Geyser_data_availability } from "../Analytics_Application_Config/Analytics_Helper";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 import { PRODUCT_TYPE } from "../../constants";
 import { singleAlert } from "../screenComponents/All_toast";
@@ -61,8 +93,8 @@ const TimerFunc = (incoming_data, allDevices) => {
 	TimerId[incoming_data?.serial_no] = setTimeout(() => {
 		EventEmitter.emit("Analytic_Sync_Check", false, incoming_data?.serial_no);
 		set_analytics_sync(false, incoming_data?.serial_no);
-		Geyser_session_data_sync_with_server(allDevices);
-		Socket_session_data_sync_with_server(allDevices);
+		// Geyser_session_data_sync_with_server(allDevices);
+		// Socket_session_data_sync_with_server(allDevices);
 	}, 1000);
 };
 export const geyzer_session = async (incoming_data) => {
@@ -86,9 +118,9 @@ export const geyzer_session = async (incoming_data) => {
 
 const session_data_storage_decider = async (over_all_data, allDevices) => {
 	if (over_all_data.msg_id == 24) {
-		await geyser_session_store(over_all_data);
+		// await geyser_session_store(over_all_data);
 	} else {
-		await usage_session_store(over_all_data);
+		// await usage_session_store(over_all_data);
 	}
 };
 
@@ -283,13 +315,13 @@ export const analytics = async (data) => {
 	saveConsole(" data recieved in alnalytics data procesing", data);
 	if (data.data.id == 0) {
 		data.data.serial_no = data.serialNo;
-		increase_rate(data.data);
+		// increase_rate(data.data);
 	} else if (data.data.id == 1) {
 		data.data.serial_no = data.serialNo;
-		decrease_rate(data.data);
+		// decrease_rate(data.data);
 	} else if (data.data.index == 2) {
 		data.data.serial_no = data.serialNo;
-		profile_device_analysis(data.data);
+		// profile_device_analysis(data.data);
 	}
 };
 
@@ -540,284 +572,284 @@ const socketSessionData = async (
 	return last_synced_time_stamp;
 };
 
-export const last_sync_timeStamp_cal = async (serialNo) => {
-	try {
-		let last_synced_time_stamp = 0;
-		let geyzerSocketTemp = {};
-		let geyzerWaterTemp = {};
+// export const last_sync_timeStamp_cal = async (serialNo) => {
+// 	try {
+// 		let last_synced_time_stamp = 0;
+// 		let geyzerSocketTemp = {};
+// 		let geyzerWaterTemp = {};
 
-		if (PRODUCT_TYPE == "1") {
-			geyzerSocketTemp = await getGeyserSocketTemp();
-			geyzerWaterTemp = await getGeyserWaterTemp();
-			if (geyzerSocketTemp == null) {
-				geyzerSocketTemp = await Geyser_data_availability(0);
-			}
-			if (geyzerWaterTemp == null) {
-				geyzerWaterTemp = await Geyser_data_availability(1);
-			}
-		} else if (PRODUCT_TYPE == "5") {
-			const associative_devices = await getAllDeviceList();
-			const device = associative_devices.find((item) => item.serial_no === serialNo);
-			const device_Id = device?.device_Id;
-			if (device_Id) {
-				// const user_Id = getUserDetails()?.user_id;
-				const user_Id = await storage.getItem(USERID);
-				let shareScreenInfo = store.getState().user_state.shareScreen;
-				let isSharedScreen = shareScreenInfo?.isSharedScreen;
-				let last_time_sync_data = isSharedScreen
-					? {
-							shared: true,
-							assignedFrom: shareScreenInfo?.user_id,
-							user_id: user_Id,
-					  }
-					: {
-							shared: false,
-							user_id: user_Id,
-					  };
-				// const payload = {
-				// 	method: "post",
-				// 	baseUrl: APP_CONFIG.BASEURL1,
-				// 	url: "latest_timestamp",
-				// 	data: last_time_sync_data,
-				// };
-				// let api_response = await apiService(payload);
-				let api_response = await getSerialNumbers(last_time_sync_data);
+// 		if (PRODUCT_TYPE == "1") {
+// 			geyzerSocketTemp = await getGeyserSocketTemp();
+// 			geyzerWaterTemp = await getGeyserWaterTemp();
+// 			if (geyzerSocketTemp == null) {
+// 				// geyzerSocketTemp = await Geyser_data_availability(0);
+// 			}
+// 			if (geyzerWaterTemp == null) {
+// 				// geyzerWaterTemp = await Geyser_data_availability(1);
+// 			}
+// 		} else if (PRODUCT_TYPE == "5") {
+// 			const associative_devices = await getAllDeviceList();
+// 			const device = associative_devices.find((item) => item.serial_no === serialNo);
+// 			const device_Id = device?.device_Id;
+// 			if (device_Id) {
+// 				// const user_Id = getUserDetails()?.user_id;
+// 				const user_Id = await storage.getItem(USERID);
+// 				let shareScreenInfo = store.getState().user_state.shareScreen;
+// 				let isSharedScreen = shareScreenInfo?.isSharedScreen;
+// 				let last_time_sync_data = isSharedScreen
+// 					? {
+// 							shared: true,
+// 							assignedFrom: shareScreenInfo?.user_id,
+// 							user_id: user_Id,
+// 					  }
+// 					: {
+// 							shared: false,
+// 							user_id: user_Id,
+// 					  };
+// 				// const payload = {
+// 				// 	method: "post",
+// 				// 	baseUrl: APP_CONFIG.BASEURL1,
+// 				// 	url: "latest_timestamp",
+// 				// 	data: last_time_sync_data,
+// 				// };
+// 				// let api_response = await apiService(payload);
+// 				let api_response = await getSerialNumbers(last_time_sync_data);
 
-				// if (api_response?.status === 200) {
-				let response = api_response?.latest || [];
+// 				// if (api_response?.status === 200) {
+// 				let response = api_response?.latest || [];
 
-				const responseDeviceIds = response.map((item) => item._id);
+// 				const responseDeviceIds = response.map((item) => item._id);
 
-				if (responseDeviceIds.includes(device_Id)) {
-					const matched = response.find((r) => r._id === device_Id);
+// 				if (responseDeviceIds.includes(device_Id)) {
+// 					const matched = response.find((r) => r._id === device_Id);
 
-					if (matched) {
-						saveConsole("last_synced_time_stamp", matched, "", "", "");
-						return matched?.latest_swt_on_time + matched?.latest_swt_on_off_dur;
-					}
-				}
-				// }
-			} else {
-				return 0;
-			}
-		} else {
-			geyzerSocketTemp = await getGeyserSocketTemp();
-			if (geyzerSocketTemp == null) {
-				geyzerSocketTemp = await Geyser_data_availability(0);
-			}
-		}
-		if (
-			(geyzerSocketTemp[serialNo] && geyzerSocketTemp[serialNo].length) ||
-			(geyzerWaterTemp[serialNo] && geyzerWaterTemp[serialNo].length)
-		) {
-			last_synced_time_stamp = await socketSessionData(
-				geyzerSocketTemp,
-				geyzerWaterTemp,
-				PRODUCT_TYPE == "1",
-				serialNo,
-			);
-		} else {
-			last_synced_time_stamp = 0;
-		}
-		saveConsole("last_synced_time_stamp", last_synced_time_stamp);
-		return last_synced_time_stamp;
-	} catch (e) {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[6] + "67",
-			`Error : Error in cumulating duration and energy used 4 : ${JSON.stringify(e)}`,
-		);
-	}
-};
-export const offline_index_sync_wait = async (data1) => {
-	try {
-		// remove unwanted loginState usage
-		const allDevices = await Promise.all(
-			// getLoginState(),
-			getAllDeviceList(),
-		);
-		var index = allDevices?.findIndex(function (element) {
-			return element.serial_no === data1.serialNo;
-		});
-		if (index != -1) {
-			var final_last_synced_time_stamp = await last_sync_timeStamp_cal(data1.serialNo);
-			saveConsole(
-				"final_last_synced_time_stamp======================>",
-				final_last_synced_time_stamp,
-			);
-			var { data, frame, trancact } = await offline_msg_info_json(
-				final_last_synced_time_stamp,
-				data1?.instantUpdate ? 1 : 0,
-			);
-			sendMessage(
-				frame,
-				allDevices[index].serial_no,
-				undefined,
-				undefined,
-				undefined,
-				26,
-				trancact,
-				data,
-			);
-		}
-	} catch (e) {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[6] + "66",
-			`Error : Error sending the last session time stamp :  ${JSON.stringify(e)}`,
-		);
-	}
-};
+// 					if (matched) {
+// 						saveConsole("last_synced_time_stamp", matched, "", "", "");
+// 						return matched?.latest_swt_on_time + matched?.latest_swt_on_off_dur;
+// 					}
+// 				}
+// 				// }
+// 			} else {
+// 				return 0;
+// 			}
+// 		} else {
+// 			geyzerSocketTemp = await getGeyserSocketTemp();
+// 			if (geyzerSocketTemp == null) {
+// 				// geyzerSocketTemp = await Geyser_data_availability(0);
+// 			}
+// 		}
+// 		if (
+// 			(geyzerSocketTemp[serialNo] && geyzerSocketTemp[serialNo].length) ||
+// 			(geyzerWaterTemp[serialNo] && geyzerWaterTemp[serialNo].length)
+// 		) {
+// 			last_synced_time_stamp = await socketSessionData(
+// 				geyzerSocketTemp,
+// 				geyzerWaterTemp,
+// 				PRODUCT_TYPE == "1",
+// 				serialNo,
+// 			);
+// 		} else {
+// 			last_synced_time_stamp = 0;
+// 		}
+// 		saveConsole("last_synced_time_stamp", last_synced_time_stamp);
+// 		return last_synced_time_stamp;
+// 	} catch (e) {
+// 		saveConsole(
+// 			LOG_TYPE[2],
+// 			CONSOLE_MODE[6],
+// 			MODULE_NUMBER[6] + "67",
+// 			`Error : Error in cumulating duration and energy used 4 : ${JSON.stringify(e)}`,
+// 		);
+// 	}
+// };
+// export const offline_index_sync_wait = async (data1) => {
+// 	try {
+// 		// remove unwanted loginState usage
+// 		const allDevices = await Promise.all(
+// 			// getLoginState(),
+// 			getAllDeviceList(),
+// 		);
+// 		var index = allDevices?.findIndex(function (element) {
+// 			return element.serial_no === data1.serialNo;
+// 		});
+// 		if (index != -1) {
+// 			var final_last_synced_time_stamp = await last_sync_timeStamp_cal(data1.serialNo);
+// 			saveConsole(
+// 				"final_last_synced_time_stamp======================>",
+// 				final_last_synced_time_stamp,
+// 			);
+// 			var { data, frame, trancact } = await offline_msg_info_json(
+// 				final_last_synced_time_stamp,
+// 				data1?.instantUpdate ? 1 : 0,
+// 			);
+// 			sendMessage(
+// 				frame,
+// 				allDevices[index].serial_no,
+// 				undefined,
+// 				undefined,
+// 				undefined,
+// 				26,
+// 				trancact,
+// 				data,
+// 			);
+// 		}
+// 	} catch (e) {
+// 		saveConsole(
+// 			LOG_TYPE[2],
+// 			CONSOLE_MODE[6],
+// 			MODULE_NUMBER[6] + "66",
+// 			`Error : Error sending the last session time stamp :  ${JSON.stringify(e)}`,
+// 		);
+// 	}
+// };
 
-export const offline_index_remove = async (serial_no) => {
-	//  saveConsole("offline index remove called while remove device", serial_no);
-	saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[19] + "78", `Data : ${serial_no}`);
+// export const offline_index_remove = async (serial_no) => {
+// 	//  saveConsole("offline index remove called while remove device", serial_no);
+// 	saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[19] + "78", `Data : ${serial_no}`);
 
-	try {
-		var geyzerSocketTemp = await Geyser_data_availability(0);
+// 	try {
+// 		var geyzerSocketTemp = await Geyser_data_availability(0);
 
-		var periodic_data = await getAsyncStorage(
-			"periodic_Compute_storage",
-			MODULE_NUMBER[19] + "89",
-		);
-		periodic_data = periodic_data ? periodic_data : {};
-		var temperature_data = await getAsyncStorage(
-			"temperature_Compute_storage",
-			MODULE_NUMBER[19] + "90",
-		);
-		temperature_data = temperature_data ? temperature_data : {};
-		var Device_data = await getAsyncStorage(
-			"Device_Info_Compute_storage",
-			MODULE_NUMBER[19] + "91",
-		);
-		Device_data = Device_data ? Device_data : {};
-		var Device_Disconnect = await getAsyncStorage(
-			"Device_app_disconnect_Compute_storage",
-			MODULE_NUMBER[19] + "92",
-		);
-		Device_Disconnect = Device_Disconnect ? Device_Disconnect : {};
-		if (periodic_data && periodic_data[serial_no]) {
-			delete periodic_data[serial_no];
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[19] + "79",
-				`Data : ${JSON.stringify(periodic_data)}`,
-			);
-			await setAsyncStorage(
-				["periodic_Compute_storage"],
-				[periodic_data],
-				"periodic_data " + Js,
-				MODULE_NUMBER[19] + "80",
-			);
-		}
-		if (temperature_data && temperature_data[serial_no]) {
-			delete temperature_data[serial_no];
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[19] + "81",
-				`Data : ${JSON.stringify(temperature_data)}`,
-			);
-			// setGeyserSocketTemp(geyzerSocketTemp);
-			await setAsyncStorage(
-				["temperature_Compute_storage"],
-				[temperature_data],
-				"temperature_data " + Js,
-				MODULE_NUMBER[19] + "82",
-			);
-		}
-		if (Device_data && Device_data[serial_no]) {
-			delete Device_data[serial_no];
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[19] + "83",
-				`Data : ${JSON.stringify(Device_data)}`,
-			);
-			// setGeyserSocketTemp(geyzerSocketTemp);
-			await setAsyncStorage(
-				["Device_Info_Compute_storage"],
-				[Device_data],
-				"Device_data " + Js,
-				MODULE_NUMBER[19] + "84",
-			);
-		}
-		if (Device_Disconnect && Device_Disconnect[serial_no]) {
-			delete Device_Disconnect[serial_no];
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[19] + "85",
-				`Data : ${JSON.stringify(Device_Disconnect)}`,
-			);
-			await setAsyncStorage(
-				["Device_app_disconnect_Compute_storage"],
-				[Device_Disconnect],
-				"Device_Disconnect " + Js,
-				MODULE_NUMBER[19] + "86",
-			);
-		}
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[6] + "58",
-			`Data : ${JSON.stringify(geyzerSocketTemp)}`,
-		);
-		if (geyzerSocketTemp) {
-			delete geyzerSocketTemp[serial_no];
-			//  saveConsole(" After entering into geyzerSocketTemp ====>", geyzerSocketTemp);
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[6] + "59",
-				`Data : ${JSON.stringify(geyzerSocketTemp)}`,
-			);
-			await setAsyncStorage(
-				["GeyzerSocketData"],
-				[geyzerSocketTemp],
-				"offline_index_remove " + Js,
-				MODULE_NUMBER[6] + "60",
-			);
-			await setGeyserSocketTemp(geyzerSocketTemp);
-		}
+// 		var periodic_data = await getAsyncStorage(
+// 			"periodic_Compute_storage",
+// 			MODULE_NUMBER[19] + "89",
+// 		);
+// 		periodic_data = periodic_data ? periodic_data : {};
+// 		var temperature_data = await getAsyncStorage(
+// 			"temperature_Compute_storage",
+// 			MODULE_NUMBER[19] + "90",
+// 		);
+// 		temperature_data = temperature_data ? temperature_data : {};
+// 		var Device_data = await getAsyncStorage(
+// 			"Device_Info_Compute_storage",
+// 			MODULE_NUMBER[19] + "91",
+// 		);
+// 		Device_data = Device_data ? Device_data : {};
+// 		var Device_Disconnect = await getAsyncStorage(
+// 			"Device_app_disconnect_Compute_storage",
+// 			MODULE_NUMBER[19] + "92",
+// 		);
+// 		Device_Disconnect = Device_Disconnect ? Device_Disconnect : {};
+// 		if (periodic_data && periodic_data[serial_no]) {
+// 			delete periodic_data[serial_no];
+// 			saveConsole(
+// 				LOG_TYPE[0],
+// 				CONSOLE_MODE[6],
+// 				MODULE_NUMBER[19] + "79",
+// 				`Data : ${JSON.stringify(periodic_data)}`,
+// 			);
+// 			await setAsyncStorage(
+// 				["periodic_Compute_storage"],
+// 				[periodic_data],
+// 				"periodic_data " + Js,
+// 				MODULE_NUMBER[19] + "80",
+// 			);
+// 		}
+// 		if (temperature_data && temperature_data[serial_no]) {
+// 			delete temperature_data[serial_no];
+// 			saveConsole(
+// 				LOG_TYPE[0],
+// 				CONSOLE_MODE[6],
+// 				MODULE_NUMBER[19] + "81",
+// 				`Data : ${JSON.stringify(temperature_data)}`,
+// 			);
+// 			// setGeyserSocketTemp(geyzerSocketTemp);
+// 			await setAsyncStorage(
+// 				["temperature_Compute_storage"],
+// 				[temperature_data],
+// 				"temperature_data " + Js,
+// 				MODULE_NUMBER[19] + "82",
+// 			);
+// 		}
+// 		if (Device_data && Device_data[serial_no]) {
+// 			delete Device_data[serial_no];
+// 			saveConsole(
+// 				LOG_TYPE[0],
+// 				CONSOLE_MODE[6],
+// 				MODULE_NUMBER[19] + "83",
+// 				`Data : ${JSON.stringify(Device_data)}`,
+// 			);
+// 			// setGeyserSocketTemp(geyzerSocketTemp);
+// 			await setAsyncStorage(
+// 				["Device_Info_Compute_storage"],
+// 				[Device_data],
+// 				"Device_data " + Js,
+// 				MODULE_NUMBER[19] + "84",
+// 			);
+// 		}
+// 		if (Device_Disconnect && Device_Disconnect[serial_no]) {
+// 			delete Device_Disconnect[serial_no];
+// 			saveConsole(
+// 				LOG_TYPE[0],
+// 				CONSOLE_MODE[6],
+// 				MODULE_NUMBER[19] + "85",
+// 				`Data : ${JSON.stringify(Device_Disconnect)}`,
+// 			);
+// 			await setAsyncStorage(
+// 				["Device_app_disconnect_Compute_storage"],
+// 				[Device_Disconnect],
+// 				"Device_Disconnect " + Js,
+// 				MODULE_NUMBER[19] + "86",
+// 			);
+// 		}
+// 		saveConsole(
+// 			LOG_TYPE[0],
+// 			CONSOLE_MODE[6],
+// 			MODULE_NUMBER[6] + "58",
+// 			`Data : ${JSON.stringify(geyzerSocketTemp)}`,
+// 		);
+// 		if (geyzerSocketTemp) {
+// 			delete geyzerSocketTemp[serial_no];
+// 			//  saveConsole(" After entering into geyzerSocketTemp ====>", geyzerSocketTemp);
+// 			saveConsole(
+// 				LOG_TYPE[0],
+// 				CONSOLE_MODE[6],
+// 				MODULE_NUMBER[6] + "59",
+// 				`Data : ${JSON.stringify(geyzerSocketTemp)}`,
+// 			);
+// 			await setAsyncStorage(
+// 				["GeyzerSocketData"],
+// 				[geyzerSocketTemp],
+// 				"offline_index_remove " + Js,
+// 				MODULE_NUMBER[6] + "60",
+// 			);
+// 			await setGeyserSocketTemp(geyzerSocketTemp);
+// 		}
 
-		if (PRODUCT_TYPE == 1) {
-			let geyzerWaterTemp = await Geyser_data_availability(1);
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[6] + "70",
-				`Data : Smazer Data Clearance ${JSON.stringify(geyzerWaterTemp)}`,
-			);
+// 		if (PRODUCT_TYPE == 1) {
+// 			let geyzerWaterTemp = await Geyser_data_availability(1);
+// 			saveConsole(
+// 				LOG_TYPE[0],
+// 				CONSOLE_MODE[6],
+// 				MODULE_NUMBER[6] + "70",
+// 				`Data : Smazer Data Clearance ${JSON.stringify(geyzerWaterTemp)}`,
+// 			);
 
-			if (geyzerWaterTemp) {
-				delete geyzerWaterTemp[serial_no];
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[6] + "71",
-					`Data : ${JSON.stringify(geyzerWaterTemp)}`,
-				);
-				await setAsyncStorage(
-					["GeyzerWaterData"],
-					[geyzerSocketTemp],
-					"offline_index_remove " + Js,
-					MODULE_NUMBER[6] + "72",
-				);
-				await setGeyserWaterTemp(geyzerSocketTemp);
-			}
-		}
-	} catch (error) {
-		saveConsole(LOG_TYPE[2], CONSOLE_MODE[6], MODULE_NUMBER[6] + "61", `Data :${error}`);
-		// saveConsole(
-		//  "listeners.js, offline_index_remove func ==>, index and geyser data not removed in local",
-		//  error
-		// );
-	}
-};
+// 			if (geyzerWaterTemp) {
+// 				delete geyzerWaterTemp[serial_no];
+// 				saveConsole(
+// 					LOG_TYPE[0],
+// 					CONSOLE_MODE[6],
+// 					MODULE_NUMBER[6] + "71",
+// 					`Data : ${JSON.stringify(geyzerWaterTemp)}`,
+// 				);
+// 				await setAsyncStorage(
+// 					["GeyzerWaterData"],
+// 					[geyzerSocketTemp],
+// 					"offline_index_remove " + Js,
+// 					MODULE_NUMBER[6] + "72",
+// 				);
+// 				await setGeyserWaterTemp(geyzerSocketTemp);
+// 			}
+// 		}
+// 	} catch (error) {
+// 		saveConsole(LOG_TYPE[2], CONSOLE_MODE[6], MODULE_NUMBER[6] + "61", `Data :${error}`);
+// 		// saveConsole(
+// 		//  "listeners.js, offline_index_remove func ==>, index and geyser data not removed in local",
+// 		//  error
+// 		// );
+// 	}
+// };
 
 // export const offline_index_remove = async device_id => {
 //   saveConsole('offline index remove called while remove device', device_id);

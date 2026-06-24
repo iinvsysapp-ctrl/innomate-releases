@@ -1,5 +1,5 @@
 import {
-	offline_index_remove,
+	// offline_index_remove,
 	removeNotificationData,
 	removeall_schedules,
 } from "../Application_Configuration_Modules/commonFunctions/Listeners";
@@ -95,7 +95,7 @@ export const removeDevice_clearalldata = async function (
 			);
 			remove_allbuffer(serial_no);
 			removeall_schedules(1, serial_no);
-			offline_index_remove(serial_no);
+			// offline_index_remove(serial_no);
 			removeNotificationData(serial_no);
 			resolve(true);
 		} catch (e) {
