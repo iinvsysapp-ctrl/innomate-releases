@@ -194,6 +194,8 @@ const SwitchScheduleComponent = (props) => {
 
 	const menuConfig =
 		productId == "9" ? filterMenuByDeviceData(baseMenu, props?.switchData) : baseMenu;
+
+	console.warn("meeeeeeeeeeeee", JSON.stringify(menuConfig));
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection[props?.serial_no]?.connection || false,
 	);
@@ -597,6 +599,36 @@ const SwitchScheduleComponent = (props) => {
 					onPress: () => {
 						navigation.navigate("SettingConfiguration", {
 							voltageType: "LowTemperature",
+							serial_no: props.serial_no,
+							relay_id: props?.switchData?.switch_id,
+							access: props?.devRole,
+						});
+						setShowMenu(false);
+					},
+				};
+			}
+			if (item.label === "Low Temperature Setting") {
+				return {
+					label: item.label,
+					icon: item.icon,
+					onPress: () => {
+						navigation.navigate("SettingConfiguration", {
+							voltageType: "LowTemperature",
+							serial_no: props.serial_no,
+							relay_id: props?.switchData?.switch_id,
+							access: props?.devRole,
+						});
+						setShowMenu(false);
+					},
+				};
+			}
+			if (item.label === "Display Temperature") {
+				return {
+					label: item.label,
+					icon: item.icon,
+					onPress: () => {
+						navigation.navigate("SettingConfiguration", {
+							voltageType: "DisplayTemp",
 							serial_no: props.serial_no,
 							relay_id: props?.switchData?.switch_id,
 							access: props?.devRole,

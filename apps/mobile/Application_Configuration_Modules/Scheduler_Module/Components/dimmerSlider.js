@@ -36,6 +36,7 @@ const DimmerSlider = ({
 	dimmerData,
 	primaryColor = "#C9A050",
 }) => {
+	console.warn("dimmerData.........", JSON.stringify(dimmerData));
 	const FAN_STEPS = FAN_CONTROL_CONFIG.length;
 
 	const isThermostatStepped = conrtolType === THERMOSTAT;
@@ -49,10 +50,41 @@ const DimmerSlider = ({
 			return { thermostatLabels: ["Off", "On", "Auto"], thermostatValues: [0, 1, 2] };
 		}
 		if (typeof dimmerData[0] === "string") {
-			const labelMap = { LOW: "Low", MEDIUM: "Medium", HIGH: "High", AUTO: "Auto", OFF: "Off" };
+			const labelMap = {
+				OFF: "Off",
+				ON: "On",
+				AUTO: "Auto",
+				HIGH: "High",
+				MEDIUM: "Medium",
+				LOW: "Low",
+				AUTO: "Auto",
+			};
+			// Fixed value for each state — this is what gets sent via
+			// onValueChange / onValueChangeComplete, regardless of the
+			// order the backend sends dimmerData in.
+			const VALUE_MAP = {
+				OFF: 0,
+				ON: 1,
+				AUTO: 2,
+				HIGH: 3,
+				MEDIUM: 4,
+				LOW: 5,
+				AUTO: 6,
+			};
+			// Left-to-right display order in the UI (independent of VALUE_MAP).
+			const ORDER_MAP = {
+				OFF: 0,
+				ON: 1,
+				AUTO: 2,
+				AUTO: 3,
+				LOW: 4,
+				MEDIUM: 5,
+				HIGH: 6,
+			};
+			const sorted = [...dimmerData].sort((a, b) => (ORDER_MAP[a] ?? 99) - (ORDER_MAP[b] ?? 99));
 			return {
-				thermostatLabels: dimmerData.map((s) => labelMap[s] ?? s),
-				thermostatValues: dimmerData.map((_, i) => i),
+				thermostatLabels: sorted.map((s) => labelMap[s] ?? s),
+				thermostatValues: sorted.map((s) => VALUE_MAP[s] ?? 0),
 			};
 		}
 		return {

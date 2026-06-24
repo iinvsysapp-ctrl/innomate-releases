@@ -1,5 +1,6 @@
 import { last_schedule_updated_check } from "../../scheduler_module";
 import { last_sync_timeStamp_cal } from "../../statistics_module";
+import { buildThermPayload } from "../../switch_setting";
 import { apiService } from "../apiService";
 import appEventEmitter from "../appEventEmitter";
 import { saveConsole } from "../applicationLog";
@@ -22,10 +23,12 @@ import {
 	getScreenInitalize,
 	getSettingsInfo,
 	getSwitchesDetails_Temp,
+	getThermFeature,
 	setAllDevicesList,
 	setDimmerUpdateFromMe,
 	setSwitchesDetails_Temp,
 	setTempPanel_Info,
+	setThermFeature,
 	setThermoSettingsPayload,
 } from "../commonPojo";
 import { socketioEmit_Events } from "../communicationModule";
@@ -327,6 +330,21 @@ const getEnrgId = (panelInfo, item, index) => {
 	return (no_pwr_src_support[len === 1 ? 0 : index] ?? 0) + "";
 };
 
+const addThermoFeature = async (serial_no, switch_id, supported_feature) => {
+	const payload = Object.values(getThermFeature()).length
+		? getThermFeature()
+		: buildThermPayload(serial_no, switch_id, supported_feature);
+	console.warn("payloooooooooo", JSON.stringify(payload));
+	const response = await apiService({
+		url: "v3/devices/register-features",
+		data: payload,
+	});
+	console.error("reposnssssssssss", JSON.stringify(response));
+	if (response?.status >= 200 && response?.status <= 299) {
+		console.warn("reposne fromm feature", JSON.stringify(response.data));
+	}
+};
+
 const PanelInfoUpdate = async (panelDetails) => {
 	let pairedSerialNo = getFactoryDefault();
 	if (pairedSerialNo?.serial_no == panelDetails?.serialNo) {
@@ -334,6 +352,14 @@ const PanelInfoUpdate = async (panelDetails) => {
 		setTempPanel_Info(panelDetails);
 
 		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, pairedSerialNo?.hardware_type);
+		if (pairedSerialNo?.hardware_type == "9") {
+			const payload = buildThermPayload(panelDetails?.serialNo, 1, panelDetails?.therm_feature);
+
+			setThermFeature(payload);
+		}
+	}
+	if (!(pairedSerialNo?.serial_no == panelDetails?.serialNo)) {
+		await addThermoFeature(panelDetails?.serialNo, 1, panelDetails?.therm_feature);
 	}
 
 	if (!getScreenInitalize()) {
@@ -1263,6 +1289,7 @@ const queryMetricsData = async (enrg_id, serial_no, node_type = 1, productId) =>
 	}
 };
 export {
+	addThermoFeature,
 	PanelInfoUpdate,
 	deviceLoadingControl_Panel,
 	findIndexConfig,

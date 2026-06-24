@@ -249,13 +249,14 @@ const DeviceDetailCard = ({
 	const valveOpen = switchSetting?.valve_open;
 	const lowTemp = switchSetting?.low_temp_alert;
 	const autoFan = switchSetting?.auto_fan;
-	const sleepMode = switchSetting?.sleep_mode;
+	const sleepMode = switchSetting?.sleep_mode_sts;
 	const lockOn = switchSetting?.lock_on;
 	const thermoModes = settingsDetails?.[relayId]?.hvac_mode_sts;
 
 	const useSetTemp =
 		selectedSwitch?.display_temp_sel_sts === undefined ||
-		selectedSwitch?.display_temp_sel_sts == false;
+		selectedSwitch?.display_temp_sel_sts == false ||
+		selectedSwitch?.display_temp_sel_sts == 0;
 	const setpoint = switchSetting?.setpoint_sts ?? selectedSwitch?.setpoint_sts;
 
 	const thermoTemp = useSetTemp ? setpoint : room_temp;
@@ -686,13 +687,7 @@ const DeviceDetailCard = ({
 							}
 							onValueChange={onSliderValueChange}
 							onValueChangeComplete={onSliderValueChangeComplete}
-							dimmerData={
-								selectedSwitch?.fan_speed_options
-									? selectedSwitch.fan_speed_options[0] === "OFF"
-										? selectedSwitch.fan_speed_options
-										: ["OFF", ...selectedSwitch.fan_speed_options]
-									: undefined
-							}
+							dimmerData={selectedSwitch?.fan_speed_options}
 						/>
 					</View>
 				)}

@@ -17,24 +17,24 @@ import { API_URL } from "../constant/Config";
 const getMenuConfig = (deviceName) => deviceConfigure[deviceName]?.menu ?? [];
 
 const filterMenuByDeviceData = (menu, data) => {
+	console.warn("swwwwwwwwwwwwwwww", JSON.stringify(data));
 	return menu.filter((item) => {
-		if (!item?.key) return false; // 👈 safety
+		if (!item?.key) return false;
 
 		switch (item.key) {
 			case "ecoMode":
-				return data?.eco_mode_sts === true;
+				return data?.eco_mode_sts !== undefined;
 
 			case "sleepMode":
-				return data?.sleep_mode_sts === true;
-
-			case "autoFan":
-				return data?.auto_fan_sts === true;
+				return data?.sleep_mode_sts !== undefined;
 
 			case "coolingValve":
-				return data?.cooling_valve_sts === true;
+				return data?.cooling_valve_sts !== undefined;
+			case "displayTemp":
+				return data?.display_temp_sel_sts !== undefined;
 
 			case "lowTempSetting":
-				return data?.low_temp_setting === true;
+				return data?.low_temp_value !== undefined;
 
 			default:
 				return true;
