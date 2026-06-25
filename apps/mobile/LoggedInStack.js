@@ -2,15 +2,15 @@ import React from "react";
 import { Easing, Text } from "react-native";
 // import Accounts from "./Application_Configuration_Modules/Component_Layer/accounts";
 // import Accounts from "./Application_Configuration_Modules/Component_Layer/Accounts/accountsMain";
-import Devices from "./screens/devices";
-import Home from "./screens/home";
-import Maintenance from "./components/Maintenance";
+// import Devices from "./screens/devices";
+// import Home from "./screens/home";
+// import Maintenance from "./components/Maintenance";
 import Settings from "./components/Settings";
 import AddDevice from "./components/AddDevice";
 // import AddNewDevice from "./screens/addNewDevice";
 import AddNewDevice from "./Application_Configuration_Modules/Pairing_Communication_Module/Pairing_Module/pairing_Screen";
-import UserConfig from "./components/UserConfig";
-import Analytics from "./Application_Configuration_Modules/Analytics_Application_Config/Analytics_screens/Analytics";
+// import UserConfig from "./components/UserConfig";
+// import Analytics from "./Application_Configuration_Modules/Analytics_Application_Config/Analytics_screens/Analytics";
 import Pairing from "./Application_Configuration_Modules/commonScreen/Pairing";
 // import TokenEntry from "./components/TokenEntry";
 import ShareDevice from "./Application_Configuration_Modules/commonScreen/shareDevice";
@@ -307,16 +307,16 @@ export function LoggedInStack() {
 			}}
 		>
 			<Stack.Screen name="initalScreen" component={BottomTabNavigator} />
-			<Stack.Screen name="Analytics" component={Analytics} />
+			{/* <Stack.Screen name="Analytics" component={Analytics} /> */}
 			<Stack.Screen name="creatHierarchy" component={HierarchySetup} />
 			<Stack.Screen name="hierarchy" component={ManageHierarchy} />
 			<Stack.Screen name="DashBoard" component={DashboardScreen} />
 			<Stack.Screen name="AddNewDevice" component={AddNewDevice} />
 			{/* <Stack.Screen name="Accounts" component={Accounts} /> */}
-			<Stack.Screen name="Devices" component={Devices} />
-			<Stack.Screen name="Maintenance" component={Maintenance} />
+			{/* <Stack.Screen name="Devices" component={Devices} /> */}
+			{/* <Stack.Screen name="Maintenance" component={Maintenance} /> */}
 			<Stack.Screen name="Notification" component={Notification} />
-			<Stack.Screen name="Settings" component={Settings} />
+			{/* <Stack.Screen name="Settings" component={Settings} /> */}
 			<Stack.Screen name="Scheduler" component={Scheduler} />
 			<Stack.Screen name="AddDevice" component={AddDevice} options={{ gestureEnabled: false }} />
 			<Stack.Screen name="ProductSelection" component={Product_Selection} />
@@ -331,7 +331,7 @@ export function LoggedInStack() {
 			<Stack.Screen name="SharedScreen" component={SharedScreen} />
 			{/* <Stack.Screen name="TokenEntry" component={TokenEntry} /> */}
 			{/* <Stack.Screen name="PairedDevice" component={PairedDevice} /> */}
-			<Stack.Screen name="UserConfig" component={UserConfig} />
+			{/* <Stack.Screen name="UserConfig" component={UserConfig} /> */}
 			<Stack.Screen name="MultiChoice" component={MultiChoice} />
 			<Stack.Screen name="SingleChoice" component={SingleChoice} />
 			<Stack.Screen name="UsageLimit" component={UsageLimit} />

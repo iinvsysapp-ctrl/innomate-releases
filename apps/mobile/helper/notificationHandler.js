@@ -32,7 +32,6 @@ export const handleNotificationTap = async (remoteMessage) => {
 	if (!remoteMessage?.data) return;
 
 	const { content, notifyType, user, ...params } = remoteMessage.data;
-	console.error(JSON.stringify(remoteMessage?.data));
 	if (
 		content == "Firmware update is available for your device." ||
 		notifyType == 10 ||

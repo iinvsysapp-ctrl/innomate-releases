@@ -159,15 +159,15 @@ const App = () => {
 	const colorScheme = Appearance.getColorScheme();
 
 	const initialLoginState = {
-		isLoading: true,
-		userDetails: null,
-		guestDetails: null,
-		userToken: null,
-		deviceOnOffStatus: true,
-		deviceConnnectedStatus: false,
+		// isLoading: true,
+		// userDetails: null,
+		// guestDetails: null,
+		// userToken: null,
+		// deviceOnOffStatus: true,
+		// deviceConnnectedStatus: false,
 		associative_devices: [],
-		language: null,
-		guestAssociativeDevices: [],
+		// language: null,
+		// guestAssociativeDevices: [],
 	};
 	const { theme, mode, setMode } = useTheme();
 
@@ -362,6 +362,12 @@ const App = () => {
 					associative_devices: associative_devices,
 				});
 			}
+			dispatch({
+				type: "ADDDEVICE",
+				token: _id,
+				associative_devices: associative_devices,
+			});
+			// }
 			// } else {
 			// 	saveConsole(warningLog, fileName, "trying to pair already paired device");
 			// 	toastShow(Globalstrings.ThisDeviceIsAlreadyPairedWithYourMobile);
@@ -504,13 +510,13 @@ const App = () => {
 				};
 
 				if (removeDeviceAPI) {
-					if (loginState.userToken != "") {
-						data = {
-							...data,
-							location_id: getLocation_Id(),
-						};
-						await handleDeleteDevice();
-					}
+					// if (loginState.userToken != "") {
+					data = {
+						...data,
+						location_id: getLocation_Id(),
+					};
+					await handleDeleteDevice();
+					// }
 				}
 			} catch (e) {
 				log.err("REMOVE DEVICE", { e, e2: e });
@@ -730,7 +736,7 @@ const App = () => {
 		const retrieve = async () => {
 			let userToken = null;
 			let lang = null;
-			let guestDetails = null;
+			// let guestDetails = null;
 
 			// let guestAssociative_devices = null
 			let associative_devices = [];
@@ -766,11 +772,11 @@ const App = () => {
 			reducerDispatch(setUserToken(userToken));
 			dispatch({
 				type: "RETRIEVE_TOKEN",
-				details: userDetails,
-				token: userToken,
-				guestDetails: guestDetails,
+				// details: userDetails,
+				// token: userToken,
+				// guestDetails: guestDetails,
 				associative_devices: associative_devices,
-				language: lang,
+				// language: lang,
 			});
 			createchannels();
 			setTimeout(() => {

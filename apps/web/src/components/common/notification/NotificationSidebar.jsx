@@ -1,6 +1,14 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { mergeGroupedNotifications, flattenSections, getTimeDisplay, markAsReadAPI, getNotificationsAPI, removeNotificationAPI, elementProps } from "@packages/shared";
+import {
+	mergeGroupedNotifications,
+	flattenSections,
+	getTimeDisplay,
+	markAsReadAPI,
+	getNotificationsAPI,
+	removeNotificationAPI,
+	elementProps,
+} from "@packages/shared";
 import { X, MoreVertical, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "@innomate/theme";
@@ -295,7 +303,12 @@ const NotificationCard = ({
 		const el = ref.current;
 		// Firmware-update (type 10) notifications are never auto-marked read on
 		// scroll — they are only marked read when the user clicks them.
-		if (!el || item.is_read || isMultiSelectMode || Number(item.type) === FIRMWARE_NOTIFICATION_TYPE)
+		if (
+			!el ||
+			item.is_read ||
+			isMultiSelectMode ||
+			Number(item.type) === FIRMWARE_NOTIFICATION_TYPE
+		)
 			return;
 
 		const cardEstimatedHeight = 72;
@@ -325,7 +338,15 @@ const NotificationCard = ({
 			obs.disconnect();
 			if (readTimer) clearTimeout(readTimer);
 		};
-	}, [item.id, item.is_read, item.type, scrollRoot, onBecameVisible, isMultiSelectMode, containerHeight]);
+	}, [
+		item.id,
+		item.is_read,
+		item.type,
+		scrollRoot,
+		onBecameVisible,
+		isMultiSelectMode,
+		containerHeight,
+	]);
 
 	const time = getTimeDisplay(item.created_at);
 
@@ -356,7 +377,9 @@ const NotificationCard = ({
 		>
 			{/* Icon / Tick */}
 			<div
-          {...elementProps("NotificationSidebar_Container")} style={{ flexShrink: 0, marginTop: 2, width: 32, height: 32, position: "relative" }}>
+				{...elementProps("NotificationSidebar_Container")}
+				style={{ flexShrink: 0, marginTop: 2, width: 32, height: 32, position: "relative" }}
+			>
 				<motion.div
 					animate={{
 						opacity: isMultiSelectMode && isSelected ? 0 : 1,
