@@ -11,7 +11,7 @@ import {
   width,
 } from "../../../config/theme";
 import LottieView from "lottie-react-native";
-import { debounce } from "lodash";
+import debounce from "lodash/debounce";
 import LinearGradient from "react-native-linear-gradient";
 import withPreventDoubleClick from "../../screenComponents/withPreventDoubleClick";
 import Globalstrings from "../../Localisation/Localisation";
