@@ -53,6 +53,7 @@ import DeviceInfo from "react-native-device-info";
 import { wpFromPx } from "../../../config/responsiveConvert";
 import { MOBILE_SCREEN_PADDING } from "../../../utils/Utils";
 import HeaderComponent from "../../../components/header_component";
+import { DEVICE_LOG_NAME } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 
 const Report = ({ navigation }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);

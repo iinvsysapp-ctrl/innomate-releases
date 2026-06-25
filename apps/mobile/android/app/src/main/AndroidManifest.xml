@@ -61,7 +61,7 @@ xmlns:tools="http://schemas.android.com/tools" package="com.iinvsys.caazasmart">
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
        <!-- App Link: only /setup links open the app; the rest of the site stays in the browser.
-            Requires https://innomateweb-68a02.web.app/.well-known/assetlinks.json to be deployed. -->
+            Requires https://innomateweb-dev.web.app/.well-known/assetlinks.json to be deployed. -->
        <intent-filter android:autoVerify="true">
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.DEFAULT" />
@@ -69,6 +69,14 @@ xmlns:tools="http://schemas.android.com/tools" package="com.iinvsys.caazasmart">
             <data
                 android:scheme="https"
                 android:host="innomateweb-68a02.web.app"
+                android:pathPrefix="/setup" />
+                <data
+                android:scheme="https"
+                android:host="innomateweb-dev.web.app"
+                android:pathPrefix="/setup" />
+                <data
+                android:scheme="https"
+                android:host="innomate.iinvsys.com"
                 android:pathPrefix="/setup" />
        </intent-filter>
        <!-- Custom-scheme fallback: caazasmart://setup?config=<token> always opens the app,

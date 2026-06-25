@@ -7,6 +7,8 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:innomateweb-68a02.web.app</string>
+		<string>applinks:innomateweb-dev.web.app</string>
+		<string>applinks:innomate.iinvsys.com</string>
 	</array>
 	<key>com.apple.developer.networking.HotspotConfiguration</key>
 	<true/>

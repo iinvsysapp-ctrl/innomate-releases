@@ -23,7 +23,6 @@ export const buildOnPremiseConfig = (payload = {}) => {
 	const host = payload.address || "";
 	const { apiPort, devicePort } = payload;
 	const httpsBase = `https://${host}:${apiPort}`;
-	const httpBase = `http://${host}:${apiPort}`;
 
 	const builtUrls = {
 		VITE_ONPREMISE_CORE_API_URL: `${httpsBase}/core1/spl/`,
@@ -32,11 +31,10 @@ export const buildOnPremiseConfig = (payload = {}) => {
 		VITE_ONPREMISE_SOCKET_IO_ADDRESS_FALSE: `${httpsBase}/false`,
 		VITE_ONPREMISE_SOCKET_IO_ADDRESS_TRUE: `${httpsBase}/true`,
 		VITE_ONPREMISE_CORE_API_URL_COMMON: `${httpsBase}/core1/`,
-		VITE_ONPREMISE_CORE_LOG_URL: `${httpBase}/applogs/upload_log`,
-		VITE_ONPREMISE_CORE_MANUAL_URL: `${httpBase}/manual/download?file_name=`,
-		VITE_ONPREMISE_FILE_ACCESS_SERVICE_URL: `${httpBase}/`,
+		VITE_ONPREMISE_CORE_LOG_URL: `${httpsBase}/core1/applogs/upload`,
+		VITE_ONPREMISE_CORE_MANUAL_URL: `${httpsBase}/core1/manual/download?file_name=`,
+		VITE_ONPREMISE_FILE_ACCESS_SERVICE_URL: `${httpsBase}/`,
 	};
-
 	return {
 		...builtUrls,
 		ENV_MODE: "ONPREMISE",

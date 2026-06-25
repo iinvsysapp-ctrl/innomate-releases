@@ -1,0 +1,18 @@
+{
+  "projects": {
+    "default": "innomateweb-68a02"
+  },
+  "targets": {
+    "innomateweb-68a02": {
+      "hosting": {
+        "development": [
+          "innomateweb-dev"
+        ],
+        "staging": [
+          "innomateweb-staging"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

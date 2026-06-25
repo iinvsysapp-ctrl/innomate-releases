@@ -15,8 +15,11 @@ export function AppContainer(props) {
 		},
 	};
 	const linking = {
-		prefixes: ["https://innomateweb-68a02.web.app"],
-
+		prefixes: [
+			"https://innomateweb-68a02.web.app", // staging
+			"https://innomateweb-dev.web.app", // development
+			"https://innomate.iinvsys.com/", // production
+		],
 		config: {
 			screens: {
 				onBoarding: "setup",

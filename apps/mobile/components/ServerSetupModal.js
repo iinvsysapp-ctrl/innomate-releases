@@ -18,6 +18,7 @@ import {
 	APP_CONFIG_STORAGE_KEY,
 	PENDING_SETUP_STORAGE_KEY,
 	log,
+	useUserSetting,
 } from "@packages/shared";
 
 const ServerIcon = ({ color }) => (
@@ -45,6 +46,7 @@ const ServerSetupModal = () => {
 	const [payload, setPayload] = useState(null);
 	// phase: "ask" | "processing" | "done"
 	const [phase, setPhase] = useState("ask");
+	const { handleLogoutConfirm } = useUserSetting();
 
 	useEffect(() => {
 		let mounted = true;
@@ -90,6 +92,7 @@ const ServerSetupModal = () => {
 			await storage.setItem(APP_CONFIG_STORAGE_KEY, built);
 			applyAppConfigData(built);
 			await storage.removeItem(PENDING_SETUP_STORAGE_KEY);
+			handleLogoutConfirm();
 
 			setPhase("done");
 			setTimeout(() => {

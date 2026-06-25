@@ -97,10 +97,18 @@ export default function SetupRedirect() {
 			setStatus("invalid");
 			return;
 		}
+		let config;
 		try {
-			decodeSetupLink(token);
+			config = decodeSetupLink(token);
 		} catch (e) {
 			console.error("Invalid setup link", e);
+			setStatus("invalid");
+			return;
+		}
+		// Don't rely solely on decodeSetupLink throwing — if the codec ever
+		// swallows a decode error and returns a falsy/non-object value, treat the
+		// token as invalid instead of falling through to the "open on phone" UI.
+		if (!config || typeof config !== "object") {
 			setStatus("invalid");
 			return;
 		}

@@ -13,7 +13,7 @@ import {
 	SimStatusHandler,
 } from "@packages/shared";
 import appEventEmitter from "../appEventEmitter";
-import { deviceLogStorage } from "../applicationLog";
+import { deviceLogStorage, log } from "../applicationLog";
 import {
 	Energy_Saving_Update_Func1,
 	onPeriodicNotify,

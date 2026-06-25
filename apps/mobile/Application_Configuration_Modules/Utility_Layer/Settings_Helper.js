@@ -881,9 +881,9 @@ const send_router_credentials1 = async (
 	startTimer,
 ) => {
 	log.sys("send_router_credentials1 data: ` + `Associative_Device: ` + `All_Device", {
-		datas: JSON.stringify(datas),
-		associative_devices: JSON.stringify(associative_devices),
-		allDevices: JSON.stringify(allDevices),
+		datas,
+		associative_devices,
+		allDevices
 	});
 
 	if (datas.bssid == null) {
@@ -901,8 +901,8 @@ const send_router_credentials1 = async (
 		allDevices[selectedDeviceIndex]?.serial_no,
 	);
 	log.sys("data", {
-		currentConnection: JSON.stringify(currentConnection),
-		datas: JSON.stringify(datas),
+		currentConnection: currentConnection,
+		datas: datas,
 	});
 	const connectivity =
 		store.getState().deviceStatus_state.connection[allDevices[selectedDeviceIndex]?.serial_no]

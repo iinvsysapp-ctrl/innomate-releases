@@ -2,8 +2,24 @@ import { saveConsole } from "./console";
 
 const _str = (val) => {
 	if (val == null) return "";
-	if (typeof val === "object") return JSON.stringify(val);
-	return String(val);
+	if (typeof val !== "object") return String(val);
+
+	if (val instanceof Error) {
+		return JSON.stringify({
+			message: val.message,
+			name: val.name,
+			stack: val.stack ?? "",
+		});
+	}
+
+	const seen = new WeakSet();
+	return JSON.stringify(val, (key, value) => {
+		if (typeof value === "object" && value !== null) {
+			if (seen.has(value)) return "[Circular]";
+			seen.add(value);
+		}
+		return value;
+	});
 };
 
 export const log = {
@@ -86,7 +102,7 @@ export const log = {
 	 *SEND_MSG S_NO:SPL00020260608AC MSG_ID:47 FRM:170,5,1,97,47,4,0,0,6,2,0,0,0,0,0,0,0,0,0,0,0,14,0,0,124,242,254,158 TRANS_ID:1 IF:undefined DATA:{"setorquery":0,"message":"periodic_status_parameter","energy_ic":6,"Temperature_sensor":2,"Flow_sensor":0,"thermo_stat_sensor":0,"multi_sensor_status":14}
 	 */
 	send(serialNo, msgId, frame, transId, iface, data) {
-		const f = Array.isArray(frame) ? frame.join(",") : _str(frame);
+		const f = Array.isArray(frame) ? frame.join(",") : frame;
 		const d = _str(data);
 		saveConsole(
 			`SEND_MSG S_NO:${serialNo} MSG_ID:${msgId} FRM:${f} TRANS_ID:${transId} IF:${iface} DATA:${d}`,
@@ -121,7 +137,7 @@ export const log = {
 	 * RECV S_NO:SAC00020260612CB MSG_ID:68 FRM: TRANS_ID:3 IF:4 SET_Q:0  DATA:{"device_ip_address":"192.168.1.132"}
 	 */
 	recv(serialNo, msgId, transId, iface, set_query, frame = "", data) {
-		const m = Array.isArray(frame) ? frame.join(",") : _str(frame);
+		const m = Array.isArray(frame) ? frame.join(",") : frame;
 		const d = _str(data);
 		saveConsole(
 			`RECV_MSG S_NO:${serialNo} MSG_ID:${msgId} FRM:${m} TRANS_ID:${transId} IF:${iface} SET_Q:${set_query}  DATA:${d}`,
@@ -146,7 +162,6 @@ export const log = {
 	 * // ERR parseResponse failed {"code":500,"raw":"Internal Server Error"}
 	 */
 	err(message, error) {
-		const e = error != null ? " " + _str(error) : "";
-		saveConsole(`ERR ${String(message ?? "")}${e}`);
+		saveConsole(`ERR ${String(message ?? "")} ${error.message}`);
 	},
 };
