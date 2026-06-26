@@ -63,6 +63,7 @@ import {
 	getFilteredSwitchType,
 	setTempPanel_Info,
 	addThermoFeature,
+	setThermFeature,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
@@ -688,7 +689,9 @@ const AddDevices = ({ route, navigation }) => {
 				if (productTypeinString == "9") {
 					addThermoFeature();
 					let thermosettingsPayload = getThermoSettingsPayload();
-					apiService(thermosettingsPayload);
+					if (Object.values(thermosettingsPayload).length) {
+						apiService(thermosettingsPayload);
+					}
 				}
 
 				const relaySettings = Object.fromEntries(
@@ -701,6 +704,7 @@ const AddDevices = ({ route, navigation }) => {
 					}),
 				);
 				setThermoSettingsPayload({});
+				setThermFeature({});
 			});
 		}
 	};

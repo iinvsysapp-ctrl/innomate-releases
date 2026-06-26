@@ -17,7 +17,6 @@ import { API_URL } from "../constant/Config";
 const getMenuConfig = (deviceName) => deviceConfigure[deviceName]?.menu ?? [];
 
 const filterMenuByDeviceData = (menu, data) => {
-	console.warn("swwwwwwwwwwwwwwww", JSON.stringify(data));
 	return menu.filter((item) => {
 		if (!item?.key) return false;
 
@@ -34,10 +33,12 @@ const filterMenuByDeviceData = (menu, data) => {
 				return data?.display_temp_sel_sts !== undefined;
 
 			case "lowTempSetting":
-				return data?.low_temp_value !== undefined;
+				return data?.low_temp_protect_setpoint_sts !== undefined;
+			case "buttonLock":
+				return data?.button_lock_sts !== undefined;
 
 			default:
-				return true;
+				return false;
 		}
 	});
 };

@@ -3,6 +3,7 @@ import { Clock, Lock, Pen } from "lucide-react";
 import {
 	AutoFanIcon,
 	EcoModeIcon,
+	LockIcon,
 	SleepIcon,
 	TemperatureIcon,
 	ValveIcon,
@@ -17,6 +18,7 @@ const MENU_ITEMS = {
 	sleepMode: { key: "sleepMode", icon: SleepIcon, label: "Sleep Mode" },
 	autoFan: { key: "autoFan", icon: AutoFanIcon, label: "Auto Fan" },
 	display_temp: { key: "displayTemp", icon: TemperatureIcon, label: "Display Temperature" },
+	button_lock: { key: "buttonLock", icon: LockIcon, label: "Button Lock" },
 	coolingValve: {
 		key: "coolingValve",
 		icon: ValveIcon,
@@ -60,6 +62,7 @@ const deviceConfigure = {
 			MENU_ITEMS.coolingValve,
 			MENU_ITEMS.lowTempSetting,
 			MENU_ITEMS.display_temp,
+			MENU_ITEMS.button_lock,
 		],
 	},
 };
@@ -123,7 +126,7 @@ const THERM_FEATURE_ID = {
 	16: "fan_mode_control",
 	17: "coil_temp_sensor",
 	18: "modbus_communication",
-	19: "low_temp_value",
+	19: "low_temp_protect_setpoint_sts",
 	20: "button_lock",
 };
 
@@ -139,7 +142,6 @@ const CONSUMED_IDS = new Set([
 ]);
 
 function buildThermPayload(serial_no, switch_id, thermFeature = []) {
-	thermFeature = [...thermFeature, 17, 18, 19, 20];
 	const has = (id) => thermFeature.includes(id);
 
 	// ---- metrics ----
@@ -162,7 +164,7 @@ function buildThermPayload(serial_no, switch_id, thermFeature = []) {
 
 	let fan_speed_options = [];
 	if (hasSpeedControl && hasModeControl) {
-		fan_speed_options = ["LOW", "MEDIUM", "HIGH", "AUTO", "ON", "OFF"]; // AUTO deduped
+		fan_speed_options = ["LOW", "MEDIUM", "HIGH", "AUTO", "ON", "OFF"];
 	} else if (hasSpeedControl) {
 		fan_speed_options = ["LOW", "MEDIUM", "HIGH", "AUTO"];
 	} else if (hasModeControl) {

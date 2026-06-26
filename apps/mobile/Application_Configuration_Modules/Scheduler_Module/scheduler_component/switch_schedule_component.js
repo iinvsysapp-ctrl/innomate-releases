@@ -195,7 +195,6 @@ const SwitchScheduleComponent = (props) => {
 	const menuConfig =
 		productId == "9" ? filterMenuByDeviceData(baseMenu, props?.switchData) : baseMenu;
 
-	console.warn("meeeeeeeeeeeee", JSON.stringify(menuConfig));
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection[props?.serial_no]?.connection || false,
 	);
@@ -425,8 +424,8 @@ const SwitchScheduleComponent = (props) => {
 				paramId: 1,
 				setorquery: 1,
 			};
-			const frame = await thermoStatSettings(frameData);
-			sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 84);
+			const { frame, trancact } = await thermoStatSettings(frameData);
+			sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 84, trancact);
 		}
 	};
 
@@ -449,8 +448,8 @@ const SwitchScheduleComponent = (props) => {
 						paramId: 1,
 						setorquery: 1,
 					};
-					const frame = await thermoStatSettings(frameData);
-					sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 84);
+					const { frame, trancact } = await thermoStatSettings(frameData);
+					sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 84, trancact);
 				}
 			}
 			const relayIdLocal = props?.switchData?.switch_id;
@@ -561,21 +560,7 @@ const SwitchScheduleComponent = (props) => {
 					},
 				};
 			}
-			if (item.label === "Auto Fan") {
-				return {
-					label: item.label,
-					icon: item.icon,
-					onPress: () => {
-						navigation.navigate("SettingConfiguration", {
-							voltageType: "AutoFan",
-							serial_no: props.serial_no,
-							relay_id: props?.switchData?.switch_id,
-							access: props?.devRole,
-						});
-						setShowMenu(false);
-					},
-				};
-			}
+
 			if (item.label === "Cooling Valve") {
 				return {
 					label: item.label,
@@ -629,6 +614,36 @@ const SwitchScheduleComponent = (props) => {
 					onPress: () => {
 						navigation.navigate("SettingConfiguration", {
 							voltageType: "DisplayTemp",
+							serial_no: props.serial_no,
+							relay_id: props?.switchData?.switch_id,
+							access: props?.devRole,
+						});
+						setShowMenu(false);
+					},
+				};
+			}
+			if (item.label === "Display Temperature") {
+				return {
+					label: item.label,
+					icon: item.icon,
+					onPress: () => {
+						navigation.navigate("SettingConfiguration", {
+							voltageType: "DisplayTemp",
+							serial_no: props.serial_no,
+							relay_id: props?.switchData?.switch_id,
+							access: props?.devRole,
+						});
+						setShowMenu(false);
+					},
+				};
+			}
+			if (item.label === "Button Lock") {
+				return {
+					label: item.label,
+					icon: item.icon,
+					onPress: () => {
+						navigation.navigate("SettingConfiguration", {
+							voltageType: "ButtonLock",
 							serial_no: props.serial_no,
 							relay_id: props?.switchData?.switch_id,
 							access: props?.devRole,

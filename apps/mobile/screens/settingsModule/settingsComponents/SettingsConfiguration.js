@@ -43,6 +43,8 @@ import {
 	MARGIN,
 	socketioEmit_Events,
 	setSettingsInfo,
+	appEventEmitter,
+	LockIcon,
 } from "@packages/shared";
 import ToggleSwitch from "toggle-switch-react-native";
 import HeaderComponent from "../../../components/header_component";
@@ -421,14 +423,26 @@ const SettingConfiguration = () => {
 	const [coolingValveToggle, setCoolingValveToggle] = useState(
 		!!settingsDetails?.cooling_valve_enable,
 	);
+	const [buttonLockToggle, setButtonLockToggle] = useState(!!settingsDetails?.button_lock_sts);
 
-	const [tempSettingValue, setTempSettingValue] = useState(
-		settingsDetails?.temp_setpoint ?? 30,
+	// const [tempSettingValue, setTempSettingValue] = useState(
+	// 	settingsDetails?.temp_setpoint ?? 30,
+	// );
+	const [lowTempToggle, setLowTempToggle] = useState(!!settingsDetails?.low_temp_protect_sts);
+	const [lowTempValue, setLowTempValue] = useState(
+		settingsDetails?.low_temp_protect_setpoint_sts ?? 16,
 	);
-	const [lowTempToggle, setLowTempToggle] = useState(!!settingsDetails?.low_temp_protection);
-	const [lowTempValue, setLowTempValue] = useState(settingsDetails?.temp_setpoint ?? 16);
 	const [ecoModeToggle, setEcoModeToggle] = useState(!!settingsDetails?.eco_mode_enable);
 	const [sleepModeToggle, setSleepModeToggle] = useState(!!settingsDetails?.sleep_mode_enable);
+	const loaderStatusUpdate = (data) => {
+		setLoading(data);
+	};
+	useEffect(() => {
+		appEventEmitter.on("LOADER_STATUS", loaderStatusUpdate);
+		return () => {
+			appEventEmitter.off("LOADER_STATUS", loaderStatusUpdate);
+		};
+	}, []);
 
 	useEffect(() => {
 		if (switchSetting?.app_switch_lock !== undefined) {
@@ -774,16 +788,16 @@ const SettingConfiguration = () => {
 						paramId: 11,
 						setorquery: 1,
 					};
-					const { frame } = await thermoStatSettings(frameData);
-					await sendMessage(frame, serial_no);
+					const { frame, trancact } = await thermoStatSettings(frameData);
 					setSettingsInfo({
 						deviceId: device_Id,
 						paramId: 11,
 						key: SETTINGS_KEY.BUTTON_LOCK,
 						toggle: lockOn,
 					});
+					await sendMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
 				} catch (e) {
-					saveConsole("error", "AutoFan Setting Update", e);
+					saveConsole("error", "Lock Mode Setting Update", e);
 				}
 			}
 		} else if (voltageType === "Lock Mode" && switchLockTab === "app") {
@@ -961,30 +975,33 @@ const SettingConfiguration = () => {
 
 			// ─────────────────────────────────────────────────────────────────────
 			// ── NEW: Auto Fan ─────────────────────────────────────────────────────
-		} else if (voltageType === "AutoFan") {
-			setLoading(true);
+		}
+		// else if (voltageType === "AutoFan") {
+		// 	setLoading(true);
 
-			dispatch(updateDeviceSettings({ serial_no, settings: { auto_fan: autoFanToggle } }));
-			try {
-				const frameData = {
-					auto_fan: !!autoFanToggle,
-					paramId: 9,
-					setorquery: 1,
-				};
-				const { frame } = await thermoStatSettings(frameData);
-				await sendMessage(frame, serial_no);
-				setSettingsInfo({
-					deviceId: device_Id,
-					paramId: 9,
-					key: SETTINGS_KEY.AUTO_FAN,
-					toggle: autoFanToggle,
-				});
-			} catch (e) {
-				saveConsole("error", "AutoFan Setting Update", e);
-			}
+		// 	dispatch(updateDeviceSettings({ serial_no, settings: { auto_fan: autoFanToggle } }));
+		// 	try {
+		// 		const frameData = {
+		// 			auto_fan: !!autoFanToggle,
+		// 			paramId: 9,
+		// 			setorquery: 1,
+		// 		};
+		// 		const { frame, trancact } = await thermoStatSettings(frameData);
+		// 		console.error("AutoFan..................");
+		// 		setSettingsInfo({
+		// 			deviceId: device_Id,
+		// 			paramId: 9,
+		// 			key: SETTINGS_KEY.AUTO_FAN,
+		// 			toggle: autoFanToggle,
+		// 		});
+		// 		await sendMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
+		// 	} catch (e) {
+		// 		saveConsole("error", "AutoFan Setting Update", e);
+		// 	}
 
-			// ── NEW: Cooling Valve ────────────────────────────────────────────────
-		} else if (voltageType === "CoolingValve") {
+		// 	// ── NEW: Cooling Valve ────────────────────────────────────────────────
+		// }
+		else if (voltageType === "CoolingValve") {
 			setLoading(true);
 
 			dispatch(
@@ -997,52 +1014,85 @@ const SettingConfiguration = () => {
 					paramId: 4,
 					setorquery: 1,
 				};
-				const frame = await thermoStatSettings(frameData);
-				await sendMessage(frame, serial_no);
+				const { frame, trancact } = await thermoStatSettings(frameData);
+				console.error("CoolingValve..................");
 				setSettingsInfo({
 					deviceId: device_Id,
 					paramId: 4,
 					key: SETTINGS_KEY.COOLING_VALVE,
 					toggle: coolingValveToggle,
 				});
+				await sendMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
 			} catch (e) {
 				saveConsole("error", "AutoFan Setting Update", e);
 			}
 
 			// ── NEW: Temperature Setting ──────────────────────────────────────────
-		} else if (voltageType === "TemperatureSetting") {
+		} else if (voltageType === "ButtonLock") {
 			setLoading(true);
 
 			dispatch(
-				updateDeviceSettings({ serial_no, settings: { room_temp_setpoint: tempSettingValue } }),
+				updateDeviceSettings({ serial_no, settings: { button_lock_sts: buttonLockToggle } }),
 			);
 
 			try {
 				const frameData = {
-					room_temp_setpoint: tempSettingValue,
-					paramId: 2,
+					cooling_valve: !!buttonLockToggle,
+					paramId: 9,
 					setorquery: 1,
 				};
-				const frame = await thermoStatSettings(frameData);
-				await sendMessage(frame, serial_no);
+				const { frame, trancact } = await thermoStatSettings(frameData);
+				console.error("CoolingValve..................");
 				setSettingsInfo({
 					deviceId: device_Id,
-					paramId: 2,
-					key: SETTINGS_KEY.SET_TEMP,
-					value: tempSettingValue,
+					paramId: 9,
+					key: SETTINGS_KEY.BUTTON_LOCK,
+					toggle: buttonLockToggle,
 				});
+				await sendMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
 			} catch (e) {
 				saveConsole("error", "AutoFan Setting Update", e);
 			}
 
-			// ── NEW: Low Temperature ──────────────────────────────────────────────
-		} else if (voltageType === "LowTemperature") {
+			// ── NEW: Temperature Setting ──────────────────────────────────────────
+		}
+		// else if (voltageType === "TemperatureSetting") {
+		// 	setLoading(true);
+
+		// 	dispatch(
+		// 		updateDeviceSettings({ serial_no, settings: { room_temp_setpoint: tempSettingValue } }),
+		// 	);
+
+		// 	try {
+		// 		const frameData = {
+		// 			room_temp_setpoint: tempSettingValue,
+		// 			paramId: 2,
+		// 			setorquery: 1,
+		// 		};
+		// 		const { frame, trancact } = await thermoStatSettings(frameData);
+		// 		console.error("TemperatureSetting..................");
+		// 		setSettingsInfo({
+		// 			deviceId: device_Id,
+		// 			paramId: 2,
+		// 			key: SETTINGS_KEY.SET_TEMP,
+		// 			value: tempSettingValue,
+		// 		});
+		// 		await sendMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
+		// 	} catch (e) {
+		// 		saveConsole("error", "AutoFan Setting Update", e);
+		// 	}
+
+		// ── NEW: Low Temperature ──────────────────────────────────────────────
+		else if (voltageType === "LowTemperature") {
 			setLoading(true);
 
 			dispatch(
 				updateDeviceSettings({
 					serial_no,
-					settings: { low_temp_toggle: lowTempToggle, low_temp_value: lowTempValue },
+					settings: {
+						low_temp_protect_sts: lowTempToggle,
+						low_temp_protect_setpoint_sts: lowTempValue,
+					},
 				}),
 			);
 
@@ -1053,8 +1103,7 @@ const SettingConfiguration = () => {
 					paramId: 7,
 					setorquery: 1,
 				};
-				const frame = await thermoStatSettings(frameData);
-				await sendMessage(frame, serial_no);
+				const { frame, trancact } = await thermoStatSettings(frameData);
 				setSettingsInfo({
 					deviceId: device_Id,
 					paramId: 7,
@@ -1062,14 +1111,16 @@ const SettingConfiguration = () => {
 					value: lowTempValue,
 					toggle: lowTempToggle,
 				});
+				await sendMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
 			} catch (e) {
 				saveConsole("error", "AutoFan Setting Update", e);
 			}
 			// ── NEW: Eco Mode ─────────────────────────────────────────────────────
 		} else if (voltageType === "EcoMode") {
+			console.warn("eccccccccccccccc");
 			setLoading(true);
 
-			dispatch(updateDeviceSettings({ serial_no, settings: { eco_mode: ecoModeToggle } }));
+			dispatch(updateDeviceSettings({ serial_no, settings: { eco_mode_sts: ecoModeToggle } }));
 
 			try {
 				const frameData = {
@@ -1077,14 +1128,15 @@ const SettingConfiguration = () => {
 					paramId: 5,
 					setorquery: 1,
 				};
-				const frame = await thermoStatSettings(frameData);
-				await sendMessage(frame, serial_no);
+				const { frame, trancact } = await thermoStatSettings(frameData);
+				console.error("EcoMode..................");
 				setSettingsInfo({
 					deviceId: device_Id,
 					paramId: 5,
 					key: SETTINGS_KEY.ECO_MODE,
 					toggle: ecoModeToggle,
 				});
+				await sendMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
 			} catch (e) {
 				saveConsole("error", "AutoFan Setting Update", e);
 			}
@@ -1100,14 +1152,16 @@ const SettingConfiguration = () => {
 					paramId: 6,
 					setorquery: 1,
 				};
-				const frame = await thermoStatSettings(frameData);
-				await sendMessage(frame, serial_no);
+				const { frame, trancact } = await thermoStatSettings(frameData);
+				console.error("SleepMode..................");
+
 				setSettingsInfo({
 					deviceId: device_Id,
 					paramId: 6,
 					key: SETTINGS_KEY.SLEEP_MODE,
 					toggle: sleepModeToggle,
 				});
+				await sendMessage(frame, serial_no, undefined, undefined, undefined, 85, trancact);
 			} catch (e) {
 				saveConsole("error", "sleepmode Setting Update", e);
 			}
@@ -1127,14 +1181,16 @@ const SettingConfiguration = () => {
 					paramId: 8, // TODO: confirm correct paramId with firmware/protocol docs
 					setorquery: 1,
 				};
-				const { frame } = await thermoStatSettings(frameData);
-				await sendMessage(frame, serial_no);
+				const { frame, trancact } = await thermoStatSettings(frameData);
+				console.error("DisplayTemp..................");
+
 				setSettingsInfo({
 					deviceId: device_Id,
 					paramId: 8, // TODO: keep in sync with paramId above
 					key: SETTINGS_KEY.DISPLAY_TEMP, // TODO: add this key to @packages/shared if it doesn't exist yet
 					value: displaySetpointToggle ? 1 : 0,
 				});
+				await sendMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
 			} catch (e) {
 				saveConsole("error", "DisplayTemp Setting Update", e);
 			}
@@ -2141,66 +2197,66 @@ const SettingConfiguration = () => {
 		/>
 	);
 
-	const renderTemperatureSettingContent = () => (
-		<View
-			style={{
-				backgroundColor: cardBgColor,
-				borderRadius: BORDER_RADIUS.sm,
-				paddingVertical: hpFromPx(isTablet ? 22 : 20),
-				paddingHorizontal: wpFromPx(isTablet ? 28 : 20),
-				marginBottom: 20,
-			}}
-		>
-			{/* Title row */}
-			<View
-				style={{
-					flexDirection: "row",
-					alignItems: "center",
-					justifyContent: "space-between",
-					marginBottom: hpFromPx(14),
-				}}
-			>
-				<View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
-					<TemperatureIcon size={20} color={theme.colors.darkBlueShade} />
-					<Text
-						style={{
-							fontSize: rfFromPx(isTablet ? 20 : 15),
-							fontFamily: FONT_FAMILY_BOLD,
-							color: textColorValue,
-							marginLeft: 10,
-							flex: 1,
-						}}
-					>
-						Temperature Setting
-					</Text>
-				</View>
-			</View>
-			{/* Description */}
-			<Text
-				style={{
-					fontSize: rfFromPx(isTablet ? 17 : 14),
-					fontFamily: FONT_FAMILY_REGULAR,
-					color: secondaryTextColor,
-					lineHeight: rfFromPx(isTablet ? 26 : 22),
-					marginBottom: hpFromPx(16),
-				}}
-			>
-				System controls power automatically. Based on the temperature setpoint below, the device
-				turns ON/OFF as needed to maintain your desired comfort level. Drag the slider to adjust
-				the target temperature.
-			</Text>
-			{/* Temperature slider — always visible so user can preview before enabling */}
-			<TemperatureSlider
-				initialValue={tempSettingValue}
-				onValueChange={setTempSettingValue}
-				theme={theme}
-				rfFromPx={rfFromPx}
-				hpFromPx={hpFromPx}
-				isTablet={isTablet}
-				disabled={false}
-			/>
-		</View>
-	);
+	// const renderTemperatureSettingContent = () => (
+	// 	<View
+	// 		style={{
+	// 			backgroundColor: cardBgColor,
+	// 			borderRadius: BORDER_RADIUS.sm,
+	// 			paddingVertical: hpFromPx(isTablet ? 22 : 20),
+	// 			paddingHorizontal: wpFromPx(isTablet ? 28 : 20),
+	// 			marginBottom: 20,
+	// 		}}
+	// 	>
+	// 		{/* Title row */}
+	// 		<View
+	// 			style={{
+	// 				flexDirection: "row",
+	// 				alignItems: "center",
+	// 				justifyContent: "space-between",
+	// 				marginBottom: hpFromPx(14),
+	// 			}}
+	// 		>
+	// 			<View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
+	// 				<TemperatureIcon size={20} color={theme.colors.darkBlueShade} />
+	// 				<Text
+	// 					style={{
+	// 						fontSize: rfFromPx(isTablet ? 20 : 15),
+	// 						fontFamily: FONT_FAMILY_BOLD,
+	// 						color: textColorValue,
+	// 						marginLeft: 10,
+	// 						flex: 1,
+	// 					}}
+	// 				>
+	// 					Temperature Setting
+	// 				</Text>
+	// 			</View>
+	// 		</View>
+	// 		{/* Description */}
+	// 		<Text
+	// 			style={{
+	// 				fontSize: rfFromPx(isTablet ? 17 : 14),
+	// 				fontFamily: FONT_FAMILY_REGULAR,
+	// 				color: secondaryTextColor,
+	// 				lineHeight: rfFromPx(isTablet ? 26 : 22),
+	// 				marginBottom: hpFromPx(16),
+	// 			}}
+	// 		>
+	// 			System controls power automatically. Based on the temperature setpoint below, the device
+	// 			turns ON/OFF as needed to maintain your desired comfort level. Drag the slider to adjust
+	// 			the target temperature.
+	// 		</Text>
+	// 		{/* Temperature slider — always visible so user can preview before enabling */}
+	// 		<TemperatureSlider
+	// 			initialValue={tempSettingValue}
+	// 			onValueChange={setTempSettingValue}
+	// 			theme={theme}
+	// 			rfFromPx={rfFromPx}
+	// 			hpFromPx={hpFromPx}
+	// 			isTablet={isTablet}
+	// 			disabled={false}
+	// 		/>
+	// 	</View>
+	// );
 
 	const renderLowTemperatureContent = () => (
 		<View
@@ -2325,6 +2381,31 @@ const SettingConfiguration = () => {
 		/>
 	);
 
+	const renderButtonLockContent = () => (
+		<ToggleCard
+			icon={<LockIcon size={20} color={theme.colors.purple} />}
+			titleEnabled="Button Lock Enabled"
+			titleDisabled="Button Lock Disabled"
+			isOn={buttonLockToggle}
+			onToggle={(val) => {
+				if (access == null || access == "1") setButtonLockToggle(val);
+				else toastShow("You don't have permission to modify these settings.");
+			}}
+			description={
+				buttonLockToggle
+					? "Button Lock is currently active. The physical buttons on the thermostat are disabled to prevent accidental or unauthorized changes. Use the app to adjust settings while the lock is enabled."
+					: "When enabled, Button Lock disables the physical buttons on the thermostat, preventing accidental presses or unauthorized changes. You can still control the thermostat remotely through the app while the buttons are locked."
+			}
+			cardBg={cardBgColor}
+			textColor={textColorValue}
+			secondaryTextColor={secondaryTextColor}
+			rfFromPx={rfFromPx}
+			hpFromPx={hpFromPx}
+			wpFromPx={wpFromPx}
+			isTablet={isTablet}
+		/>
+	);
+
 	// ─── Screen title ──────────────────────────────────────────────────────────
 	const getTitle = () => {
 		switch (voltageType) {
@@ -2388,8 +2469,8 @@ const SettingConfiguration = () => {
 				return renderAutoFanContent();
 			case "CoolingValve":
 				return renderCoolingValveContent();
-			case "TemperatureSetting":
-				return renderTemperatureSettingContent();
+			// case "TemperatureSetting":
+			// 	return renderTemperatureSettingContent();
 			case "LowTemperature":
 				return renderLowTemperatureContent();
 			case "EcoMode":
@@ -2398,6 +2479,8 @@ const SettingConfiguration = () => {
 				return renderSleepModeContent();
 			case "DisplayTemp":
 				return renderDisplayTempContent();
+			case "ButtonLock":
+				return renderButtonLockContent();
 			default:
 				return renderDurationForOnContent();
 		}
