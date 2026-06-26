@@ -1,3 +1,5 @@
+import com.android.build.OutputFile
+
 apply plugin: "com.android.application"
 apply plugin: "com.facebook.react"
 apply plugin: "org.jetbrains.kotlin.android"
@@ -10,6 +12,29 @@ apply plugin: "com.google.firebase.crashlytics"
  */
 // apply from: "../../node_modules/react-native/react.gradle"
 // apply from: "../../node_modules/react-native-vector-icons/fonts.gradle"
+
+// App-size reduction: only bundle the icon fonts actually imported in the JS
+// code (verified via `react-native-vector-icons/<Family>` import scan). This
+// skips the unused families (Foundation, Zocial, FontAwesome6_*) that the
+// default "*.ttf" glob would otherwise package.
+project.ext.vectoricons = [
+    iconFontNames: [
+        "AntDesign.ttf",
+        "Entypo.ttf",
+        "EvilIcons.ttf",
+        "Feather.ttf",
+        "FontAwesome.ttf",
+        "FontAwesome5_Brands.ttf",
+        "FontAwesome5_Regular.ttf",
+        "FontAwesome5_Solid.ttf",
+        "Fontisto.ttf",
+        "Ionicons.ttf",
+        "MaterialCommunityIcons.ttf",
+        "MaterialIcons.ttf",
+        "Octicons.ttf",
+        "SimpleLineIcons.ttf",
+    ]
+]
 apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
 
 react {
@@ -60,7 +85,18 @@ react {
 /**
  * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
  */
-def enableProguardInReleaseBuilds = false
+def enableProguardInReleaseBuilds = true
+
+/**
+ * App-size reduction: build a separate APK per CPU architecture so each device
+ * downloads only the native libraries it needs (~5 MB lighter than the
+ * 2-ABI universal APK). A universal APK is still produced for compatibility.
+ *
+ * Scoped to release builds only, so the debug / `react-native run-android`
+ * dev flow keeps producing a single installable APK.
+ */
+def enableSeparateBuildPerCPUArchitecture =
+    gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
@@ -90,9 +126,9 @@ android {
         versionCode 152
         versionName "1.5.3"
         resConfigs "en", "US"
-        // ndk {
-        //     abiFilters "arm64-v8a", "x86_64"
-        // }
+        ndk {
+            abiFilters "armeabi-v7a", "arm64-v8a"
+        }
     }
     signingConfigs {
         debug {
@@ -118,6 +154,15 @@ android {
             // exclude "**/lib/armeabi/*"
         }
     }
+
+    splits {
+        abi {
+            reset()
+            enable enableSeparateBuildPerCPUArchitecture
+            universalApk true
+            include "armeabi-v7a", "arm64-v8a"
+        }
+    }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
@@ -127,9 +172,26 @@ android {
             // Caution! In production, you need to generate your own keystore file.
             // see https://reactnative.dev/docs/signed-apk-android.
             signingConfig signingConfigs.release
-            minifyEnabled false  // Explicitly set to true
-            shrinkResources false  // Also shrink unused resources
-            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+            minifyEnabled enableProguardInReleaseBuilds
+            shrinkResources enableProguardInReleaseBuilds
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+    }
+
+    // Per-ABI APKs need distinct versionCodes; the universal APK (abi == null)
+    // keeps the base versionCode unchanged. The universal release APK is also
+    // kept named app-release.apk so existing build/packaging scripts that
+    // expect that path keep working.
+    applicationVariants.all { variant ->
+        variant.outputs.each { output ->
+            def abi = output.getFilter(OutputFile.ABI)
+            if (abi != null) {
+                def versionCodes = ["armeabi-v7a": 1, "arm64-v8a": 2]
+                output.versionCodeOverride =
+                    defaultConfig.versionCode * 1000 + versionCodes.get(abi)
+            } else if (variant.buildType.name == "release") {
+                output.outputFileName = "app-release.apk"
+            }
         }
     }
 }
@@ -138,7 +200,7 @@ dependencies {
     implementation 'com.google.mlkit:barcode-scanning:17.0.2'
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
-    implementation("com.facebook.react:flipper-integration")
+    debugImplementation("com.facebook.react:flipper-integration")
     implementation "com.facebook.react:react-native:+"
     implementation 'com.madgag.spongycastle:core:1.56.0.0' //for aes
     implementation 'com.madgag.spongycastle:prov:1.56.0.0' //for aes
@@ -147,8 +209,6 @@ dependencies {
     implementation platform('com.google.firebase:firebase-bom:29.1.0')
     implementation 'com.google.firebase:firebase-crashlytics'
     implementation 'com.google.firebase:firebase-analytics'
-    implementation 'com.google.firebase:firebase-analytics:17.3.0'
-    implementation project(':react-native-push-notification')
     implementation project(':react-native-push-notification')
     implementation project(':lottie-react-native')
     implementation project(':react-native-svg')

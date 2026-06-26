@@ -142,7 +142,7 @@ axios.interceptors.response.use(
 
 					if (!isTimeout) {
 						saveConsole("API ERROR", "Please check your internet connection and try again", "", "");
-						toastShow("Please check your internet connection and try again", "error");
+						toastShow("Oops! Something went wrong", "error");
 						return Promise.reject(error);
 					}
 				}
