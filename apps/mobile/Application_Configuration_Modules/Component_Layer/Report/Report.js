@@ -368,61 +368,67 @@ const Report = ({ navigation }) => {
 			};
 
 			try {
-				console.error("file===>", APP_CONFIG.APP_LOG_URL);
-				RNFS.uploadFiles({
-					toUrl: APP_CONFIG.APP_LOG_URL,
-					files: files,
-					method: "POST",
-					headers: {
-						Accept: "application/json",
-					},
-					fields: metadata,
-					begin: uploadBegin,
-					progress: uploadProgress,
-				})
-					.promise.then((response) => {
-						RNFS.unlink(path)
-							.then(() => {})
-							.catch((error) => {
-								RNFS.unlink(path);
-								saveConsole("Error deleting file:", error);
-							});
-						// if (deviceLogSnapshotPath) {
-						// 	RNFS.unlink(deviceLogSnapshotPath).catch(() => {});
-						// }
-						loaderFun(false);
-						if (response.statusCode == 200) {
-							setIsThanksReport(true);
-						} else {
-							saveConsole("SERVER ERROR", JSON.stringify(response));
-						}
-					})
-					.catch((err) => {
-						saveConsole("Detailed error: ", JSON.stringify(err));
-						// if (deviceLogSnapshotPath) {
-						// 	RNFS.unlink(deviceLogSnapshotPath).catch(() => {});
-						// }
-						if (
-							err.message ===
-							'Unable to resolve host "ftp.iinvsys.com": No address associated with hostname'
-						) {
-							var state = NetInfo.fetch();
-
-							if (!state.isInternetReachable) {
-								if (Platform.OS === "android") {
-									toastShow("Network connection lost. Upload cancelled!");
-								} else {
-									Alert.alert("Network Error", "Network connection lost. Upload cancelled!");
-								}
-								loaderFun(false);
-								return;
-							}
-						}
-						if (err.code === "EUNSPECIFIED") {
-							submit(data);
-						}
-						RNFS.unlink(path);
+				const formData = new FormData();
+				Object.entries(metadata).forEach(([key, value]) => {
+					formData.append(key, value);
+				});
+				files.forEach((f) => {
+					formData.append(f.name, {
+						uri: Platform.OS === "android" ? "file://" + f.filepath : f.filepath,
+						name: f.filename,
+						type: f.filetype || "application/octet-stream",
 					});
+				});
+
+				const xhr = new XMLHttpRequest();
+				xhr.open("POST", APP_CONFIG.APP_LOG_URL);
+				xhr.setRequestHeader("Accept", "application/json");
+
+				xhr.upload.onprogress = (ev) => {
+					if (ev.lengthComputable) {
+						uploadProgress({
+							totalBytesSent: ev.loaded,
+							totalBytesExpectedToSend: ev.total,
+						});
+					}
+				};
+
+				xhr.onload = () => {
+					console.error("response", xhr.status, xhr.responseText);
+					RNFS.unlink(path)
+						.then(() => {})
+						.catch((error) => {
+							RNFS.unlink(path);
+							saveConsole("Error deleting file:", error);
+						});
+					loaderFun(false);
+					if (xhr.status == 200) {
+						setIsThanksReport(true);
+					} else {
+						saveConsole("SERVER ERROR", xhr.status + " " + xhr.responseText);
+					}
+				};
+
+				xhr.onerror = () => {
+					saveConsole(
+						"Detailed error: ",
+						"Network error while uploading to " + APP_CONFIG.APP_LOG_URL,
+					);
+					var state = NetInfo.fetch();
+					if (!state.isInternetReachable) {
+						if (Platform.OS === "android") {
+							toastShow("Network connection lost. Upload cancelled!");
+						} else {
+							Alert.alert("Network Error", "Network connection lost. Upload cancelled!");
+						}
+						loaderFun(false);
+						return;
+					}
+					loaderFun(false);
+					RNFS.unlink(path);
+				};
+
+				xhr.send(formData);
 			} catch (e) {
 				RNFS.unlink(path);
 				saveConsole(e, "error_report_page");
