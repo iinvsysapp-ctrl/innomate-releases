@@ -8,7 +8,8 @@ import {
 	Animated,
 	Easing,
 } from "react-native";
-import Svg, { Line, Path } from "react-native-svg";
+import Svg, { Path, Circle, Polygon, Line } from "react-native-svg";
+import LottieView from "lottie-react-native";
 
 export function NetworkErrorScreen({ loading, error, onRetry, theme, children, style }) {
 	const brand = theme?.colors?.primaryBrand ?? "#C9AC84";
@@ -100,13 +101,13 @@ export function NetworkErrorScreen({ loading, error, onRetry, theme, children, s
 
 	// ── Error ──────────────────────────────────────────────────────────────────
 	if (error) {
-		const isNetworkError =
-			error.message?.toLowerCase().includes("network") ||
-			error.message?.toLowerCase().includes("fetch");
+		// const isNetworkError =
+		// 	error.message?.toLowerCase().includes("network") ||
+		// 	error.message?.toLowerCase().includes("fetch");
 
-		const msg = isNetworkError
-			? "Please check your internet connection and try again."
-			: "Please check your internet connection and try again.";
+		// const msg = isNetworkError
+		// 	? "Please check your internet connection and try again."
+		// 	: "We couldn't complete your request right now. Please check your internet connection and try again. If the problem persists, try again later.";
 
 		return (
 			<View style={[styles.center, style]}>
@@ -118,13 +119,28 @@ export function NetworkErrorScreen({ loading, error, onRetry, theme, children, s
 					}}
 				>
 					{/* Icon */}
-					<View style={styles.iconCircle}>
-						<WifiOffIcon color={brand} />
-					</View>
+					<LottieView
+						// ref={animationRef}
+						source={require("../../../../../apps/mobile/assets/Lottie/Errormessage.json")}
+						loop={true}
+						autoPlay
+						// speed={speed}
+						style={{
+							height: 120,
+							width: 120,
+							backgroundColor: "transparent",
+						}}
+					/>
+					{/* <View style={styles.iconCircle}>
+						<AlertIcon color={brand} />
+					</View> */}
 
 					{/* Text */}
-					<Text style={styles.title}>No internet connection</Text>
-					<Text style={styles.message}>{msg}</Text>
+					<Text style={styles.title}>Oops! Something went wrong</Text>
+					<Text style={styles.message}>
+						We couldn't complete your request right now. Please check your internet connection and
+						try again. If the problem persists, try again later.
+					</Text>
 
 					{/* Retry */}
 					<TouchableOpacity activeOpacity={0.82} onPress={onRetry} style={styles.retryBtn}>
@@ -141,7 +157,7 @@ export function NetworkErrorScreen({ loading, error, onRetry, theme, children, s
 }
 
 // ── SVG icons ──────────────────────────────────────────────────────────────────
-const WifiOffIcon = ({ color = "#C9AC84" }) => (
+const AlertIcon = ({ color = "#C9AC84" }) => (
 	<Svg
 		width="44"
 		height="44"
@@ -152,13 +168,9 @@ const WifiOffIcon = ({ color = "#C9AC84" }) => (
 		strokeLinecap="round"
 		strokeLinejoin="round"
 	>
-		<Line x1="1" y1="1" x2="23" y2="23" />
-		<Path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55" />
-		<Path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39" />
-		<Path d="M10.71 5.05A16 16 0 0 1 22.56 9" />
-		<Path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88" />
-		<Path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
-		<Line x1="12" y1="20" x2="12.01" y2="20" strokeWidth="2.5" />
+		<Path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+		<Line x1="12" y1="9" x2="12" y2="13" />
+		<Line x1="12" y1="17" x2="12.01" y2="17" strokeWidth="2.5" />
 	</Svg>
 );
 

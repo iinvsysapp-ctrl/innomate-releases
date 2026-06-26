@@ -123,7 +123,7 @@ axios.interceptors.response.use(
 						(error?.message || "").toLowerCase().includes("timeout");
 
 					if (!isTimeout) {
-						toastShow("Please check your internet connection and try again");
+						toastShow("Oops! Something went wrong", "error");
 						DeviceEventEmitter.emit("network_status", false);
 					}
 				}

@@ -524,21 +524,21 @@ export async function PeriodicSetMsg(parameterID, data_params) {
 	return { frame, data, trancact };
 }
 
-// msg 18
-export async function instantOnOFF(deviceOnOffStatus, heating_duration, allDevices, relay_id) {
-	var data = {
-		setorquery: 1,
-		message: "instantOnOff",
-		onoff: !deviceOnOffStatus,
-		duration: heating_duration,
-		relay_id: relay_id ? relay_id : 0, //need to pass it
-		app_id: allDevices.app_id ? allDevices.app_id : 0,
-		current_level: DEFAULT_LIGHT_DIMMER,
-		percent_type: 0,
-	};
-	var { frame, trancact } = await body([data]);
-	return { frame, data, trancact };
-}
+// // msg 18
+// export async function instantOnOFF(deviceOnOffStatus, heating_duration, allDevices, relay_id) {
+// 	var data = {
+// 		setorquery: 1,
+// 		message: "instantOnOff",
+// 		onoff: !deviceOnOffStatus,
+// 		duration: heating_duration,
+// 		relay_id: relay_id ? relay_id : 0, //need to pass it
+// 		app_id: allDevices.app_id ? allDevices.app_id : 0,
+// 		current_level: DEFAULT_LIGHT_DIMMER,
+// 		percent_type: 0,
+// 	};
+// 	var { frame, trancact } = await body([data]);
+// 	return { frame, data, trancact };
+// }
 // msg 18
 export async function instantOnOFF_VA(
 	deviceOnOffStatus,

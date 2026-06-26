@@ -465,114 +465,114 @@ const settings_API_update_func1 = async (updateValue) => {
 		});
 };
 
-const SwitchButtonFunc1 = async (
-	updatedData,
-	viewId,
-	elementId,
-	allDevices,
-	selectedDeviceIndex,
-	deviceStateUpdate,
-	associative_devices,
-	deviceIDLocal,
-) => {
-	const { Key, ToggleData } = updatedData;
-	if (allDevices[selectedDeviceIndex]?.is_admin) {
-		const connectivity =
-			store.getState().deviceStatus_state.connection[allDevices[selectedDeviceIndex]?.serial_no]
-				?.connection;
+// const SwitchButtonFunc1 = async (
+// 	updatedData,
+// 	viewId,
+// 	elementId,
+// 	allDevices,
+// 	selectedDeviceIndex,
+// 	deviceStateUpdate,
+// 	associative_devices,
+// 	deviceIDLocal,
+// ) => {
+// 	const { Key, ToggleData } = updatedData;
+// 	if (allDevices[selectedDeviceIndex]?.is_admin) {
+// 		const connectivity =
+// 			store.getState().deviceStatus_state.connection[allDevices[selectedDeviceIndex]?.serial_no]
+// 				?.connection;
 
-		if (connectivity) {
-			switch (Key) {
-				case "ServerOTA":
-					try {
-						var updateServerOTA_APIdata = {
-							serial_no: allDevices[selectedDeviceIndex].serial_no,
-							svr_ota: ToggleData,
-						};
-						UpdateServerOTA_API(updateServerOTA_APIdata, MODULE_NUMBER[8] + "10")
-							.then((res) => {
-								if (res?.status == "success") {
-									toastShow(
-										ToggleData === true
-											? Globalstrings.FirmwareUpdateThroughOnlineisEnable
-											: Globalstrings.FirmwareUpdateThroughOnlineisDisable,
-									);
-									let modifyData = {
-										svr_ota: ToggleData,
-									};
-									userDetailUpdate(userDetails, modifyData, MODULE_NUMBER[8] + "38");
-								} else if (response.status_code == 1001) {
-									serialNumberUnauthorisedByServer(data?.serial_no);
-									saveConsole(
-										infoLog,
-										fileName,
-										"serialNumberUnauthorisedByServer called by API ",
-										data?.serial_no,
-									);
-								} else {
-								}
-							})
-							.catch((err) => {
-								toastShow(Globalstrings.SomethingWentWrongPleaseCheckYourInternetConnection);
-							});
-					} catch (e) {}
-					break;
-				case "schedule_overide_for_auto_on_off":
-					var deviceDetailsServerSync = {
-						serial_no: deviceIDLocal,
-						sch_ovr_auto_onoff: ToggleData,
-						name: associative_devices[selectedDeviceIndex].name,
-					};
-					settings_API_update_func1(deviceDetailsServerSync);
-					var modifyData = {
-						sch_ovr_auto_onoff: ToggleData,
-					};
-					await deviceStateUpdate(
-						associative_devices,
-						modifyData,
-						deviceIDLocal,
-						MODULE_NUMBER[8] + "11",
-					);
-					var data = {
-						high_temp_thrs: Number(associative_devices[selectedDeviceIndex]?.high_temp_thrs),
-						auto_onoff_enable: associative_devices[selectedDeviceIndex]?.auto_onoff_enable,
-						low_temp_thrs: Number(associative_devices[selectedDeviceIndex]?.low_temp_thrs),
-						sch_ovr_auto_onoff: ToggleData,
-					};
-					data.setorquery = 1;
-					var { frame, trancact, datas } = await auto_OnOff_Temperature(data);
-					sendMessage(frame, associative_devices[selectedDeviceIndex].serial_no);
-					ToggleData
-						? toastShow(Globalstrings.scheduleOverrideForAutoOffUpdatedSuccessfully)
-						: toastShow(Globalstrings.scheudleOverrideFeatureDisabled);
-					break;
+// 		if (connectivity) {
+// 			switch (Key) {
+// 				case "ServerOTA":
+// 					try {
+// 						var updateServerOTA_APIdata = {
+// 							serial_no: allDevices[selectedDeviceIndex].serial_no,
+// 							svr_ota: ToggleData,
+// 						};
+// 						UpdateServerOTA_API(updateServerOTA_APIdata, MODULE_NUMBER[8] + "10")
+// 							.then((res) => {
+// 								if (res?.status == "success") {
+// 									toastShow(
+// 										ToggleData === true
+// 											? Globalstrings.FirmwareUpdateThroughOnlineisEnable
+// 											: Globalstrings.FirmwareUpdateThroughOnlineisDisable,
+// 									);
+// 									let modifyData = {
+// 										svr_ota: ToggleData,
+// 									};
+// 									userDetailUpdate(userDetails, modifyData, MODULE_NUMBER[8] + "38");
+// 								} else if (response.status_code == 1001) {
+// 									serialNumberUnauthorisedByServer(data?.serial_no);
+// 									saveConsole(
+// 										infoLog,
+// 										fileName,
+// 										"serialNumberUnauthorisedByServer called by API ",
+// 										data?.serial_no,
+// 									);
+// 								} else {
+// 								}
+// 							})
+// 							.catch((err) => {
+// 								toastShow(Globalstrings.SomethingWentWrongPleaseCheckYourInternetConnection);
+// 							});
+// 					} catch (e) {}
+// 					break;
+// 				case "schedule_overide_for_auto_on_off":
+// 					var deviceDetailsServerSync = {
+// 						serial_no: deviceIDLocal,
+// 						sch_ovr_auto_onoff: ToggleData,
+// 						name: associative_devices[selectedDeviceIndex].name,
+// 					};
+// 					settings_API_update_func1(deviceDetailsServerSync);
+// 					var modifyData = {
+// 						sch_ovr_auto_onoff: ToggleData,
+// 					};
+// 					await deviceStateUpdate(
+// 						associative_devices,
+// 						modifyData,
+// 						deviceIDLocal,
+// 						MODULE_NUMBER[8] + "11",
+// 					);
+// 					var data = {
+// 						high_temp_thrs: Number(associative_devices[selectedDeviceIndex]?.high_temp_thrs),
+// 						auto_onoff_enable: associative_devices[selectedDeviceIndex]?.auto_onoff_enable,
+// 						low_temp_thrs: Number(associative_devices[selectedDeviceIndex]?.low_temp_thrs),
+// 						sch_ovr_auto_onoff: ToggleData,
+// 					};
+// 					data.setorquery = 1;
+// 					var { frame, trancact, datas } = await auto_OnOff_Temperature(data);
+// 					sendMessage(frame, associative_devices[selectedDeviceIndex].serial_no);
+// 					ToggleData
+// 						? toastShow(Globalstrings.scheduleOverrideForAutoOffUpdatedSuccessfully)
+// 						: toastShow(Globalstrings.scheudleOverrideFeatureDisabled);
+// 					break;
 
-				case "dev_led_quiet_mode":
-					var modifyData = {
-						dev_led_quiet_mode: ToggleData,
-					};
-					await deviceStateUpdate(
-						associative_devices,
-						modifyData,
-						deviceIDLocal,
-						MODULE_NUMBER[8] + "12",
-					);
+// 				case "dev_led_quiet_mode":
+// 					var modifyData = {
+// 						dev_led_quiet_mode: ToggleData,
+// 					};
+// 					await deviceStateUpdate(
+// 						associative_devices,
+// 						modifyData,
+// 						deviceIDLocal,
+// 						MODULE_NUMBER[8] + "12",
+// 					);
 
-					var { frame, trancact, datas } = await let_quiet_mode(modifyData);
-					sendMessage(frame, associative_devices[selectedDeviceIndex].serial_no);
-					ToggleData
-						? toastShow(Globalstrings.QuietModeEnabled)
-						: toastShow(Globalstrings.QuietModeDisabled);
-					break;
-				default:
-			}
-		} else {
-			toastShow(Globalstrings.ConnectWithDeviceAndUpdateDataAgain);
-		}
-	} else {
-		toastShow(Globalstrings.AdminUerOnlyCanChangeDeviceConfigurations);
-	}
-};
+// 					var { frame, trancact, datas } = await let_quiet_mode(modifyData);
+// 					sendMessage(frame, associative_devices[selectedDeviceIndex].serial_no);
+// 					ToggleData
+// 						? toastShow(Globalstrings.QuietModeEnabled)
+// 						: toastShow(Globalstrings.QuietModeDisabled);
+// 					break;
+// 				default:
+// 			}
+// 		} else {
+// 			toastShow(Globalstrings.ConnectWithDeviceAndUpdateDataAgain);
+// 		}
+// 	} else {
+// 		toastShow(Globalstrings.AdminUerOnlyCanChangeDeviceConfigurations);
+// 	}
+// };
 
 const find_divice_Name_index1 = async (
 	allDevices,
@@ -1006,7 +1006,7 @@ export {
 	RedirectButtonFunc,
 	factoryResetAlert,
 	settings_API_update_func1,
-	SwitchButtonFunc1,
+	// SwitchButtonFunc1,
 	find_divice_Name_index1,
 	routerDetailsData_handler1,
 	router_credentials_update1,
