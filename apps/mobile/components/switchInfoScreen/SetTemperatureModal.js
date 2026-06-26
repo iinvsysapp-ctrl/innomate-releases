@@ -81,9 +81,9 @@ export default function SetTemperatureModal({
 	const handleSetTempConfirm = async (tempValue) => {
 		try {
 			const frameData = { room_temp_setpoint: tempValue, paramId: 2 };
-			const frame = await thermoStatSettings(frameData);
+			const { frame, trancact } = await thermoStatSettings(frameData);
 
-			sendSocketIOMessage(frame, serial_no, SERVER, undefined, undefined, [84], "", "");
+			sendSocketIOMessage(frame, serial_no, SERVER, undefined, undefined, [84], trancact);
 			setSettingsInfo({
 				deviceId: deviceId,
 				paramId: 2,

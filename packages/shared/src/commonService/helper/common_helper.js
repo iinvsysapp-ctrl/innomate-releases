@@ -358,9 +358,6 @@ const PanelInfoUpdate = async (panelDetails) => {
 			setThermFeature(payload);
 		}
 	}
-	if (!(pairedSerialNo?.serial_no == panelDetails?.serialNo)) {
-		await addThermoFeature(panelDetails?.serialNo, 1, panelDetails?.therm_feature);
-	}
 
 	if (!getScreenInitalize()) {
 		let associative_devices = getAllDeviceList() || [];
@@ -376,7 +373,11 @@ const PanelInfoUpdate = async (panelDetails) => {
 			let sourceLength = [...(panelInfo?.src1 ?? []), ...(panelInfo?.src2 ?? [])].sort(
 				(a, b) => a - b,
 			);
-
+			if (associative_devices[index]?.product_id == "9") {
+				if (!associative_devices[index]?.switches[0]?.therm_feature_registered) {
+					addThermoFeature(panelDetails?.serialNo, 1, panelDetails?.therm_feature);
+				}
+			}
 			if (sourceLength?.length > 0) {
 				if (sourceLength?.length != switchesState?.switches?.length) {
 					let Switchdata = [];
@@ -940,6 +941,7 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 		);
 
 		try {
+			console.warn("111111111111111111", JSON.stringify(activeKeys));
 			if (activeKeys.length > 0) {
 				const settingsInfo = getSettingsInfo();
 				const hasValue = settingsInfo.value !== undefined;
@@ -957,6 +959,7 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 					switch_id: 1,
 					setting_value: setting_value,
 				};
+				console.warn("222222222222222222");
 
 				const response = await apiService({
 					url: "devices/update-thermo-info",
@@ -970,9 +973,29 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 							[settingsInfo.key]: setting_value,
 						},
 					};
+					if (
+						settingsInfo.paramId == 5 ||
+						settingsInfo.paramId == 6 ||
+						settingsInfo.paramId == 9 ||
+						settingsInfo.paramId == 8 ||
+						settingsInfo.paramId == 4
+					) {
+						appEventEmitter.emit("LOADER_STATUS", false);
+					}
+
 					store.dispatch(updateDeviceSettings(updateData));
 					if (settingsInfo.paramId == 2) {
 						toastShow("Temperature updated successfully", "success");
+					} else if (settingsInfo.paramId == 5) {
+						toastShow("Eco Mode updated successfully", "success");
+					} else if (settingsInfo.paramId == 9) {
+						toastShow("Auto Fan feature updated successfully", "success");
+					} else if (settingsInfo.paramId == 8) {
+						toastShow("Updated Succesfully", "success");
+					} else if (settingsInfo.paramId == 4) {
+						toastShow("Cooling Valve updated Succesfully", "success");
+					} else if (settingsInfo.paramId == 6) {
+						toastShow("Sleep Mode updated Succesfully", "success");
 					}
 				}
 			}

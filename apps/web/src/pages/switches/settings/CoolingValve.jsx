@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { updateDeviceSettings, thermoStatSettings, addPendingSetting, clearPendingSettings, SETTINGS_KEY, saveConsole, elementProps } from "@packages/shared";
+import {
+	updateDeviceSettings,
+	thermoStatSettings,
+	addPendingSetting,
+	clearPendingSettings,
+	SETTINGS_KEY,
+	saveConsole,
+	elementProps,
+} from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import Toggle from "../../../utils/Toggle";
 import { FONT } from "../../../config/fontConfig";
@@ -26,7 +34,7 @@ export default function CoolingValve({ serial_no, colors, onBack }) {
 				paramId: 4,
 				setorquery: 1,
 			});
-			await sendSocketIOMessage(frame, serial_no);
+			await sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
 			dispatch(addPendingSetting({ paramId: 4, key: SETTINGS_KEY.COOLING_VALVE, toggle: isOn }));
 		} catch (e) {
 			saveConsole("error", "CoolingValve Setting Update", e);
@@ -47,7 +55,12 @@ export default function CoolingValve({ serial_no, colors, onBack }) {
 				<p style={desc(colors)}>{isOn ? DESCRIPTIONS.on : DESCRIPTIONS.off}</p>
 			</div>
 
-			<button {...elementProps("CoolingValve_SaveButton")} onClick={handleSave} disabled={loading} style={saveBtn(colors, loading)}>
+			<button
+				{...elementProps("CoolingValve_SaveButton")}
+				onClick={handleSave}
+				disabled={loading}
+				style={saveBtn(colors, loading)}
+			>
 				{loading ? "Saving…" : "Save"}
 			</button>
 		</div>

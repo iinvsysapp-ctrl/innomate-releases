@@ -89,10 +89,12 @@ const getThermostatBadges = ({
 	lockOn,
 	lowTemp,
 	autoFan,
+	ecomode,
+
 	theme,
 }) => {
 	const badges = [];
-	if (energySavingMode) {
+	if (energySavingMode || ecomode) {
 		badges.push({
 			key: "eco",
 			label: "ECO",
@@ -251,6 +253,7 @@ const DeviceDetailCard = ({
 	const autoFan = switchSetting?.auto_fan;
 	const sleepMode = switchSetting?.sleep_mode_sts;
 	const lockOn = switchSetting?.lock_on;
+	const ecomode = switchSetting?.eco_mode_sts;
 	const thermoModes = settingsDetails?.[relayId]?.hvac_mode_sts;
 
 	const useSetTemp =
@@ -258,7 +261,7 @@ const DeviceDetailCard = ({
 		selectedSwitch?.display_temp_sel_sts == false ||
 		selectedSwitch?.display_temp_sel_sts == 0;
 	const setpoint = switchSetting?.setpoint_sts ?? selectedSwitch?.setpoint_sts;
-
+	console.error("swisssssssssssssss", JSON.stringify(switchSetting));
 	const thermoTemp = useSetTemp ? setpoint : room_temp;
 	const thermoFanStatus = Number(settingsDetails?.[relayId]?.fan_speed_sts ?? 0);
 
@@ -273,6 +276,8 @@ const DeviceDetailCard = ({
 		lockOn,
 		lowTemp,
 		autoFan,
+		ecomode,
+
 		theme,
 	});
 

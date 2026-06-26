@@ -99,9 +99,9 @@ const ThermostatModes = ({
 				paramId: 0,
 				setorquery: 1,
 			};
-			const frame = await thermoStatSettings(frameData);
+			const { frame, trancact } = await thermoStatSettings(frameData);
 
-			await sendMessage(frame, serial_no, SERVER, undefined, undefined, [84], "", "");
+			await sendMessage(frame, serial_no, SERVER, undefined, undefined, [84], trancact);
 			setSettingsInfo({
 				deviceId: deviceId,
 				paramId: 0,
