@@ -50,25 +50,17 @@ export function NetworkErrorScreen({ loading, error, onRetry, theme, children, s
 					className="flex flex-col items-center justify-center w-full h-full px-8 gap-6"
 					style={{ backgroundColor: bg, ...style }}
 				>
-					{/* Icon */}
-					<motion.div
-						initial={{ scale: 0.7, opacity: 0 }}
-						animate={{ scale: 1, opacity: 1 }}
-						transition={{ delay: 0.1, type: "spring", stiffness: 260, damping: 20 }}
-						className="w-24 h-24 rounded-full flex items-center justify-center"
-						style={{ backgroundColor: `${brand}18` }}
-					>
-						<WifiOffIcon color={brand} />
-					</motion.div>
+					{/* Animated "something went wrong" icon — draws the circle, then the !, loops */}
+					<ErrorAnimation color={brand} />
 
 					{/* Text */}
 					<div className="text-center space-y-2">
 						<p className="text-lg font-semibold" style={{ color: text }}>
-							No Connection
+							Oops! Something went wrong
 						</p>
 						<p className="text-sm" style={{ color: `${text}80` }}>
-							{error.message?.toLowerCase().includes("network") &&
-								"Please check your internet connection and try again."}
+							We couldn't complete your request right now. Please check your internet connection
+							and try again. If the problem persists, try again later.
 						</p>
 					</div>
 
@@ -95,25 +87,73 @@ export function NetworkErrorScreen({ loading, error, onRetry, theme, children, s
 	return children ?? null;
 }
 
-// ── Inline SVG icons ───────────────────────────────────────────────────────────
-const WifiOffIcon = ({ color = "#C8A882" }) => (
-	<svg
-		width="44"
-		height="44"
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke={color}
-		strokeWidth="1.8"
-		strokeLinecap="round"
-		strokeLinejoin="round"
-	>
-		<line x1="1" y1="1" x2="23" y2="23" />
-		<path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55" />
-		<path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39" />
-		<path d="M10.71 5.05A16 16 0 0 1 22.56 9" />
-		<path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88" />
-		<path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
-		<line x1="12" y1="20" x2="12.01" y2="20" strokeWidth="2.5" />
+// ── Draw-on error animation (matches the mobile Lottie: ring draws, ! writes, loops) ──
+const ErrorAnimation = ({ color = "#C8A882" }) => (
+	<svg width="120" height="120" viewBox="0 0 300 300" aria-hidden="true">
+		<g>
+			<animate
+				attributeName="opacity"
+				values="0;1;1;1;0"
+				keyTimes="0;0.04;0.85;0.98;1"
+				dur="4s"
+				repeatCount="indefinite"
+			/>
+			<circle
+				cx="150"
+				cy="150"
+				r="92"
+				fill="none"
+				stroke={color}
+				strokeWidth="12"
+				strokeLinecap="round"
+				strokeDasharray="578"
+				strokeDashoffset="578"
+				transform="rotate(-90 150 150)"
+			>
+				<animate
+					attributeName="stroke-dashoffset"
+					values="578;0;0"
+					keyTimes="0;0.25;1"
+					dur="4s"
+					repeatCount="indefinite"
+					calcMode="spline"
+					keySplines="0.4 0 0.5 1;0 0 1 1"
+				/>
+			</circle>
+			<line
+				x1="150"
+				y1="108"
+				x2="150"
+				y2="162"
+				stroke={color}
+				strokeWidth="20"
+				strokeLinecap="round"
+				strokeDasharray="54"
+				strokeDashoffset="54"
+			>
+				<animate
+					attributeName="stroke-dashoffset"
+					values="54;54;0;0"
+					keyTimes="0;0.267;0.417;1"
+					dur="4s"
+					repeatCount="indefinite"
+					calcMode="spline"
+					keySplines="0 0 1 1;0.4 0 0.5 1;0 0 1 1"
+				/>
+			</line>
+			<g transform="translate(150 186)">
+				<circle r="10" fill={color}>
+					<animateTransform
+						attributeName="transform"
+						type="scale"
+						values="0;0;1.25;1;1"
+						keyTimes="0;0.417;0.5;0.55;1"
+						dur="4s"
+						repeatCount="indefinite"
+					/>
+				</circle>
+			</g>
+		</g>
 	</svg>
 );
 
