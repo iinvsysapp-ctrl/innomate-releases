@@ -14,7 +14,7 @@ import UpArrowSvg from "./HelpSupportSvg/UpArrowSvg";
 import DownArrowSvg from "./HelpSupportSvg/DownArrowSvg";
 import BackIcon_Component from "./Components/back_icon";
 import RightArrowSVG from "./HelpSupportSvg/RightArrowSvg";
-import { elementProps } from "@packages/shared";
+import { elementProps, APP_CONFIG } from "@packages/shared";
 import HeaderComponent from "../components/header_component";
 import { MOBILE_SCREEN_PADDING } from "../utils/Utils";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
@@ -56,8 +56,11 @@ const HelpSupport = ({ navigation }) => {
 		setExpandedIndex(index === expandedIndex ? null : index);
 	};
 
-	const userGuide = async () => {
-		navigation.navigate("userGuide");
+	const userGuide = () => {
+		// Opens the user-manual PDF in the device browser / PDF viewer.
+		// (In-app WebView+PDF.js viewer is paused — see git stash "userguide-webview-pdfjs".)
+		const manualUrl = `${(APP_CONFIG.MANUAL_URL || "").trim()}5_user_manual.pdf`;
+		Linking.openURL(manualUrl);
 	};
 
 	const query = qs.stringify({
