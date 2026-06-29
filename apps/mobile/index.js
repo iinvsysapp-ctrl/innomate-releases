@@ -14,7 +14,7 @@ import { ThemeProvider } from "@innomate/theme";
 // console.log(ThemeProvider.toString());
 // import { ThemeProvider } from "../../packages/shared/theme/themeProvider/themeProvider";
 
-const isCodePush = APP_CONFIG.CONSOLE == false;
+const isCodePush = APP_CONFIG.CONSOLE == true;
 
 const RootApp = () => {
 	const App = require("./App").default;
