@@ -70,15 +70,7 @@ const OTA_Screen = ({ deviceIndex, overrideAdmin = false }) => {
 	const { loginState, deviceStateUpdate } = React.useContext(AuthContext);
 	const { theme } = useTheme();
 
-	const { _id } =
-		loginState.userToken == ""
-			? loginState.guestDetails
-				? loginState.guestDetails
-				: {}
-			: loginState.userDetails
-			? loginState.userDetails
-			: {};
-	const { associative_devices, userDetails } = loginState;
+	const { associative_devices } = loginState;
 
 	const isAdmin = associative_devices[deviceIndex]?.is_admin || overrideAdmin;
 	const deviceName = associative_devices[deviceIndex]?.name || "";
@@ -100,8 +92,6 @@ const OTA_Screen = ({ deviceIndex, overrideAdmin = false }) => {
 	const [allDevices, setAllDevices] = useState(associative_devices);
 	const [latest_build_num_state, set_latest_build_num_state] = useState("");
 	const [isBinFileAvailable, setisBinFileAvailable] = useState(null);
-
-	var data = { user_id: _id };
 
 	const currentSegmentNumUpdate = (val) => setCurrentSegmentNum(val);
 	const totalSegmentNumUpdate = (val) => setTotalSegmentNum(val);

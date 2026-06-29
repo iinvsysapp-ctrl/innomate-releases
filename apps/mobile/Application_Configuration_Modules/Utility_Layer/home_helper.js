@@ -29,7 +29,7 @@ import {
 	appid_status_query,
 	authenticationVerify,
 	auto_OnOff_Temperature,
-	instantOnOFF,
+	// instantOnOFF,
 	instantOnOFF_VA,
 	PeriodicSetMsg,
 	body,
@@ -1251,134 +1251,134 @@ const Timer_Starting = async () => {
  * @returns {Promise<void>} A promise that resolves when the removal process is initiated or completed.
  */
 
-const remove_device_func1 = async (
-	data,
-	data1,
-	getLatestSelectedDevice,
-	setRemoveDevice,
-	loginState,
-	getLatestState,
-	flatListRef,
-	setAllDevices,
-	_id,
-	removeDevice,
-	setSelectedDevice,
-) => {
-	try {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[13] + "31",
-			`Data: Remove Device Func ${JSON.stringify(data)} ${JSON.stringify(data1)}`,
-		);
-		setRemoveDevice(false);
-		// let SELECTED_device = selectedDevice;
-		let SELECTED_device = await getLatestSelectedDevice();
+// const remove_device_func1 = async (
+// 	data,
+// 	data1,
+// 	getLatestSelectedDevice,
+// 	setRemoveDevice,
+// 	loginState,
+// 	getLatestState,
+// 	flatListRef,
+// 	setAllDevices,
+// 	_id,
+// 	removeDevice,
+// 	setSelectedDevice,
+// ) => {
+// 	try {
+// 		saveConsole(
+// 			LOG_TYPE[0],
+// 			CONSOLE_MODE[6],
+// 			MODULE_NUMBER[13] + "31",
+// 			`Data: Remove Device Func ${JSON.stringify(data)} ${JSON.stringify(data1)}`,
+// 		);
+// 		setRemoveDevice(false);
+// 		// let SELECTED_device = selectedDevice;
+// 		let SELECTED_device = await getLatestSelectedDevice();
 
-		//  setSelectedDevice((nextState) => {
-		//   SELECTED_device = nextState;
-		//   return nextState;
-		//  });
-		var alldevice = await getAllDeviceList();
-		const connectivity =
-			store.getState().deviceStatus_state.connection[alldevice[SELECTED_device].serial_no]
-				?.connection || false;
-		if (
-			connectivity &&
-			alldevice[SELECTED_device].app_id > 0 &&
-			alldevice[SELECTED_device].token_key > 0 &&
-			data.device_redirected == false
-		) {
-			var { frame, trancact, data0 } = await app_id_encode(
-				2,
-				loginState.userToken == "" ? 0 : 1,
-				0,
-				alldevice[SELECTED_device].app_id,
-				alldevice[SELECTED_device].token_key,
-				0,
-			);
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[13] + "32",
-				`Data: Remove Device Removing appid ${JSON.stringify(data0)}`,
-			);
-			sendMessage(
-				frame,
-				alldevice[SELECTED_device].serial_no,
-				undefined,
-				undefined,
-				undefined,
-				13,
-				trancact,
-				data,
-			);
-			remove_device_callback(5000, alldevice[SELECTED_device].serial_no);
-			if (PRODUCT_TYPE != 5) {
-				deviceLoadingControl(
-					alldevice[SELECTED_device].serial_no,
-					true,
-					undefined,
-					"remove_device_func",
-					getLatestState,
-					setAllDevices,
-				);
-			} else {
-				deviceLoadingControl_Panel(data.serial_no, true, undefined, "remove_device_func");
-			}
-		} else {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[13] + "40",
-				"Before calling events===>",
-			);
-			const promise_Check = new Promise(async (resolve, reject) => {
-				let value = remove_device_MultiCall;
-				if (value) {
-					remove_device_MultiCall = false;
-					await Timer_Starting();
-					resolve(true);
-				} else {
-					resolve(false);
-				}
-			});
-			promise_Check
-				.then((isCheck) => {
-					if (isCheck) {
-						remove_device_Else_Func(
-							alldevice,
-							data,
-							data1,
-							getLatestSelectedDevice,
-							flatListRef,
-							getLatestState,
-							setAllDevices,
-							_id,
-							loginState,
-							removeDevice,
-							setSelectedDevice,
-						);
-					} else {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE[6],
-							MODULE_NUMBER[13] + "42",
-							"Invalid case no need to call another time",
-						);
-					}
-				})
-				.catch((err) => {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[13] + "43",
-						"err in calling events===>" + err,
-					);
-				});
-		}
-	} catch (err) {}
-};
+// 		//  setSelectedDevice((nextState) => {
+// 		//   SELECTED_device = nextState;
+// 		//   return nextState;
+// 		//  });
+// 		var alldevice = await getAllDeviceList();
+// 		const connectivity =
+// 			store.getState().deviceStatus_state.connection[alldevice[SELECTED_device].serial_no]
+// 				?.connection || false;
+// 		if (
+// 			connectivity &&
+// 			alldevice[SELECTED_device].app_id > 0 &&
+// 			alldevice[SELECTED_device].token_key > 0 &&
+// 			data.device_redirected == false
+// 		) {
+// 			var { frame, trancact, data0 } = await app_id_encode(
+// 				2,
+// 				loginState.userToken == "" ? 0 : 1,
+// 				0,
+// 				alldevice[SELECTED_device].app_id,
+// 				alldevice[SELECTED_device].token_key,
+// 				0,
+// 			);
+// 			saveConsole(
+// 				LOG_TYPE[0],
+// 				CONSOLE_MODE[6],
+// 				MODULE_NUMBER[13] + "32",
+// 				`Data: Remove Device Removing appid ${JSON.stringify(data0)}`,
+// 			);
+// 			sendMessage(
+// 				frame,
+// 				alldevice[SELECTED_device].serial_no,
+// 				undefined,
+// 				undefined,
+// 				undefined,
+// 				13,
+// 				trancact,
+// 				data,
+// 			);
+// 			remove_device_callback(5000, alldevice[SELECTED_device].serial_no);
+// 			if (PRODUCT_TYPE != 5) {
+// 				deviceLoadingControl(
+// 					alldevice[SELECTED_device].serial_no,
+// 					true,
+// 					undefined,
+// 					"remove_device_func",
+// 					getLatestState,
+// 					setAllDevices,
+// 				);
+// 			} else {
+// 				deviceLoadingControl_Panel(data.serial_no, true, undefined, "remove_device_func");
+// 			}
+// 		} else {
+// 			saveConsole(
+// 				LOG_TYPE[0],
+// 				CONSOLE_MODE[6],
+// 				MODULE_NUMBER[13] + "40",
+// 				"Before calling events===>",
+// 			);
+// 			const promise_Check = new Promise(async (resolve, reject) => {
+// 				let value = remove_device_MultiCall;
+// 				if (value) {
+// 					remove_device_MultiCall = false;
+// 					await Timer_Starting();
+// 					resolve(true);
+// 				} else {
+// 					resolve(false);
+// 				}
+// 			});
+// 			promise_Check
+// 				.then((isCheck) => {
+// 					if (isCheck) {
+// 						remove_device_Else_Func(
+// 							alldevice,
+// 							data,
+// 							data1,
+// 							getLatestSelectedDevice,
+// 							flatListRef,
+// 							getLatestState,
+// 							setAllDevices,
+// 							_id,
+// 							loginState,
+// 							removeDevice,
+// 							setSelectedDevice,
+// 						);
+// 					} else {
+// 						saveConsole(
+// 							LOG_TYPE[0],
+// 							CONSOLE_MODE[6],
+// 							MODULE_NUMBER[13] + "42",
+// 							"Invalid case no need to call another time",
+// 						);
+// 					}
+// 				})
+// 				.catch((err) => {
+// 					saveConsole(
+// 						LOG_TYPE[0],
+// 						CONSOLE_MODE[6],
+// 						MODULE_NUMBER[13] + "43",
+// 						"err in calling events===>" + err,
+// 					);
+// 				});
+// 		}
+// 	} catch (err) {}
+// };
 
 /**
  *
@@ -3551,7 +3551,7 @@ const recomm_cancel1 = async (setView, getLatestState, energy_saved_wasted) => {
 	associative_devices = PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
 	setView(false);
 	var wasted = (20 - r_time) * 50;
-	onOff_function(0, associative_devices, selectedDevice); // i passed extra two parameter assosciate devices and selecteddevice
+	// onOff_function(0, associative_devices, selectedDevice); // i passed extra two parameter assosciate devices and selecteddevice
 	var session = {
 		serial_no: associative_devices[selectedDevice]?.serial_no,
 		app_id: associative_devices[selectedDevice]?.app_id,
@@ -3573,7 +3573,7 @@ const recomm_apply1 = async (setView, getLatestState, energy_saved_wasted) => {
 	associative_devices = PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState;
 	setView(false);
 	var saved = (20 - r_time) * 50;
-	onOff_function(r_time);
+	// onOff_function(r_time);
 	var session = {
 		serial_no: associative_devices[selectedDevice]?.serial_no,
 		app_id: associative_devices[selectedDevice]?.app_id,
@@ -3714,19 +3714,19 @@ const setON1 = async (getLatestState, setAllDevices, getLatestSelectedDevice, se
 			`Data : ${JSON.stringify(t)}`,
 		);
 		if (t.show == false) {
-			onOff_function(
-				assosciate_devices[selectedDevice]?.infinityOn_Toggle == true
-					? 0
-					: assosciate_devices[selectedDevice]?.heating_dur_usg_limit,
-				assosciate_devices,
-				selectedDevice,
-			); // i passed extra two parameter assosciate devices and selecteddevice
+			// onOff_function(
+			// 	assosciate_devices[selectedDevice]?.infinityOn_Toggle == true
+			// 		? 0
+			// 		: assosciate_devices[selectedDevice]?.heating_dur_usg_limit,
+			// 	assosciate_devices,
+			// 	selectedDevice,
+			// ); // i passed extra two parameter assosciate devices and selecteddevice
 		} else if (t.show == true) {
 			setr_time(t.time);
 			setView(true);
 		}
 	} else if (onOff == true) {
-		onOff_function(0, assosciate_devices, selectedDevice); //// i passed extra two parameter assosciate devices and selecteddevice
+		// onOff_function(0, assosciate_devices, selectedDevice); //// i passed extra two parameter assosciate devices and selecteddevice
 	}
 };
 
@@ -3738,48 +3738,48 @@ const setON1 = async (getLatestState, setAllDevices, getLatestSelectedDevice, se
  * @returns {Promise<void>} A promise that resolves when the command has been sent.
  */
 
-const onOff_function = async (heating_duration, assosciate_devices, selectedDevice) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[18] + "3",
-		`Data : ${heating_duration}`,
-	); //// i passed extra two parameter assosciate devices and selecteddevice
+// const onOff_function = async (heating_duration, assosciate_devices, selectedDevice) => {
+// 	saveConsole(
+// 		LOG_TYPE[0],
+// 		CONSOLE_MODE[6],
+// 		MODULE_NUMBER[18] + "3",
+// 		`Data : ${heating_duration}`,
+// 	); //// i passed extra two parameter assosciate devices and selecteddevice
 
-	//  let All_Devices = associative_devices;
-	//  setAllDevices((nextState) => {
-	//   All_Devices = [...nextState];
-	//   return nextState;
-	//  });
+// 	//  let All_Devices = associative_devices;
+// 	//  setAllDevices((nextState) => {
+// 	//   All_Devices = [...nextState];
+// 	//   return nextState;
+// 	//  });
 
-	const connectivity =
-		store.getState().deviceStatus_state.connection[assosciate_devices[selectedDevice]?.serial_no]
-			?.connection || false;
+// 	const connectivity =
+// 		store.getState().deviceStatus_state.connection[assosciate_devices[selectedDevice]?.serial_no]
+// 			?.connection || false;
 
-	let onOff =
-		store.getState().deviceStatus_state.onoffValue[
-			assosciate_devices[selectedDevice]?.serial_no
-		] || false;
+// 	let onOff =
+// 		store.getState().deviceStatus_state.onoffValue[
+// 			assosciate_devices[selectedDevice]?.serial_no
+// 		] || false;
 
-	if (connectivity) {
-		var { frame, data, trancact } = await instantOnOFF(
-			onOff,
-			// assosciate_devices[selectedDevice]?.onOffStatus,
-			heating_duration,
-			assosciate_devices[selectedDevice],
-		);
-		sendMessage(
-			frame,
-			assosciate_devices[selectedDevice]?.serial_no,
-			undefined,
-			undefined,
-			undefined,
-			18,
-			trancact,
-			data,
-		);
-	}
-};
+// 	if (connectivity) {
+// 		var { frame, data, trancact } = await instantOnOFF(
+// 			onOff,
+// 			// assosciate_devices[selectedDevice]?.onOffStatus,
+// 			heating_duration,
+// 			assosciate_devices[selectedDevice],
+// 		);
+// 		sendMessage(
+// 			frame,
+// 			assosciate_devices[selectedDevice]?.serial_no,
+// 			undefined,
+// 			undefined,
+// 			undefined,
+// 			18,
+// 			trancact,
+// 			data,
+// 		);
+// 	}
+// };
 
 let eventQueue = [];
 let isProcessing = false;
@@ -4872,7 +4872,7 @@ export {
 	setON1,
 	localsetConnectionFunc1,
 	binVersionUpdateAfterOTAUpdate1,
-	remove_device_func1,
+	// remove_device_func1,
 	alldeviceUpdate1,
 	authStatusControl,
 	frameAck1,
