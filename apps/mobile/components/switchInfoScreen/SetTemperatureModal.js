@@ -180,7 +180,7 @@ export default function SetTemperatureModal({
 									{ color: theme.colors.primaryBrand, fontSize: rfFromPx(13) },
 								]}
 							>
-								16°C
+								{SET_TEMP_RANGE.MIN}°C
 							</Text>
 							<Text
 								style={[
@@ -198,7 +198,7 @@ export default function SetTemperatureModal({
 									{ color: theme.colors.primaryBrand, fontSize: rfFromPx(13) },
 								]}
 							>
-								40°C
+								{SET_TEMP_RANGE.MAX}°C
 							</Text>
 							<Text
 								style={[

@@ -78,8 +78,10 @@ const DeviceDetailCard = ({
 	);
 
 	// mobile: useSetTemp = display_temp_sel_sts === undefined
-	const useSetTemp = selectedSwitch?.display_temp_sel_sts === undefined;
-	const setpoint = switchSetting?.setpoint_sts ?? selectedSwitch?.setpoint_sts ?? 24;
+	const useSetTemp =
+		switchSetting?.display_temp_sel_sts === undefined ||
+		switchSetting?.display_temp_sel_sts == false ||
+		switchSetting?.display_temp_sel_sts == 0;
 	const thermoTemp = useSetTemp ? setpoint : room_temp;
 	const displayTemp = useSetTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
 

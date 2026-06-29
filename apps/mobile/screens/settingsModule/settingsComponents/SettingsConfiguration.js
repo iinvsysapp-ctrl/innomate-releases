@@ -417,11 +417,10 @@ const SettingConfiguration = () => {
 
 	const [switchLockTab, setSwitchLockTab] = useState("physical");
 	const [loading, setLoading] = useState(false);
-
 	// ─── NEW: Thermostat-specific states ──────────────────────────────────────
 	const [autoFanToggle, setAutoFanToggle] = useState(!!settingsDetails?.auto_fan);
 	const [coolingValveToggle, setCoolingValveToggle] = useState(
-		!!settingsDetails?.cooling_valve_enable,
+		!!settingsDetails?.cooling_valve_sts,
 	);
 	const [buttonLockToggle, setButtonLockToggle] = useState(!!settingsDetails?.button_lock_sts);
 
@@ -432,8 +431,8 @@ const SettingConfiguration = () => {
 	const [lowTempValue, setLowTempValue] = useState(
 		settingsDetails?.low_temp_protect_setpoint_sts ?? 16,
 	);
-	const [ecoModeToggle, setEcoModeToggle] = useState(!!settingsDetails?.eco_mode_enable);
-	const [sleepModeToggle, setSleepModeToggle] = useState(!!settingsDetails?.sleep_mode_enable);
+	const [ecoModeToggle, setEcoModeToggle] = useState(!!settingsDetails?.eco_mode_sts);
+	const [sleepModeToggle, setSleepModeToggle] = useState(!!settingsDetails?.sleep_mode_sts);
 	const loaderStatusUpdate = (data) => {
 		setLoading(data);
 	};
@@ -1005,7 +1004,10 @@ const SettingConfiguration = () => {
 			setLoading(true);
 
 			dispatch(
-				updateDeviceSettings({ serial_no, settings: { cooling_valve: coolingValveToggle } }),
+				updateDeviceSettings({
+					serial_no,
+					settings: { cooling_valve_sts: coolingValveToggle },
+				}),
 			);
 
 			try {
@@ -1144,7 +1146,9 @@ const SettingConfiguration = () => {
 		} else if (voltageType === "SleepMode") {
 			setLoading(true);
 
-			dispatch(updateDeviceSettings({ serial_no, settings: { sleep_mode: sleepModeToggle } }));
+			dispatch(
+				updateDeviceSettings({ serial_no, settings: { sleep_mode_sts: sleepModeToggle } }),
+			);
 
 			try {
 				const frameData = {
@@ -1153,7 +1157,6 @@ const SettingConfiguration = () => {
 					setorquery: 1,
 				};
 				const { frame, trancact } = await thermoStatSettings(frameData);
-				console.error("SleepMode..................");
 
 				setSettingsInfo({
 					deviceId: device_Id,
@@ -1167,7 +1170,6 @@ const SettingConfiguration = () => {
 			}
 		} else if (voltageType === "DisplayTemp") {
 			setLoading(true);
-
 			dispatch(
 				updateDeviceSettings({
 					serial_no,
@@ -1182,7 +1184,6 @@ const SettingConfiguration = () => {
 					setorquery: 1,
 				};
 				const { frame, trancact } = await thermoStatSettings(frameData);
-				console.error("DisplayTemp..................");
 
 				setSettingsInfo({
 					deviceId: device_Id,
@@ -2015,8 +2016,8 @@ const SettingConfiguration = () => {
 	const renderDisplayTempContent = () => (
 		<ToggleCard
 			icon={<TemperatureIcon size={20} color={theme.colors.darkBlueShade} />}
-			titleEnabled="Showing Setpoint Temperature"
-			titleDisabled="Showing Room Temperature"
+			titleEnabled="Showing Room Temperature"
+			titleDisabled="Showing Setpoint Temperature"
 			isOn={displaySetpointToggle}
 			onToggle={(val) => {
 				if (access == null || access == "1") setDisplaySetpointToggle(val);
@@ -2024,8 +2025,8 @@ const SettingConfiguration = () => {
 			}}
 			description={
 				displaySetpointToggle
-					? "The thermostat's display is currently showing the configured setpoint temperature instead of the live room reading. Useful when you want to glance at the target temperature rather than the current one."
-					: "By default, the thermostat's display shows the live room (ambient) temperature. Turn this on to have the display show the configured setpoint temperature instead."
+					? "The thermostat's display is currently showing the live room (ambient) temperature instead of the configured setpoint temperature. Turn this on to display the configured setpoint temperature."
+					: "By default, the thermostat's display shows the configured setpoint temperature. Turn this off to have the display show the live room (ambient) temperature instead."
 			}
 			cardBg={cardBgColor}
 			textColor={textColorValue}

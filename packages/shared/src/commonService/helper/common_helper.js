@@ -941,7 +941,6 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 		);
 
 		try {
-			console.warn("111111111111111111", JSON.stringify(activeKeys));
 			if (activeKeys.length > 0) {
 				const settingsInfo = getSettingsInfo();
 				const hasValue = settingsInfo.value !== undefined;
@@ -957,9 +956,8 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 					device_id: settingsInfo?.deviceId,
 					setting_key: settingsInfo.key,
 					switch_id: 1,
-					setting_value: setting_value,
+					setting_value: settingsInfo.paramId == 8 ? (setting_value ? 1 : 0) : setting_value,
 				};
-				console.warn("222222222222222222");
 
 				const response = await apiService({
 					url: "devices/update-thermo-info",
