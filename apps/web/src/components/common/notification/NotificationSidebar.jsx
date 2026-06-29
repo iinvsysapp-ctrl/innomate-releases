@@ -1,9 +1,23 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { mergeGroupedNotifications, flattenSections, getTimeDisplay, markAsReadAPI, getNotificationsAPI, removeNotificationAPI, elementProps } from "@packages/shared";
+import {
+	mergeGroupedNotifications,
+	flattenSections,
+	getTimeDisplay,
+	markAsReadAPI,
+	getNotificationsAPI,
+	removeNotificationAPI,
+	elementProps,
+} from "@packages/shared";
 import { X, MoreVertical, Trash2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../../config/fontConfig";
+import { ROUTE_PATHS } from "../../../routes/routePaths";
+
+// Firmware-update notification — never auto-marked read; clicking it opens the
+// firmware page instead.
+const FIRMWARE_NOTIFICATION_TYPE = 10;
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 const HighVoltageSVG = () => (
@@ -279,13 +293,23 @@ const NotificationCard = ({
 	isMultiSelectMode,
 	isSelected,
 	onToggle,
+	onOpen,
 	containerHeight,
 }) => {
 	const ref = useRef(null);
+	const isClickable = Number(item.type) === FIRMWARE_NOTIFICATION_TYPE;
 
 	useEffect(() => {
 		const el = ref.current;
-		if (!el || item.is_read || isMultiSelectMode) return;
+		// Firmware-update (type 10) notifications are never auto-marked read on
+		// scroll — they are only marked read when the user clicks them.
+		if (
+			!el ||
+			item.is_read ||
+			isMultiSelectMode ||
+			Number(item.type) === FIRMWARE_NOTIFICATION_TYPE
+		)
+			return;
 
 		const cardEstimatedHeight = 72;
 		const threshold =
@@ -314,7 +338,15 @@ const NotificationCard = ({
 			obs.disconnect();
 			if (readTimer) clearTimeout(readTimer);
 		};
-	}, [item.id, item.is_read, scrollRoot, onBecameVisible, isMultiSelectMode, containerHeight]);
+	}, [
+		item.id,
+		item.is_read,
+		item.type,
+		scrollRoot,
+		onBecameVisible,
+		isMultiSelectMode,
+		containerHeight,
+	]);
 
 	const time = getTimeDisplay(item.created_at);
 
@@ -336,13 +368,18 @@ const NotificationCard = ({
 				// boxShadow: !item.is_read && !isSelected ? "0 1px 10px rgba(0,0,0,0.08)" : "none",
 				transition: "background-color 0.25s ease, box-shadow 0.25s ease, opacity 0.2s ease",
 				opacity: isMultiSelectMode && !isSelected ? 0.4 : 1,
-				cursor: isMultiSelectMode ? "pointer" : "default",
+				cursor: isMultiSelectMode || isClickable ? "pointer" : "default",
 			}}
-			onClick={() => isMultiSelectMode && onToggle(item.id)}
+			onClick={() => {
+				if (isMultiSelectMode) onToggle(item.id);
+				else if (isClickable) onOpen?.(item);
+			}}
 		>
 			{/* Icon / Tick */}
 			<div
-          {...elementProps("NotificationSidebar_Container")} style={{ flexShrink: 0, marginTop: 2, width: 32, height: 32, position: "relative" }}>
+				{...elementProps("NotificationSidebar_Container")}
+				style={{ flexShrink: 0, marginTop: 2, width: 32, height: 32, position: "relative" }}
+			>
 				<motion.div
 					animate={{
 						opacity: isMultiSelectMode && isSelected ? 0 : 1,
@@ -659,6 +696,7 @@ const NotificationSidebar = ({ isOpen, onClose }) => {
 	const scrollObsRef = useRef(null);
 
 	const { theme } = useTheme();
+	const navigate = useNavigate();
 
 	// Keep refs in sync
 	useEffect(() => {
@@ -806,6 +844,20 @@ const NotificationSidebar = ({ isOpen, onClose }) => {
 			applyReadState(id, flag);
 		},
 		[applyReadState],
+	);
+
+	// ── Firmware-update notification click ─────────────────────────────────────
+	// Type 10 is never auto-read; clicking it marks it read and opens firmware.
+	const handleCardOpen = useCallback(
+		(item) => {
+			if (Number(item.type) !== FIRMWARE_NOTIFICATION_TYPE) return;
+			const flag = selectedTabRef.current === "Users" ? 0 : 1;
+			markAsReadAPI([item.id], flag);
+			applyReadState(item.id, flag);
+			onClose();
+			navigate(ROUTE_PATHS.FIRMWARE);
+		},
+		[applyReadState, navigate, onClose],
 	);
 
 	// ── Multi-select handlers ─────────────────────────────────────────────────
@@ -1060,6 +1112,7 @@ const NotificationSidebar = ({ isOpen, onClose }) => {
 														isMultiSelectMode={isMultiSelectMode}
 														isSelected={selectedIds.has(item.id)}
 														onToggle={toggleSelectItem}
+														onOpen={handleCardOpen}
 														containerHeight={containerHeightRef.current}
 													/>
 												);
