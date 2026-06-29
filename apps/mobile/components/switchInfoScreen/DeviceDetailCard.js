@@ -248,7 +248,7 @@ const DeviceDetailCard = ({
 	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
 	const showMetrics = settingsDetails?.periodic_on_off;
 	// Thermostat-specific flags (read from settingsDetails or panelInfo as available)
-	const valveOpen = switchSetting?.valve_open;
+	const valveOpen = switchSetting?.cooling_valve_sts;
 	const lowTemp = switchSetting?.low_temp_alert;
 	const autoFan = switchSetting?.auto_fan;
 	const sleepMode = switchSetting?.sleep_mode_sts;
@@ -257,11 +257,11 @@ const DeviceDetailCard = ({
 	const thermoModes = settingsDetails?.[relayId]?.hvac_mode_sts;
 
 	const useSetTemp =
-		selectedSwitch?.display_temp_sel_sts === undefined ||
-		selectedSwitch?.display_temp_sel_sts == false ||
-		selectedSwitch?.display_temp_sel_sts == 0;
-	const setpoint = switchSetting?.setpoint_sts ?? selectedSwitch?.setpoint_sts;
-	console.error("swisssssssssssssss", JSON.stringify(switchSetting));
+		switchSetting?.display_temp_sel_sts === undefined ||
+		switchSetting?.display_temp_sel_sts == false ||
+		switchSetting?.display_temp_sel_sts == 0;
+	const setpoint = switchSetting?.setpoint_sts ?? 0;
+
 	const thermoTemp = useSetTemp ? setpoint : room_temp;
 	const thermoFanStatus = Number(settingsDetails?.[relayId]?.fan_speed_sts ?? 0);
 
