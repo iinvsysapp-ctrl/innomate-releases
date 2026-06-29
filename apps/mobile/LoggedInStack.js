@@ -59,6 +59,7 @@ import {
 	elementProps,
 	ENERGY,
 	setAnalyticsCard,
+	setHierarchyFilterData,
 	setStatisticsFilterData,
 } from "@packages/shared";
 import RegionList from "./components/RegionList.js";
@@ -161,6 +162,11 @@ const BottomTabNavigator = () => {
 			<Tab.Screen
 				name="Apartment"
 				component={DeviceHierarchyScreen}
+				listeners={({ navigation, route }) => ({
+					tabPress: (e) => {
+						setHierarchyFilterData("");
+					},
+				})}
 				options={{
 					tabBarIcon: ({ focused }) => (
 						<View
