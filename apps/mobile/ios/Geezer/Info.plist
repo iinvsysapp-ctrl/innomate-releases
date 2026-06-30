@@ -35,6 +35,7 @@
 			<array>
 				<string>innomate</string>
 			</array>
+			
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
@@ -115,7 +116,6 @@
 	<string>innomate app needs to detect speech recognition</string>
 	<key>UIAppFonts</key>
 	<array>
-		
 		<string>OpenSans-Bold.ttf</string>
 		<string>OpenSans-Light.ttf</string>
 		<string>OpenSans-Regular.ttf</string>
@@ -133,6 +133,8 @@
 		<string>Foundation.ttf</string>
 		<string>MaterialCommunityIcons.ttf</string>
 		<string>MaterialIcons.ttf</string>
+		<string>Montserrat-Italic-VariableFont_wght.ttf</string>
+		<string>Montserrat.ttf</string>
 	</array>
 	<key>UIBackgroundModes</key>
 	<array>
