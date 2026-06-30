@@ -1185,13 +1185,14 @@ export const Panel_Compatibility_Info = async (data) => {
 		store[`max_curr_capacity_pwr_src_${i}`] = data[index];
 	}
 	store["rly_dmr_fan_spt"] = await getSetBitPositions(data[25]);
-	console.warn(
-		"theeeeeeeeeeee",
-		// await mergeBit(data[29], data[28], 8),
-		JSON.stringify(await mergeBit(data[27], data[26], 8)),
+
+	const therm_feature_value = await mergeBit(
+		await mergeBit(data[29], data[28], 8),
+		await mergeBit(data[27], data[26], 8),
+		16,
 	);
-	const therm_feature_value = await mergeBit(data[29], data[28], 8);
-	store["therm_feature"] = await getSetBitPositions(65535);
+
+	store["therm_feature"] = await getSetBitPositions(therm_feature_value);
 	// store["therm_feature"] = await getSetBitPositions(therm_feature_value);
 	store["mode_selection"] = data[30];
 	store["sens_connected"] = await getSetBitPositions(await mergeBit(data[32], data[31], 8));

@@ -90,7 +90,7 @@ const getThermostatBadges = ({
 	lowTemp,
 	autoFan,
 	ecomode,
-
+	buttonLock,
 	theme,
 }) => {
 	const badges = [];
@@ -130,7 +130,7 @@ const getThermostatBadges = ({
 			Icon: ValveIcon,
 		});
 	}
-	if (lockOn) {
+	if (lockOn || buttonLock) {
 		badges.push({
 			key: "lock",
 			label: "LOCK",
@@ -249,11 +249,12 @@ const DeviceDetailCard = ({
 	const showMetrics = settingsDetails?.periodic_on_off;
 	// Thermostat-specific flags (read from settingsDetails or panelInfo as available)
 	const valveOpen = switchSetting?.cooling_valve_sts;
-	const lowTemp = switchSetting?.low_temp_alert;
+	const lowTemp = switchSetting?.low_temp_protect_sts;
 	const autoFan = switchSetting?.auto_fan;
 	const sleepMode = switchSetting?.sleep_mode_sts;
 	const lockOn = switchSetting?.lock_on;
 	const ecomode = switchSetting?.eco_mode_sts;
+	const buttonLock = switchSetting?.button_lock_sts;
 	const thermoModes = settingsDetails?.[relayId]?.hvac_mode_sts;
 
 	const useSetTemp =
@@ -277,7 +278,7 @@ const DeviceDetailCard = ({
 		lowTemp,
 		autoFan,
 		ecomode,
-
+		buttonLock,
 		theme,
 	});
 

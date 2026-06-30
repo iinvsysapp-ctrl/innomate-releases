@@ -11,8 +11,6 @@ import {
 	TouchableWithoutFeedback,
 	TouchableOpacity,
 	Keyboard,
-	PanResponder,
-	Animated,
 	Dimensions,
 } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -45,6 +43,7 @@ import {
 	setSettingsInfo,
 	appEventEmitter,
 	LockIcon,
+	WarningIcon,
 } from "@packages/shared";
 import ToggleSwitch from "toggle-switch-react-native";
 import HeaderComponent from "../../../components/header_component";
@@ -66,12 +65,8 @@ import {
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 import { MOBILE_SCREEN_PADDING } from "../../../utils/Utils";
 import RetrySocketMsg_Timer from "@packages/shared/src/commonService/communicationModule/helper/communicationRetryHelper";
-
-// ─── Temperature slider width ─────────────────────────────────────────────────
-const SCREEN_WIDTH = Dimensions.get("window").width;
-const TEMP_SLIDER_WIDTH = SCREEN_WIDTH - 80;
-const TEMP_MIN = 16;
-const TEMP_MAX = 32;
+import TemperatureSlider from "./TemperatureSlider";
+// ── Extracted component ───────────────────────────────────────────────────────
 
 // ─── Inline icon components for new thermostat settings ──────────────────────
 // Using Text-based emoji fallbacks; replace with your SVG icon assets as needed.
@@ -156,182 +151,6 @@ const ToggleCard = ({
 	</View>
 );
 
-// ─── TemperatureSlider ────────────────────────────────────────────────────────
-// Custom horizontal slider for the Temperature Setting screen.
-// Range: TEMP_MIN–TEMP_MAX °C, same visual language as DimmerSlider.
-const TemperatureSlider = ({
-	initialValue = 24,
-	onValueChange,
-	theme,
-	rfFromPx,
-	hpFromPx,
-	isTablet,
-	disabled = false,
-}) => {
-	const pan = useRef(new Animated.Value(0)).current;
-	const [currentTemp, setCurrentTemp] = useState(initialValue);
-	const lastCompleted = useRef(initialValue);
-
-	useEffect(() => {
-		const pos = ((initialValue - TEMP_MIN) / (TEMP_MAX - TEMP_MIN)) * TEMP_SLIDER_WIDTH;
-		pan.setValue(Math.max(0, Math.min(TEMP_SLIDER_WIDTH, pos)));
-		setCurrentTemp(initialValue);
-		lastCompleted.current = initialValue;
-	}, [initialValue]);
-
-	const posToTemp = (pos) =>
-		Math.round(
-			TEMP_MIN +
-				(Math.max(0, Math.min(TEMP_SLIDER_WIDTH, pos)) / TEMP_SLIDER_WIDTH) *
-					(TEMP_MAX - TEMP_MIN),
-		);
-
-	const panResponder = useRef(
-		PanResponder.create({
-			onStartShouldSetPanResponder: () => !disabled,
-			onMoveShouldSetPanResponder: () => !disabled,
-			onPanResponderGrant: () => {
-				const clamped = Math.max(0, Math.min(TEMP_SLIDER_WIDTH, pan._value));
-				pan.setValue(clamped);
-				pan.setOffset(clamped);
-				pan.setValue(0);
-			},
-			onPanResponderMove: (_, g) => {
-				const pos = Math.max(0, Math.min(TEMP_SLIDER_WIDTH, pan._offset + g.dx));
-				pan.setValue(pos - pan._offset);
-				const temp = posToTemp(pos);
-				setCurrentTemp(temp);
-				onValueChange?.(temp);
-			},
-			onPanResponderRelease: () => {
-				pan.flattenOffset();
-				const temp = posToTemp(pan._value);
-				setCurrentTemp(temp);
-				lastCompleted.current = temp;
-				onValueChange?.(temp);
-			},
-		}),
-	).current;
-
-	const primaryColor = theme?.colors?.primaryBrand ?? "#C9A876";
-
-	// Filled track width
-	const filledWidth = pan.interpolate({
-		inputRange: [0, TEMP_SLIDER_WIDTH],
-		outputRange: [0, TEMP_SLIDER_WIDTH],
-		extrapolate: "clamp",
-	});
-
-	return (
-		<View style={{ opacity: disabled ? 0.45 : 1, paddingHorizontal: 4 }}>
-			{/* Label row */}
-			<View
-				style={{
-					flexDirection: "row",
-					justifyContent: "space-between",
-					alignItems: "center",
-					marginBottom: hpFromPx(10),
-				}}
-			>
-				<Text
-					style={{
-						fontSize: rfFromPx(isTablet ? 18 : 14),
-						fontFamily: FONT_FAMILY_BOLD,
-						color: theme?.colors?.text ?? "#323232",
-					}}
-				>
-					Temperature
-				</Text>
-				<Text
-					style={{
-						fontSize: rfFromPx(isTablet ? 28 : 22),
-						fontFamily: FONT_FAMILY_BOLD,
-						color: primaryColor,
-					}}
-				>
-					{currentTemp}°C
-				</Text>
-			</View>
-
-			{/* Track + Thumb */}
-			<View style={{ height: 30, justifyContent: "center" }}>
-				{/* Background track */}
-				<View
-					style={{
-						width: TEMP_SLIDER_WIDTH,
-						height: 6,
-						borderRadius: 3,
-						backgroundColor: "#E5E7EB",
-						overflow: "hidden",
-					}}
-				>
-					{/* Filled portion */}
-					<Animated.View
-						style={{
-							height: 6,
-							borderRadius: 3,
-							backgroundColor: primaryColor,
-							width: filledWidth,
-						}}
-					/>
-				</View>
-				{/* Thumb */}
-				<Animated.View
-					{...panResponder.panHandlers}
-					style={{
-						position: "absolute",
-						width: 28,
-						height: 28,
-						borderRadius: 14,
-						backgroundColor: "#FFF",
-						left: -14,
-						top: 1,
-						elevation: 4,
-						shadowColor: "#000",
-						shadowOffset: { width: 0, height: 2 },
-						shadowOpacity: 0.15,
-						shadowRadius: 4,
-						justifyContent: "center",
-						alignItems: "center",
-						transform: [{ translateX: pan }],
-					}}
-				>
-					<View
-						style={{
-							width: 18,
-							height: 18,
-							borderRadius: 9,
-							backgroundColor: primaryColor,
-						}}
-					/>
-				</Animated.View>
-			</View>
-
-			{/* Range labels */}
-			<View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 6 }}>
-				<Text
-					style={{
-						fontSize: rfFromPx(isTablet ? 13 : 11),
-						color: theme?.colors?.textSecondary ?? "#797979",
-						fontFamily: FONT_FAMILY_REGULAR,
-					}}
-				>
-					{TEMP_MIN}°C
-				</Text>
-				<Text
-					style={{
-						fontSize: rfFromPx(isTablet ? 13 : 11),
-						color: theme?.colors?.textSecondary ?? "#797979",
-						fontFamily: FONT_FAMILY_REGULAR,
-					}}
-				>
-					{TEMP_MAX}°C
-				</Text>
-			</View>
-		</View>
-	);
-};
-
 const SettingConfiguration = () => {
 	const navigation = useNavigation();
 	const dispatch = useDispatch();
@@ -360,13 +179,13 @@ const SettingConfiguration = () => {
 	const settingsDetails = useSelector(
 		(state) => state.settings_state?.settings_data?.[serial_no],
 	);
-	// console.log("settingsDetails", JSON.stringify(settingsDetails));
 
 	const panel_details = useSelector((state) => state.deviceDetails_state.panel_info[serial_no]);
 	const switchSetting = settingsDetails?.[relay_id];
 	const switchData = panel_details.switches.find((item) => item.switch_id == relay_id);
 	const region = settingsDetails?.region || "";
 	const timezone = settingsDetails?.timezone || "";
+
 	// ─── Existing toggle / value states ───────────────────────────────────────
 	const [highVoltageToggle, setHighVoltageToggle] = useState(
 		!!settingsDetails?.enable_high_volt,
@@ -394,7 +213,6 @@ const SettingConfiguration = () => {
 		settingsDetails?.energy_config_mode ?? 0,
 	);
 	const [ledQuietMode, setLedQuietMode] = useState(!!settingsDetails?.dev_led_quiet_mode);
-	// 0 = Room (default) | 1 = Setpoint
 	const [displaySetpointToggle, setDisplaySetpointToggle] = useState(
 		!!settingsDetails?.display_temp_sel_sts,
 	);
@@ -417,6 +235,7 @@ const SettingConfiguration = () => {
 
 	const [switchLockTab, setSwitchLockTab] = useState("physical");
 	const [loading, setLoading] = useState(false);
+
 	// ─── NEW: Thermostat-specific states ──────────────────────────────────────
 	const [autoFanToggle, setAutoFanToggle] = useState(!!settingsDetails?.auto_fan);
 	const [coolingValveToggle, setCoolingValveToggle] = useState(
@@ -424,15 +243,13 @@ const SettingConfiguration = () => {
 	);
 	const [buttonLockToggle, setButtonLockToggle] = useState(!!settingsDetails?.button_lock_sts);
 
-	// const [tempSettingValue, setTempSettingValue] = useState(
-	// 	settingsDetails?.temp_setpoint ?? 30,
-	// );
 	const [lowTempToggle, setLowTempToggle] = useState(!!settingsDetails?.low_temp_protect_sts);
 	const [lowTempValue, setLowTempValue] = useState(
 		settingsDetails?.low_temp_protect_setpoint_sts ?? 16,
 	);
 	const [ecoModeToggle, setEcoModeToggle] = useState(!!settingsDetails?.eco_mode_sts);
 	const [sleepModeToggle, setSleepModeToggle] = useState(!!settingsDetails?.sleep_mode_sts);
+
 	const loaderStatusUpdate = (data) => {
 		setLoading(data);
 	};
@@ -449,23 +266,19 @@ const SettingConfiguration = () => {
 		}
 	}, [switchSetting?.app_switch_lock]);
 
-	// ─── Validation helpers (unchanged) ───────────────────────────────────────
+	// ─── Validation helpers ────────────────────────────────────────────────────
 	const isNumeric = (val) => /^\d+$/.test(val);
 	const getSwitchLockTabs = (productId, data) => {
 		const tabs = [];
 		if (productId == "9") {
 			return tabs;
 		}
-		// Physical lock (almost always present)
 		if (true) {
 			tabs.push({ key: "physical", label: "Physical Switch" });
 		}
-
-		// App lock → only if supported
 		if (data?.app_switch_lock !== undefined) {
 			tabs.push({ key: "app", label: "App Switch" });
 		}
-
 		return tabs;
 	};
 
@@ -520,7 +333,7 @@ const SettingConfiguration = () => {
 		return "";
 	};
 
-	// ─── Input handlers (unchanged) ───────────────────────────────────────────
+	// ─── Input handlers ────────────────────────────────────────────────────────
 	const handleHighVoltageChange = (val) => {
 		setHighVoltageValue(val.replace(/[^0-9]/g, ""));
 		setHighVoltageError(validateHighVoltage(val.replace(/[^0-9]/g, "")));
@@ -552,7 +365,7 @@ const SettingConfiguration = () => {
 		setOffTempError(crossErr || err);
 	};
 
-	// ─── hasChanges (unchanged + new cases) ───────────────────────────────────
+	// ─── hasChanges ────────────────────────────────────────────────────────────
 	const hasChanges = () => {
 		if (voltageType === "Lock Mode" && switchLockTab === "physical") {
 			return lockOn !== originalValues.lockOn;
@@ -562,7 +375,7 @@ const SettingConfiguration = () => {
 		return true;
 	};
 
-	// ─── Retry callbacks (unchanged) ──────────────────────────────────────────
+	// ─── Retry callbacks ───────────────────────────────────────────────────────
 	let callback = () => {};
 
 	const successActionHighVolt = () => {
@@ -603,7 +416,6 @@ const SettingConfiguration = () => {
 			return toastShow("You don't have permission to modify these settings.");
 		}
 
-		// ── High Voltage (unchanged) ──────────────────────────────────────────
 		if (voltageType === "HighVoltage") {
 			if (
 				highVoltageToggle &&
@@ -619,10 +431,6 @@ const SettingConfiguration = () => {
 				enable_high_volt: Number(highVoltageToggle),
 				high_volt_thrsh: Number(highVoltageValue),
 			};
-
-			// dispatch(updateDeviceSettings({ serial_no, settings: deviceDetails_editedData }));
-			// if (connectivity) {
-
 			dispatch(updateDeviceSettings({ serial_no, settings: deviceDetails_editedData }));
 			const data = {
 				low_volt_thrs: settingsDetails?.low_volt_thrs,
@@ -645,8 +453,6 @@ const SettingConfiguration = () => {
 				successActionHighVolt,
 				failureAction,
 			);
-
-			// ── Low Voltage (unchanged) ───────────────────────────────────────────
 		} else if (voltageType === "LowVoltage") {
 			if (
 				lowVoltageToggle &&
@@ -662,8 +468,6 @@ const SettingConfiguration = () => {
 				enable_low_volt: Number(lowVoltageToggle),
 				low_volt_thrs: Number(lowVoltageValue) || 160,
 			};
-
-			// if (connectivity) {
 			dispatch(updateDeviceSettings({ serial_no, settings: deviceDetails_editedData }));
 			const data = {
 				low_volt_thrs: Number(lowVoltageValue),
@@ -691,8 +495,6 @@ const SettingConfiguration = () => {
 				successActionLowVolt,
 				failureAction,
 			);
-
-			// ── Duration For ON (unchanged) ───────────────────────────────────────
 		} else if (voltageType === "DurationForOn") {
 			if (Number(durationHours) === 0 && Number(durationMinutes) === 0) {
 				toastShow("Hours and minutes can't be both 0");
@@ -738,8 +540,6 @@ const SettingConfiguration = () => {
 				toastShow("Timer has been enabled successfully!");
 			}
 			navigation.goBack();
-
-			// ── Switch Lock (unchanged) ───────────────────────────────────────────
 		} else if (voltageType === "Lock Mode" && switchLockTab === "physical") {
 			if (productId != "9") {
 				const deviceDetails_editedData = { lock_on: lockOn };
@@ -778,9 +578,7 @@ const SettingConfiguration = () => {
 				navigation.goBack();
 			} else {
 				setLoading(true);
-
 				dispatch(updateDeviceSettings({ serial_no, settings: { lock_on: lockOn } }));
-
 				try {
 					const frameData = {
 						button_lock: !!lockOn,
@@ -822,7 +620,6 @@ const SettingConfiguration = () => {
 							...serialSwitchData.switches[switchIndex],
 							app_switch_lock: AppLockOn,
 						};
-
 						setSwitchesDetails_Temp(nextSwitchDetails);
 					} else {
 						saveConsole(
@@ -834,7 +631,6 @@ const SettingConfiguration = () => {
 				} catch (error) {
 					saveConsole("error", "App Switch Lock cache update", error);
 				}
-
 				dispatch(
 					updateDeviceSettings({
 						serial_no,
@@ -851,8 +647,6 @@ const SettingConfiguration = () => {
 			} else {
 				toastShow("Failed to update App Switch Lock. Please try again.");
 			}
-
-			// ── Temperature Based ON/OFF (unchanged) ─────────────────────────────
 		} else if (voltageType === "AutoONtemperature") {
 			if (autoTempToggle) {
 				const onErr = validateOnTemp(onTempValue);
@@ -876,14 +670,7 @@ const SettingConfiguration = () => {
 				high_temp_thrs: autoTempToggle ? Number(onTempValue) : Number(onTempValue || 28),
 				low_temp_thrs: autoTempToggle ? Number(offTempValue) : Number(offTempValue || 24),
 			};
-
-			// ① Save to Redux FIRST so UI reflects immediately
-			// dispatch(updateDeviceSettings({ serial_no, settings: deviceDetails_editedData }));
-			// if (connectivity) {
 			dispatch(updateDeviceSettings({ serial_no, settings: deviceDetails_editedData }));
-			// }
-
-			// ② Build the BLE frame
 			const frameData = {
 				high_temp_thrs: deviceDetails_editedData.high_temp_thrs,
 				auto_onoff_enable: autoTempToggle,
@@ -899,8 +686,6 @@ const SettingConfiguration = () => {
 					: Globalstrings.autoPowerOnfeatureDisabled,
 			);
 			navigation.goBack();
-
-			// ── Energy Monitor (unchanged) ────────────────────────────────────────
 		} else if (voltageType === "Energy Monitor") {
 			const response = await apiService({
 				url: "devices/updatePeriodicFlag",
@@ -925,8 +710,6 @@ const SettingConfiguration = () => {
 					saveConsole("error", "Energy Monitor Setting Update", err);
 				}
 			}
-
-			// ── Energy Saving (unchanged) ─────────────────────────────────────────
 		} else if (voltageType === "Energy_Saving") {
 			let final_update_Value = 0;
 			if (energySavingMode === 0 || energySavingMode === false) {
@@ -957,8 +740,6 @@ const SettingConfiguration = () => {
 			sendMessage(frame, serial_no);
 			toastShow(Globalstrings.Energysaving_toast);
 			navigation.goBack();
-
-			// ── LED Quiet Mode (unchanged) ────────────────────────────────────────
 		} else if (voltageType === "LEDQuietMode") {
 			dispatch(
 				updateDeviceSettings({ serial_no, settings: { dev_led_quiet_mode: ledQuietMode } }),
@@ -971,45 +752,14 @@ const SettingConfiguration = () => {
 					: "LED Quiet Mode disabled successfully!",
 			);
 			navigation.goBack();
-
-			// ─────────────────────────────────────────────────────────────────────
-			// ── NEW: Auto Fan ─────────────────────────────────────────────────────
-		}
-		// else if (voltageType === "AutoFan") {
-		// 	setLoading(true);
-
-		// 	dispatch(updateDeviceSettings({ serial_no, settings: { auto_fan: autoFanToggle } }));
-		// 	try {
-		// 		const frameData = {
-		// 			auto_fan: !!autoFanToggle,
-		// 			paramId: 9,
-		// 			setorquery: 1,
-		// 		};
-		// 		const { frame, trancact } = await thermoStatSettings(frameData);
-		// 		console.error("AutoFan..................");
-		// 		setSettingsInfo({
-		// 			deviceId: device_Id,
-		// 			paramId: 9,
-		// 			key: SETTINGS_KEY.AUTO_FAN,
-		// 			toggle: autoFanToggle,
-		// 		});
-		// 		await sendMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
-		// 	} catch (e) {
-		// 		saveConsole("error", "AutoFan Setting Update", e);
-		// 	}
-
-		// 	// ── NEW: Cooling Valve ────────────────────────────────────────────────
-		// }
-		else if (voltageType === "CoolingValve") {
+		} else if (voltageType === "CoolingValve") {
 			setLoading(true);
-
 			dispatch(
 				updateDeviceSettings({
 					serial_no,
 					settings: { cooling_valve_sts: coolingValveToggle },
 				}),
 			);
-
 			try {
 				const frameData = {
 					cooling_valve: !!coolingValveToggle,
@@ -1017,7 +767,6 @@ const SettingConfiguration = () => {
 					setorquery: 1,
 				};
 				const { frame, trancact } = await thermoStatSettings(frameData);
-				console.error("CoolingValve..................");
 				setSettingsInfo({
 					deviceId: device_Id,
 					paramId: 4,
@@ -1028,15 +777,11 @@ const SettingConfiguration = () => {
 			} catch (e) {
 				saveConsole("error", "AutoFan Setting Update", e);
 			}
-
-			// ── NEW: Temperature Setting ──────────────────────────────────────────
 		} else if (voltageType === "ButtonLock") {
 			setLoading(true);
-
 			dispatch(
 				updateDeviceSettings({ serial_no, settings: { button_lock_sts: buttonLockToggle } }),
 			);
-
 			try {
 				const frameData = {
 					cooling_valve: !!buttonLockToggle,
@@ -1044,7 +789,6 @@ const SettingConfiguration = () => {
 					setorquery: 1,
 				};
 				const { frame, trancact } = await thermoStatSettings(frameData);
-				console.error("CoolingValve..................");
 				setSettingsInfo({
 					deviceId: device_Id,
 					paramId: 9,
@@ -1055,39 +799,8 @@ const SettingConfiguration = () => {
 			} catch (e) {
 				saveConsole("error", "AutoFan Setting Update", e);
 			}
-
-			// ── NEW: Temperature Setting ──────────────────────────────────────────
-		}
-		// else if (voltageType === "TemperatureSetting") {
-		// 	setLoading(true);
-
-		// 	dispatch(
-		// 		updateDeviceSettings({ serial_no, settings: { room_temp_setpoint: tempSettingValue } }),
-		// 	);
-
-		// 	try {
-		// 		const frameData = {
-		// 			room_temp_setpoint: tempSettingValue,
-		// 			paramId: 2,
-		// 			setorquery: 1,
-		// 		};
-		// 		const { frame, trancact } = await thermoStatSettings(frameData);
-		// 		console.error("TemperatureSetting..................");
-		// 		setSettingsInfo({
-		// 			deviceId: device_Id,
-		// 			paramId: 2,
-		// 			key: SETTINGS_KEY.SET_TEMP,
-		// 			value: tempSettingValue,
-		// 		});
-		// 		await sendMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
-		// 	} catch (e) {
-		// 		saveConsole("error", "AutoFan Setting Update", e);
-		// 	}
-
-		// ── NEW: Low Temperature ──────────────────────────────────────────────
-		else if (voltageType === "LowTemperature") {
+		} else if (voltageType === "LowTemperature") {
 			setLoading(true);
-
 			dispatch(
 				updateDeviceSettings({
 					serial_no,
@@ -1097,7 +810,6 @@ const SettingConfiguration = () => {
 					},
 				}),
 			);
-
 			try {
 				const frameData = {
 					low_temp_setpoint: lowTempValue,
@@ -1117,13 +829,9 @@ const SettingConfiguration = () => {
 			} catch (e) {
 				saveConsole("error", "AutoFan Setting Update", e);
 			}
-			// ── NEW: Eco Mode ─────────────────────────────────────────────────────
 		} else if (voltageType === "EcoMode") {
-			console.warn("eccccccccccccccc");
 			setLoading(true);
-
 			dispatch(updateDeviceSettings({ serial_no, settings: { eco_mode_sts: ecoModeToggle } }));
-
 			try {
 				const frameData = {
 					eco_mode: !!ecoModeToggle,
@@ -1131,7 +839,6 @@ const SettingConfiguration = () => {
 					setorquery: 1,
 				};
 				const { frame, trancact } = await thermoStatSettings(frameData);
-				console.error("EcoMode..................");
 				setSettingsInfo({
 					deviceId: device_Id,
 					paramId: 5,
@@ -1142,14 +849,11 @@ const SettingConfiguration = () => {
 			} catch (e) {
 				saveConsole("error", "AutoFan Setting Update", e);
 			}
-			// ── NEW: Sleep Mode ───────────────────────────────────────────────────
 		} else if (voltageType === "SleepMode") {
 			setLoading(true);
-
 			dispatch(
 				updateDeviceSettings({ serial_no, settings: { sleep_mode_sts: sleepModeToggle } }),
 			);
-
 			try {
 				const frameData = {
 					sleep_mode: !!sleepModeToggle,
@@ -1157,7 +861,6 @@ const SettingConfiguration = () => {
 					setorquery: 1,
 				};
 				const { frame, trancact } = await thermoStatSettings(frameData);
-
 				setSettingsInfo({
 					deviceId: device_Id,
 					paramId: 6,
@@ -1176,19 +879,17 @@ const SettingConfiguration = () => {
 					settings: { display_temp_sel_sts: displaySetpointToggle ? 1 : 0 },
 				}),
 			);
-
 			try {
 				const frameData = {
-					display_temp_sel: displaySetpointToggle ? 1 : 0, // 0 = Room, 1 = Setpoint
-					paramId: 8, // TODO: confirm correct paramId with firmware/protocol docs
+					display_temp_sel: displaySetpointToggle ? 1 : 0,
+					paramId: 8,
 					setorquery: 1,
 				};
 				const { frame, trancact } = await thermoStatSettings(frameData);
-
 				setSettingsInfo({
 					deviceId: device_Id,
-					paramId: 8, // TODO: keep in sync with paramId above
-					key: SETTINGS_KEY.DISPLAY_TEMP, // TODO: add this key to @packages/shared if it doesn't exist yet
+					paramId: 8,
+					key: SETTINGS_KEY.DISPLAY_TEMP,
 					value: displaySetpointToggle ? 1 : 0,
 				});
 				await sendMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
@@ -1293,8 +994,6 @@ const SettingConfiguration = () => {
 			marginBottom: hpFromPx(isTablet ? 25 : 15),
 			fontFamily: FONT_FAMILY_REGULAR,
 		},
-
-		// ── Energy Saving – new styles ────────────────────────────────────────────
 		esSectionCard: {
 			borderRadius: BORDER_RADIUS.sm,
 			paddingVertical: hpFromPx(isTablet ? 22 : 20),
@@ -1398,7 +1097,7 @@ const SettingConfiguration = () => {
 	const textColorValue = app_theme?.mode === "dark" ? "#F2F2F2" : "#323232";
 	const secondaryTextColor = app_theme?.mode === "dark" ? "#A0A0A0" : "#797979";
 
-	// ─── Render helpers (all existing ones unchanged) ──────────────────────────
+	// ─── Render helpers ────────────────────────────────────────────────────────
 
 	const renderHighVoltageContent = () => (
 		<>
@@ -1624,88 +1323,6 @@ const SettingConfiguration = () => {
 		</>
 	);
 
-	// const renderEnergySavingContent = () => (
-	// 	<View style={styles.content}>
-	// 		<View style={[styles.toggleContainer, cardBg]}>
-	// 			<View style={styles.toggleRow}>
-	// 				<Text style={[styles.toggleLabel, textColor]}>Energy Saving</Text>
-	// 				<ToggleSwitch
-	// 					onColor={"#cbaf87"}
-	// 					offColor={"#E6EBEC"}
-	// 					thumbOnStyle={{ backgroundColor: "white" }}
-	// 					thumbOffStyle={{ backgroundColor: "#cbaf87" }}
-	// 					size="medium"
-	// 					isOn={energySavingMode !== 0 && energySavingMode !== false}
-	// 					onToggle={(val) => {
-	// 						if (access == null || access == "1") setEnergySavingMode(val ? 1 : 0);
-	// 						else toastShow("You don't have permission to modify these settings.");
-	// 					}}
-	// 					{...elementProps("EnergySaving_Toggle")}
-	// 				/>
-	// 			</View>
-	// 			<Text style={[styles.toggleDescription, { marginVertical: hpFromPx(isTablet ? 20 : 10) }]}>
-	// 				{Globalstrings.Energydescription}
-	// 			</Text>
-	// 		</View>
-	// 		{energySavingMode !== 0 && energySavingMode !== false && (
-	// 			<>
-	// 				<View style={[styles.inputContainer, cardBg]}>
-	// 					<Text style={[styles.inputLabel, textColor]}>Select Energy Saving Mode</Text>
-	// 				</View>
-	// 				<View style={styles.energySavingModeRow}>
-	// 					{[1, 2, 3].map((mode) => {
-	// 						const ModeIcon =
-	// 							mode === 1 ? Energy_Mode1_svg : mode === 2 ? Energy_Mode2_svg : Energy_Mode3_svg;
-	// 						const percent =
-	// 							mode === 1
-	// 								? Energy_Saving_Config.E_Mode1?.percent
-	// 								: mode === 2
-	// 								? Energy_Saving_Config.E_Mode2?.percent
-	// 								: Energy_Saving_Config.E_Mode3?.percent;
-	// 						return (
-	// 							<View key={mode} style={styles.energySavingModeItem}>
-	// 								<Text style={styles.energySavingText}>Upto {percent}%</Text>
-	// 								<Text style={styles.energySavingText}>Saving</Text>
-	// 								<TouchableOpacity
-	// 									style={{ alignItems: "center", marginTop: hpFromPx(10) }}
-	// 									onPress={() => setEnergySavingMode(mode)}
-	// 									{...elementProps(`EnergySaving_Mode${mode}`)}
-	// 								>
-	// 									<ModeIcon elementProps={elementProps} enable={energySavingMode === mode} />
-	// 									<View style={{ marginTop: hpFromPx(9) }}>
-	// 										<Energy_Selected_SVG enable={energySavingMode === mode} />
-	// 									</View>
-	// 								</TouchableOpacity>
-	// 							</View>
-	// 						);
-	// 					})}
-	// 				</View>
-	// 				{energySavingMode === 1 && (
-	// 					<View style={[styles.inputContainer, cardBg]}>
-	// 						<Text style={[styles.descriptionText, textColor]}>
-	// 							{Globalstrings.EnergySaveDescription_mode1}
-	// 						</Text>
-	// 					</View>
-	// 				)}
-	// 				{energySavingMode === 2 && (
-	// 					<View style={[styles.inputContainer, cardBg]}>
-	// 						<Text style={[styles.descriptionText, textColor]}>
-	// 							{Globalstrings.EnergySaveDescription_mode2}
-	// 						</Text>
-	// 					</View>
-	// 				)}
-	// 				{energySavingMode === 3 && (
-	// 					<View style={[styles.inputContainer, cardBg]}>
-	// 						<Text style={[styles.descriptionText, textColor]}>
-	// 							{Globalstrings.EnergySaveDescription_mode3}
-	// 						</Text>
-	// 					</View>
-	// 				)}
-	// 			</>
-	// 		)}
-	// 	</View>
-	// );
-
 	const renderEnergySavingContent = () => {
 		const modeConfigs = [
 			{
@@ -1757,7 +1374,6 @@ const SettingConfiguration = () => {
 							{...elementProps("EnergySaving_Toggle")}
 						/>
 					</View>
-
 					<Text style={[styles.esDescription, { color: theme.colors.textSecondary }]}>
 						{Globalstrings.Energydescription}
 					</Text>
@@ -1768,7 +1384,6 @@ const SettingConfiguration = () => {
 						<Text style={[styles.esModeSelectionTitle, { color: theme.colors.textPrimary }]}>
 							Mode Selection
 						</Text>
-
 						<View style={styles.esModeRow}>
 							{modeConfigs.map(({ mode, saving, label, Icon }) => {
 								const isSelected = energySavingMode === mode;
@@ -1780,9 +1395,7 @@ const SettingConfiguration = () => {
 										style={[
 											styles.esModeCard,
 											{
-												backgroundColor: isSelected
-													? theme.colors.primaryLight // warm tint when selected
-													: theme.colors.card2,
+												backgroundColor: isSelected ? theme.colors.primaryLight : theme.colors.card2,
 												borderColor: isSelected ? theme.colors.primaryBrand : "transparent",
 												borderWidth: isSelected ? 1.5 : 0,
 											},
@@ -1800,7 +1413,6 @@ const SettingConfiguration = () => {
 										>
 											Upto {saving}%{"\n"}Saving
 										</Text>
-
 										<View
 											style={[
 												styles.esIconCircle,
@@ -1809,7 +1421,6 @@ const SettingConfiguration = () => {
 												},
 											]}
 										>
-											{/* Lightning bolt icon — replace with your own SVG asset if available */}
 											<Text
 												style={{
 													fontSize: isTablet ? 26 : 22,
@@ -1818,7 +1429,6 @@ const SettingConfiguration = () => {
 											>
 												⚡
 											</Text>
-
 											{isSelected && (
 												<View
 													style={[styles.esCheckBadge, { backgroundColor: theme.colors.primaryBrand }]}
@@ -1842,7 +1452,6 @@ const SettingConfiguration = () => {
 								);
 							})}
 						</View>
-
 						{modeDescriptions[energySavingMode] && (
 							<View style={styles.esNoteRow}>
 								<Text style={[styles.esNoteIcon, { color: theme.colors.textSecondary }]}>ⓘ</Text>
@@ -2013,6 +1622,7 @@ const SettingConfiguration = () => {
 			)}
 		</View>
 	);
+
 	const renderDisplayTempContent = () => (
 		<ToggleCard
 			icon={<TemperatureIcon size={20} color={theme.colors.darkBlueShade} />}
@@ -2037,6 +1647,7 @@ const SettingConfiguration = () => {
 			isTablet={isTablet}
 		/>
 	);
+
 	const renderTimeZoneContent = () => (
 		<KeyboardAvoidingView
 			style={{ flex: 1 }}
@@ -2144,9 +1755,7 @@ const SettingConfiguration = () => {
 		</View>
 	);
 
-	// ─────────────────────────────────────────────────────────────────────────
-	// ── NEW helpers for thermostat settings ────────────────────────────
-	// ─────────────────────────────────────────────────────────────────────────
+	// ─── Thermostat render helpers ─────────────────────────────────────────────
 
 	const renderAutoFanContent = () => (
 		<ToggleCard
@@ -2198,67 +1807,6 @@ const SettingConfiguration = () => {
 		/>
 	);
 
-	// const renderTemperatureSettingContent = () => (
-	// 	<View
-	// 		style={{
-	// 			backgroundColor: cardBgColor,
-	// 			borderRadius: BORDER_RADIUS.sm,
-	// 			paddingVertical: hpFromPx(isTablet ? 22 : 20),
-	// 			paddingHorizontal: wpFromPx(isTablet ? 28 : 20),
-	// 			marginBottom: 20,
-	// 		}}
-	// 	>
-	// 		{/* Title row */}
-	// 		<View
-	// 			style={{
-	// 				flexDirection: "row",
-	// 				alignItems: "center",
-	// 				justifyContent: "space-between",
-	// 				marginBottom: hpFromPx(14),
-	// 			}}
-	// 		>
-	// 			<View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
-	// 				<TemperatureIcon size={20} color={theme.colors.darkBlueShade} />
-	// 				<Text
-	// 					style={{
-	// 						fontSize: rfFromPx(isTablet ? 20 : 15),
-	// 						fontFamily: FONT_FAMILY_BOLD,
-	// 						color: textColorValue,
-	// 						marginLeft: 10,
-	// 						flex: 1,
-	// 					}}
-	// 				>
-	// 					Temperature Setting
-	// 				</Text>
-	// 			</View>
-	// 		</View>
-	// 		{/* Description */}
-	// 		<Text
-	// 			style={{
-	// 				fontSize: rfFromPx(isTablet ? 17 : 14),
-	// 				fontFamily: FONT_FAMILY_REGULAR,
-	// 				color: secondaryTextColor,
-	// 				lineHeight: rfFromPx(isTablet ? 26 : 22),
-	// 				marginBottom: hpFromPx(16),
-	// 			}}
-	// 		>
-	// 			System controls power automatically. Based on the temperature setpoint below, the device
-	// 			turns ON/OFF as needed to maintain your desired comfort level. Drag the slider to adjust
-	// 			the target temperature.
-	// 		</Text>
-	// 		{/* Temperature slider — always visible so user can preview before enabling */}
-	// 		<TemperatureSlider
-	// 			initialValue={tempSettingValue}
-	// 			onValueChange={setTempSettingValue}
-	// 			theme={theme}
-	// 			rfFromPx={rfFromPx}
-	// 			hpFromPx={hpFromPx}
-	// 			isTablet={isTablet}
-	// 			disabled={false}
-	// 		/>
-	// 	</View>
-	// );
-
 	const renderLowTemperatureContent = () => (
 		<View
 			style={{
@@ -2279,7 +1827,7 @@ const SettingConfiguration = () => {
 				}}
 			>
 				<View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
-					<TemperatureIcon size={20} color={theme.colors.darkBlueShade} />
+					<WarningIcon size={20} color={theme.colors.darkBlueShade} />
 					<Text
 						style={{
 							fontSize: rfFromPx(isTablet ? 20 : 15),
@@ -2319,7 +1867,8 @@ const SettingConfiguration = () => {
 					? "Low Temperature protection is active. The system will trigger a heating response if the room temperature drops below the defined minimum threshold, preventing damage to equipment and ensuring occupant comfort in cold conditions."
 					: "When disabled, there is no minimum temperature limit in effect. Temperature may drop freely with no automatic heating trigger. Enable this feature to protect equipment, pipes, and occupants from dangerously low temperatures. Especially recommended in cold climates or unoccupied spaces."}
 			</Text>
-			{/* Temperature slider — always visible so user can preview before enabling */}
+
+			{/* ── TemperatureSlider (extracted component) ── */}
 			<TemperatureSlider
 				initialValue={lowTempValue}
 				onValueChange={setLowTempValue}
@@ -2384,7 +1933,7 @@ const SettingConfiguration = () => {
 
 	const renderButtonLockContent = () => (
 		<ToggleCard
-			icon={<LockIcon size={20} color={theme.colors.purple} />}
+			icon={<LockIcon size={20} color={theme.colors.red} />}
 			titleEnabled="Button Lock Enabled"
 			titleDisabled="Button Lock Disabled"
 			isOn={buttonLockToggle}
@@ -2426,7 +1975,6 @@ const SettingConfiguration = () => {
 				return "Energy Saving";
 			case "LEDQuietMode":
 				return "LED Quiet Mode";
-			// New thermostat settings
 			case "AutoFan":
 				return "Auto Fan";
 			case "CoolingValve":
@@ -2465,13 +2013,10 @@ const SettingConfiguration = () => {
 				return renderEnergySavingContent();
 			case "LEDQuietMode":
 				return renderLEDQuietModeContent();
-			// New thermostat settings
 			case "AutoFan":
 				return renderAutoFanContent();
 			case "CoolingValve":
 				return renderCoolingValveContent();
-			// case "TemperatureSetting":
-			// 	return renderTemperatureSettingContent();
 			case "LowTemperature":
 				return renderLowTemperatureContent();
 			case "EcoMode":
