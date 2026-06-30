@@ -66,6 +66,8 @@ const deviceConfigure = {
 		],
 	},
 };
+const LOW_TEMP_MIN = 16;
+const LOW_TEMP_MAX = 32;
 
 const API_URL = {
 	GET_SWITCH_TYPES: "/admin/get-switch-types",
@@ -127,7 +129,7 @@ const THERM_FEATURE_ID = {
 	17: "coil_temp_sensor",
 	18: "modbus_communication",
 	19: "low_temp_protect_setpoint_sts",
-	20: "button_lock",
+	20: "button_lock_sts",
 };
 
 const CONSUMED_IDS = new Set([
@@ -142,6 +144,7 @@ const CONSUMED_IDS = new Set([
 ]);
 
 function buildThermPayload(serial_no, switch_id, thermFeature = []) {
+	// thermFeature = [...thermFeature, 17, 18, 19, 20];
 	const has = (id) => thermFeature.includes(id);
 
 	// ---- metrics ----
@@ -205,4 +208,6 @@ export {
 	SET_TEMP_RANGE,
 	buildThermPayload,
 	THERM_FEATURE_ID,
+	LOW_TEMP_MIN,
+	LOW_TEMP_MAX,
 };
