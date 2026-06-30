@@ -88,15 +88,13 @@ react {
 def enableProguardInReleaseBuilds = true
 
 /**
- * App-size reduction: build a separate APK per CPU architecture so each device
- * downloads only the native libraries it needs (~5 MB lighter than the
- * 2-ABI universal APK). A universal APK is still produced for compatibility.
- *
- * Scoped to release builds only, so the debug / `react-native run-android`
- * dev flow keeps producing a single installable APK.
+ * Per-ABI APK splits are DISABLED: we ship a single universal app-release.apk
+ * that bundles both armeabi-v7a + arm64-v8a, so it installs on every real
+ * device. Simpler to distribute as one file; the trade-off is a slightly
+ * larger APK than a per-ABI one (it carries both ABIs' native libs).
+ * Flip this to true to re-enable per-architecture splits.
  */
-def enableSeparateBuildPerCPUArchitecture =
-    gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
+def enableSeparateBuildPerCPUArchitecture = false
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
