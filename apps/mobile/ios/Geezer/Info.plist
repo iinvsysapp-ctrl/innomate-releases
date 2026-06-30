@@ -115,53 +115,12 @@
 	<string>innomate app needs to detect speech recognition</string>
 	<key>UIAppFonts</key>
 	<array>
-		<string>Lato-Regular.ttf</string>
-		<string>Lato-Bold.ttf</string>
-		<string>ApercuPro-Black.ttf</string>
-		<string>ApercuPro-Medium.ttf</string>
-		<string>ApercuPro-Regular.ttf</string>
-		<string>ApercuPro-ExtraLight.ttf</string>
-		<string>ApercuPro-Light.ttf</string>
-		<string>ApercuPro-Thin.ttf</string>
-		<string>ApercuPro.ttf</string>
-		<string>Digital Numbers.ttf</string>
-		<string>digital-7.ttf</string>
 		<string>OpenSans-Bold.ttf</string>
 		<string>OpenSans-ExtraBold.ttf</string>
 		<string>OpenSans-Light.ttf</string>
 		<string>OpenSans-Regular.ttf</string>
 		<string>OpenSans-SemiBold.ttf</string>
-		<string>Ionicons.ttf</string>
-		<string>AntDesign.ttf</string>
-		<string>Entypo.ttf</string>
-		<string>EvilIcons.ttf</string>
-		<string>Feather.ttf</string>
-		<string>FontAwesome.ttf</string>
-		<string>FontAwesome5_Brands.ttf</string>
-		<string>FontAwesome5_Regular.ttf</string>
-		<string>FontAwesome5_Solid.ttf</string>
-		<string>Fontisto.ttf</string>
-		<string>Foundation.ttf</string>
-		<string>MaterialCommunityIcons.ttf</string>
-		<string>MaterialIcons.ttf</string>
-		<string>Octicons.ttf</string>
-		<string>SimpleLineIcons.ttf</string>
-		<string>Zocial.ttf</string>
-		<string>TickingTimebombBB_ital.ttf</string>
-		<string>TickingTimebombBB.ttf</string>
-		<string>Apercu Pro Black.ttf</string>
-		<string>Apercu Pro Medium.ttf</string>
-		<string>Apercu Pro Regular.ttf</string>
-		<string>Lato-Black.ttf</string>
-		<string>Lato-BlackItalic.ttf</string>
-		<string>Lato-BoldItalic.ttf</string>
-		<string>Lato-Italic.ttf</string>
-		<string>Lato-Light.ttf</string>
-		<string>Lato-LightItalic.ttf</string>
-		<string>Lato-Thin.ttf</string>
-		<string>Lato-ThinItalic.ttf</string>
-		<string>Montserrat-Italic-VariableFont_wght.ttf</string>
-		<string>Montserrat.ttf</string>
+		
 	</array>
 	<key>UIBackgroundModes</key>
 	<array>

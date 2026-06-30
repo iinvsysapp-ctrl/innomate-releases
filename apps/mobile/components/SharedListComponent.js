@@ -2,7 +2,7 @@ import { Image, StyleSheet, Text, View } from "react-native";
 import React from "react";
 import RightArrowSVG from "../Application_Configuration_Modules/commonAssets/svg/right_arrow_svg";
 import { useSelector } from "react-redux";
-import { AVATARS_BG } from "../config/theme";
+import { AVATARS_BG, FONT_FAMILY_REGULAR } from "../config/theme";
 import { getColorFromUserId, toPascalCase } from "../UserControl_Management/helper";
 import Tick from "../assets/Svg/Tick";
 import { APP_CONFIG, getSubtitle, elementProps } from "@packages/shared";
@@ -45,7 +45,7 @@ const SharedListComponent = ({ name, type, image, user_id, isSelected, style, us
 		name: {
 			fontSize: rfFromPx(isTablet ? 18 : 14),
 			fontWeight: "500",
-			fontFamily: "Lato-Regular",
+			fontFamily: FONT_FAMILY_REGULAR,
 		},
 		content: {
 			// height: "100%",

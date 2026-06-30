@@ -1,6 +1,6 @@
 import { View, Text } from "react-native";
 import React from "react";
-import { BUTTON_TEXT_COLOR, PRIMARY, SECONDARY } from "../../config/theme";
+import { BUTTON_TEXT_COLOR, PRIMARY, SECONDARY, FONT_FAMILY_SEMIBOLD } from "../../config/theme";
 import { TouchableOpacity } from "react-native-gesture-handler";
 import { elementProps } from "@packages/shared";
 import Globalstrings from "../Localisation/Localisation";
@@ -37,7 +37,7 @@ const ScheduleNav = (props) => {
      <Text
       {...elementProps("Scheduler_YourSchedules")}
       style={{
-       fontFamily: "ApercuPro-Medium",
+       fontFamily: FONT_FAMILY_SEMIBOLD,
        fontWeight: "bold",
        color: props.indexselected == 0 ? SECONDARY : BUTTON_TEXT_COLOR,
        fontSize: 13,
@@ -59,7 +59,7 @@ const ScheduleNav = (props) => {
      <Text
       {...elementProps("Scheduler_OtherUsersSchedules")}
       style={{
-       fontFamily: "ApercuPro-Medium",
+       fontFamily: FONT_FAMILY_SEMIBOLD,
        fontWeight: "bold",
        color: props.indexselected == 1 ? SECONDARY : BUTTON_TEXT_COLOR,
        fontSize: 13,

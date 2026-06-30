@@ -2,7 +2,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import React from "react";
 import TitleDescription from "../dialogueBox_Wrapper/titleDescription.native";
 import { elementProps } from "../../helper";
-import { useTheme } from "@packages/shared";
+import { useTheme, FONT_FAMILY_REGULAR } from "@packages/shared";
 import { BORDER_RADIUS } from "@innomate/theme/base/spacing";
 
 const SingleButTitleDesc = (props) => {
@@ -42,7 +42,7 @@ const SingleButTitleDesc = (props) => {
 						style={{
 							color: theme.colors.textButton,
 							backgroundColor: theme.colors.primaryBrand,
-							fontFamily: "OpenSans-Regular",
+							fontFamily: FONT_FAMILY_REGULAR,
 							fontSize: 18,
 							fontWeight: "normal",
 							textAlign: "center",

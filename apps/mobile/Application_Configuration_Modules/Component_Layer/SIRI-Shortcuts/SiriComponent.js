@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Linking, Platform } from "react-native";
 import { Alexa_svg, Google_assistant_svg, Siri_image } from "../../commonAssets/svg/VA_svg";
 import { elementProps } from "@packages/shared";
-import { MARGIN, PADDING, width } from "../../../config/theme";
+import { MARGIN, PADDING, width, FONT_FAMILY_SEMIBOLD } from "../../../config/theme";
 
 export default class SiriComponent extends Component {
   constructor(props) {
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   },
   userSettingsText: {
     color: "teal",
-    fontFamily: "ApercuPro-Medium",
+    fontFamily: FONT_FAMILY_SEMIBOLD,
     textAlign: "left",
     fontSize: 15,
     left: 15,
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 18,
     fontWeight: "bold",
-    fontFamily: "ApercuPro-Medium",
+    fontFamily: FONT_FAMILY_SEMIBOLD,
     fontSize: 15,
     color: "white",
     textAlign: "center",
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   discriptionButtonPrimaryText: {
-    fontFamily: "ApercuPro-Medium",
+    fontFamily: FONT_FAMILY_SEMIBOLD,
     fontSize: 15,
     color: "white",
     marginLeft: 15,
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   discriptionButtonSecondaryText: {
-    fontFamily: "ApercuPro-Medium",
+    fontFamily: FONT_FAMILY_SEMIBOLD,
     fontSize: 13,
     color: "#9A9A9B",
     marginLeft: 15,

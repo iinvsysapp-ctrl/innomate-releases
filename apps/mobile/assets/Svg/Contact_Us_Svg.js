@@ -1,3 +1,4 @@
+import { FONT_FAMILY_BOLD } from "../../config/theme";
 import {
 	Keyboard,
 	KeyboardAvoidingView,
@@ -74,7 +75,7 @@ const ContactUs = () => {
 								<Text
 									{...elementProps(`ContactUsTitle`)}
 									style={{
-										fontFamily: "Urbanist-Bold",
+										fontFamily: FONT_FAMILY_BOLD,
 										fontSize: 18,
 										color: "black",
 										textAlign: "center",
@@ -92,7 +93,7 @@ const ContactUs = () => {
 								<Text
 									{...elementProps(`ContactInfoTitle`)}
 									style={{
-										fontFamily: "Urbanist-Bold",
+										fontFamily: FONT_FAMILY_BOLD,
 										fontSize: 18,
 										color: "black",
 									}}
@@ -232,7 +233,7 @@ const ContactUs = () => {
 										style={{
 											fontSize: 14,
 											color: "#000",
-											fontFamily: "Urbanist-Bold",
+											fontFamily: FONT_FAMILY_BOLD,
 											paddingLeft: "2%",
 										}}
 									>

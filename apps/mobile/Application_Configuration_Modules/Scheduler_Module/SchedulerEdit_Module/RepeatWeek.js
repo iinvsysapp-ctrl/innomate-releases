@@ -1,3 +1,4 @@
+import { FONT_FAMILY_SEMIBOLD } from "../../../config/theme";
 import { View, Text } from "react-native";
 import React from "react";
 import { elementProps, useTheme } from "@packages/shared";
@@ -54,7 +55,7 @@ const RepeatWeek = (props) => {
 						: "#FFFFFF",
 					fontSize: rfFromPx(isTablet ? 18 : 14),
 					flexWrap: "wrap",
-					fontFamily: AltStyle ? FONT_FAMILY_REGULAR : "ApercuPro-Medium",
+					fontFamily: AltStyle ? FONT_FAMILY_REGULAR : FONT_FAMILY_SEMIBOLD,
 					marginLeft: wpFromPx(14),
 				}}
 			>

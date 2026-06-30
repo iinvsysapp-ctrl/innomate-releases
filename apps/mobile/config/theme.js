@@ -23,15 +23,16 @@ export const COLORED_TEXT = color;
 export const BUTTON_BACKGROUND_COLOR = "#AE8E64";
 export const BUTTON_BORDER_COLOR = color;
 export const BUTTON_TEXT_COLOR = "#fff";
-export const Button_Text_Font = "ApercuPro-Medium";
+const FONT_FAMILY_REGULAR = "OpenSans-Regular";
+const FONT_FAMILY_BOLD = "OpenSans-Bold";
+const FONT_FAMILY_SEMIBOLD = "OpenSans-SemiBold";
+const FONT_FAMILY_LIGHT = "OpenSans-Light";
 export const text_color = "#fff";
 export const ASHCOLOR = "#9f9fa1";
 export const COLOR_1 = "#AE8E64";
 export const COLOR_2 = "#AE8E64";
 export const COLOR_3 = "#AE8E64";
 
-const FONT_FAMILY_REGULAR = "OpenSans-Regular";
-const FONT_FAMILY_BOLD = "OpenSans-Bold";
 const PRIMARY_COLOR = "#CBAF87";
 const TITLE_FONT_SIZE = 28;
 const TEXT_FONT_SIZE = 14;
@@ -105,4 +106,6 @@ export {
 	TITLE_FONT_SIZE,
 	TEXT_FONT_SIZE,
 	CHILD_FONT_SIZE,
+	FONT_FAMILY_SEMIBOLD,
+	FONT_FAMILY_LIGHT,
 };

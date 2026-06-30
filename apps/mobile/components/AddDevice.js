@@ -65,14 +65,7 @@ import {
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
-import {
-	FONT_FAMILY_BOLD,
-	FONT_FAMILY_REGULAR,
-	PRIMARY,
-	PRIMARY_COLOR,
-	SECONDARY,
-	SECONDARY_COLOR,
-} from "../config/theme";
+import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY, PRIMARY_COLOR, SECONDARY, SECONDARY_COLOR, FONT_FAMILY_SEMIBOLD } from "../config/theme";
 import {
 	Default_Duration_OFF,
 	Default_Duration_ON,
@@ -1399,7 +1392,7 @@ const AddDevices = ({ route, navigation }) => {
 										serial?.hardware_type == 5 || serial?.hardware_type == THREE_PHASE
 											? theme.colors.textPrimary
 											: PRIMARY_COLOR,
-									fontFamily: "Lato-Bold",
+									fontFamily: FONT_FAMILY_BOLD,
 									fontSize: isTablet ? rfFromPx(27) : 23,
 									paddingVertical: "3%",
 								}}
@@ -1417,7 +1410,7 @@ const AddDevices = ({ route, navigation }) => {
 										? theme.colors.textPrimary
 										: PRIMARY_COLOR,
 								fontWeight: "400",
-								fontFamily: "Lato-Regular",
+								fontFamily: FONT_FAMILY_REGULAR,
 								textAlign: "center",
 								paddingVertical: "3%",
 							}}
@@ -1759,7 +1752,7 @@ const AddDevices = ({ route, navigation }) => {
 									fontWeight: "bold",
 									textAlign: "left",
 									marginBottom: 8,
-									fontFamily: "Lato-Bold",
+									fontFamily: FONT_FAMILY_BOLD,
 									color: SECONDARY_COLOR,
 								}}
 							>
@@ -1772,7 +1765,7 @@ const AddDevices = ({ route, navigation }) => {
 									textAlign: "left",
 									marginBottom: 20,
 									color: "rgba(121, 121, 121, 1)",
-									fontFamily: "Lato-Regular",
+									fontFamily: FONT_FAMILY_REGULAR,
 								}}
 							>
 								All switches are prevent control from the app.
@@ -1811,7 +1804,7 @@ const AddDevices = ({ route, navigation }) => {
 												{...elementProps(`AppLockModal_SwitchName_${index}`)}
 												style={{
 													fontSize: 16,
-													fontFamily: "Lato-Regular",
+													fontFamily: FONT_FAMILY_REGULAR,
 													color: SECONDARY_COLOR,
 												}}
 											>
@@ -1905,7 +1898,7 @@ const styles = StyleSheet.create({
 	},
 	dropdownTextStyle: {
 		textAlign: "left",
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 15,
 		fontWeight: "bold",
 		flexDirection: "column",
@@ -1914,7 +1907,7 @@ const styles = StyleSheet.create({
 	},
 	breadcrumbs: {
 		fontSize: rfFromPx(12),
-		fontFamily: "Lato-Regular",
+		fontFamily: FONT_FAMILY_REGULAR,
 		fontWeight: "400",
 		color: "rgba(121, 121, 121, 1)",
 		paddingTop: hpFromPx(18),
@@ -1924,7 +1917,7 @@ const styles = StyleSheet.create({
 		borderWidth: 1,
 		borderColor: "rgba(255,255, 255, 0.3)",
 		borderRadius: 10,
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 15,
 		height: 52,
 		paddingVertical: "4%",
@@ -1942,7 +1935,7 @@ const styles = StyleSheet.create({
 	},
 
 	formErrorText: {
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 13,
 		color: "#d64045",
 		textAlign: "left",
@@ -1957,7 +1950,7 @@ const styles = StyleSheet.create({
 		fontSize: 15,
 		color: "#C0C0C0",
 		paddingVertical: 10,
-		fontFamily: "ApercuPro-Regular",
+		fontFamily: FONT_FAMILY_REGULAR,
 	},
 	helperText: {
 		fontSize: 12,

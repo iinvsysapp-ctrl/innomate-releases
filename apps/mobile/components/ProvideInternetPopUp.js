@@ -1,3 +1,4 @@
+import { FONT_FAMILY_REGULAR, FONT_FAMILY_BOLD } from "../config/theme";
 import React, { useState, useEffect } from "react";
 import {
 	View,
@@ -66,14 +67,14 @@ const ProvideInternetPopUp = ({ data, title, onSubmit, onClose }) => {
 		title: {
 			color: theme.colors.textPrimary,
 			fontSize: rfFromPx(isTablet ? 22 : 19),
-			fontFamily: "OpenSans-Bold",
+			fontFamily: FONT_FAMILY_BOLD,
 			marginBottom: "4%",
 			textAlign: "center",
 		},
 		desc: {
 			fontSize: rfFromPx(isTablet ? 18 : 15),
 			color: theme.colors.textPrimary,
-			fontFamily: "ApercuPro-Regular",
+			fontFamily: FONT_FAMILY_REGULAR,
 			marginBottom: "4%",
 		},
 		inputWrapper: {

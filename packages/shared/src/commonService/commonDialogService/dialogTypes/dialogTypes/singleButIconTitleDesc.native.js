@@ -1,7 +1,7 @@
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import React from "react";
 import TitleDescription from "../dialogueBox_Wrapper/titleDescription";
-import { elementProps } from "@packages/shared";
+import { elementProps, FONT_FAMILY_REGULAR } from "@packages/shared";
 
 const SingleButTitleDesc = (props) => {
   return (
@@ -37,7 +37,7 @@ const SingleButTitleDesc = (props) => {
           <Text
             style={{
               color: "black",
-              fontFamily: "OpenSans-Regular",
+              fontFamily: FONT_FAMILY_REGULAR,
               fontSize: 18,
               fontWeight: "normal",
               top: 2,
