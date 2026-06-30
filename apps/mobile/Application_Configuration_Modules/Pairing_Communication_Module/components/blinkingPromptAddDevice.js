@@ -186,17 +186,15 @@ class BlinkingPrompt extends Component {
 									backgroundColor: theme.colors.card1,
 									height: hpFromPx(isTablet ? 62 : 55),
 									width: "45%",
-									borderRadius: BORDER_RADIUS.md,
-									borderColor: this.state.checkbox1
-										? theme.colors.primaryBrand
-										: theme.colors.cardPassive,
+									borderRadius: BORDER_RADIUS.lg,
+									borderColor: theme.colors.textSecondary,
 
 									borderWidth: 1,
 									alignItems: "center",
 									justifyContent: "center",
-									shadowOffset: { width: 2, height: 2 },
-									shadowColor: "black",
-									shadowOpacity: 0.2,
+									// shadowOffset: { width: 2, height: 2 },
+									// shadowColor: "black",
+									// shadowOpacity: 0.2,
 								}}
 								onPress={() => {
 									this.props.navigation.pop();
@@ -209,7 +207,7 @@ class BlinkingPrompt extends Component {
 										fontFamily: FONT_FAMILY_REGULAR,
 										alignSelf: "center",
 										fontSize: rfFromPx(isTablet ? 20 : 16),
-										color: this.state.checkbox1 ? theme.colors.primaryBrand : theme.colors.textSecondary,
+										color: theme.colors.textSecondary,
 									}}
 								>
 									{Globalstrings.cancelSmall}
@@ -220,21 +218,23 @@ class BlinkingPrompt extends Component {
 								style={{
 									backgroundColor: this.state.checkbox1
 										? theme.colors.primaryBrand
-										: theme.colors.cardPassive,
+										: theme.colors.card2,
 									height: hpFromPx(isTablet ? 62 : 55),
 									width: "45%",
-									borderColor: this.state.checkbox1
-										? theme.colors.primaryBrand
-										: theme.colors.cardPassive,
-									borderWidth: 1,
-									borderRadius: BORDER_RADIUS.md,
+									// borderColor: this.state.checkbox1
+									// 	? theme.colors.primaryBrand
+									// 	: theme.colors.textSecondary,
+									// borderWidth: 1,
+									// opacity: this.state.checkbox1 ? 1 : 0.6,
+									borderRadius: BORDER_RADIUS.lg,
 									alignItems: "center",
 									justifyContent: "center",
-									shadowOffset: { width: 2, height: 2 },
-									shadowColor: "black",
-									shadowOpacity: 0.2,
+									// shadowOffset: { width: 2, height: 2 },
+									// shadowColor: "black",
+									// shadowOpacity: 0.2,
 								}}
-								onPress={() => (this.state.checkbox1 ? this.changeStep() : false)}
+								disabled={!this.state.checkbox1}
+								onPress={() => this.changeStep()}
 								{...elementProps("Pairing_mode_Button")}
 							>
 								<Text
@@ -244,6 +244,7 @@ class BlinkingPrompt extends Component {
 										alignSelf: "center",
 										fontSize: rfFromPx(isTablet ? 20 : 16),
 										color: this.state.checkbox1 ? theme.colors.textButton : theme.colors.textSecondary,
+										opacity: this.state.checkbox1 ? 1 : 0.6,
 									}}
 								>
 									{Globalstrings.next}
@@ -323,7 +324,7 @@ class BlinkingPrompt extends Component {
 								style={{
 									backgroundColor: theme.colors.card1,
 
-									borderColor: this.state.checkbox1 ? theme.colors.primaryBrand : "#d4cfcf",
+									borderColor: theme.colors.textSecondary,
 
 									borderWidth: 1,
 									color: theme.colors.card1,
@@ -331,11 +332,7 @@ class BlinkingPrompt extends Component {
 									width: "45%",
 									alignItems: "center",
 									justifyContent: "center",
-									borderRadius: BORDER_RADIUS.md,
-
-									shadowOffset: { width: 2, height: 2 },
-									shadowColor: "black",
-									shadowOpacity: 0.2,
+									borderRadius: BORDER_RADIUS.lg,
 								}}
 								onPress={() => {
 									this.props.navigation.pop();
@@ -347,7 +344,7 @@ class BlinkingPrompt extends Component {
 										fontFamily: FONT_FAMILY_REGULAR,
 										alignSelf: "center",
 										fontSize: rfFromPx(isTablet ? 20 : 16),
-										color: this.state.checkbox1 ? theme.colors.primaryBrand : "#6b6868",
+										color: theme.colors.textSecondary,
 									}}
 								>
 									{Globalstrings.cancelSmall}
@@ -364,11 +361,7 @@ class BlinkingPrompt extends Component {
 
 									alignItems: "center",
 									justifyContent: "center",
-									borderRadius: BORDER_RADIUS.md,
-
-									shadowOffset: { width: 2, height: 2 },
-									shadowColor: "black",
-									shadowOpacity: 0.2,
+									borderRadius: BORDER_RADIUS.lg,
 								}}
 								onPress={this.props.startPairing}
 							>
