@@ -116,7 +116,8 @@
 		"text-encoding": "^0.7.0",
 		"toggle-switch-react-native": "3.3.0",
 		"underscore": "1.12.1",
-		"yup": "^1.4.0"
+		"yup": "^1.4.0",
+		"react-native-local-network-permission": "1.0.1"
 	},
 	"devDependencies": {
 		"@babel/core": "7.24.9",
