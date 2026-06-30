@@ -44,6 +44,8 @@ import {
 	NetworkErrorScreen,
 	Globalstrings,
 	appEventEmitter,
+	getHierarchyFilterData,
+	setHierarchyFilterData,
 } from "@packages/shared";
 import { MARGIN, useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
@@ -149,11 +151,11 @@ const DeviceHierarchyScreen = (props) => {
 	};
 
 	// Call this whenever location changes or you need a fresh fetch
-	const refreshDeviceList = (location_id = null) => {
+	const refreshDeviceList = (location_id = null, page = 1) => {
 		setIsRefreshing(true);
 		setHasMore(true);
-		setPage(1);
-		getListOfDeviceAPI(location_id, 1);
+		setPage(page);
+		getListOfDeviceAPI(location_id, page);
 		setIsRefreshing(false);
 	};
 
@@ -280,19 +282,28 @@ const DeviceHierarchyScreen = (props) => {
 	};
 
 	// useEffect(() => {
-	// 	getHierarchyLevel();
-	// }, []);
+	// 	if (FetchFreshData) {
+	// 		getHierarchyLevel();
+	// 		dispatch(resetPeriodic());
+	// 	}
+	// 	return () => {
+	// 		console.log("return called=========>");
+	// 	};
+	// }, [userState?.shareScreen, FetchFreshData]);
+	const init = () => {
+		const FetchFreshData = getHierarchyFilterData();
+		if (!FetchFreshData) {
+			getHierarchyLevel();
+			dispatch(resetPeriodic());
+		} else {
+			setSkeleton(false);
+		}
+	};
 
 	useFocusEffect(
 		useCallback(() => {
-			getHierarchyLevel();
-			dispatch(resetPeriodic());
-			// return () => {
-			// 	console.log("return called - device screen");
-			// 	setChildHierarchyList([]);
-			// 	setHierarchyLevel([]);
-			// 	setHierarchyStage(0);
-			// };
+			setSkeleton(true);
+			init();
 		}, [userState?.shareScreen]),
 	);
 
@@ -404,11 +415,15 @@ const DeviceHierarchyScreen = (props) => {
 	const handleChildNode = (item, index, onClose) => {
 		if (hierarchyLevel.length - 1 >= hierarchyStage) {
 			hierarchyLevel.length - 1 > hierarchyStage && setHierarchyStage(hierarchyStage + 1);
+			setHierarchyFilterData(item?._id);
 			setChildHierarchyList((prev) => [...prev, item]);
 			setSkeleton(true);
 			refreshDeviceList(item?._id);
 			onClose();
 		}
+	};
+	const handleRefreshData = () => {
+		refreshDeviceList(locationId);
 	};
 
 	const handleNavigateMenu = async (index) => {
@@ -418,10 +433,12 @@ const DeviceHierarchyScreen = (props) => {
 				: null;
 			const device = await getListOfDeviceCommonAPI(locationId, user_id);
 			if (index === 2) {
-				device && navigation.navigate("EditDevice", { allDevices: device });
+				device &&
+					navigation.navigate("EditDevice", { allDevices: device, refreshData: handleRefreshData });
 			} else if (!index) {
 				navigation.navigate("UnlinkedDevice", {
 					allDevices: device,
+					refreshData: handleRefreshData,
 				});
 			} else {
 				device &&
@@ -443,6 +460,7 @@ const DeviceHierarchyScreen = (props) => {
 		refreshDeviceList(_id);
 		setHierarchyStage(index);
 		setChildHierarchyList(spliceChildData);
+		setHierarchyFilterData(spliceChildData);
 	};
 
 	const searchPanel = async (value) => {
@@ -966,7 +984,10 @@ const DeviceHierarchyScreen = (props) => {
 										) : null
 									}
 									refreshControl={
-										<RefreshControl refreshing={isRefreshing} onRefresh={refreshDeviceList} />
+										<RefreshControl
+											refreshing={isRefreshing}
+											onRefresh={() => refreshDeviceList(locationId)}
+										/>
 									}
 									onEndReached={handleLoadMore}
 									onEndReachedThreshold={0.4}
