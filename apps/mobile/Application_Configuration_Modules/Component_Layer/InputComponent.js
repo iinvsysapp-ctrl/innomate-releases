@@ -1,6 +1,6 @@
 import React from "react";
 import { View, TextInput, Text, StyleSheet } from "react-native";
-import { SECONDARY_COLOR } from "../../config/theme";
+import { SECONDARY_COLOR, FONT_FAMILY_SEMIBOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 
 const InputComponent = ({
  label,
@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
   borderWidth: 1,
   borderColor: "rgba(255,255, 255, 0.3)",
   borderRadius: 10,
-  fontFamily: "ApercuPro-Medium",
+  fontFamily: FONT_FAMILY_SEMIBOLD,
   fontSize: 15,
   height: 52,
   paddingVertical: "4%",
@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
   backgroundColor: SECONDARY_COLOR,
  },
  formErrorText: {
-  fontFamily: "ApercuPro-Medium",
+  fontFamily: FONT_FAMILY_SEMIBOLD,
   fontSize: 13,
   color: "#d64045",
   textAlign: "left",
@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
   color: "#C0C0C0",
   paddingLeft: "2%",
   paddingBottom: "1%",
-  fontFamily: "ApercuPro-Regular",
+  fontFamily: FONT_FAMILY_REGULAR,
  },
 });
 

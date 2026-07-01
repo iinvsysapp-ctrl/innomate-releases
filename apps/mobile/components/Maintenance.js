@@ -1,16 +1,6 @@
 // import React, { Component, useState, useEffect, useRef } from "react";
 // import AsyncStorage from "@react-native-async-storage/async-storage";
-// import {
-// 	width,
-// 	height,
-// 	PRIMARY,
-// 	SECONDARY,
-// 	PRIMARY_COLOR,
-// 	DEVICE_NAME,
-// 	isDarkMode,
-// 	textColor,
-// 	descriptionColor,
-// } from "../config/theme";
+// import { // 	width, // 	height, // 	PRIMARY, // 	SECONDARY, // 	PRIMARY_COLOR, // 	DEVICE_NAME, // 	isDarkMode, // 	textColor, // 	descriptionColor, //, FONT_FAMILY_SEMIBOLD, FONT_FAMILY_REGULAR } from "../config/theme";
 // import LinearGradient from "react-native-linear-gradient";
 // import { View, Text, Animated, TouchableOpacity, SafeAreaView, FlatList } from "react-native";
 // import EventEmitter from "react-native-eventemitter";
@@ -288,7 +278,7 @@
 // 							/>
 // 							<Text
 // 								style={{
-// 									fontFamily: "ApercuPro-Medium",
+// 									fontFamily: FONT_FAMILY_SEMIBOLD,
 // 									fontSize: 10,
 // 									color: "white",
 // 								}}
@@ -301,7 +291,7 @@
 // 			</View>
 // 			<Text
 // 				style={{
-// 					fontFamily: "ApercuPro-Medium",
+// 					fontFamily: FONT_FAMILY_SEMIBOLD,
 // 					fontSize: 15,
 // 					color: SECONDARY,
 // 				}}
@@ -317,7 +307,7 @@
 // 			>
 // 				<Text
 // 					style={{
-// 						fontFamily: "ApercuPro-Medium",
+// 						fontFamily: FONT_FAMILY_SEMIBOLD,
 // 						fontSize: 10,
 // 						color: "white",
 // 					}}
@@ -352,7 +342,7 @@
 // 					>
 // 						<Text
 // 							style={{
-// 								fontFamily: "ApercuPro-Medium",
+// 								fontFamily: FONT_FAMILY_SEMIBOLD,
 // 								fontSize: 15,
 // 								color: PRIMARY,
 // 							}}
@@ -409,7 +399,7 @@
 // 								{...elementProps("Maintenance_YourAcWorksGood")}
 // 								style={{
 // 									paddingVertical: 10,
-// 									fontFamily: "ApercuPro-Regular",
+// 									fontFamily: FONT_FAMILY_REGULAR,
 // 									fontSize: 14,
 // 									color: PRIMARY,
 // 								}}
@@ -467,7 +457,7 @@
 //          //  color: SECONDARY,
 //          color: textColor,
 //          fontSize: 18,
-//          fontFamily: "ApercuPro-Medium",
+//          fontFamily: FONT_FAMILY_SEMIBOLD,
 //         }}
 //        >
 //         {Globalstrings.RecoverFromMalfunctionError}
@@ -477,7 +467,7 @@
 //          style={{
 //           fontSize: 16,
 //           color: descriptionColor,
-//           fontFamily: "ApercuPro-Regular",
+//           fontFamily: FONT_FAMILY_REGULAR,
 //          }}
 //         >
 //          {LocalStrings.maintenanceDescription}
@@ -491,12 +481,12 @@
 //        >
 //         {/* commented temporarily by the request of QA senthil */}
 // 				{/* <Dialog.Button
-//                   style={{fontFamily: 'ApercuPro-Medium'}}
+//                   style={{fontFamily: FONT_FAMILY_SEMIBOLD}}
 //                   label="Service Nearby"
 //                   onPress={() => saveConsole('service nearby function called')}
 //                 /> */}
 // 				{/* <Dialog.Button
-//          style={{ fontFamily: "ApercuPro-Medium" }}
+//          style={{ fontFamily: FONT_FAMILY_SEMIBOLD }}
 //          label={`RECOVER NOW`}
 //          onPress={() => malfunc(true)}
 //         />
@@ -510,7 +500,7 @@
 //         }}
 //        >
 //         <Dialog.Button
-//          style={{ fontFamily: "ApercuPro-Medium", color: "#ff4500" }}
+//          style={{ fontFamily: FONT_FAMILY_SEMIBOLD, color: "#ff4500" }}
 //          label="Cancel"
 //          onPress={() => setView(false)}
 //         />

@@ -22,9 +22,9 @@ export const AutoLink = {
 // export const searchLotti = "../assets/lotte/searching.json";
 
 const lottipath = {
-  QRScanLotti: require("../../commonAssets/lottie/qr-code-scanner.json"),
-  generatePinLotti: require("../../commonAssets/lottie/password-unlock.json"),
-  searchLotti: require("../../commonAssets/lottie/searching.json"),
+  QRScanLotti: require("lottieAssets/qr-code-scanner.json"),
+  generatePinLotti: require("lottieAssets/password-unlock.json"),
+  searchLotti: require("lottieAssets/searching.json"),
 };
 
 export default lottipath;

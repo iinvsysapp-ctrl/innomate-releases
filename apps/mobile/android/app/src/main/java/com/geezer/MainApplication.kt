@@ -4,7 +4,6 @@ import com.facebook.react.ReactHost;
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.load;
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost;
 import com.facebook.react.defaults.DefaultReactNativeHost;
-import com.facebook.react.flipper.ReactNativeFlipper;
 import android.app.Application;
 import android.content.Context;
 import com.facebook.react.PackageList;
@@ -62,7 +61,6 @@ class MainApplication : Application(), ReactApplication {
       // If you opted-in for the New Architecture, we load the native entry point for this app.
       load()
     }
-    ReactNativeFlipper.initializeFlipper(this, reactNativeHost.reactInstanceManager)
   }
 }
 
