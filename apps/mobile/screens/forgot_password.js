@@ -20,10 +20,7 @@ import { forgotPasswordSchema } from "../config/validator";
 import UserName_SVG from "../assets/Svg/user_name_svg";
 import { PayLoadCreation } from "@repo/auth";
 import { useTheme } from "@innomate/theme";
-import {
-	apiService,
-	elementProps
-} from "@packages/shared";
+import { apiService, elementProps } from "@packages/shared";
 
 const ForgotPassword = ({ navigation }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -33,32 +30,28 @@ const ForgotPassword = ({ navigation }) => {
 	const { theme } = useTheme();
 
 	const handleForgotPassword = async (values) => {
-		setLoader(true);
-		// const payload = {
-		// 	method: "get",
-		// 	url: `users/get-user?username=${values.username.toLowerCase()}&signup=false`,
-		// 	data: "",
-		// };
-
-		// const response = await apiService(payload);
-		// if (response?.status >= 200 && response?.status <= 299) {
-		const data = {
-			username: values.username.toLowerCase(),
-			signup: false,
-		};
-
-		const payload = PayLoadCreation(data);
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			// console.warn("User exists, OTP sent successfully to email:", values.username);
-			const resData = {
-				user_id: response?.data?.user_id || "",
-				isRegister: false,
+		try {
+			setLoader(true);
+			const data = {
+				username: values.username.toLowerCase(),
+				signup: false,
 			};
-			navigation.navigate("Security", { data: resData });
-		}
 
-		setLoader(false);
+			const payload = PayLoadCreation(data);
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				// console.warn("User exists, OTP sent successfully to email:", values.username);
+				const resData = {
+					user_id: response?.data?.user_id || "",
+					isRegister: false,
+				};
+				navigation.navigate("Security", { data: resData });
+			}
+		} catch (error) {
+			console.error("Error in handleForgotPassword:", error);
+		} finally {
+			setLoader(false);
+		}
 	};
 
 	const inputField = [

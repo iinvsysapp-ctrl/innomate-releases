@@ -1,52 +1,65 @@
 import hotUpdate from "react-native-ota-hot-update";
 import { Platform } from "react-native";
 import ReactNativeBlobUtil from "react-native-blob-util";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { codepush_api_version } from "../api/auth/http_api";
-import { saveConsole } from "@packages/shared";
-import { APP_CONFIG } from "../../constants";
+import { saveConsole, appEventEmitter } from "@packages/shared";
 import DeviceInfo from "react-native-device-info";
 
-/**
- * @returns {JSX.Element} CustomCodepush component that checks for updates and applies them.
- */
 export const CustomCodepush = () => {
+	const pendingUpdate = useRef(null);
+	const isUpdating = useRef(false);
+
 	useEffect(() => {
 		onCheckVersion();
+
+		const handleUpdatePress = () => {
+			if (pendingUpdate.current && !isUpdating.current) {
+				isUpdating.current = true;
+				startUpdate(pendingUpdate.current.url, pendingUpdate.current.version);
+			}
+		};
+		const handleCheckNow = () => {
+			if (pendingUpdate.current) {
+				appEventEmitter.emit("OTA_UPDATE_AVAILABLE");
+			}
+		};
+
+		appEventEmitter.on("TRIGGER_OTA_UPDATE", handleUpdatePress);
+		appEventEmitter.on("OTA_CHECK_NOW", handleCheckNow);
+		return () => {
+			appEventEmitter.off("TRIGGER_OTA_UPDATE", handleUpdatePress);
+			appEventEmitter.off("OTA_CHECK_NOW", handleCheckNow);
+		};
 	}, []);
 
-	/**
-	 * Downloads the bundle from the given URL and applies it.
-	 *
-	 * @param {string} url - The URL of the bundle to download.
-	 * @param {string} version - The version of the bundle.
-	 */
 	const startUpdate = async (url, version) => {
+		appEventEmitter.emit("OTA_UPDATE_PROGRESS", { percent: 0 });
+
 		hotUpdate.downloadBundleUri(ReactNativeBlobUtil, url, version, {
+			progress: (received, total) => {
+				const percent = total > 0 ? Math.round((received / total) * 100) : 0;
+				appEventEmitter.emit("OTA_UPDATE_PROGRESS", { percent });
+			},
 			updateSuccess: () => {
 				saveConsole("app ota updated successfully");
+				isUpdating.current = false;
+				appEventEmitter.emit("OTA_UPDATE_PROGRESS", { percent: 100, done: true });
 			},
-			updateFail(message) {
+			updateFail: (message) => {
 				saveConsole("app ota update failed", message);
+				isUpdating.current = false;
+				appEventEmitter.emit("OTA_UPDATE_PROGRESS", { percent: 0, failed: true });
 			},
-			restartAfterInstall: false,
+			restartAfterInstall: true,
 		});
 	};
 
-	/**
-	 * Gets the current version of the app.
-	 *
-	 * @returns {number} The current version of the app.
-	 */
 	const getCurrentVersion = () => {
 		let version = DeviceInfo.getVersion();
-		const app_version = version.replace(/\./g, "");
-		return Number(app_version);
+		return Number(version.replace(/\./g, ""));
 	};
 
-	/**
-	 * Checks for updates and applies them if available.
-	 */
 	const onCheckVersion = () => {
 		codepush_api_version(1000)
 			.then(async (data) => {
@@ -55,39 +68,19 @@ export const CustomCodepush = () => {
 					const currentVersion = getCurrentVersion() || (await hotUpdate.getCurrentVersion());
 					if (result?.latest_version > currentVersion) {
 						let file_URL =
-							Platform.OS === "ios"
-								? result?.uploaded_path?.ios && result?.uploaded_path?.ios
-								: result?.uploaded_path?.android && result?.uploaded_path?.android;
+							Platform.OS === "ios" ? result?.uploaded_path?.ios : result?.uploaded_path?.android;
 						if (file_URL) {
 							let SUB_URL = "codepush/download_bundle";
-							let Frame_URL = `http://ftp.iinvsys.com:55528/${SUB_URL}?url=${file_URL}`;
-							startUpdate(Frame_URL, result.latest_version);
+							let Frame_URL = `http://ftp.iinvsys.com:55635/${SUB_URL}?url=${file_URL}`;
+							// let Frame_URL = `http://192.168.15.71:55523/codepush/download_bundle?url=${file_URL}`;
+							pendingUpdate.current = { url: Frame_URL, version: result.latest_version };
+							appEventEmitter.emit("OTA_UPDATE_AVAILABLE");
 						}
 					}
-				} else {
 				}
 			})
-			.catch((err) => {});
+			.catch((err) => saveConsole("ota check failed", err));
 	};
-};
 
-// const rollBack = async () => {
-//     const rs = await hotUpdate.rollbackToPreviousBundle();
-//     if (rs) {
-//      Alert.alert("Rollback success", "Restart to apply", [
-//       {
-//        text: "Ok",
-//        onPress: () => hotUpdate.resetApp(),
-//        style: "cancel"
-//       }
-//      ]);
-//     } else {
-//      Alert.alert("Oops", "No bundle to rollback", [
-//       {
-//        text: "cancel",
-//        onPress: () => {},
-//        style: "cancel"
-//       }
-//      ]);
-//     }
-//    };
+	return null;
+};
