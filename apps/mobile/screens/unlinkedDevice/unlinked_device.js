@@ -44,7 +44,7 @@ const Unlinked_Device = (props) => {
 	const userState = useSelector((state) => state.user_state);
 	const [deviceList, setDeviceList] = useState([]);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
-	const { refreshData } = props?.route?.params;
+	const refreshData = props?.route?.params?.refreshData || false;
 	// const [selectedDevice, setSelectedDevice] = useState([]);
 	// Change selectedDevice from array-of-objects to a Map keyed by device_id
 	const [selectedDeviceMap, setSelectedDeviceMap] = useState({}); // { device_id: deviceObject }
