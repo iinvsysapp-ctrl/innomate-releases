@@ -35,7 +35,6 @@
 			<array>
 				<string>innomate</string>
 			</array>
-			
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
@@ -133,8 +132,6 @@
 		<string>Foundation.ttf</string>
 		<string>MaterialCommunityIcons.ttf</string>
 		<string>MaterialIcons.ttf</string>
-		<string>Montserrat-Italic-VariableFont_wght.ttf</string>
-		<string>Montserrat.ttf</string>
 	</array>
 	<key>UIBackgroundModes</key>
 	<array>

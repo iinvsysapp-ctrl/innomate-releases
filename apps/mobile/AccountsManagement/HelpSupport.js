@@ -8,7 +8,6 @@ import { MARGIN, useTheme } from "@innomate/theme";
 
 import { useResponsive } from "../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, TEXT_FONT_SIZE } from "../config/theme";
-import qs from "qs";
 
 import UpArrowSvg from "./HelpSupportSvg/UpArrowSvg";
 import DownArrowSvg from "./HelpSupportSvg/DownArrowSvg";
@@ -57,16 +56,15 @@ const HelpSupport = ({ navigation }) => {
 	};
 
 	const userGuide = () => {
-		// Opens the user-manual PDF in the device browser / PDF viewer.
-		// (In-app WebView+PDF.js viewer is paused — see git stash "userguide-webview-pdfjs".)
-		const manualUrl = `${(APP_CONFIG.MANUAL_URL || "").trim()}5_user_manual.pdf`;
-		Linking.openURL(manualUrl);
+		try {
+			const manualUrl = `${(APP_CONFIG.MANUAL_URL || "").trim()}5_user_manual.pdf`;
+			Linking.openURL(manualUrl);
+		} catch (err) {
+			console.error("userGuide ", err);
+		}
 	};
 
-	const query = qs.stringify({
-		subject: "Queries",
-		body: "",
-	});
+	const query = `subject=${encodeURIComponent("Queries")}&body=${encodeURIComponent("")}`;
 
 	let SUPPORT_MAIL_ID = "mailto:support@iinvsys.com";
 	const querySubmit = async () => {

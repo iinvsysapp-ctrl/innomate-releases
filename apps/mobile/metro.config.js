@@ -47,6 +47,9 @@ const config = {
 			// Your existing package aliases
 			"@packages/shared": path.resolve(workspaceRoot, "packages/shared"),
 			"@repo/auth": path.resolve(workspaceRoot, "packages/auth"),
+
+			// All Lottie animations live in one folder, globally accessible as lottieAssets/<name>.json
+			lottieAssets: path.resolve(projectRoot, "assets/Lottie"),
 		},
 	},
 };

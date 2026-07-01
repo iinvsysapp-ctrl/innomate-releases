@@ -19,7 +19,6 @@ import { common_strings } from "../common_localization";
 import ContactUsImage from "../assets/svg/contact_us_svg";
 import EmailSVG from "../assets/svg/email_svg";
 // import CallSVG from './call_svg';
-import qs from "qs";
 import ButtonComponent from "../component/button_comp";
 import { fileShare } from "../Log_Storage_Service/console";
 import ShareIconSVG from "../assets/svg/share_icon_svg";
@@ -29,10 +28,7 @@ import { APP_CONFIG, elementProps } from "@packages/shared";
 const ContactUs = () => {
 	const navigation = useNavigation();
 
-	const query = qs.stringify({
-		subject: "Queries",
-		body: "",
-	});
+	const query = `subject=${encodeURIComponent("Queries")}&body=${encodeURIComponent("")}`;
 
 	let SUPPORT_MAIL_ID = "mailto:support@iinvsys.com";
 	const querySubmit = async () => {

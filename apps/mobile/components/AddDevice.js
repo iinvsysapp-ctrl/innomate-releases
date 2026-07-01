@@ -1346,7 +1346,7 @@ const AddDevices = ({ route, navigation }) => {
 								height: 400,
 								width: 800,
 							}}
-							source={require("../Application_Configuration_Modules/commonAssets/lottie/lottie_loading 2.json")}
+							source={require("lottieAssets/lottie_loading 2.json")}
 							autoPlay={true}
 						/>
 					</View>

@@ -63,7 +63,7 @@ const UpdateScreen = () => {
 			{LottieRun ? (
 				<AnimatedLottieView
 					//  {...elementProps("UpdateLottie")}
-					source={require("../assets/Lottie/update_now_animation.json")}
+					source={require("lottieAssets/update_now_animation.json")}
 					autoPlay
 					loop={true}
 					// onAnimationFinish={onAnimationEnd}
@@ -76,7 +76,7 @@ const UpdateScreen = () => {
 			) : (
 				<AnimatedLottieView
 					//  {...elementProps("UpdateLottie")}
-					source={require("../assets/Lottie/update_now_animation.json")}
+					source={require("lottieAssets/update_now_animation.json")}
 					progress={0.2}
 					autoPlay={false}
 					loop={false}

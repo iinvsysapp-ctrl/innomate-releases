@@ -33,7 +33,6 @@
 		"@react-native-firebase/messaging": "20.2.0",
 		"@react-native-masked-view/masked-view": "0.3.1",
 		"@react-native-picker/picker": "^2.7.7",
-		"@react-native/virtualized-lists": "^0.73.4",
 		"@react-navigation/bottom-tabs": "^6.5.17",
 		"@react-navigation/native": "6.1.17",
 		"@react-navigation/stack": "6.3.29",
@@ -45,7 +44,6 @@
 		"lodash": "^4.17.21",
 		"lottie-react-native": "5.1.6",
 		"moment-timezone": "^0.6.0",
-		"qs": "^6.15.3",
 		"react": "18.3.1",
 		"react-native": "0.73.0",
 		"react-native-action-sheet": "2.2.0",
@@ -115,7 +113,6 @@
 		"sp-react-native-in-app-updates": "1.4.0",
 		"text-encoding": "^0.7.0",
 		"toggle-switch-react-native": "3.3.0",
-		"underscore": "1.12.1",
 		"yup": "^1.4.0",
 		"react-native-local-network-permission": "1.0.1"
 	},
