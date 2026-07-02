@@ -15,7 +15,7 @@ import { hpFromPx, wpFromPx } from "../config/responsiveConvert";
 import { useDispatch, useSelector } from "react-redux";
 import { height, width } from "../config/theme";
 import TimeZonePopUp from "./TimeZonePopup";
-import { AuthContext } from "../Store/context";
+// import { AuthContext } from "../Store/context";
 import { TimeSyncStatus } from "../Application_Configuration_Modules/commonFunctions/Listeners";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import {
@@ -33,12 +33,13 @@ import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 const TimezoneList = ({ navigation, route }) => {
 	const { data, region, deviceIndex, serial_no, access, initialTimeZone } = route.params;
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
-	const { loginState, deviceStateUpdate } = React.useContext(AuthContext);
+	// const { loginState, deviceStateUpdate } = React.useContext(AuthContext);
 	const [timezoneData, setTimeZoneData] = React.useState(data || []);
+	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info[serial_no]);
 	const dispatch = useDispatch();
 	const { theme } = useTheme();
 
-	const { associative_devices } = loginState;
+	// const { associative_devices } = loginState;
 
 	const getTimeZoneList = async () => {
 		let payload = {
@@ -124,7 +125,7 @@ const TimezoneList = ({ navigation, route }) => {
 													let data = {
 														offset: item.gmtOffset,
 														time_zone: 0,
-														serial_no: associative_devices[deviceIndex]?.serial_no,
+														serial_no: serial_no,
 													};
 
 													await TimeSyncStatus(data, 1);
@@ -132,8 +133,8 @@ const TimezoneList = ({ navigation, route }) => {
 													let payload = {
 														url: "devices/deviceDetials",
 														data: {
-															serial_no: data.serial_no,
-															name: associative_devices[deviceIndex]?.name,
+															serial_no: serial_no,
+															name: panelInfo?.name,
 															region: region,
 															timezone: item.zoneName,
 														},
@@ -163,7 +164,7 @@ const TimezoneList = ({ navigation, route }) => {
 														navigation.navigate("SettingConfiguration", {
 															voltageType: "Time Zone Configuration",
 															selectedDeviceIndex: deviceIndex,
-															serial_no: associative_devices[deviceIndex]?.serial_no,
+															serial_no: serial_no,
 															access: access,
 														});
 													}

@@ -861,6 +861,6 @@ export const serverSocketManager = async () => {
 	});
 };
 
-export const updateAssociateDeviceInPairing = (assoDevice = []) => {
-	associative_devices = assoDevice;
-};
+// export const updateAssociateDeviceInPairing = (assoDevice = []) => {
+// 	associative_devices = assoDevice;
+// };

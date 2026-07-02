@@ -19,7 +19,7 @@ import {
 	hasEmoji,
 	hasSpecialChar,
 	toastShow,
-	updateDeviceData,
+	// updateDeviceData,
 	useTheme,
 	elementProps,
 } from "@packages/shared";
@@ -215,9 +215,9 @@ const EditDevice = (props) => {
 				return updatedDevice;
 			}),
 		);
-		if (updatedDevice) {
-			dispatch(updateDeviceData(updatedDevice));
-		}
+		// if (updatedDevice) {
+		// 	dispatch(updateDeviceData(updatedDevice));
+		// }
 		setEditingId(null);
 	};
 

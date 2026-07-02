@@ -23,6 +23,7 @@ import {
 	store,
 	setFactoryParams,
 	DialogService,
+	updateDeviceSettings,
 } from "@packages/shared";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 
@@ -600,70 +601,70 @@ const find_divice_Name_index1 = async (
 	setSelctedDeviceIndex(selectedDeviceIndex);
 };
 
-const routerDetailsData_handler1 = async (
-	data,
-	deviceStateUpdate,
-	allDevices,
-	setLoading,
-	associative_devices,
-	selectedDeviceIndex,
-) => {
-	let routerDetailsData = await getRouterdetails();
+// const routerDetailsData_handler1 = async (
+// 	data,
+// 	deviceStateUpdate,
+// 	allDevices,
+// 	setLoading,
+// 	associative_devices,
+// 	selectedDeviceIndex,
+// ) => {
+// 	let routerDetailsData = await getRouterdetails();
 
-	switch (data?.status) {
-		case 0:
-			switch (routerDetailsData?.action_cmd) {
-				case 0:
-					break;
-				case 1:
-					var allDevicesTemp = allDevices ? [...allDevices] : [];
-					try {
-						deviceStateUpdate(
-							allDevicesTemp,
-							{ router_ssid: "", router_mac: "" },
-							allDevicesTemp[selectedDeviceIndex].serial_no,
-							MODULE_NUMBER[8] + "17",
-						);
-					} catch (e) {}
-					routerDetailsDelete(allDevicesTemp[selectedDeviceIndex]?.serial_no);
-					router_credentials_API(
-						allDevices[selectedDeviceIndex]?.serial_no,
-						routerDetailsData.ssid,
-						routerDetailsData.bssid,
-						associative_devices,
-						selectedDeviceIndex,
-					);
-					toastShow(Globalstrings.routerDetailsDeletedSuccessfully);
-					setLoading(false);
-					clearTimeout(router_fallback);
-					break;
-				case 2:
-					toastShow(Globalstrings.routerDetailsUpdatedSuccessfully);
-					break;
-				case 3:
-					toastShow(Globalstrings.routerDetailsUpdatedSuccessfully);
-					break;
-				default:
-			}
-			break;
-		case 1:
-			setLoading(false);
-			clearTimeout(router_fallback);
-			toastShow(Globalstrings.routerDetailsIsNotMatched);
-			break;
-		case 2:
-			setLoading(false);
-			clearTimeout(router_fallback);
-			toastShow(Globalstrings.routerDetailsIsNotMatched);
-			break;
-		case 3:
-			setLoading(false);
-			clearTimeout(router_fallback);
-			toastShow(Globalstrings.routerDetailsIsNotMatched);
-			break;
-		default:
-	}
-};
+// 	switch (data?.status) {
+// 		case 0:
+// 			switch (routerDetailsData?.action_cmd) {
+// 				case 0:
+// 					break;
+// 				case 1:
+// 					var allDevicesTemp = allDevices ? [...allDevices] : [];
+// 					try {
+// 						deviceStateUpdate(
+// 							allDevicesTemp,
+// 							{ router_ssid: "", router_mac: "" },
+// 							allDevicesTemp[selectedDeviceIndex].serial_no,
+// 							MODULE_NUMBER[8] + "17",
+// 						);
+// 					} catch (e) {}
+// 					routerDetailsDelete(allDevicesTemp[selectedDeviceIndex]?.serial_no);
+// 					router_credentials_API(
+// 						allDevices[selectedDeviceIndex]?.serial_no,
+// 						routerDetailsData.ssid,
+// 						routerDetailsData.bssid,
+// 						associative_devices,
+// 						selectedDeviceIndex,
+// 					);
+// 					toastShow(Globalstrings.routerDetailsDeletedSuccessfully);
+// 					setLoading(false);
+// 					clearTimeout(router_fallback);
+// 					break;
+// 				case 2:
+// 					toastShow(Globalstrings.routerDetailsUpdatedSuccessfully);
+// 					break;
+// 				case 3:
+// 					toastShow(Globalstrings.routerDetailsUpdatedSuccessfully);
+// 					break;
+// 				default:
+// 			}
+// 			break;
+// 		case 1:
+// 			setLoading(false);
+// 			clearTimeout(router_fallback);
+// 			toastShow(Globalstrings.routerDetailsIsNotMatched);
+// 			break;
+// 		case 2:
+// 			setLoading(false);
+// 			clearTimeout(router_fallback);
+// 			toastShow(Globalstrings.routerDetailsIsNotMatched);
+// 			break;
+// 		case 3:
+// 			setLoading(false);
+// 			clearTimeout(router_fallback);
+// 			toastShow(Globalstrings.routerDetailsIsNotMatched);
+// 			break;
+// 		default:
+// 	}
+// };
 
 const router_credentials_update1 = async (
 	communicationStatusData,
@@ -695,40 +696,65 @@ const router_credentials_update1 = async (
 				!routerDetailsData.force_remove_flag
 			) {
 				try {
-					await deviceStateUpdate(
-						allDevicesTemp,
-						{
+					let updateData = {
+						serial_no: allDevicesTemp[selectedDeviceIndex].serial_no,
+						settings: {
 							router_ssid: routerDetailsData?.ssid,
 							router_mac: routerDetailsData.bssid,
 						},
-						allDevicesTemp[selectedDeviceIndex].serial_no,
-						MODULE_NUMBER[8] + "18",
-					);
+					};
+					store.dispatch(updateDeviceSettings(updateData));
+
+					// await deviceStateUpdate(
+					// 	allDevicesTemp,
+					// 	{
+					// 		router_ssid: routerDetailsData?.ssid,
+					// 		router_mac: routerDetailsData.bssid,
+					// 	},
+					// 	allDevicesTemp[selectedDeviceIndex].serial_no,
+					// 	MODULE_NUMBER[8] + "18",
+					// );
 				} catch (e) {}
 			}
 			if (routerDetailsData.action_cmd == 1 && routerDetailsData.force_remove_flag) {
-				var source = {
-					router_ssid: "",
-					router_mac: "",
+				let updateData = {
+					serial_no: allDevicesTemp[selectedDeviceIndex].serial_no,
+					settings: {
+						router_ssid: "",
+						router_mac: "",
+					},
 				};
-				await deviceStateUpdate(
-					All_Devices,
-					source,
-					All_Devices[selectedDeviceIndex]?.serial_no,
-					MODULE_NUMBER[8] + "19",
-				);
+				store.dispatch(updateDeviceSettings(updateData));
+				// var source = {
+				// 	router_ssid: "",
+				// 	router_mac: "",
+				// };
+				// await deviceStateUpdate(
+				// 	All_Devices,
+				// 	source,
+				// 	All_Devices[selectedDeviceIndex]?.serial_no,
+				// 	MODULE_NUMBER[8] + "19",
+				// );
 			}
 			if (routerDetailsData.action_cmd == 0 && !routerDetailsData.force_remove_flag) {
 				try {
-					await deviceStateUpdate(
-						allDevicesTemp,
-						{
+					let updateData = {
+						serial_no: allDevicesTemp[selectedDeviceIndex].serial_no,
+						settings: {
 							router_ssid: routerDetailsData?.ssid,
 							router_mac: routerDetailsData.bssid,
 						},
-						allDevicesTemp[selectedDeviceIndex].serial_no,
-						MODULE_NUMBER[8] + "20",
-					);
+					};
+					store.dispatch(updateDeviceSettings(updateData));
+					// await deviceStateUpdate(
+					// 	allDevicesTemp,
+					// 	{
+					// 		router_ssid: routerDetailsData?.ssid,
+					// 		router_mac: routerDetailsData.bssid,
+					// 	},
+					// 	allDevicesTemp[selectedDeviceIndex].serial_no,
+					// 	MODULE_NUMBER[8] + "20",
+					// );
 				} catch (e) {}
 			}
 			var allDevicesTemp = All_Devices ? [...All_Devices] : [];
@@ -767,15 +793,23 @@ const router_credentials_update1 = async (
 			}
 			setAllDevices(allDevicesTemp);
 			try {
-				await deviceStateUpdate(
-					allDevicesTemp,
-					{
+				let updateData = {
+					serial_no: allDevicesTemp[selectedDeviceIndex].serial_no,
+					settings: {
 						router_ssid: communicationStatusData?.ssid,
 						router_mac: communicationStatusData?.bssid,
 					},
-					allDevicesTemp[selectedDeviceIndex].serial_no,
-					MODULE_NUMBER[8] + "21",
-				);
+				};
+				store.dispatch(updateDeviceSettings(updateData));
+				// await deviceStateUpdate(
+				// 	allDevicesTemp,
+				// 	{
+				// 		router_ssid: communicationStatusData?.ssid,
+				// 		router_mac: communicationStatusData?.bssid,
+				// 	},
+				// 	allDevicesTemp[selectedDeviceIndex].serial_no,
+				// 	MODULE_NUMBER[8] + "21",
+				// );
 			} catch (e) {}
 		} else if (routerDetailsData.action_cmd == 2 && !data.router_conn_success == 0) {
 			if (communicationStatusData.app_id == All_Devices[selectedDeviceIndex]?.app_id) {
@@ -1008,7 +1042,7 @@ export {
 	settings_API_update_func1,
 	// SwitchButtonFunc1,
 	find_divice_Name_index1,
-	routerDetailsData_handler1,
+	// routerDetailsData_handler1,
 	router_credentials_update1,
 	send_router_credentials1,
 	updateRouterDetails1,

@@ -27,7 +27,13 @@ import {
 	showSwfUpdateAlert,
 } from "./binFileDownload";
 import { toastShow } from "../screenComponents/All_toast";
-import { saveConsole, setAllDevicesList, setLoginState, elementProps } from "@packages/shared";
+import {
+	saveConsole,
+	setAllDevicesList,
+	setLoginState,
+	elementProps,
+	getAllDeviceList,
+} from "@packages/shared";
 import { useTheme } from "@packages/shared/theme";
 
 import { PRODUCT_TYPE } from "../../constants";
@@ -66,14 +72,18 @@ const ThemedProgressBar = ({ currentValue, theme }) => {
 	);
 };
 
-const OTA_Screen = ({ deviceIndex, overrideAdmin = false }) => {
+const OTA_Screen = ({ deviceIndex, overrideAdmin = false, associative_devices }) => {
 	const { loginState, deviceStateUpdate } = React.useContext(AuthContext);
 	const { theme } = useTheme();
+	const panelInfo = useSelector(
+		(state) =>
+			state.deviceDetails_state?.panel_info[associative_devices[deviceIndex]?.serial_no],
+	);
 
-	const { associative_devices } = loginState;
+	// const { associative_devices } = loginState;
+	// const associate_device_pojo = getAllDeviceList()
 
-	const isAdmin = associative_devices[deviceIndex]?.is_admin || overrideAdmin;
-	const deviceName = associative_devices[deviceIndex]?.name || "";
+	const deviceName = panelInfo?.name || "";
 
 	const [isOTA_downloading, setOTA_downloading] = useState(false);
 	const [OTACheckNoInternet, setOTACheckInternet] = useState(false);
@@ -103,7 +113,7 @@ const OTA_Screen = ({ deviceIndex, overrideAdmin = false }) => {
 		if (connectionType == BLE) {
 			if (OTA_Inprogress_Flag == true) {
 				toastShow(
-					`Firmware update already in progress with ${associative_devices[deviceIndex]?.name}`,
+					`Firmware update already in progress with ${deviceName}`,
 				);
 			} else {
 				setLoginState(loginState);
@@ -132,7 +142,7 @@ const OTA_Screen = ({ deviceIndex, overrideAdmin = false }) => {
 					1,
 					associative_devices[deviceIndex]?.serial_no,
 					deviceIndex,
-					associative_devices[deviceIndex]?.name,
+					deviceName,
 					latest_build_num_state,
 				);
 			}
@@ -539,11 +549,10 @@ const OTA_Screen = ({ deviceIndex, overrideAdmin = false }) => {
 	const isBinReady =
 		!isOTA_downloading &&
 		!ServerState &&
-		isAdmin &&
 		associative_devices[deviceIndex]?.update_Status == "NotUpdated" &&
 		isBinFileAvailable;
 	const needsDownload =
-		!isOTA_downloading && !ServerState && OTACheckNoInternet && isAdmin && !isBinFileAvailable;
+		!isOTA_downloading && !ServerState && OTACheckNoInternet && !isBinFileAvailable;
 	const isChecking = isBinFileAvailable === null;
 
 	// ── Icon to show in the center circle ─────────────────────────────────────

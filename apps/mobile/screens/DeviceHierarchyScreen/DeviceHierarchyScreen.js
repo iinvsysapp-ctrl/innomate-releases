@@ -261,6 +261,7 @@ const DeviceHierarchyScreen = (props) => {
 					settingsList[item.serial_no] = settings_Switches;
 
 					panelInfoList[item.serial_no] = {
+						name: item?.name,
 						switches: item.switches,
 						node_type: item.node_type,
 						periodic_on_off: item?.periodic_on_off || false,

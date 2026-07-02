@@ -20,7 +20,7 @@ import {
 	getAllDeviceList,
 	getGeyserTemp,
 	setGeysertemp,
-	getLoginState,
+	// getLoginState,
 	getdatacount,
 	getreceived_data,
 	setreceived_data,

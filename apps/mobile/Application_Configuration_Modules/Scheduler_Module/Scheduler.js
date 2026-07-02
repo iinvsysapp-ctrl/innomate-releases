@@ -58,7 +58,7 @@ const Scheduler = ({ route, navigation }) => {
 	const [syncdevice, setSyncdevice] = useState(false);
 	const [onCreate, setOnCreate] = useState(false);
 	const [scheduleType, setScheduleType] = useState("");
-	const { loginState } = React.useContext(AuthContext);
+	// const { loginState } = React.useContext(AuthContext);
 
 	const { selectedDevice, app_id } = route.params;
 	const switchData = route?.params?.switchData || null;

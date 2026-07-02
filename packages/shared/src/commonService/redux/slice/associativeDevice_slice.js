@@ -34,22 +34,22 @@ const deviceSlice = createSlice({
 				[serial_no]: data,
 			};
 		},
-		updateDeviceData: (state, action) => {
-			const data = action.payload;
+		// updateDeviceData: (state, action) => {
+		// 	const data = action.payload;
 
-			const index = state.associativeDevice.findIndex((dev) => dev.serial_no === data.serial_no);
+		// 	const index = state.associativeDevice.findIndex((dev) => dev.serial_no === data.serial_no);
 
-			if (index !== -1) {
-				state.associativeDevice[index] = data;
-			}
-		},
+		// 	if (index !== -1) {
+		// 		state.associativeDevice[index] = data;
+		// 	}
+		// },
 	},
 });
 
 export const {
 	setAssociativeDevice,
 	setDeviceState,
-	updateDeviceData,
+	// updateDeviceData,
 	updatePanelInfo,
 	setPanelInfo,
 	resetPanelInfo,

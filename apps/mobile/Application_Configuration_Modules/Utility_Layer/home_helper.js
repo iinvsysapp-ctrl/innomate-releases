@@ -153,104 +153,104 @@ let clickTime = Date.now();
 //      @returns void
 //   */
 
-const checkCertVersCompareAPI = async (serial_no, getLatestState, deviceStateUpdate) => {
-	let associative_devices =
-		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+// const checkCertVersCompareAPI = async (serial_no, getLatestState, deviceStateUpdate) => {
+// 	let associative_devices =
+// 		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
 
-	const index = findIndexConfig(associative_devices, serial_no);
-	//  let index = All_Devices.findIndex((device) => device.serial_no == updateData?.serial_no);
-	saveConsole(
-		"certLog:1 checkCertVersCompareAPI function called ===>",
-		serial_no,
-		" " + index,
-		JSON.stringify(associative_devices),
-	);
-	if (index !== -1 && associative_devices?.length) {
-		const URL = `${BASEURL_COMMON}cert/certCompare`;
-		const headers = {
-			headers: {
-				"Content-Type": "application/octet-streamg",
-			},
-		};
-		certVersCompare_API(URL, "GET", null, headers)
-			.then(async (resp) => {
-				const parsedResp = JSON.parse(resp);
-				saveConsole("certLog:2 certVersCompare API resp ==> ", parsedResp);
-				if (parsedResp?.status === "success" && parsedResp?.data?.length) {
-					let latestCertVersionDetails = {
-						srv_typ: parsedResp?.data[0]?.servertype,
-						srv_vrs: parsedResp?.data[0]?.server_ver,
-						latest_cert_vrs: parsedResp?.data[0]?.Cert_ver,
-						cert_expiry: parsedResp?.data[0]?.expiration,
-					};
-					let myDeviceCertDetails = [
-						APP_CONFIG?.srv_typ,
-						associative_devices[index]?.srv_vrs,
-						associative_devices[index]?.cert_vrs,
-					];
-					let serverCertVersionDetails = [
-						latestCertVersionDetails?.srv_typ,
-						latestCertVersionDetails?.srv_vrs,
-						latestCertVersionDetails?.latest_cert_vrs,
-					];
-					saveConsole("certLog:2.1 certVersCompare API resp ===> ", latestCertVersionDetails);
-					associative_devices =
-						PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
-					deviceStateUpdate(
-						associative_devices,
-						{
-							latest_cert_vrs: parsedResp?.data[0]?.Cert_ver,
-							srv_vrs: parsedResp?.data[0]?.server_ver,
-							srv_typ: parsedResp?.data[0]?.servertype,
-							cert_expiry: parsedResp?.data[0]?.expiration,
-						},
-						associative_devices[index]?.serial_no,
-					)
-						.then(() => {
-							for (let i = 0; i < myDeviceCertDetails.length; i++) {
-								saveConsole(
-									"certLog:3 certVersCompare API resp ===> ",
-									myDeviceCertDetails[i],
-									serverCertVersionDetails[i],
-								);
-								if (
-									myDeviceCertDetails[i] !== serverCertVersionDetails[i] &&
-									associative_devices[index]?.router_ssid !== ""
-								) {
-									saveConsole("certLog:4 certVersCompare cert version details are not matched.");
-									let inProgressStatus = getDynamicCertInProgress();
-									if (inProgressStatus[serial_no] === "Inprogress") {
-										saveConsole("certLog:4.5 inProgressStatus ===", inProgressStatus);
-									} else {
-										inProgressStatus[serial_no] = "Inprogress";
-										setDynamicCertInProgress(inProgressStatus);
-										downloadAllCert(
-											associative_devices[index].serial_no,
-											index,
-											associative_devices,
-											latestCertVersionDetails,
-										);
-									}
-									break;
-								} else {
-									saveConsole(
-										"certLog:5 certVersCompare cert version details are matched. || device does not have router",
-									);
-								}
-							}
-						})
-						.catch((updateErr) => {
-							saveConsole("certLog:6 deviceStateUpdate failed ==> ", updateErr);
-						});
-				} else {
-					saveConsole("certLog:6 certVersCompare API failed");
-				}
-			})
-			.catch((err) => {
-				saveConsole("certLog:7 certVersCompare API failed ==> ", err);
-			});
-	}
-};
+// 	const index = findIndexConfig(associative_devices, serial_no);
+// 	//  let index = All_Devices.findIndex((device) => device.serial_no == updateData?.serial_no);
+// 	saveConsole(
+// 		"certLog:1 checkCertVersCompareAPI function called ===>",
+// 		serial_no,
+// 		" " + index,
+// 		JSON.stringify(associative_devices),
+// 	);
+// 	if (index !== -1 && associative_devices?.length) {
+// 		const URL = `${BASEURL_COMMON}cert/certCompare`;
+// 		const headers = {
+// 			headers: {
+// 				"Content-Type": "application/octet-streamg",
+// 			},
+// 		};
+// 		certVersCompare_API(URL, "GET", null, headers)
+// 			.then(async (resp) => {
+// 				const parsedResp = JSON.parse(resp);
+// 				saveConsole("certLog:2 certVersCompare API resp ==> ", parsedResp);
+// 				if (parsedResp?.status === "success" && parsedResp?.data?.length) {
+// 					let latestCertVersionDetails = {
+// 						srv_typ: parsedResp?.data[0]?.servertype,
+// 						srv_vrs: parsedResp?.data[0]?.server_ver,
+// 						latest_cert_vrs: parsedResp?.data[0]?.Cert_ver,
+// 						cert_expiry: parsedResp?.data[0]?.expiration,
+// 					};
+// 					let myDeviceCertDetails = [
+// 						APP_CONFIG?.srv_typ,
+// 						associative_devices[index]?.srv_vrs,
+// 						associative_devices[index]?.cert_vrs,
+// 					];
+// 					let serverCertVersionDetails = [
+// 						latestCertVersionDetails?.srv_typ,
+// 						latestCertVersionDetails?.srv_vrs,
+// 						latestCertVersionDetails?.latest_cert_vrs,
+// 					];
+// 					saveConsole("certLog:2.1 certVersCompare API resp ===> ", latestCertVersionDetails);
+// 					associative_devices =
+// 						PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+// 					deviceStateUpdate(
+// 						associative_devices,
+// 						{
+// 							latest_cert_vrs: parsedResp?.data[0]?.Cert_ver,
+// 							srv_vrs: parsedResp?.data[0]?.server_ver,
+// 							srv_typ: parsedResp?.data[0]?.servertype,
+// 							cert_expiry: parsedResp?.data[0]?.expiration,
+// 						},
+// 						associative_devices[index]?.serial_no,
+// 					)
+// 						.then(() => {
+// 							for (let i = 0; i < myDeviceCertDetails.length; i++) {
+// 								saveConsole(
+// 									"certLog:3 certVersCompare API resp ===> ",
+// 									myDeviceCertDetails[i],
+// 									serverCertVersionDetails[i],
+// 								);
+// 								if (
+// 									myDeviceCertDetails[i] !== serverCertVersionDetails[i] &&
+// 									associative_devices[index]?.router_ssid !== ""
+// 								) {
+// 									saveConsole("certLog:4 certVersCompare cert version details are not matched.");
+// 									let inProgressStatus = getDynamicCertInProgress();
+// 									if (inProgressStatus[serial_no] === "Inprogress") {
+// 										saveConsole("certLog:4.5 inProgressStatus ===", inProgressStatus);
+// 									} else {
+// 										inProgressStatus[serial_no] = "Inprogress";
+// 										setDynamicCertInProgress(inProgressStatus);
+// 										downloadAllCert(
+// 											associative_devices[index].serial_no,
+// 											index,
+// 											associative_devices,
+// 											latestCertVersionDetails,
+// 										);
+// 									}
+// 									break;
+// 								} else {
+// 									saveConsole(
+// 										"certLog:5 certVersCompare cert version details are matched. || device does not have router",
+// 									);
+// 								}
+// 							}
+// 						})
+// 						.catch((updateErr) => {
+// 							saveConsole("certLog:6 deviceStateUpdate failed ==> ", updateErr);
+// 						});
+// 				} else {
+// 					saveConsole("certLog:6 certVersCompare API failed");
+// 				}
+// 			})
+// 			.catch((err) => {
+// 				saveConsole("certLog:7 certVersCompare API failed ==> ", err);
+// 			});
+// 	}
+// };
 
 // /**
 //  * @description Checks the status of a firmware update by retrieving the stored OTA (Over-The-Air) resume status. If the OTA resume status is false or null, it triggers the process to find the firmware update index for associated devices.
@@ -258,45 +258,45 @@ const checkCertVersCompareAPI = async (serial_no, getLatestState, deviceStateUpd
 //  * @returns {Promise<void>} Resolves after checking the OTA resume status and optionally initiating the firmware update check.
 //  */
 
-const CheckFirmwareUpdateStatus = async (
-	getLatestState,
-	firmwareAutoDownload,
-	firmwareAutoUpload,
-	deviceStateUpdate,
-	userDetailUpdate,
-	userDetails,
-) => {
-	let associative_devices =
-		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
-	let ota_resume_status = await getAsyncStorage("OTA_Resume_status");
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "153",
-		` ota_resume_status ==> ${ota_resume_status}`,
-	);
+// const CheckFirmwareUpdateStatus = async (
+// 	getLatestState,
+// 	firmwareAutoDownload,
+// 	firmwareAutoUpload,
+// 	deviceStateUpdate,
+// 	userDetailUpdate,
+// 	userDetails,
+// ) => {
+// 	let associative_devices =
+// 		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+// 	let ota_resume_status = await getAsyncStorage("OTA_Resume_status");
+// 	saveConsole(
+// 		LOG_TYPE[0],
+// 		CONSOLE_MODE[6],
+// 		MODULE_NUMBER[3] + "153",
+// 		` ota_resume_status ==> ${ota_resume_status}`,
+// 	);
 
-	if (ota_resume_status == "false" || ota_resume_status == null) {
-		associative_devices?.length
-			? findFirmwareUpdateIndex(
-					//assosciate_devices
-					getLatestState,
-					firmwareAutoDownload,
-					firmwareAutoUpload,
-					deviceStateUpdate,
-					userDetailUpdate,
-					userDetails,
-			  )
-			: null;
-	} else {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "154",
-			` OTA resume status ==> ${ota_resume_status}`,
-		);
-	}
-};
+// 	if (ota_resume_status == "false" || ota_resume_status == null) {
+// 		associative_devices?.length
+// 			? findFirmwareUpdateIndex(
+// 					//assosciate_devices
+// 					getLatestState,
+// 					firmwareAutoDownload,
+// 					firmwareAutoUpload,
+// 					deviceStateUpdate,
+// 					userDetailUpdate,
+// 					userDetails,
+// 			  )
+// 			: null;
+// 	} else {
+// 		saveConsole(
+// 			LOG_TYPE[2],
+// 			CONSOLE_MODE[6],
+// 			MODULE_NUMBER[3] + "154",
+// 			` OTA resume status ==> ${ota_resume_status}`,
+// 		);
+// 	}
+// };
 
 // /**
 //  * @description Checks if an OTA (Over-The-Air) update should be initiated for a device at the specified index. If `firmwareAutoUpload` is true, it starts the OTA upload for that device; otherwise, it logs a message indicating no upload is occurring.
@@ -989,143 +989,143 @@ const binVersionNewAllUpdate = async (
  * @param {string} cert_vrs - The certificate version associated with the device.
  * @returns {Promise<void>} A promise that resolves when the device status has been updated successfully.
  */
-const binVersionUpdateAfterOTAUpdate1 = async (
-	cur_firm_vrs,
-	build_number,
-	index,
-	getLatestState,
-	userDetails,
-	srv_typ,
-	srv_vrs,
-	cert_vrs,
-	deviceStateUpdate,
-) => {
-	let associative_devices =
-		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
-	saveConsole(
-		otaLog + ":1 binVersionUpdateAfterOTAUpdate ==>",
-		{ cur_firm_vrs, build_number, index, srv_typ, srv_vrs, cert_vrs },
-		associative_devices,
-		userDetails,
-	);
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[3] + "181",
-		`binVersionUpdateAfterOTAUpdate ==> ${JSON.stringify({
-			cur_firm_vrs,
-			build_number,
-			index,
-			srv_typ,
-			srv_vrs,
-			cert_vrs,
-			associative_devices,
-			userDetails,
-		})}`,
-	);
+// const binVersionUpdateAfterOTAUpdate1 = async (
+// 	cur_firm_vrs,
+// 	build_number,
+// 	index,
+// 	getLatestState,
+// 	userDetails,
+// 	srv_typ,
+// 	srv_vrs,
+// 	cert_vrs,
+// 	deviceStateUpdate,
+// ) => {
+// 	let associative_devices =
+// 		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+// 	saveConsole(
+// 		otaLog + ":1 binVersionUpdateAfterOTAUpdate ==>",
+// 		{ cur_firm_vrs, build_number, index, srv_typ, srv_vrs, cert_vrs },
+// 		associative_devices,
+// 		userDetails,
+// 	);
+// 	saveConsole(
+// 		LOG_TYPE[0],
+// 		CONSOLE_MODE[6],
+// 		MODULE_NUMBER[3] + "181",
+// 		`binVersionUpdateAfterOTAUpdate ==> ${JSON.stringify({
+// 			cur_firm_vrs,
+// 			build_number,
+// 			index,
+// 			srv_typ,
+// 			srv_vrs,
+// 			cert_vrs,
+// 			associative_devices,
+// 			userDetails,
+// 		})}`,
+// 	);
 
-	try {
-		if (Number(associative_devices[index]?.cur_firm_vrs) < Number(cur_firm_vrs)) {
-			deviceVersionUpdateAPI(associative_devices[index]?.serial_no, cur_firm_vrs, build_number);
-			let updated_list = associative_devices;
-			updated_list[index] = {
-				...updated_list[index],
-				build_number,
-				cur_firm_vrs,
-				update_Status:
-					associative_devices[index]?.build_number < build_number
-						? "Updated"
-						: associative_devices[index]?.update_Status,
-				srv_vrs: srv_vrs,
-				cert_vrs: cert_vrs,
-				srv_typ: srv_typ,
-			};
+// 	try {
+// 		if (Number(associative_devices[index]?.cur_firm_vrs) < Number(cur_firm_vrs)) {
+// 			deviceVersionUpdateAPI(associative_devices[index]?.serial_no, cur_firm_vrs, build_number);
+// 			let updated_list = associative_devices;
+// 			updated_list[index] = {
+// 				...updated_list[index],
+// 				build_number,
+// 				cur_firm_vrs,
+// 				update_Status:
+// 					associative_devices[index]?.build_number < build_number
+// 						? "Updated"
+// 						: associative_devices[index]?.update_Status,
+// 				srv_vrs: srv_vrs,
+// 				cert_vrs: cert_vrs,
+// 				srv_typ: srv_typ,
+// 			};
 
-			EventEmitter.emit("updatefirmVersion", updated_list);
-		}
+// 			EventEmitter.emit("updatefirmVersion", updated_list);
+// 		}
 
-		await deviceStateUpdate(
-			associative_devices,
-			{
-				cur_firm_vrs: cur_firm_vrs,
-				build_number: build_number,
-				update_Status:
-					associative_devices[index]?.build_number < build_number
-						? "Updated"
-						: associative_devices[index]?.update_Status,
-				srv_vrs: srv_vrs,
-				cert_vrs: cert_vrs,
-				srv_typ: srv_typ,
-			},
-			associative_devices[index]?.serial_no,
-		);
+// 		await deviceStateUpdate(
+// 			associative_devices,
+// 			{
+// 				cur_firm_vrs: cur_firm_vrs,
+// 				build_number: build_number,
+// 				update_Status:
+// 					associative_devices[index]?.build_number < build_number
+// 						? "Updated"
+// 						: associative_devices[index]?.update_Status,
+// 				srv_vrs: srv_vrs,
+// 				cert_vrs: cert_vrs,
+// 				srv_typ: srv_typ,
+// 			},
+// 			associative_devices[index]?.serial_no,
+// 		);
 
-		if (associative_devices[index]?.build_number < build_number) {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[3] + "182",
-				`binVersionUpdateAfterOTAUpdate cur_firm_vrs and build number is updated`,
-			);
+// 		if (associative_devices[index]?.build_number < build_number) {
+// 			saveConsole(
+// 				LOG_TYPE[0],
+// 				CONSOLE_MODE[6],
+// 				MODULE_NUMBER[3] + "182",
+// 				`binVersionUpdateAfterOTAUpdate cur_firm_vrs and build number is updated`,
+// 			);
 
-			if (PRODUCT_TYPE == "5") {
-				DialogService.show({
-					model: 3,
-					title: "Firmware Update!",
-					desc: "Firmware update completed successfully. Your device is now up to date!",
-					but2Text: Globalstrings.ok,
-					but2Func: async () => {
-						EventEmitter.emit("firmwareSuccess", index, "Updated", build_number);
-					},
-				});
+// 			if (PRODUCT_TYPE == "5") {
+// 				DialogService.show({
+// 					model: 3,
+// 					title: "Firmware Update!",
+// 					desc: "Firmware update completed successfully. Your device is now up to date!",
+// 					but2Text: Globalstrings.ok,
+// 					but2Func: async () => {
+// 						EventEmitter.emit("firmwareSuccess", index, "Updated", build_number);
+// 					},
+// 				});
 
-				deviceVersionUpdateAPI(associative_devices[index]?.serial_no, cur_firm_vrs, build_number);
-			} else {
-				DialogService.show({
-					model: 3,
-					title: Globalstrings.UpdateDeviceSoftware,
-					desc: Globalstrings.formatString(
-						Globalstrings.DeviceSoftwareUpdatedSuccessfully,
-						associative_devices[index]?.name,
-					),
-					but2Text: Globalstrings.ok,
-					but2Func: async () => {
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE[6],
-							MODULE_NUMBER[3] + "183",
-							` OTA updated alert: user pressed Ok`,
-						);
-					},
-				});
-			}
-		} else {
-			saveConsole(
-				LOG_TYPE[2],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[3] + "184",
-				`binVersionUpdateAfterOTAUpdate else ${JSON.stringify({
-					assoc_build_number: associative_devices[index]?.build_number,
-					build_number: build_number,
-				})}`,
-			);
-		}
-	} catch (e) {
-		saveConsole(
-			LOG_TYPE[2],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "185",
-			` binVersionUpdateAfterOTAUpdate catch ${e}`,
-		);
-	}
-	if (PRODUCT_TYPE != "5") {
-		checkCertVersCompareAPI(
-			associative_devices[index]?.serial_no,
-			getLatestState,
-			deviceStateUpdate,
-		);
-	}
-};
+// 				deviceVersionUpdateAPI(associative_devices[index]?.serial_no, cur_firm_vrs, build_number);
+// 			} else {
+// 				DialogService.show({
+// 					model: 3,
+// 					title: Globalstrings.UpdateDeviceSoftware,
+// 					desc: Globalstrings.formatString(
+// 						Globalstrings.DeviceSoftwareUpdatedSuccessfully,
+// 						associative_devices[index]?.name,
+// 					),
+// 					but2Text: Globalstrings.ok,
+// 					but2Func: async () => {
+// 						saveConsole(
+// 							LOG_TYPE[0],
+// 							CONSOLE_MODE[6],
+// 							MODULE_NUMBER[3] + "183",
+// 							` OTA updated alert: user pressed Ok`,
+// 						);
+// 					},
+// 				});
+// 			}
+// 		} else {
+// 			saveConsole(
+// 				LOG_TYPE[2],
+// 				CONSOLE_MODE[6],
+// 				MODULE_NUMBER[3] + "184",
+// 				`binVersionUpdateAfterOTAUpdate else ${JSON.stringify({
+// 					assoc_build_number: associative_devices[index]?.build_number,
+// 					build_number: build_number,
+// 				})}`,
+// 			);
+// 		}
+// 	} catch (e) {
+// 		saveConsole(
+// 			LOG_TYPE[2],
+// 			CONSOLE_MODE[6],
+// 			MODULE_NUMBER[3] + "185",
+// 			` binVersionUpdateAfterOTAUpdate catch ${e}`,
+// 		);
+// 	}
+// 	if (PRODUCT_TYPE != "5") {
+// 		checkCertVersCompareAPI(
+// 			associative_devices[index]?.serial_no,
+// 			getLatestState,
+// 			deviceStateUpdate,
+// 		);
+// 	}
+// };
 
 /**
  * @description Handles the successful removal of a device from the user's account.
@@ -1652,58 +1652,58 @@ const authStatusControl = async (
  * @returns {Promise<void>} Returns a promise that updates the state of the devices.
  */
 
-const alldeviceUpdate1 = async (data, getLatestState, setAllDevices, deviceStateUpdate) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[23] + "1",
-		`Data: Data update in alldevice update callback ${JSON.stringify(data)}`,
-	);
+// const alldeviceUpdate1 = async (data, getLatestState, setAllDevices, deviceStateUpdate) => {
+// 	saveConsole(
+// 		LOG_TYPE[0],
+// 		CONSOLE_MODE[6],
+// 		MODULE_NUMBER[23] + "1",
+// 		`Data: Data update in alldevice update callback ${JSON.stringify(data)}`,
+// 	);
 
-	let associative_devices =
-		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
-	const index = findIndexConfig(associative_devices, data.serial_no);
+// 	let associative_devices =
+// 		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+// 	const index = findIndexConfig(associative_devices, data.serial_no);
 
-	try {
-		data.data && associative_devices[index]
-			? ((associative_devices[index].max_alaram_supported = data.data.max_alaram_supported),
-			  (associative_devices[index].name = data.data.name))
-			: null;
-		"prime_mode_enable" in data
-			? (associative_devices[index].is_admin = data.prime_mode_enable)
-			: null;
-		"remove_success" in data ? (associative_devices[index].is_admin = false) : null;
-		"app_id" in data && associative_devices && associative_devices?.length
-			? ((associative_devices[index].app_id = data.app_id),
-			  (associative_devices[index].token_key = data.token_key))
-			: null;
-		"HeatingDuration" in data
-			? (associative_devices[index].heating_dur_usg_limit = data?.HeatingDuration)
-			: null;
-		"bssid" in data && "ssid" in data
-			? ((associative_devices[index].router_ssid = data.action_cmd != 1 ? data.ssid : ""),
-			  (associative_devices[index].router_mac = data.action_cmd != 1 ? data.bssid : ""))
-			: null;
-		"updateblemac" in data ? (associative_devices[index].BLE_mac = data.updateblemac) : null;
-		"IP_add" in data ? (associative_devices[index].IP_add = data.IP_add) : null;
-	} catch (e) {
-		saveConsole("erorr state udpate", e);
-	}
-	//  saveConsole("alldeviceUpdate after updating all device data ", associative_devices);
-	//due old evemitter old associative so fallback for handling get asso from pojo
-	let All_Device = getAllDeviceList();
-	if (All_Device.length && All_Device[index]?.serial_no == data.serial_no) {
-		setAllDevices([...associative_devices]);
-		setAllDevicesList(associative_devices, "helper3");
-		await deviceStateUpdate(
-			associative_devices,
-			associative_devices[index],
-			associative_devices[index]?.serial_no,
-		);
-	} else {
-		saveConsole("Invalid alldeviceUpdate", All_Device, associative_devices);
-	}
-};
+// 	try {
+// 		data.data && associative_devices[index]
+// 			? ((associative_devices[index].max_alaram_supported = data.data.max_alaram_supported),
+// 			  (associative_devices[index].name = data.data.name))
+// 			: null;
+// 		"prime_mode_enable" in data
+// 			? (associative_devices[index].is_admin = data.prime_mode_enable)
+// 			: null;
+// 		"remove_success" in data ? (associative_devices[index].is_admin = false) : null;
+// 		"app_id" in data && associative_devices && associative_devices?.length
+// 			? ((associative_devices[index].app_id = data.app_id),
+// 			  (associative_devices[index].token_key = data.token_key))
+// 			: null;
+// 		"HeatingDuration" in data
+// 			? (associative_devices[index].heating_dur_usg_limit = data?.HeatingDuration)
+// 			: null;
+// 		"bssid" in data && "ssid" in data
+// 			? ((associative_devices[index].router_ssid = data.action_cmd != 1 ? data.ssid : ""),
+// 			  (associative_devices[index].router_mac = data.action_cmd != 1 ? data.bssid : ""))
+// 			: null;
+// 		"updateblemac" in data ? (associative_devices[index].BLE_mac = data.updateblemac) : null;
+// 		"IP_add" in data ? (associative_devices[index].IP_add = data.IP_add) : null;
+// 	} catch (e) {
+// 		saveConsole("erorr state udpate", e);
+// 	}
+// 	//  saveConsole("alldeviceUpdate after updating all device data ", associative_devices);
+// 	//due old evemitter old associative so fallback for handling get asso from pojo
+// 	let All_Device = getAllDeviceList();
+// 	if (All_Device.length && All_Device[index]?.serial_no == data.serial_no) {
+// 		setAllDevices([...associative_devices]);
+// 		setAllDevicesList(associative_devices, "helper3");
+// 		await deviceStateUpdate(
+// 			associative_devices,
+// 			associative_devices[index],
+// 			associative_devices[index]?.serial_no,
+// 		);
+// 	} else {
+// 		saveConsole("Invalid alldeviceUpdate", All_Device, associative_devices);
+// 	}
+// };
 
 /**
  * @description Callback function to process acknowledgment frames by removing the buffer for the selected device and updating the state of all devices and the selected device index.
@@ -1746,11 +1746,15 @@ const device_parameter_update1 = async (data, deviceStateUpdate) => {
 		saveConsole(js + " Checking SSID found are not", "ssid" in data, "", "");
 		if ("ssid" in data) {
 			if (data.force_remove_flag == true && associative_devices[ind].app_id == data.app_id) {
-				var source = {
-					router_ssid: "",
-					router_mac: "",
+				let updateData = {
+					serial_no: associative_devices[ind]?.serial_no,
+					settings: {
+						router_ssid: "",
+						router_mac: "",
+					},
 				};
-				await deviceStateUpdate(associative_devices, source, associative_devices[ind]?.serial_no);
+				store.dispatch(updateDeviceSettings(updateData));
+				// await deviceStateUpdate(associative_devices, source, associative_devices[ind]?.serial_no);
 			} else {
 				if (!data.router_conn_success == 0) {
 					saveConsole(
@@ -1760,17 +1764,27 @@ const device_parameter_update1 = async (data, deviceStateUpdate) => {
 						"",
 					);
 				} else if (data.force_remove_flag == true) {
-					var source = {
-						router_ssid: "",
-						router_mac: "",
+					let updateData = {
+						serial_no: associative_devices[ind]?.serial_no,
+						settings: {
+							router_ssid: "",
+							router_mac: "",
+						},
 					};
-
-					await deviceStateUpdate(associative_devices, source, associative_devices[ind]?.serial_no);
+					store.dispatch(updateDeviceSettings(updateData));
+					// await deviceStateUpdate(associative_devices, source, associative_devices[ind]?.serial_no);
 				} else if (data.force_remove_flag == false) {
-					var source = {
-						router_ssid: data.ssid,
+					// var source = {
+					// 	router_ssid: data.ssid,
+					// };
+					let updateData = {
+						serial_no: associative_devices[ind]?.serial_no,
+						settings: {
+							router_ssid: data.ssid,
+						},
 					};
-					await deviceStateUpdate(associative_devices, source, associative_devices[ind]?.serial_no);
+					store.dispatch(updateDeviceSettings(updateData));
+					// await deviceStateUpdate(associative_devices, source, associative_devices[ind]?.serial_no);
 				} else {
 					saveConsole(
 						"home.js:1646 alldeviceUpdate router data ==> ",
@@ -2302,37 +2316,37 @@ const periodic_data_update2_ProuctType_five = async (data) => {
  * @returns {Promise<void>} A promise that resolves when the device status update is complete.
  */
 
-const allDeviceStatus1 = async (
-	updateData,
-	getLatestState,
-	updateAllDeviceStatus,
-	setAllDevices,
-) => {
-	let associative_devices =
-		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+// const allDeviceStatus1 = async (
+// 	updateData,
+// 	getLatestState,
+// 	updateAllDeviceStatus,
+// 	setAllDevices,
+// ) => {
+// 	let associative_devices =
+// 		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
 
-	let index = findIndexConfig(associative_devices, updateData.serial_no);
+// 	let index = findIndexConfig(associative_devices, updateData.serial_no);
 
-	try {
-		if (updateData.task == "routerfailupdate") {
-			let RouterName = associative_devices[index].router_ssid;
+// 	try {
+// 		if (updateData.task == "routerfailupdate") {
+// 			let RouterName = associative_devices[index].router_ssid;
 
-			if (RouterName != "") {
-				associative_devices[index].router_ssid = "";
-				associative_devices[index].router_mac = "";
-				await updateAllDeviceStatus(associative_devices);
-				saveConsole("allDeviceStatus after updating associative device ", associative_devices);
+// 			if (RouterName != "") {
+// 				associative_devices[index].router_ssid = "";
+// 				associative_devices[index].router_mac = "";
+// 				await updateAllDeviceStatus(associative_devices);
+// 				saveConsole("allDeviceStatus after updating associative device ", associative_devices);
 
-				setAllDevices([...associative_devices]);
-				setAllDevicesList([...associative_devices], "helper4");
-			} else {
-				saveConsole(warnLog, js, "Didn't show Alert to User for wrong password", RouterName);
-			}
-		}
-	} catch (error) {
-		saveConsole(warnLog, js, "error in allDeviceStatus " + error, updateData);
-	}
-};
+// 				setAllDevices([...associative_devices]);
+// 				setAllDevicesList([...associative_devices], "helper4");
+// 			} else {
+// 				saveConsole(warnLog, js, "Didn't show Alert to User for wrong password", RouterName);
+// 			}
+// 		}
+// 	} catch (error) {
+// 		saveConsole(warnLog, js, "error in allDeviceStatus " + error, updateData);
+// 	}
+// };
 
 /**
  * @function redirectOptions
@@ -2446,72 +2460,72 @@ const allDeviceStatus1 = async (
  * @returns {void} Triggers loader state changes and checks OTA firmware update status if applicable.
  */
 
-const loaderCallFunc1 = async (
-	serial,
-	data,
-	time,
-	ota_availableChek,
-	checkloaderfunction,
-	getLatestState,
-	firmwareAutoDownload,
-	firmwareAutoUpload,
-	deviceStateUpdate,
-	userDetailUpdate,
-	userDetails,
-	setAllDevices,
-) => {
-	if (ota_availableChek && ota_connectCheck) {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "151",
-			` checking for ota update ${(serial, data, time, ota_availableChek, checkloaderfunction)}`,
-		);
-		CheckFirmwareUpdateStatus(
-			getLatestState,
-			firmwareAutoDownload,
-			firmwareAutoUpload,
-			deviceStateUpdate,
-			userDetailUpdate,
-			userDetails,
-		);
-		ota_connectCheck = false;
-	} else {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[3] + "152",
-			` ota update was not checked ${(ota_availableChek, ota_connectCheck)}`,
-		);
-	}
-	if (data) {
-		if (PRODUCT_TYPE != 5) {
-			deviceLoadingControl(
-				serial,
-				true,
-				undefined,
-				checkloaderfunction,
-				getLatestState,
-				setAllDevices,
-			);
-		} else {
-			deviceLoadingControl_Panel(data.serial_no, true, undefined, "OTA loader");
-		}
-	} else {
-		if (PRODUCT_TYPE != 5) {
-			deviceLoadingControl(
-				serial,
-				false,
-				undefined,
-				checkloaderfunction,
-				getLatestState,
-				setAllDevices,
-			);
-		} else {
-			deviceLoadingControl_Panel(data.serial_no, false, undefined, "OTA loader");
-		}
-	}
-};
+// const loaderCallFunc1 = async (
+// 	serial,
+// 	data,
+// 	time,
+// 	ota_availableChek,
+// 	checkloaderfunction,
+// 	getLatestState,
+// 	firmwareAutoDownload,
+// 	firmwareAutoUpload,
+// 	deviceStateUpdate,
+// 	userDetailUpdate,
+// 	userDetails,
+// 	setAllDevices,
+// ) => {
+// 	if (ota_availableChek && ota_connectCheck) {
+// 		saveConsole(
+// 			LOG_TYPE[0],
+// 			CONSOLE_MODE[6],
+// 			MODULE_NUMBER[3] + "151",
+// 			` checking for ota update ${(serial, data, time, ota_availableChek, checkloaderfunction)}`,
+// 		);
+// 		CheckFirmwareUpdateStatus(
+// 			getLatestState,
+// 			firmwareAutoDownload,
+// 			firmwareAutoUpload,
+// 			deviceStateUpdate,
+// 			userDetailUpdate,
+// 			userDetails,
+// 		);
+// 		ota_connectCheck = false;
+// 	} else {
+// 		saveConsole(
+// 			LOG_TYPE[0],
+// 			CONSOLE_MODE[6],
+// 			MODULE_NUMBER[3] + "152",
+// 			` ota update was not checked ${(ota_availableChek, ota_connectCheck)}`,
+// 		);
+// 	}
+// 	if (data) {
+// 		if (PRODUCT_TYPE != 5) {
+// 			deviceLoadingControl(
+// 				serial,
+// 				true,
+// 				undefined,
+// 				checkloaderfunction,
+// 				getLatestState,
+// 				setAllDevices,
+// 			);
+// 		} else {
+// 			deviceLoadingControl_Panel(data.serial_no, true, undefined, "OTA loader");
+// 		}
+// 	} else {
+// 		if (PRODUCT_TYPE != 5) {
+// 			deviceLoadingControl(
+// 				serial,
+// 				false,
+// 				undefined,
+// 				checkloaderfunction,
+// 				getLatestState,
+// 				setAllDevices,
+// 			);
+// 		} else {
+// 			deviceLoadingControl_Panel(data.serial_no, false, undefined, "OTA loader");
+// 		}
+// 	}
+// };
 
 /**
  * @function addNewDevice
@@ -4854,8 +4868,8 @@ const setNewDeviceData = async (data) => {
 };
 
 export {
-	checkCertVersCompareAPI,
-	CheckFirmwareUpdateStatus,
+	// checkCertVersCompareAPI,
+	// CheckFirmwareUpdateStatus,
 	setOtaStateFunc1,
 	dynamic_cert_sts_handler1,
 	// pageRedirection1,
@@ -4870,18 +4884,18 @@ export {
 	reset_periodic_electrical_data1,
 	// setON1,
 	localsetConnectionFunc1,
-	binVersionUpdateAfterOTAUpdate1,
+	// binVersionUpdateAfterOTAUpdate1,
 	// remove_device_func1,
-	alldeviceUpdate1,
+	// alldeviceUpdate1,
 	authStatusControl,
 	frameAck1,
 	device_parameter_update1,
 	Device_ID_Update_Function1,
 	user_control_params_update1,
 	periodic_data_update1,
-	allDeviceStatus1,
+	// allDeviceStatus1,
 	// redirectOptions,
-	loaderCallFunc1,
+	// loaderCallFunc1,
 	addNewDevice,
 	is_unread1,
 	goBack1,

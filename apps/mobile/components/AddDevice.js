@@ -62,6 +62,7 @@ import {
 	getRequiredSwitchTypes,
 	getFilteredSwitchType,
 	setTempPanel_Info,
+	getAllDeviceList,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
@@ -166,7 +167,7 @@ const AddDevices = ({ route, navigation }) => {
 	var router_ip = getRouterIp();
 	var router = getcrediantial();
 	const authTimeoutRef = useRef(null);
-	const { loginState, deviceStateUpdate } = React.useContext(AuthContext);
+	const { deviceStateUpdate } = React.useContext(AuthContext);
 	const [initialValue, setInitialValue] = useState({
 		switches: [],
 	});
@@ -276,7 +277,7 @@ const AddDevices = ({ route, navigation }) => {
 	// 		: loginState.userDetails
 	// 		? loginState.userDetails
 	// 		: {};
-	const { associative_devices } = loginState;
+	const associative_devices = getAllDeviceList();
 	const [panelName, setPanelName] = useState("");
 	const [isClose, setIsClose] = useState(false);
 	const [loader, setLoader] = useState(false);
@@ -614,16 +615,16 @@ const AddDevices = ({ route, navigation }) => {
 		};
 
 		// Find and update device if it exists
-		let index = associative_devices?.findIndex(
-			(asso_device) => asso_device.serial_no == serial.serial_no,
-		);
-		if (index != -1) {
-			let updateData = {
-				serial_no: serial.serial_no,
-				data: switchesInfo,
-			};
-			dispatch(updatePanelInfo(updateData));
-		}
+		// let index = associative_devices?.findIndex(
+		// 	(asso_device) => asso_device.serial_no == serial.serial_no,
+		// );
+		// if (index != -1) {
+		let updateData = {
+			serial_no: serial.serial_no,
+			data: switchesInfo,
+		};
+		dispatch(updatePanelInfo(updateData));
+		// }
 
 		ConnectionHandler.demolishConnection();
 		SuccessNavigation();
@@ -635,13 +636,13 @@ const AddDevices = ({ route, navigation }) => {
 		// console.warn("valuesssssssssssss", JSON.stringify(values));
 		setIsapicall(true);
 		let panelInfo = getTempPanel_Info();
-		var All_Device = [...associative_devices];
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[10] + "2",
-			`Data: ${JSON.stringify(All_Device)}`,
-		);
+		// var All_Device = [...associative_devices];
+		// saveConsole(
+		// 	LOG_TYPE[0],
+		// 	CONSOLE_MODE[6],
+		// 	MODULE_NUMBER[10] + "2",
+		// 	`Data: ${JSON.stringify(All_Device)}`,
+		// );
 
 		let switchesWithAppLock = [];
 
@@ -1204,7 +1205,7 @@ const AddDevices = ({ route, navigation }) => {
 		}
 		saveConsole("auth_res_not_received Outside", authTimeoutRef.current);
 		authTimeoutRef.current = setTimeout(() => {
-			let details = associative_devices;
+			// let details = associative_devices;
 
 			let index = associative_devices?.findIndex(
 				(asso_device) => asso_device.serial_no == serial.serial_no,

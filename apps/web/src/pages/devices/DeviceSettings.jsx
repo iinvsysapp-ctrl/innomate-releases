@@ -315,6 +315,7 @@ const DeviceSettings = () => {
 							settingsList[deviceData.serial_no] = settings_Switches; // preserved as-is from original
 
 							panelInfoList[deviceData.serial_no] = {
+								name: deviceData?.name,
 								switches: deviceData.switches,
 								node_type: deviceData.node_type,
 								periodic_on_off: deviceData?.periodic_on_off || false,

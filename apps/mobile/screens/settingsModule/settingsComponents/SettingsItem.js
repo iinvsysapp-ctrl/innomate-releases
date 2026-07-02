@@ -20,6 +20,7 @@ const SettingsItem = ({
 	isLast,
 	currentSwitchboard,
 	associative_devices,
+	serial_no,
 }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
@@ -27,6 +28,7 @@ const SettingsItem = ({
 	const selectedDeviceIndex = associative_devices?.findIndex(
 		(dev) => (dev.Name || dev.name) === currentSwitchboard,
 	);
+	const settingsDetails = useSelector((s) => s.settings_state?.settings_data[serial_no]);
 
 	const dynamicRowStyle = {
 		...(isFirst && {
@@ -132,8 +134,7 @@ const SettingsItem = ({
 							fontSize: rfFromPx(isTablet ? 16 : 12),
 						}}
 					>
-						{associative_devices[selectedDeviceIndex]?.router_ssid != "-" &&
-							associative_devices[selectedDeviceIndex]?.router_ssid}
+						{settingsDetails?.router_ssid != "-" && settingsDetails?.router_ssid}
 					</Text>
 				)}
 			</View>

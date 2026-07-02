@@ -24,6 +24,7 @@ import {
 	setTransaction_info,
 	setFactoryParams,
 	DialogService,
+	getAllDeviceList,
 } from "@packages/shared";
 
 import { FONT_FAMILY_BOLD, height, SECONDARY } from "../../config/theme";
@@ -121,8 +122,8 @@ const SettingsIndex = (props) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { hpFromPx, rfFromPx } = useResponsive();
-	const { loginState, removeDevice } = React.useContext(AuthContext);
-	const { associative_devices } = loginState;
+	const { removeDevice } = React.useContext(AuthContext);
+	const associative_devices = getAllDeviceList();
 	const user_id = useSelector((state) => state.user_state.user_id);
 	const { theme } = useTheme();
 
@@ -669,6 +670,7 @@ const SettingsIndex = (props) => {
 							isLast={index === settingsList.length - 1}
 							currentSwitchboard={selectedSwitchboard?.name}
 							associative_devices={associative_devices}
+							serial_no={serial_no}
 						/>
 					))}
 					<Text
@@ -692,6 +694,7 @@ const SettingsIndex = (props) => {
 							isLast={index === routerList.length - 1}
 							currentSwitchboard={selectedSwitchboard?.name}
 							associative_devices={associative_devices}
+							serial_no={serial_no}
 						/>
 					))}
 				</ScrollView>

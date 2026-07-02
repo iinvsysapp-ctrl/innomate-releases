@@ -17,8 +17,9 @@ import { FONT_FAMILY_BOLD } from "../../config/theme";
 import HeaderComponent from "../../components/header_component";
 import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 import { MARGIN } from "@packages/shared/theme";
-import { AuthContext } from "../../Store/context";
+// import { AuthContext } from "../../Store/context";
 import OTA_Screen from "../../Application_Configuration_Modules/OTA/OTA_Screen";
+import { getAllDeviceList } from "@packages/shared";
 
 const TroubleShootFirmware = (props) => {
 	const navigation = useNavigation();
@@ -29,12 +30,13 @@ const TroubleShootFirmware = (props) => {
 	const serial_no = props?.route?.params?.serial_no;
 	const Access = props?.route?.params?.Access;
 
-	const { loginState } = React.useContext(AuthContext);
-	const { associative_devices } = loginState;
+	// const { loginState } = React.useContext(AuthContext);
+	const associative_devices = getAllDeviceList();
+	const panelInfo = useSelector((state) => state.deviceDetails_state?.panel_info[serial_no]);
 
 	const deviceIndex = associative_devices?.findIndex((d) => d?.serial_no === serial_no);
 	const deviceFound = deviceIndex !== undefined && deviceIndex >= 0;
-	const deviceName = deviceFound ? associative_devices[deviceIndex]?.name : "";
+	const deviceName = panelInfo?.name || "";
 
 	const styles = StyleSheet.create({
 		container: { flex: 1, backgroundColor: theme.colors.background },
@@ -43,9 +45,7 @@ const TroubleShootFirmware = (props) => {
 			flexDirection: "row",
 			alignItems: "center",
 			gap: 12,
-			marginHorizontal: isTablet
-				? wpFromPx(TAB_SCREEN_PADDING)
-				: wpFromPx(MOBILE_SCREEN_PADDING),
+			marginHorizontal: isTablet ? wpFromPx(TAB_SCREEN_PADDING) : wpFromPx(MOBILE_SCREEN_PADDING),
 			marginTop: hpFromPx(MARGIN),
 			marginBottom: hpFromPx(6),
 			padding: 14,
@@ -131,8 +131,7 @@ const TroubleShootFirmware = (props) => {
 							color={theme.colors.primaryBrand}
 						/>
 						<Text style={styles.infoCardText}>
-							BLE connected to{" "}
-							<Text style={styles.infoCardBold}>{deviceName}</Text>
+							BLE connected to <Text style={styles.infoCardBold}>{deviceName}</Text>
 							{". "}Firmware update will be applied over Bluetooth.
 						</Text>
 					</View>
@@ -142,7 +141,11 @@ const TroubleShootFirmware = (props) => {
 					 * deviceStateUpdate, userDetailUpdate) and uses deviceIndex.
 					 * BLE already established by TroubleShootProgress.
 					 */}
-					<OTA_Screen deviceIndex={deviceIndex} overrideAdmin={true} />
+					<OTA_Screen
+						deviceIndex={deviceIndex}
+						overrideAdmin={true}
+						associative_devices={associative_devices}
+					/>
 				</ScrollView>
 			) : (
 				/* Safety fallback */

@@ -21,7 +21,7 @@ import {
 	FONT_FAMILY_REGULAR,
 	PRIMARY,
 } from "../../../config/theme";
-import { AuthContext } from "../../../Store/context";
+// import { AuthContext } from "../../../Store/context";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import ImagePicker from "react-native-image-crop-picker";
 import { toastShow } from "../../screenComponents/All_toast";
@@ -63,11 +63,11 @@ import HeaderComponent from "../../../components/header_component";
 const Report = ({ navigation }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { rfFromPx, hpFromPx } = useResponsive();
-	const { loginState } = React.useContext(AuthContext);
-	const { associative_devices } = loginState;
+	// const { loginState } = React.useContext(AuthContext);
+	// const { associative_devices } = loginState;
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const UserName = profileInfo?.username;
-	const [pairedDeviceName_Array, setPairedDeviceName_Array] = useState(["No device found"]);
+	// const [pairedDeviceName_Array, setPairedDeviceName_Array] = useState(["No device found"]);
 	const [isThanksReport, setIsThanksReport] = useState(false);
 	const [description, setDescription] = useState("");
 	const [EmailAddress, setEmailAddress] = useState(profileInfo?.email || "");
@@ -97,19 +97,19 @@ const Report = ({ navigation }) => {
 			.required("Email ID is required")
 			.email("Please enter the valid Email ID"),
 	});
-	const deviceNameCollection = () => {
-		var paired_Device_Name = [];
-		var paired_Device_ID = [];
-		associative_devices?.forEach((element) => {
-			paired_Device_Name.push(element.name);
-			paired_Device_ID.push(element.serial_no);
-		});
-		setPairedDeviceName_Array(paired_Device_Name);
-	};
+	// const deviceNameCollection = () => {
+	// 	var paired_Device_Name = [];
+	// 	var paired_Device_ID = [];
+	// 	associative_devices?.forEach((element) => {
+	// 		paired_Device_Name.push(element.name);
+	// 		paired_Device_ID.push(element.serial_no);
+	// 	});
+	// 	setPairedDeviceName_Array(paired_Device_Name);
+	// };
 
-	useEffect(() => {
-		deviceNameCollection();
-	}, []);
+	// useEffect(() => {
+	// 	deviceNameCollection();
+	// }, []);
 
 	const epoch_To_Date_Conversion = (data) => {
 		var pressedDate = new Date(data);
@@ -651,29 +651,29 @@ const Report = ({ navigation }) => {
 										>
 											{Globalstrings.DeviceNameOptional}
 										</Text>
-										{PRODUCT_TYPE == "5" ? (
-											<TextInput
-												{...elementProps("Report_Your_Issue")}
-												style={{
-													backgroundColor: theme.colors.card1,
-													color: theme.colors.textPrimary,
-													textAlignVertical: "top",
-													borderRadius: 10,
-													paddingHorizontal: 20,
-													fontFamily: APP_FONT_FAMILY,
-													fontSize: rfFromPx(isTablet ? 16 : 14),
-												}}
-												defaultValue={DeviceName}
-												placeholder={`Eg: Panel-1  ${Globalstrings.Apartment}1 -> Floor1 -> Unit1 -> Room1`}
-												placeholderTextColor={"#848282db"}
-												multiline
-												numberOfLines={2}
-												onChangeText={(value) => {
-													setFieldValue("DeviceName", value);
-													setDeviceName(value);
-												}}
-											/>
-										) : (
+										{/* {PRODUCT_TYPE == "5" ? ( */}
+										<TextInput
+											{...elementProps("Report_Your_Issue")}
+											style={{
+												backgroundColor: theme.colors.card1,
+												color: theme.colors.textPrimary,
+												textAlignVertical: "top",
+												borderRadius: 10,
+												paddingHorizontal: 20,
+												fontFamily: APP_FONT_FAMILY,
+												fontSize: rfFromPx(isTablet ? 16 : 14),
+											}}
+											defaultValue={DeviceName}
+											placeholder={`Eg: Panel-1  ${Globalstrings.Apartment}1 -> Floor1 -> Unit1 -> Room1`}
+											placeholderTextColor={"#848282db"}
+											multiline
+											numberOfLines={2}
+											onChangeText={(value) => {
+												setFieldValue("DeviceName", value);
+												setDeviceName(value);
+											}}
+										/>
+										{/* ) : (
 											<SelectDropdown
 												renderDropdownIcon={dropdown}
 												defaultValue={
@@ -683,7 +683,6 @@ const Report = ({ navigation }) => {
 															color: theme.colors.textPrimary,
 															marginHorizontal: 20,
 															textAlignVertical: "top",
-															// paddingTop: 10,
 															fontFamily: APP_FONT_FAMILY,
 															fontSize: rfFromPx(isTablet ? 18 : 16),
 														}}
@@ -710,12 +709,12 @@ const Report = ({ navigation }) => {
 												buttonStyle={dropDownStyle}
 												rowStyle={{
 													width: "100%",
-													// alignItems: "flex-start", // aligns row content (TouchableOpacity)
-													paddingHorizontal: 10, // optional for left margin
+
+													paddingHorizontal: 10,
 												}}
 												rowTextStyle={{
-													textAlign: "left", // aligns text inside each row
-													width: "100%", // ensures full row width
+													textAlign: "left",
+													width: "100%",
 													fontFamily: APP_FONT_FAMILY,
 													color: "black",
 													fontStyle: "italic",
@@ -726,7 +725,7 @@ const Report = ({ navigation }) => {
 													setDeviceName(selectedItem);
 												}}
 											/>
-										)}
+										)} */}
 									</View>
 									<View style={[styles.ViewStyle]}>
 										<Text

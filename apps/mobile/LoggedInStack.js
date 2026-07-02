@@ -15,13 +15,13 @@ import Pairing from "./Application_Configuration_Modules/commonScreen/Pairing";
 // import TokenEntry from "./components/TokenEntry";
 // import ShareDevice from "./Application_Configuration_Modules/commonScreen/shareDevice";
 import Scheduler from "./Application_Configuration_Modules/Scheduler_Module/Scheduler";
-import UsageLimit from "./components/settings/UsageLimit";
+// import UsageLimit from "./components/settings/UsageLimit";
 import { Stack } from "./App";
 import Report from "./Application_Configuration_Modules/Component_Layer/Report/Report";
 import MultiChoice from "./screens/MultiChoice";
 import SingleChoice from "./screens/SingleChoice";
 // import PairedDevice from "./Application_Configuration_Modules/commonScreen/PairedDevice";
-import Energy_Savings from "./Application_Configuration_Modules/commonScreen/Energy_Savings";
+// import Energy_Savings from "./Application_Configuration_Modules/commonScreen/Energy_Savings";
 import Support from "./Application_Configuration_Modules/Component_Layer/Report/Support";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import Home_SVG from "./assets/Svg/home_svg";
@@ -34,9 +34,9 @@ import HelpSupport from "./AccountsManagement/HelpSupport";
 import QRScanner_Screen from "./screens/QRScanner_Screen";
 import { View } from "react-native";
 import AnalyticsMain from "./Analytics/AnalyticsMain";
-import Floor_screen from "./screens/floor/floor";
-import Homes_screen from "./screens/floor/home_screen.js";
-import Rooms_screen from "./screens/floor/rooms";
+// import Floor_screen from "./screens/floor/floor";
+// import Homes_screen from "./screens/floor/home_screen.js";
+// import Rooms_screen from "./screens/floor/rooms";
 import SharedScreen from "./screens/sharedScreen";
 import Switches_Screen from "./screens/floor/switches_screen";
 import UserControl_Screen from "./UserControl_Management/screens/user_control";
@@ -65,7 +65,7 @@ import {
 import UserGuide from "./screens/userGuide/user_guide.js";
 import RegionList from "./components/RegionList.js";
 import TimezoneList from "./components/TimeZoneList.js";
-import Devices_Screen from "./screens/floor/Devices_Screen.js";
+// import Devices_Screen from "./screens/floor/Devices_Screen.js";
 import RouterList_Screen from "./routerManagement/screens/router_list_screen.js";
 import SelectedRouterList_Screen from "./routerManagement/screens/selected_router_list_screen.js";
 import DevicesByRouter_Screen from "./routerManagement/screens/device_by_router_screen.js";
@@ -340,17 +340,17 @@ export function LoggedInStack() {
 			{/* <Stack.Screen name="UserConfig" component={UserConfig} /> */}
 			<Stack.Screen name="MultiChoice" component={MultiChoice} />
 			<Stack.Screen name="SingleChoice" component={SingleChoice} />
-			<Stack.Screen name="UsageLimit" component={UsageLimit} />
+			{/* <Stack.Screen name="UsageLimit" component={UsageLimit} /> */}
 			<Stack.Screen name="reportScreen" component={Report} />
-			<Stack.Screen name="Energy_Saving" component={Energy_Savings} />
+			{/* <Stack.Screen name="Energy_Saving" component={Energy_Savings} /> */}
 			<Stack.Screen name="Support" component={Support} />
 			<Stack.Screen name="profileScreen" component={ProfileScreen} />
 			<Stack.Screen name="helpSupport" component={HelpSupport} />
-			<Stack.Screen name="HomeScreen" component={Homes_screen} />
-			<Stack.Screen name="Rooms" component={Rooms_screen} />
-			<Stack.Screen name="Floor" component={Floor_screen} />
+			{/* <Stack.Screen name="HomeScreen" component={Homes_screen} /> */}
+			{/* <Stack.Screen name="Rooms" component={Rooms_screen} /> */}
+			{/* <Stack.Screen name="Floor" component={Floor_screen} /> */}
 			<Stack.Screen name="Switches" component={Switches_Screen} />
-			<Stack.Screen name="DevicesScreen" component={Devices_Screen} />
+			{/* <Stack.Screen name="DevicesScreen" component={Devices_Screen} /> */}
 			<Stack.Screen name="userControl" component={UserControl_Screen} />
 			<Stack.Screen name="shareControl" component={ShareControl_Screen} />
 			<Stack.Screen name="editUserControl" component={EditUserControl_Screen} />

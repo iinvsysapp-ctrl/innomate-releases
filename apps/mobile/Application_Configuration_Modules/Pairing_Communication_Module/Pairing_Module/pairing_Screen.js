@@ -97,6 +97,7 @@ import {
 	DialogService,
 	useTheme,
 	store,
+	getAllDeviceList,
 } from "@packages/shared";
 import { APP_NAME, height, width } from "../../../config/theme";
 import LocalStrings from "../../../config/localization";
@@ -112,7 +113,7 @@ import {
 	serverSocketManager,
 	updateAllowClient,
 	updateAllowMessageToDevice,
-	updateAssociateDeviceInPairing,
+	// updateAssociateDeviceInPairing,
 } from "./localSocket";
 import { PRODUCT_TYPE } from "../../../constants";
 import Globalstrings from "../../Localisation/Localisation";
@@ -175,8 +176,8 @@ class AddNewDevice extends React.Component {
 			nullPassIsTrue: false,
 			routerExist: false,
 			delayData: null,
-			assoDevice: [],
-			allBleMac: [],
+			// assoDevice: [],
+			// allBleMac: [],
 		};
 		this.timerRef = React.createRef();
 		this.animationRef = React.createRef();
@@ -185,13 +186,13 @@ class AddNewDevice extends React.Component {
 	Wifi_state = false;
 	//INTIALLY CALLS FROM ENTERING THIS PAGE
 	async componentDidMount() {
-		const { loginState } = this.context;
-		const { associative_devices } = loginState;
+		// const { loginState } = this.context;
+		// const { associative_devices } = loginState;
 		saveConsole(
 			LOG_TYPE[0],
 			CONSOLE_MODE.PAIRING,
 			MODULE_NUMBER.pairing + 0,
-			"ENTERING PAIRING SCREEN " + associative_devices,
+			"ENTERING PAIRING SCREEN ",
 		);
 		pairingEstablishConnection = false;
 		await ConnectionHandler.demolishConnection();
@@ -201,13 +202,13 @@ class AddNewDevice extends React.Component {
 		this.prePairingSetupNEW(SETUPNEW.SHOW_BLINKING_PROMPT);
 		updateAllowMessageToDevice(true);
 		wifi_Pairing_Abort ? clearTimeout(wifi_Pairing_Abort) : null;
-		this.setState({ assoDevice: associative_devices });
-		updateAssociateDeviceInPairing(associative_devices);
-		let filteredBleMac = associative_devices?.reduce((sum, assodev) => {
-			sum.push(assodev.BLE_mac.toLowerCase());
-			return sum;
-		}, []);
-		this.setState({ allBleMac: filteredBleMac });
+		// this.setState({ assoDevice: associative_devices });
+		// updateAssociateDeviceInPairing(associative_devices);
+		// let filteredBleMac = associative_devices?.reduce((sum, assodev) => {
+		// 	sum.push(assodev.BLE_mac.toLowerCase());
+		// 	return sum;
+		// }, []);
+		// this.setState({ allBleMac: filteredBleMac });
 	}
 
 	componentDidUpdate(prevProps, prevState) {
@@ -1439,7 +1440,7 @@ class AddNewDevice extends React.Component {
 		);
 		this.changeAnimation(1);
 		// wrapperscanBLEManager0(BLE_DEVICE_NAME, BLE_SCAN_CONFIG.TIMEOUT)
-		scanBLEManager(BLE_DEVICE_NAME, 0, this.state.allBleMac)
+		scanBLEManager(BLE_DEVICE_NAME, 0)
 			.then(
 				(response) => {
 					saveConsole(
@@ -1589,8 +1590,8 @@ class AddNewDevice extends React.Component {
 		connectTimeout ? clearTimeout(connectTimeout) : null;
 		wifi_Pairing_Abort ? clearTimeout(wifi_Pairing_Abort) : null;
 		KeepAwake.deactivate();
-		const { loginState } = this.context;
-		const { associative_devices } = loginState;
+		// const { loginState } = this.context;
+		const associative_devices = getAllDeviceList();
 		abortController();
 		if (!pairingEstablishConnection) {
 			clearBlutooth_manager();
@@ -1689,7 +1690,7 @@ class AddNewDevice extends React.Component {
 		// 		? loginState.userDetails
 		// 		: {};
 		const user_id = store.getState()?.user_state?.user_id;
-		let { associative_devices } = loginState;
+		let associative_devices = getAllDeviceList();
 		associative_devices = associative_devices ? associative_devices : [];
 		var router = await getcrediantial();
 		let productTypeinString = PRODUCT_TYPE;

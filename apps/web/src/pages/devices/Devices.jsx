@@ -16,7 +16,7 @@ import {
 	ResetIcon,
 	SearchOutlineIcon,
 	toastShow,
-	updateDeviceData,
+	// updateDeviceData,
 	useTheme,
 } from "@packages/shared";
 import { useEffect, useRef, useState } from "react";
@@ -336,9 +336,9 @@ const Devices = () => {
 				}),
 			})),
 		);
-		if (updatedDevice) {
-			dispatch(updateDeviceData(updatedDevice));
-		}
+		// if (updatedDevice) {
+		// 	dispatch(updateDeviceData(updatedDevice));
+		// }
 	};
 
 	// ─────────────────────────────────────────────────────────────────────────
