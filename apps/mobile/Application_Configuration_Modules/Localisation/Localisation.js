@@ -4,6 +4,8 @@ import { PASSWORD_MAX_LENGTH } from "../../constants";
 
 export default Globalstrings = new LocalizedStrings({
 	English: {
+		disableTemp_to_ESM:
+			"Temperature based auto ON/OFF is currently active. Enabling Energy saving mode will disable Temperature based auto ON/OFF Mode. Do you want to continue?",
 		hw_onoff_dsisable_autotemp:
 			"Since you manually switched the device ON/OFF, the Auto ON/OFF Temperature Mode is no longer active. You can re-enable it anytime from the settings.",
 		RegisterTitle: "Sign Up",
