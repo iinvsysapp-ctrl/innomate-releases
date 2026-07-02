@@ -12,4 +12,7 @@ apps/mobile/node_modules
 apps/mobile/package-lock.json
 apps/desktop/package-lock.json
 apps/web/package-lock.json
+apps/mobile/android/app/build
+apps/mobile/android/.gradle
+**/.svn/
 .DS_Store

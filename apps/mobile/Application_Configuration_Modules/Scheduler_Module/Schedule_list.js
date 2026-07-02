@@ -1,7 +1,7 @@
 import { View, Text, TouchableOpacity } from "react-native";
 import React from "react";
 import { ScrollView } from "react-native-gesture-handler";
-import { PRIMARY } from "../../config/theme";
+import { PRIMARY, FONT_FAMILY_SEMIBOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import Syncoff from "react-native-vector-icons/MaterialCommunityIcons";
 import ToggleSwitch from "toggle-switch-react-native";
 import Otherschedules from "./Otherschedules";
@@ -92,7 +92,7 @@ const ScheduleList = (props) => {
 												style={{
 													color: "#801336",
 													fontSize: 10,
-													fontFamily: "ApercuPro-Medium",
+													fontFamily: FONT_FAMILY_SEMIBOLD,
 												}}
 											>
 												{Globalstrings.YourScheduleIsNotSyncedWithYourDevice}
@@ -123,7 +123,7 @@ const ScheduleList = (props) => {
 															textDecorationLine:
 																e.enable_disable == 0 && e.synced == false ? "line-through" : "none",
 															opacity: e.enable_disable == 1 ? 1 : 0.5,
-															fontFamily: "ApercuPro-Medium",
+															fontFamily: FONT_FAMILY_SEMIBOLD,
 															color: e.toggle ? PRIMARY : "#716F81",
 															fontWeight: "500",
 														}}
@@ -139,7 +139,7 @@ const ScheduleList = (props) => {
 														<Text
 															{...elementProps("Scheduler_Meridian")}
 															style={{
-																fontFamily: "ApercuPro-Medium",
+																fontFamily: FONT_FAMILY_SEMIBOLD,
 																paddingLeft: 3,
 																textDecorationLine:
 																	e.enable_disable == 0 && e.synced == false ? "line-through" : "none",
@@ -165,7 +165,7 @@ const ScheduleList = (props) => {
 																textDecorationLine:
 																	e.enable_disable == 0 && e.synced == false ? "line-through" : "none",
 																opacity: e.enable_disable == 1 ? 1 : 0.5,
-																fontFamily: "ApercuPro-Medium",
+																fontFamily: FONT_FAMILY_SEMIBOLD,
 																color: e.toggle ? PRIMARY : "#716F81",
 																fontWeight: "500",
 															}}
@@ -179,7 +179,7 @@ const ScheduleList = (props) => {
 														<Text
 															{...elementProps("Scheduler_Meridian")}
 															style={{
-																fontFamily: "ApercuPro-Medium",
+																fontFamily: FONT_FAMILY_SEMIBOLD,
 																paddingLeft: 3,
 																textDecorationLine:
 																	e.enable_disable == 0 && e.synced == false ? "line-through" : "none",
@@ -242,7 +242,7 @@ const ScheduleList = (props) => {
 												return (
 													<Text
 														style={{
-															fontFamily: "ApercuPro",
+															fontFamily: FONT_FAMILY_REGULAR,
 															opacity: e.enable_disable == 1 ? 1 : 0.5,
 															textDecorationLine:
 																e.enable_disable == 0 && e.synced == false ? "line-through" : "none",
@@ -265,7 +265,7 @@ const ScheduleList = (props) => {
 														{"\n"}
 														<Text
 															style={{
-																fontFamily: "ApercuPro-Medium",
+																fontFamily: FONT_FAMILY_SEMIBOLD,
 																opacity: e.enable_disable == 1 ? 1 : 0.5,
 																textDecorationLine:
 																	e.enable_disable == 0 && e.synced == false ? "line-through" : "none",
@@ -285,7 +285,7 @@ const ScheduleList = (props) => {
 												return (
 													<Text
 														style={{
-															fontFamily: "ApercuPro-Medium",
+															fontFamily: FONT_FAMILY_SEMIBOLD,
 															opacity: e.enable_disable == 1 ? 1 : 0.5,
 															textDecorationLine:
 																e.enable_disable == 0 && e.synced == false ? "line-through" : "none",
@@ -308,7 +308,7 @@ const ScheduleList = (props) => {
 														{"\n"}
 														<Text
 															style={{
-																fontFamily: "ApercuPro-Medium",
+																fontFamily: FONT_FAMILY_SEMIBOLD,
 																opacity: e.enable_disable == 1 ? 1 : 0.5,
 																textDecorationLine:
 																	e.enable_disable == 0 && e.synced == false ? "line-through" : "none",
@@ -336,7 +336,7 @@ const ScheduleList = (props) => {
 												return (
 													<Text
 														style={{
-															fontFamily: "ApercuPro-Medium",
+															fontFamily: FONT_FAMILY_SEMIBOLD,
 															opacity: e.enable_disable == 1 ? 1 : 0.5,
 															textDecorationLine:
 																e.enable_disable == 0 && e.synced == false ? "line-through" : "none",
@@ -359,7 +359,7 @@ const ScheduleList = (props) => {
 														{"\n"}
 														<Text
 															style={{
-																fontFamily: "ApercuPro-Medium",
+																fontFamily: FONT_FAMILY_SEMIBOLD,
 																opacity: e.enable_disable == 1 ? 1 : 0.5,
 																textDecorationLine:
 																	e.enable_disable == 0 && e.synced == false ? "line-through" : "none",
@@ -388,7 +388,7 @@ const ScheduleList = (props) => {
 												return (
 													<Text
 														style={{
-															fontFamily: "ApercuPro-Medium",
+															fontFamily: FONT_FAMILY_SEMIBOLD,
 															opacity: e.enable_disable == 1 ? 1 : 0.5,
 															textDecorationLine:
 																e.enable_disable == 0 && e.synced == false ? "line-through" : "none",
@@ -412,7 +412,7 @@ const ScheduleList = (props) => {
 														{"\n"}
 														<Text
 															style={{
-																fontFamily: "ApercuPro-Medium",
+																fontFamily: FONT_FAMILY_SEMIBOLD,
 																opacity: e.enable_disable == 1 ? 1 : 0.5,
 																textDecorationLine:
 																	e.enable_disable == 0 && e.synced == false ? "line-through" : "none",

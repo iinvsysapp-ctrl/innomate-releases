@@ -22,7 +22,7 @@ import MultiChoice from "./screens/MultiChoice";
 import SingleChoice from "./screens/SingleChoice";
 // import PairedDevice from "./Application_Configuration_Modules/commonScreen/PairedDevice";
 // import Energy_Savings from "./Application_Configuration_Modules/commonScreen/Energy_Savings";
-import Support from "./Application_Configuration_Modules/Component_Layer/Report/Support";
+// import Support from "./Application_Configuration_Modules/Component_Layer/Report/Support";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import Home_SVG from "./assets/Svg/home_svg";
 import Room_SVG from "./assets/Svg/room_svg";
@@ -62,7 +62,6 @@ import {
 	setHierarchyFilterData,
 	setStatisticsFilterData,
 } from "@packages/shared";
-import UserGuide from "./screens/userGuide/user_guide.js";
 import RegionList from "./components/RegionList.js";
 import TimezoneList from "./components/TimeZoneList.js";
 // import Devices_Screen from "./screens/floor/Devices_Screen.js";
@@ -343,7 +342,7 @@ export function LoggedInStack() {
 			{/* <Stack.Screen name="UsageLimit" component={UsageLimit} /> */}
 			<Stack.Screen name="reportScreen" component={Report} />
 			{/* <Stack.Screen name="Energy_Saving" component={Energy_Savings} /> */}
-			<Stack.Screen name="Support" component={Support} />
+			{/* <Stack.Screen name="Support" component={Support} /> */}
 			<Stack.Screen name="profileScreen" component={ProfileScreen} />
 			<Stack.Screen name="helpSupport" component={HelpSupport} />
 			{/* <Stack.Screen name="HomeScreen" component={Homes_screen} /> */}
@@ -362,7 +361,6 @@ export function LoggedInStack() {
 			<Stack.Screen name="SwitchBoardEdit" component={SwitchBoardEdit} />
 			<Stack.Screen name="createScene" component={Create_Scene_Screen} />
 			<Stack.Screen name="scene" component={Scene_Screen} />
-			<Stack.Screen name="userGuide" component={UserGuide} />
 			<Stack.Screen name="RegionList" component={RegionList} />
 			<Stack.Screen name="TimeZoneList" component={TimezoneList} />
 			<Stack.Screen name="routerList" component={RouterList_Screen} />

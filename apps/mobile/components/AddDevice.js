@@ -16,7 +16,7 @@ import LinearGradient from "react-native-linear-gradient";
 import { Formik } from "formik";
 import * as Yup from "yup";
 import { AuthContext } from "../Store/context";
-import BACKGROUND_IMAGE from "../assets/images/addDeviceBg.png";
+// import BACKGROUND_IMAGE from "../assets/images/addDeviceBg.png";
 import {
 	getConnectionSuccess,
 	getcrediantial,
@@ -66,14 +66,7 @@ import {
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
-import {
-	FONT_FAMILY_BOLD,
-	FONT_FAMILY_REGULAR,
-	PRIMARY,
-	PRIMARY_COLOR,
-	SECONDARY,
-	SECONDARY_COLOR,
-} from "../config/theme";
+import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY, PRIMARY_COLOR, SECONDARY, SECONDARY_COLOR, FONT_FAMILY_SEMIBOLD } from "../config/theme";
 import {
 	Default_Duration_OFF,
 	Default_Duration_ON,
@@ -1354,7 +1347,7 @@ const AddDevices = ({ route, navigation }) => {
 								height: 400,
 								width: 800,
 							}}
-							source={require("../Application_Configuration_Modules/commonAssets/lottie/lottie_loading 2.json")}
+							source={require("lottieAssets/lottie_loading 2.json")}
 							autoPlay={true}
 						/>
 					</View>
@@ -1377,64 +1370,64 @@ const AddDevices = ({ route, navigation }) => {
 					justifyContent: "space-between",
 				}}
 			>
-				<ImageBackground
+				{/* <ImageBackground
 					{...elementProps("AddDevices_BackgroundImage")}
 					source={BACKGROUND_IMAGE}
 					style={{ flex: 1, width: "100%", height: "100%" }}
 					resizeMode="cover"
-				>
-					<>
-						<View
-							{...elementProps("AddSwitch_MainContainer")}
-							style={{
-								paddingHorizontal: "3%",
-								flex: 1,
-								backgroundColor: theme.colors.background,
-							}}
-						>
-							<View {...elementProps("AddSwitch_Header")} style={styles.header}>
-								<Text
-									{...elementProps("AddSwitch_HeaderTitle")}
-									style={{
-										color:
-											serial?.hardware_type == 5 || serial?.hardware_type == THREE_PHASE
-												? theme.colors.textPrimary
-												: PRIMARY_COLOR,
-										fontFamily: "Lato-Bold",
-										fontSize: isTablet ? rfFromPx(27) : 23,
-										paddingVertical: "3%",
-									}}
-								>
-									Add Switch
-								</Text>
-							</View>
-
+				> */}
+				<>
+					<View
+						{...elementProps("AddSwitch_MainContainer")}
+						style={{
+							paddingHorizontal: "3%",
+							flex: 1,
+							backgroundColor: theme.colors.background,
+						}}
+					>
+						<View {...elementProps("AddSwitch_Header")} style={styles.header}>
 							<Text
-								{...elementProps("AddSwitch_SubTitle")}
+								{...elementProps("AddSwitch_HeaderTitle")}
 								style={{
-									fontSize: isTablet ? rfFromPx(16) : 13,
 									color:
 										serial?.hardware_type == 5 || serial?.hardware_type == THREE_PHASE
 											? theme.colors.textPrimary
 											: PRIMARY_COLOR,
-									fontWeight: "400",
-									fontFamily: "Lato-Regular",
-									textAlign: "center",
+									fontFamily: FONT_FAMILY_BOLD,
+									fontSize: isTablet ? rfFromPx(27) : 23,
 									paddingVertical: "3%",
 								}}
 							>
-								{serial?.hardware_type == "5" || serial?.hardware_type == THREE_PHASE
-									? "Select the appropriate switch type to continue."
-									: serial?.hardware_type == "0"
-									? "Configure your device"
-									: serial?.hardware_type == "6"
-									? "Configure your air conditioner"
-									: serial?.hardware_type == "9"
-									? "Configure your Thermostat" // ── Thermostat subtitle ──
-									: "Configure your water heater"}
+								Add Switch
 							</Text>
+						</View>
 
-							{/* <Text
+						<Text
+							{...elementProps("AddSwitch_SubTitle")}
+							style={{
+								fontSize: isTablet ? rfFromPx(16) : 13,
+								color:
+									serial?.hardware_type == 5 || serial?.hardware_type == THREE_PHASE
+										? theme.colors.textPrimary
+										: PRIMARY_COLOR,
+								fontWeight: "400",
+								fontFamily: FONT_FAMILY_REGULAR,
+								textAlign: "center",
+								paddingVertical: "3%",
+							}}
+						>
+							{serial?.hardware_type == "5" || serial?.hardware_type == THREE_PHASE
+								? "Select the appropriate switch type to continue."
+								: serial?.hardware_type == "0"
+								? "Configure your device"
+								: serial?.hardware_type == "6"
+								? "Configure your air conditioner"
+								: serial?.hardware_type == "9"
+								? "Configure your Thermostat" // ── Thermostat subtitle ──
+								: "Configure your water heater"}
+						</Text>
+
+						{/* <Text
 								{...elementProps("AddSwitch_Breadcrumbs")}
 								style={[
 									styles.breadcrumbs,
@@ -1451,215 +1444,189 @@ const AddDevices = ({ route, navigation }) => {
 							>
 								{breadcrumb.join(" > ")}
 							</Text> */}
-							{serial?.hardware_type != "5" && serial?.hardware_type != THREE_PHASE ? (
-								<AddSwitchComp
-									panelName={panelName}
-									product_type={serial?.hardware_type}
-									filterList={filterList}
-									// initialValue={initialValue}
-									handleAppLockClick={() => {
-										setShowAppLockModal(true);
-										setModalSwitchNames(initialValue.switches || []);
-									}}
-									// onSubmit={onSubmit}
-									onSubmit1={productTypeinString == "9" ? onSubmit : onSubmit1}
-									sensorType={sensorType}
-								/>
-							) : (
-								<Formik
-									enableReinitialize={true}
-									initialValues={initialValue}
-									validationSchema={RegistrationvalidationSchema}
-									onSubmit={onSubmit}
-								>
-									{({
-										values,
-										errors,
-										touched,
-										handleChange,
-										handleBlur,
-										setFieldValue,
-										handleSubmit,
-									}) => (
-										<View {...elementProps("AddSwitch_FormContainer")} style={{ flex: 1 }}>
-											<ScrollView
-												{...elementProps("AddSwitch_ScrollView")}
-												style={{
-													flex: 1,
-													backgroundColor:
-														serial?.hardware_type == 5 || serial?.hardware_type == THREE_PHASE
-															? app_theme.mode === "dark"
-																? SECONDARY_COLOR
-																: "#rgba(242, 242, 242, 1)"
-															: null,
-												}}
-												contentContainerStyle={{ paddingBottom: 80 }}
-												keyboardShouldPersistTaps="handled"
-												// showsVerticalScrollIndicator={false}
-											>
-												<FlatList
-													{...elementProps("AddSwitch_FlatList")}
-													data={values.switches || []}
-													keyExtractor={(_, idx) => idx.toString()}
-													renderItem={({ item, index }) => {
-														const requiredTypes =
-															serial?.hardware_type == "5" && item?.is_dimmer_supported
-																? getRequiredSwitchTypes(DEVICE_TYPE.DIMMER)
-																: item?.is_sense_sup && item?.sense_type?.includes(3)
-																? getRequiredSwitchTypes(DEVICE_TYPE.IR_SENSOR)
-																: item?.is_sense_sup && item?.sense_type?.includes(2)
-																? getRequiredSwitchTypes(DEVICE_TYPE.MOTION_SENSOR)
-																: item?.is_sense_sup && item?.sense_type?.includes(4)
-																? getRequiredSwitchTypes(DEVICE_TYPE.MULTI_SENSOR)
-																: item?.is_sense_sup && item?.sense_type?.includes(1)
-																? getRequiredSwitchTypes(DEVICE_TYPE.WATER_SENSOR)
-																: null;
+						{serial?.hardware_type != "5" && serial?.hardware_type != THREE_PHASE ? (
+							<AddSwitchComp
+								panelName={panelName}
+								product_type={serial?.hardware_type}
+								filterList={filterList}
+								// initialValue={initialValue}
+								handleAppLockClick={() => {
+									setShowAppLockModal(true);
+									setModalSwitchNames(initialValue.switches || []);
+								}}
+								// onSubmit={onSubmit}
+								onSubmit1={productTypeinString == "9" ? onSubmit : onSubmit1}
+								sensorType={sensorType}
+							/>
+						) : (
+							<Formik
+								enableReinitialize={true}
+								initialValues={initialValue}
+								validationSchema={RegistrationvalidationSchema}
+								onSubmit={onSubmit}
+							>
+								{({
+									values,
+									errors,
+									touched,
+									handleChange,
+									handleBlur,
+									setFieldValue,
+									handleSubmit,
+								}) => (
+									<View {...elementProps("AddSwitch_FormContainer")} style={{ flex: 1 }}>
+										<ScrollView
+											{...elementProps("AddSwitch_ScrollView")}
+											style={{
+												flex: 1,
+												backgroundColor:
+													serial?.hardware_type == 5 || serial?.hardware_type == THREE_PHASE
+														? app_theme.mode === "dark"
+															? SECONDARY_COLOR
+															: "#rgba(242, 242, 242, 1)"
+														: null,
+											}}
+											contentContainerStyle={{ paddingBottom: 80 }}
+											keyboardShouldPersistTaps="handled"
+											// showsVerticalScrollIndicator={false}
+										>
+											<FlatList
+												{...elementProps("AddSwitch_FlatList")}
+												data={values.switches || []}
+												keyExtractor={(_, idx) => idx.toString()}
+												renderItem={({ item, index }) => {
+													const requiredTypes =
+														serial?.hardware_type == "5" && item?.is_dimmer_supported
+															? getRequiredSwitchTypes(DEVICE_TYPE.DIMMER)
+															: item?.is_sense_sup && item?.sense_type?.includes(3)
+															? getRequiredSwitchTypes(DEVICE_TYPE.IR_SENSOR)
+															: item?.is_sense_sup && item?.sense_type?.includes(2)
+															? getRequiredSwitchTypes(DEVICE_TYPE.MOTION_SENSOR)
+															: item?.is_sense_sup && item?.sense_type?.includes(4)
+															? getRequiredSwitchTypes(DEVICE_TYPE.MULTI_SENSOR)
+															: item?.is_sense_sup && item?.sense_type?.includes(1)
+															? getRequiredSwitchTypes(DEVICE_TYPE.WATER_SENSOR)
+															: null;
 
-														const switchTypeList = getFilteredSwitchType(filterList, requiredTypes);
-
-														return (
-															<SwitchName
-																{...elementProps(`SwitchName_Input_${index}`)}
-																key={index}
-																value={item.switch_name}
-																onChangeText={handleChange(`switches[${index}].switch_name`)}
-																onBlur={handleBlur(`switches[${index}].switch_name`)}
-																error={errors.switches?.[index]?.switch_name}
-																touched={touched.switches?.[index]?.switch_name}
-																typeError={errors.switches?.[index]?.switch_type}
-																typeTouched={touched.switches?.[index]?.switch_type}
-																placeholder="Enter Switch Name"
-																filterList={switchTypeList}
-																onSelect={(selectedItem) => {
-																	const rawSwitchType = selectedItem?.switch_type ?? selectedItem?.value ?? "";
-																	const rawSwitchImage =
-																		selectedItem?.switch_image ?? selectedItem?.value ?? "";
-																	setFieldValue(`switches[${index}].switch_type`, rawSwitchType);
-																	setFieldValue(`switches[${index}].switch_image`, rawSwitchImage);
-																	setFieldValue(`switches[${index}].timer_dur`, 0);
-																	setFieldValue(`switches[${index}].set_timer`, false);
-																	handleBlur(`switches[${index}].switch_type`);
-																}}
-																typeValue={item.switch_type}
-																itemList={item}
-																sens_connected={item?.sense_type ?? []}
-																onIRSave={(data) => {
-																	const updated = [...switchList];
-																	updated[index] = { ...updated[index], irData: data };
-																	setSwitchList(updated);
-																}}
-															/>
-														);
-													}}
-												/>
-
-												{typeof errors.switches === "string" && (
-													<Text
-														{...elementProps("AddSwitch_ErrorMessage")}
-														style={{
-															width: "100%",
-															textAlign: "center",
-															color: "red",
-															paddingHorizontal: 16,
-														}}
-													>
-														{errors.switches}
-													</Text>
-												)}
-												{typeof errors.switch_name === "string" && (
-													<Text
-														{...elementProps("AddSwitch_ErrorMessage")}
-														style={{
-															width: "100%",
-															textAlign: "center",
-															color: "red",
-															paddingHorizontal: 16,
-														}}
-													>
-														{errors.switch_name}
-													</Text>
-												)}
-											</ScrollView>
-
-											<View
-												{...elementProps("AddSwitch_ButtonContainer")}
-												style={styles.bottomButtonContainer}
-											>
-												{/* Compute button enabled state once and reuse for both Save and App Lock */}
-												{(() => {
-													const allFieldsFilled = values.switches?.every(
-														(sw) => sw.switch_name?.trim() && sw.switch_type,
-													);
-
-													const names = values.switches
-														?.map((sw) => sw.switch_name?.trim())
-														.filter((name) => name);
-													const hasDuplicates = names?.length !== new Set(names).size;
-
-													const hasInvalidLength = values.switches?.some(
-														(sw) => sw.switch_name?.trim().length > 25,
-													);
-
-													const isButtonEnabled =
-														(initialValue?.switches?.length ?? 0) > 0 &&
-														allFieldsFilled &&
-														!hasDuplicates &&
-														!hasInvalidLength;
+													const switchTypeList = getFilteredSwitchType(filterList, requiredTypes);
 
 													return (
-														<>
-															<AnimatedVisibility isVisible={isButtonEnabled} style={{ marginBottom: 10 }}>
-																<PressableEx
-																	{...elementProps("AddSwitch_AppLockButton")}
-																	style={[styles.bottomButton, styles.appLockButton]}
-																	onPress={() => {
-																		setModalSwitchNames(values.switches || []);
-																		setShowAppLockModal(true);
-																	}}
-																	activeOpacity={0.7}
-																>
-																	<Text
-																		{...elementProps("AddSwitch_AppLockButton_Text")}
-																		style={[styles.buttonText, { color: SECONDARY, fontWeight: "400" }]}
-																	>
-																		App Switch Lock
-																	</Text>
-																</PressableEx>
-															</AnimatedVisibility>
-														</>
+														<SwitchName
+															{...elementProps(`SwitchName_Input_${index}`)}
+															key={index}
+															value={item.switch_name}
+															onChangeText={handleChange(`switches[${index}].switch_name`)}
+															onBlur={handleBlur(`switches[${index}].switch_name`)}
+															error={errors.switches?.[index]?.switch_name}
+															touched={touched.switches?.[index]?.switch_name}
+															typeError={errors.switches?.[index]?.switch_type}
+															typeTouched={touched.switches?.[index]?.switch_type}
+															placeholder="Enter Switch Name"
+															filterList={switchTypeList}
+															onSelect={(selectedItem) => {
+																const rawSwitchType = selectedItem?.switch_type ?? selectedItem?.value ?? "";
+																const rawSwitchImage = selectedItem?.switch_image ?? selectedItem?.value ?? "";
+																setFieldValue(`switches[${index}].switch_type`, rawSwitchType);
+																setFieldValue(`switches[${index}].switch_image`, rawSwitchImage);
+																setFieldValue(`switches[${index}].timer_dur`, 0);
+																setFieldValue(`switches[${index}].set_timer`, false);
+																handleBlur(`switches[${index}].switch_type`);
+															}}
+															typeValue={item.switch_type}
+															itemList={item}
+															sens_connected={item?.sense_type ?? []}
+															onIRSave={(data) => {
+																const updated = [...switchList];
+																updated[index] = { ...updated[index], irData: data };
+																setSwitchList(updated);
+															}}
+														/>
 													);
-												})()}
+												}}
+											/>
 
-												<PressableEx
-													{...elementProps("AddSwitch_SaveButton")}
-													style={[
-														styles.bottomButton,
-														(() => {
-															const allFieldsFilled = values.switches?.every(
-																(sw) => sw.switch_name?.trim() && sw.switch_type,
-															);
+											{typeof errors.switches === "string" && (
+												<Text
+													{...elementProps("AddSwitch_ErrorMessage")}
+													style={{
+														width: "100%",
+														textAlign: "center",
+														color: "red",
+														paddingHorizontal: 16,
+													}}
+												>
+													{errors.switches}
+												</Text>
+											)}
+											{typeof errors.switch_name === "string" && (
+												<Text
+													{...elementProps("AddSwitch_ErrorMessage")}
+													style={{
+														width: "100%",
+														textAlign: "center",
+														color: "red",
+														paddingHorizontal: 16,
+													}}
+												>
+													{errors.switch_name}
+												</Text>
+											)}
+										</ScrollView>
 
-															const names = values.switches
-																?.map((sw) => sw.switch_name?.trim())
-																.filter((name) => name);
-															const hasDuplicates = names?.length !== new Set(names).size;
+										<View
+											{...elementProps("AddSwitch_ButtonContainer")}
+											style={styles.bottomButtonContainer}
+										>
+											{/* Compute button enabled state once and reuse for both Save and App Lock */}
+											{(() => {
+												const allFieldsFilled = values.switches?.every(
+													(sw) => sw.switch_name?.trim() && sw.switch_type,
+												);
 
-															const hasInvalidLength = values.switches?.some(
-																(sw) => sw.switch_name?.trim().length > 25,
-															);
+												const names = values.switches
+													?.map((sw) => sw.switch_name?.trim())
+													.filter((name) => name);
+												const hasDuplicates = names?.length !== new Set(names).size;
 
-															const isButtonEnabled =
-																(initialValue?.switches?.length ?? 0) > 0 &&
-																allFieldsFilled &&
-																!hasDuplicates &&
-																!hasInvalidLength;
+												const hasInvalidLength = values.switches?.some(
+													(sw) => sw.switch_name?.trim().length > 25,
+												);
 
-															return isButtonEnabled
-																? styles.bottomButtonActive
-																: styles.bottomButtonInactive;
-														})(),
-													]}
-													onPress={() => {
+												const isButtonEnabled =
+													(initialValue?.switches?.length ?? 0) > 0 &&
+													allFieldsFilled &&
+													!hasDuplicates &&
+													!hasInvalidLength;
+
+												return (
+													<>
+														<AnimatedVisibility isVisible={isButtonEnabled} style={{ marginBottom: 10 }}>
+															<PressableEx
+																{...elementProps("AddSwitch_AppLockButton")}
+																style={[styles.bottomButton, styles.appLockButton]}
+																onPress={() => {
+																	setModalSwitchNames(values.switches || []);
+																	setShowAppLockModal(true);
+																}}
+																activeOpacity={0.7}
+															>
+																<Text
+																	{...elementProps("AddSwitch_AppLockButton_Text")}
+																	style={[styles.buttonText, { color: SECONDARY, fontWeight: "400" }]}
+																>
+																	App Switch Lock
+																</Text>
+															</PressableEx>
+														</AnimatedVisibility>
+													</>
+												);
+											})()}
+
+											<PressableEx
+												{...elementProps("AddSwitch_SaveButton")}
+												style={[
+													styles.bottomButton,
+													(() => {
 														const allFieldsFilled = values.switches?.every(
 															(sw) => sw.switch_name?.trim() && sw.switch_type,
 														);
@@ -1673,226 +1640,249 @@ const AddDevices = ({ route, navigation }) => {
 															(sw) => sw.switch_name?.trim().length > 25,
 														);
 
-														if (!allFieldsFilled) {
-															toastShow("Please fill all switch names and types");
-															return;
-														}
+														const isButtonEnabled =
+															(initialValue?.switches?.length ?? 0) > 0 &&
+															allFieldsFilled &&
+															!hasDuplicates &&
+															!hasInvalidLength;
 
-														if (hasDuplicates) {
-															toastShow("Switch names must be unique");
-															return;
-														}
+														return isButtonEnabled ? styles.bottomButtonActive : styles.bottomButtonInactive;
+													})(),
+												]}
+												onPress={() => {
+													const allFieldsFilled = values.switches?.every(
+														(sw) => sw.switch_name?.trim() && sw.switch_type,
+													);
 
-														if (hasInvalidLength) {
-															toastShow("Switch name must not exceed 25 characters");
-															return;
-														}
+													const names = values.switches
+														?.map((sw) => sw.switch_name?.trim())
+														.filter((name) => name);
+													const hasDuplicates = names?.length !== new Set(names).size;
 
-														handleSubmit();
-													}}
-													activeOpacity={0.7}
-												>
-													<Text {...elementProps("AddSwitch_SaveButton_Text")} style={styles.buttonText}>
-														Save
-													</Text>
-												</PressableEx>
-											</View>
+													const hasInvalidLength = values.switches?.some(
+														(sw) => sw.switch_name?.trim().length > 25,
+													);
+
+													if (!allFieldsFilled) {
+														toastShow("Please fill all switch names and types");
+														return;
+													}
+
+													if (hasDuplicates) {
+														toastShow("Switch names must be unique");
+														return;
+													}
+
+													if (hasInvalidLength) {
+														toastShow("Switch name must not exceed 25 characters");
+														return;
+													}
+
+													handleSubmit();
+												}}
+												activeOpacity={0.7}
+											>
+												<Text {...elementProps("AddSwitch_SaveButton_Text")} style={styles.buttonText}>
+													Save
+												</Text>
+											</PressableEx>
 										</View>
-									)}
-								</Formik>
-							)}
-						</View>
-					</>
+									</View>
+								)}
+							</Formik>
+						)}
+					</View>
+				</>
 
-					{/* App Switch Lock Modal */}
-					<Modal
-						{...elementProps("AppLockModal")}
-						animationType="fade"
-						transparent={true}
-						visible={showAppLockModal}
-						onRequestClose={() => setShowAppLockModal(false)}
+				{/* App Switch Lock Modal */}
+				<Modal
+					{...elementProps("AppLockModal")}
+					animationType="fade"
+					transparent={true}
+					visible={showAppLockModal}
+					onRequestClose={() => setShowAppLockModal(false)}
+				>
+					<View
+						{...elementProps("AppLockModal_Overlay")}
+						style={{
+							flex: 1,
+							justifyContent: "center",
+							alignItems: "center",
+							backgroundColor: "rgba(0, 0, 0, 0.5)",
+						}}
 					>
 						<View
-							{...elementProps("AppLockModal_Overlay")}
+							{...elementProps("AppLockModal_Container")}
 							style={{
-								flex: 1,
-								justifyContent: "center",
-								alignItems: "center",
-								backgroundColor: "rgba(0, 0, 0, 0.5)",
+								backgroundColor: "white",
+								borderRadius: 20,
+								padding: 20,
+								width: "85%",
+								maxHeight: "80%",
 							}}
 						>
-							<View
-								{...elementProps("AppLockModal_Container")}
+							{/* Close Icon */}
+							<TouchableOpacity
+								{...elementProps("AppLockModal_CloseButton")}
 								style={{
-									backgroundColor: "white",
-									borderRadius: 20,
-									padding: 20,
-									width: "85%",
-									maxHeight: "80%",
+									position: "absolute",
+									top: 0,
+									right: 15,
+									zIndex: 1,
+									padding: 5,
+								}}
+								onPress={() => setShowAppLockModal(false)}
+								activeOpacity={0.7}
+							>
+								<Text
+									{...elementProps("AppLockModal_CloseIcon")}
+									style={{
+										fontSize: 24,
+										color: "rgba(121, 121, 121, 1)",
+										fontWeight: "bold",
+									}}
+								>
+									×
+								</Text>
+							</TouchableOpacity>
+
+							<Text
+								{...elementProps("AppLockModal_Title")}
+								style={{
+									fontSize: 22,
+									fontWeight: "bold",
+									textAlign: "left",
+									marginBottom: 8,
+									fontFamily: FONT_FAMILY_BOLD,
+									color: SECONDARY_COLOR,
 								}}
 							>
-								{/* Close Icon */}
-								<TouchableOpacity
-									{...elementProps("AppLockModal_CloseButton")}
-									style={{
-										position: "absolute",
-										top: 0,
-										right: 15,
-										zIndex: 1,
-										padding: 5,
-									}}
-									onPress={() => setShowAppLockModal(false)}
-									activeOpacity={0.7}
-								>
-									<Text
-										{...elementProps("AppLockModal_CloseIcon")}
-										style={{
-											fontSize: 24,
-											color: "rgba(121, 121, 121, 1)",
-											fontWeight: "bold",
-										}}
-									>
-										×
-									</Text>
-								</TouchableOpacity>
+								App Lock
+							</Text>
+							<Text
+								{...elementProps("AppLockModal_Subtitle")}
+								style={{
+									fontSize: 14,
+									textAlign: "left",
+									marginBottom: 20,
+									color: "rgba(121, 121, 121, 1)",
+									fontFamily: FONT_FAMILY_REGULAR,
+								}}
+							>
+								All switches are prevent control from the app.
+							</Text>
 
-								<Text
-									{...elementProps("AppLockModal_Title")}
-									style={{
-										fontSize: 22,
-										fontWeight: "bold",
-										textAlign: "left",
-										marginBottom: 8,
-										fontFamily: "Lato-Bold",
-										color: SECONDARY_COLOR,
-									}}
-								>
-									App Lock
-								</Text>
-								<Text
-									{...elementProps("AppLockModal_Subtitle")}
-									style={{
-										fontSize: 14,
-										textAlign: "left",
-										marginBottom: 20,
-										color: "rgba(121, 121, 121, 1)",
-										fontFamily: "Lato-Regular",
-									}}
-								>
-									All switches are prevent control from the app.
-								</Text>
+							<ScrollView {...elementProps("AppLockModal_ScrollView")} style={{ maxHeight: 400 }}>
+								{modalSwitchNames?.map((switchItem, index) => {
+									const switchName =
+										serial?.hardware_type != "5" && serial?.hardware_type != THREE_PHASE
+											? panelName
+											: switchItem.switch_name?.trim() || `Switch ${index + 1}`;
+									const switchId = switchItem.switch_id;
+									const isLocked = switchLockStates[switchId] || false;
 
-								<ScrollView {...elementProps("AppLockModal_ScrollView")} style={{ maxHeight: 400 }}>
-									{modalSwitchNames?.map((switchItem, index) => {
-										const switchName =
-											serial?.hardware_type != "5" && serial?.hardware_type != THREE_PHASE
-												? panelName
-												: switchItem.switch_name?.trim() || `Switch ${index + 1}`;
-										const switchId = switchItem.switch_id;
-										const isLocked = switchLockStates[switchId] || false;
-
-										return (
-											<View
-												{...elementProps(`AppLockModal_SwitchItem_${index}`)}
-												key={switchId}
+									return (
+										<View
+											{...elementProps(`AppLockModal_SwitchItem_${index}`)}
+											key={switchId}
+											style={{
+												flexDirection: "row",
+												justifyContent: "space-between",
+												alignItems: "center",
+												paddingVertical: 12,
+												borderWidth: 1,
+												marginTop: 7,
+												paddingHorizontal: 10,
+												borderTopLeftRadius: 10,
+												borderTopRightRadius: 10,
+												borderBottomLeftRadius: 10,
+												borderBottomRightRadius: 10,
+												borderColor: "#E5E7EB",
+												backgroundColor: "#F9FAFB",
+											}}
+										>
+											<Text
+												{...elementProps(`AppLockModal_SwitchName_${index}`)}
 												style={{
-													flexDirection: "row",
-													justifyContent: "space-between",
-													alignItems: "center",
-													paddingVertical: 12,
-													borderWidth: 1,
-													marginTop: 7,
-													paddingHorizontal: 10,
-													borderTopLeftRadius: 10,
-													borderTopRightRadius: 10,
-													borderBottomLeftRadius: 10,
-													borderBottomRightRadius: 10,
-													borderColor: "#E5E7EB",
-													backgroundColor: "#F9FAFB",
+													fontSize: 16,
+													fontFamily: FONT_FAMILY_REGULAR,
+													color: SECONDARY_COLOR,
 												}}
 											>
-												<Text
-													{...elementProps(`AppLockModal_SwitchName_${index}`)}
-													style={{
-														fontSize: 16,
-														fontFamily: "Lato-Regular",
-														color: SECONDARY_COLOR,
-													}}
-												>
-													{switchName}
-												</Text>
-												<ToggleSwitch
-													{...elementProps(`AppLockModal_Toggle_${index}`)}
-													isOn={isLocked}
-													onColor="#C5A77D"
-													offColor="rgba(197, 167, 125, 0.3)"
-													size="medium"
-													onToggle={() => {
-														setSwitchLockStates((prev) => ({
-															...prev,
-															[switchId]: !isLocked,
-														}));
-													}}
-												/>
-											</View>
-										);
-									})}
-								</ScrollView>
+												{switchName}
+											</Text>
+											<ToggleSwitch
+												{...elementProps(`AppLockModal_Toggle_${index}`)}
+												isOn={isLocked}
+												onColor="#C5A77D"
+												offColor="rgba(197, 167, 125, 0.3)"
+												size="medium"
+												onToggle={() => {
+													setSwitchLockStates((prev) => ({
+														...prev,
+														[switchId]: !isLocked,
+													}));
+												}}
+											/>
+										</View>
+									);
+								})}
+							</ScrollView>
 
-								<PressableEx
-									{...elementProps("AppLockModal_DoneButton")}
-									style={[styles.bottomButton, styles.bottomButtonActive, { marginTop: 20 }]}
-									onPress={() => {
-										setShowAppLockModal(false);
-									}}
-									activeOpacity={0.7}
-								>
-									<Text {...elementProps("AppLockModal_DoneButton_Text")} style={styles.buttonText}>
-										Done
-									</Text>
-								</PressableEx>
-							</View>
-						</View>
-					</Modal>
-
-					{showPopup && (
-						<BlurView
-							{...elementProps("AddDevices_BlurOverlay")}
-							style={{
-								position: "absolute",
-								top: 0,
-								left: 0,
-								right: 0,
-								bottom: 0,
-								zIndex: 10,
-							}}
-							blurType="light"
-							blurAmount={10}
-							reducedTransparencyFallbackColor="white"
-						/>
-					)}
-					{Isapicall ||
-						(loader && (
-							<View
-								{...elementProps("AddSwitch_LoaderContainer")}
-								pointerEvents="auto"
-								style={{
-									height: "100%",
-									position: "absolute",
-									justifyContent: "center",
-									alignItems: "center",
-									width: "100%",
-									zIndex: 9999,
+							<PressableEx
+								{...elementProps("AppLockModal_DoneButton")}
+								style={[styles.bottomButton, styles.bottomButtonActive, { marginTop: 20 }]}
+								onPress={() => {
+									setShowAppLockModal(false);
 								}}
+								activeOpacity={0.7}
 							>
-								<ActivityIndicator
-									{...elementProps("AddSwitch_ActivityIndicator")}
-									size="large"
-									color={PRIMARY}
-								/>
-							</View>
-						))}
-				</ImageBackground>
+								<Text {...elementProps("AppLockModal_DoneButton_Text")} style={styles.buttonText}>
+									Done
+								</Text>
+							</PressableEx>
+						</View>
+					</View>
+				</Modal>
+
+				{showPopup && (
+					<BlurView
+						{...elementProps("AddDevices_BlurOverlay")}
+						style={{
+							position: "absolute",
+							top: 0,
+							left: 0,
+							right: 0,
+							bottom: 0,
+							zIndex: 10,
+						}}
+						blurType="light"
+						blurAmount={10}
+						reducedTransparencyFallbackColor="white"
+					/>
+				)}
+				{Isapicall ||
+					(loader && (
+						<View
+							{...elementProps("AddSwitch_LoaderContainer")}
+							pointerEvents="auto"
+							style={{
+								height: "100%",
+								position: "absolute",
+								justifyContent: "center",
+								alignItems: "center",
+								width: "100%",
+								zIndex: 9999,
+							}}
+						>
+							<ActivityIndicator
+								{...elementProps("AddSwitch_ActivityIndicator")}
+								size="large"
+								color={PRIMARY}
+							/>
+						</View>
+					))}
+				{/* </ImageBackground> */}
 			</LinearGradient>
 		</SafeAreaView>
 	);
@@ -1909,7 +1899,7 @@ const styles = StyleSheet.create({
 	},
 	dropdownTextStyle: {
 		textAlign: "left",
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 15,
 		fontWeight: "bold",
 		flexDirection: "column",
@@ -1918,7 +1908,7 @@ const styles = StyleSheet.create({
 	},
 	breadcrumbs: {
 		fontSize: rfFromPx(12),
-		fontFamily: "Lato-Regular",
+		fontFamily: FONT_FAMILY_REGULAR,
 		fontWeight: "400",
 		color: "rgba(121, 121, 121, 1)",
 		paddingTop: hpFromPx(18),
@@ -1928,7 +1918,7 @@ const styles = StyleSheet.create({
 		borderWidth: 1,
 		borderColor: "rgba(255,255, 255, 0.3)",
 		borderRadius: 10,
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 15,
 		height: 52,
 		paddingVertical: "4%",
@@ -1946,7 +1936,7 @@ const styles = StyleSheet.create({
 	},
 
 	formErrorText: {
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 13,
 		color: "#d64045",
 		textAlign: "left",
@@ -1961,7 +1951,7 @@ const styles = StyleSheet.create({
 		fontSize: 15,
 		color: "#C0C0C0",
 		paddingVertical: 10,
-		fontFamily: "ApercuPro-Regular",
+		fontFamily: FONT_FAMILY_REGULAR,
 	},
 	helperText: {
 		fontSize: 12,

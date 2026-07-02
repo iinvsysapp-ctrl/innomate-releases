@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 //*************Dependent Module change for multi product**************//
 import { BLE, WIFI } from "../config/pairingConfig";
-import { PRIMARY, width } from "../../../config/theme";
+import { PRIMARY, width, FONT_FAMILY_SEMIBOLD } from "../../../config/theme";
 import { elementProps } from "@packages/shared";
 export const PairingSelectScreen = (props) => {
   return (
@@ -18,7 +18,7 @@ export const PairingSelectScreen = (props) => {
       <View>
         <Text
           style={{
-            fontFamily: "ApercuPro-Medium",
+            fontFamily: FONT_FAMILY_SEMIBOLD,
             fontSize: 20,
             color: PRIMARY,
             padding: 20,
@@ -62,7 +62,7 @@ export const PairingSelectScreen = (props) => {
         >
           <Text
             style={{
-              fontFamily: "ApercuPro-Medium",
+              fontFamily: FONT_FAMILY_SEMIBOLD,
               fontSize: 17,
               color: "black",
               paddingHorizontal: 20,
@@ -105,7 +105,7 @@ export const PairingSelectScreen = (props) => {
         >
           <Text
             style={{
-              fontFamily: "ApercuPro-Medium",
+              fontFamily: FONT_FAMILY_SEMIBOLD,
               fontSize: 17,
               color: PRIMARY,
               paddingHorizontal: 20,

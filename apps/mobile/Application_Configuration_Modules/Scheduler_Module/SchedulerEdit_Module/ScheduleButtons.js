@@ -2,7 +2,7 @@ import { View, Text } from "react-native";
 import React from "react";
 import { elementProps } from "@packages/shared";
 import { TouchableOpacity } from "react-native-gesture-handler";
-import { COLORED_TEXT, height, PRIMARY, width } from "../../../config/theme";
+import { COLORED_TEXT, height, PRIMARY, width, FONT_FAMILY_SEMIBOLD } from "../../../config/theme";
 import Globalstrings from "../../Localisation/Localisation";
 import Icon from "react-native-vector-icons/AntDesign";
 
@@ -45,7 +45,7 @@ const ScheduleButtons = (props) => {
         fontSize: 14,
         textAlign: "center",
         color: COLORED_TEXT,
-        fontFamily: "ApercuPro-Medium",
+        fontFamily: FONT_FAMILY_SEMIBOLD,
         paddingHorizontal: 3,
        }}
       >
@@ -75,7 +75,7 @@ const ScheduleButtons = (props) => {
        fontWeight: "600",
        textAlign: "center",
        color: "#000000",
-       fontFamily: "ApercuPro-Medium",
+       fontFamily: FONT_FAMILY_SEMIBOLD,
       }}
      >
       {Globalstrings.cancel}
@@ -102,7 +102,7 @@ const ScheduleButtons = (props) => {
        fontSize: 14,
        textAlign: "center",
        color: "#000000",
-       fontFamily: "ApercuPro-Medium",
+       fontFamily: FONT_FAMILY_SEMIBOLD,
        fontWeight: "600",
       }}
      >

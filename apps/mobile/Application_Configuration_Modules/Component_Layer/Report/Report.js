@@ -464,7 +464,7 @@ const Report = ({ navigation }) => {
 					style={{
 						color: "#fff",
 						fontSize: rfFromPx(isTablet ? 18 : 16),
-						fontFamily: Button_Text_Font,
+						fontFamily: FONT_FAMILY_REGULAR,
 					}}
 				>
 					{`Uploading ${UploadPercentage}%`}

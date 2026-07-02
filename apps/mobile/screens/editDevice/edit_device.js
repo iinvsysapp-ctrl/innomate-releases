@@ -187,7 +187,7 @@ const EditDevice = (props) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 
 	const initialDevices = props?.route?.params?.allDevices || [];
-	const { refreshData } = props?.route?.params;
+	const refreshData = props?.route?.params?.refreshData || false;
 	const [devices, setDevices] = useState(initialDevices);
 	const [editingId, setEditingId] = useState(null);
 
