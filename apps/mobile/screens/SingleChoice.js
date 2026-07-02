@@ -1,3 +1,4 @@
+import { FONT_FAMILY_REGULAR } from "../config/theme";
 import React, { useState } from "react";
 import { SafeAreaView, StyleSheet, View, Text, FlatList } from "react-native";
 import BackIcon from "../Application_Configuration_Modules/screenComponents/BackIcon";
@@ -92,7 +93,7 @@ const SingleChoice = ({ route, navigation }) => {
 				<Text
 					{...elementProps("SingleChoice_DescriptionText")}
 					style={{
-						fontFamily: "ApercuPro-Regular",
+						fontFamily: FONT_FAMILY_REGULAR,
 						fontSize: 15,
 						color: "#fff",
 						textAlign: "center",
@@ -136,7 +137,7 @@ const styles = StyleSheet.create({
 	title: {
 		// textTransform: "capitalize",
 		color: "#ffffff",
-		fontFamily: "ApercuPro-Regular",
+		fontFamily: FONT_FAMILY_REGULAR,
 		justifyContent: "center",
 		fontSize: 15,
 	},

@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { PRIMARY, SECONDARY } from "@packages/shared";
+import { PRIMARY, SECONDARY, FONT_FAMILY_REGULAR } from "@packages/shared";
 import TitleDescription from "../dialogueBox_Wrapper/titleDescription.native";
 import CheckBox from "@react-native-community/checkbox";
 import { elementProps } from "../../helper";
@@ -16,7 +16,7 @@ const DoubleButInpCheckIcon = (props) => {
 					placeholder={props.placeholder}
 					style={{
 						color: theme.colors.textPrimary,
-						fontFamily: "OpenSans-Regular",
+						fontFamily: FONT_FAMILY_REGULAR,
 						width: "90%",
 						borderBottomColor: SECONDARY,
 						borderBottomWidth: 1,
@@ -33,7 +33,7 @@ const DoubleButInpCheckIcon = (props) => {
 				placeholder={props.input2Plac}
 				style={{
 					color: theme.colors.textPrimary,
-					fontFamily: "OpenSans-Regular",
+					fontFamily: FONT_FAMILY_REGULAR,
 					width: "90%",
 					borderBottomColor: SECONDARY,
 					borderBottomWidth: 1,
@@ -66,7 +66,7 @@ const DoubleButInpCheckIcon = (props) => {
 				<Text
 					style={{
 						color: theme.colors.textPrimary,
-						fontFamily: "OpenSans-Regular",
+						fontFamily: FONT_FAMILY_REGULAR,
 						marginLeft: "2%",
 					}}
 				>
@@ -82,10 +82,10 @@ const DoubleButInpCheckIcon = (props) => {
 				<Text
 					style={{
 						color: theme.colors.textPrimary,
-						fontFamily: "OpenSans-Regular",
+						fontFamily: FONT_FAMILY_REGULAR,
 						fontSize: 13,
 						textAlign: "left",
-						fontFamily: "OpenSans-Regular",
+						fontFamily: FONT_FAMILY_REGULAR,
 					}}
 				>
 					<Text style={{ color: theme.colors.primaryBrand }}>{props.icon}</Text> {props.iconText}
@@ -100,10 +100,10 @@ const DoubleButInpCheckIcon = (props) => {
 					<Text
 						style={{
 							color: theme.colors.textPrimary,
-							fontFamily: "OpenSans-Regular",
+							fontFamily: FONT_FAMILY_REGULAR,
 							fontSize: 13,
 							textAlign: "left",
-							fontFamily: "OpenSans-Regular",
+							fontFamily: FONT_FAMILY_REGULAR,
 						}}
 					>
 						<Text style={{ color: theme.colors.primaryBrand }}>{props.icon}</Text> {props.iconText}
@@ -139,7 +139,7 @@ const DoubleButInpCheckIcon = (props) => {
 						<Text
 							style={{
 								color: theme.colors.primaryBrand,
-								fontFamily: "OpenSans-Regular",
+								fontFamily: FONT_FAMILY_REGULAR,
 								fontSize: 18,
 								fontWeight: "normal",
 								textAlign: "center",
@@ -165,7 +165,7 @@ const DoubleButInpCheckIcon = (props) => {
 						<Text
 							style={{
 								color: theme.colors.textButton,
-								fontFamily: "OpenSans-Regular",
+								fontFamily: FONT_FAMILY_REGULAR,
 								fontSize: 18,
 								fontWeight: "normal",
 								textAlign: "center",

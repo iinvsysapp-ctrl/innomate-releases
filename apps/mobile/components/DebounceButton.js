@@ -1,4 +1,4 @@
-import { debounce } from "lodash";
+import debounce from "lodash/debounce";
 import React, { Component } from "react";
 import { TouchableOpacity, View, Pressable } from "react-native";
 import { elementProps } from "@packages/shared";

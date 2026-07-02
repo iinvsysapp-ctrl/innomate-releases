@@ -5,7 +5,7 @@ import Zeroconf from "react-native-zeroconf";
 import Globalstrings from "../../Localisation/Localisation";
 
 //*************Dependent Module change for multi product**************//
-import { saveConsole, getExitApp, setExitApp , DialogService } from "@packages/shared";
+import { saveConsole, getExitApp, setExitApp, DialogService } from "@packages/shared";
 import {
 	WIFI_SCAN_CONFIG,
 	WIFI_CONNECT_CONFIG,
@@ -18,7 +18,6 @@ import {
 	HARDWARE_TYPE,
 	LOG_TYPE,
 } from "../../commonConfiguration/commonConstants";
-import ExitApp from "../../Component_Layer/exitApp";
 import { NetworkInfo } from "react-native-network-info";
 import { PermissionsAndroid } from "react-native";
 export var wifi_Pairing_Abort;

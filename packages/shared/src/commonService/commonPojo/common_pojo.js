@@ -69,6 +69,7 @@ let UserMonitor = false;
 let socketInfo = null;
 let factoryResetParams = {};
 let thermoSettingsPayload = {};
+let HierarchyFilterData = "";
 let statisticsFilterData = "";
 let settingsInfo = {};
 let dimmerUpdateFromMe = false;
@@ -382,7 +383,7 @@ export const setdatacount = (data, serial) => {
 		? (datacount[serial].count = data)
 		: (datacount[serial] = {
 				count: data,
-			});
+		  });
 	//  saveConsole("POJO.JS, setdatacount()", datacount);
 };
 
@@ -444,7 +445,7 @@ export const getDeviceLocation = () => {
 export const getoffline_buffer = async () => {
 	offline_buffer == null
 		? ((offline_buffer = await storage.getItem("offlinebuffer")),
-			(offline_buffer = offline_buffer ? offline_buffer : {}))
+		  (offline_buffer = offline_buffer ? offline_buffer : {}))
 		: null;
 	return offline_buffer;
 };
@@ -458,8 +459,8 @@ export const getoffline_buffer_api = async () => {
 		? ((offline_buffer_api = await storage.getItem(
 				"offlinebuffer_api",
 				MODULE_NUMBER[7] + "10",
-			)),
-			(offline_buffer_api = offline_buffer_api ? offline_buffer_api : []))
+		  )),
+		  (offline_buffer_api = offline_buffer_api ? offline_buffer_api : []))
 		: null;
 	return offline_buffer_api;
 };
@@ -582,7 +583,7 @@ export const set_analytics_sync = (data, serial) => {
 		? (overallState[serial].loaderState = data)
 		: (overallState[serial] = {
 				loaderState: data,
-			});
+		  });
 };
 
 export const get_auth_sync = (serial) => {
@@ -594,7 +595,7 @@ export const set_auth_sync = (data, serial) => {
 		? (authRequestState[serial].authState = data)
 		: (authRequestState[serial] = {
 				authState: data,
-			});
+		  });
 };
 /**
  *
@@ -665,6 +666,14 @@ export const setFactoryParams = (data) => {
 
 export const getFactoryParams = () => {
 	return factoryResetParams;
+};
+
+export const setHierarchyFilterData = (data) => {
+	HierarchyFilterData = data;
+};
+
+export const getHierarchyFilterData = () => {
+	return HierarchyFilterData;
 };
 
 const setStatisticsFilterData = (data) => {

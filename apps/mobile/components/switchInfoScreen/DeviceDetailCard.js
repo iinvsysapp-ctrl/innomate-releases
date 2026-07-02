@@ -392,7 +392,7 @@ const DeviceDetailCard = ({
 									width: Platform.OS === "android" ? 200 : 150,
 									height: "100%",
 								}}
-								source={require("../../Application_Configuration_Modules/commonAssets/lottie/sync1.json")}
+								source={require("lottieAssets/sync1.json")}
 								autoPlay
 								resizeMode="contain"
 							/>

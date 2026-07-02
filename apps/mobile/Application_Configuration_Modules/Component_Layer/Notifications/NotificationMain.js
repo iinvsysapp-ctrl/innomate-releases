@@ -114,7 +114,7 @@ const Notification = ({ props, navigation }) => {
 						>
 							<LottieView
 								style={{ width: 500, height: 500 }}
-								source={require("../../commonAssets/lottie/sync.json")}
+								source={require("lottieAssets/sync.json")}
 								autoPlay
 								resizeMode="contain"
 							/>
@@ -126,7 +126,7 @@ const Notification = ({ props, navigation }) => {
 					ListEmptyComponent={() => (
 						<EmptyComponent
 							fadeAnim={fadeAnim}
-							animationSource={require("../../commonAssets/lottie/notification.json")}
+							animationSource={require("lottieAssets/notification.json")}
 							noDataText={Globalstrings.noNotificationsFound}
 							PRIMARY={PRIMARY}
 							SECONDARY={SECONDARY}

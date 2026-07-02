@@ -212,6 +212,34 @@ export default defineConfig({
 	build: {
 		outDir: path.resolve(desktopDir, "dist"),
 		emptyOutDir: true,
+		target: "es2020",
+		cssMinify: true,
+		rollupOptions: {
+			output: {
+				manualChunks(id) {
+					if (id.includes("node_modules/firebase")) {
+						return "firebase";
+					}
+					if (id.includes("node_modules/three")) {
+						return "three";
+					}
+					if (
+						id.includes("node_modules/recharts") ||
+						id.includes("node_modules/framer-motion")
+					) {
+						return "charts-motion";
+					}
+					if (
+						id.includes("node_modules/react/") ||
+						id.includes("node_modules/react-dom/") ||
+						id.includes("node_modules/react-redux/") ||
+						id.includes("node_modules/@reduxjs/")
+					) {
+						return "vendor";
+					}
+				},
+			},
+		},
 	},
 
 	resolve: {

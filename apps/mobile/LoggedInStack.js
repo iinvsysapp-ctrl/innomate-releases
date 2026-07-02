@@ -2,15 +2,15 @@ import React from "react";
 import { Easing, Text } from "react-native";
 // import Accounts from "./Application_Configuration_Modules/Component_Layer/accounts";
 // import Accounts from "./Application_Configuration_Modules/Component_Layer/Accounts/accountsMain";
-import Devices from "./screens/devices";
-import Home from "./screens/home";
-import Maintenance from "./components/Maintenance";
+// import Devices from "./screens/devices";
+// import Home from "./screens/home";
+// import Maintenance from "./components/Maintenance";
 import Settings from "./components/Settings";
 import AddDevice from "./components/AddDevice";
 // import AddNewDevice from "./screens/addNewDevice";
 import AddNewDevice from "./Application_Configuration_Modules/Pairing_Communication_Module/Pairing_Module/pairing_Screen";
-import UserConfig from "./components/UserConfig";
-import Analytics from "./Application_Configuration_Modules/Analytics_Application_Config/Analytics_screens/Analytics";
+// import UserConfig from "./components/UserConfig";
+// import Analytics from "./Application_Configuration_Modules/Analytics_Application_Config/Analytics_screens/Analytics";
 import Pairing from "./Application_Configuration_Modules/commonScreen/Pairing";
 // import TokenEntry from "./components/TokenEntry";
 import ShareDevice from "./Application_Configuration_Modules/commonScreen/shareDevice";
@@ -22,7 +22,7 @@ import MultiChoice from "./screens/MultiChoice";
 import SingleChoice from "./screens/SingleChoice";
 // import PairedDevice from "./Application_Configuration_Modules/commonScreen/PairedDevice";
 import Energy_Savings from "./Application_Configuration_Modules/commonScreen/Energy_Savings";
-import Support from "./Application_Configuration_Modules/Component_Layer/Report/Support";
+// import Support from "./Application_Configuration_Modules/Component_Layer/Report/Support";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import Home_SVG from "./assets/Svg/home_svg";
 import Room_SVG from "./assets/Svg/room_svg";
@@ -34,9 +34,9 @@ import HelpSupport from "./AccountsManagement/HelpSupport";
 import QRScanner_Screen from "./screens/QRScanner_Screen";
 import { View } from "react-native";
 import AnalyticsMain from "./Analytics/AnalyticsMain";
-import Floor_screen from "./screens/floor/floor";
-import Homes_screen from "./screens/floor/home_screen.js";
-import Rooms_screen from "./screens/floor/rooms";
+// import Floor_screen from "./screens/floor/floor";
+// import Homes_screen from "./screens/floor/home_screen.js";
+// import Rooms_screen from "./screens/floor/rooms";
 import SharedScreen from "./screens/sharedScreen";
 import Switches_Screen from "./screens/floor/switches_screen";
 import UserControl_Screen from "./UserControl_Management/screens/user_control";
@@ -59,9 +59,9 @@ import {
 	elementProps,
 	ENERGY,
 	setAnalyticsCard,
+	setHierarchyFilterData,
 	setStatisticsFilterData,
 } from "@packages/shared";
-import UserGuide from "./screens/userGuide/user_guide.js";
 import RegionList from "./components/RegionList.js";
 import TimezoneList from "./components/TimeZoneList.js";
 import Devices_Screen from "./screens/floor/Devices_Screen.js";
@@ -162,6 +162,11 @@ const BottomTabNavigator = () => {
 			<Tab.Screen
 				name="Apartment"
 				component={DeviceHierarchyScreen}
+				listeners={({ navigation, route }) => ({
+					tabPress: (e) => {
+						setHierarchyFilterData("");
+					},
+				})}
 				options={{
 					tabBarIcon: ({ focused }) => (
 						<View
@@ -307,16 +312,16 @@ export function LoggedInStack() {
 			}}
 		>
 			<Stack.Screen name="initalScreen" component={BottomTabNavigator} />
-			<Stack.Screen name="Analytics" component={Analytics} />
+			{/* <Stack.Screen name="Analytics" component={Analytics} /> */}
 			<Stack.Screen name="creatHierarchy" component={HierarchySetup} />
 			<Stack.Screen name="hierarchy" component={ManageHierarchy} />
 			<Stack.Screen name="DashBoard" component={DashboardScreen} />
 			<Stack.Screen name="AddNewDevice" component={AddNewDevice} />
 			{/* <Stack.Screen name="Accounts" component={Accounts} /> */}
-			<Stack.Screen name="Devices" component={Devices} />
-			<Stack.Screen name="Maintenance" component={Maintenance} />
+			{/* <Stack.Screen name="Devices" component={Devices} /> */}
+			{/* <Stack.Screen name="Maintenance" component={Maintenance} /> */}
 			<Stack.Screen name="Notification" component={Notification} />
-			<Stack.Screen name="Settings" component={Settings} />
+			{/* <Stack.Screen name="Settings" component={Settings} /> */}
 			<Stack.Screen name="Scheduler" component={Scheduler} />
 			<Stack.Screen name="AddDevice" component={AddDevice} options={{ gestureEnabled: false }} />
 			<Stack.Screen name="ProductSelection" component={Product_Selection} />
@@ -331,18 +336,18 @@ export function LoggedInStack() {
 			<Stack.Screen name="SharedScreen" component={SharedScreen} />
 			{/* <Stack.Screen name="TokenEntry" component={TokenEntry} /> */}
 			{/* <Stack.Screen name="PairedDevice" component={PairedDevice} /> */}
-			<Stack.Screen name="UserConfig" component={UserConfig} />
+			{/* <Stack.Screen name="UserConfig" component={UserConfig} /> */}
 			<Stack.Screen name="MultiChoice" component={MultiChoice} />
 			<Stack.Screen name="SingleChoice" component={SingleChoice} />
 			<Stack.Screen name="UsageLimit" component={UsageLimit} />
 			<Stack.Screen name="reportScreen" component={Report} />
 			<Stack.Screen name="Energy_Saving" component={Energy_Savings} />
-			<Stack.Screen name="Support" component={Support} />
+			{/* <Stack.Screen name="Support" component={Support} /> */}
 			<Stack.Screen name="profileScreen" component={ProfileScreen} />
 			<Stack.Screen name="helpSupport" component={HelpSupport} />
-			<Stack.Screen name="HomeScreen" component={Homes_screen} />
-			<Stack.Screen name="Rooms" component={Rooms_screen} />
-			<Stack.Screen name="Floor" component={Floor_screen} />
+			{/* <Stack.Screen name="HomeScreen" component={Homes_screen} /> */}
+			{/* <Stack.Screen name="Rooms" component={Rooms_screen} /> */}
+			{/* <Stack.Screen name="Floor" component={Floor_screen} /> */}
 			<Stack.Screen name="Switches" component={Switches_Screen} />
 			<Stack.Screen name="DevicesScreen" component={Devices_Screen} />
 			<Stack.Screen name="userControl" component={UserControl_Screen} />
@@ -356,7 +361,6 @@ export function LoggedInStack() {
 			<Stack.Screen name="SwitchBoardEdit" component={SwitchBoardEdit} />
 			<Stack.Screen name="createScene" component={Create_Scene_Screen} />
 			<Stack.Screen name="scene" component={Scene_Screen} />
-			<Stack.Screen name="userGuide" component={UserGuide} />
 			<Stack.Screen name="RegionList" component={RegionList} />
 			<Stack.Screen name="TimeZoneList" component={TimezoneList} />
 			<Stack.Screen name="routerList" component={RouterList_Screen} />
