@@ -2,8 +2,6 @@ import { PRIMARY, SECONDARY } from "../../../config/theme";
 export const ADDDEVICE_ANIMATION_PATH = {
 	car_searching: require("lottieAssets/searching.json"),
 	search_icon: require("lottieAssets/search.json"),
-	// mobile_search: require("lottieAssets/search-animation.json"),
-	// waitingTime_red: require("lottieAssets/waitingTime.json"),
 	dataTransfer: require("lottieAssets/dataTransfering.json"),
 };
 
@@ -33,16 +31,6 @@ export const ADDDEVICE_ANIMATION_FILTERS = {
 		},
 		{
 			keypath: "Layer 2/search Outlines",
-			color: SECONDARY,
-		},
-	],
-	mobile_search: [
-		{
-			keypath: "Shape Layer 1",
-			color: PRIMARY,
-		},
-		{
-			keypath: "Shape Layer 2",
 			color: SECONDARY,
 		},
 	],

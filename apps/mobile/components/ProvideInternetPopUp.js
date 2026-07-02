@@ -6,6 +6,7 @@ import { useTheme } from "@packages/shared/theme";
 import { useSelector } from "react-redux";
 import { useResponsive } from "../config/responsiveConvert";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../config/theme";
 
 const ProvideInternetPopUp = ({ data, title, onSubmit, onClose }) => {
 	const [pwd, setPwd] = useState(data?.input2Value ?? "");
