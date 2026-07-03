@@ -246,7 +246,7 @@ const QRScanner_Screen = ({ navigation }) => {
 				<View style={styles.loaderContainer}>
 					<LottieView
 						{...elementProps("QRScanner_LoaderAnimation")}
-						source={require("../assets/Lottie/qr_scan_loader.json")}
+						source={require("lottieAssets/qr_scan_loader.json")}
 						autoPlay
 						style={{ height: hpFromPx(400) }}
 					/>

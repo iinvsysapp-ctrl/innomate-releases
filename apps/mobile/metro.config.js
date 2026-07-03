@@ -20,7 +20,7 @@ const config = {
 		getTransformOptions: async () => ({
 			transform: {
 				experimentalImportSupport: false,
-				inlineRequires: false,
+				inlineRequires: true,
 			},
 		}),
 		babelTransformerPath: require.resolve("react-native-svg-transformer"),
@@ -47,6 +47,9 @@ const config = {
 			// Your existing package aliases
 			"@packages/shared": path.resolve(workspaceRoot, "packages/shared"),
 			"@repo/auth": path.resolve(workspaceRoot, "packages/auth"),
+
+			// All Lottie animations live in one folder, globally accessible as lottieAssets/<name>.json
+			lottieAssets: path.resolve(projectRoot, "assets/Lottie"),
 		},
 	},
 };

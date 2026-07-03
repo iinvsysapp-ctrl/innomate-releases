@@ -38,7 +38,7 @@ const CurtainAnimation = () => {
 		<View>
 			<LottieView
 				ref={animationRef}
-				source={require("../../assets/Lottie/curtain.json")}
+				source={require("lottieAssets/curtain.json")}
 				loop={false}
 				autoPlay={false}
 				speed={speed}

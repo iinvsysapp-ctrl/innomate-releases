@@ -45,7 +45,6 @@ import {
 	toastShowONOFF,
 } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
-import FastImage from "react-native-fast-image";
 
 import BackIcon_Component from "./Components/back_icon";
 import { getFirstLetter } from "./Config/Config";

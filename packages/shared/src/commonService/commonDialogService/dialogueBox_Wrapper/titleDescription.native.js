@@ -1,7 +1,7 @@
 import { View, Text, StyleSheet } from "react-native";
 import React from "react";
 import { elementProps } from "../../helper";
-import { useTheme } from "@packages/shared";
+import { useTheme, FONT_FAMILY_REGULAR, FONT_FAMILY_BOLD } from "@packages/shared";
 
 const TitleDescription = (props) => {
 	const { theme } = useTheme();
@@ -13,14 +13,14 @@ const TitleDescription = (props) => {
 		titleStyle: {
 			color: theme.colors.textPrimary,
 			fontSize: 19,
-			fontFamily: "OpenSans-Bold",
+			fontFamily: FONT_FAMILY_BOLD,
 			marginBottom: "4%",
 			textAlign: "center",
 		},
 		descriptionStyle: {
 			fontSize: 16,
 			color: theme.colors.textSecondary,
-			fontFamily: "ApercuPro-Regular",
+			fontFamily: FONT_FAMILY_REGULAR,
 			marginBottom: "4%",
 		},
 	});

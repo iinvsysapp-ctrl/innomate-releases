@@ -9,7 +9,7 @@ import {
   Animated,
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
-import { PRIMARY } from "../../config/theme";
+import { PRIMARY, FONT_FAMILY_SEMIBOLD } from "../../config/theme";
 import { elementProps } from "@packages/shared";
 
 const SettingsAlert = (props) => {
@@ -66,7 +66,7 @@ const SettingsAlert = (props) => {
           <SafeAreaView style={{ flexDirection: "column" }}>
             <Text
               style={{
-                fontFamily: "ApercuPro-Medium",
+                fontFamily: FONT_FAMILY_SEMIBOLD,
                 fontSize: 30,
                 paddingHorizontal: 10,
                 color: "black",
@@ -76,7 +76,7 @@ const SettingsAlert = (props) => {
             </Text>
             <Text
               style={{
-                fontFamily: "ApercuPro-Medium",
+                fontFamily: FONT_FAMILY_SEMIBOLD,
                 fontSize: 15,
                 paddingHorizontal: 10,
                 color: "black",
@@ -110,7 +110,7 @@ const SettingsAlert = (props) => {
                 >
                   <Text
                     style={{
-                      fontFamily: "ApercuPro-Medium",
+                      fontFamily: FONT_FAMILY_SEMIBOLD,
                       fontSize: 15,
                       color: PRIMARY,
                     }}
@@ -121,7 +121,7 @@ const SettingsAlert = (props) => {
                 <Pressable {...elementProps("SettingsAlert_Button2")} style={styles.primaryButton}>
                   <Text
                     style={{
-                      fontFamily: "ApercuPro-Medium",
+                      fontFamily: FONT_FAMILY_SEMIBOLD,
                       fontSize: 15,
                       color: "black",
                     }}
@@ -143,7 +143,7 @@ const SettingsAlert = (props) => {
                 <Pressable {...elementProps("SettingsAlert_Button3")} style={styles.primaryButton}>
                   <Text
                     style={{
-                      fontFamily: "ApercuPro-Medium",
+                      fontFamily: FONT_FAMILY_SEMIBOLD,
                       fontSize: 15,
                       color: "black",
                     }}

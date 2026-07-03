@@ -751,7 +751,7 @@ const SettingsIndex = (props) => {
 								width: Platform.OS == "android" ? 500 : 100,
 								height: Platform.OS == "android" ? height : 150,
 							}}
-							source={require("../../Application_Configuration_Modules/commonAssets/lottie/sync1.json")}
+							source={require("lottieAssets/sync1.json")}
 							autoPlay
 							resizeMode="contain"
 						/>

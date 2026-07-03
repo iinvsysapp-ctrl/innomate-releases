@@ -17,6 +17,11 @@ import {
 	WaterTank_SVG,
 	elementProps,
 	NoConnection,
+	DialogService,
+	auto_OnOff_Temperature,
+	isScheduleRunningNow,
+	disableCurrentRunningSchedule,
+	Globalstrings,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import {
@@ -292,6 +297,61 @@ const DeviceDetailCard = ({
 		sendMessage(frame, serial_no, undefined, undefined, undefined, 48, "", trancact, data);
 	};
 
+	const handleTogglePress = async (toggleValue) => {
+		if (!connectivity) return;
+		if (AppswitchLockStaus) {
+			toastShow("App switch is locked. Please unlock to operate.");
+			return;
+		}
+
+		const turningOff = toggleValue === false;
+
+		if (autoOnoffEnable) {
+			DialogService.show({
+				model: 3,
+				title: Globalstrings.autoonoff,
+				desc: Globalstrings.disableAutoTemp_to_ONOFF,
+				but1Text: Globalstrings.no,
+				but2Text: Globalstrings.yes,
+				but1Func: () => {},
+				but2Func: async () => {
+					const data = {
+						high_temp_thrs: Number(settingsDetails?.high_temp_thrs),
+						auto_onoff_enable: false,
+						sch_ovr_auto_onoff: settingsDetails?.sch_ovr_auto_onoff,
+						low_temp_thrs: Number(settingsDetails?.low_temp_thrs),
+					};
+					data.setorquery = 1;
+					const { frame } = await auto_OnOff_Temperature(data);
+					sendMessage(frame, serial_no);
+					debouncedOnOff(toggleValue, connectivity, loadingStatus);
+				},
+			});
+			return;
+		}
+
+		if (turningOff) {
+			const isRunning = await isScheduleRunningNow(serial_no);
+			if (isRunning) {
+				DialogService.show({
+					model: 3,
+					title: "Schedule In Progress",
+					desc: Globalstrings.AscheduleiscurrentlyactiveTurningoffthedevicewilldisableit,
+					but1Text: Globalstrings.cancel,
+					but2Text: Globalstrings.TurnOffs,
+					but1Func: () => {},
+					but2Func: async () => {
+						const frame = await disableCurrentRunningSchedule(serial_no);
+						if (frame) sendMessage(frame, serial_no);
+						debouncedOnOff(false, connectivity, loadingStatus);
+					},
+				});
+				return;
+			}
+		}
+
+		debouncedOnOff(toggleValue, connectivity, loadingStatus);
+	};
 	return (
 		<View
 			style={{
@@ -339,7 +399,7 @@ const DeviceDetailCard = ({
 									width: Platform.OS === "android" ? 200 : 150,
 									height: "100%",
 								}}
-								source={require("../../Application_Configuration_Modules/commonAssets/lottie/sync1.json")}
+								source={require("lottieAssets/sync1.json")}
 								autoPlay
 								resizeMode="contain"
 							/>
@@ -587,8 +647,10 @@ const DeviceDetailCard = ({
 										duration={connectivity ? 400 : 0}
 										onPress={() => {
 											if (!connectivity) return;
-											if (!AppswitchLockStaus) debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
-											else toastShow("App switch is locked. Please unlock to operate.");
+											const toggleValue = !onOffStatus;
+											handleTogglePress(toggleValue);
+											// if (!AppswitchLockStaus) debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
+											// else toastShow("App switch is locked. Please unlock to operate.");
 										}}
 										containerStyle={{
 											width: 64,

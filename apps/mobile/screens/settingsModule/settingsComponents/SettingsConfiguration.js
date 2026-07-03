@@ -44,6 +44,9 @@ import {
 	appEventEmitter,
 	LockIcon,
 	WarningIcon,
+	isAnyScheduleEnabled,
+	disableAllSchedules,
+	DialogService,
 } from "@packages/shared";
 import ToggleSwitch from "toggle-switch-react-native";
 import HeaderComponent from "../../../components/header_component";
@@ -325,11 +328,20 @@ const SettingConfiguration = () => {
 		if (num < 16 || num > 27) return "Value must be between 16 and 27";
 		return "";
 	};
+	// const validateTempCrossField = (onVal, offVal) => {
+	// 	if (!onVal || !offVal) return "";
+	// 	if (!/^\d+$/.test(onVal) || !/^\d+$/.test(offVal)) return "";
+	// 	const diff = Math.abs(parseInt(onVal, 10) - parseInt(offVal, 10));
+	// 	if (diff < 3) return "ON and OFF temperatures must differ by at least 3°C";
+	// 	return "";
+	// };
 	const validateTempCrossField = (onVal, offVal) => {
 		if (!onVal || !offVal) return "";
 		if (!/^\d+$/.test(onVal) || !/^\d+$/.test(offVal)) return "";
-		const diff = Math.abs(parseInt(onVal, 10) - parseInt(offVal, 10));
-		if (diff < 3) return "ON and OFF temperatures must differ by at least 3°C";
+		const onNum = parseInt(onVal, 10);
+		const offNum = parseInt(offVal, 10);
+		if (offNum > onNum) return "OFF temperature must be less than ON temperature";
+		if (onNum - offNum < 3) return "ON and OFF temperatures must differ by at least 3°C";
 		return "";
 	};
 
@@ -350,19 +362,46 @@ const SettingConfiguration = () => {
 		setDurationMinutes(val.replace(/[^0-9]/g, ""));
 		setDurationMinutesError(validateDurationMinutes(val.replace(/[^0-9]/g, "")));
 	};
+	// const handleOnTempChange = (val) => {
+	// 	const clean = val.replace(/[^0-9]/g, "");
+	// 	setOnTempValue(clean);
+	// 	const err = validateOnTemp(clean);
+	// 	const crossErr = offTempValue ? validateTempCrossField(clean, offTempValue) : "";
+	// 	setOnTempError(crossErr || err);
+	// };
+	// const handleOffTempChange = (val) => {
+	// 	const clean = val.replace(/[^0-9]/g, "");
+	// 	setOffTempValue(clean);
+	// 	const err = validateOffTemp(clean);
+	// 	const crossErr = onTempValue ? validateTempCrossField(onTempValue, clean) : "";
+	// 	setOffTempError(crossErr || err);
+	// };
 	const handleOnTempChange = (val) => {
 		const clean = val.replace(/[^0-9]/g, "");
 		setOnTempValue(clean);
 		const err = validateOnTemp(clean);
 		const crossErr = offTempValue ? validateTempCrossField(clean, offTempValue) : "";
 		setOnTempError(crossErr || err);
+
+		if (offTempValue) {
+			const offErr = validateOffTemp(offTempValue);
+			const offCrossErr = validateTempCrossField(clean, offTempValue);
+			setOffTempError(offCrossErr || offErr);
+		}
 	};
+
 	const handleOffTempChange = (val) => {
 		const clean = val.replace(/[^0-9]/g, "");
 		setOffTempValue(clean);
 		const err = validateOffTemp(clean);
 		const crossErr = onTempValue ? validateTempCrossField(onTempValue, clean) : "";
 		setOffTempError(crossErr || err);
+
+		if (onTempValue) {
+			const onErr = validateOnTemp(onTempValue);
+			const onCrossErr = validateTempCrossField(onTempValue, clean);
+			setOnTempError(onCrossErr || onErr);
+		}
 	};
 
 	// ─── hasChanges ────────────────────────────────────────────────────────────
@@ -388,6 +427,95 @@ const SettingConfiguration = () => {
 		dispatch(updateMultipleDeviceSettings(PreviousData));
 		setLoading(false);
 		navigation.goBack();
+	};
+
+	const disableTemperatureModeForEnergySaving = async () => {
+		const data = {
+			high_temp_thrs: Number(settingsDetails?.high_temp_thrs),
+			auto_onoff_enable: false,
+			sch_ovr_auto_onoff: settingsDetails?.sch_ovr_auto_onoff ?? false,
+			low_temp_thrs: Number(settingsDetails?.low_temp_thrs),
+			setorquery: 1,
+		};
+		const { frame } = await auto_OnOff_Temperature(data);
+		sendMessage(frame, serial_no);
+		dispatch(updateDeviceSettings({ serial_no, settings: { auto_onoff_enable: false } }));
+	};
+
+	const checkTempMode_forEnergySaving = () => {
+		return new Promise((resolve) => {
+			if (settingsDetails?.auto_onoff_enable) {
+				DialogService.show({
+					model: 3,
+					title: Globalstrings.autoonoff,
+					desc: Globalstrings.disableTemp_to_ESM,
+					but1Text: Globalstrings.no,
+					but2Text: Globalstrings.yes,
+					but1Func: () => resolve(false),
+					but2Func: async () => {
+						await disableTemperatureModeForEnergySaving();
+						resolve(true);
+					},
+				});
+			} else {
+				resolve(true);
+			}
+		});
+	};
+
+	const condition_Handler = async () => {
+		const isEnabled_Schedule = await isAnyScheduleEnabled(serial_no);
+
+		if (isEnabled_Schedule) {
+			return new Promise((resolve) => {
+				DialogService.show({
+					model: 3,
+					title: Globalstrings.autoONOFFConfigurationdailed,
+					desc: Globalstrings.disableSchedule_to_Temp,
+					but1Text: Globalstrings.no,
+					but2Text: Globalstrings.yes,
+					but1Func: () => resolve(false),
+					but2Func: async () => {
+						await disableAllSchedules(serial_no);
+						resolve(true);
+					},
+				});
+			});
+		}
+
+		if (settingsDetails?.energy_config_mode) {
+			return new Promise((resolve) => {
+				DialogService.show({
+					model: 3,
+					title: Globalstrings.autoonoff,
+					desc: Globalstrings.disableESM_to_Temp,
+					but1Text: Globalstrings.no,
+					but2Text: Globalstrings.yes,
+					but1Func: () => resolve(false),
+					but2Func: async () => {
+						if (connectivity) {
+							const data = {
+								serial_no,
+								...Energy_Saving_Config.E_Default,
+							};
+							const { frame } = await Energy_Configuration_Feature(data);
+							sendMessage(frame, serial_no);
+							dispatch(
+								updateDeviceSettings({
+									serial_no,
+									settings: { energy_config_mode: Energy_Saving_Config.E_Default?.energy_config_mode },
+								}),
+							);
+							resolve(true);
+						} else {
+							resolve(false);
+						}
+					},
+				});
+			});
+		}
+
+		return true;
 	};
 
 	// ─── handleSave ───────────────────────────────────────────────────────────
@@ -664,13 +792,19 @@ const SettingConfiguration = () => {
 					toastShow(crossErr);
 					return;
 				}
+
+				const isProceed = await condition_Handler();
+				if (!isProceed) return;
 			}
+
 			const deviceDetails_editedData = {
 				auto_onoff_enable: autoTempToggle,
 				high_temp_thrs: autoTempToggle ? Number(onTempValue) : Number(onTempValue || 28),
 				low_temp_thrs: autoTempToggle ? Number(offTempValue) : Number(offTempValue || 24),
 			};
+
 			dispatch(updateDeviceSettings({ serial_no, settings: deviceDetails_editedData }));
+
 			const frameData = {
 				high_temp_thrs: deviceDetails_editedData.high_temp_thrs,
 				auto_onoff_enable: autoTempToggle,
@@ -686,6 +820,54 @@ const SettingConfiguration = () => {
 					: Globalstrings.autoPowerOnfeatureDisabled,
 			);
 			navigation.goBack();
+			// } else if (voltageType === "AutoONtemperature") {
+			// 	if (autoTempToggle) {
+			// 		const onErr = validateOnTemp(onTempValue);
+			// 		if (onErr) {
+			// 			toastShow(onErr);
+			// 			return;
+			// 		}
+			// 		const offErr = validateOffTemp(offTempValue);
+			// 		if (offErr) {
+			// 			toastShow(offErr);
+			// 			return;
+			// 		}
+			// 		const crossErr = validateTempCrossField(onTempValue, offTempValue);
+			// 		if (crossErr) {
+			// 			toastShow(crossErr);
+			// 			return;
+			// 		}
+			// 	}
+			// 	const deviceDetails_editedData = {
+			// 		auto_onoff_enable: autoTempToggle,
+			// 		high_temp_thrs: autoTempToggle ? Number(onTempValue) : Number(onTempValue || 28),
+			// 		low_temp_thrs: autoTempToggle ? Number(offTempValue) : Number(offTempValue || 24),
+			// 	};
+
+			// 	// ① Save to Redux FIRST so UI reflects immediately
+			// 	// dispatch(updateDeviceSettings({ serial_no, settings: deviceDetails_editedData }));
+			// 	// if (connectivity) {
+			// 	dispatch(updateDeviceSettings({ serial_no, settings: deviceDetails_editedData }));
+			// 	// }
+
+			// 	// ② Build the BLE frame
+			// 	const frameData = {
+			// 		high_temp_thrs: deviceDetails_editedData.high_temp_thrs,
+			// 		auto_onoff_enable: autoTempToggle,
+			// 		sch_ovr_auto_onoff: settingsDetails?.sch_ovr_auto_onoff ?? false,
+			// 		low_temp_thrs: deviceDetails_editedData.low_temp_thrs,
+			// 		setorquery: 1,
+			// 	};
+			// 	const { frame } = await auto_OnOff_Temperature(frameData);
+			// 	sendMessage(frame, serial_no);
+			// 	toastShow(
+			// 		autoTempToggle
+			// 			? Globalstrings.autoOnTemperatureUpdateSuccessfully
+			// 			: Globalstrings.autoPowerOnfeatureDisabled,
+			// 	);
+			// 	navigation.goBack();
+
+			// ── Energy Monitor (unchanged) ────────────────────────────────────────
 		} else if (voltageType === "Energy Monitor") {
 			const response = await apiService({
 				url: "devices/updatePeriodicFlag",
@@ -711,6 +893,10 @@ const SettingConfiguration = () => {
 				}
 			}
 		} else if (voltageType === "Energy_Saving") {
+			// NEW: block if Temperature Mode is currently on, offer to disable it
+			const isProceed = await checkTempMode_forEnergySaving();
+			if (!isProceed) return;
+
 			let final_update_Value = 0;
 			if (energySavingMode === 0 || energySavingMode === false) {
 				final_update_Value = Energy_Saving_Config.E_Default;
@@ -740,6 +926,38 @@ const SettingConfiguration = () => {
 			sendMessage(frame, serial_no);
 			toastShow(Globalstrings.Energysaving_toast);
 			navigation.goBack();
+			// } else if (voltageType === "Energy_Saving") {
+			// 	let final_update_Value = 0;
+			// 	if (energySavingMode === 0 || energySavingMode === false) {
+			// 		final_update_Value = Energy_Saving_Config.E_Default;
+			// 	} else if (energySavingMode === 1) {
+			// 		final_update_Value = Energy_Saving_Config.E_Mode1;
+			// 	} else if (energySavingMode === 2) {
+			// 		final_update_Value = Energy_Saving_Config.E_Mode2;
+			// 	} else if (energySavingMode === 3) {
+			// 		final_update_Value = Energy_Saving_Config.E_Mode3;
+			// 	}
+			// 	dispatch(
+			// 		updateDeviceSettings({
+			// 			serial_no,
+			// 			settings: { energy_config_mode: final_update_Value?.energy_config_mode },
+			// 		}),
+			// 	);
+			// 	const framePayload = {
+			// 		serial_no,
+			// 		energy_config_mode: final_update_Value?.energy_config_mode,
+			// 		initial_dur: final_update_Value?.initial_dur,
+			// 		rly_off_dur: final_update_Value?.rly_off_dur,
+			// 		rly_on_dur: final_update_Value?.rly_on_dur,
+			// 		low_tmp: final_update_Value?.low_tmp,
+			// 		high_tmp: final_update_Value?.high_tmp,
+			// 	};
+			// 	const { frame } = await Energy_Configuration_Feature(framePayload);
+			// 	sendMessage(frame, serial_no);
+			// 	toastShow(Globalstrings.Energysaving_toast);
+			// 	navigation.goBack();
+
+			// ── LED Quiet Mode (unchanged) ────────────────────────────────────────
 		} else if (voltageType === "LEDQuietMode") {
 			dispatch(
 				updateDeviceSettings({ serial_no, settings: { dev_led_quiet_mode: ledQuietMode } }),
@@ -2066,7 +2284,7 @@ const SettingConfiguration = () => {
 								width: Platform.OS === "android" ? 500 : 100,
 								height: Platform.OS === "android" ? height : 150,
 							}}
-							source={require("../../../Application_Configuration_Modules/commonAssets/lottie/sync1.json")}
+							source={require("lottieAssets/sync1.json")}
 							autoPlay
 							resizeMode="contain"
 						/>

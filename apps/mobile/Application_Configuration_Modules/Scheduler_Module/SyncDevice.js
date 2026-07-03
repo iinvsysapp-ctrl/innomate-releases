@@ -32,7 +32,7 @@ const SyncDevice = () => {
 			>
 				<LottieView
 					style={{ width: 500, height: 500 }}
-					source={require("../commonAssets/lottie/sync.json")}
+					source={require("lottieAssets/sync1.json")}
 					autoPlay
 					resizeMode="contain"
 				/>

@@ -20,6 +20,7 @@ import React, { useMemo } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { sendMessage } from "../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
+import { FONT_FAMILY_REGULAR } from "../../config/theme";
 
 const ThermostatModes = ({
 	theme,
@@ -27,7 +28,6 @@ const ThermostatModes = ({
 	wpFromPx,
 	hpFromPx,
 	rfFromPx,
-	FONT_FAMILY_REGULAR,
 	switchData,
 	serial_no,
 	connectivity,

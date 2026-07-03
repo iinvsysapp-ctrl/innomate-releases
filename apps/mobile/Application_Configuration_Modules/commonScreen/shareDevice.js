@@ -4,7 +4,7 @@ import BackIcon from "../screenComponents/BackIcon";
 import LinearGradient from "react-native-linear-gradient";
 import Globalstrings from "../Localisation/Localisation";
 import LocalStrings from "../../config/localization";
-import { height, PRIMARY, PRIMARY_COLOR, SECONDARY, width } from "../../config/theme";
+import { height, PRIMARY, PRIMARY_COLOR, SECONDARY, width, FONT_FAMILY_SEMIBOLD } from "../../config/theme";
 import QR from "../Pairing_Communication_Module/SecondUserPairing_Module/QR";
 import { AuthContext } from "../../Store/context";
 import { elementProps } from "@packages/shared";
@@ -66,7 +66,7 @@ const ShareDevice = ({ route, navigation }) => {
 						<Text
 							{...elementProps("ShareDevice_sZephyrDeviceName")}
 							style={{
-								fontFamily: "ApercuPro-Medium",
+								fontFamily: FONT_FAMILY_SEMIBOLD,
 								fontSize: 15,
 								color: PRIMARY,
 							}}
@@ -76,7 +76,7 @@ const ShareDevice = ({ route, navigation }) => {
 						<Text
 							{...elementProps("ShareDevice_DeviceName")}
 							style={{
-								fontFamily: "ApercuPro-Medium",
+								fontFamily: FONT_FAMILY_SEMIBOLD,
 								fontSize: 20,
 								color: "rgba(255,255,255,1)",
 							}}

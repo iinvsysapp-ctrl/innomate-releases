@@ -34,7 +34,7 @@ import { Formik } from "formik";
 import * as Yup from "yup";
 import BreadcrumbWithFilter from "../Components/BreadcrumbWithFilter";
 import SwitchName from "../Components/SwitchName";
-import BACKGROUND_IMAGE from "../Components/addDeviceBg.png";
+// import BACKGROUND_IMAGE from "../Components/addDeviceBg.png";
 import { toastShow } from "../../screenComponents/All_toast";
 import Timer from "../../commonAssets/svg/Timer_svg";
 import BackIcon_Component from "../Components/backIcon_Component";

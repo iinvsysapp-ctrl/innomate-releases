@@ -14,7 +14,7 @@ import { toastShow } from "../Application_Configuration_Modules/screenComponents
 import { device_details_update_api } from "../Application_Configuration_Modules/api/auth/http_api";
 import { offline_replace_storage } from "../Application_Configuration_Modules/commonFunctions/offlineBuffer";
 import Entypo from "react-native-vector-icons/Entypo";
-import { COLOR_1, COLOR_2, PRIMARY, SECONDARY_COLOR, text_color } from "../config/theme";
+import { COLOR_1, COLOR_2, PRIMARY, SECONDARY_COLOR, text_color, FONT_FAMILY_SEMIBOLD, FONT_FAMILY_REGULAR } from "../config/theme";
 import withPreventDoubleClick from "../Application_Configuration_Modules/commonScreen/withPreventDoubleClick";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import LinearGradient from "react-native-linear-gradient";
@@ -439,14 +439,14 @@ const styles = StyleSheet.create({
 		borderWidth: 1,
 		borderColor: "rgba(255,255, 255, 0.3)",
 		borderRadius: 10,
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 15,
 		paddingVertical: "4%",
 		paddingHorizontal: 15,
 		backgroundColor: SECONDARY_COLOR,
 	},
 	formErrorText: {
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 13,
 		color: "#d64045",
 		textAlign: "left",
@@ -457,13 +457,13 @@ const styles = StyleSheet.create({
 		borderColor: "rgba(255,255, 255, 0.3)",
 		color: "#fff",
 		borderRadius: 10,
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 15,
 		paddingHorizontal: 10,
 		backgroundColor: SECONDARY_COLOR,
 	},
 	PrimaryButtonText: {
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 15,
 		color: text_color,
 	},
@@ -481,7 +481,7 @@ const styles = StyleSheet.create({
 	},
 	dropdownPickerText: {
 		textAlign: "left",
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 15,
 		fontWeight: "bold",
 		flexDirection: "column",
@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
 	},
 
 	SecondaryButtonText: {
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 15,
 		color: text_color,
 	},
@@ -520,7 +520,7 @@ const styles = StyleSheet.create({
 
 	dropdownTextStyle: {
 		textAlign: "left",
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 15,
 		fontWeight: "bold",
 		flexDirection: "column",
@@ -529,7 +529,7 @@ const styles = StyleSheet.create({
 	},
 	ButtonTextStyle: {
 		textAlign: "left",
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 15,
 		flexDirection: "column",
 		justifyContent: "space-evenly",
@@ -550,7 +550,7 @@ const styles = StyleSheet.create({
 		paddingLeft: "2%",
 		paddingBottom: "1%",
 		paddingVertical: 10,
-		fontFamily: "ApercuPro-Regular",
+		fontFamily: FONT_FAMILY_REGULAR,
 	},
 });
 export default GeyserInfo;

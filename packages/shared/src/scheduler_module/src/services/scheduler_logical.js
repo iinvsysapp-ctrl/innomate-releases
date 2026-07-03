@@ -8,7 +8,7 @@ import {
 	getlastSchedule_Synced,
 	setlastSchedule_Synced,
 } from "../../../commonService/commonPojo/common_pojo";
-import moment from "moment";
+import moment from "moment-timezone";
 import {
 	getDateInTimezone,
 	getHoursInTimezone,

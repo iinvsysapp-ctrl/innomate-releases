@@ -1,6 +1,6 @@
 import React from "react";
 import { View } from "react-native";
-import { descriptionColor, isDarkMode, textColor } from "./config/theme";
+import { descriptionColor, isDarkMode, textColor, FONT_FAMILY_SEMIBOLD, FONT_FAMILY_REGULAR } from "./config/theme";
 import { elementProps } from "@packages/shared";
 import LocalStrings from "./config/localization";
 import Dialog from "react-native-dialog";
@@ -26,7 +26,7 @@ export default function UpdateAvailableAlert(props) {
      style={{
       color: textColor,
       fontSize: 18,
-      fontFamily: "ApercuPro-Medium",
+      fontFamily: FONT_FAMILY_SEMIBOLD,
      }}
     >
      {Globalstrings.updateRequired}
@@ -35,7 +35,7 @@ export default function UpdateAvailableAlert(props) {
      style={{
       fontSize: 16,
       color: descriptionColor,
-      fontFamily: "ApercuPro-Regular",
+      fontFamily: FONT_FAMILY_REGULAR,
      }}
     >
      {props.forceUpdateAlert
