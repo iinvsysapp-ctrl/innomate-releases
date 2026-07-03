@@ -1,3 +1,4 @@
+import { FONT_FAMILY_REGULAR } from "../config/theme";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import React from "react";
 import { useSelector } from "react-redux";
@@ -55,7 +56,7 @@ const styles = StyleSheet.create({
 		color: "rgba(121, 121, 121, 1)",
 		fontSize: 12,
 		fontWeight: "400",
-		fontFamily: "Lato-Regular",
+		fontFamily: FONT_FAMILY_REGULAR,
 		paddingVertical: 10,
 		textAlign: "center",
 	},

@@ -125,10 +125,13 @@ class BlinkingPrompt extends Component {
 							{PRODUCT_TYPE === "5" ? (
 								Platform.OS === "android" ? (
 									<LottieView
-										source={require("../../commonAssets/lottie/ON_OFF_switch.json")}
+										source={require("lottieAssets/ON_OFF_switch.json")}
 										autoPlay
 										loop
-										style={{ width: 200, height: 200 }}
+										style={{
+											width: 200,
+											height: 200,
+										}}
 									/>
 								) : (
 									<Image

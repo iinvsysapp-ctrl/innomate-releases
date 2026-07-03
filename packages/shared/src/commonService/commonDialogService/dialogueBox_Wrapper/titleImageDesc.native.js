@@ -1,6 +1,6 @@
 import { View, Text, Image, StyleSheet } from "react-native";
 import { elementProps } from "../../helper";
-import { useTheme } from "@packages/shared";
+import { useTheme, FONT_FAMILY_SEMIBOLD, FONT_FAMILY_REGULAR } from "@packages/shared";
 
 const TitleImageDesc = (props) => {
 	const { theme } = useTheme();
@@ -14,13 +14,13 @@ const TitleImageDesc = (props) => {
 			color: theme.colors.textPrimary,
 			fontSize: 19,
 			fontWeight: "600",
-			fontFamily: "ApercuPro-Medium",
+			fontFamily: FONT_FAMILY_SEMIBOLD,
 			marginBottom: "3%",
 		},
 		descriptionStyle: {
 			fontSize: 16,
 			color: theme.colors.textSecondary,
-			fontFamily: "ApercuPro-Regular",
+			fontFamily: FONT_FAMILY_REGULAR,
 			marginBottom: "5%",
 		},
 	});

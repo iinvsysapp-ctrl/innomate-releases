@@ -3,7 +3,7 @@ import React from "react";
 import { PRIMARY, SECONDARY } from "../../config/theme";
 import TitleImageDesc from "../dialogueBox_Wrapper/titleImageDesc";
 import CheckBox from "@react-native-community/checkbox";
-import { elementProps } from "@packages/shared";
+import { elementProps, FONT_FAMILY_REGULAR } from "@packages/shared";
 
 const DoubleButInpImgCheckIcon = (props) => {
   return (
@@ -15,7 +15,7 @@ const DoubleButInpImgCheckIcon = (props) => {
         placeholder={props.placeholder}
         style={{
           color: "#000",
-          fontFamily: "OpenSans-Regular",
+          fontFamily: FONT_FAMILY_REGULAR,
           width: "90%",
           borderBottomColor: SECONDARY,
           borderBottomWidth: 1,
@@ -46,7 +46,7 @@ const DoubleButInpImgCheckIcon = (props) => {
         <Text
           style={{
             color: "rgba(0,0,0,0.8)",
-            fontFamily: "OpenSans-Regular",
+            fontFamily: FONT_FAMILY_REGULAR,
             marginLeft: "2%",
           }}
         >
@@ -82,7 +82,7 @@ const DoubleButInpImgCheckIcon = (props) => {
             <Text
               style={{
                 color: "black",
-                fontFamily: "OpenSans-Regular",
+                fontFamily: FONT_FAMILY_REGULAR,
                 fontSize: 18,
                 fontWeight: "normal",
                 top: 2,
@@ -107,7 +107,7 @@ const DoubleButInpImgCheckIcon = (props) => {
             <Text
               style={{
                 color: "white",
-                fontFamily: "OpenSans-Regular",
+                fontFamily: FONT_FAMILY_REGULAR,
                 fontSize: 18,
                 fontWeight: "normal",
                 top: 2,

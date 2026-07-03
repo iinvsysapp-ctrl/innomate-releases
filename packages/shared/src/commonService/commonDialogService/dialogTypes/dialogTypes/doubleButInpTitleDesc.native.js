@@ -3,7 +3,7 @@ import React from "react";
 import TitleDescription from "../dialogueBox_Wrapper/titleDescription";
 import SingleButton from "../dialogueBox_Wrapper/singleButton";
 import { SECONDARY } from "../../config/theme";
-import { elementProps } from "@packages/shared";
+import { elementProps, FONT_FAMILY_REGULAR } from "@packages/shared";
 
 const DoubleButInpTitleDesc = (props) => {
   return (
@@ -14,7 +14,7 @@ const DoubleButInpTitleDesc = (props) => {
         placeholder={props.placeholder}
         style={{
           color: "#000",
-          fontFamily: "OpenSans-Regular",
+          fontFamily: FONT_FAMILY_REGULAR,
           width: "90%",
           borderBottomColor: SECONDARY,
           borderBottomWidth: 1,

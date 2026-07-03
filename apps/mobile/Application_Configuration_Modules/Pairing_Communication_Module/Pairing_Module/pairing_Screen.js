@@ -1527,7 +1527,7 @@ class AddNewDevice extends React.Component {
 	 * Step 5 in proceed pairing switch
 	 */
 	sendBLEMessages = () => {
-		this.changeAnimation(4);
+		this.changeAnimation(2);
 		sendBLEPairingMessages(
 			this.state.deviceid,
 			this.state.ssid,
@@ -2227,8 +2227,6 @@ class AddNewDevice extends React.Component {
 					);
 					this.proceedWIFIPairing(PAIRING_FAILURE);
 				});
-		} else {
-			this.changeAnimation(3);
 		}
 	};
 
@@ -2473,7 +2471,7 @@ class AddNewDevice extends React.Component {
 							this.state.Password,
 							this.state.ssid != "",
 						);
-						this.changeAnimation(4);
+						this.changeAnimation(2);
 					} catch (e) {
 						saveConsole(
 							LOG_TYPE[2],

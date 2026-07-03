@@ -1,3 +1,4 @@
+import { FONT_FAMILY_REGULAR, FONT_FAMILY_LIGHT } from "../config/theme";
 import React, { useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
@@ -10,7 +11,7 @@ const Help = ({ navigation }) => {
       <View  {...elementProps("Help_HeaderContainer")}>
         <Text  {...elementProps("Help_HeaderText")}
           style={{
-            fontFamily: "OpenSans-Light",
+            fontFamily: FONT_FAMILY_LIGHT,
             fontSize: 25,
             color: "rgba(0,0,0,1)",
             paddingHorizontal: "5%",
@@ -22,7 +23,7 @@ const Help = ({ navigation }) => {
           <TouchableOpacity {...elementProps("Help_ReportProblem")}>
             <Text
               style={{
-                fontFamily: "OpenSans-Regular",
+                fontFamily: FONT_FAMILY_REGULAR,
                 fontSize: 18,
                 color: "rgba(0,0,0,1)",
                 paddingTop: 25,
@@ -34,7 +35,7 @@ const Help = ({ navigation }) => {
           <TouchableOpacity { ...elementProps("Help_CheckForUpdate")}>
             <Text  {...elementProps("Help_CheckForUpdate_Text")}
               style={{
-                fontFamily: "OpenSans-Regular",
+                fontFamily: FONT_FAMILY_REGULAR,
                 fontSize: 18,
                 color: "rgba(0,0,0,1)",
                 paddingTop: 25,
@@ -46,7 +47,7 @@ const Help = ({ navigation }) => {
           <TouchableOpacity  {...elementProps("Help_ContactUs")}>
             <Text  {...elementProps("Help_ContactUs_Text")}
               style={{
-                fontFamily: "OpenSans-Regular",
+                fontFamily: FONT_FAMILY_REGULAR,
                 fontSize: 18,
                 color: "rgba(0,0,0,1)",
                 paddingTop: 25,
@@ -58,7 +59,7 @@ const Help = ({ navigation }) => {
           <TouchableOpacity {...elementProps("Help_TermsAndCondition")}>
             <Text {...elementProps("Help_TermsAndCondition_Text")}
               style={{
-                fontFamily: "OpenSans-Regular",
+                fontFamily: FONT_FAMILY_REGULAR,
                 fontSize: 18,
                 color: "rgba(0,0,0,1)",
                 paddingTop: 25,
@@ -70,7 +71,7 @@ const Help = ({ navigation }) => {
           <TouchableOpacity {...elementProps("Help_About")}>
             <Text {...elementProps("Help_About_Text")}
               style={{
-                fontFamily: "OpenSans-Regular",
+                fontFamily: FONT_FAMILY_REGULAR,
                 fontSize: 18,
                 color: "rgba(0,0,0,1)",
                 paddingTop: 25,

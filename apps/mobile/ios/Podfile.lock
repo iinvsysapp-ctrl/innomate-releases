@@ -213,19 +213,10 @@ PODS:
   - GoogleUtilities/UserDefaults (7.13.3):
     - GoogleUtilities/Logger
     - GoogleUtilities/Privacy
+  - hermes-engine (0.73.0):
+    - hermes-engine/Pre-built (= 0.73.0)
+  - hermes-engine/Pre-built (0.73.0)
   - libevent (2.1.12)
-  - libwebp (1.3.2):
-    - libwebp/demux (= 1.3.2)
-    - libwebp/mux (= 1.3.2)
-    - libwebp/sharpyuv (= 1.3.2)
-    - libwebp/webp (= 1.3.2)
-  - libwebp/demux (1.3.2):
-    - libwebp/webp
-  - libwebp/mux (1.3.2):
-    - libwebp/demux
-  - libwebp/sharpyuv (1.3.2)
-  - libwebp/webp (1.3.2):
-    - libwebp/sharpyuv
   - lottie-ios (3.4.4)
   - lottie-react-native (5.1.6):
     - lottie-ios (~> 3.4.0)
@@ -294,6 +285,12 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+  - RCT-Folly/Futures (2022.05.16.00):
+    - boost
+    - DoubleConversion
+    - fmt (~> 6.2.1)
+    - glog
+    - libevent
   - RCTRequired (0.73.0)
   - RCTTypeSafety (0.73.0):
     - FBLazyVector (= 0.73.0)
@@ -317,11 +314,11 @@ PODS:
     - DoubleConversion
     - FBReactNativeSpec
     - glog
+    - hermes-engine
     - RCT-Folly
     - RCTRequired
     - RCTTypeSafety
     - React-Core
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-NativeModulesApple
@@ -330,10 +327,11 @@ PODS:
     - ReactCommon/turbomodule/core
   - React-Core (0.73.0):
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-Core/Default (= 0.73.0)
     - React-cxxreact
-    - React-jsc
+    - React-hermes
     - React-jsi
     - React-jsiexecutor
     - React-perflogger
@@ -343,10 +341,11 @@ PODS:
     - Yoga
   - React-Core/CoreModulesHeaders (0.73.0):
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-Core/Default
     - React-cxxreact
-    - React-jsc
+    - React-hermes
     - React-jsi
     - React-jsiexecutor
     - React-perflogger
@@ -356,9 +355,10 @@ PODS:
     - Yoga
   - React-Core/Default (0.73.0):
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-cxxreact
-    - React-jsc
+    - React-hermes
     - React-jsi
     - React-jsiexecutor
     - React-perflogger
@@ -368,11 +368,12 @@ PODS:
     - Yoga
   - React-Core/DevSupport (0.73.0):
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-Core/Default (= 0.73.0)
     - React-Core/RCTWebSocket (= 0.73.0)
     - React-cxxreact
-    - React-jsc
+    - React-hermes
     - React-jsi
     - React-jsiexecutor
     - React-jsinspector (= 0.73.0)
@@ -383,10 +384,11 @@ PODS:
     - Yoga
   - React-Core/RCTActionSheetHeaders (0.73.0):
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-Core/Default
     - React-cxxreact
-    - React-jsc
+    - React-hermes
     - React-jsi
     - React-jsiexecutor
     - React-perflogger
@@ -396,10 +398,11 @@ PODS:
     - Yoga
   - React-Core/RCTAnimationHeaders (0.73.0):
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-Core/Default
     - React-cxxreact
-    - React-jsc
+    - React-hermes
     - React-jsi
     - React-jsiexecutor
     - React-perflogger
@@ -409,10 +412,11 @@ PODS:
     - Yoga
   - React-Core/RCTBlobHeaders (0.73.0):
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-Core/Default
     - React-cxxreact
-    - React-jsc
+    - React-hermes
     - React-jsi
     - React-jsiexecutor
     - React-perflogger
@@ -422,10 +426,11 @@ PODS:
     - Yoga
   - React-Core/RCTImageHeaders (0.73.0):
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-Core/Default
     - React-cxxreact
-    - React-jsc
+    - React-hermes
     - React-jsi
     - React-jsiexecutor
     - React-perflogger
@@ -435,10 +440,11 @@ PODS:
     - Yoga
   - React-Core/RCTLinkingHeaders (0.73.0):
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-Core/Default
     - React-cxxreact
-    - React-jsc
+    - React-hermes
     - React-jsi
     - React-jsiexecutor
     - React-perflogger
@@ -448,10 +454,11 @@ PODS:
     - Yoga
   - React-Core/RCTNetworkHeaders (0.73.0):
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-Core/Default
     - React-cxxreact
-    - React-jsc
+    - React-hermes
     - React-jsi
     - React-jsiexecutor
     - React-perflogger
@@ -461,10 +468,11 @@ PODS:
     - Yoga
   - React-Core/RCTSettingsHeaders (0.73.0):
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-Core/Default
     - React-cxxreact
-    - React-jsc
+    - React-hermes
     - React-jsi
     - React-jsiexecutor
     - React-perflogger
@@ -474,10 +482,11 @@ PODS:
     - Yoga
   - React-Core/RCTTextHeaders (0.73.0):
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-Core/Default
     - React-cxxreact
-    - React-jsc
+    - React-hermes
     - React-jsi
     - React-jsiexecutor
     - React-perflogger
@@ -487,10 +496,11 @@ PODS:
     - Yoga
   - React-Core/RCTVibrationHeaders (0.73.0):
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-Core/Default
     - React-cxxreact
-    - React-jsc
+    - React-hermes
     - React-jsi
     - React-jsiexecutor
     - React-perflogger
@@ -500,10 +510,11 @@ PODS:
     - Yoga
   - React-Core/RCTWebSocket (0.73.0):
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-Core/Default (= 0.73.0)
     - React-cxxreact
-    - React-jsc
+    - React-hermes
     - React-jsi
     - React-jsiexecutor
     - React-perflogger
@@ -527,6 +538,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-callinvoker (= 0.73.0)
     - React-debug (= 0.73.0)
@@ -540,6 +552,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -561,7 +574,6 @@ PODS:
     - React-Fabric/textlayoutmanager (= 0.73.0)
     - React-Fabric/uimanager (= 0.73.0)
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -573,6 +585,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -580,7 +593,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -592,6 +604,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -599,7 +612,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -611,6 +623,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -618,7 +631,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -630,6 +642,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -637,7 +650,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -649,6 +661,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -667,7 +680,6 @@ PODS:
     - React-Fabric/components/unimplementedview (= 0.73.0)
     - React-Fabric/components/view (= 0.73.0)
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -679,6 +691,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -686,7 +699,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -698,6 +710,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -705,7 +718,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -717,6 +729,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -724,7 +737,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -736,6 +748,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -743,7 +756,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -755,6 +767,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -762,7 +775,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -774,6 +786,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -781,7 +794,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -793,6 +805,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -800,7 +813,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -812,6 +824,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -819,7 +832,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -831,6 +843,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -838,7 +851,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -850,6 +862,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -857,7 +870,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -869,6 +881,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -876,7 +889,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -889,6 +901,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -896,7 +909,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -908,6 +920,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -915,7 +928,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -927,6 +939,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -934,7 +947,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -946,6 +958,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -953,7 +966,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -965,6 +977,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -972,7 +985,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -984,6 +996,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -991,7 +1004,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -1003,6 +1015,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -1010,7 +1023,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -1022,6 +1034,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -1030,7 +1043,6 @@ PODS:
     - React-debug
     - React-Fabric/uimanager
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -1042,6 +1054,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired
     - RCTTypeSafety
@@ -1049,7 +1062,6 @@ PODS:
     - React-cxxreact
     - React-debug
     - React-graphics
-    - React-jsc
     - React-jsi
     - React-jsiexecutor
     - React-logger
@@ -1061,13 +1073,13 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - RCTRequired (= 0.73.0)
     - RCTTypeSafety (= 0.73.0)
     - React-Fabric
     - React-graphics
     - React-ImageManager
-    - React-jsc
     - React-jsi
     - React-jsiexecutor (= 0.73.0)
     - React-logger
@@ -1080,6 +1092,18 @@ PODS:
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - React-Core/Default (= 0.73.0)
     - React-utils
+  - React-hermes (0.73.0):
+    - DoubleConversion
+    - fmt (~> 6.2.1)
+    - glog
+    - hermes-engine
+    - RCT-Folly (= 2022.05.16.00)
+    - RCT-Folly/Futures (= 2022.05.16.00)
+    - React-cxxreact (= 0.73.0)
+    - React-jsi
+    - React-jsiexecutor (= 0.73.0)
+    - React-jsinspector (= 0.73.0)
+    - React-perflogger (= 0.73.0)
   - React-ImageManager (0.73.0):
     - glog
     - RCT-Folly/Fabric
@@ -1089,11 +1113,6 @@ PODS:
     - React-graphics
     - React-rendererdebug
     - React-utils
-  - React-jsc (0.73.0):
-    - React-jsc/Fabric (= 0.73.0)
-    - React-jsi (= 0.73.0)
-  - React-jsc/Fabric (0.73.0):
-    - React-jsi (= 0.73.0)
   - React-jserrorhandler (0.73.0):
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - React-debug
@@ -1104,11 +1123,13 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
   - React-jsiexecutor (0.73.0):
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-cxxreact (= 0.73.0)
     - React-jsi (= 0.73.0)
@@ -1136,24 +1157,18 @@ PODS:
     - glog
     - RCT-Folly (= 2022.05.16.00)
     - React-Core
-  - react-native-document-picker (9.3.0):
-    - React-Core
   - react-native-geolocation-service (5.3.1):
     - React
   - react-native-image-picker (8.2.1):
     - glog
     - RCT-Folly (= 2022.05.16.00)
     - React-Core
-  - react-native-ionicons (4.6.5):
-    - React
   - react-native-keep-awake (4.0.0):
     - React
   - react-native-netinfo (6.2.1):
     - React-Core
   - react-native-network-info (5.2.1):
     - React
-  - react-native-orientation-locker (1.7.0):
-    - React-Core
   - react-native-ota-hot-update (2.1.3):
     - glog
     - RCT-Folly (= 2022.05.16.00)
@@ -1161,14 +1176,6 @@ PODS:
     - SSZipArchive (~> 2.4.3)
   - react-native-otp-verify (1.1.8):
     - React-Core
-  - react-native-pager-view (6.3.3):
-    - glog
-    - RCT-Folly (= 2022.05.16.00)
-    - React-Core
-  - react-native-pdf (6.7.7):
-    - React-Core
-  - react-native-ping (1.2.8):
-    - React
   - react-native-safe-area-context (4.10.8):
     - React-Core
   - react-native-slider (4.5.2):
@@ -1184,10 +1191,10 @@ PODS:
   - React-nativeconfig (0.73.0)
   - React-NativeModulesApple (0.73.0):
     - glog
+    - hermes-engine
     - React-callinvoker
     - React-Core
     - React-cxxreact
-    - React-jsc
     - React-jsi
     - React-runtimeexecutor
     - ReactCommon/turbomodule/bridging
@@ -1209,7 +1216,7 @@ PODS:
     - RCTTypeSafety
     - React-Core
     - React-CoreModules
-    - React-jsc
+    - React-hermes
     - React-nativeconfig
     - React-NativeModulesApple
     - React-RCTFabric
@@ -1218,6 +1225,7 @@ PODS:
     - React-runtimescheduler
     - ReactCommon
   - React-RCTBlob (0.73.0):
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-Codegen
     - React-Core/RCTBlobHeaders
@@ -1228,6 +1236,7 @@ PODS:
     - ReactCommon
   - React-RCTFabric (0.73.0):
     - glog
+    - hermes-engine
     - RCT-Folly/Fabric (= 2022.05.16.00)
     - React-Core
     - React-debug
@@ -1235,7 +1244,6 @@ PODS:
     - React-FabricImage
     - React-graphics
     - React-ImageManager
-    - React-jsc
     - React-jsi
     - React-nativeconfig
     - React-RCTImage
@@ -1296,11 +1304,11 @@ PODS:
     - React-jsi (= 0.73.0)
   - React-runtimescheduler (0.73.0):
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-callinvoker
     - React-cxxreact
     - React-debug
-    - React-jsc
     - React-jsi
     - React-rendererdebug
     - React-runtimeexecutor
@@ -1316,6 +1324,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-callinvoker (= 0.73.0)
     - React-cxxreact (= 0.73.0)
@@ -1328,6 +1337,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-callinvoker (= 0.73.0)
     - React-cxxreact (= 0.73.0)
@@ -1338,6 +1348,7 @@ PODS:
     - DoubleConversion
     - fmt (~> 6.2.1)
     - glog
+    - hermes-engine
     - RCT-Folly (= 2022.05.16.00)
     - React-callinvoker (= 0.73.0)
     - React-cxxreact (= 0.73.0)
@@ -1365,10 +1376,6 @@ PODS:
     - React-Core
   - RNExitApp (2.0.0):
     - React-Core
-  - RNFastImage (8.6.3):
-    - React-Core
-    - SDWebImage (~> 5.11.1)
-    - SDWebImageWebPCoder (~> 0.8.4)
   - RNFBAnalytics (20.2.0):
     - Firebase/Analytics (= 10.29.0)
     - React-Core
@@ -1423,18 +1430,12 @@ PODS:
     - React
   - RNSVG (15.11.1):
     - React-Core
-  - RNVectorIcons (10.3.0):
+  - RNVectorIcons (10.1.0):
     - glog
     - RCT-Folly (= 2022.05.16.00)
     - React-Core
   - RNWifi (4.13.6):
     - React-Core
-  - SDWebImage (5.11.1):
-    - SDWebImage/Core (= 5.11.1)
-  - SDWebImage/Core (5.11.1)
-  - SDWebImageWebPCoder (0.8.5):
-    - libwebp (~> 1.0)
-    - SDWebImage/Core (~> 5.10)
   - SocketRocket (0.6.1)
   - SSZipArchive (2.4.3)
   - TOCropViewController (2.7.4)
@@ -1480,6 +1481,8 @@ DEPENDENCIES:
   - glog (from `../node_modules/react-native/third-party-podspecs/glog.podspec`)
   - GoogleDataTransport
   - GoogleUtilities
+  - hermes-engine (from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
+  - libevent (~> 2.1.12)
   - lottie-react-native (from `../node_modules/lottie-react-native`)
   - nanopb
   - OpenSSL-Universal (= 1.1.1100)
@@ -1518,8 +1521,8 @@ DEPENDENCIES:
   - React-Fabric (from `../node_modules/react-native/ReactCommon`)
   - React-FabricImage (from `../node_modules/react-native/ReactCommon`)
   - React-graphics (from `../node_modules/react-native/ReactCommon/react/renderer/graphics`)
+  - React-hermes (from `../node_modules/react-native/ReactCommon/hermes`)
   - React-ImageManager (from `../node_modules/react-native/ReactCommon/react/renderer/imagemanager/platform/ios`)
-  - React-jsc (from `../node_modules/react-native/ReactCommon/jsc`)
   - React-jserrorhandler (from `../node_modules/react-native/ReactCommon/jserrorhandler`)
   - React-jsi (from `../node_modules/react-native/ReactCommon/jsi`)
   - React-jsiexecutor (from `../node_modules/react-native/ReactCommon/jsiexecutor`)
@@ -1532,19 +1535,13 @@ DEPENDENCIES:
   - react-native-blob-util (from `../node_modules/react-native-blob-util`)
   - "react-native-blur (from `../node_modules/@react-native-community/blur`)"
   - react-native-compressor (from `../node_modules/react-native-compressor`)
-  - react-native-document-picker (from `../node_modules/react-native-document-picker`)
   - react-native-geolocation-service (from `../node_modules/react-native-geolocation-service`)
   - react-native-image-picker (from `../node_modules/react-native-image-picker`)
-  - react-native-ionicons (from `../node_modules/react-native-ionicons`)
   - react-native-keep-awake (from `../node_modules/react-native-keep-awake`)
   - "react-native-netinfo (from `../node_modules/@react-native-community/netinfo`)"
   - react-native-network-info (from `../node_modules/react-native-network-info`)
-  - react-native-orientation-locker (from `../node_modules/react-native-orientation-locker`)
   - react-native-ota-hot-update (from `../node_modules/react-native-ota-hot-update`)
   - react-native-otp-verify (from `../node_modules/react-native-otp-verify`)
-  - react-native-pager-view (from `../node_modules/react-native-pager-view`)
-  - react-native-pdf (from `../node_modules/react-native-pdf`)
-  - react-native-ping (from `../node_modules/react-native-ping`)
   - react-native-safe-area-context (from `../node_modules/react-native-safe-area-context`)
   - "react-native-slider (from `../node_modules/@react-native-community/slider`)"
   - react-native-splash-screen (from `../node_modules/react-native-splash-screen`)
@@ -1580,7 +1577,6 @@ DEPENDENCIES:
   - "RNDateTimePicker (from `../node_modules/@react-native-community/datetimepicker`)"
   - RNDeviceInfo (from `../node_modules/react-native-device-info`)
   - RNExitApp (from `../node_modules/react-native-exit-app`)
-  - RNFastImage (from `../node_modules/react-native-fast-image`)
   - "RNFBAnalytics (from `../node_modules/@react-native-firebase/analytics`)"
   - "RNFBApp (from `../node_modules/@react-native-firebase/app`)"
   - "RNFBCrashlytics (from `../node_modules/@react-native-firebase/crashlytics`)"
@@ -1628,15 +1624,12 @@ SPEC REPOS:
     - GoogleDataTransport
     - GoogleUtilities
     - libevent
-    - libwebp
     - lottie-ios
     - MultiplatformBleAdapter
     - nanopb
     - OpenSSL-Universal
     - PromisesObjC
     - PromisesSwift
-    - SDWebImage
-    - SDWebImageWebPCoder
     - SocketRocket
     - SSZipArchive
     - TOCropViewController
@@ -1654,6 +1647,9 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/React/FBReactNativeSpec"
   glog:
     :podspec: "../node_modules/react-native/third-party-podspecs/glog.podspec"
+  hermes-engine:
+    :podspec: "../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec"
+    :tag: hermes-2023-11-17-RNv0.73.0-21043a3fc062be445e56a2c10ecd8be028dd9cc5
   lottie-react-native:
     :path: "../node_modules/lottie-react-native"
   Permission-AppTrackingTransparency:
@@ -1720,10 +1716,10 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon"
   React-graphics:
     :path: "../node_modules/react-native/ReactCommon/react/renderer/graphics"
+  React-hermes:
+    :path: "../node_modules/react-native/ReactCommon/hermes"
   React-ImageManager:
     :path: "../node_modules/react-native/ReactCommon/react/renderer/imagemanager/platform/ios"
-  React-jsc:
-    :path: "../node_modules/react-native/ReactCommon/jsc"
   React-jserrorhandler:
     :path: "../node_modules/react-native/ReactCommon/jserrorhandler"
   React-jsi:
@@ -1748,32 +1744,20 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-community/blur"
   react-native-compressor:
     :path: "../node_modules/react-native-compressor"
-  react-native-document-picker:
-    :path: "../node_modules/react-native-document-picker"
   react-native-geolocation-service:
     :path: "../node_modules/react-native-geolocation-service"
   react-native-image-picker:
     :path: "../node_modules/react-native-image-picker"
-  react-native-ionicons:
-    :path: "../node_modules/react-native-ionicons"
   react-native-keep-awake:
     :path: "../node_modules/react-native-keep-awake"
   react-native-netinfo:
     :path: "../node_modules/@react-native-community/netinfo"
   react-native-network-info:
     :path: "../node_modules/react-native-network-info"
-  react-native-orientation-locker:
-    :path: "../node_modules/react-native-orientation-locker"
   react-native-ota-hot-update:
     :path: "../node_modules/react-native-ota-hot-update"
   react-native-otp-verify:
     :path: "../node_modules/react-native-otp-verify"
-  react-native-pager-view:
-    :path: "../node_modules/react-native-pager-view"
-  react-native-pdf:
-    :path: "../node_modules/react-native-pdf"
-  react-native-ping:
-    :path: "../node_modules/react-native-ping"
   react-native-safe-area-context:
     :path: "../node_modules/react-native-safe-area-context"
   react-native-slider:
@@ -1844,8 +1828,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-device-info"
   RNExitApp:
     :path: "../node_modules/react-native-exit-app"
-  RNFastImage:
-    :path: "../node_modules/react-native-fast-image"
   RNFBAnalytics:
     :path: "../node_modules/@react-native-firebase/analytics"
   RNFBApp:
@@ -1916,8 +1898,8 @@ SPEC CHECKSUMS:
   GoogleAppMeasurement: f9de05ee17401e3355f68e8fc8b5064d429f5918
   GoogleDataTransport: 6c09b596d841063d76d4288cc2d2f42cc36e1e2a
   GoogleUtilities: ea963c370a38a8069cc5f7ba4ca849a60b6d7d15
+  hermes-engine: 34304f8c6e8fa68f63a5fe29af82f227d817d7a7
   libevent: 4049cae6c81cdb3654a443be001fb9bdceff7913
-  libwebp: 1786c9f4ff8a279e4dac1e8f385004d5fc253009
   lottie-ios: 8f97d3271e155c2d688875c29cd3c74908aef5f8
   lottie-react-native: 5d89c05930d4180a1e39b1757d46e6c0eec90255
   MultiplatformBleAdapter: 5a6a897b006764392f9cef785e4360f54fb9477d
@@ -1949,19 +1931,19 @@ SPEC CHECKSUMS:
   RCTTypeSafety: 02a64828b0b428eb4f63de1397d44fb2d0747e85
   React: df5dbfbd10c5bd8d4bcb49bd9830551533e11c7e
   React-callinvoker: dc0dff59e8d3d1fe4cd9fb5f120f82a775d2a325
-  React-Codegen: d37e95e7cfa2a170d0bbd082d481234dab168b76
-  React-Core: a37674e326c6b39ec9e81334d3deb4cdc21d113c
+  React-Codegen: f6343a1c5439f8ec4ad8551a325bcc76c5384c95
+  React-Core: 7cb1ac6e9c46c2dcd19fb9bf7ac3e9387b6ca738
   React-CoreModules: 96f2ec72d8c8fc9cf785f2b1c5df26de3bbb9e86
-  React-cxxreact: 20b15040abce1acfaa4c62ccd3f0ccd4e6136429
+  React-cxxreact: 64afe89eac1728ad93ab135e5e8a74736d91d2ef
   React-debug: 443cf46ade52f3555dd1ec709718793490ac5edc
-  React-Fabric: eb5a0de8d30e0b385e8cf8a2502ee0b67e936409
-  React-FabricImage: 17d41c2a33d54b7d655f8fc86f8c74bbe97328df
+  React-Fabric: c6e0a99701512bc47359ac1a3a4b454c6dfcbc78
+  React-FabricImage: c37b11152143f07832ac4299aabc5b5d825f609f
   React-graphics: a77885a4f01ebea47f8ba1ed1e2cf23e454a4534
+  React-hermes: 5072a924e7591a4ba1aa6b50881ab1803fd32506
   React-ImageManager: 7b73cbdfc2a6d1364f666af450b464aa51c6440c
-  React-jsc: 2dc74cfe08edecefc87698033f84a37ea953c77b
   React-jserrorhandler: 33a1001cb7dac6986bafb0a2fab1cf039ccbebeb
-  React-jsi: a3b205488c98d37fa44d097497529044d4bfa742
-  React-jsiexecutor: f9a9d5d1d7cfc268dc5976fee1222f8fe55c79d2
+  React-jsi: 1044370679c08fa1f7649cb7927a5828dd01c2f7
+  React-jsiexecutor: 9b9c6178c1b2071e6eb7d14d65c6f94cfa8fddf3
   React-jsinspector: 9f6fb9ed9f03a0fb961ab8dc2e0e0ee0dc729e77
   React-logger: 42ab166ad561dcbc09452a93cc339359b5f6bc50
   React-Mapbuffer: 0e82a445929fa5f27e1d6f31e90c6a461d15cbef
@@ -1971,32 +1953,26 @@ SPEC CHECKSUMS:
   react-native-blob-util: f7234c91ad0e3faeee51b3edee80b61553f74993
   react-native-blur: 74ee853d7978e54ab21397d9b005ea59d3875008
   react-native-compressor: 3eb5bd940cc8730d6ade5268ca2bdc3f1fd48256
-  react-native-document-picker: 6b08d834d4e4252bb8aad13d852e27666294b5b9
   react-native-geolocation-service: 32b2c2a3b91e70ce2a8d0c684801aaeb0a07e0ec
   react-native-image-picker: 030a52ca31f78ab25d01cf2a2898edc82332433c
-  react-native-ionicons: fabd9b1a848e8618ef8d3ad121cb584cffb5dc6b
   react-native-keep-awake: 21ff40767cde4bd81021ffee12480aee4b5b91bb
   react-native-netinfo: 9f09b27271b5c2ea60c0c4fbe62fdf92d2116234
   react-native-network-info: 23b4f34419d7998727c9e50bf8dee3c1bd3f975a
-  react-native-orientation-locker: cc6f357b289a2e0dd2210fea0c52cb8e0727fdaa
   react-native-ota-hot-update: 73fda6554b9e8696d2080f4aec0fe801bc7c6b39
   react-native-otp-verify: 6d153f8a8e8392c6a51f9d94c090dc16d7c756b2
-  react-native-pager-view: 67bf5d81ff74b745c9c5791bfeba8dd730c47237
-  react-native-pdf: 6a51a22ccefb23eb93298771e4bf090913e86d70
-  react-native-ping: 589027e929c300b0b68cc5c34105f33610177055
   react-native-safe-area-context: b72c4611af2e86d80a59ac76279043d8f75f454c
   react-native-slider: e37e02c1d19d3d13aeaebf2351260a85c0dac170
   react-native-splash-screen: 95994222cc95c236bd3cdc59fe45ed5f27969594
   react-native-version-check: 842a3b0e7221798cbe8c6abaf24aab3ed0b485ce
   react-native-zeroconf: 7551cb121ac8299feb39d5e47f065c3bc4cf9985
   React-nativeconfig: a063483672b8add47a4875b0281e202908ff6747
-  React-NativeModulesApple: 493c72798c08f6b5bf0dcf8a7b2d3528965dc10a
+  React-NativeModulesApple: c68bb78c2de1522f8bc41a23e404d8d4cbd5de30
   React-perflogger: b61e5db8e5167f5e70366e820766c492847c082e
   React-RCTActionSheet: dcaecff7ffc1888972cd1c1935751ff3bce1e0c1
   React-RCTAnimation: e6bc533c73be6f3bc4e4400062d6f772f619318d
-  React-RCTAppDelegate: 47a0c146c546c3811173e32fb5ed10cbb963897f
-  React-RCTBlob: 7557de7b2a773a45a800b36ac52d6c6eab820cb3
-  React-RCTFabric: adb938715b52d400929731884a94409a1cc95f1b
+  React-RCTAppDelegate: 32e434bd1a84d7cb5c28253e9be7e9ba6ca14dde
+  React-RCTBlob: 3fda15e6efd16e901de5d3ec0bbfeab6f1d22d6d
+  React-RCTFabric: 62fa2323c3cdda0fe9cd512b648c15bb4dac0306
   React-RCTImage: 832fc9d01a04ee4da2de65143a3a3d678d001ab2
   React-RCTLinking: fce6cd7bf1da4eeb8baa9359ac8bc8537adf2e3b
   React-RCTNetwork: 91d32a48071255a12bbe8e46a1828947b709988c
@@ -2006,9 +1982,9 @@ SPEC CHECKSUMS:
   React-rendererdebug: 701241f3c869569a171dc7467e5af5de5e0f6c91
   React-rncore: 6680f0ebb941e256af7dc92c6a512356e77bfea7
   React-runtimeexecutor: 2ca6f02d3fd6eea5b9575eb30720cf12c5d89906
-  React-runtimescheduler: 26c394d5a9fb3d6caa8772a0f130e133b68800c0
+  React-runtimescheduler: 418d6ae0553a282774b8f72b8dce6ee9bd4eea3b
   React-utils: 93c6c62491c0c2f83646e660287b77fc210105ce
-  ReactCommon: ee00f9995c8f27b4f1ba5ac427b8ca4bf1bdb62e
+  ReactCommon: b2d9a4d3c5a82ac14a0054ccdba9e6858fef873b
   ReactNativeLocalization: 79b100588f6d7a68852b982ccbe57e329e8bb5a7
   RNCAsyncStorage: b6410dead2732b5c72a7fdb1ecb5651bbcf4674b
   RNCCheckbox: 450ce156f3e29e25efa0315c96cfbabe5a39ded1
@@ -2019,7 +1995,6 @@ SPEC CHECKSUMS:
   RNDateTimePicker: 818460dc31b0dc5ec58289003e27dd8d022fb79c
   RNDeviceInfo: 900bd20e1fd3bfd894e7384cc4a83880c0341bd3
   RNExitApp: 4432b9b7cc5ccec9f91c94e507849891282befd4
-  RNFastImage: 462a183c4b0b6b26fdfd639e1ed6ba37536c3b87
   RNFBAnalytics: 6a1f993e2f0551086e019f53f84109cde0c3ddb2
   RNFBApp: afe2fc92e6930b7534549958bf9c4b4dbf05f976
   RNFBCrashlytics: e93444585fe3b132b5d4a6a042d182a0b17a2c3a
@@ -2035,16 +2010,14 @@ SPEC CHECKSUMS:
   RNSiriShortcuts: 149966f5de0cac63bd9fd8c2d5c51235439d1760
   RNSmartConfig: 1eae09bb036b3ff344e786fdedad9b9f3d8c76bb
   RNSVG: f70944ff686a4fa2771cff9e81c9856a81738009
-  RNVectorIcons: 87d954b745b517a6676a853c0eb43679d96c74ef
+  RNVectorIcons: 58c1437bf9e3b57578b5fa04d713f8e7780403f2
   RNWifi: 6669d0fe0f82592d64383d0d4ac1ff888d15f8bc
-  SDWebImage: a7f831e1a65eb5e285e3fb046a23fcfbf08e696d
-  SDWebImageWebPCoder: 908b83b6adda48effe7667cd2b7f78c897e5111d
   SocketRocket: f32cd54efbe0f095c4d7594881e52619cfe80b17
   SSZipArchive: fe6a26b2a54d5a0890f2567b5cc6de5caa600aef
   TOCropViewController: 80b8985ad794298fb69d3341de183f33d1853654
   VisionCamera: 33c689eb7c30f85535d155dae3725101149c0d9f
   Yoga: 44003f970aa541b79dfdd59cf236fda41bd5890f
 
-PODFILE CHECKSUM: 0937d1ba37adf07cda45acee88daac585fdff960
+PODFILE CHECKSUM: bd9f3d7f7692dac4e1ef5729d6165c029601465c
 
 COCOAPODS: 1.16.2

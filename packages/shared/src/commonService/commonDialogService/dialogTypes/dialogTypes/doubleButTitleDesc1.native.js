@@ -1,7 +1,7 @@
 import { View, Text, TouchableOpacity } from "react-native";
 import React from "react";
 import TitleDescription from "../../dialogueBox_Wrapper/titleDescription";
-import { elementProps } from "@packages/shared";
+import { elementProps, FONT_FAMILY_BOLD } from "@packages/shared";
 
 const DoubleButTitleDesc1 = (props) => {
  return (
@@ -35,7 +35,7 @@ const DoubleButTitleDesc1 = (props) => {
       style={{
        textAlign: "center",
        color: "rgba(25, 161, 169, 1)",
-       fontFamily: "Urbanist-Bold",
+       fontFamily: FONT_FAMILY_BOLD,
        fontSize: 18,
        fontWeight: "normal",
       }}
@@ -56,7 +56,7 @@ const DoubleButTitleDesc1 = (props) => {
       style={{
        textAlign: "center",
        color: "rgba(25, 161, 169, 1)",
-       fontFamily: "Urbanist-Bold",
+       fontFamily: FONT_FAMILY_BOLD,
        fontSize: 18,
        fontWeight: "normal",
       }}
