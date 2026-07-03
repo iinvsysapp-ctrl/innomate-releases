@@ -35,8 +35,8 @@ const DimmerSlider = ({
 	showToolTip = true,
 	dimmerData,
 	primaryColor = "#C9A050",
+	disabled = false,
 }) => {
-	console.warn("dimmerData.........", JSON.stringify(dimmerData));
 	const FAN_STEPS = FAN_CONTROL_CONFIG.length;
 
 	const isThermostatStepped = conrtolType === THERMOSTAT;
@@ -57,7 +57,6 @@ const DimmerSlider = ({
 				HIGH: "High",
 				MEDIUM: "Medium",
 				LOW: "Low",
-				AUTO: "Auto",
 			};
 			// Fixed value for each state — this is what gets sent via
 			// onValueChange / onValueChangeComplete, regardless of the
@@ -69,17 +68,15 @@ const DimmerSlider = ({
 				HIGH: 3,
 				MEDIUM: 4,
 				LOW: 5,
-				AUTO: 6,
 			};
 			// Left-to-right display order in the UI (independent of VALUE_MAP).
 			const ORDER_MAP = {
 				OFF: 0,
 				ON: 1,
 				AUTO: 2,
-				AUTO: 3,
-				LOW: 4,
-				MEDIUM: 5,
-				HIGH: 6,
+				LOW: 3,
+				MEDIUM: 4,
+				HIGH: 5,
 			};
 			const sorted = [...dimmerData].sort((a, b) => (ORDER_MAP[a] ?? 99) - (ORDER_MAP[b] ?? 99));
 			return {
@@ -99,6 +96,7 @@ const DimmerSlider = ({
 
 	const [sliderValue, setSliderValue] = useState(initialValue);
 	const [tooltipVisible, setTooltipVisible] = useState(false);
+	const isInteractive = connectivity && !disabled;
 
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 
@@ -391,7 +389,7 @@ const DimmerSlider = ({
 	// ── Track tap ─────────────────────────────────────────────────────────────
 	const handleTrackTap = useCallback(
 		(event) => {
-			if (!connectivity) return;
+			if (!isInteractive) return;
 			const tapX = Math.max(0, Math.min(SLIDER_WIDTH, event.nativeEvent.locationX));
 			const { value, snapPx, index } = resolveValue(tapX, null);
 			setSliderValue(value);
@@ -407,18 +405,18 @@ const DimmerSlider = ({
 			hideTooltipAfterDelay();
 			snapTo(snapPx);
 		},
-		[connectivity, resolveValue, snapTo, showTooltipFn, hideTooltipAfterDelay],
+		[isInteractive, resolveValue, snapTo, showTooltipFn, hideTooltipAfterDelay],
 	);
 
 	// ── Pan responder ─────────────────────────────────────────────────────────
 	const panResponder = useMemo(
 		() =>
 			PanResponder.create({
-				onStartShouldSetPanResponder: () => connectivity,
-				onMoveShouldSetPanResponder: () => connectivity,
+				onStartShouldSetPanResponder: () => isInteractive,
+				onMoveShouldSetPanResponder: () => isInteractive,
 
 				onPanResponderGrant: () => {
-					if (!connectivity) return;
+					if (!isInteractive) return;
 
 					if (activeSpring.current) {
 						activeSpring.current.stop();
@@ -449,7 +447,7 @@ const DimmerSlider = ({
 				},
 
 				onPanResponderMove: (_, { dx }) => {
-					if (!connectivity) return;
+					if (!isInteractive) return;
 					const absPx = Math.max(0, Math.min(SLIDER_WIDTH, dragStartPosition.current + dx));
 					pan.setValue(absPx);
 					livePixel.current = absPx;
@@ -469,7 +467,7 @@ const DimmerSlider = ({
 				},
 
 				onPanResponderRelease: (_, { dx }) => {
-					if (!connectivity) return;
+					if (!isInteractive) return;
 					isDragging.current = false;
 					const absPx = Math.max(0, Math.min(SLIDER_WIDTH, dragStartPosition.current + dx));
 					const { value, snapPx, index } = resolveValueRef.current(absPx, null);
@@ -495,7 +493,7 @@ const DimmerSlider = ({
 				},
 
 				onPanResponderTerminate: (_, { dx }) => {
-					if (!connectivity) return;
+					if (!isInteractive) return;
 					isDragging.current = false;
 					const absPx = Math.max(0, Math.min(SLIDER_WIDTH, dragStartPosition.current + (dx ?? 0)));
 					const { value, snapPx, index } = resolveValueRef.current(absPx, null);
@@ -514,7 +512,7 @@ const DimmerSlider = ({
 					tooltipTimer.current = setTimeout(() => setTooltipVisible(false), 1500);
 				},
 			}),
-		[connectivity, snapTo, setTooltipTextImperative, setTickHighlightImperative, scheduleEmit],
+		[isInteractive, snapTo, setTooltipTextImperative, setTickHighlightImperative, scheduleEmit],
 	);
 
 	const tooltipText = labelForValue(sliderValue);
