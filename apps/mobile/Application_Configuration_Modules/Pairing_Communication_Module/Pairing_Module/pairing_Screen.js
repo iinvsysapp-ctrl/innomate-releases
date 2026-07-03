@@ -858,7 +858,6 @@ class AddNewDevice extends React.Component {
 										input2Plac: Globalstrings.enterPassword,
 										input2Value: this.state.Password,
 										Image: Platform.OS === "ios" ? this.renderImage() : null,
-										but1Text: "Cancel",
 										but2Text: "Submit",
 										checkBoxText: "Show Password",
 										icon: this.renderIcon(),

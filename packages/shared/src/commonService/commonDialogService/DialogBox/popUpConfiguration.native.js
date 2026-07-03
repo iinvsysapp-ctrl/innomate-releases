@@ -262,7 +262,7 @@ const GlobalCustomDialog = ({ dialogs = [], onHide }) => {
 							{/* Dialog box */}
 							<KeyboardAvoidingView
 								style={{ flex: 1, justifyContent: "center", alignItems: "center", width: "100%" }}
-								behavior={Platform.OS === "ios" ? "padding" : "height"}
+								behavior="padding"
 							>
 								<ScrollView
 									contentContainerStyle={{

@@ -244,6 +244,12 @@ const DeviceHierarchyScreen = (props) => {
 							...(ele?.fan_speed_sts !== undefined ? { fan_speed_sts: ele?.fan_speed_sts } : {}),
 							...(ele?.button_lock_sts !== undefined ? { lock_on: ele?.button_lock_sts } : {}),
 							...(ele?.setpoint_sts !== undefined ? { setpoint_sts: ele?.setpoint_sts } : {}),
+							...(ele?.low_temp_protect_sts !== undefined
+								? { low_temp_protect_sts: ele?.low_temp_protect_sts }
+								: {}),
+							...(ele?.low_temp_protect_setpoint_sts !== undefined
+								? { low_temp_protect_setpoint_sts: ele?.low_temp_protect_setpoint_sts }
+								: {}),
 							...(ele?.cooling_valve_sts !== undefined
 								? { cooling_valve_sts: ele?.cooling_valve_sts }
 								: {}),

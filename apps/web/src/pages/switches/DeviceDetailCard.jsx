@@ -76,18 +76,21 @@ const DeviceDetailCard = ({
 	const room_temp = useSelector(
 		(s) => s.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0,
 	);
+	const setPointStatus = switchSetting?.setpoint_sts ?? 0;
 
 	// mobile: useSetTemp = display_temp_sel_sts === undefined
-	const useSetTemp = selectedSwitch?.display_temp_sel_sts === undefined;
-	const setpoint = switchSetting?.setpoint_sts ?? selectedSwitch?.setpoint_sts ?? 24;
-	const thermoTemp = useSetTemp ? setpoint : room_temp;
+	const useSetTemp =
+		switchSetting?.display_temp_sel_sts === undefined ||
+		switchSetting?.display_temp_sel_sts == false ||
+		switchSetting?.display_temp_sel_sts == 0;
+	const thermoTemp = useSetTemp ? setPointStatus : room_temp;
 	const displayTemp = useSetTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
 
 	const thermoModes = switchSetting?.hvac_mode_sts;
 
 	const tempStatus = periodicStatus?.temperQueryStatus ? periodicStatus?.temp : null;
 
-	const tempAvailable = tempStatus !== null && tempStatus != 255;
+	const tempAvailable = connectivity && tempStatus !== null && tempStatus != 255;
 
 	const mobileCardOpacity = !isDesktop && !connectivity ? 0.3 : 1;
 	const desktopFieldOpacity = isDesktop && !connectivity ? 0.3 : 1;

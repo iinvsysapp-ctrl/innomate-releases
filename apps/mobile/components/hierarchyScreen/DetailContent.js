@@ -179,7 +179,7 @@ const DetailContent = ({
 	return (
 		<KeyboardAvoidingView
 			style={{ flex: 1 }}
-			behavior={Platform.OS === "ios" ? "padding" : "height"}
+			behavior={Platform.OS === "ios" ? "padding" : undefined}
 			keyboardVerticalOffset={Platform.OS === "ios" ? 20 : 0}
 		>
 			<View
@@ -405,8 +405,8 @@ const DetailContent = ({
 					<View style={styles.spacer} />
 
 					{/* Footer inside scroll */}
-					<View style={[styles.footer, { borderTopColor: theme.colors.divider1 }]}>
-						{!isLastLevel && (
+					{!isLastLevel && (
+						<View style={[styles.footer, { borderTopColor: theme.colors.divider1 }]}>
 							<TouchableOpacity
 								{...elementProps("DetailContent_Button5")}
 								onPress={() => openAddPopup?.(node?._id, nodeDepth)}
@@ -415,17 +415,8 @@ const DetailContent = ({
 								<PlusIcon />
 								<Text style={styles.addBtnText}>Add {childLabel}</Text>
 							</TouchableOpacity>
-						)}
-						<TouchableOpacity
-							{...elementProps("DetailContent_Close_Button")}
-							onPress={onClose}
-							style={[styles.cancelBtn, { borderColor: theme.colors.textSecondary }]}
-						>
-							<Text style={[styles.cancelBtnText, { color: theme.colors.textSecondary }]}>
-								Cancel
-							</Text>
-						</TouchableOpacity>
-					</View>
+						</View>
+					)}
 				</ScrollView>
 			</View>
 		</KeyboardAvoidingView>

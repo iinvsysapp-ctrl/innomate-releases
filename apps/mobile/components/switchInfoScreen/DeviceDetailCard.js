@@ -94,10 +94,12 @@ const getThermostatBadges = ({
 	lockOn,
 	lowTemp,
 	autoFan,
+	ecomode,
+	buttonLock,
 	theme,
 }) => {
 	const badges = [];
-	if (energySavingMode) {
+	if (energySavingMode || ecomode) {
 		badges.push({
 			key: "eco",
 			label: "ECO",
@@ -133,7 +135,7 @@ const getThermostatBadges = ({
 			Icon: ValveIcon,
 		});
 	}
-	if (lockOn) {
+	if (lockOn || buttonLock) {
 		badges.push({
 			key: "lock",
 			label: "LOCK",
@@ -251,17 +253,20 @@ const DeviceDetailCard = ({
 	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
 	const showMetrics = settingsDetails?.periodic_on_off;
 	// Thermostat-specific flags (read from settingsDetails or panelInfo as available)
-	const valveOpen = switchSetting?.valve_open;
-	const lowTemp = switchSetting?.low_temp_alert;
+	const valveOpen = switchSetting?.cooling_valve_sts;
+	const lowTemp = switchSetting?.low_temp_protect_sts;
 	const autoFan = switchSetting?.auto_fan;
-	const sleepMode = switchSetting?.sleep_mode;
+	const sleepMode = switchSetting?.sleep_mode_sts;
 	const lockOn = switchSetting?.lock_on;
+	const ecomode = switchSetting?.eco_mode_sts;
+	const buttonLock = switchSetting?.button_lock_sts;
 	const thermoModes = settingsDetails?.[relayId]?.hvac_mode_sts;
 
 	const useSetTemp =
-		selectedSwitch?.display_temp_sel_sts === undefined ||
-		selectedSwitch?.display_temp_sel_sts == false;
-	const setpoint = switchSetting?.setpoint_sts ?? selectedSwitch?.setpoint_sts;
+		switchSetting?.display_temp_sel_sts === undefined ||
+		switchSetting?.display_temp_sel_sts == false ||
+		switchSetting?.display_temp_sel_sts == 0;
+	const setpoint = switchSetting?.setpoint_sts ?? 0;
 
 	const thermoTemp = useSetTemp ? setpoint : room_temp;
 	const thermoFanStatus = Number(settingsDetails?.[relayId]?.fan_speed_sts ?? 0);
@@ -277,6 +282,8 @@ const DeviceDetailCard = ({
 		lockOn,
 		lowTemp,
 		autoFan,
+		ecomode,
+		buttonLock,
 		theme,
 	});
 
@@ -748,13 +755,7 @@ const DeviceDetailCard = ({
 							}
 							onValueChange={onSliderValueChange}
 							onValueChangeComplete={onSliderValueChangeComplete}
-							dimmerData={
-								selectedSwitch?.fan_speed_options
-									? selectedSwitch.fan_speed_options[0] === "OFF"
-										? selectedSwitch.fan_speed_options
-										: ["OFF", ...selectedSwitch.fan_speed_options]
-									: undefined
-							}
+							dimmerData={selectedSwitch?.fan_speed_options}
 						/>
 					</View>
 				)}
