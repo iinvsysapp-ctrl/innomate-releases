@@ -19,8 +19,8 @@ const SingleButton = ({ text, onClick, variant = "primary" }) => {
 		},
 		outline: {
 			background: "transparent",
-			color: theme.colors.textPrimary,
-			borderColor: theme.colors.border,
+			color: theme.colors.textSecondary,
+			borderColor: theme.colors.textSecondary,
 		},
 		brand: {
 			background: theme.colors.card1,

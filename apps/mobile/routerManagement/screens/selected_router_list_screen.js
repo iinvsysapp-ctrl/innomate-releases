@@ -295,9 +295,7 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 												input2Plac: "Enter Password",
 												input2Value: temp[0].password,
 												Image: Platform.OS === "ios" ? renderImage() : null,
-												but1Text: "Cancel",
 												but2Text: "Submit",
-												// checkBoxText: "Show Password",
 												icon: renderIcon(),
 												iconText:
 													"The innomate device only supports 2.4GHz routers. Ensure to connect to a 2.4GHz router",

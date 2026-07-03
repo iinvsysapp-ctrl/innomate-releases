@@ -121,7 +121,7 @@ const DoubleButInpTitleDesc = (props) => {
 						<SingleButton
 							text={props.but1Text}
 							onClick={props.cancel_dismissModal}
-							variant={props.variant === "danger" ? "outline" : "brand"}
+							variant="outline"
 						/>
 					</View>
 				) : null}

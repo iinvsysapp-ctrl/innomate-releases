@@ -79,7 +79,6 @@ const ProvideInternetPopUp = ({ data, title, onSubmit, onClose }) => {
 			alignItems: "center",
 			justifyContent: "center",
 			backgroundColor: theme.colors.primaryBrand,
-			marginBottom: 12,
 		},
 		submitText: {
 			fontWeight: "700",
@@ -92,12 +91,12 @@ const ProvideInternetPopUp = ({ data, title, onSubmit, onClose }) => {
 			alignItems: "center",
 			justifyContent: "center",
 			borderWidth: 1.5,
-			borderColor: theme.colors.primaryBrand,
+			borderColor: theme.colors.textSecondary,
 		},
 		cancelText: {
 			fontWeight: "700",
 			fontSize: rfFromPx(isTablet ? 16 : 14),
-			color: theme.colors.primaryBrand,
+			color: theme.colors.textSecondary,
 		},
 	});
 
@@ -164,10 +163,6 @@ const ProvideInternetPopUp = ({ data, title, onSubmit, onClose }) => {
 
 				<TouchableOpacity style={s.submitBtn} onPress={handleSubmit}>
 					<Text style={s.submitText}>{data?.but2Text || "Submit"}</Text>
-				</TouchableOpacity>
-
-				<TouchableOpacity style={s.cancelBtn} onPress={handleCancel}>
-					<Text style={s.cancelText}>{data?.but1Text || "Cancel"}</Text>
 				</TouchableOpacity>
 			</ScrollView>
 		</View>
