@@ -198,6 +198,11 @@ const SET_TEMP_RANGE = {
 	MAX: 60,
 };
 
+const LOW_TEMP_RANGE = {
+	MIN: 5,
+	MAX: 15,
+};
+
 export {
 	deviceConfigure,
 	API_URL,
@@ -210,4 +215,5 @@ export {
 	THERM_FEATURE_ID,
 	LOW_TEMP_MIN,
 	LOW_TEMP_MAX,
+	LOW_TEMP_RANGE,
 };

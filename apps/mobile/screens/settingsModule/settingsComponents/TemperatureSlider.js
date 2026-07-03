@@ -8,11 +8,15 @@ import Animated, {
 	withTiming,
 } from "react-native-reanimated";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../../config/theme";
-import { LOW_TEMP_MAX, LOW_TEMP_MIN } from "@packages/shared";
+import {
+	LOW_TEMP_MAX as DEFAULT_LOW_TEMP_MAX,
+	LOW_TEMP_MIN as DEFAULT_LOW_TEMP_MIN,
+} from "@packages/shared";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const SCREEN_WIDTH = Dimensions.get("window").width;
 
+// Default/fallback width, used only when no `width` prop is supplied.
 export const TEMP_SLIDER_WIDTH = SCREEN_WIDTH - 80;
 
 // ─── TemperatureSlider ────────────────────────────────────────────────────────
@@ -26,6 +30,9 @@ export const TEMP_SLIDER_WIDTH = SCREEN_WIDTH - 80;
  * @param {function} props.hpFromPx            - Responsive height helper.
  * @param {boolean}  [props.isTablet=false]    - Tablet layout flag.
  * @param {boolean}  [props.disabled=false]    - When true, dims the slider and disables interaction.
+ * @param {number}   [props.width]             - Track width in px. Falls back to TEMP_SLIDER_WIDTH
+ *                                                (screen-based) when not provided.
+ * @param {{MIN?: number, MAX?: number}} [props.range] - Overrides the default LOW_TEMP_MIN/MAX bounds.
  */
 const TemperatureSlider = ({
 	initialValue = 24,
@@ -35,26 +42,36 @@ const TemperatureSlider = ({
 	hpFromPx,
 	isTablet = false,
 	disabled = false,
+	width,
+	range,
 }) => {
-	// Thumb position in pixels, 0..TEMP_SLIDER_WIDTH. Lives entirely on the UI thread.
+	// Resolved bounds — prop wins, falls back to the shared defaults.
+	// Named distinctly from the imports so there's no self-reference/TDZ risk.
+	const minTemp = range?.MIN ?? DEFAULT_LOW_TEMP_MIN;
+	const maxTemp = range?.MAX ?? DEFAULT_LOW_TEMP_MAX;
+
+	// Resolved track width — prop wins, falls back to the screen-based default.
+	const trackWidth = width && width > 0 ? width : TEMP_SLIDER_WIDTH;
+
+	// Thumb position in pixels, 0..trackWidth. Lives entirely on the UI thread.
 	const position = useSharedValue(
-		((initialValue - LOW_TEMP_MIN) / (LOW_TEMP_MAX - LOW_TEMP_MIN)) * TEMP_SLIDER_WIDTH,
+		((initialValue - minTemp) / (maxTemp - minTemp)) * trackWidth,
 	);
 	const startX = useSharedValue(0);
 
 	const [currentTemp, setCurrentTemp] = useState(initialValue);
 	const lastEmittedTemp = useRef(initialValue);
 
-	// External value changes (e.g. the "Low Temperature" toggle being flipped,
-	// or initial load) animate the thumb smoothly and re-sync the JS-side label.
+	// External value changes (toggle flip, initial load) OR the track width /
+	// range changing both need to re-sync the thumb's pixel position —
+	// otherwise the thumb stays at a position computed against stale bounds.
 	useEffect(() => {
-		const pos =
-			((initialValue - LOW_TEMP_MIN) / (LOW_TEMP_MAX - LOW_TEMP_MIN)) * TEMP_SLIDER_WIDTH;
-		const clamped = Math.max(0, Math.min(TEMP_SLIDER_WIDTH, pos));
+		const pos = ((initialValue - minTemp) / (maxTemp - minTemp)) * trackWidth;
+		const clamped = Math.max(0, Math.min(trackWidth, pos));
 		position.value = withTiming(clamped, { duration: 150 });
 		setCurrentTemp(initialValue);
 		lastEmittedTemp.current = initialValue;
-	}, [initialValue]);
+	}, [initialValue, trackWidth, minTemp, maxTemp]);
 
 	// Runs on JS thread — called via runOnJS from the worklet below, throttled
 	// to only fire when the rounded temperature actually changes.
@@ -66,6 +83,9 @@ const TemperatureSlider = ({
 		}
 	};
 
+	// Recreated each render, so the worklet always closes over the current
+	// trackWidth/minTemp/maxTemp — no stale-bounds bug if the row resizes or
+	// a different range prop comes in.
 	const panGesture = Gesture.Pan()
 		.enabled(!disabled)
 		.minDistance(2) // keeps tap-vs-drag feeling natural while still claiming the touch early
@@ -77,18 +97,14 @@ const TemperatureSlider = ({
 		})
 		.onUpdate((e) => {
 			"worklet";
-			const pos = Math.max(0, Math.min(TEMP_SLIDER_WIDTH, startX.value + e.translationX));
+			const pos = Math.max(0, Math.min(trackWidth, startX.value + e.translationX));
 			position.value = pos; // UI-thread only, no bridge hop — this is what kills the jank
-			const temp = Math.round(
-				LOW_TEMP_MIN + (pos / TEMP_SLIDER_WIDTH) * (LOW_TEMP_MAX - LOW_TEMP_MIN),
-			);
+			const temp = Math.round(minTemp + (pos / trackWidth) * (maxTemp - minTemp));
 			runOnJS(commitTemp)(temp);
 		})
 		.onEnd(() => {
 			"worklet";
-			const temp = Math.round(
-				LOW_TEMP_MIN + (position.value / TEMP_SLIDER_WIDTH) * (LOW_TEMP_MAX - LOW_TEMP_MIN),
-			);
+			const temp = Math.round(minTemp + (position.value / trackWidth) * (maxTemp - minTemp));
 			runOnJS(commitTemp)(temp);
 		});
 
@@ -134,11 +150,11 @@ const TemperatureSlider = ({
 			</View>
 
 			{/* Track + Thumb */}
-			<View style={{ height: 30, justifyContent: "center" }}>
+			<View style={{ height: 30, justifyContent: "center", width: trackWidth }}>
 				{/* Background track */}
 				<View
 					style={{
-						width: TEMP_SLIDER_WIDTH,
+						width: trackWidth,
 						height: 6,
 						borderRadius: 3,
 						backgroundColor: "#E5E7EB",
@@ -202,7 +218,7 @@ const TemperatureSlider = ({
 						fontFamily: FONT_FAMILY_REGULAR,
 					}}
 				>
-					{LOW_TEMP_MIN}°C
+					{minTemp}°C
 				</Text>
 				<Text
 					style={{
@@ -211,7 +227,7 @@ const TemperatureSlider = ({
 						fontFamily: FONT_FAMILY_REGULAR,
 					}}
 				>
-					{LOW_TEMP_MAX}°C
+					{maxTemp}°C
 				</Text>
 			</View>
 		</View>

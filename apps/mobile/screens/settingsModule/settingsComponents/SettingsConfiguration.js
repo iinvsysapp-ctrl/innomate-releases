@@ -47,6 +47,7 @@ import {
 	isAnyScheduleEnabled,
 	disableAllSchedules,
 	DialogService,
+	LOW_TEMP_RANGE,
 } from "@packages/shared";
 import ToggleSwitch from "toggle-switch-react-native";
 import HeaderComponent from "../../../components/header_component";
@@ -2025,79 +2026,178 @@ const SettingConfiguration = () => {
 		/>
 	);
 
-	const renderLowTemperatureContent = () => (
-		<View
-			style={{
-				backgroundColor: cardBgColor,
-				borderRadius: BORDER_RADIUS.sm,
-				paddingVertical: hpFromPx(isTablet ? 22 : 20),
-				paddingHorizontal: wpFromPx(isTablet ? 28 : 20),
-				marginBottom: 20,
-			}}
-		>
-			{/* Title row */}
+	const renderLowTemperatureContent = () => {
+		const BUTTON_SIZE = wpFromPx(36);
+		const ROW_GAP = 12;
+		const [sliderRowWidth, setSliderRowWidth] = useState(0);
+
+		// Available width for the slider = full row width minus both buttons and gaps
+		const sliderWidth = sliderRowWidth
+			? sliderRowWidth - BUTTON_SIZE * 2 - ROW_GAP * 2
+			: undefined;
+
+		return (
 			<View
 				style={{
-					flexDirection: "row",
-					alignItems: "center",
-					justifyContent: "space-between",
-					marginBottom: hpFromPx(14),
+					backgroundColor: cardBgColor,
+					borderRadius: BORDER_RADIUS.sm,
+					paddingVertical: hpFromPx(isTablet ? 22 : 20),
+					paddingHorizontal: wpFromPx(isTablet ? 28 : 20),
+					marginBottom: 20,
 				}}
 			>
-				<View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
-					<WarningIcon size={20} color={theme.colors.darkBlueShade} />
-					<Text
+				{/* Title row */}
+				<View
+					style={{
+						flexDirection: "row",
+						alignItems: "center",
+						justifyContent: "space-between",
+						marginBottom: hpFromPx(14),
+					}}
+				>
+					<View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
+						<WarningIcon size={20} color={theme.colors.darkBlueShade} />
+						<Text
+							style={{
+								fontSize: rfFromPx(isTablet ? 20 : 15),
+								fontFamily: FONT_FAMILY_BOLD,
+								color: textColorValue,
+								marginLeft: 10,
+								flex: 1,
+							}}
+						>
+							Low Temperature Limit
+						</Text>
+					</View>
+					<ToggleSwitch
+						onColor={"#cbaf87"}
+						offColor={"#E6EBEC"}
+						thumbOnStyle={{ backgroundColor: "white" }}
+						thumbOffStyle={{ backgroundColor: "#cbaf87" }}
+						size="medium"
+						isOn={lowTempToggle}
+						onToggle={(val) => {
+							if (access == null || access == "1") setLowTempToggle(val);
+							else toastShow("You don't have permission to modify these settings.");
+						}}
+						{...elementProps("LowTemperature_Toggle")}
+					/>
+				</View>
+
+				{/* Description */}
+				<Text
+					style={{
+						fontSize: rfFromPx(isTablet ? 17 : 14),
+						fontFamily: FONT_FAMILY_REGULAR,
+						color: secondaryTextColor,
+						lineHeight: rfFromPx(isTablet ? 26 : 22),
+						marginBottom: hpFromPx(20),
+					}}
+				>
+					{lowTempToggle
+						? "Low Temperature protection is active. The system will trigger a heating response if the room temperature drops below the defined minimum threshold, preventing damage to equipment and ensuring occupant comfort in cold conditions."
+						: "When disabled, there is no minimum temperature limit in effect. Temperature may drop freely with no automatic heating trigger. Enable this feature to protect equipment, pipes, and occupants from dangerously low temperatures. Especially recommended in cold climates or unoccupied spaces."}
+				</Text>
+
+				{/* Decrement / slider / increment row */}
+				<View
+					onLayout={(e) => setSliderRowWidth(e.nativeEvent.layout.width)}
+					style={{
+						flexDirection: "row",
+						alignItems: "center",
+						gap: ROW_GAP,
+					}}
+				>
+					<TouchableOpacity
+						{...elementProps("LowTemperature_Decrease")}
+						activeOpacity={0.7}
+						disabled={!lowTempToggle || lowTempValue <= LOW_TEMP_RANGE.MIN}
+						onPress={() => setLowTempValue((prev) => Math.max(LOW_TEMP_RANGE.MIN, prev - 1))}
 						style={{
-							fontSize: rfFromPx(isTablet ? 20 : 15),
-							fontFamily: FONT_FAMILY_BOLD,
-							color: textColorValue,
-							marginLeft: 10,
-							flex: 1,
+							flexShrink: 0,
+							width: BUTTON_SIZE,
+							height: BUTTON_SIZE,
+							borderRadius: BUTTON_SIZE / 2,
+							alignItems: "center",
+							justifyContent: "center",
+							backgroundColor: theme.colors.card2,
+							opacity: !lowTempToggle || lowTempValue <= LOW_TEMP_RANGE.MIN ? 0.4 : 1,
 						}}
 					>
-						Low Temperature Limit
-					</Text>
-				</View>
-				<ToggleSwitch
-					onColor={"#cbaf87"}
-					offColor={"#E6EBEC"}
-					thumbOnStyle={{ backgroundColor: "white" }}
-					thumbOffStyle={{ backgroundColor: "#cbaf87" }}
-					size="medium"
-					isOn={lowTempToggle}
-					onToggle={(val) => {
-						if (access == null || access == "1") setLowTempToggle(val);
-						else toastShow("You don't have permission to modify these settings.");
-					}}
-				/>
-			</View>
-			{/* Description */}
-			<Text
-				style={{
-					fontSize: rfFromPx(isTablet ? 17 : 14),
-					fontFamily: FONT_FAMILY_REGULAR,
-					color: secondaryTextColor,
-					lineHeight: rfFromPx(isTablet ? 26 : 22),
-					marginBottom: hpFromPx(16),
-				}}
-			>
-				{lowTempToggle
-					? "Low Temperature protection is active. The system will trigger a heating response if the room temperature drops below the defined minimum threshold, preventing damage to equipment and ensuring occupant comfort in cold conditions."
-					: "When disabled, there is no minimum temperature limit in effect. Temperature may drop freely with no automatic heating trigger. Enable this feature to protect equipment, pipes, and occupants from dangerously low temperatures. Especially recommended in cold climates or unoccupied spaces."}
-			</Text>
+						<Text
+							style={{
+								fontSize: rfFromPx(20),
+								fontWeight: "700",
+								color: textColorValue,
+								lineHeight: rfFromPx(22),
+							}}
+						>
+							−
+						</Text>
+					</TouchableOpacity>
 
-			{/* ── TemperatureSlider (extracted component) ── */}
-			<TemperatureSlider
-				initialValue={lowTempValue}
-				onValueChange={setLowTempValue}
-				theme={theme}
-				rfFromPx={rfFromPx}
-				hpFromPx={hpFromPx}
-				isTablet={isTablet}
-				disabled={!lowTempToggle}
-			/>
-		</View>
-	);
+					{/* Only render once we know the width — avoids a frame where the
+				    slider mounts at its default fixed width and briefly overflows */}
+					{sliderWidth ? (
+						<TemperatureSlider
+							initialValue={lowTempValue}
+							onValueChange={setLowTempValue}
+							theme={theme}
+							rfFromPx={rfFromPx}
+							hpFromPx={hpFromPx}
+							isTablet={isTablet}
+							disabled={!lowTempToggle}
+							width={sliderWidth}
+							range={LOW_TEMP_RANGE}
+						/>
+					) : (
+						<View style={{ flex: 1, height: 40 }} />
+					)}
+
+					<TouchableOpacity
+						{...elementProps("LowTemperature_Increase")}
+						activeOpacity={0.7}
+						disabled={!lowTempToggle || lowTempValue >= LOW_TEMP_RANGE.MAX}
+						onPress={() => setLowTempValue((prev) => Math.min(LOW_TEMP_RANGE.MAX, prev + 1))}
+						style={{
+							flexShrink: 0,
+							width: BUTTON_SIZE,
+							height: BUTTON_SIZE,
+							borderRadius: BUTTON_SIZE / 2,
+							alignItems: "center",
+							justifyContent: "center",
+							backgroundColor: theme.colors.card2,
+							opacity: !lowTempToggle || lowTempValue >= LOW_TEMP_RANGE.MAX ? 0.4 : 1,
+						}}
+					>
+						<Text
+							style={{
+								fontSize: rfFromPx(20),
+								fontWeight: "700",
+								color: textColorValue,
+								lineHeight: rfFromPx(22),
+							}}
+						>
+							+
+						</Text>
+					</TouchableOpacity>
+				</View>
+
+				{/* Range hint */}
+				<Text
+					style={{
+						fontSize: rfFromPx(isTablet ? 13 : 11),
+						fontFamily: FONT_FAMILY_REGULAR,
+						color: secondaryTextColor,
+						marginTop: hpFromPx(8),
+						textAlign: "center",
+					}}
+				>
+					Range: {LOW_TEMP_RANGE.MIN}°C – {LOW_TEMP_RANGE.MAX}°C
+				</Text>
+			</View>
+		);
+	};
 
 	const renderEcoModeContent = () => (
 		<ToggleCard
@@ -2127,7 +2227,7 @@ const SettingConfiguration = () => {
 	const renderSleepModeContent = () => (
 		<ToggleCard
 			icon={<SleepIcon size={20} color={theme.colors.purple} />}
-			titleEnabled="Sleep Mode Enable"
+			titleEnabled="Sleep Mode Enabled"
 			titleDisabled="Sleep Mode Disabled"
 			isOn={sleepModeToggle}
 			onToggle={(val) => {
