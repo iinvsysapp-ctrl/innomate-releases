@@ -1,22 +1,74 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useEffect } from "react";
 import {
 	StyleSheet,
 	Modal,
 	TouchableWithoutFeedback,
 	Animated,
+	PanResponder,
 	Keyboard,
 	Platform,
 	Dimensions,
 } from "react-native";
+import { useTheme } from "@innomate/theme";
 
 const SCREEN_HEIGHT = Dimensions.get("window").height;
+const DISMISS_THRESHOLD = 120;
 
-const BottomPopup = ({ onClose, Component, notClose }) => {
+const BottomPopup = ({ onClose, Component }) => {
 	const translateY = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
 	const backdropOpacity = useRef(new Animated.Value(0)).current;
 	const keyboardOffset = useRef(new Animated.Value(0)).current;
+	const closeRef = useRef(null);
+	const { theme } = useTheme();
+
+	const handleClose = () => {
+		Keyboard.dismiss();
+		Animated.parallel([
+			Animated.timing(translateY, {
+				toValue: SCREEN_HEIGHT,
+				duration: 250,
+				useNativeDriver: true,
+			}),
+			Animated.timing(backdropOpacity, {
+				toValue: 0,
+				duration: 200,
+				useNativeDriver: true,
+			}),
+		]).start(() => onClose?.());
+	};
+	closeRef.current = handleClose;
+
+	// ── Pan responder for drag-to-dismiss (mirrors BottomSheet) ────────────────
+	const panResponderRef = useRef(null);
+	if (!panResponderRef.current) {
+		panResponderRef.current = PanResponder.create({
+			onStartShouldSetPanResponder: () => true,
+			onMoveShouldSetPanResponder: (_, { dy }) => dy > 5,
+			onPanResponderMove: (_, { dy }) => {
+				if (dy > 0) translateY.setValue(dy);
+			},
+			onPanResponderRelease: (_, { dy, vy }) => {
+				if (dy > DISMISS_THRESHOLD || vy > 0.5) {
+					closeRef.current();
+				} else {
+					Animated.spring(translateY, {
+						toValue: 0,
+						stiffness: 400,
+						damping: 30,
+						useNativeDriver: true,
+					}).start();
+				}
+			},
+		});
+	}
 
 	useEffect(() => {
+		// catch keyboard that's already open, or opens before listener attaches
+		const metrics = Keyboard.metrics?.();
+		if (metrics?.height) {
+			keyboardOffset.setValue(-metrics.height);
+		}
+
 		Animated.parallel([
 			Animated.spring(translateY, {
 				toValue: 0,
@@ -56,22 +108,6 @@ const BottomPopup = ({ onClose, Component, notClose }) => {
 		};
 	}, []);
 
-	const handleClose = () => {
-		if (notClose) return;
-		Keyboard.dismiss();
-		Animated.parallel([
-			Animated.timing(translateY, {
-				toValue: SCREEN_HEIGHT,
-				duration: 250,
-				useNativeDriver: true,
-			}),
-			Animated.timing(backdropOpacity, {
-				toValue: 0,
-				duration: 200,
-				useNativeDriver: true,
-			}),
-		]).start(() => onClose?.());
-	};
 	const styles = StyleSheet.create({
 		backdrop: {
 			position: "absolute",
@@ -80,16 +116,19 @@ const BottomPopup = ({ onClose, Component, notClose }) => {
 			right: 0,
 			bottom: 0,
 		},
-
 		popup: {
 			borderTopLeftRadius: 30,
 			borderTopRightRadius: 30,
+			backgroundColor: theme.colors.card1,
+			overflow: "hidden",
 			elevation: 10,
 			shadowColor: "#000",
 			shadowOffset: { width: 0, height: -2 },
 			shadowOpacity: 0.2,
 			shadowRadius: 6,
 		},
+		pillWrapper: { alignItems: "center", paddingTop: 12, paddingBottom: 8 },
+		pill: { width: 40, height: 4, borderRadius: 2, backgroundColor: theme.colors.divider1 },
 	});
 
 	return (
@@ -101,7 +140,7 @@ const BottomPopup = ({ onClose, Component, notClose }) => {
 			statusBarTranslucent
 		>
 			<Animated.View style={{ flex: 1, justifyContent: "flex-end" }}>
-				<TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+				<TouchableWithoutFeedback onPress={handleClose}>
 					<Animated.View style={[styles.backdrop, { opacity: backdropOpacity }]} />
 				</TouchableWithoutFeedback>
 
@@ -111,6 +150,10 @@ const BottomPopup = ({ onClose, Component, notClose }) => {
 						{ transform: [{ translateY: Animated.add(translateY, keyboardOffset) }] },
 					]}
 				>
+					<Animated.View {...panResponderRef.current.panHandlers} style={styles.pillWrapper}>
+						<Animated.View style={styles.pill} />
+					</Animated.View>
+
 					<Component />
 				</Animated.View>
 			</Animated.View>
