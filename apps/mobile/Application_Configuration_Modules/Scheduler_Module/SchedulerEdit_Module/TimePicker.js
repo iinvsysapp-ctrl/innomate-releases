@@ -1,6 +1,6 @@
 import { View, Text } from "react-native";
 import React from "react";
-import { height, PRIMARY } from "../../../config/theme";
+import { height, PRIMARY, FONT_FAMILY_SEMIBOLD } from "../../../config/theme";
 import { elementProps, saveConsole, generate_Hours, generate_Minutes } from "@packages/shared";
 import ScrollPicker from "react-native-wheel-scrollview-picker";
 
@@ -55,7 +55,7 @@ const TimePicker = (props) => {
 						color: "white",
 						fontSize: 13,
 						fontWeight: "bold",
-						fontFamily: "ApercuPro-Medium",
+						fontFamily: FONT_FAMILY_SEMIBOLD,
 					}}
 				>
 					{`${props.timerType}`}
@@ -77,7 +77,7 @@ const TimePicker = (props) => {
 						color: "white",
 						fontSize: 13,
 						fontWeight: "bold",
-						fontFamily: "ApercuPro-Medium",
+						fontFamily: FONT_FAMILY_SEMIBOLD,
 						display: "flex",
 						//  alignItems: "flex-start",
 						justifyContent: "flex-start",

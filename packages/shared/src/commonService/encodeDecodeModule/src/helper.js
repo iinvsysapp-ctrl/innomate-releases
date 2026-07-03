@@ -1,4 +1,4 @@
-import moment from "moment";
+import moment from "moment-timezone";
 import { getDeviceTimeZone } from "../../commonPojo";
 
 export const splitBit = async (a, b) => {
@@ -124,6 +124,7 @@ export const convertEpochTimeToEpochDays = (date) => {
 export const M2UTCZone = async (hh, mm, week, dateConvert, repeat = true) => {
 	try {
 		const ZONE = getDeviceTimeZone()?.timezone || "Asia/Kolkata";
+		console.error("M2UTCZone ZONE", ZONE);
 		const now = moment.tz(ZONE);
 
 		const targetMomentDay = week;

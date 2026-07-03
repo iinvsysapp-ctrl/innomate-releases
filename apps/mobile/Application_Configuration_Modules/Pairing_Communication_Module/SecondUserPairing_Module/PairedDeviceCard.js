@@ -1,17 +1,8 @@
 import React, { Component, useRef, useCallback } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import {
-  BUTTON_BACKGROUND_COLOR,
-  BUTTON_TEXT_COLOR,
-  COLOR_1,
-  COLOR_2,
-  COLORED_TEXT,
-  height,
-  PRIMARY,
-  width,
-} from "../../../config/theme";
+import { BUTTON_BACKGROUND_COLOR, BUTTON_TEXT_COLOR, COLOR_1, COLOR_2, COLORED_TEXT, height, PRIMARY, width, FONT_FAMILY_SEMIBOLD } from "../../../config/theme";
 import LottieView from "lottie-react-native";
-import { debounce } from "lodash";
+import debounce from "lodash/debounce";
 import LinearGradient from "react-native-linear-gradient";
 import withPreventDoubleClick from "../../screenComponents/withPreventDoubleClick";
 import Globalstrings from "../../Localisation/Localisation";
@@ -46,7 +37,7 @@ const PairedDeviceCard = (props) => {
         <Text
           style={{
             color: COLORED_TEXT,
-            fontFamily: "ApercuPro-Medium",
+            fontFamily: FONT_FAMILY_SEMIBOLD,
             alignSelf: "center",
             fontSize: 18,
             paddingTop: "1%",
@@ -63,7 +54,7 @@ const PairedDeviceCard = (props) => {
         <View>
           <Text
             style={{
-              fontFamily: "ApercuPro-Medium",
+              fontFamily: FONT_FAMILY_SEMIBOLD,
               fontSize: 15,
               color: COLORED_TEXT,
             }}
@@ -75,7 +66,7 @@ const PairedDeviceCard = (props) => {
         <View style={{ paddingLeft: 10 }}>
           <Text
             style={{
-              fontFamily: "ApercuPro-Medium",
+              fontFamily: FONT_FAMILY_SEMIBOLD,
               fontSize: 15,
               color: "white",
             }}
@@ -85,7 +76,7 @@ const PairedDeviceCard = (props) => {
           </Text>
           <Text
             style={{
-              fontFamily: "ApercuPro-Medium",
+              fontFamily: FONT_FAMILY_SEMIBOLD,
               fontSize: 15,
               color: "white",
             }}
@@ -95,7 +86,7 @@ const PairedDeviceCard = (props) => {
           </Text>
           <Text
             style={{
-              fontFamily: "ApercuPro-Medium",
+              fontFamily: FONT_FAMILY_SEMIBOLD,
               fontSize: 15,
               color: "white",
             }}
@@ -153,7 +144,7 @@ const PairedDeviceCard = (props) => {
           >
             <Text
               style={{
-                fontFamily: "ApercuPro-Medium",
+                fontFamily: FONT_FAMILY_SEMIBOLD,
                 fontSize: 15,
                 color: BUTTON_TEXT_COLOR,
               }}

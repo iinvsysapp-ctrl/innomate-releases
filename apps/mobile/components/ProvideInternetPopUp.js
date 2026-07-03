@@ -6,6 +6,7 @@ import { useTheme } from "@packages/shared/theme";
 import { useSelector } from "react-redux";
 import { useResponsive } from "../config/responsiveConvert";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../config/theme";
 
 const ProvideInternetPopUp = ({ data, title, onSubmit, onClose }) => {
 	const [pwd, setPwd] = useState(data?.input2Value ?? "");
@@ -36,14 +37,14 @@ const ProvideInternetPopUp = ({ data, title, onSubmit, onClose }) => {
 		title: {
 			color: theme.colors.textPrimary,
 			fontSize: rfFromPx(isTablet ? 22 : 19),
-			fontFamily: "OpenSans-Bold",
+			fontFamily: FONT_FAMILY_BOLD,
 			marginBottom: "4%",
 			textAlign: "center",
 		},
 		desc: {
 			fontSize: rfFromPx(isTablet ? 18 : 15),
 			color: theme.colors.textPrimary,
-			fontFamily: "ApercuPro-Regular",
+			fontFamily: FONT_FAMILY_REGULAR,
 			marginBottom: "4%",
 		},
 		inputWrapper: {

@@ -1,3 +1,4 @@
+import { FONT_FAMILY_SEMIBOLD } from "../theme";
 
 import React, { Component } from 'react';
 import {
@@ -118,7 +119,7 @@ export default class Toast extends Component {
                     pointerEvents="auto"
                 >
                     {/* <Animated.View  style={{ transform: [{ translateY: animation }], height: 40, flex:1, width: windowWidth/2,  position: 'absolute', zIndex: 1,  backgroundColor: this.state.toastColor, justifyContent:  'center', alignItems: 'center', top: 0, left: windowWidth/4, borderRadius: 40, right: 0, bottom: 0, alignSelf: 'center' }}>
-            <Text style={{ marginLeft: 10,  color: '#000',  fontSize:12, fontFamily: 'ApercuPro-Medium' }}>
+            <Text style={{ marginLeft: 10,  color: '#000',  fontSize:12, fontFamily: FONT_FAMILY_SEMIBOLD }}>
               { this.state.message }
             </Text>
           </Animated.View> */}
@@ -151,7 +152,7 @@ const styles = StyleSheet.create({
     },
     text: {
         color: '#000',
-        fontFamily: 'ApercuPro-Medium'
+        fontFamily: FONT_FAMILY_SEMIBOLD
 
     }
 });

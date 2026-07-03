@@ -1,6 +1,6 @@
 import { View, Text, Image, StyleSheet } from "react-native";
 import React from "react";
-import { elementProps } from "@packages/shared";
+import { elementProps, FONT_FAMILY_SEMIBOLD, FONT_FAMILY_REGULAR } from "@packages/shared";
 // import { Image } from "react-native-svg";
 
 const TitleImageDesc = (props) => {
@@ -30,13 +30,13 @@ const styles = StyleSheet.create({
     color: "black",
     fontSize: 19,
     fontWeight: "600",
-    fontFamily: "ApercuPro-Medium",
+    fontFamily: FONT_FAMILY_SEMIBOLD,
     marginBottom: "3%",
   },
   descriptionStyle: {
     fontSize: 16,
     color: "#555555",
-    fontFamily: "ApercuPro-Regular",
+    fontFamily: FONT_FAMILY_REGULAR,
     marginBottom: "5%",
   },
 });

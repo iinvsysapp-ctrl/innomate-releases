@@ -1,12 +1,11 @@
 import { StyleSheet, Text, View, TouchableOpacity, Image } from "react-native";
 import React from "react";
-import { FONT_FAMILY_BOLD } from "../../common_constants";
 import { useSelector } from "react-redux";
 import ButtonComponent from "../../../components/btn_Component";
 import AlertSvg from "../../commonAssets/svg/AlertSvg";
 import No_load_Image from "../../commonAssets/images/no_load_image.png";
 import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";
-import { elementProps } from "@packages/shared";
+import { elementProps, FONT_FAMILY_BOLD } from "@packages/shared";
 
 const No_Load_Component = ({ title, onClose }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
