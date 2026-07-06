@@ -709,7 +709,6 @@ const socketioListener = (socket) => {
 	});
 
 	socket.on("panel_info", async (data) => {
-		console.warn("frammmmmmmmmmmmmm",JSON.stringify(data))
 		let Jsondata = await decodePayload(data.payload, data.serial_no);
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});

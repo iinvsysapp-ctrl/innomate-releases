@@ -101,12 +101,12 @@ const Setting_Screen = ({ navigation }) => {
 			icon: <Router_SVG />,
 			showArrow: true,
 		},
-		{
-			key: "globalTimezone",
-			label: "Time Zone",
-			icon: <TimezoneIconSvg />,
-			showArrow: true,
-		},
+		// {
+		// 	key: "globalTimezone",
+		// 	label: "Time Zone",
+		// 	icon: <TimezoneIconSvg />,
+		// 	showArrow: true,
+		// },
 		{
 			key: "logout",
 			label: "Logout",
@@ -141,12 +141,12 @@ const Setting_Screen = ({ navigation }) => {
 			icon: <Router_SVG />,
 			showArrow: true,
 		},
-		{
-			key: "globalTimezone",
-			label: "Time Zone",
-			icon: <TimezoneIconSvg />,
-			showArrow: true,
-		},
+		// {
+		// 	key: "globalTimezone",
+		// 	label: "Time Zone",
+		// 	icon: <TimezoneIconSvg />,
+		// 	showArrow: true,
+		// },
 		{
 			key: "logout",
 			label: "Logout",
@@ -174,9 +174,11 @@ const Setting_Screen = ({ navigation }) => {
 	const navigateFun = (key) => {
 		if (key === "logout") {
 			setShowAlert(true);
-		} else if (key === "globalTimezone") {
-			navigation.navigate("GlobalTimezone");
-		} else if (key === "hierarchy") {
+		}
+		//  else if (key === "globalTimezone") {
+		// 	navigation.navigate("GlobalTimezone");
+		// }
+		else if (key === "hierarchy") {
 			navigation.navigate("hierarchy");
 		} else if (key === "sharelog") {
 			uploadFilesApi();
