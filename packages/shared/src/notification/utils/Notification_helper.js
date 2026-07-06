@@ -117,4 +117,16 @@ const getTimeDisplay = (messageTime, timezone = null) => {
 	return `${timeshown.date}/${timeshown.month}/${timeshown.year}, ${timeStr}`;
 };
 
-export { mergeGroupedNotifications, flattenSections, getTimeDisplay, getRegionDateTime };
+const OWNER_NOTIFY_TYPES = new Set([30, 31, 32, 40, 60, 61, 62, 63]);
+
+const tabForNotifyType = (type) =>
+	OWNER_NOTIFY_TYPES.has(Number(type)) ? "Users" : "Devices";
+
+export {
+	mergeGroupedNotifications,
+	flattenSections,
+	getTimeDisplay,
+	getRegionDateTime,
+	OWNER_NOTIFY_TYPES,
+	tabForNotifyType,
+};

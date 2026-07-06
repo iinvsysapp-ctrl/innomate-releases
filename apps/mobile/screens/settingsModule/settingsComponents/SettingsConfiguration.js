@@ -820,7 +820,7 @@ const SettingConfiguration = () => {
 						setorquery: 1,
 					};
 					const { frame } = await thermoStatSettings(frameData);
-					await sendMessage(frame, serial_no);
+					await sendMessage(frame, serial_no, undefined, undefined, undefined, 84);
 					dispatch(
 						addPendingSetting({
 							paramId: 11,
@@ -925,7 +925,7 @@ const SettingConfiguration = () => {
 				setorquery: 1,
 			};
 			const { frame } = await auto_OnOff_Temperature(frameData);
-			sendMessage(frame, serial_no);
+			sendMessage(frame, serial_no, undefined, undefined, undefined, 48);
 			toastShow(
 				autoTempToggle
 					? Globalstrings.autoOnTemperatureUpdateSuccessfully
@@ -987,7 +987,7 @@ const SettingConfiguration = () => {
 				high_tmp: final_update_Value?.high_tmp,
 			};
 			const { frame } = await Energy_Configuration_Feature(framePayload);
-			sendMessage(frame, serial_no);
+			sendMessage(frame, serial_no, undefined, undefined, undefined, 69);
 			toastShow(Globalstrings.Energysaving_toast);
 			navigation.goBack();
 
@@ -997,7 +997,7 @@ const SettingConfiguration = () => {
 				updateDeviceSettings({ serial_no, settings: { dev_led_quiet_mode: ledQuietMode } }),
 			);
 			var { frame, trancact, datas } = await let_quiet_mode({ dev_led_quiet_mode: ledQuietMode });
-			sendMessage(frame, serial_no, undefined, "", "", "led_quiet_mode");
+			sendMessage(frame, serial_no, undefined, "", "", 48, trancact, datas);
 			toastShow(
 				ledQuietMode
 					? "LED Quiet Mode enabled successfully!"
@@ -1019,7 +1019,7 @@ const SettingConfiguration = () => {
 					setorquery: 1,
 				};
 				const { frame } = await thermoStatSettings(frameData);
-				await sendMessage(frame, serial_no);
+				await sendMessage(frame, serial_no, undefined, undefined, undefined, 84);
 				dispatch(
 					addPendingSetting({
 						paramId: 9,
@@ -1047,7 +1047,7 @@ const SettingConfiguration = () => {
 					setorquery: 1,
 				};
 				const frame = await thermoStatSettings(frameData);
-				await sendMessage(frame, serial_no);
+				await sendMessage(frame, serial_no, undefined, undefined, undefined, 84);
 				dispatch(
 					addPendingSetting({
 						paramId: 4,
@@ -1075,7 +1075,7 @@ const SettingConfiguration = () => {
 					setorquery: 1,
 				};
 				const frame = await thermoStatSettings(frameData);
-				await sendMessage(frame, serial_no);
+				await sendMessage(frame, serial_no, undefined, undefined, undefined, 84);
 				dispatch(
 					addPendingSetting({
 						paramId: 2,
@@ -1107,7 +1107,7 @@ const SettingConfiguration = () => {
 					setorquery: 1,
 				};
 				const frame = await thermoStatSettings(frameData);
-				await sendMessage(frame, serial_no);
+				await sendMessage(frame, serial_no, undefined, undefined, undefined, 84);
 				dispatch(
 					addPendingSetting({
 						paramId: 7,
@@ -1133,7 +1133,7 @@ const SettingConfiguration = () => {
 					setorquery: 1,
 				};
 				const frame = await thermoStatSettings(frameData);
-				await sendMessage(frame, serial_no);
+				await sendMessage(frame, serial_no, undefined, undefined, undefined, 84);
 				dispatch(
 					addPendingSetting({
 						paramId: 5,
@@ -1158,7 +1158,7 @@ const SettingConfiguration = () => {
 					setorquery: 1,
 				};
 				const frame = await thermoStatSettings(frameData);
-				await sendMessage(frame, serial_no);
+				await sendMessage(frame, serial_no, undefined, undefined, undefined, 84);
 				dispatch(
 					addPendingSetting({
 						paramId: 6,

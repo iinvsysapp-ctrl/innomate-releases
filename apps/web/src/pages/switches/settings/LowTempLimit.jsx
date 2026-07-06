@@ -1,6 +1,14 @@
 import { useState, useRef, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { updateDeviceSettings, thermoStatSettings, addPendingSetting, clearPendingSettings, SETTINGS_KEY, saveConsole, elementProps } from "@packages/shared";
+import {
+	updateDeviceSettings,
+	thermoStatSettings,
+	addPendingSetting,
+	clearPendingSettings,
+	SETTINGS_KEY,
+	saveConsole,
+	elementProps,
+} from "@packages/shared";
 import { FONT } from "../../../config/fontConfig";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import Toggle from "../../../utils/Toggle";
@@ -137,7 +145,7 @@ export default function LowTemperature({ serial_no, colors, onBack }) {
 				paramId: 7,
 				setorquery: 1,
 			});
-			await sendSocketIOMessage(frame, serial_no);
+			await sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84, "", "");
 			dispatch(
 				addPendingSetting({ paramId: 7, key: SETTINGS_KEY.LOW_TEMP, value: temp, toggle: isOn }),
 			);
@@ -169,7 +177,12 @@ export default function LowTemperature({ serial_no, colors, onBack }) {
 				</div>
 			</div>
 
-			<button {...elementProps("LowTemperature_SaveButton")} onClick={handleSave} disabled={loading} style={saveBtn(colors, loading)}>
+			<button
+				{...elementProps("LowTemperature_SaveButton")}
+				onClick={handleSave}
+				disabled={loading}
+				style={saveBtn(colors, loading)}
+			>
 				{loading ? "Saving…" : "Save"}
 			</button>
 		</div>

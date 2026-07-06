@@ -26,7 +26,7 @@ export default function SleepMode({ serial_no, colors, onBack }) {
 				paramId: 6,
 				setorquery: 1,
 			});
-			await sendSocketIOMessage(frame, serial_no);
+			await sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84);
 			dispatch(addPendingSetting({ paramId: 6, key: SETTINGS_KEY.SLEEP_MODE, toggle: isOn }));
 		} catch (e) {
 			saveConsole("error", "SleepMode Setting Update", e);

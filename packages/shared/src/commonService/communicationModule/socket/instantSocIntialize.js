@@ -799,6 +799,7 @@ const socketioEmit_Events = async (data, id) => {
 				socketInformation.emit("room", data);
 				break;
 			case "8":
+				console.error("socketInformation emit message", JSON.stringify(data.msg_id));
 				socketInformation.emit("message", data);
 				break;
 			case "9":

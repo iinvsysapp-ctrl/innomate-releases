@@ -26,7 +26,7 @@ export default function CoolingValve({ serial_no, colors, onBack }) {
 				paramId: 4,
 				setorquery: 1,
 			});
-			await sendSocketIOMessage(frame, serial_no);
+			await sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84);
 			dispatch(addPendingSetting({ paramId: 4, key: SETTINGS_KEY.COOLING_VALVE, toggle: isOn }));
 		} catch (e) {
 			saveConsole("error", "CoolingValve Setting Update", e);

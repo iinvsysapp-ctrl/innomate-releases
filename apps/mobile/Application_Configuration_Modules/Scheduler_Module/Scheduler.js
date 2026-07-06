@@ -195,7 +195,7 @@ const Scheduler = ({ route, navigation }) => {
 							};
 
 							const { frame } = await auto_OnOff_Temperature(data);
-							sendMessage(frame, allDevices.serial_no);
+							sendMessage(frame, allDevices.serial_no, undefined, undefined, undefined, 48);
 
 							resolve(true);
 						} else {

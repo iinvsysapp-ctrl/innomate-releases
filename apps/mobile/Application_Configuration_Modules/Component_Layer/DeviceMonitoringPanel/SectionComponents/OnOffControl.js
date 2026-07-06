@@ -109,7 +109,7 @@ const OnOffControl = (props) => {
 					data.setorquery = 1;
 					var { frame, trancact } = await auto_OnOff_Temperature(data);
 
-					sendMessage(frame, props.associative_devices[props.selectedDevice].serial_no);
+					sendMessage(frame, props.associative_devices[props.selectedDevice].serial_no, undefined, undefined, undefined, 48);
 					turnOffDevice();
 				},
 			});

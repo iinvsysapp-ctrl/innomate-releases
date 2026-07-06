@@ -1,4 +1,4 @@
-import { setShareScreen, storage, store } from "@packages/shared";
+import { setShareScreen, storage, store, tabForNotifyType } from "@packages/shared";
 import { navigate } from "../components/navigationService";
 
 const shareRemoveViaNotify = async () => {
@@ -30,12 +30,8 @@ export const handleNotifyAction = async (remoteMessage) => {
 
 export const handleNotificationTap = async (remoteMessage) => {
 	if (!remoteMessage?.data) return;
-
-	const { content, notifyType, user, ...params } = remoteMessage.data;
-	if (
-		content == "Firmware update is available for your device." ||
-		notifyType == 10 ||
-		"Firmware Update Available"
-	)
-		navigate("Notification", { ...params, tab: "Devices" });
+	const { notifyType } = remoteMessage.data;
+	const tab = tabForNotifyType(notifyType);
+	console.error("handleNotificationTap tab", tab, JSON.stringify(remoteMessage.data));
+	navigate("Notification", { ...remoteMessage.data, tab });
 };

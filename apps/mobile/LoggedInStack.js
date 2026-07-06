@@ -379,6 +379,7 @@ export function LoggedInStack() {
 			<Stack.Screen name="TroubleShootFirmware" component={TroubleShootFirmware} />
 			<Stack.Screen name="filter" component={FilterScreen} />
 			<Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} />
+			<Stack.Screen name="GlobalTimezone" component={GlobalTimeZoneScreen} />
 
 			{/* <Stack.Screen name="Verification" component={Verification_Screen} /> */}
 

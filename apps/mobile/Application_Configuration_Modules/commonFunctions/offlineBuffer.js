@@ -1,6 +1,17 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
-import { getoffline_buffer, getoffline_buffer_api, getTransaction, setoffline_buffer, setoffline_buffer_api, getAllDeviceList, saveConsole, body, store } from "@packages/shared";
+import {
+	getoffline_buffer,
+	getoffline_buffer_api,
+	getTransaction,
+	setoffline_buffer,
+	setoffline_buffer_api,
+	getAllDeviceList,
+	saveConsole,
+	body,
+	store,
+	extractMsgIdFromFrame,
+} from "@packages/shared";
 import {
 	edit_admin,
 	addDevice,
@@ -134,7 +145,7 @@ export const device_buffer = async (serial_no) => {
 				var ack = getTransaction();
 				buffer[serial_no][0].ack = ack;
 				saveConsole("offline buffer send", frame, ack);
-				sendMessage(frame, serial_no);
+				sendMessage(frame, serial_no, undefined, undefined, undefined, 48, "", "");
 			} else {
 				saveConsole(
 					infoLog,

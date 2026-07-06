@@ -22,7 +22,7 @@ export default function EcoMode({ serial_no, colors, onBack }) {
 		dispatch(clearPendingSettings());
 		try {
 			const { frame } = await thermoStatSettings({ eco_mode: !!isOn, paramId: 5, setorquery: 1 });
-			await sendSocketIOMessage(frame, serial_no);
+			await sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84);
 			dispatch(addPendingSetting({ paramId: 5, key: SETTINGS_KEY.ECO_MODE, toggle: isOn }));
 		} catch (e) {
 			saveConsole("error", "EcoMode Setting Update", e);
