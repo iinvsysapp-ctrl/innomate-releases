@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { updateDeviceSettings, thermoStatSettings, addPendingSetting, clearPendingSettings, SETTINGS_KEY, saveConsole, elementProps } from "@packages/shared";
+import {
+	updateDeviceSettings,
+	thermoStatSettings,
+	addPendingSetting,
+	clearPendingSettings,
+	SETTINGS_KEY,
+	saveConsole,
+	elementProps,
+} from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import Toggle from "../../../utils/Toggle";
 import { FONT } from "../../../config/fontConfig";
@@ -21,8 +29,12 @@ export default function EcoMode({ serial_no, colors, onBack }) {
 		dispatch(updateDeviceSettings({ serial_no, settings: { eco_mode: isOn } }));
 		dispatch(clearPendingSettings());
 		try {
-			const { frame } = await thermoStatSettings({ eco_mode: !!isOn, paramId: 5, setorquery: 1 });
-			await sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84);
+			const { frame, trancact } = await thermoStatSettings({
+				eco_mode: !!isOn,
+				paramId: 5,
+				setorquery: 1,
+			});
+			await sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
 			dispatch(addPendingSetting({ paramId: 5, key: SETTINGS_KEY.ECO_MODE, toggle: isOn }));
 		} catch (e) {
 			saveConsole("error", "EcoMode Setting Update", e);
@@ -41,7 +53,12 @@ export default function EcoMode({ serial_no, colors, onBack }) {
 				<p style={desc(colors)}>{isOn ? DESCRIPTIONS.on : DESCRIPTIONS.off}</p>
 			</div>
 
-			<button {...elementProps("EcoMode_SaveButton")} onClick={handleSave} disabled={loading} style={saveBtn(colors, loading)}>
+			<button
+				{...elementProps("EcoMode_SaveButton")}
+				onClick={handleSave}
+				disabled={loading}
+				style={saveBtn(colors, loading)}
+			>
 				{loading ? "Saving…" : "Save"}
 			</button>
 		</div>

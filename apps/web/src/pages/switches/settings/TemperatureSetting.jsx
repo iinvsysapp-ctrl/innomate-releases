@@ -130,12 +130,12 @@ export default function TemperatureSetting({ serial_no, colors, onBack }) {
 		dispatch(updateDeviceSettings({ serial_no, settings: { room_temp_setpoint: temp } }));
 		dispatch(clearPendingSettings());
 		try {
-			const { frame } = await thermoStatSettings({
+			const { frame, trancact } = await thermoStatSettings({
 				room_temp_setpoint: temp,
 				paramId: 2,
 				setorquery: 1,
 			});
-			await sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84, "", "");
+			await sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
 			dispatch(addPendingSetting({ paramId: 2, key: SETTINGS_KEY.SET_TEMP, value: temp }));
 		} catch (e) {
 			saveConsole("error", "TemperatureSetting Update", e);

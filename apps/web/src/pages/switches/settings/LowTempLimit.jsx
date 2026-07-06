@@ -134,18 +134,18 @@ export default function LowTemperature({ serial_no, colors, onBack }) {
 		dispatch(
 			updateDeviceSettings({
 				serial_no,
-				settings: { low_temp_toggle: isOn, low_temp_value: temp },
+				settings: { low_temp_protect_sts: isOn, low_temp_protect_setpoint_sts: temp },
 			}),
 		);
 		dispatch(clearPendingSettings());
 		try {
-			const { frame } = await thermoStatSettings({
+			const { frame, trancact } = await thermoStatSettings({
 				low_temp_setpoint: temp,
 				low_temp_protect: !!isOn,
 				paramId: 7,
 				setorquery: 1,
 			});
-			await sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84, "", "");
+			await sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
 			dispatch(
 				addPendingSetting({ paramId: 7, key: SETTINGS_KEY.LOW_TEMP, value: temp, toggle: isOn }),
 			);

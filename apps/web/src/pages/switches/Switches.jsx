@@ -358,10 +358,10 @@ const Switches = () => {
 		// return () => {
 		// 	window.removeEventListener("popstate", handleBack);
 		// };
-		// return () => {
-		// 	clearRedux();
-		// 	socketioEmit_Events(switchDataRef.current?.serial_no, "9");
-		// };
+		return () => {
+			clearRedux();
+			socketioEmit_Events(switchDataRef.current?.serial_no, "9");
+		};
 	}, []);
 
 	useEffect(() => {
@@ -494,39 +494,41 @@ const Switches = () => {
 						style={{ minHeight: 320 }}
 					/>
 				) : (
-				<div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
-					{switches.map((switchItem, index) => (
-						<SwitchCard
-							key={switchItem._id || index}
-							switchItem={switchItem}
-							deviceItem={switchData}
-							theme={theme}
-						/>
-					))}
+					<div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
+						{switches.map((switchItem, index) => (
+							<SwitchCard
+								key={switchItem._id || index}
+								switchItem={switchItem}
+								deviceItem={switchData}
+								theme={theme}
+							/>
+						))}
 
-					{/* Empty state */}
-					{switches.length === 0 && (
-						<div className="col-span-full flex flex-col items-center justify-center py-20 gap-3">
-							<svg
-								width="48"
-								height="48"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="rgba(201,163,95,0.35)"
-								strokeWidth="1.5"
-								strokeLinecap="round"
-							>
-								<rect x="2" y="3" width="20" height="14" rx="2" />
-								<line x1="8" y1="21" x2="16" y2="21" />
-								<line x1="12" y1="17" x2="12" y2="21" />
-							</svg>
-							<p className="text-[15px] font-semibold text-[rgba(28,28,30,0.5)]">No switches found</p>
-							<p className="text-[13px] text-[rgba(107,107,107,0.6)]">
-								This device has no configured switches
-							</p>
-						</div>
-					)}
-				</div>
+						{/* Empty state */}
+						{switches.length === 0 && (
+							<div className="col-span-full flex flex-col items-center justify-center py-20 gap-3">
+								<svg
+									width="48"
+									height="48"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="rgba(201,163,95,0.35)"
+									strokeWidth="1.5"
+									strokeLinecap="round"
+								>
+									<rect x="2" y="3" width="20" height="14" rx="2" />
+									<line x1="8" y1="21" x2="16" y2="21" />
+									<line x1="12" y1="17" x2="12" y2="21" />
+								</svg>
+								<p className="text-[15px] font-semibold text-[rgba(28,28,30,0.5)]">
+									No switches found
+								</p>
+								<p className="text-[13px] text-[rgba(107,107,107,0.6)]">
+									This device has no configured switches
+								</p>
+							</div>
+						)}
+					</div>
 				)}
 			</div>
 		</div>

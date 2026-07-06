@@ -29,8 +29,12 @@ export default function AutoFan({ serial_no, colors, onBack }) {
 		dispatch(updateDeviceSettings({ serial_no, settings: { auto_fan: isOn } }));
 		dispatch(clearPendingSettings());
 		try {
-			const { frame } = await thermoStatSettings({ auto_fan: !!isOn, paramId: 9, setorquery: 1 });
-			await sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84, "", "");
+			const { frame, trancact } = await thermoStatSettings({
+				auto_fan: !!isOn,
+				paramId: 9,
+				setorquery: 1,
+			});
+			await sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
 			dispatch(addPendingSetting({ paramId: 9, key: SETTINGS_KEY.AUTO_FAN, toggle: isOn }));
 		} catch (e) {
 			saveConsole("error", "AutoFan Setting Update", e);
