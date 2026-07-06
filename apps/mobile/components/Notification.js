@@ -412,6 +412,7 @@ const Notification = ({ navigation, route }) => {
 	const { theme } = useTheme();
 
 	const initialTab = route?.params?.tab === "Devices" ? "Devices" : "Users";
+	console.error("Notification initialTab", initialTab, route?.params?.tab);
 
 	const isDark = app_theme?.mode === "dark";
 	const iconSize = wpFromPx(isTablet ? 40 : 32);
