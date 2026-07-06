@@ -1,7 +1,6 @@
 import { Clock, Lock, Pen } from "lucide-react";
 
 import {
-	AutoFanIcon,
 	EcoModeIcon,
 	LockIcon,
 	SleepIcon,
@@ -16,7 +15,6 @@ const MENU_ITEMS = {
 	switchLock: { key: "switchLock", icon: Lock, label: "Lock Mode" },
 	ecoMode: { key: "ecoMode", icon: EcoModeIcon, label: "Eco Mode" },
 	sleepMode: { key: "sleepMode", icon: SleepIcon, label: "Sleep Mode" },
-	autoFan: { key: "autoFan", icon: AutoFanIcon, label: "Auto Fan" },
 	display_temp: { key: "displayTemp", icon: TemperatureIcon, label: "Display Temperature" },
 	button_lock: { key: "buttonLock", icon: LockIcon, label: "Button Lock" },
 	coolingValve: {
@@ -58,7 +56,6 @@ const deviceConfigure = {
 			MENU_ITEMS.edit,
 			MENU_ITEMS.ecoMode,
 			MENU_ITEMS.sleepMode,
-			MENU_ITEMS.autoFan,
 			MENU_ITEMS.coolingValve,
 			MENU_ITEMS.lowTempSetting,
 			MENU_ITEMS.display_temp,
@@ -98,7 +95,7 @@ const THERMO_MODE_KEY = {
 const SETTINGS_KEY = {
 	AUTO_FAN: "auto_fan_sts",
 	HVAC_MODE: "hvac_mode_sts",
-	FAN_SPEED: "fan_speed_sts",
+	FAN_SPEED: "fan_post_run_sts",
 	SET_TEMP: "setpoint_sts",
 	ECO_MODE: "eco_mode_sts",
 	SLEEP_MODE: "sleep_mode_sts",
@@ -137,9 +134,9 @@ const CONSUMED_IDS = new Set([
 	3, // heat_mode      -> hvac_mode_options
 	4, // cool_mode      -> hvac_mode_options
 	5, // auto_mode      -> hvac_mode_options
-	6, // fan_speed_control -> fan_speed_sts
+	6, // fan_speed_control -> fan_post_run_sts
 	11, // humidity_sensor   -> metrics
-	16, // fan_mode_control  -> fan_speed_sts
+	16, // fan_mode_control  -> fan_post_run_sts
 	17, // coil_temp_sensor  -> metrics
 ]);
 
@@ -161,7 +158,7 @@ function buildThermPayload(serial_no, switch_id, thermFeature = []) {
 	if (has(5)) hvac_mode_options.push("AUTO"); // auto_mode
 	// no feature id maps to VENT in THERM_FEATURE_ID; add one if/when it exists
 
-	// ---- fan_speed_sts ----
+	// ---- fan_post_run_sts ----
 	const hasSpeedControl = has(6); // fan_speed_control -> LOW/MEDIUM/HIGH/AUTO
 	const hasModeControl = has(16); // fan_mode_control  -> ON/OFF/AUTO
 

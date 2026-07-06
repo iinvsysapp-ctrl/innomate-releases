@@ -1974,33 +1974,6 @@ const SettingConfiguration = () => {
 		</View>
 	);
 
-	// ─── Thermostat render helpers ─────────────────────────────────────────────
-
-	const renderAutoFanContent = () => (
-		<ToggleCard
-			icon={<AutoFanIcon size={20} color={"#C9A876"} />}
-			titleEnabled="Auto Fan Enabled"
-			titleDisabled="Auto Fan Disabled"
-			isOn={autoFanToggle}
-			onToggle={(val) => {
-				if (access == null || access == "1") setAutoFanToggle(val);
-				else toastShow("You don't have permission to modify these settings.");
-			}}
-			description={
-				autoFanToggle
-					? "Auto Fan is currently active. The fan speed adjusts automatically based on the room temperature and thermostat mode. Manual fan speed control is disabled while this feature is enabled. For best results, ensure the temperature setpoint is configured correctly."
-					: "When enabled, the thermostat will automatically regulate fan speed based on real-time temperature readings. Manual fan control will be overridden. This helps maintain consistent comfort levels without requiring manual adjustments throughout the day."
-			}
-			cardBg={cardBgColor}
-			textColor={textColorValue}
-			secondaryTextColor={secondaryTextColor}
-			rfFromPx={rfFromPx}
-			hpFromPx={hpFromPx}
-			wpFromPx={wpFromPx}
-			isTablet={isTablet}
-		/>
-	);
-
 	const renderCoolingValveContent = () => (
 		<ToggleCard
 			icon={<ValveIcon size={25} color={theme.colors.darkBlue} />}
@@ -2293,8 +2266,7 @@ const SettingConfiguration = () => {
 				return "Energy Saving";
 			case "LEDQuietMode":
 				return "LED Quiet Mode";
-			case "AutoFan":
-				return "Auto Fan";
+
 			case "CoolingValve":
 				return "Cooling Valve";
 			case "TemperatureSetting":

@@ -6,7 +6,7 @@ function Switchmenu({ deviceName, onSelect, onClose }) {
 
 	return (
 		<div
-          {...elementProps("Switchmenu_Container")}
+			{...elementProps("Switchmenu_Container")}
 			className="fixed inset-0 z-50 bg-black/20 flex justify-end items-start "
 			onClick={onClose}
 		>

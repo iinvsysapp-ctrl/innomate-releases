@@ -26,7 +26,6 @@ import {
 	setAllDevicesList,
 	setDeviceTimeZone,
 	setONPanel,
-	setPanelInfo,
 	setSwitchesDetails_Temp,
 	settingsUpdateFromDevice,
 	socketio_allowToListenFunc,

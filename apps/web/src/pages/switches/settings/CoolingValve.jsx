@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
 	updateDeviceSettings,
@@ -8,6 +8,7 @@ import {
 	SETTINGS_KEY,
 	saveConsole,
 	elementProps,
+	setSettingsInfo,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import Toggle from "../../../utils/Toggle";
@@ -18,24 +19,40 @@ const DESCRIPTIONS = {
 	off: "When enabled, the cooling valve will open to allow refrigerant flow through the system coil. The thermostat will control valve operation based on the current temperature setpoint and mode. Ensure the cooling system is properly charged before enabling this feature.",
 };
 
-export default function CoolingValve({ serial_no, colors, onBack }) {
+export default function CoolingValve({ serial_no, device_Id, switchData, colors, onBack }) {
 	const dispatch = useDispatch();
-	const settingsDetails = useSelector((s) => s.settings_state?.settings_data?.[serial_no]);
-	const [isOn, setIsOn] = useState(!!settingsDetails?.cooling_valve_enable);
+	const cooling_valve = useSelector(
+		(s) => s.settings_state?.settings_data?.[serial_no]?.[switchData]?.cooling_valve_sts,
+	);
+	const [isOn, setIsOn] = useState(!!cooling_valve);
 	const [loading, setLoading] = useState(false);
+
+	useEffect(() => {
+		setIsOn(!!cooling_valve);
+	}, [cooling_valve]);
 
 	const handleSave = async () => {
 		setLoading(true);
-		dispatch(updateDeviceSettings({ serial_no, settings: { cooling_valve: isOn } }));
-		dispatch(clearPendingSettings());
+		dispatch(
+			updateDeviceSettings({
+				serial_no,
+				relayId: switchData,
+				settings: { cooling_valve_sts: isOn },
+			}),
+		);
 		try {
-			const { frame } = await thermoStatSettings({
+			const { frame, trancact } = await thermoStatSettings({
 				cooling_valve: !!isOn,
 				paramId: 4,
 				setorquery: 1,
 			});
+			setSettingsInfo({
+				deviceId: device_Id,
+				paramId: 4,
+				key: SETTINGS_KEY.COOLING_VALVE,
+				toggle: coolingValveToggle,
+			});
 			await sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
-			dispatch(addPendingSetting({ paramId: 4, key: SETTINGS_KEY.COOLING_VALVE, toggle: isOn }));
 		} catch (e) {
 			saveConsole("error", "CoolingValve Setting Update", e);
 		}

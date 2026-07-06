@@ -269,7 +269,7 @@ const DeviceDetailCard = ({
 	const setpoint = switchSetting?.setpoint_sts ?? 0;
 
 	const thermoTemp = useSetTemp ? setpoint : room_temp;
-	const thermoFanStatus = Number(settingsDetails?.[relayId]?.fan_speed_sts ?? 0);
+	const thermoFanStatus = Number(settingsDetails?.[relayId]?.fan_post_run_sts ?? 0);
 
 	const displayTemp = useSetTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
 	const showOnOff = productId == "9" ? selectedSwitch?.onOff : true;

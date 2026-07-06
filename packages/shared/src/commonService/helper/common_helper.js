@@ -375,9 +375,9 @@ const PanelInfoUpdate = async (panelDetails) => {
 				(a, b) => a - b,
 			);
 			if (associative_devices[index]?.product_id == "9") {
-				// if (!associative_devices[index]?.switches[0]?.therm_feature_registered) {
-				addThermoFeature(panelDetails?.serialNo, 1, panelDetails?.therm_feature);
-				// }
+				if (!associative_devices[index]?.switches[0]?.therm_feature_registered) {
+					addThermoFeature(panelDetails?.serialNo, 1, panelDetails?.therm_feature);
+				}
 			}
 			if (sourceLength?.length > 0) {
 				if (sourceLength?.length != switchesState?.switches?.length) {
@@ -918,7 +918,7 @@ const Device_power_on1 = async (data) => {
 
 const PARAM_ID_MAP = {
 	hvac_mode_sts: 0,
-	fan_speed_sts: 1,
+	fan_post_run_sts: 1,
 	setpoint_sts: 2,
 	low_temp_protect_setpoint_sts: 3,
 	cooling_valve_sts: 4,
@@ -987,7 +987,6 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 					if (
 						settingsInfo.paramId == 5 ||
 						settingsInfo.paramId == 6 ||
-						settingsInfo.paramId == 9 ||
 						settingsInfo.paramId == 8 ||
 						settingsInfo.paramId == 4 ||
 						settingsInfo.paramId == 7
@@ -1000,8 +999,6 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 						toastShow("Temperature updated successfully", "success");
 					} else if (settingsInfo.paramId == 5) {
 						toastShow("Eco Mode updated successfully", "success");
-					} else if (settingsInfo.paramId == 9) {
-						toastShow("Auto Fan feature updated successfully", "success");
 					} else if (settingsInfo.paramId == 8) {
 						toastShow("Updated Succesfully", "success");
 					} else if (settingsInfo.paramId == 4) {
@@ -1043,7 +1040,7 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 
 			const normalMappings = {
 				hvac_mode_sts: "hvac_mode_sts",
-				fan_speed_sts: "fan_speed_sts",
+				fan_post_run_sts: "fan_post_run_sts",
 				button_lock_sts: "button_lock_sts",
 				setpoint_sts: "setpoint_sts",
 				cooling_valve_sts: "cooling_valve_sts",
@@ -1120,7 +1117,6 @@ const settingsUpdateFromDevice = (deviceData, dispatch) => {
 							lock_on: false,
 							...(ele?.is_dimmer_supported ? { current_level: ele?.current_level } : {}),
 							...(ele?.hvac_mode_sts !== undefined ? { hvac_mode_sts: ele?.hvac_mode_sts } : {}),
-							...(ele?.fan_speed_sts !== undefined ? { fan_speed_sts: ele?.fan_speed_sts } : {}),
 							...(ele?.button_lock_sts !== undefined ? { lock_on: ele?.button_lock_sts } : {}),
 							...(ele?.setpoint_sts !== undefined ? { setpoint_sts: ele?.setpoint_sts } : {}),
 							...(ele?.cooling_valve_sts !== undefined

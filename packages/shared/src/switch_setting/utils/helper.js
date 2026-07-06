@@ -76,10 +76,6 @@ const DESCRIPTION_MAP = {
 	// "LED Quiet Mode": "Turn off panel LEDs to avoid light disturbance in dark environments.",
 	// "Energy Saving": "Reduce energy consumption using intelligent scheduling and mode control.",
 
-	"Auto Fan": {
-		title: "Automatically regulate fan speed based on real-time temperature readings.",
-		Icon: AutoFanIcon,
-	},
 	"Cooling Valve": {
 		title: "Control the cooling valve to manage refrigerant flow and room cooling.",
 		Icon: ValveIcon,
@@ -88,7 +84,7 @@ const DESCRIPTION_MAP = {
 		title: "Set the target temperature setpoint for the thermostat.",
 		Icon: TemperatureIcon,
 	},
-	"Low Temperature": {
+	"Low Temperature Setting": {
 		title: "Define a minimum temperature threshold to protect from cold damage.",
 		Icon: WarningIcon,
 	},

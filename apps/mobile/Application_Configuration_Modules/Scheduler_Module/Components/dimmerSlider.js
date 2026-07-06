@@ -37,9 +37,6 @@ const DimmerSlider = ({
 	primaryColor = "#C9A050",
 	disabled = false,
 }) => {
-	console.warn("dimmerData.........", JSON.stringify(dimmerData));
-	const FAN_STEPS = FAN_CONTROL_CONFIG.length;
-
 	const isThermostatStepped = conrtolType === THERMOSTAT;
 	const isFanControl = conrtolType === FAN_CONTROL;
 	const isLightDimmer = conrtolType === LIGHT_DIMMER;

@@ -109,7 +109,6 @@ import ScreenHeader from "../../components/common/ScreenHeader";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import SwitchInfoSkeleton from "../../components/skeleton/switchInfoModule/SwitchInfoSkeleton";
 import ThermostatModes from "./ThermostatModes";
-import AutoFan from "./settings/AutoFan";
 import CoolingValve from "./settings/CoolingValve";
 import TemperatureSetting from "./settings/TemperatureSetting";
 import LowTemperature from "./settings/LowTempLimit";
@@ -119,6 +118,7 @@ import MotionSensorCard from "../../components/switchInfo/motionSensorCard";
 import MultiSensorCard from "../../components/switchInfo/multiSensorCard";
 import SetTemperatureModal from "../../components/switchInfo/SetTemperatureModal";
 import FloatInfoComp from "../../components/switchInfo/FloatInfoComp";
+import DisplayTemp from "./settings/DisplayTemp";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -153,13 +153,11 @@ const SETTINGS_SCREEN_MAP = {
 	"Sim Management": SimManagement,
 	"Temperature Settings": TemperatureSettings,
 	"Energy Monitoring": EnergyMonitoring,
-	"Auto Fan": AutoFan,
 	"Cooling Valve": CoolingValve,
-	"Temperature Setting": TemperatureSetting,
-	"Low Temperature": LowTemperature,
+	"Low Temperature Setting": LowTemperature,
 	"Eco Mode": EcoMode,
 	"Sleep Mode": SleepMode,
-	"Sleep Mode": SleepMode,
+	"Display Temperature": DisplayTemp,
 };
 
 function getSwitchVariant(sw) {
@@ -172,16 +170,30 @@ function getSwitchVariant(sw) {
 const SidebarHeader = ({ title, theme, onBack, backIcon: BackIcon }) => {
 	const headerTitle = title === "Edit" ? "Edit Switch" : title;
 	const Icon = DESCRIPTION_MAP[title]?.Icon;
+	let IconColor = null;
+	if (title == "Low Temperature Setting") {
+		IconColor = theme.colors.darkBlueShade;
+	} else if (title == "Sleep Mode") {
+		IconColor = theme.colors.purple;
+	} else if (title == "Cooling Valve") {
+		IconColor = theme.colors.darkBlue;
+	} else if (title == "Eco Mode") {
+		IconColor = theme.colors.green;
+	} else if (title == "Eco Mode") {
+		IconColor = theme.colors.green;
+	} else {
+		IconColor = theme.colors.primaryBrand;
+	}
 	return (
 		<div
 			style={{ borderBottomWidth: 0.5, borderColor: theme.colors.divider1 }}
 			className="flex items-start justify-between mb-1 border-b py-4"
 		>
-			<div className="flex flex-row gap-1.5 items-start">
-				{Icon && <Icon />}
+			<div className="flex flex-row gap-1.5 items-start justify-center">
+				{Icon && <Icon height={22} width={22} size={22} color={IconColor} />}
 				<div className="p-0 m-0">
 					<h1
-						className="font-bold m-0 leading-none"
+						className="font-bold m-0 mb-2 leading-none"
 						style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
 					>
 						{headerTitle}
@@ -190,7 +202,7 @@ const SidebarHeader = ({ title, theme, onBack, backIcon: BackIcon }) => {
 						style={{ color: theme.colors.textSecondary }}
 						className="text-sm text-muted-foreground"
 					>
-						{DESCRIPTION_MAP[title]?.title || "Manage your switch settings."}
+						{DESCRIPTION_MAP[title]?.title || "Manage your switch settings"}
 					</p>
 				</div>
 				<div className=""></div>
@@ -246,11 +258,15 @@ export default function SwitchInfoScreen() {
 	// ── Local state ───────────────────────────────────────────────────────────
 	const [selectedSwitch, setSelectedSwitch] = useState(null);
 	const [deviceData, setDeviceData] = useState();
+	const productId = deviceData?.product_id;
 
 	const [pageLoading, setPageLoading] = useState(true);
 	const [localLevel, setLocalLevel] = useState(
-		switchSetting?.current_level ?? DEFAULT_LIGHT_DIMMER,
+		productId == "9"
+			? (switchSetting?.fan_post_run_sts ?? 0)
+			: (switchSetting?.current_level ?? DEFAULT_LIGHT_DIMMER),
 	);
+	const device_Id = deviceItem?.device_id || deviceInstallation?.device_id || 0;
 	const [appLockOn, setAppLockOn] = useState(false);
 	const [energyConsumed, setEnergyConsumed] = useState("");
 	const [isProcessing, setIsProcessing] = useState(true);
@@ -283,7 +299,6 @@ export default function SwitchInfoScreen() {
 	const pendingSettings = useSelector((state) => state.ui_state.pendingSetting);
 
 	const isThermostat = deviceData?.product_id == "9" || deviceItem?.product_id == "9";
-	const productId = deviceData?.product_id;
 	const refreshTimerRef = useRef(null);
 	const max_alaram =
 		deviceData?.max_alaram_supported > 0 ? deviceData.max_alaram_supported : 16;
@@ -320,7 +335,8 @@ export default function SwitchInfoScreen() {
 
 	// ── Sync localLevel from redux ────────────────────────────────────────────
 	useEffect(() => {
-		const newValue = switchSetting?.current_level;
+		const newValue =
+			productId == "9" ? (switchSetting?.fan_post_run_sts ?? 0) : selectedSwitch?.current_level;
 		setLocalLevel((prev) => (prev !== newValue ? newValue : prev));
 	}, [settingsDetails, switch_id]);
 
@@ -388,6 +404,27 @@ export default function SwitchInfoScreen() {
 								set_timer: ele?.set_timer ?? false,
 								lock_on: false,
 								...(ele?.is_dimmer_supported ? { current_level: ele?.current_level } : {}),
+								...(ele?.hvac_mode_sts !== undefined ? { hvac_mode_sts: ele?.hvac_mode_sts } : {}),
+								...(ele?.button_lock_sts !== undefined ? { lock_on: ele?.button_lock_sts } : {}),
+								...(ele?.setpoint_sts !== undefined ? { setpoint_sts: ele?.setpoint_sts } : {}),
+								...(ele?.low_temp_protect_sts !== undefined
+									? { low_temp_protect_sts: ele?.low_temp_protect_sts }
+									: {}),
+								...(ele?.low_temp_protect_setpoint_sts !== undefined
+									? { low_temp_protect_setpoint_sts: ele?.low_temp_protect_setpoint_sts }
+									: {}),
+								...(ele?.cooling_valve_sts !== undefined
+									? { cooling_valve_sts: ele?.cooling_valve_sts }
+									: {}),
+								...(ele?.eco_mode_sts !== undefined ? { eco_mode_sts: ele?.eco_mode_sts } : {}),
+								...(ele?.sleep_mode_sts !== undefined ? { sleep_mode_sts: ele?.sleep_mode_sts } : {}),
+								...(ele?.fan_post_run_sts !== undefined
+									? { fan_post_run_sts: ele?.fan_post_run_sts }
+									: {}),
+								...(ele?.auto_fan_sts !== undefined ? { auto_fan_sts: ele?.auto_fan_sts } : {}),
+								...(ele?.display_temp_sel_sts !== undefined
+									? { display_temp_sel_sts: ele?.display_temp_sel_sts }
+									: {}),
 							};
 						});
 						settingsList[item.serial_no] = settings_Switches;
@@ -404,7 +441,11 @@ export default function SwitchInfoScreen() {
 				const sw = data.switches?.find((s) => String(s.switch_id) === String(switch_id));
 				if (sw) {
 					setSelectedSwitch(sw);
-					setLocalLevel(sw.current_level ?? DEFAULT_LIGHT_DIMMER);
+					setLocalLevel(
+						productId == "9"
+							? (sw?.fan_post_run_sts ?? 0)
+							: (sw?.current_level ?? DEFAULT_LIGHT_DIMMER),
+					);
 				}
 				setAllDevicesList([data]);
 			}
@@ -424,6 +465,8 @@ export default function SwitchInfoScreen() {
 		if (currentSwitch) {
 			setSelectedSwitch(currentSwitch);
 			if (currentSwitch.current_level !== undefined) setLocalLevel(currentSwitch.current_level);
+			if (currentSwitch.fan_post_run_sts !== undefined)
+				setLocalLevel(currentSwitch.fan_post_run_sts);
 		}
 	}, [currentSwitch]);
 
@@ -1487,6 +1530,7 @@ export default function SwitchInfoScreen() {
 										serial_no={serial_no}
 										colors={colors}
 										filterList={filterList}
+										device_Id={deviceItem?.device_Id}
 										onSave={switchInfoSave}
 										onBack={() => setActiveSettings(null)}
 										deviceData={deviceItem}

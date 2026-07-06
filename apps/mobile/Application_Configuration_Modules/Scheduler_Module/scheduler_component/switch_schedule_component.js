@@ -475,7 +475,7 @@ const SwitchScheduleComponent = (props) => {
 					updateDeviceSettings({
 						serial_no: props?.serial_no,
 						relayId: relayIdLocal,
-						settings: { fan_speed_sts: value },
+						settings: { fan_post_run_sts: value },
 					}),
 				);
 			}
