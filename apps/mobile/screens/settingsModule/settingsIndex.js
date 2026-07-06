@@ -51,6 +51,7 @@ import { hasEmoji } from "../../Application_Configuration_Modules/Utility_Layer/
 import HeaderComponent from "../../components/header_component";
 import { MARGIN, useTheme } from "@packages/shared/theme";
 import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
+import ProvideInternetPopUp from "../../components/ProvideInternetPopUp";
 
 // ─── Settings list per product type ────────────────────────────────────────────
 // PRODUCT_TYPE "5" → Innomate: high/low voltage, time zone, energy monitor, remove/reset
@@ -260,27 +261,25 @@ const SettingsIndex = (props) => {
 									if (!hasEmojiInSSID) {
 										console.log("hasEmojiInSSIDDDDD");
 										DialogService.show({
-											model: 1,
+											model: 7,
+											ispopup: false,
+											notClosePopup: true,
 											title: Globalstrings.toProvideInternet,
-											desc: Platform.OS === "ios" ? "" : "",
-											input1Plac: routerDetails[0].ssid,
-											input1Func: (ssid) => router_ssid_edit(ssid),
-											input1Value: routerDetails[0].ssid,
-											input2Plac: "Enter Password",
-											input2Func: (password) => router_password_edit(password),
-											input2Value: routerDetails[0].Password,
-											image: renderImage(),
-											extraTag: true,
-											but1Text: "Cancel",
-											but2Text: "Enter",
-											checkBoxText: "Show Password",
-											icon: renderIcon(),
-											iconText:
-												PRODUCT_TYPE == 5
-													? Globalstrings.wifiCantConnectDescP5
-													: Globalstrings.wifiCantConnectDesc,
-											but1Func: () => {},
-											but2Func: onEntering,
+											data: {
+												desc: routerDetails[0].ssid,
+												input2Plac: "Enter Password",
+												input2Value: routerDetails[0].password,
+												Image: Platform.OS === "ios" ? renderImage() : null,
+
+												but2Text: "Submit",
+												// checkBoxText: "Show Password",
+												icon: renderIcon(),
+												iconText: Globalstrings.wifiCantConnectDescP5,
+
+												but1Func: () => {},
+												but2Func: onEntering,
+											},
+											component: ProvideInternetPopUp,
 										});
 										setEntered_SSID(state.details.ssid);
 										SetRouterDetails(routerTemp);

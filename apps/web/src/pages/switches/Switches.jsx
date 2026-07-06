@@ -359,10 +359,10 @@ const Switches = () => {
 		// return () => {
 		// 	window.removeEventListener("popstate", handleBack);
 		// };
-		// return () => {
-		// 	clearRedux();
-		// 	socketioEmit_Events(switchDataRef.current?.serial_no, "9");
-		// };
+		return () => {
+			clearRedux();
+			socketioEmit_Events(switchDataRef.current?.serial_no, "9");
+		};
 	}, []);
 
 	useEffect(() => {

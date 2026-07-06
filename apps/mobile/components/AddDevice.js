@@ -63,10 +63,20 @@ import {
 	getFilteredSwitchType,
 	setTempPanel_Info,
 	getAllDeviceList,
+	addThermoFeature,
+	setThermFeature,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
-import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY, PRIMARY_COLOR, SECONDARY, SECONDARY_COLOR, FONT_FAMILY_SEMIBOLD } from "../config/theme";
+import {
+	FONT_FAMILY_BOLD,
+	FONT_FAMILY_REGULAR,
+	PRIMARY,
+	PRIMARY_COLOR,
+	SECONDARY,
+	SECONDARY_COLOR,
+	FONT_FAMILY_SEMIBOLD,
+} from "../config/theme";
 import {
 	Default_Duration_OFF,
 	Default_Duration_ON,
@@ -647,7 +657,7 @@ const AddDevices = ({ route, navigation }) => {
 					switch_type: values.switch_type,
 					switch_image: values.switch_image,
 					src_name: true,
-					thermostat_id: Number(values.thermostat_id),
+					// thermostat_id: Number(values.thermostat_id),
 					timer_dur: 0,
 					set_timer: false,
 					app_switch_lock: false,
@@ -679,8 +689,11 @@ const AddDevices = ({ route, navigation }) => {
 		if (associativeDevice) {
 			deviceDetailsApiFunc(devicedata).then(async () => {
 				if (productTypeinString == "9") {
+					addThermoFeature();
 					let thermosettingsPayload = getThermoSettingsPayload();
-					apiService(thermosettingsPayload);
+					if (Object.values(thermosettingsPayload).length) {
+						apiService(thermosettingsPayload);
+					}
 				}
 
 				const relaySettings = Object.fromEntries(
@@ -693,6 +706,7 @@ const AddDevices = ({ route, navigation }) => {
 					}),
 				);
 				setThermoSettingsPayload({});
+				setThermFeature({});
 			});
 		}
 	};

@@ -53,6 +53,11 @@ import {
 	queryMetricsData,
 	socketioEmit_Events,
 	setONPanel,
+	DialogService,
+	auto_OnOff_Temperature,
+	isScheduleRunningNow,
+	disableCurrentRunningSchedule,
+	Globalstrings,
 } from "@packages/shared";
 import {
 	binVersionNewAllUpdate,
@@ -457,7 +462,76 @@ const Switches_Screen = (props) => {
 	// 	}
 	// };
 
-	const handleOnOff = (e, item, panelIndex, isConnected, is_loadingTrue) => {
+	// const handleOnOff = (e, item, panelIndex, isConnected, is_loadingTrue) => {
+
+	// 	if (isConnected && !is_loadingTrue) {
+	// 		Vibration.vibrate([0, 70]);
+	// 		OnOffControl(e, item.switch_id, panelIndex);
+	// 	}
+	// };
+
+	const handleToggleAction = async (toggleValue, item, panelIndex) => {
+		function doToggle(val) {
+			Vibration.vibrate([0, 70]);
+			OnOffControl(val, item.switch_id, panelIndex);
+		}
+
+		const turningOff = toggleValue === false;
+		const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
+
+		// Temperature Mode: popup on BOTH directions
+		if (autoOnoffEnable) {
+			DialogService.show({
+				model: 3,
+				title: Globalstrings.autoonoff,
+				desc: Globalstrings.disableAutoTemp_to_ONOFF,
+				but1Text: Globalstrings.no,
+				but2Text: Globalstrings.yes,
+				but1Func: () => {},
+				but2Func: async () => {
+					const data = {
+						high_temp_thrs: Number(settingsDetails?.high_temp_thrs),
+						auto_onoff_enable: false,
+						sch_ovr_auto_onoff: settingsDetails?.sch_ovr_auto_onoff,
+						low_temp_thrs: Number(settingsDetails?.low_temp_thrs),
+						setorquery: 1,
+					};
+
+					const { frame } = await auto_OnOff_Temperature(data);
+					sendMessage(frame, serial_no);
+					doToggle(toggleValue);
+				},
+			});
+			return;
+		}
+
+		// Schedule: check live at press time, popup only when turning OFF
+		if (turningOff) {
+			const isRunning = await isScheduleRunningNow(serial_no);
+
+			if (isRunning) {
+				DialogService.show({
+					model: 3,
+					title: "Schedule In Progress",
+					desc: Globalstrings.AscheduleiscurrentlyactiveTurningoffthedevicewilldisableit,
+					but1Text: Globalstrings.cancel,
+					but2Text: Globalstrings.TurnOffs,
+					but1Func: () => {},
+					but2Func: async () => {
+						const frame = await disableCurrentRunningSchedule(serial_no);
+						if (frame) sendMessage(frame, serial_no);
+
+						doToggle(false);
+					},
+				});
+				return;
+			}
+		}
+
+		doToggle(toggleValue);
+	};
+
+	const handleOnOff = async (toggleValue, item, panelIndex, isConnected, isLoadingTrue) => {
 		saveConsole(
 			"INFO",
 			CONSOLE_MODE[4],
@@ -465,10 +539,8 @@ const Switches_Screen = (props) => {
 			`SWITCH TOGGLE PRESSED IN LIST OF SWITCHES`,
 		);
 
-		if (isConnected && !is_loadingTrue) {
-			Vibration.vibrate([0, 70]);
-			OnOffControl(e, item.switch_id, panelIndex);
-		}
+		if (!isConnected || isLoadingTrue) return;
+		await handleToggleAction(toggleValue, item, panelIndex);
 	};
 
 	const styles = StyleSheet.create({

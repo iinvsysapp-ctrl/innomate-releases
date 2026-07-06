@@ -39,6 +39,7 @@ import {
 import HeaderComponent from "../../components/header_component";
 import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 import { THERMOSTAT } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
+import ThermostatControls from "../components/ThermostatControls";
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -213,6 +214,21 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 										scene_map_id: sw.scene_map_id || null,
 									};
 								}
+							} else {
+								const key = `${loc.location_id}_${sw.device_id}_${sw.switch_id}`;
+								if (!updatedSelections[key]) {
+									if (sw.switch_type === THERMOSTAT) {
+										updatedSelections[key] = {
+											hvac_mode_sts: sw.hvac_mode_sts,
+											fan_post_run_sts: sw.fan_post_run_sts,
+											setpoint_sts: sw.setpoint_sts,
+											eco_mode_sts: sw.eco_mode_sts,
+											hvac_mode_options: sw.hvac_mode_options,
+											fan_speed_options: sw.fan_speed_options,
+											scene_map_id: sw.scene_map_id || null,
+										};
+									}
+								}
 							}
 						});
 					});
@@ -227,32 +243,30 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 	const { loading, error, retry } = useNetworkFetch(fetchInitialData, []);
 
 	/** Toggle Selection */
-	const handleSelect = (locationId, deviceId, switchId, value, scene_map_id) => {
+	const handleSelectionUpdate = (
+		locationId,
+		deviceId,
+		switchId,
+		field,
+		value,
+		scene_map_id,
+		toggle = true,
+	) => {
 		const key = `${locationId}_${deviceId}_${switchId}`;
 
 		setSelections((prev) => {
-			// Unselect if same value clicked again
-			if (prev[key]?.desired_state === value) {
+			// Toggle selection for button-like fields
+			if (toggle && prev[key]?.[field] === value) {
 				const updated = { ...prev };
 				delete updated[key];
 				return updated;
 			}
-			return {
-				...prev,
-				[key]: { desired_state: value, scene_map_id },
-			};
-		});
-	};
 
-	const handleSliderUpdate = (locationId, deviceId, switchId, value, scene_map_id) => {
-		const key = `${locationId}_${deviceId}_${switchId}`;
-
-		setSelections((prev) => {
 			return {
 				...prev,
 				[key]: {
 					...prev[key],
-					current_level: value,
+					[field]: value,
 					scene_map_id,
 				},
 			};
@@ -271,14 +285,28 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 						deviceMap[sw.device_id] = {
 							location_id: location.location_id,
 							device_id: sw.device_id,
+							product_id: sw.product_id,
 							switches: [],
 						};
 					}
 					const swObj = {
 						switch_id: sw.switch_id,
-						desired_state: selections[key].desired_state,
-						is_dimmer_supported: sw?.is_dimmer_supported,
-						current_level: selections[key].current_level,
+						...(sw.product_id == "9"
+							? {
+									hvac_mode_sts: selections[key].hvac_mode_sts ?? sw?.hvac_mode_sts,
+									setpoint_sts: selections[key].setpoint_sts ?? sw?.setpoint_sts,
+									fan_post_run_sts: selections[key].fan_post_run_sts ?? sw?.fan_post_run_sts,
+									eco_mode_sts: selections[key].eco_mode_sts ?? sw?.eco_mode_sts,
+							  }
+							: sw?.is_dimmer_supported
+							? {
+									desired_state: selections[key].desired_state,
+									is_dimmer_supported: sw?.is_dimmer_supported,
+									current_level: selections[key].current_level,
+							  }
+							: {
+									desired_state: selections[key].desired_state,
+							  }),
 					};
 
 					deviceMap[sw.device_id].switches.push(swObj);
@@ -328,7 +356,6 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 			<View
 				style={{
 					marginTop: hpFromPx(10),
-					// backgroundColor: "green",
 					borderRadius: 15,
 					shadowColor: "#0000003a",
 					shadowOffset: { width: 0, height: 1 },
@@ -395,7 +422,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 										keyExtractor={(location, locIndex) =>
 											`${item?.username}_${location.location_id}_${locIndex}`
 										}
-										renderItem={({ item: location, index: locIndex }) => (
+										renderItem={({ item: location }) => (
 											<View
 												{...elementProps(`Scene_RoomContainer_${location.location_id}`)}
 												style={{ marginBottom: hpFromPx(15) }}
@@ -423,6 +450,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 														const scene_map_id = selections[key]?.scene_map_id;
 														const currentLevel =
 															selections[key]?.current_level ?? sw?.current_level ?? DEFAULT_LIGHT_DIMMER;
+														const isThermostat = sw.switch_type === THERMOSTAT;
 
 														return (
 															<View
@@ -432,13 +460,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 																	index === location.switches.length - 1 && { borderBottomWidth: 0 },
 																]}
 															>
-																<View
-																	style={{
-																		flexDirection: "row",
-																		width: "100%",
-																		opacity: sw.switch_type == THERMOSTAT ? 0.5 : 1,
-																	}}
-																>
+																<View style={{ flexDirection: "row", width: "100%", opacity: 1 }}>
 																	<View
 																		{...elementProps(`Scene_SwitchInfo_${sw.switch_id}`)}
 																		style={{ width: "60%" }}
@@ -457,61 +479,76 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 																		</Text>
 																	</View>
 
-																	<View
-																		{...elementProps(`Scene_SwitchActions_${sw.switch_id}`)}
-																		style={{ flexDirection: "row", gap: 10 }}
-																	>
-																		{["On", "Off"].map((label, idx) => {
-																			const value = idx === 0;
-																			return (
-																				<TouchableOpacity
-																					key={label}
-																					{...elementProps(`Scene_Switch_${sw.switch_id}_${label}`)}
-																					style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
-																					onPress={() => {
-																						sw.switch_type == THERMOSTAT
-																							? toastShow("Scene is currently not available for thermostat")
-																							: handleSelect(
-																									location.location_id,
-																									sw.device_id,
-																									sw.switch_id,
-																									value,
-																									scene_map_id,
-																							  );
-																					}}
-																				>
-																					<View
-																						{...elementProps(`Scene_RadioOuter_${sw.switch_id}_${label}`)}
-																						style={[
-																							styles.radioOuter,
-																							selected === value && styles.radioOuterActive,
-																						]}
+																	{!isThermostat && (
+																		<View
+																			{...elementProps(`Scene_SwitchActions_${sw.switch_id}`)}
+																			style={{ flexDirection: "row", gap: 10 }}
+																		>
+																			{["On", "Off"].map((label, idx) => {
+																				const value = idx === 0;
+																				return (
+																					<TouchableOpacity
+																						key={label}
+																						{...elementProps(`Scene_Switch_${sw.switch_id}_${label}`)}
+																						style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
+																						onPress={() =>
+																							handleSelectionUpdate(
+																								location.location_id,
+																								sw.device_id,
+																								sw.switch_id,
+																								"desired_state",
+																								value,
+																								scene_map_id,
+																							)
+																						}
 																					>
-																						{selected === value && (
-																							<View
-																								{...elementProps(`Scene_RadioInner_${sw.switch_id}_${label}`)}
-																								style={styles.radioInner}
-																							/>
-																						)}
-																					</View>
-																					<Text
-																						{...elementProps(`Scene_RadioLabel_${sw.switch_id}_${label}`)}
-																						style={styles.itemText}
-																					>
-																						{label}
-																					</Text>
-																				</TouchableOpacity>
-																			);
-																		})}
-																	</View>
+																						<View
+																							{...elementProps(`Scene_RadioOuter_${sw.switch_id}_${label}`)}
+																							style={[
+																								styles.radioOuter,
+																								selected === value && styles.radioOuterActive,
+																							]}
+																						>
+																							{selected === value && (
+																								<View
+																									{...elementProps(`Scene_RadioInner_${sw.switch_id}_${label}`)}
+																									style={styles.radioInner}
+																								/>
+																							)}
+																						</View>
+																						<Text
+																							{...elementProps(`Scene_RadioLabel_${sw.switch_id}_${label}`)}
+																							style={styles.itemText}
+																						>
+																							{label}
+																						</Text>
+																					</TouchableOpacity>
+																				);
+																			})}
+																		</View>
+																	)}
 																</View>
-																<Text style={{ color: theme.colors.red, fontSize: rfFromPx(12) }}>
-																	{sw.switch_type == THERMOSTAT
-																		? "Scene is currently not available for thermostat"
-																		: ""}
-																</Text>
+
+																{isThermostat && (
+																	<ThermostatControls
+																		switch_data={sw}
+																		selectionKey={key}
+																		selection={selections[key]}
+																		locationId={location.location_id}
+																		sceneMapId={scene_map_id}
+																		theme={theme}
+																		styles={styles}
+																		rfFromPx={rfFromPx}
+																		hpFromPx={hpFromPx}
+																		wpFromPx={wpFromPx}
+																		isTablet={isTablet}
+																		toPascalCase={toPascalCase}
+																		handleSelectionUpdate={handleSelectionUpdate}
+																	/>
+																)}
+
 																{(sw?.is_dimmer_supported == 1 || sw?.is_dimmer_supported == true) && (
-																	<View style={{}}>
+																	<View>
 																		<DimmerControl
 																			locationId={location.location_id}
 																			deviceId={sw.device_id}
