@@ -1400,7 +1400,7 @@ export const codepush_api_version = (Module_Log_Number = "") => {
 	return trackPromise(
 		httpClient
 			.get(
-				`${APP_CONFIG.BASEURL_COMMON}/status/get_codepushList?product_type=${PRODUCT_TYPE}`,
+				`${APP_CONFIG.BASEURL_COMMON}status/get_codepushList?product_type=${PRODUCT_TYPE}`,
 				config,
 			)
 			.then((response) => {
