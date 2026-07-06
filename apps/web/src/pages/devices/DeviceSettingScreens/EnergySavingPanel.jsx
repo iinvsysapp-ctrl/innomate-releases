@@ -108,7 +108,7 @@ const EnergySavingPanel = ({
 
 			console.log("Encoded Frame:", frame);
 
-			sendSocketIOMessage(frame, serial_no);
+			sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 69, "", "");
 
 			toastShow("Energy saving mode updated successfully.", "success");
 		} catch (err) {

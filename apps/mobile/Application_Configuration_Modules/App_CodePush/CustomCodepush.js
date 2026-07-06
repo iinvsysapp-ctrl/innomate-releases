@@ -71,7 +71,7 @@ export const CustomCodepush = () => {
 							Platform.OS === "ios" ? result?.uploaded_path?.ios : result?.uploaded_path?.android;
 						if (file_URL) {
 							let SUB_URL = "codepush/download_bundle";
-							let Frame_URL = `${APP_CONFIG.FILE_SERVICE}/${SUB_URL}?url=${file_URL}`;
+							let Frame_URL = `${APP_CONFIG.FILE_SERVICE}${SUB_URL}?url=${file_URL}`;
 							// let Frame_URL = `http://192.168.15.71:55523/codepush/download_bundle?url=${file_URL}`;
 							pendingUpdate.current = { url: Frame_URL, version: result.latest_version };
 							appEventEmitter.emit("OTA_UPDATE_AVAILABLE");

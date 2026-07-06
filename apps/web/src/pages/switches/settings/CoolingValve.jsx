@@ -29,7 +29,7 @@ export default function CoolingValve({ serial_no, colors, onBack }) {
 		dispatch(updateDeviceSettings({ serial_no, settings: { cooling_valve: isOn } }));
 		dispatch(clearPendingSettings());
 		try {
-			const { frame } = await thermoStatSettings({
+			const { frame, trancact } = await thermoStatSettings({
 				cooling_valve: !!isOn,
 				paramId: 4,
 				setorquery: 1,
