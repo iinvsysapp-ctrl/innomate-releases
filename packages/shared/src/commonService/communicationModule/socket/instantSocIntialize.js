@@ -709,7 +709,7 @@ const socketioListener = (socket) => {
 	});
 
 	socket.on("panel_info", async (data) => {
-		console.warn("frammmmmmmmmmmmmm",JSON.stringify(data))
+		console.warn("frammmmmmmmmmmmmm", JSON.stringify(data));
 		let Jsondata = await decodePayload(data.payload, data.serial_no);
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});
@@ -800,7 +800,6 @@ const socketioEmit_Events = async (data, id) => {
 				socketInformation.emit("room", data);
 				break;
 			case "8":
-				console.error("socketInformation emit message", JSON.stringify(data.msg_id));
 				socketInformation.emit("message", data);
 				break;
 			case "9":

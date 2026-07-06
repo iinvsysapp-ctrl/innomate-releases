@@ -212,7 +212,10 @@ const send_Message_After_Priority_Check = async (
 				(currentConnection == false || !currentConnection) &&
 				(interFace == undefined || interFace == SERVER)
 			) {
-				socketioEmit_Events({ frame, data: Data, msg_id: Msg_Id, serial_no, readOnly: false }, "8")
+				socketioEmit_Events(
+					{ frame, data: { ...Data, msg_id: Msg_Id }, serial_no, readOnly: false },
+					"8",
+				)
 					.then((res) => {
 						resolve(res);
 					})

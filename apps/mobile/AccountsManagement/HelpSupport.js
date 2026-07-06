@@ -386,7 +386,7 @@ const HelpSupport = ({ navigation }) => {
 					</TouchableOpacity> */}
 					<ButtonComponent
 						{...elementProps("HelpSupport_MoreInfoButton")}
-						buttonName={"Go to report"}
+						buttonName={"Raise a query"}
 						onPress={() => {
 							navigation.navigate("reportScreen");
 						}}

@@ -118,15 +118,19 @@ const getTimeDisplay = (messageTime, timezone = null) => {
 };
 
 const OWNER_NOTIFY_TYPES = new Set([30, 31, 32, 40, 60, 61, 62, 63]);
+const DEVICE_NOTIFY_TYPES = new Set([3, 5, 8, 9, 10, 11, 12]);
 
-const tabForNotifyType = (type) =>
-	OWNER_NOTIFY_TYPES.has(Number(type)) ? "Users" : "Devices";
+const tabForNotifyType = (type) => {
+	const tab = Number(type);
+	if (OWNER_NOTIFY_TYPES.has(tab)) return "Users";
+	if (DEVICE_NOTIFY_TYPES.has(tab)) return "Devices";
+	return null;
+};
 
 export {
 	mergeGroupedNotifications,
 	flattenSections,
 	getTimeDisplay,
 	getRegionDateTime,
-	OWNER_NOTIFY_TYPES,
 	tabForNotifyType,
 };

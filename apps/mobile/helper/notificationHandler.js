@@ -31,7 +31,11 @@ export const handleNotifyAction = async (remoteMessage) => {
 export const handleNotificationTap = async (remoteMessage) => {
 	if (!remoteMessage?.data) return;
 	const { notifyType } = remoteMessage.data;
+
 	const tab = tabForNotifyType(notifyType);
-	console.error("handleNotificationTap tab", tab, JSON.stringify(remoteMessage.data));
-	navigate("Notification", { ...remoteMessage.data, tab });
+	if (tab) {
+		navigate("Notification", { ...remoteMessage.data, tab });
+	} else {
+		navigate("initalScreen", { screen: "DashBoard" });
+	}
 };
