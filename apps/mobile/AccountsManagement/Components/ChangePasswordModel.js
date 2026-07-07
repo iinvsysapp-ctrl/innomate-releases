@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
 	View,
 	Text,
@@ -10,6 +10,9 @@ import {
 	Platform,
 	ScrollView,
 	TouchableWithoutFeedback,
+	Animated,
+	PanResponder,
+	Dimensions,
 } from "react-native";
 import Modal from "react-native-modal";
 import { RootSiblingParent } from "react-native-root-siblings";
@@ -26,7 +29,6 @@ import { securityQuestionSchema } from "../../config/validator";
 import ButtonComponent from "../../components/btn_Component";
 import { SUB_URL, USERTOKEN } from "../../constants";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
-import Icon from "react-native-vector-icons/Feather";
 import { CHANGE_PASSWORD_VALIDATION } from "../Config/Config";
 import {
 	elementProps,
@@ -41,6 +43,9 @@ import messaging from "@react-native-firebase/messaging";
 import { AUTH_SUB_URL, passwordValidationSchema } from "@repo/auth";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
+const SCREEN_HEIGHT = Dimensions.get("window").height;
+const DISMISS_THRESHOLD = 120;
+
 const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 	const { theme } = useTheme();
 	const [popUpMangement, setPopUpMangement] = useState(0);
@@ -54,6 +59,38 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 	const dispatch = useDispatch();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
+
+	const translateY = useRef(new Animated.Value(0)).current;
+	const closeRef = useRef(null);
+
+	const panResponderRef = useRef(null);
+	if (!panResponderRef.current) {
+		panResponderRef.current = PanResponder.create({
+			onStartShouldSetPanResponder: () => true,
+			onMoveShouldSetPanResponder: (_, { dy }) => dy > 5,
+			onPanResponderMove: (_, { dy }) => {
+				if (dy > 0) translateY.setValue(dy);
+			},
+			onPanResponderRelease: (_, { dy, vy }) => {
+				if (dy > DISMISS_THRESHOLD || vy > 0.5) {
+					Animated.timing(translateY, {
+						toValue: SCREEN_HEIGHT,
+						duration: 200,
+						useNativeDriver: true,
+					}).start(() => {
+						closeRef.current();
+					});
+				} else {
+					Animated.spring(translateY, {
+						toValue: 0,
+						stiffness: 400,
+						damping: 30,
+						useNativeDriver: true,
+					}).start();
+				}
+			},
+		});
+	}
 
 	const validationChangePassword = Yup.object().shape({
 		newPassword: Yup.string()
@@ -85,6 +122,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 	useEffect(() => {
 		if (isVisible) {
 			Keyboard.dismiss();
+			translateY.setValue(0);
 		} else {
 			setLoader(false);
 			setActionLocked(false);
@@ -96,11 +134,9 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 	}, [popUpMangement]);
 
 	const handleModalClose = () => {
-		setLoader(false);
-		setActionLocked(false);
-		setPopUpMangement(0);
 		onClose();
 	};
+	closeRef.current = handleModalClose;
 
 	const handleSubmit = async (values) => {
 		if (loader || actionLocked) return;
@@ -192,6 +228,15 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 			alignItems: "center",
 			paddingTop: wpFromPx(isTablet ? 40 : 20),
 			paddingBottom: hpFromPx(30),
+		},
+		pillWrapper: {
+			alignItems: "center",
+			paddingBottom: hpFromPx(20),
+		},
+		pill: {
+			width: wpFromPx(40),
+			height: hpFromPx(4),
+			borderRadius: 2,
 		},
 		title: {
 			fontFamily: FONT_FAMILY_BOLD,
@@ -316,7 +361,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 					reducedTransparencyFallbackColor="white"
 					pointerEvents="none" // 👈 This makes it touch transparent
 				/>
-				<TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+				<TouchableWithoutFeedback onPress={handleModalClose}>
 					<KeyboardAvoidingView
 						{...elementProps("ChangePassword_KeyboardAvoidingView")}
 						style={{ flex: 1 }}
@@ -331,39 +376,27 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 							keyboardShouldPersistTaps="handled" // Ensures taps outside input fields dismiss the keyboard
 						>
 							{popUpMangement == 0 && (
-								<View
+								<Animated.View
 									{...elementProps("ChangePassword_View")}
 									style={[
 										styles.content,
 										{
 											backgroundColor: theme.colors.card1,
+											transform: [{ translateY }],
 										},
 									]}
 								>
-									<TouchableOpacity
-										{...elementProps("ChangePassword_CloseButton")}
-										style={{
-											position: "absolute",
-											top: hpFromPx(15),
-											right: wpFromPx(15),
-											alignItems: "center",
-											justifyContent: "center",
-											width: wpFromPx(36),
-											height: wpFromPx(36),
-											borderRadius: BORDER_RADIUS.lg,
-											backgroundColor: theme.colors.card2,
-										}}
-										onPress={() => {
-											handleModalClose();
-										}}
+									<View
+										{...panResponderRef.current.panHandlers}
+										{...elementProps("ChangePassword_DragHandle")}
+										style={styles.pillWrapper}
 									>
-										<Icon
-											{...elementProps("ChangePassword_CloseIcon")}
-											name={"x"}
-											size={wpFromPx(18)}
-											color={theme.colors.textPrimary}
+										<View
+											{...elementProps("ChangePassword_DragHandlePill")}
+											style={[styles.pill, { backgroundColor: theme.colors.divider1 }]}
 										/>
-									</TouchableOpacity>
+									</View>
+
 									<Text
 										{...elementProps("ChangePassword_Title")}
 										style={[styles.title, { color: theme.colors.textPrimary }]}
@@ -527,42 +560,29 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 											</>
 										)}
 									</Formik>
-								</View>
+								</Animated.View>
 							)}
 							{popUpMangement == 1 && (
-								<View
+								<Animated.View
 									{...elementProps("ChangePassword_Security_View")}
 									style={[
 										styles.content,
 										{
 											backgroundColor: theme.colors.card1,
+											transform: [{ translateY }],
 										},
 									]}
 								>
-									<TouchableOpacity
-										{...elementProps("ChangePassword_CloseButton")}
-										style={{
-											position: "absolute",
-											top: hpFromPx(15),
-											right: wpFromPx(15),
-											alignItems: "center",
-											justifyContent: "center",
-											width: wpFromPx(36),
-											height: wpFromPx(36),
-											borderRadius: BORDER_RADIUS.lg,
-											backgroundColor: theme.colors.card2,
-										}}
-										onPress={() => {
-											handleModalClose();
-										}}
+									<View
+										{...panResponderRef.current.panHandlers}
+										{...elementProps("ChangePassword_DragHandle")}
+										style={styles.pillWrapper}
 									>
-										<Icon
-											{...elementProps("ChangePassword_CloseIcon")}
-											name={"x"}
-											size={wpFromPx(18)}
-											color={theme.colors.textPrimary}
+										<View
+											{...elementProps("ChangePassword_DragHandlePill")}
+											style={[styles.pill, { backgroundColor: theme.colors.divider1 }]}
 										/>
-									</TouchableOpacity>
+									</View>
 									<Text
 										{...elementProps("ChangePassword_Security_Title")}
 										style={[styles.title, { color: theme.colors.textPrimary }]}
@@ -643,42 +663,29 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 											</>
 										)}
 									</Formik>
-								</View>
+								</Animated.View>
 							)}
 							{popUpMangement == 2 && (
-								<View
+								<Animated.View
 									{...elementProps("ChangePassword_Reset_View")}
 									style={[
 										styles.content,
 										{
 											backgroundColor: theme.colors.card1,
+											transform: [{ translateY }],
 										},
 									]}
 								>
-									<TouchableOpacity
-										{...elementProps("ChangePassword_CloseButton")}
-										style={{
-											position: "absolute",
-											top: hpFromPx(15),
-											right: wpFromPx(15),
-											alignItems: "center",
-											justifyContent: "center",
-											width: wpFromPx(36),
-											height: wpFromPx(36),
-											borderRadius: BORDER_RADIUS.lg,
-											backgroundColor: theme.colors.card2,
-										}}
-										onPress={() => {
-											handleModalClose();
-										}}
+									<View
+										{...panResponderRef.current.panHandlers}
+										{...elementProps("ChangePassword_DragHandle")}
+										style={styles.pillWrapper}
 									>
-										<Icon
-											{...elementProps("ChangePassword_CloseIcon")}
-											name={"x"}
-											size={wpFromPx(18)}
-											color={theme.colors.textPrimary}
+										<View
+											{...elementProps("ChangePassword_DragHandlePill")}
+											style={[styles.pill, { backgroundColor: theme.colors.divider1 }]}
 										/>
-									</TouchableOpacity>
+									</View>
 									<Text
 										{...elementProps("ChangePassword_Reset_Title")}
 										style={[styles.title, { color: theme.colors.textPrimary }]}
@@ -820,7 +827,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 											</>
 										)}
 									</Formik>
-								</View>
+								</Animated.View>
 							)}
 						</ScrollView>
 					</KeyboardAvoidingView>

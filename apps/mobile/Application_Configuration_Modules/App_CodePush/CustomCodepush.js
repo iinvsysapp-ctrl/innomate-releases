@@ -3,7 +3,7 @@ import { Platform } from "react-native";
 import ReactNativeBlobUtil from "react-native-blob-util";
 import { useEffect, useRef } from "react";
 import { codepush_api_version } from "../api/auth/http_api";
-import { saveConsole, appEventEmitter } from "@packages/shared";
+import { saveConsole, appEventEmitter, APP_CONFIG } from "@packages/shared";
 import DeviceInfo from "react-native-device-info";
 
 export const CustomCodepush = () => {
@@ -71,7 +71,7 @@ export const CustomCodepush = () => {
 							Platform.OS === "ios" ? result?.uploaded_path?.ios : result?.uploaded_path?.android;
 						if (file_URL) {
 							let SUB_URL = "codepush/download_bundle";
-							let Frame_URL = `http://ftp.iinvsys.com:55635/${SUB_URL}?url=${file_URL}`;
+							let Frame_URL = `${APP_CONFIG.FILE_SERVICE}${SUB_URL}?url=${file_URL}`;
 							// let Frame_URL = `http://192.168.15.71:55523/codepush/download_bundle?url=${file_URL}`;
 							pendingUpdate.current = { url: Frame_URL, version: result.latest_version };
 							appEventEmitter.emit("OTA_UPDATE_AVAILABLE");

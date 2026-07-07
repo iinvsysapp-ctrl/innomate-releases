@@ -59,7 +59,10 @@ const getSwitchDurationAPI = async (payloadData) => {
 };
 
 const getDeviceZone = async (payloadData) => {
-	if (!payloadData?.user_id) return;
+	if (!payloadData?.user_id) {
+		saveConsole("getDeviceZone", "user_id is missing in payloadData", payloadData);
+		return;
+	}
 	const payload = {
 		method: "post",
 		url: API_SUB_URL.GET_DEV_TIMEZONE,

@@ -270,7 +270,7 @@ const TemperaturePanel = ({
 
 			console.log("Socket frame:", frame, trancact, datas);
 
-			sendSocketIOMessage(frame, serial_no);
+			sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 48, "", "");
 
 			setTransaction_info?.({ trancact, datas });
 

@@ -456,10 +456,10 @@ export async function thermoStatSettings(data) {
 
 		message: "thermostat_settings",
 	};
-	let { frame } = await body([data0]);
+	let { frame, trancact } = await body([data0]);
 	//  saveConsole(infoLog, "factory default ", frame, "");
 	console.warn("framaddddddd", JSON.stringify(frame));
-	return frame;
+	return { frame, trancact };
 }
 export async function panelSetMsg(data) {
 	// let ackReqSts = 1;

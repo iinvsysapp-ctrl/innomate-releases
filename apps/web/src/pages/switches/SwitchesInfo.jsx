@@ -162,6 +162,7 @@ const SETTINGS_SCREEN_MAP = {
 	"Low Temperature": LowTemperature,
 	"Eco Mode": EcoMode,
 	"Sleep Mode": SleepMode,
+	"Sleep Mode": SleepMode,
 };
 
 function getSwitchVariant(sw) {
@@ -598,7 +599,7 @@ export default function SwitchInfoScreen() {
 			undefined,
 			undefined,
 			undefined,
-			"19",
+			19,
 			trancact,
 			msgData,
 		);

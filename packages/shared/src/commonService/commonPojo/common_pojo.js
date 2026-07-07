@@ -72,6 +72,7 @@ let thermoSettingsPayload = {};
 let HierarchyFilterData = "";
 let statisticsFilterData = "";
 let settingsInfo = {};
+let thermFeature = {};
 let dimmerUpdateFromMe = false;
 
 export const getThermoSettingsPayload = () => {
@@ -170,6 +171,13 @@ export const setScreenInitalize = (data) => {
 export const getScreenInitalize = () => {
 	return isAddDevice_Screen;
 };
+export const getThermFeature = () => {
+	return thermFeature;
+};
+export const setThermFeature = (data) => {
+	thermFeature = data;
+};
+
 export const setSettingsInfo = (data) => {
 	settingsInfo = data;
 };

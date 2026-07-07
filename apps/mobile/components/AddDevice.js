@@ -62,6 +62,8 @@ import {
 	getRequiredSwitchTypes,
 	getFilteredSwitchType,
 	setTempPanel_Info,
+	addThermoFeature,
+	setThermFeature,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
@@ -646,7 +648,7 @@ const AddDevices = ({ route, navigation }) => {
 					switch_type: values.switch_type,
 					switch_image: values.switch_image,
 					src_name: true,
-					thermostat_id: Number(values.thermostat_id),
+					// thermostat_id: Number(values.thermostat_id),
 					timer_dur: 0,
 					set_timer: false,
 					app_switch_lock: false,
@@ -678,8 +680,11 @@ const AddDevices = ({ route, navigation }) => {
 		if (associativeDevice) {
 			deviceDetailsApiFunc(devicedata).then(async () => {
 				if (productTypeinString == "9") {
+					addThermoFeature();
 					let thermosettingsPayload = getThermoSettingsPayload();
-					apiService(thermosettingsPayload);
+					if (Object.values(thermosettingsPayload).length) {
+						apiService(thermosettingsPayload);
+					}
 				}
 
 				const relaySettings = Object.fromEntries(
@@ -692,6 +697,7 @@ const AddDevices = ({ route, navigation }) => {
 					}),
 				);
 				setThermoSettingsPayload({});
+				setThermFeature({});
 			});
 		}
 	};
