@@ -41,6 +41,10 @@ import {
 	WaterTank_SVG,
 	elementProps,
 	getAllDeviceList,
+	DialogService,
+	auto_OnOff_Temperature,
+	isScheduleRunningNow,
+	disableCurrentRunningSchedule,
 } from "@packages/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -50,6 +54,7 @@ import { ROLE_TYPE } from "@packages/shared/src/commonService/commonConfiguratio
 import ScreenHeader from "../../components/common/ScreenHeader";
 import useBreakpoint from "../../hooks/useBreakpoint";
 import ContextMenu from "../../components/common/ContextMenu";
+import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 
 // ── SWITCH CARD ──────────────────────────────────────────────────────────────
 const SwitchCard = ({ switchItem, deviceItem, theme }) => {
@@ -77,11 +82,78 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
 	console.log(settingsDetails, "settingsDetails=>");
 
-	const handleToggle = () => {
-		dev_role
-			? setONPanel(switchItem?.switch_id, !isOn, deviceItem)
-			: toastWarning("You don't have enough access for this");
+	const handleToggleAction = async (toggleValue) => {
+		function doToggle(val) {
+			setONPanel(switchItem?.switch_id, val, deviceItem);
+		}
+
+		const turningOff = toggleValue === false;
+		const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
+
+		if (autoOnoffEnable) {
+			DialogService.show({
+				model: 3,
+				title: "Temperature Based ON/OFF",
+				desc:
+					"Temperature-based Auto ON/OFF is currently enabled. Turning the switch manually will disable it. Do you want to continue?",
+				but1Text: "No",
+				but2Text: "Yes",
+				but1Func: () => {},
+				but2Func: async () => {
+					const data = {
+						high_temp_thrs: Number(settingsDetails?.high_temp_thrs),
+						auto_onoff_enable: false,
+						sch_ovr_auto_onoff: settingsDetails?.sch_ovr_auto_onoff,
+						low_temp_thrs: Number(settingsDetails?.low_temp_thrs),
+						setorquery: 1,
+					};
+
+					const { frame } = await auto_OnOff_Temperature(data);
+					sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, "48");
+					doToggle(toggleValue);
+				},
+			});
+			return;
+		}
+
+		if (turningOff) {
+			const isRunning = await isScheduleRunningNow(serial_no);
+
+			if (isRunning) {
+				DialogService.show({
+					model: 3,
+					title: "Schedule In Progress",
+					desc: "A schedule is currently active. Turning off the device will disable it.",
+					but1Text: "Cancel",
+					but2Text: "Turn Off",
+					but1Func: () => {},
+					but2Func: async () => {
+						const frame = await disableCurrentRunningSchedule(serial_no);
+						if (frame) sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, "19");
+
+						doToggle(false);
+					},
+				});
+				return;
+			}
+		}
+
+		doToggle(toggleValue);
 	};
+
+	const handleToggle = () => {
+		if (!dev_role) {
+			toastWarning("You don't have enough access for this");
+			return;
+		}
+		handleToggleAction(!isOn);
+	};
+
+	// const handleToggle = () => {
+	// 	dev_role
+	// 		? setONPanel(switchItem?.switch_id, !isOn, deviceItem)
+	// 		: toastWarning("You don't have enough access for this");
+	// };
 	const handleClick = async () => {
 		const alldevice = getAllDeviceList();
 		const selectedDeviceIndex = alldevice?.findIndex((dev) => dev.serial_no === serial_no);

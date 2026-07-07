@@ -7,6 +7,8 @@ import {
 	updateDeviceSettings,
 	useTheme,
 	elementProps,
+	auto_OnOff_Temperature,
+	DialogService,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { FONT } from "../../../config/fontConfig";
@@ -40,9 +42,14 @@ const EnergySavingPanel = ({
 }) => {
 	const dispatch = useDispatch();
 
-	const currentMode = useSelector(
-		(state) => state.settings_state?.settings_data?.[serial_no]?.energy_config_mode ?? 0,
+	// const currentMode = useSelector(
+	// 	(state) => state.settings_state?.settings_data?.[serial_no]?.energy_config_mode ?? 0,
+	// );
+	const settingsDetails = useSelector(
+		(state) => state.settings_state?.settings_data?.[serial_no],
 	);
+
+	const currentMode = settingsDetails?.energy_config_mode ?? 0;
 
 	const [enabled, setEnabled] = useState(currentMode !== 0);
 	const [selectedMode, setSelectedMode] = useState(currentMode !== 0 ? currentMode : 1);
@@ -55,6 +62,41 @@ const EnergySavingPanel = ({
 		window.addEventListener("resize", handleResize);
 		return () => window.removeEventListener("resize", handleResize);
 	}, []);
+
+	const disableTemperatureModeForEnergySaving = async () => {
+		const data = {
+			high_temp_thrs: Number(settingsDetails?.high_temp_thrs),
+			auto_onoff_enable: false,
+			sch_ovr_auto_onoff: settingsDetails?.sch_ovr_auto_onoff ?? false,
+			low_temp_thrs: Number(settingsDetails?.low_temp_thrs),
+			setorquery: 1,
+		};
+		const { frame } = await auto_OnOff_Temperature(data);
+		sendSocketIOMessage(frame, serial_no);
+		dispatch(updateDeviceSettings({ serial_no, settings: { auto_onoff_enable: false } }));
+	};
+
+	const checkTempMode_forEnergySaving = () => {
+		return new Promise((resolve) => {
+			if (settingsDetails?.auto_onoff_enable) {
+				DialogService.show({
+					model: 3,
+					title: "Temperature Based ON/OFF",
+					desc:
+						"Temperature-based Auto ON/OFF is currently active. To enable Energy Saving Mode, it must be disabled first. Do you want to continue?",
+					but1Text: "No",
+					but2Text: "Yes",
+					but1Func: () => resolve(false),
+					but2Func: async () => {
+						await disableTemperatureModeForEnergySaving();
+						resolve(true);
+					},
+				});
+			} else {
+				resolve(true);
+			}
+		});
+	};
 
 	const handleSave = async () => {
 		console.log("EnergySaving Save Clicked", {
@@ -77,6 +119,9 @@ const EnergySavingPanel = ({
 			toastShow("You don't have permission to modify these settings.", "error");
 			return;
 		}
+
+		const isProceed = await checkTempMode_forEnergySaving();
+		if (!isProceed) return;
 
 		try {
 			setSaving(true);
