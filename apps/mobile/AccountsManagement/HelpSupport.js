@@ -8,13 +8,12 @@ import { MARGIN, useTheme } from "@innomate/theme";
 
 import { useResponsive } from "../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, TEXT_FONT_SIZE } from "../config/theme";
-import qs from "qs";
 
 import UpArrowSvg from "./HelpSupportSvg/UpArrowSvg";
 import DownArrowSvg from "./HelpSupportSvg/DownArrowSvg";
 import BackIcon_Component from "./Components/back_icon";
 import RightArrowSVG from "./HelpSupportSvg/RightArrowSvg";
-import { elementProps } from "@packages/shared";
+import { elementProps, APP_CONFIG } from "@packages/shared";
 import HeaderComponent from "../components/header_component";
 import { MOBILE_SCREEN_PADDING } from "../utils/Utils";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
@@ -56,14 +55,16 @@ const HelpSupport = ({ navigation }) => {
 		setExpandedIndex(index === expandedIndex ? null : index);
 	};
 
-	const userGuide = async () => {
-		navigation.navigate("userGuide");
+	const userGuide = () => {
+		try {
+			const manualUrl = `${(APP_CONFIG.MANUAL_URL || "").trim()}5_user_manual.pdf`;
+			Linking.openURL(manualUrl);
+		} catch (err) {
+			console.error("userGuide ", err);
+		}
 	};
 
-	const query = qs.stringify({
-		subject: "Queries",
-		body: "",
-	});
+	const query = `subject=${encodeURIComponent("Queries")}&body=${encodeURIComponent("")}`;
 
 	let SUPPORT_MAIL_ID = "mailto:support@iinvsys.com";
 	const querySubmit = async () => {
@@ -385,7 +386,7 @@ const HelpSupport = ({ navigation }) => {
 					</TouchableOpacity> */}
 					<ButtonComponent
 						{...elementProps("HelpSupport_MoreInfoButton")}
-						buttonName={"Help with more info"}
+						buttonName={"Raise a query"}
 						onPress={() => {
 							navigation.navigate("reportScreen");
 						}}

@@ -2,16 +2,7 @@ import React, { useState } from "react";
 import { View, Text, TouchableOpacity, TextInput, Platform } from "react-native";
 import Dialog from "react-native-dialog";
 import CheckBox from "@react-native-community/checkbox";
-import {
- height,
- PRIMARY,
- width,
- SECONDARY,
- isDarkMode,
- infoColor,
- descriptionColor,
- textColor,
-} from "../../config/theme";
+import { height, PRIMARY, width, SECONDARY, isDarkMode, infoColor, descriptionColor, textColor, FONT_FAMILY_REGULAR } from "../../config/theme";
 import Entypo from "react-native-vector-icons/Entypo";
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
 import { elementProps } from "@packages/shared";
@@ -43,7 +34,7 @@ export const RouterPopUp = ({
       color: textColor,
       fontSize: 18,
       fontWeight: "bold",
-      fontFamily: "OpenSans-Regular",
+      fontFamily: FONT_FAMILY_REGULAR,
      }}
     >
      {wifiFrequency == 5 ? Globalstrings.wifi5GIncompatible : Globalstrings.toProvideInternet}
@@ -54,7 +45,7 @@ export const RouterPopUp = ({
        style={{
         fontSize: 16,
         color: descriptionColor,
-        fontFamily: "OpenSans-Regular",
+        fontFamily: FONT_FAMILY_REGULAR,
        }}
       >
        {ssid}
@@ -65,7 +56,7 @@ export const RouterPopUp = ({
      <Dialog.Input
       style={{
        color: textColor,
-       fontFamily: "OpenSans-Regular",
+       fontFamily: FONT_FAMILY_REGULAR,
        borderBottomColor: SECONDARY,
       }}
       onChangeText={handleChangeSSID}
@@ -85,7 +76,7 @@ export const RouterPopUp = ({
         placeholderTextColor={descriptionColor}
         style={{
          color: textColor,
-         fontFamily: "OpenSans-Regular",
+         fontFamily: FONT_FAMILY_REGULAR,
          borderBottomColor: SECONDARY,
         }}
         secureTextEntry={checkbox}
@@ -114,7 +105,7 @@ export const RouterPopUp = ({
         style={{
          marginLeft: "2%",
          color: descriptionColor,
-         fontFamily: "OpenSans-Regular",
+         fontFamily: FONT_FAMILY_REGULAR,
          marginLeft: "2%",
         }}
        >
@@ -133,7 +124,7 @@ export const RouterPopUp = ({
       {...elementProps("Wifi_RouterPasswerd_Description")}
       style={{
        color: infoColor,
-       fontFamily: "OpenSans-Regular",
+       fontFamily: FONT_FAMILY_REGULAR,
        fontSize: 13,
        textAlign: "left",
       }}
@@ -172,7 +163,7 @@ export const RouterPopUp = ({
         style={{
          //  color: textColor,
          color: "#000000",
-         fontFamily: "OpenSans-Regular",
+         fontFamily: FONT_FAMILY_REGULAR,
          fontSize: 18,
          fontWeight: "normal",
         }}
@@ -197,7 +188,7 @@ export const RouterPopUp = ({
          {...elementProps("Wifi_RouterPasswerd_Enter_Text")}
          style={{
           color: "#000000",
-          fontFamily: "OpenSans-Regular",
+          fontFamily: FONT_FAMILY_REGULAR,
           fontSize: 18,
           fontWeight: "normal",
           top: 4,

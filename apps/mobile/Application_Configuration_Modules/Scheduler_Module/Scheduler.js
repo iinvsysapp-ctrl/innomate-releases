@@ -77,6 +77,11 @@ const Scheduler = ({ route, navigation }) => {
 		(state) => state.deviceStatus_state.connection[allDevices?.serial_no]?.connection || false,
 	);
 
+	const settingsDetails = useSelector(
+		(state) => state.settings_state?.settings_data?.[allDevices?.serial_no],
+	);
+	const autoOnoffEnableLive = settingsDetails?.auto_onoff_enable;
+
 	const goBackFromEdit = () => {
 		navigation.addListener("beforeRemove", (e) => {
 			let firstback;
@@ -176,7 +181,8 @@ const Scheduler = ({ route, navigation }) => {
 
 	const checkAuto_tempONOFF = () => {
 		return new Promise((resolve) => {
-			if (associative_devices?.auto_onoff_enable && (PRODUCT_TYPE == 1 || PRODUCT_TYPE == 6)) {
+			// if (associative_devices?.auto_onoff_enable && (PRODUCT_TYPE == 1 || PRODUCT_TYPE == 6)) {
+			if (autoOnoffEnableLive) {
 				DialogService.show({
 					model: 3,
 					title: Globalstrings.scheduler,
@@ -187,15 +193,16 @@ const Scheduler = ({ route, navigation }) => {
 					but2Func: async () => {
 						if (connectivity) {
 							const data = {
-								high_temp_thrs: Number(allDevices?.high_temp_thrs),
-								auto_onoff_enable: !allDevices?.auto_onoff_enable,
-								sch_ovr_auto_onoff: allDevices?.sch_ovr_auto_onoff,
-								low_temp_thrs: Number(allDevices?.low_temp_thrs),
+								high_temp_thrs: Number(settingsDetails?.high_temp_thrs),
+								// auto_onoff_enable: !allDevices?.auto_onoff_enable,
+								auto_onoff_enable: !autoOnoffEnableLive,
+								sch_ovr_auto_onoff: settingsDetails?.sch_ovr_auto_onoff || 0,
+								low_temp_thrs: Number(settingsDetails?.low_temp_thrs),
 								setorquery: 1,
 							};
 
 							const { frame } = await auto_OnOff_Temperature(data);
-							sendMessage(frame, allDevices.serial_no);
+							sendMessage(frame, allDevices.serial_no, undefined, undefined, undefined, 48);
 
 							resolve(true);
 						} else {
@@ -245,7 +252,6 @@ const Scheduler = ({ route, navigation }) => {
 	const setSchedule_device = async () => {
 		setSyncdevice(true);
 		var scheduleTemp = scheduledata ? [...scheduledata] : [];
-		console.error("setSchedule_device scheduleTemp", JSON.stringify(scheduleTemp));
 		var schedules = scheduleTemp.filter(function (element) {
 			return element.synced == false;
 		});
@@ -446,7 +452,6 @@ const Scheduler = ({ route, navigation }) => {
 			// const date = getDateInTimezone(selectedtime.getTime(), "Asia/Dubai");
 			const timeZone = getDeviceTimeZone();
 			const date = convertToTimezone(selectedtime, timeZone.timezone);
-			console.log(timeZone, "timeZone", date);
 			return { hour: date.hour, minute: date.minute };
 		}
 
@@ -666,12 +671,32 @@ const Scheduler = ({ route, navigation }) => {
 		SchedulerCreation(1);
 	};
 
-	const normal_Schedule = async () => {
-		let isProceed = checkAuto_tempONOFF(async () => {
-			await SchedulerCreation(0);
-		});
+	// const normal_Schedule = async () => {
+	// 	let isProceed = checkAuto_tempONOFF(async () => {
+	// 		await SchedulerCreation(0);
+	// 	});
 
-		if (!isProceed) return;
+	// 	if (!isProceed) return;
+	// 	if (scheduledata.length >= max_alaram) {
+	// 		DialogService.show({
+	// 			model: 3,
+	// 			title: Globalstrings.maximumscheduleexceeds,
+	// 			desc: Globalstrings.maximumexceedsdeleteexistingschedule,
+	// 			but2Text: "OK",
+	// 		});
+	// 		return true;
+	// 	} else {
+	// 		setScheduleType("ON");
+	// 		setOnCreate(true);
+	// 		setView(false);
+	// 		await SchedulerCreation(0);
+	// 	}
+	// };
+
+	const normal_Schedule = async () => {
+		let isProceed = await checkAuto_tempONOFF();
+		if (!isProceed) return true; // user declined — block the create-schedule popup too
+
 		if (scheduledata.length >= max_alaram) {
 			DialogService.show({
 				model: 3,
@@ -679,13 +704,14 @@ const Scheduler = ({ route, navigation }) => {
 				desc: Globalstrings.maximumexceedsdeleteexistingschedule,
 				but2Text: "OK",
 			});
-			return true;
-		} else {
-			setScheduleType("ON");
-			setOnCreate(true);
-			setView(false);
-			await SchedulerCreation(0);
+			return true; // block popup — max reached
 		}
+
+		setScheduleType("ON");
+		setOnCreate(true);
+		setView(false);
+		await SchedulerCreation(0);
+		return false; // proceed — let handleNewSChedule open the popup
 	};
 
 	const hideComponent = () => {

@@ -44,6 +44,7 @@ const Unlinked_Device = (props) => {
 	const userState = useSelector((state) => state.user_state);
 	const [deviceList, setDeviceList] = useState([]);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const refreshData = props?.route?.params?.refreshData || false;
 	// const [selectedDevice, setSelectedDevice] = useState([]);
 	// Change selectedDevice from array-of-objects to a Map keyed by device_id
 	const [selectedDeviceMap, setSelectedDeviceMap] = useState({}); // { device_id: deviceObject }
@@ -439,6 +440,7 @@ const Unlinked_Device = (props) => {
 			const response = await apiService(payload);
 			if (response?.status >= 200 && response?.status <= 299) {
 				if (linkedDevices) {
+					if (refreshData) refreshData();
 					toastShow("Device relocated successfully!");
 					setUnlink(false);
 					navigation.goBack();
@@ -475,6 +477,7 @@ const Unlinked_Device = (props) => {
 		};
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
+			if (refreshData) refreshData();
 			setDeviceList(filteredDevice);
 			setSelectedDeviceMap([]);
 			setUnlink(false);

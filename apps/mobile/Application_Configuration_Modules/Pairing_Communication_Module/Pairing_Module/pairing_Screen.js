@@ -96,6 +96,7 @@ import {
 	elementProps,
 	DialogService,
 	useTheme,
+	store,
 } from "@packages/shared";
 import { APP_NAME, height, width } from "../../../config/theme";
 import LocalStrings from "../../../config/localization";
@@ -857,7 +858,6 @@ class AddNewDevice extends React.Component {
 										input2Plac: Globalstrings.enterPassword,
 										input2Value: this.state.Password,
 										Image: Platform.OS === "ios" ? this.renderImage() : null,
-										but1Text: "Cancel",
 										but2Text: "Submit",
 										checkBoxText: "Show Password",
 										icon: this.renderIcon(),
@@ -1527,7 +1527,7 @@ class AddNewDevice extends React.Component {
 	 * Step 5 in proceed pairing switch
 	 */
 	sendBLEMessages = () => {
-		this.changeAnimation(4);
+		this.changeAnimation(2);
 		sendBLEPairingMessages(
 			this.state.deviceid,
 			this.state.ssid,
@@ -1679,14 +1679,15 @@ class AddNewDevice extends React.Component {
 			? (Bluetooth_ip = factoryDefaultData.blu_addr)
 			: (Bluetooth_ip = "");
 		var devicelocation = await getDeviceLocation();
-		const { _id, UserName } =
-			loginState.userToken == ""
-				? loginState.guestDetails
-					? loginState.guestDetails
-					: {}
-				: loginState.userDetails
-				? loginState.userDetails
-				: {};
+		// const { _id, UserName } =
+		// 	loginState.userToken == ""
+		// 		? loginState.guestDetails
+		// 			? loginState.guestDetails
+		// 			: {}
+		// 		: loginState.userDetails
+		// 		? loginState.userDetails
+		// 		: {};
+		const user_id = store.getState()?.user_state?.user_id;
 		let { associative_devices } = loginState;
 		associative_devices = associative_devices ? associative_devices : [];
 		var router = await getcrediantial();
@@ -1748,7 +1749,7 @@ class AddNewDevice extends React.Component {
 				longitude: devicelocation?.longitude,
 				// Wifi_mac : factoryDefaultData.wifi_addr,
 				BLE_mac: Bluetooth_ip,
-				id: _id,
+				id: user_id,
 				build_number: factoryDefaultData?.build_number,
 				IP_add: device_ip,
 			};
@@ -2226,8 +2227,6 @@ class AddNewDevice extends React.Component {
 					);
 					this.proceedWIFIPairing(PAIRING_FAILURE);
 				});
-		} else {
-			this.changeAnimation(3);
 		}
 	};
 
@@ -2472,7 +2471,7 @@ class AddNewDevice extends React.Component {
 							this.state.Password,
 							this.state.ssid != "",
 						);
-						this.changeAnimation(4);
+						this.changeAnimation(2);
 					} catch (e) {
 						saveConsole(
 							LOG_TYPE[2],

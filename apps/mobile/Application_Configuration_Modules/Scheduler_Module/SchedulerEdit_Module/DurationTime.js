@@ -1,3 +1,4 @@
+import { FONT_FAMILY_SEMIBOLD } from "../../../config/theme";
 import { View, Text } from "react-native";
 import React from "react";
 import { elementProps } from "@packages/shared";
@@ -76,7 +77,7 @@ const DurationTime = (props) => {
               {...elementProps("Edit_Schedule_Hours")}
               style={{
                 textAlign: "left",
-                fontFamily: "ApercuPro-Medium",
+                fontFamily: FONT_FAMILY_SEMIBOLD,
                 color: "white",
                 // fontWeight: "400",
                 fontSize: 12,

@@ -66,8 +66,8 @@ const ThermostatModes = ({
 
 		try {
 			const frameData = { hvac_mode: selectedMode, paramId: 0, setorquery: 1 };
-			const frame = await thermoStatSettings(frameData);
-			sendSocketIOMessage(frame, serial_no, SERVER, undefined, undefined, [84], "", "");
+			const { frame, trancact } = await thermoStatSettings(frameData);
+			sendSocketIOMessage(frame, serial_no, SERVER, undefined, undefined, 84, trancact, "");
 			onChange?.(modeKey);
 			setSettingsInfo({
 				deviceId: deviceId,

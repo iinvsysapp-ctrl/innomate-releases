@@ -3,7 +3,13 @@ import { Platform, SafeAreaView, Text, TouchableOpacity, View } from "react-nati
 import AnimatedLottieView from "lottie-react-native";
 import GlobalStrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import { useState } from "react";
-import { Button_Text_Font, height, PRIMARY, width } from "../config/theme";
+import {
+	FONT_FAMILY_SEMIBOLD,
+	height,
+	PRIMARY,
+	width,
+	FONT_FAMILY_BOLD,
+} from "../config/theme";
 import { openAppStore, openPlayStore } from "../helper/app_update_helper";
 import RNExitApp from "react-native-exit-app";
 import { useTheme } from "@packages/shared";
@@ -57,7 +63,7 @@ const UpdateScreen = () => {
 			{LottieRun ? (
 				<AnimatedLottieView
 					//  {...elementProps("UpdateLottie")}
-					source={require("../assets/Lottie/update_now_animation.json")}
+					source={require("lottieAssets/update_now_animation.json")}
 					autoPlay
 					loop={true}
 					// onAnimationFinish={onAnimationEnd}
@@ -70,7 +76,7 @@ const UpdateScreen = () => {
 			) : (
 				<AnimatedLottieView
 					//  {...elementProps("UpdateLottie")}
-					source={require("../assets/Lottie/update_now_animation.json")}
+					source={require("lottieAssets/update_now_animation.json")}
 					progress={0.2}
 					autoPlay={false}
 					loop={false}
@@ -102,7 +108,7 @@ const UpdateScreen = () => {
 						//   {...elementProps("UpdateTitle")}
 						style={{
 							color: theme.colors.primaryBrand,
-							fontFamily: Button_Text_Font,
+							fontFamily: FONT_FAMILY_SEMIBOLD,
 							fontSize: 20,
 						}}
 					>
@@ -114,7 +120,7 @@ const UpdateScreen = () => {
 							width: "60%",
 							textAlign: "center",
 							color: theme.colors.textSecondary,
-							fontFamily: Button_Text_Font,
+							fontFamily: FONT_FAMILY_SEMIBOLD,
 							fontSize: 14,
 						}}
 					>
@@ -181,7 +187,7 @@ const UpdateScreen = () => {
 							style={{
 								textAlign: "center",
 								color: theme.colors.primaryBrand,
-								fontFamily: "Urbanist-Bold",
+								fontFamily: FONT_FAMILY_BOLD,
 								fontSize: 15,
 							}}
 						>

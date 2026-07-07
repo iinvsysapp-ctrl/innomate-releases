@@ -20,6 +20,7 @@ import React, { useMemo } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { sendMessage } from "../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
+import { FONT_FAMILY_REGULAR } from "../../config/theme";
 
 const ThermostatModes = ({
 	theme,
@@ -27,7 +28,6 @@ const ThermostatModes = ({
 	wpFromPx,
 	hpFromPx,
 	rfFromPx,
-	FONT_FAMILY_REGULAR,
 	switchData,
 	serial_no,
 	connectivity,
@@ -99,9 +99,9 @@ const ThermostatModes = ({
 				paramId: 0,
 				setorquery: 1,
 			};
-			const frame = await thermoStatSettings(frameData);
+			const { frame, trancact } = await thermoStatSettings(frameData);
 
-			await sendMessage(frame, serial_no, SERVER, undefined, undefined, [84], "", "");
+			await sendMessage(frame, serial_no, SERVER, undefined, undefined, [84], trancact);
 			setSettingsInfo({
 				deviceId: deviceId,
 				paramId: 0,

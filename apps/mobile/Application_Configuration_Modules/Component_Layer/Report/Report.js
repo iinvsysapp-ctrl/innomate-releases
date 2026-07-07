@@ -15,12 +15,7 @@ import BackIcon from "../../screenComponents/BackIcon";
 import SelectDropdown from "react-native-select-dropdown";
 import Entypo from "react-native-vector-icons/Entypo";
 import AntDesign from "react-native-vector-icons/AntDesign";
-import {
-	APP_NAME,
-	Button_Text_Font,
-	FONT_FAMILY_REGULAR,
-	PRIMARY,
-} from "../../../config/theme";
+import { APP_NAME, FONT_FAMILY_REGULAR, PRIMARY } from "../../../config/theme";
 import { AuthContext } from "../../../Store/context";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import ImagePicker from "react-native-image-crop-picker";
@@ -64,13 +59,13 @@ const Report = ({ navigation }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { rfFromPx, hpFromPx } = useResponsive();
 	const { loginState } = React.useContext(AuthContext);
-	const { associative_devices, userDetails } = loginState;
+	const { associative_devices } = loginState;
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const UserName = profileInfo?.username;
 	const [pairedDeviceName_Array, setPairedDeviceName_Array] = useState(["No device found"]);
 	const [isThanksReport, setIsThanksReport] = useState(false);
 	const [description, setDescription] = useState("");
-	const [EmailAddress, setEmailAddress] = useState(userDetails?.EmailId || "");
+	const [EmailAddress, setEmailAddress] = useState(profileInfo?.email || "");
 	const [IssueType, setIssueType] = useState("");
 	const [DeviceName, setDeviceName] = useState("");
 	const [colorPicker, setColorPicker] = useState(0);
@@ -368,61 +363,67 @@ const Report = ({ navigation }) => {
 			};
 
 			try {
-				console.error("file===>", APP_CONFIG.APP_LOG_URL);
-				RNFS.uploadFiles({
-					toUrl: APP_CONFIG.APP_LOG_URL,
-					files: files,
-					method: "POST",
-					headers: {
-						Accept: "application/json",
-					},
-					fields: metadata,
-					begin: uploadBegin,
-					progress: uploadProgress,
-				})
-					.promise.then((response) => {
-						RNFS.unlink(path)
-							.then(() => {})
-							.catch((error) => {
-								RNFS.unlink(path);
-								saveConsole("Error deleting file:", error);
-							});
-						// if (deviceLogSnapshotPath) {
-						// 	RNFS.unlink(deviceLogSnapshotPath).catch(() => {});
-						// }
-						loaderFun(false);
-						if (response.statusCode == 200) {
-							setIsThanksReport(true);
-						} else {
-							saveConsole("SERVER ERROR", JSON.stringify(response));
-						}
-					})
-					.catch((err) => {
-						saveConsole("Detailed error: ", JSON.stringify(err));
-						// if (deviceLogSnapshotPath) {
-						// 	RNFS.unlink(deviceLogSnapshotPath).catch(() => {});
-						// }
-						if (
-							err.message ===
-							'Unable to resolve host "ftp.iinvsys.com": No address associated with hostname'
-						) {
-							var state = NetInfo.fetch();
-
-							if (!state.isInternetReachable) {
-								if (Platform.OS === "android") {
-									toastShow("Network connection lost. Upload cancelled!");
-								} else {
-									Alert.alert("Network Error", "Network connection lost. Upload cancelled!");
-								}
-								loaderFun(false);
-								return;
-							}
-						}
-						if (err.code === "EUNSPECIFIED") {
-							submit(data);
-						}
-						RNFS.unlink(path);
+				const formData = new FormData();
+				Object.entries(metadata).forEach(([key, value]) => {
+					formData.append(key, value);
+				});
+				files.forEach((f) => {
+					formData.append(f.name, {
+						uri: Platform.OS === "android" ? "file://" + f.filepath : f.filepath,
+						name: f.filename,
+						type: f.filetype || "application/octet-stream",
 					});
+				});
+
+				const xhr = new XMLHttpRequest();
+				xhr.open("POST", APP_CONFIG.APP_LOG_URL);
+				xhr.setRequestHeader("Accept", "application/json");
+
+				xhr.upload.onprogress = (ev) => {
+					if (ev.lengthComputable) {
+						uploadProgress({
+							totalBytesSent: ev.loaded,
+							totalBytesExpectedToSend: ev.total,
+						});
+					}
+				};
+
+				xhr.onload = () => {
+					console.error("response", xhr.status, xhr.responseText);
+					RNFS.unlink(path)
+						.then(() => {})
+						.catch((error) => {
+							RNFS.unlink(path);
+							saveConsole("Error deleting file:", error);
+						});
+					loaderFun(false);
+					if (xhr.status == 200) {
+						setIsThanksReport(true);
+					} else {
+						saveConsole("SERVER ERROR", xhr.status + " " + xhr.responseText);
+					}
+				};
+
+				xhr.onerror = () => {
+					saveConsole(
+						"Detailed error: ",
+						"Network error while uploading to " + APP_CONFIG.APP_LOG_URL,
+					);
+					var state = NetInfo.fetch();
+					if (!state.isInternetReachable) {
+						if (Platform.OS === "android") {
+							toastShow("Network connection lost. Upload cancelled!");
+						} else {
+							Alert.alert("Network Error", "Network connection lost. Upload cancelled!");
+						}
+						loaderFun(false);
+						return;
+					}
+					loaderFun(false);
+					RNFS.unlink(path);
+				};
+
+				xhr.send(formData);
 			} catch (e) {
 				RNFS.unlink(path);
 				saveConsole(e, "error_report_page");
@@ -458,7 +459,7 @@ const Report = ({ navigation }) => {
 					style={{
 						color: "#fff",
 						fontSize: rfFromPx(isTablet ? 18 : 16),
-						fontFamily: Button_Text_Font,
+						fontFamily: FONT_FAMILY_REGULAR,
 					}}
 				>
 					{`Uploading ${UploadPercentage}%`}

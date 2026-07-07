@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native';
-import { FONT_LARGE } from './config/theme';
+import { FONT_LARGE, FONT_FAMILY_SEMIBOLD } from './config/theme';
 export default rootStyles = StyleSheet.create({
     ButtonText : {
-        fontFamily : 'ApercuPro-Medium',
+        fontFamily : FONT_FAMILY_SEMIBOLD,
         fontSize : FONT_LARGE,
         color: 'rgba(254,17,17,0.71)'
     },

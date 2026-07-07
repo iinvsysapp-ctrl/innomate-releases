@@ -1,13 +1,6 @@
 import { TouchableOpacity, View, Text, StyleSheet } from "react-native";
 import withPreventDoubleClick from "../../../commonScreen/withPreventDoubleClick";
-import {
- height,
- width,
- PADDING,
- MARGIN,
- PRIMARY_COLOR,
- PRIMARY,
-} from "../../../../config/theme";
+import { height, width, PADDING, MARGIN, PRIMARY_COLOR, PRIMARY, FONT_FAMILY_SEMIBOLD } from "../../../../config/theme";
 import { elementProps } from "@packages/shared";
 import Icon from "react-native-vector-icons/AntDesign";
 import Entypo from "react-native-vector-icons/Entypo";
@@ -114,7 +107,7 @@ const styles = StyleSheet.create({
   justifyContent: "space-between",
  },
  buttonTitleText: {
-  fontFamily: "ApercuPro-Medium",
+  fontFamily: FONT_FAMILY_SEMIBOLD,
   fontSize: 15,
   color: "white",
   marginLeft: 15,
@@ -133,14 +126,14 @@ const styles = StyleSheet.create({
   color: "grey",
  },
  discriptionButtonPrimaryText: {
-  fontFamily: "ApercuPro-Medium",
+  fontFamily: FONT_FAMILY_SEMIBOLD,
   fontSize: 15,
   color: "white",
   marginLeft: 15,
   marginVertical: 5,
  },
  discriptionButtonSecondaryText: {
-  fontFamily: "ApercuPro-Medium",
+  fontFamily: FONT_FAMILY_SEMIBOLD,
   fontSize: 13,
   color: "#9A9A9B",
   marginLeft: 15,

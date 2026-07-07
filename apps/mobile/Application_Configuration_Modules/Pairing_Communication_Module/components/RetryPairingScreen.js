@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity } from "react-native";
 import Entypo from "react-native-vector-icons/Entypo";
 import Globalstrings from "../../Localisation/Localisation";
 import { elementProps } from "@packages/shared";
-import { PRIMARY, PRIMARY_COLOR } from "../../../config/theme";
+import { PRIMARY, PRIMARY_COLOR, FONT_FAMILY_SEMIBOLD } from "../../../config/theme";
 import { useSelector } from "react-redux";
 import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";
 import { PRODUCT_TYPE } from "../../../constants";
@@ -32,7 +32,7 @@ export function RetryPairingScreen(props) {
 					{...elementProps("Retrying_header_line")}
 					style={{
 						color: THEME.text,
-						fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_REGULAR : "ApercuPro-Medium",
+						fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_REGULAR : FONT_FAMILY_SEMIBOLD,
 						fontSize: rfFromPx(isTablet ? 24 : 20),
 					}}
 				>
@@ -91,7 +91,7 @@ export function RetryPairingScreen(props) {
 					<Text
 						{...elementProps("Retrying_Cancel_Button_Text")}
 						style={{
-							fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_REGULAR : "ApercuPro-Medium",
+							fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_REGULAR : FONT_FAMILY_SEMIBOLD,
 							color: "#FFFFFF",
 							fontSize: rfFromPx(isTablet ? 20 : 16),
 						}}
@@ -126,7 +126,7 @@ export function RetryPairingScreen(props) {
 					<Text
 						{...elementProps("Retrying_Retry_Button_Text")}
 						style={{
-							fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_REGULAR : "ApercuPro-Medium",
+							fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_REGULAR : FONT_FAMILY_SEMIBOLD,
 							color: "#FFFFFF",
 							fontSize: rfFromPx(isTablet ? 20 : 16),
 						}}

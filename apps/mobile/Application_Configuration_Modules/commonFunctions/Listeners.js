@@ -15,7 +15,39 @@ import {
 	profile_device_analysis,
 	session_data_syncwith_server,
 } from "../Analytics_Application_Config/usage_Analytics";
-import { saveConsole, getAllDeviceList, getGeyserTemp, setGeysertemp, getLoginState, getdatacount, getreceived_data, setreceived_data, setClearReceived_data, setdatacount, setoffline_info, getoffline_info, setlastSchedule_Synced, getlastSchedule_Synced, set_analytics_sync, getGeyserSocketTemp, getGeyserWaterTemp, setGeyserSocketTemp, setGeyserWaterTemp, getUserDetails, getFactoryDefault, getSerialNumbers, queryAlaram, time_sync_request, offline_msg_info_json, set_current_device_status, APP_CONFIG, storage, apiService, store , DialogService } from "@packages/shared";
+import {
+	saveConsole,
+	getAllDeviceList,
+	getGeyserTemp,
+	setGeysertemp,
+	getLoginState,
+	getdatacount,
+	getreceived_data,
+	setreceived_data,
+	setClearReceived_data,
+	setdatacount,
+	setoffline_info,
+	getoffline_info,
+	setlastSchedule_Synced,
+	getlastSchedule_Synced,
+	set_analytics_sync,
+	getGeyserSocketTemp,
+	getGeyserWaterTemp,
+	setGeyserSocketTemp,
+	setGeyserWaterTemp,
+	getUserDetails,
+	getFactoryDefault,
+	getSerialNumbers,
+	queryAlaram,
+	time_sync_request,
+	offline_msg_info_json,
+	set_current_device_status,
+	APP_CONFIG,
+	storage,
+	apiService,
+	store,
+	DialogService,
+} from "@packages/shared";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import { groupBy, mergeMap, throttle } from "@react-native-community/rxjs/operators";
 import { interval, Subject } from "@react-native-community/rxjs";
@@ -102,7 +134,7 @@ export const Device_power_on = async (data) => {
 
 	if (data.time_resync_req) {
 		var { frame } = await time_sync_request(0, data, 0);
-		sendMessage(frame, data.serial_no, data?.interFace, "", "", 17);
+		sendMessage(frame, data.serial_no, data?.interFace, undefined, undefined, 17, "", "");
 	}
 };
 

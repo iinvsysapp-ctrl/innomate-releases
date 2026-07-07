@@ -1,27 +1,26 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
 	View,
 	Text,
 	TextInput,
 	TouchableOpacity,
 	StyleSheet,
-	Pressable,
+	Keyboard,
 	KeyboardAvoidingView,
 	Platform,
 	ScrollView,
+	TouchableWithoutFeedback,
+	Animated,
+	PanResponder,
+	Dimensions,
 } from "react-native";
 import Modal from "react-native-modal";
 import { RootSiblingParent } from "react-native-root-siblings";
 import { Formik } from "formik";
 import * as Yup from "yup";
 import { BlurView } from "@react-native-community/blur";
-import { hpFromPx, rfFromPx, useResponsive, wpFromPx } from "../../config/responsiveConvert";
-import {
-	CHILD_FONT_SIZE,
-	FONT_FAMILY_BOLD,
-	FONT_FAMILY_REGULAR,
-	TEXT_FONT_SIZE,
-} from "../../config/theme";
+import { useResponsive } from "../../config/responsiveConvert";
+import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, TEXT_FONT_SIZE } from "../../config/theme";
 import { useDispatch, useSelector } from "react-redux";
 import ShowPasswordIcon from "../ProfileSvg/ShowPasswordIconSvg";
 import HidePasswordIcon from "../ProfileSvg/HidePasswordIconSvg";
@@ -30,7 +29,6 @@ import { securityQuestionSchema } from "../../config/validator";
 import ButtonComponent from "../../components/btn_Component";
 import { SUB_URL, USERTOKEN } from "../../constants";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
-import Icon from "react-native-vector-icons/Feather";
 import { CHANGE_PASSWORD_VALIDATION } from "../Config/Config";
 import {
 	elementProps,
@@ -43,6 +41,10 @@ import {
 import messaging from "@react-native-firebase/messaging";
 
 import { AUTH_SUB_URL, passwordValidationSchema } from "@repo/auth";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+
+const SCREEN_HEIGHT = Dimensions.get("window").height;
+const DISMISS_THRESHOLD = 120;
 
 const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 	const { theme } = useTheme();
@@ -57,6 +59,38 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 	const dispatch = useDispatch();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
+
+	const translateY = useRef(new Animated.Value(0)).current;
+	const closeRef = useRef(null);
+
+	const panResponderRef = useRef(null);
+	if (!panResponderRef.current) {
+		panResponderRef.current = PanResponder.create({
+			onStartShouldSetPanResponder: () => true,
+			onMoveShouldSetPanResponder: (_, { dy }) => dy > 5,
+			onPanResponderMove: (_, { dy }) => {
+				if (dy > 0) translateY.setValue(dy);
+			},
+			onPanResponderRelease: (_, { dy, vy }) => {
+				if (dy > DISMISS_THRESHOLD || vy > 0.5) {
+					Animated.timing(translateY, {
+						toValue: SCREEN_HEIGHT,
+						duration: 200,
+						useNativeDriver: true,
+					}).start(() => {
+						closeRef.current();
+					});
+				} else {
+					Animated.spring(translateY, {
+						toValue: 0,
+						stiffness: 400,
+						damping: 30,
+						useNativeDriver: true,
+					}).start();
+				}
+			},
+		});
+	}
 
 	const validationChangePassword = Yup.object().shape({
 		newPassword: Yup.string()
@@ -86,19 +120,23 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 	];
 
 	useEffect(() => {
-		if (!isVisible) {
+		if (isVisible) {
+			Keyboard.dismiss();
+			translateY.setValue(0);
+		} else {
 			setLoader(false);
 			setActionLocked(false);
 			setPopUpMangement(0);
 		}
 	}, [isVisible]);
+	useEffect(() => {
+		Keyboard.dismiss();
+	}, [popUpMangement]);
 
 	const handleModalClose = () => {
-		setLoader(false);
-		setActionLocked(false);
-		setPopUpMangement(0);
 		onClose();
 	};
+	closeRef.current = handleModalClose;
 
 	const handleSubmit = async (values) => {
 		if (loader || actionLocked) return;
@@ -185,11 +223,20 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 		},
 		content: {
 			backgroundColor: "rgba(242, 242, 242, 1)",
-			borderTopLeftRadius: 20,
-			borderTopRightRadius: 20,
+			borderTopLeftRadius: BORDER_RADIUS.md,
+			borderTopRightRadius: BORDER_RADIUS.md,
 			alignItems: "center",
 			paddingTop: wpFromPx(isTablet ? 40 : 20),
 			paddingBottom: hpFromPx(30),
+		},
+		pillWrapper: {
+			alignItems: "center",
+			paddingBottom: hpFromPx(20),
+		},
+		pill: {
+			width: wpFromPx(40),
+			height: hpFromPx(4),
+			borderRadius: 2,
 		},
 		title: {
 			fontFamily: FONT_FAMILY_BOLD,
@@ -297,7 +344,6 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 			onBackButtonPress={handleModalClose}
 			animationIn="slideInUp"
 			animationOut="slideOutDown"
-			//  backdropTransitionOutTiming={0}
 			animationInTiming={800}
 			animationOutTiming={800}
 			backdropTransitionInTiming={300}
@@ -305,7 +351,6 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 			style={styles.modal}
 			backdropOpacity={0.5}
 			useNativeDriver={true}
-			coverScreen={false}
 		>
 			<RootSiblingParent>
 				<BlurView
@@ -316,466 +361,477 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 					reducedTransparencyFallbackColor="white"
 					pointerEvents="none" // 👈 This makes it touch transparent
 				/>
-				<KeyboardAvoidingView
-					{...elementProps("ChangePassword_KeyboardAvoidingView")}
-					style={{ flex: 1 }}
-					behavior={Platform.OS === "ios" ? "padding" : undefined} // Only apply to iOS
-				>
-					<ScrollView
-						{...elementProps("ChangePassword_ScrollView")}
-						contentContainerStyle={{
-							flexGrow: 1,
-							justifyContent: "flex-end", // Center the content
-							// paddingHorizontal: 20,
-						}}
-						keyboardShouldPersistTaps="handled" // Ensures taps outside input fields dismiss the keyboard
+				<TouchableWithoutFeedback onPress={handleModalClose}>
+					<KeyboardAvoidingView
+						{...elementProps("ChangePassword_KeyboardAvoidingView")}
+						style={{ flex: 1 }}
+						behavior={Platform.OS === "ios" ? "padding" : undefined} // Only apply to iOS
 					>
-						<TouchableOpacity
-							{...elementProps("ChangePassword_CloseButton")}
-							style={{
-								alignItems: "center",
-								justifyContent: "center",
-								width: wpFromPx(50),
-								height: wpFromPx(50),
-								borderRadius: wpFromPx(25),
-								backgroundColor: theme.colors.card1,
-								marginBottom: hpFromPx(10),
-								// justifyContent:'center'
-								alignSelf: "center",
+						<ScrollView
+							{...elementProps("ChangePassword_ScrollView")}
+							contentContainerStyle={{
+								flexGrow: 1,
+								justifyContent: "flex-end", // Center the content
 							}}
-							onPress={() => {
-								handleModalClose();
-							}}
+							keyboardShouldPersistTaps="handled" // Ensures taps outside input fields dismiss the keyboard
 						>
-							<Icon
-								{...elementProps("ChangePassword_CloseIcon")}
-								name={"x"}
-								size={wpFromPx(30)}
-								color={theme.colors.textPrimary}
-							/>
-						</TouchableOpacity>
-						{popUpMangement == 0 && (
-							<View
-								{...elementProps("ChangePassword_View")}
-								style={[
-									styles.content,
-									{
-										backgroundColor: theme.colors.card1,
-									},
-								]}
-							>
-								<Text
-									{...elementProps("ChangePassword_Title")}
-									style={[styles.title, { color: theme.colors.textPrimary }]}
+							{popUpMangement == 0 && (
+								<Animated.View
+									{...elementProps("ChangePassword_View")}
+									style={[
+										styles.content,
+										{
+											backgroundColor: theme.colors.card1,
+											transform: [{ translateY }],
+										},
+									]}
 								>
-									Change Password
-								</Text>
-								<Text
-									{...elementProps("ChangePassword_Info")}
-									style={[styles.info, { color: theme.colors.textPrimary }]}
-								>
-									Your password must be at least 8 characters and should include a combination of
-									numbers, letters and special characters.
-								</Text>
+									<View
+										{...panResponderRef.current.panHandlers}
+										{...elementProps("ChangePassword_DragHandle")}
+										style={styles.pillWrapper}
+									>
+										<View
+											{...elementProps("ChangePassword_DragHandlePill")}
+											style={[styles.pill, { backgroundColor: theme.colors.divider1 }]}
+										/>
+									</View>
 
-								<Formik
-									initialValues={{
-										currentPassword: "",
-										newPassword: "",
-										confirmPassword: "",
-									}}
-									validationSchema={passwordValidationSchema}
-									onSubmit={handleSubmit}
-								>
-									{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
-										<>
-											<View
-												{...elementProps("ChangePassword_CurrentPasswordWrapper")}
-												style={[styles.inputWrapper]}
-											>
-												<TextInput
-													{...elementProps("ChangePassword_CurrentPassword")}
-													secureTextEntry={!showCurrent}
-													placeholder="Current Password"
-													style={[
-														styles.input,
-														{
-															backgroundColor: theme.colors.card2,
-															color: theme.colors.textPrimary,
-														},
-													]}
-													placeholderTextColor={theme.colors.textSecondary}
-													onChangeText={handleChange("currentPassword")}
-													onBlur={handleBlur("currentPassword")}
-													value={values.currentPassword}
-												/>
+									<Text
+										{...elementProps("ChangePassword_Title")}
+										style={[styles.title, { color: theme.colors.textPrimary }]}
+									>
+										Change Password
+									</Text>
+									<Text
+										{...elementProps("ChangePassword_Info")}
+										style={[styles.info, { color: theme.colors.textPrimary }]}
+									>
+										Your password must be at least 8 characters and should include a combination of
+										numbers, letters and special characters.
+									</Text>
+
+									<Formik
+										initialValues={{
+											currentPassword: "",
+											newPassword: "",
+											confirmPassword: "",
+										}}
+										validationSchema={passwordValidationSchema}
+										onSubmit={handleSubmit}
+									>
+										{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
+											<>
+												<View
+													{...elementProps("ChangePassword_CurrentPasswordWrapper")}
+													style={[styles.inputWrapper]}
+												>
+													<TextInput
+														{...elementProps("ChangePassword_CurrentPassword")}
+														secureTextEntry={!showCurrent}
+														placeholder="Current Password"
+														style={[
+															styles.input,
+															{
+																backgroundColor: theme.colors.card2,
+																color: theme.colors.textPrimary,
+															},
+														]}
+														placeholderTextColor={theme.colors.textSecondary}
+														onChangeText={handleChange("currentPassword")}
+														onBlur={handleBlur("currentPassword")}
+														value={values.currentPassword}
+													/>
+													<TouchableOpacity
+														{...elementProps("ChangePassword_ToggleCurrent")}
+														onPress={() => setShowCurrent(!showCurrent)}
+														style={styles.eyeIcon}
+													>
+														{showCurrent ? (
+															<ShowPasswordIcon {...elementProps("ChangePassword_ShowCurrentIcon")} />
+														) : (
+															<HidePasswordIcon {...elementProps("ChangePassword_HideCurrentIcon")} />
+														)}
+													</TouchableOpacity>
+												</View>
+												{touched.currentPassword && errors.currentPassword && (
+													<Text style={styles.error}>{errors.currentPassword}</Text>
+												)}
+
+												<View
+													{...elementProps("ChangePassword_NewPasswordWrapper")}
+													style={styles.inputWrapper}
+												>
+													<TextInput
+														{...elementProps("ChangePassword_NewPassword")}
+														secureTextEntry={!showNew}
+														placeholder="New Password"
+														style={[
+															styles.input,
+															{
+																backgroundColor: theme.colors.card2,
+																color: theme.colors.textPrimary,
+															},
+														]}
+														placeholderTextColor={theme.colors.textSecondary}
+														onChangeText={handleChange("newPassword")}
+														onBlur={handleBlur("newPassword")}
+														value={values.newPassword}
+													/>
+													<TouchableOpacity
+														{...elementProps("ChangePassword_ToggleNew")}
+														onPress={() => setShowNew(!showNew)}
+														style={styles.eyeIcon}
+													>
+														{showNew ? (
+															<ShowPasswordIcon {...elementProps("ChangePassword_ShowNewIcon")} />
+														) : (
+															<HidePasswordIcon {...elementProps("ChangePassword_HideNewIcon")} />
+														)}
+													</TouchableOpacity>
+												</View>
+												{touched.newPassword && errors.newPassword && (
+													<Text style={styles.error}>{errors.newPassword}</Text>
+												)}
+
+												<View
+													{...elementProps("ChangePassword_ConfirmPasswordWrapper")}
+													style={styles.inputWrapper}
+												>
+													<TextInput
+														{...elementProps("ChangePassword_ConfirmPassword")}
+														secureTextEntry={!showConfirm}
+														placeholder="Confirm Password"
+														style={[
+															styles.input,
+															{
+																backgroundColor: theme.colors.card2,
+																color: theme.colors.textPrimary,
+															},
+														]}
+														placeholderTextColor={theme.colors.textSecondary}
+														onChangeText={handleChange("confirmPassword")}
+														onBlur={handleBlur("confirmPassword")}
+														value={values.confirmPassword}
+													/>
+													<TouchableOpacity
+														{...elementProps("ChangePassword_ToggleConfirm")}
+														onPress={() => setShowConfirm(!showConfirm)}
+														style={styles.eyeIcon}
+													>
+														{showConfirm ? (
+															<ShowPasswordIcon {...elementProps("ChangePassword_ShowConfirmIcon")} />
+														) : (
+															<HidePasswordIcon {...elementProps("ChangePassword_HideConfirmIcon")} />
+														)}
+													</TouchableOpacity>
+												</View>
+												{touched.confirmPassword && errors.confirmPassword && (
+													<Text style={styles.error}>{errors.confirmPassword}</Text>
+												)}
+
 												<TouchableOpacity
-													{...elementProps("ChangePassword_ToggleCurrent")}
-													onPress={() => setShowCurrent(!showCurrent)}
-													style={styles.eyeIcon}
+													{...elementProps("ChangePassword_ForgotPassword")}
+													disabled={loader || actionLocked}
+													onPress={() => {
+														if (loader || actionLocked) return;
+														setPopUpMangement(1);
+													}}
+													style={{ alignSelf: "flex-end", opacity: loader || actionLocked ? 0.5 : 1 }}
 												>
-													{showCurrent ? (
-														<ShowPasswordIcon {...elementProps("ChangePassword_ShowCurrentIcon")} />
-													) : (
-														<HidePasswordIcon {...elementProps("ChangePassword_HideCurrentIcon")} />
-													)}
+													<Text
+														{...elementProps("ChangePassword_ForgotPasswordText")}
+														style={[
+															styles.forgotText,
+															{ marginRight: wpFromPx(20), color: theme.colors.primaryBrand },
+														]}
+													>
+														Forgot Password?
+													</Text>
 												</TouchableOpacity>
-											</View>
-											{touched.currentPassword && errors.currentPassword && (
-												<Text style={styles.error}>{errors.currentPassword}</Text>
-											)}
 
-											<View
-												{...elementProps("ChangePassword_NewPasswordWrapper")}
-												style={styles.inputWrapper}
-											>
-												<TextInput
-													{...elementProps("ChangePassword_NewPassword")}
-													secureTextEntry={!showNew}
-													placeholder="New Password"
-													style={[
-														styles.input,
-														{
-															backgroundColor: theme.colors.card2,
-															color: theme.colors.textPrimary,
-														},
-													]}
-													placeholderTextColor={theme.colors.textSecondary}
-													onChangeText={handleChange("newPassword")}
-													onBlur={handleBlur("newPassword")}
-													value={values.newPassword}
-												/>
-												<TouchableOpacity
-													{...elementProps("ChangePassword_ToggleNew")}
-													onPress={() => setShowNew(!showNew)}
-													style={styles.eyeIcon}
-												>
-													{showNew ? (
-														<ShowPasswordIcon {...elementProps("ChangePassword_ShowNewIcon")} />
-													) : (
-														<HidePasswordIcon {...elementProps("ChangePassword_HideNewIcon")} />
-													)}
-												</TouchableOpacity>
-											</View>
-											{touched.newPassword && errors.newPassword && (
-												<Text style={styles.error}>{errors.newPassword}</Text>
-											)}
-
-											<View
-												{...elementProps("ChangePassword_ConfirmPasswordWrapper")}
-												style={styles.inputWrapper}
-											>
-												<TextInput
-													{...elementProps("ChangePassword_ConfirmPassword")}
-													secureTextEntry={!showConfirm}
-													placeholder="Confirm Password"
-													style={[
-														styles.input,
-														{
-															backgroundColor: theme.colors.card2,
-															color: theme.colors.textPrimary,
-														},
-													]}
-													placeholderTextColor={theme.colors.textSecondary}
-													onChangeText={handleChange("confirmPassword")}
-													onBlur={handleBlur("confirmPassword")}
-													value={values.confirmPassword}
-												/>
-												<TouchableOpacity
-													{...elementProps("ChangePassword_ToggleConfirm")}
-													onPress={() => setShowConfirm(!showConfirm)}
-													style={styles.eyeIcon}
-												>
-													{showConfirm ? (
-														<ShowPasswordIcon {...elementProps("ChangePassword_ShowConfirmIcon")} />
-													) : (
-														<HidePasswordIcon {...elementProps("ChangePassword_HideConfirmIcon")} />
-													)}
-												</TouchableOpacity>
-											</View>
-											{touched.confirmPassword && errors.confirmPassword && (
-												<Text style={styles.error}>{errors.confirmPassword}</Text>
-											)}
-
-											<TouchableOpacity
-												{...elementProps("ChangePassword_ForgotPassword")}
-												disabled={loader || actionLocked}
-												onPress={() => {
-													if (loader || actionLocked) return;
-													setPopUpMangement(1);
-												}}
-												style={{ alignSelf: "flex-end", opacity: loader || actionLocked ? 0.5 : 1 }}
-											>
-												<Text
-													{...elementProps("ChangePassword_ForgotPasswordText")}
-													style={[
-														styles.forgotText,
-														{ marginRight: wpFromPx(20), color: theme.colors.primaryBrand },
-													]}
-												>
-													Forgot Password?
-												</Text>
-											</TouchableOpacity>
-
-											<ButtonComponent
-												{...elementProps("ChangePassword_Submit")}
-												buttonName={" Change Password"}
-												onPress={handleSubmit}
-												loader={loader}
-												disabled={loader || actionLocked}
-											/>
-										</>
-									)}
-								</Formik>
-							</View>
-						)}
-						{popUpMangement == 1 && (
-							<View
-								{...elementProps("ChangePassword_Security_View")}
-								style={[
-									styles.content,
-									{
-										backgroundColor: theme.colors.card1,
-									},
-								]}
-							>
-								<Text
-									{...elementProps("ChangePassword_Security_Title")}
-									style={[styles.title, { color: theme.colors.textPrimary }]}
-								>
-									Security Question
-								</Text>
-
-								<Formik
-									initialValues={{ school: "", movie: "" }}
-									validationSchema={securityQuestionSchema}
-									onSubmit={handleForgotPassword}
-								>
-									{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
-										<>
-											<Text
-												{...elementProps("ChangePassword_Security_Info")}
-												style={[styles.info, { color: theme.colors.textPrimary }]}
-											>
-												Please answer the following questions to verify your identity
-											</Text>
-											<View
-												{...elementProps("ChangePassword_Security_InputWrapper")}
-												style={{
-													width: wpFromPx(isTablet ? 714 : 390),
-													marginBottom: hpFromPx(10),
-												}}
-											>
-												<TextInputComponent
-													{...elementProps("ChangePassword_Security_TextInputComponent")}
-													inputField={inputField}
-													handleChange={handleChange}
-													handleBlur={handleBlur}
-													values={values}
-													errors={errors}
-													touched={touched}
-													style={{ backgroundColor: theme.colors.card2 }}
-												/>
-											</View>
-
-											<View
-												{...elementProps("ChangePassword_Security_ButtonWrapper")}
-												style={{ paddingTop: hpFromPx(20) }}
-											>
 												<ButtonComponent
-													{...elementProps("ChangePassword_VerifySecurity")}
-													buttonName="Verify"
+													{...elementProps("ChangePassword_Submit")}
+													buttonName={" Change Password"}
 													onPress={handleSubmit}
 													loader={loader}
 													disabled={loader || actionLocked}
 												/>
-											</View>
+											</>
+										)}
+									</Formik>
+								</Animated.View>
+							)}
+							{popUpMangement == 1 && (
+								<Animated.View
+									{...elementProps("ChangePassword_Security_View")}
+									style={[
+										styles.content,
+										{
+											backgroundColor: theme.colors.card1,
+											transform: [{ translateY }],
+										},
+									]}
+								>
+									<View
+										{...panResponderRef.current.panHandlers}
+										{...elementProps("ChangePassword_DragHandle")}
+										style={styles.pillWrapper}
+									>
+										<View
+											{...elementProps("ChangePassword_DragHandlePill")}
+											style={[styles.pill, { backgroundColor: theme.colors.divider1 }]}
+										/>
+									</View>
+									<Text
+										{...elementProps("ChangePassword_Security_Title")}
+										style={[styles.title, { color: theme.colors.textPrimary }]}
+									>
+										Security Question
+									</Text>
 
-											<TouchableOpacity
-												{...elementProps("ChangePassword_SecurityGoBack")}
-												onPress={() => {
-													setPopUpMangement(0);
-												}}
-												style={[
-													styles.forgot,
-													{
-														alignItems: "center",
-													},
-												]}
-											>
+									<Formik
+										initialValues={{ school: "", movie: "" }}
+										validationSchema={securityQuestionSchema}
+										onSubmit={handleForgotPassword}
+									>
+										{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
+											<>
 												<Text
-													{...elementProps("ChangePassword_SecurityGoBackText")}
-													style={[
-														styles.forgotText,
-														{
-															color: theme.colors.textPrimary,
-															textDecorationLine: "underline",
-														},
-													]}
+													{...elementProps("ChangePassword_Security_Info")}
+													style={[styles.info, { color: theme.colors.textPrimary }]}
 												>
-													Go Back
+													Please answer the following questions to verify your identity
 												</Text>
-											</TouchableOpacity>
-										</>
-									)}
-								</Formik>
-							</View>
-						)}
-						{popUpMangement == 2 && (
-							<View
-								{...elementProps("ChangePassword_Reset_View")}
-								style={[
-									styles.content,
-									{
-										backgroundColor: theme.colors.card1,
-									},
-								]}
-							>
-								<Text
-									{...elementProps("ChangePassword_Reset_Title")}
-									style={[styles.title, { color: theme.colors.textPrimary }]}
-								>
-									Reset Password
-								</Text>
-								<Text
-									{...elementProps("ChangePassword_Reset_Info")}
-									style={[styles.info, { color: theme.colors.textPrimary }]}
-								>
-									Your password must be at least 6 characters and should include a combination of
-									numbers, letters and special characters (!%8@).
-								</Text>
+												<View
+													{...elementProps("ChangePassword_Security_InputWrapper")}
+													style={{
+														width: wpFromPx(isTablet ? 714 : 390),
+														marginBottom: hpFromPx(10),
+													}}
+												>
+													<TextInputComponent
+														{...elementProps("ChangePassword_Security_TextInputComponent")}
+														inputField={inputField}
+														handleChange={handleChange}
+														handleBlur={handleBlur}
+														values={values}
+														errors={errors}
+														touched={touched}
+														style={{ backgroundColor: theme.colors.card2 }}
+													/>
+												</View>
 
-								<Formik
-									initialValues={{
-										newPassword: "",
-										confirmPassword: "",
-									}}
-									validationSchema={validationChangePassword}
-									onSubmit={handleChangePassword}
-								>
-									{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
-										<>
-											<View
-												{...elementProps("ChangePassword_ResetNewWrapper")}
-												style={styles.inputWrapper}
-											>
-												<TextInput
-													{...elementProps("ChangePassword_ResetNewPassword")}
-													secureTextEntry={!showNew}
-													placeholder="New Password"
-													style={[
-														styles.input,
-														{
-															backgroundColor: theme.colors.card2,
-															color: theme.colors.textPrimary,
-														},
-													]}
-													placeholderTextColor={theme.colors.textSecondary}
-													onChangeText={handleChange("newPassword")}
-													onBlur={handleBlur("newPassword")}
-													value={values.newPassword}
-												/>
+												<View
+													{...elementProps("ChangePassword_Security_ButtonWrapper")}
+													style={{ paddingTop: hpFromPx(20) }}
+												>
+													<ButtonComponent
+														{...elementProps("ChangePassword_VerifySecurity")}
+														buttonName="Verify"
+														onPress={handleSubmit}
+														loader={loader}
+														disabled={loader || actionLocked}
+													/>
+												</View>
+
 												<TouchableOpacity
-													{...elementProps("ChangePassword_ToggleResetNew")}
-													onPress={() => setShowNew(!showNew)}
-													style={styles.eyeIcon}
-												>
-													{/* <Ionicons name={showNew ? "eye" : "eye-off"} size={20} color="#666" /> */}
-													{showNew ? (
-														<ShowPasswordIcon {...elementProps("ChangePassword_ShowResetNewIcon")} />
-													) : (
-														<HidePasswordIcon {...elementProps("ChangePassword_HideResetNewIcon")} />
-													)}
-												</TouchableOpacity>
-											</View>
-											{touched.newPassword && errors.newPassword && (
-												<Text {...elementProps("ChangePassword_ResetNewError")} style={styles.error}>
-													{errors.newPassword}
-												</Text>
-											)}
-
-											<View
-												{...elementProps("ChangePassword_ResetConfirmWrapper")}
-												style={styles.inputWrapper}
-											>
-												<TextInput
-													{...elementProps("ChangePassword_ResetConfirmPassword")}
-													secureTextEntry={!showConfirm}
-													placeholder="Confirm Password"
+													{...elementProps("ChangePassword_SecurityGoBack")}
+													onPress={() => {
+														setPopUpMangement(0);
+													}}
 													style={[
-														styles.input,
+														styles.forgot,
 														{
-															backgroundColor: theme.colors.card2,
-															color: theme.colors.textPrimary,
+															alignItems: "center",
 														},
 													]}
-													placeholderTextColor={theme.colors.textSecondary}
-													onChangeText={handleChange("confirmPassword")}
-													onBlur={handleBlur("confirmPassword")}
-													value={values.confirmPassword}
-												/>
+												>
+													<Text
+														{...elementProps("ChangePassword_SecurityGoBackText")}
+														style={[
+															styles.forgotText,
+															{
+																color: theme.colors.textPrimary,
+																textDecorationLine: "underline",
+															},
+														]}
+													>
+														Go Back
+													</Text>
+												</TouchableOpacity>
+											</>
+										)}
+									</Formik>
+								</Animated.View>
+							)}
+							{popUpMangement == 2 && (
+								<Animated.View
+									{...elementProps("ChangePassword_Reset_View")}
+									style={[
+										styles.content,
+										{
+											backgroundColor: theme.colors.card1,
+											transform: [{ translateY }],
+										},
+									]}
+								>
+									<View
+										{...panResponderRef.current.panHandlers}
+										{...elementProps("ChangePassword_DragHandle")}
+										style={styles.pillWrapper}
+									>
+										<View
+											{...elementProps("ChangePassword_DragHandlePill")}
+											style={[styles.pill, { backgroundColor: theme.colors.divider1 }]}
+										/>
+									</View>
+									<Text
+										{...elementProps("ChangePassword_Reset_Title")}
+										style={[styles.title, { color: theme.colors.textPrimary }]}
+									>
+										Reset Password
+									</Text>
+									<Text
+										{...elementProps("ChangePassword_Reset_Info")}
+										style={[styles.info, { color: theme.colors.textPrimary }]}
+									>
+										Your password must be at least 6 characters and should include a combination of
+										numbers, letters and special characters (!%8@).
+									</Text>
+
+									<Formik
+										initialValues={{
+											newPassword: "",
+											confirmPassword: "",
+										}}
+										validationSchema={validationChangePassword}
+										onSubmit={handleChangePassword}
+									>
+										{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
+											<>
+												<View
+													{...elementProps("ChangePassword_ResetNewWrapper")}
+													style={styles.inputWrapper}
+												>
+													<TextInput
+														{...elementProps("ChangePassword_ResetNewPassword")}
+														secureTextEntry={!showNew}
+														placeholder="New Password"
+														style={[
+															styles.input,
+															{
+																backgroundColor: theme.colors.card2,
+																color: theme.colors.textPrimary,
+															},
+														]}
+														placeholderTextColor={theme.colors.textSecondary}
+														onChangeText={handleChange("newPassword")}
+														onBlur={handleBlur("newPassword")}
+														value={values.newPassword}
+													/>
+													<TouchableOpacity
+														{...elementProps("ChangePassword_ToggleResetNew")}
+														onPress={() => setShowNew(!showNew)}
+														style={styles.eyeIcon}
+													>
+														{/* <Ionicons name={showNew ? "eye" : "eye-off"} size={20} color="#666" /> */}
+														{showNew ? (
+															<ShowPasswordIcon {...elementProps("ChangePassword_ShowResetNewIcon")} />
+														) : (
+															<HidePasswordIcon {...elementProps("ChangePassword_HideResetNewIcon")} />
+														)}
+													</TouchableOpacity>
+												</View>
+												{touched.newPassword && errors.newPassword && (
+													<Text {...elementProps("ChangePassword_ResetNewError")} style={styles.error}>
+														{errors.newPassword}
+													</Text>
+												)}
+
+												<View
+													{...elementProps("ChangePassword_ResetConfirmWrapper")}
+													style={styles.inputWrapper}
+												>
+													<TextInput
+														{...elementProps("ChangePassword_ResetConfirmPassword")}
+														secureTextEntry={!showConfirm}
+														placeholder="Confirm Password"
+														style={[
+															styles.input,
+															{
+																backgroundColor: theme.colors.card2,
+																color: theme.colors.textPrimary,
+															},
+														]}
+														placeholderTextColor={theme.colors.textSecondary}
+														onChangeText={handleChange("confirmPassword")}
+														onBlur={handleBlur("confirmPassword")}
+														value={values.confirmPassword}
+													/>
+													<TouchableOpacity
+														{...elementProps("ChangePassword_ToggleResetConfirm")}
+														onPress={() => setShowConfirm(!showConfirm)}
+														style={styles.eyeIcon}
+													>
+														{showConfirm ? (
+															<ShowPasswordIcon {...elementProps("ChangePassword_ShowResetConfirmIcon")} />
+														) : (
+															<HidePasswordIcon {...elementProps("ChangePassword_HideResetConfirmIcon")} />
+														)}
+													</TouchableOpacity>
+												</View>
+												{touched.confirmPassword && errors.confirmPassword && (
+													<Text {...elementProps("ChangePassword_ResetConfirmError")} style={styles.error}>
+														{errors.confirmPassword}
+													</Text>
+												)}
+
+												<View
+													{...elementProps("ChangePassword_ResetButtonWrapper")}
+													style={{ paddingTop: hpFromPx(30) }}
+												>
+													<ButtonComponent
+														{...elementProps("ChangePassword_ResetSubmit")}
+														buttonName={"Change Password"}
+														onPress={handleSubmit}
+														loader={loader}
+														disabled={loader || actionLocked}
+													/>
+												</View>
 												<TouchableOpacity
-													{...elementProps("ChangePassword_ToggleResetConfirm")}
-													onPress={() => setShowConfirm(!showConfirm)}
-													style={styles.eyeIcon}
-												>
-													{showConfirm ? (
-														<ShowPasswordIcon {...elementProps("ChangePassword_ShowResetConfirmIcon")} />
-													) : (
-														<HidePasswordIcon {...elementProps("ChangePassword_HideResetConfirmIcon")} />
-													)}
-												</TouchableOpacity>
-											</View>
-											{touched.confirmPassword && errors.confirmPassword && (
-												<Text {...elementProps("ChangePassword_ResetConfirmError")} style={styles.error}>
-													{errors.confirmPassword}
-												</Text>
-											)}
-
-											<View
-												{...elementProps("ChangePassword_ResetButtonWrapper")}
-												style={{ paddingTop: hpFromPx(30) }}
-											>
-												<ButtonComponent
-													{...elementProps("ChangePassword_ResetSubmit")}
-													buttonName={"Change Password"}
-													onPress={handleSubmit}
-													loader={loader}
-													disabled={loader || actionLocked}
-												/>
-											</View>
-											<TouchableOpacity
-												{...elementProps("ChangePassword_ResetGoBack")}
-												onPress={() => {
-													setPopUpMangement(0);
-												}}
-												style={[
-													styles.forgot,
-													{
-														alignItems: "center",
-													},
-												]}
-											>
-												<Text
-													{...elementProps("ChangePassword_ResetGoBackText")}
+													{...elementProps("ChangePassword_ResetGoBack")}
+													onPress={() => {
+														setPopUpMangement(0);
+													}}
 													style={[
-														styles.forgotText,
+														styles.forgot,
 														{
-															color: theme.colors.textPrimary,
-															textDecorationLine: "underline",
+															alignItems: "center",
 														},
 													]}
 												>
-													Go Back
-												</Text>
-											</TouchableOpacity>
-										</>
-									)}
-								</Formik>
-							</View>
-						)}
-					</ScrollView>
-				</KeyboardAvoidingView>
+													<Text
+														{...elementProps("ChangePassword_ResetGoBackText")}
+														style={[
+															styles.forgotText,
+															{
+																color: theme.colors.textPrimary,
+																textDecorationLine: "underline",
+															},
+														]}
+													>
+														Go Back
+													</Text>
+												</TouchableOpacity>
+											</>
+										)}
+									</Formik>
+								</Animated.View>
+							)}
+						</ScrollView>
+					</KeyboardAvoidingView>
+				</TouchableWithoutFeedback>
 			</RootSiblingParent>
 		</Modal>
 	);

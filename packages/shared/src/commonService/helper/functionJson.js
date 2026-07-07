@@ -360,6 +360,44 @@ const productTypeDataMap = {
 			message: "Wificonfig",
 		},
 	],
+	8: [
+		{
+			setorquery: 0,
+			message: "current_devicestatus",
+			relay_status: 0,
+			flow_status: 0,
+			schedule_status: 3,
+			compressor_status: 0,
+			smoke_status: 0,
+			panel_status: 6,
+			no_load_status: 7,
+			three_phase_panel_status: 8,
+			thermo_stat_status: 0,
+			multisensor_status: 11,
+		},
+		{
+			setorquery: 0,
+			message: "periodic_status_parameter",
+			energy_ic: 0,
+			Temperature_sensor: 0,
+			Flow_sensor: 0,
+			thermo_stat_sensor: 0,
+			multi_sensor_status: 14,
+		},
+		{
+			setorquery: 1,
+			message: "Periodic_notify_set_msg",
+			parameterID: 10,
+			co_sensor: 3,
+			air_quality: 3,
+			humidity: 3,
+			noise_sensor: 3,
+		},
+		{
+			setorquery: 0,
+			message: "lock_mode",
+		},
+	],
 	9: [
 		{
 			setorquery: 0,
@@ -418,10 +456,10 @@ export async function thermoStatSettings(data) {
 
 		message: "thermostat_settings",
 	};
-	let { frame } = await body([data0]);
+	let { frame, trancact } = await body([data0]);
 	//  saveConsole(infoLog, "factory default ", frame, "");
 	console.warn("framaddddddd", JSON.stringify(frame));
-	return frame;
+	return { frame, trancact };
 }
 export async function panelSetMsg(data) {
 	// let ackReqSts = 1;
@@ -524,21 +562,21 @@ export async function PeriodicSetMsg(parameterID, data_params) {
 	return { frame, data, trancact };
 }
 
-// msg 18
-export async function instantOnOFF(deviceOnOffStatus, heating_duration, allDevices, relay_id) {
-	var data = {
-		setorquery: 1,
-		message: "instantOnOff",
-		onoff: !deviceOnOffStatus,
-		duration: heating_duration,
-		relay_id: relay_id ? relay_id : 0, //need to pass it
-		app_id: allDevices.app_id ? allDevices.app_id : 0,
-		current_level: DEFAULT_LIGHT_DIMMER,
-		percent_type: 0,
-	};
-	var { frame, trancact } = await body([data]);
-	return { frame, data, trancact };
-}
+// // msg 18
+// export async function instantOnOFF(deviceOnOffStatus, heating_duration, allDevices, relay_id) {
+// 	var data = {
+// 		setorquery: 1,
+// 		message: "instantOnOff",
+// 		onoff: !deviceOnOffStatus,
+// 		duration: heating_duration,
+// 		relay_id: relay_id ? relay_id : 0, //need to pass it
+// 		app_id: allDevices.app_id ? allDevices.app_id : 0,
+// 		current_level: DEFAULT_LIGHT_DIMMER,
+// 		percent_type: 0,
+// 	};
+// 	var { frame, trancact } = await body([data]);
+// 	return { frame, data, trancact };
+// }
 // msg 18
 export async function instantOnOFF_VA(
 	deviceOnOffStatus,

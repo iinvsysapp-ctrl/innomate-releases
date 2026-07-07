@@ -110,6 +110,7 @@ import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { RootSiblingParent } from "react-native-root-siblings";
 // import { createAppSocket } from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/socketIo/socketio";
 import { useTheme } from "@innomate/theme";
+import UpdateBanner from "./components/dashBoard/updateBanner";
 // import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
 // import { getConnectionStatus, subscribeToNetworkChanges } from "./helper/NetworkStatus";
 // import * as Sentry from "@sentry/react-native";
@@ -158,15 +159,15 @@ const App = () => {
 	const colorScheme = Appearance.getColorScheme();
 
 	const initialLoginState = {
-		isLoading: true,
-		userDetails: null,
-		guestDetails: null,
-		userToken: null,
-		deviceOnOffStatus: true,
-		deviceConnnectedStatus: false,
+		// isLoading: true,
+		// userDetails: null,
+		// guestDetails: null,
+		// userToken: null,
+		// deviceOnOffStatus: true,
+		// deviceConnnectedStatus: false,
 		associative_devices: [],
-		language: null,
-		guestAssociativeDevices: [],
+		// language: null,
+		// guestAssociativeDevices: [],
 	};
 	const { theme, mode, setMode } = useTheme();
 
@@ -317,58 +318,58 @@ const App = () => {
 				element.auth_status = 2;
 			});
 
-			if (loginState.userToken != "") {
-				// let location_id = getLocation_Id(); // optional
-				saveConsole("INFOLOG", "app.js", !internetState, !netInfo.isConnected);
-				var addDeviceApiData = {
-					is_admin: data?.is_admin, //-Either true or false not empty
-					serial_no: data?.serial_no, // - Mandatory
-					cur_firm_vrs: data?.cur_firm_vrs, //data?.cur_firm_vrs , //- Mandatory
-					hw_vrs: data?.hw_vrs, // - Mandatory
-					svr_ota: data.svr_ota, //- Mandatory
-					// Wifi_mac: data?.Wifi_mac, //- Mandatory
-					BLE_mac: data?.BLE_mac + "", //- Mandatory
-					latitude: data?.latitude, //- Eiher a number or null
-					longitude: data?.longitude, //- Eiher a number or null
-					router_ssid: data.router_ssid,
-					router_mac: data.router_mac + "", //- Mandatory
-					product_id: data?.product_type, //- Mandatory
-					// location_id: location_id, // Optional
+			// if (loginState.userToken != "") {
+			// let location_id = getLocation_Id(); // optional
+			saveConsole("INFOLOG", "app.js", !internetState, !netInfo.isConnected);
+			var addDeviceApiData = {
+				is_admin: data?.is_admin, //-Either true or false not empty
+				serial_no: data?.serial_no, // - Mandatory
+				cur_firm_vrs: data?.cur_firm_vrs, //data?.cur_firm_vrs , //- Mandatory
+				hw_vrs: data?.hw_vrs, // - Mandatory
+				svr_ota: data.svr_ota, //- Mandatory
+				// Wifi_mac: data?.Wifi_mac, //- Mandatory
+				BLE_mac: data?.BLE_mac + "", //- Mandatory
+				latitude: data?.latitude, //- Eiher a number or null
+				longitude: data?.longitude, //- Eiher a number or null
+				router_ssid: data.router_ssid,
+				router_mac: data.router_mac + "", //- Mandatory
+				product_id: data?.product_type, //- Mandatory
+				// location_id: location_id, // Optional
 
-					build_number: data?.build_number,
-				};
-				saveConsole(
-					"App.js addDevice API call data ==> 0000000000000000000000000",
-					addDeviceApiData,
-					data,
-				);
-				let NewbufferForDuplicateRemove = await NewbufferForDuplicateRemoving(data.serial_no);
-				saveConsole(
-					"CheckNewbufferForDuplicateRemovingAfter=================>",
-					NewbufferForDuplicateRemove,
-				);
-				const payload = {
-					method: "post",
-					url: "v3/devices/add-device",
-					data: addDeviceApiData,
-				};
-				setAddDevicePayload(payload);
+				build_number: data?.build_number,
+			};
+			saveConsole(
+				"App.js addDevice API call data ==> 0000000000000000000000000",
+				addDeviceApiData,
+				data,
+			);
+			let NewbufferForDuplicateRemove = await NewbufferForDuplicateRemoving(data.serial_no);
+			saveConsole(
+				"CheckNewbufferForDuplicateRemovingAfter=================>",
+				NewbufferForDuplicateRemove,
+			);
+			const payload = {
+				method: "post",
+				url: "v3/devices/add-device",
+				data: addDeviceApiData,
+			};
+			setAddDevicePayload(payload);
 
-				try {
-					setAllDevicesList(associative_devices, "app1");
-					let index = await associative_devices?.findIndex(
-						(asso_device) => asso_device.serial_no == data.serial_no,
-					);
-					ConnectionHandler.establishCommunication([associative_devices[index]]);
-				} catch (e) {
-					saveConsole("add device setDevice function failed,", e);
-				}
-				dispatch({
-					type: "ADDDEVICE",
-					token: _id,
-					associative_devices: associative_devices,
-				});
+			try {
+				setAllDevicesList(associative_devices, "app1");
+				let index = await associative_devices?.findIndex(
+					(asso_device) => asso_device.serial_no == data.serial_no,
+				);
+				ConnectionHandler.establishCommunication([associative_devices[index]]);
+			} catch (e) {
+				saveConsole("add device setDevice function failed,", e);
 			}
+			dispatch({
+				type: "ADDDEVICE",
+				token: _id,
+				associative_devices: associative_devices,
+			});
+			// }
 			// } else {
 			// 	saveConsole(warningLog, fileName, "trying to pair already paired device");
 			// 	toastShow(Globalstrings.ThisDeviceIsAlreadyPairedWithYourMobile);
@@ -531,13 +532,13 @@ const App = () => {
 				};
 
 				if (removeDeviceAPI) {
-					if (loginState.userToken != "") {
-						data = {
-							...data,
-							location_id: getLocation_Id(),
-						};
-						await handleDeleteDevice();
-					}
+					// if (loginState.userToken != "") {
+					data = {
+						...data,
+						location_id: getLocation_Id(),
+					};
+					await handleDeleteDevice();
+					// }
 				}
 			} catch (e) {
 				saveConsole(
@@ -773,7 +774,7 @@ const App = () => {
 		const retrieve = async () => {
 			let userToken = null;
 			let lang = null;
-			let guestDetails = null;
+			// let guestDetails = null;
 
 			// let guestAssociative_devices = null
 			let associative_devices = [];
@@ -809,11 +810,11 @@ const App = () => {
 			reducerDispatch(setUserToken(userToken));
 			dispatch({
 				type: "RETRIEVE_TOKEN",
-				details: userDetails,
-				token: userToken,
-				guestDetails: guestDetails,
+				// details: userDetails,
+				// token: userToken,
+				// guestDetails: guestDetails,
 				associative_devices: associative_devices,
-				language: lang,
+				// language: lang,
 			});
 			createchannels();
 			setTimeout(() => {
@@ -964,6 +965,7 @@ const App = () => {
 							></AppContainer>
 						</AuthContext.Provider>
 					</MenuProvider>
+					<UpdateBanner />
 				</SafeAreaView>
 			</SafeAreaProvider>
 		</RootSiblingParent>

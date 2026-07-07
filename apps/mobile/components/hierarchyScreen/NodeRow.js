@@ -10,6 +10,7 @@ import {
 	ScrollView,
 	Platform,
 	TouchableWithoutFeedback,
+	Keyboard,
 } from "react-native";
 import {
 	ArrowIcon,
@@ -258,13 +259,23 @@ const NodeRow = ({
 			setCatOpen(false);
 			return;
 		}
+
+		// Close the keyboard first so layout settles before we measure/position the dropdown
+		if (inputRef.current?.isFocused?.()) {
+			inputRef.current.blur();
+		}
+		Keyboard.dismiss();
+
 		scrollCardIntoView(cardRef, SCREEN_HEIGHT * 0.35);
+
+		// Longer delay to let the keyboard-hide animation + footer re-layout finish
+		// before we measure the chip and render the dropdown.
 		setTimeout(() => {
 			chipRef.current?.measureInWindow((x, y, w, h) => {
 				renderDropdownSibling(x, y, w, h);
 				setCatOpen(true);
 			});
-		}, 320);
+		}, 350);
 	};
 
 	const chipBorderColor = roomTypeError

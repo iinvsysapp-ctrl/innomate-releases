@@ -1,4 +1,4 @@
-import { setShareScreen, storage, store } from "@packages/shared";
+import { setShareScreen, storage, store, tabForNotifyType } from "@packages/shared";
 import { navigate } from "../components/navigationService";
 
 const shareRemoveViaNotify = async () => {
@@ -30,14 +30,12 @@ export const handleNotifyAction = async (remoteMessage) => {
 
 export const handleNotificationTap = async (remoteMessage) => {
 	if (!remoteMessage?.data) return;
+	const { notifyType } = remoteMessage.data;
 
-	const { notifyType, user, ...params } = remoteMessage.data;
-	navigate("Notification", params);
-	// switch (notifyType) {
-	//   case "11":
-
-	//     break;
-	//   default:
-	//     break;
-	// }
+	const tab = tabForNotifyType(notifyType);
+	if (tab) {
+		navigate("Notification", { ...remoteMessage.data, tab });
+	} else {
+		navigate("initalScreen", { screen: "DashBoard" });
+	}
 };

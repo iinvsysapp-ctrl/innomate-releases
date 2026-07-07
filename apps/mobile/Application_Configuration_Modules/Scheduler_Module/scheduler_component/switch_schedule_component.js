@@ -22,17 +22,19 @@ import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, height } from "../../common_cons
 import ButtonComponent from "../../Component_Layer/Button/button_component";
 import {
 	DEFAULT_LIGHT_DIMMER,
+	energy_id_Param,
 	FAN_CONTROL,
 	INSTANT_DIMMER_FLAG,
 	LIGHT_DIMMER,
 	THERMOSTAT,
+	threePhase_energy_id_Param,
 } from "../../../constants";
 import { useResponsive } from "./config";
 import { Formik } from "formik";
 import * as Yup from "yup";
 import BreadcrumbWithFilter from "../Components/BreadcrumbWithFilter";
 import SwitchName from "../Components/SwitchName";
-import BACKGROUND_IMAGE from "../Components/addDeviceBg.png";
+// import BACKGROUND_IMAGE from "../Components/addDeviceBg.png";
 import { toastShow } from "../../screenComponents/All_toast";
 import Timer from "../../commonAssets/svg/Timer_svg";
 import BackIcon_Component from "../Components/backIcon_Component";
@@ -75,6 +77,8 @@ import {
 	getRequiredSwitchTypes,
 	NetworkErrorScreen,
 	setDimmerUpdateFromMe,
+	queryPeriodic,
+	saveConsole,
 } from "@packages/shared";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
 import ActiveTodayCard from "../../../components/switchInfoScreen/ActiveTodayCard.js";
@@ -190,6 +194,7 @@ const SwitchScheduleComponent = (props) => {
 
 	const menuConfig =
 		productId == "9" ? filterMenuByDeviceData(baseMenu, props?.switchData) : baseMenu;
+
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection[props?.serial_no]?.connection || false,
 	);
@@ -232,7 +237,29 @@ const SwitchScheduleComponent = (props) => {
 			}),
 		switch_type: Yup.string().required("Switch type is required"),
 	});
-
+	const fetchMetrics = async (enrg_id, serial_no, node_type = 1) => {
+		try {
+			let enrg_desired_ID =
+				productId == "6" || productId == "1"
+					? 1
+					: node_type == 4
+					? threePhase_energy_id_Param[enrg_id] || threePhase_energy_id_Param[1]
+					: energy_id_Param[enrg_id] || energy_id_Param[0];
+			const { frame, trancact, data } = await queryPeriodic(
+				enrg_desired_ID,
+				productId,
+				node_type,
+			);
+			sendMessage(frame, serial_no, undefined, undefined, undefined, 47, trancact, data);
+		} catch (error) {
+			saveConsole(
+				"fetchMetrics Error",
+				{ enrg_id, serial_no, node_type, error: error.message },
+				"",
+				"",
+			);
+		}
+	};
 	useEffect(() => {
 		const fetchTemperature = async () => {
 			if (productId == "6" || productId == "1") {
@@ -240,6 +267,7 @@ const SwitchScheduleComponent = (props) => {
 				sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 47);
 			}
 		};
+		fetchMetrics(energy_id, props?.serial_no, nodeType);
 		fetchTemperature();
 	}, []);
 
@@ -396,8 +424,8 @@ const SwitchScheduleComponent = (props) => {
 				paramId: 1,
 				setorquery: 1,
 			};
-			const frame = await thermoStatSettings(frameData);
-			sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 84);
+			const { frame, trancact } = await thermoStatSettings(frameData);
+			sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 84, trancact);
 		}
 	};
 
@@ -420,8 +448,8 @@ const SwitchScheduleComponent = (props) => {
 						paramId: 1,
 						setorquery: 1,
 					};
-					const frame = await thermoStatSettings(frameData);
-					sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 84);
+					const { frame, trancact } = await thermoStatSettings(frameData);
+					sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 84, trancact);
 				}
 			}
 			const relayIdLocal = props?.switchData?.switch_id;
@@ -532,21 +560,7 @@ const SwitchScheduleComponent = (props) => {
 					},
 				};
 			}
-			if (item.label === "Auto Fan") {
-				return {
-					label: item.label,
-					icon: item.icon,
-					onPress: () => {
-						navigation.navigate("SettingConfiguration", {
-							voltageType: "AutoFan",
-							serial_no: props.serial_no,
-							relay_id: props?.switchData?.switch_id,
-							access: props?.devRole,
-						});
-						setShowMenu(false);
-					},
-				};
-			}
+
 			if (item.label === "Cooling Valve") {
 				return {
 					label: item.label,
@@ -570,6 +584,66 @@ const SwitchScheduleComponent = (props) => {
 					onPress: () => {
 						navigation.navigate("SettingConfiguration", {
 							voltageType: "LowTemperature",
+							serial_no: props.serial_no,
+							relay_id: props?.switchData?.switch_id,
+							access: props?.devRole,
+						});
+						setShowMenu(false);
+					},
+				};
+			}
+			if (item.label === "Low Temperature Setting") {
+				return {
+					label: item.label,
+					icon: item.icon,
+					onPress: () => {
+						navigation.navigate("SettingConfiguration", {
+							voltageType: "LowTemperature",
+							serial_no: props.serial_no,
+							relay_id: props?.switchData?.switch_id,
+							access: props?.devRole,
+						});
+						setShowMenu(false);
+					},
+				};
+			}
+			if (item.label === "Display Temperature") {
+				return {
+					label: item.label,
+					icon: item.icon,
+					onPress: () => {
+						navigation.navigate("SettingConfiguration", {
+							voltageType: "DisplayTemp",
+							serial_no: props.serial_no,
+							relay_id: props?.switchData?.switch_id,
+							access: props?.devRole,
+						});
+						setShowMenu(false);
+					},
+				};
+			}
+			if (item.label === "Display Temperature") {
+				return {
+					label: item.label,
+					icon: item.icon,
+					onPress: () => {
+						navigation.navigate("SettingConfiguration", {
+							voltageType: "DisplayTemp",
+							serial_no: props.serial_no,
+							relay_id: props?.switchData?.switch_id,
+							access: props?.devRole,
+						});
+						setShowMenu(false);
+					},
+				};
+			}
+			if (item.label === "Button Lock") {
+				return {
+					label: item.label,
+					icon: item.icon,
+					onPress: () => {
+						navigation.navigate("SettingConfiguration", {
+							voltageType: "ButtonLock",
 							serial_no: props.serial_no,
 							relay_id: props?.switchData?.switch_id,
 							access: props?.devRole,

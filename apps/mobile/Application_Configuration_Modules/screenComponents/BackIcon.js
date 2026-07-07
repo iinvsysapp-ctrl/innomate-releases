@@ -1,3 +1,4 @@
+import { FONT_FAMILY_SEMIBOLD, FONT_FAMILY_BOLD } from "../../config/theme";
 import React from "react";
 import { View, Text, SafeAreaView, Platform, TouchableOpacity } from "react-native";
 import Icon from "react-native-vector-icons/AntDesign";
@@ -44,7 +45,7 @@ export default function BackIcon({ onPress, title, subTitle }) {
 						{...elementProps("Header")}
 						style={{
 							color: PRODUCT_TYPE == "5" ? app_theme.text : "#fff",
-							fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_REGULAR : "OpenSans-Bold",
+							fontFamily: FONT_FAMILY_REGULAR,
 							fontSize: PRODUCT_TYPE == "5" ? rfFromPx(18) : 13,
 						}}
 					>
@@ -67,7 +68,7 @@ export default function BackIcon({ onPress, title, subTitle }) {
 					<Text
 						style={{
 							color: PRODUCT_TYPE == "5" ? app_theme.text : "#fff",
-							fontFamily: "ApercuPro-Medium",
+							fontFamily: FONT_FAMILY_SEMIBOLD,
 						}}
 					>
 						{subTitle}
