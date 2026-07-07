@@ -16,23 +16,8 @@ import EditIconSVG from "../../assets/Svg/edit_svg";
 import { FONT_FAMILY_REGULAR, height } from "../../config/theme";
 import HeaderComponent from "../../components/header_component";
 import LinearGradient from "react-native-linear-gradient";
-import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
-import {
-	getDatacentre_info,
-	getNavigation_info,
-	getUser,
-	setAllDevicesList,
-	setLocation_Id,
-	setSwitchesDetails_Temp,
-	setTempBreadCrumb,
-	setDatacentre_info,
-	setNavigation_info,
-	elementProps,
-	apiService,
-	updateMultipleDeviceSettings,
-	setPanelInfo,
-	socketio_allowToListenFunc,
-} from "@packages/shared";
+import { APP_CONFIG, getDatacentre_info, getNavigation_info, getUser, setAllDevicesList, setLocation_Id, setSwitchesDetails_Temp, setTempBreadCrumb, setDatacentre_info, setNavigation_info, elementProps, apiService, updateMultipleDeviceSettings, setPanelInfo, socketio_allowToListenFunc } from "@packages/shared";
+
 import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import ButtonComponent from "../../components/btn_Component";
@@ -356,7 +341,7 @@ const Devices_Screen = (props) => {
 			<ImageBackground
 				key={RoomData?._id}
 				source={{
-					uri: `${BASEURL}users/v2/download-room-images?user_id=${
+					uri: `${APP_CONFIG.BASEURL}users/v2/download-room-images?user_id=${
 						shareScreenInfo?.isSharedScreen ? shareScreenInfo?.user_id : getUser()
 					}&file_name=${encodeURIComponent(RoomData?.catagory_image)}`,
 				}}

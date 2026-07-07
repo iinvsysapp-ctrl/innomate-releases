@@ -49,6 +49,7 @@ import {
 	storage,
 	elementProps,
 	DialogService,
+	getOnboardingScreen,
 } from "@packages/shared";
 import ConnectionHandler from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
 import DeviceInfo from "react-native-device-info";
@@ -100,6 +101,7 @@ import { TextEncoder, TextDecoder } from "text-encoding";
 import { darkTheme, lightTheme } from "./config/theme";
 import SplashScreen from "react-native-splash-screen";
 import UpdateScreen from "./components/update_screen";
+import AppSplash from "./components/AppSplash";
 import { useDispatch, useSelector } from "react-redux";
 import { checkForUpdates } from "./helper/app_update_helper";
 import { requestNotifications } from "react-native-permissions";
@@ -153,7 +155,7 @@ var fileName = "app.js";
 enableScreens();
 export const Stack = createStackNavigator();
 
-const App = () => {
+const App = ({ isBootstrapped = true }) => {
 	useColorScheme("dark");
 	const netInfo = useNetInfo();
 	const colorScheme = Appearance.getColorScheme();
@@ -176,8 +178,7 @@ const App = () => {
 	const showUpdateScreen = useSelector((state) => state.ui_state?.showUpdateScreen);
 
 	const user_token = useSelector((state) => state.user_state.user_token);
-	const onboarding = useSelector((state) => state.ui_state.onboarding);
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const onboarding = getOnboardingScreen();
 
 	const reducerDispatch = useDispatch();
 	const MyTheme = {
@@ -192,11 +193,14 @@ const App = () => {
 		// if (SINGLE_SOCKET) {
 		// 	createAppSocket(false);
 		// }
-		initialFetch();
-	}, []);
+		// Wait until index.js has applied any saved server config before firing the
+		// initial fetch, so API calls use the correct base URLs (not the defaults).
+		if (isBootstrapped) {
+			initialFetch();
+		}
+	}, [isBootstrapped]);
 
 	const initialFetch = async () => {
-		const isFirstTime = await storage.getItem("onboarding");
 		const deviceInfo = DeviceInfo.isTablet();
 		reducerDispatch(setIsTablet(deviceInfo));
 		let getSharedData = (await storage.getItem("SCREEN_SHARED")) || {};
@@ -206,7 +210,6 @@ const App = () => {
 		reducerDispatch(setShareScreen(getSharedData));
 		reducerDispatch(setUserToken(token));
 		reducerDispatch(setUserId(user_id));
-		reducerDispatch(setIsOnboarding(isFirstTime));
 	};
 	// Deep-link config (cold start + warm links) and config restore are owned
 	// entirely by index.js's bootstrap gate — handled before this tree mounts.
@@ -682,6 +685,9 @@ const App = () => {
 	}, []);
 
 	useEffect(() => {
+		// Wait for index.js to apply the saved server config before creating the
+		// socket / running network init, so they use the correct URLs (not defaults).
+		if (!isBootstrapped) return;
 		NotificationHandler();
 		// socketIntialize_Func();
 		// common socket initial module need to work
@@ -784,7 +790,7 @@ const App = () => {
 				SplashScreen.hide();
 				locationPermission();
 				checkForUpdates();
-			}, 500);
+			}, 800);
 		};
 		if (stopReload) {
 			stopReload = 0;
@@ -805,7 +811,7 @@ const App = () => {
 			subscription.remove();
 			SocketEventEmitter.off("multi_session_termination", handleMultiSessionTermination);
 		};
-	}, []);
+	}, [isBootstrapped]);
 
 	// Internet check validation
 
@@ -880,29 +886,6 @@ const App = () => {
 		return <UpdateScreen />;
 	}
 
-	if (Platform.OS == "android" && splash) {
-		return (
-			<View
-				style={{
-					width: "100%",
-					height: "100%",
-					flex: 1,
-					justifyContent: "center",
-					alignItems: "center",
-				}}
-			>
-				<Image
-					source={require("./assets/images/innomate_splash.png")}
-					style={{
-						height: hpFromPx(700),
-						width: wpFromPx(600),
-						objectFit: "contain",
-					}}
-				/>
-			</View>
-		);
-	}
-
 	return (
 		<RootSiblingParent>
 			<SafeAreaProvider>
@@ -925,6 +908,7 @@ const App = () => {
 						</AuthContext.Provider>
 					</MenuProvider>
 				</SafeAreaView>
+				{(splash || !isBootstrapped) && <AppSplash />}
 			</SafeAreaProvider>
 		</RootSiblingParent>
 	);

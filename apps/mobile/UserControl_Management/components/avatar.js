@@ -2,7 +2,6 @@ import { Image, StyleSheet, Text, View } from "react-native";
 import { useSelector } from "react-redux";
 import { FONT_FAMILY_REGULAR } from "../../config/theme";
 import { useResponsive } from "../../config/responsiveConvert";
-import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
 import { FONT_FAMILY_BOLD } from "../../Application_Configuration_Modules/common_constants";
 import { APP_CONFIG, elementProps } from "@packages/shared";
 

@@ -2,60 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo, useLayoutEffect } fr
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import CryptoJS from "crypto-js";
-import {
-	useTheme,
-	appEventEmitter,
-	getDeviceTimeZone,
-	refreshAnalytics,
-	displayValue,
-	getCurrentEpoch,
-	getDayStartEpoch,
-	getSwitchDurationAPI,
-	getUserBasedPayload,
-	setAnalyticsCard,
-	updatePanelInfo,
-	apiService,
-	setDimmerLevel,
-	setONPanel,
-	toastError,
-	getDeviceDataAPI,
-	setPanelInfo,
-	setSwitchesDetails_Temp,
-	isSpecificScheduleRunning,
-	BASEURL,
-	get_existing_all_index,
-	get_new_index,
-	setAlram,
-	calculateEndTimeFromDuration,
-	convertToTimezone,
-	getDateInTimezone,
-	storage,
-	log,
-	setlastSchedule_Synced,
-	getlastSchedule_Synced,
-	createNotify,
-	toastSuccess,
-	setAllDevicesList,
-	ENERGY,
-	updateDeviceSettings,
-	updateMultipleDeviceSettings,
-	hasEmoji,
-	toastShow,
-	RemoteControlSvg,
-	ArrowIcon,
-	ir_command_control,
-	IR_CMD,
-	DESCRIPTION_MAP,
-	removePendingSetting,
-	toastWarning,
-	queryTemperature,
-	elementProps,
-	getMenuConfig,
-	DialogService,
-	socketio_room_Join,
-	queryMetricsData,
-	setDimmerUpdateFromMe,
-} from "@packages/shared";
+import { APP_CONFIG, useTheme, appEventEmitter, getDeviceTimeZone, refreshAnalytics, displayValue, getCurrentEpoch, getDayStartEpoch, getSwitchDurationAPI, getUserBasedPayload, setAnalyticsCard, updatePanelInfo, apiService, setDimmerLevel, setONPanel, toastError, getDeviceDataAPI, setPanelInfo, setSwitchesDetails_Temp, isSpecificScheduleRunning, get_existing_all_index, get_new_index, setAlram, calculateEndTimeFromDuration, convertToTimezone, getDateInTimezone, storage, log, setlastSchedule_Synced, getlastSchedule_Synced, createNotify, toastSuccess, setAllDevicesList, ENERGY, updateDeviceSettings, updateMultipleDeviceSettings, hasEmoji, toastShow, RemoteControlSvg, ArrowIcon, ir_command_control, IR_CMD, DESCRIPTION_MAP, removePendingSetting, toastWarning, queryTemperature, elementProps, getMenuConfig, DialogService, socketio_room_Join, queryMetricsData, setDimmerUpdateFromMe } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import {
 	DEFAULT_LIGHT_DIMMER,
@@ -1094,7 +1041,7 @@ export default function SwitchInfoScreen() {
 	if (pageLoading) return <SwitchInfoSkeleton />;
 
 	const switchImageUrl = selectedSwitch?.switch_image
-		? `${BASEURL}devices/download-switch-image?file_name=${selectedSwitch.switch_image}`
+		? `${APP_CONFIG.BASEURL}devices/download-switch-image?file_name=${selectedSwitch.switch_image}`
 		: null;
 
 	const scheduleProps = {

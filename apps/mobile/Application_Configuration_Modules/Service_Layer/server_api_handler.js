@@ -1,9 +1,8 @@
 import { trackPromise } from "react-promise-tracker";
 import axios from "axios";
 import { API_IDS } from "../commonConfiguration/commonConstants";
-import { log } from "@packages/shared";
+import { APP_CONFIG, log } from "@packages/shared";
 import { httpClient } from "../api/auth/HttpClient";
-import { BASEURL_COMMON } from "../api/base_url";
 
 /**
  * @param {string} URL - The API endpoint URL.
@@ -48,7 +47,7 @@ const certVersCompare_API = (Module_Log_Number = "") => {
 		httpClient
 			.request({
 				responseType: "json",
-				url: BASEURL_COMMON + "cert/certCompare",
+				url: APP_CONFIG.BASEURL_COMMON + "cert/certCompare",
 				method: "get",
 				headers: {
 					"Content-Type": "application/octet-streamg",

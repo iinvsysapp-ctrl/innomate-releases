@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "@innomate/theme";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
-import { ApartmentIconSVG, BASEURL, removeSpecificAccess, toastError, toastSuccess, getDeviceCount, getVisualType, normalizeGroups, getAllChanges, getSharedUsers, DeviceIcon, shareLocation, APP_CONFIG, elementProps, HomeIconSVG } from "@packages/shared";
+import { ApartmentIconSVG, removeSpecificAccess, toastError, toastSuccess, getDeviceCount, getVisualType, normalizeGroups, getAllChanges, getSharedUsers, DeviceIcon, shareLocation, APP_CONFIG, elementProps, HomeIconSVG } from "@packages/shared";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import ConformationModal from "../../components/common/ConformationModel";
 import { FONT } from "../../config/fontConfig";
@@ -254,7 +254,7 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 						<img
 							src={
 								userId
-									? `${BASEURL}users/v2/download-room-images?user_id=${userId}&file_name=${encodeURIComponent(item.catagory_image)}`
+									? `${APP_CONFIG.BASEURL}users/v2/download-room-images?user_id=${userId}&file_name=${encodeURIComponent(item.catagory_image)}`
 									: item.catagory_image
 							}
 							className="absolute inset-0 w-full h-full object-cover"

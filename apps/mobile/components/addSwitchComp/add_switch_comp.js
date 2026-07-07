@@ -19,7 +19,7 @@ import SwitchToggle from "react-native-switch-toggle";
 import * as Yup from "yup";
 import { Formik } from "formik";
 import { DropdownField } from "../dropDownComp/drop_down_comp";
-import { apiService, BASEURL_COMMON, useTheme, elementProps } from "@packages/shared";
+import { APP_CONFIG, apiService, useTheme, elementProps } from "@packages/shared";
 
 const AddSwitchScreen = ({
 	panelName,
@@ -79,7 +79,7 @@ const AddSwitchScreen = ({
 			const getThermostatModels = async () => {
 				const payload = {
 					url: "admin/device/all",
-					baseUrl: BASEURL_COMMON,
+					baseUrl: APP_CONFIG.BASEURL_COMMON,
 					method: "get",
 				};
 				const response = await apiService(payload);

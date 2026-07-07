@@ -5,7 +5,8 @@
 			{
 				"appID": "433S65WBLS7.com.iinvsys.caazasmart",
 				"paths": [
-					"*"
+					"/setup",
+					"/setup/*"
 				]
 			}
 		]

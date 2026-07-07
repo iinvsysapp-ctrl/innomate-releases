@@ -1,5 +1,4 @@
 import { ENV } from "./env";
-import { setRuntimeConfig } from "./runtimeConfig";
 import { normalizeAppConfigData } from "./normalizeConfig";
 const LONG_RUN_STATUS = ENV.LONG_RUN === true || ENV.LONG_RUN === "true";
 
@@ -90,12 +89,11 @@ const CONFIG_MAP = {
 
 const DEFAULT_APP_CONFIG = CONFIG_MAP[ENV_MODE] || CONFIG_MAP.DEVELOPMENT;
 
+// Single source of truth. Consumers read APP_CONFIG.<KEY> directly; it is updated
+// in place by applyAppConfigData (e.g. when an on-premise setup link is applied).
 export let APP_CONFIG = { ...DEFAULT_APP_CONFIG };
 
-setRuntimeConfig(DEFAULT_APP_CONFIG);
-
 export const APP_CONFIG_STORAGE_KEY = "APP_CONFIG_DATA";
-export const PENDING_SETUP_STORAGE_KEY = "PENDING_SERVER_SETUP";
 
 export const applyAppConfigData = (config = {}) => {
 	const normalizedConfig = normalizeAppConfigData(config, {
@@ -106,7 +104,6 @@ export const applyAppConfigData = (config = {}) => {
 		...APP_CONFIG,
 		...normalizedConfig,
 	};
-	setRuntimeConfig(APP_CONFIG);
 
 	if (APP_CONFIG?.CONSOLE === true) {
 		console.error("APP_CONFIG", JSON.stringify(APP_CONFIG));

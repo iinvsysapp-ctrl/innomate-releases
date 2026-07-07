@@ -483,11 +483,8 @@ import { setSocketInfo, getUserDetails } from "../../commonPojo";
 import { decodePayload } from "../../encodeDecodeModule";
 import { messageDistributer } from "../../messageTransfer";
 import appEventEmitter from "../../appEventEmitter";
-import {
-	SERVER,
-	getSOCKETIOADDRESSFALSE,
-	getSOCKETIOADDRESSTRUE,
-} from "../helper/communicationConfig";
+import { APP_CONFIG } from "../../config";
+import { SERVER } from "../helper/communicationConfig";
 import { storage } from "../../storage";
 import { setconnectionCommonFunc1 } from "../helper";
 
@@ -496,15 +493,16 @@ let allowToListen = false;
 let serial_no_Local;
 
 const socketioIntialize_Func = async () => {
+	console.error("APP_CONFIG22222", JSON.stringify(APP_CONFIG));
 	let status = false;
 	const userid = getUserDetails()?.user_id || (await storage.getItem("user_id"));
 	const uuidString = generateUUID();
 	const user_id = userid || "";
 	let socketIOAddress;
 	if (status) {
-		socketIOAddress = getSOCKETIOADDRESSTRUE();
+		socketIOAddress = APP_CONFIG.SOCKET_IO_TRUE;
 	} else {
-		socketIOAddress = getSOCKETIOADDRESSFALSE();
+		socketIOAddress = APP_CONFIG.SOCKET_IO_FALSE;
 	}
 	const socketConnectionUrl = socketIOAddress;
 

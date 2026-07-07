@@ -24,21 +24,10 @@ import { signInSchema } from "../config/validator";
 import { USERID, USERTOKEN } from "../constants";
 import UserName_SVG from "../assets/Svg/user_name_svg";
 import ShareIconSVG from "../assets/Svg/share_svg";
-import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
+import { APP_CONFIG, apiService, getDeviceZone, getUserBasedPayload, setUserId, setUserToken, storage, elementProps, store, getSocketInfo, uploadFilesApi } from "@packages/shared";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import messaging from "@react-native-firebase/messaging";
-import {
-	apiService,
-	getDeviceZone,
-	getUserBasedPayload,
-	setUserId,
-	setUserToken,
-	storage,
-	elementProps,
-	store,
-	getSocketInfo,
-	uploadFilesApi,
-} from "@packages/shared";
+
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 
 import DeviceLimitModal from "../components/model/DeviceLimitModal";
@@ -205,7 +194,7 @@ const SignIn = ({ navigation }) => {
 						keyboardShouldPersistTaps="handled"
 						showsVerticalScrollIndicator={false}
 					>
-						{CONSOLE && (
+						{APP_CONFIG.CONSOLE && (
 							<TouchableOpacity
 								{...elementProps("SignIn_ShareIconButton")}
 								style={{ paddingTop: hpFromPx(20), paddingLeft: wpFromPx(20) }}

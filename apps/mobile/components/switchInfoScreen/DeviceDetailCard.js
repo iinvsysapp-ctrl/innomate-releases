@@ -1,23 +1,4 @@
-import {
-	ArrowIcon,
-	AutoFanIcon,
-	BASEURL,
-	DEFAULT_LIGHT_DIMMER,
-	EcoModeIcon,
-	FAN_CONTROL,
-	ir_command_control,
-	IR_ControlSvg,
-	LockIcon,
-	MotionSensor_SVG,
-	MultiSensor_SVG,
-	SleepIcon,
-	TemperatureIcon,
-	ValveIcon,
-	WarningIcon,
-	WaterTank_SVG,
-	elementProps,
-	NoConnection,
-} from "@packages/shared";
+import { APP_CONFIG, ArrowIcon, AutoFanIcon, DEFAULT_LIGHT_DIMMER, EcoModeIcon, FAN_CONTROL, ir_command_control, IR_ControlSvg, LockIcon, MotionSensor_SVG, MultiSensor_SVG, SleepIcon, TemperatureIcon, ValveIcon, WarningIcon, WaterTank_SVG, elementProps, NoConnection } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import {
 	Image,
@@ -399,7 +380,7 @@ const DeviceDetailCard = ({
 								resizeMode="contain"
 								style={{ width: "100%", height: hpFromPx(isTablet ? 200 : 160) }}
 								source={{
-									uri: `${BASEURL}devices/download-switch-image?file_name=${selectedSwitch?.switch_image}`,
+									uri: `${APP_CONFIG.BASEURL}devices/download-switch-image?file_name=${selectedSwitch?.switch_image}`,
 								}}
 							/>
 						)}

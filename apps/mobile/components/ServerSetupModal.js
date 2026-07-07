@@ -16,10 +16,19 @@ import {
 	applyAppConfigData,
 	buildOnPremiseConfig,
 	APP_CONFIG_STORAGE_KEY,
-	PENDING_SETUP_STORAGE_KEY,
 	log,
 	useUserSetting,
 } from "@packages/shared";
+import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
+
+// The server host embedded in the built URLs identifies the organisation:
+// same host ⇒ same organisation.
+const orgKeyOf = (cfg) => {
+	const m = (cfg?.VITE_ONPREMISE_CORE_API_URL || "").match(/^https?:\/\/([^:/]+)/);
+	return m ? m[1] : "";
+};
+
+const isSameConfig = (a, b) => !!a && !!b && JSON.stringify(a) === JSON.stringify(b);
 
 const ServerIcon = ({ color }) => (
 	<Svg width={34} height={34} viewBox="0 0 24 24" fill="none">
@@ -51,23 +60,50 @@ const ServerSetupModal = () => {
 	useEffect(() => {
 		let mounted = true;
 
-		const open = (data) => {
+		// Decide what to do when a setup link arrives, by comparing it against the
+		// server config already saved on this device:
+		//   • same organisation + identical config → do nothing (no popup, no toast)
+		//   • same organisation + changed values   → update silently + toast, restart
+		//   • different organisation (or none yet)  → ask via the popup
+		const open = async (data) => {
 			if (!data || !mounted) return;
-			setPayload(data);
-			setPhase("ask");
-			setVisible(true);
+			try {
+				const built = buildOnPremiseConfig(data);
+				const stored = await storage.getItem(APP_CONFIG_STORAGE_KEY);
+				const sameOrg = !!stored && !!orgKeyOf(built) && orgKeyOf(built) === orgKeyOf(stored);
+
+				if (sameOrg && isSameConfig(built, stored)) {
+					return; // same organisation, nothing changed
+				}
+
+				if (sameOrg) {
+					// Same organisation, some values differ → apply directly + toast.
+					await storage.setItem(APP_CONFIG_STORAGE_KEY, built);
+					applyAppConfigData(built);
+					toastShow("Server configuration updated");
+					// Restart so the socket / services pick up the new URLs.
+					setTimeout(() => {
+						try {
+							hotUpdate.resetApp();
+						} catch (e) {
+							log?.err?.("ServerSetupModal resetApp", e);
+						}
+					}, 1500);
+					return;
+				}
+
+				// Different organisation (or first-time setup) → confirm with the user.
+				if (!mounted) return;
+				setPayload(data);
+				setPhase("ask");
+				setVisible(true);
+			} catch (e) {
+				log?.err?.("ServerSetupModal open", e);
+			}
 		};
 
-		(async () => {
-			try {
-				const pending = await storage.getItem(PENDING_SETUP_STORAGE_KEY);
-				if (pending) open(pending);
-			} catch (e) {
-				log?.err?.("ServerSetupModal pending read", e);
-			}
-		})();
-
-		// Warm link: arrived while the app is already running.
+		// The bridge delivers a buffered payload (cold start, link decoded before
+		// the modal mounted) immediately on register, and warm links as they arrive.
 		const unsubscribe = setServerSetupListener(open);
 		return () => {
 			mounted = false;
@@ -77,10 +113,7 @@ const ServerSetupModal = () => {
 
 	const orgName = payload?.organizationName || "this organisation";
 
-	const handleDefaultServer = async () => {
-		try {
-			await storage.removeItem(PENDING_SETUP_STORAGE_KEY);
-		} catch (e) {}
+	const handleDefaultServer = () => {
 		setVisible(false);
 		setPayload(null);
 	};
@@ -91,7 +124,6 @@ const ServerSetupModal = () => {
 			const built = buildOnPremiseConfig(payload);
 			await storage.setItem(APP_CONFIG_STORAGE_KEY, built);
 			applyAppConfigData(built);
-			await storage.removeItem(PENDING_SETUP_STORAGE_KEY);
 			handleLogoutConfirm();
 
 			setPhase("done");

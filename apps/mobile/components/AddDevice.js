@@ -18,6 +18,7 @@ import * as Yup from "yup";
 import { AuthContext } from "../Store/context";
 import BACKGROUND_IMAGE from "../assets/images/addDeviceBg.png";
 import {
+	APP_CONFIG,
 	getConnectionSuccess,
 	getcrediantial,
 	getFactoryDefault,
@@ -133,7 +134,7 @@ const RegistrationvalidationSchema = Yup.object().shape({
 		}),
 });
 import isTablet from "react-native-device-info";
-import { CONSOLE } from "../Application_Configuration_Modules/api/base_url.js";
+
 import ShareIconSVG from "../assets/Svg/share_svg.js";
 import withPreventDoubleClick from "../Application_Configuration_Modules/commonScreen/withPreventDoubleClick.js";
 
@@ -1279,7 +1280,7 @@ const AddDevices = ({ route, navigation }) => {
 	if (isLoading === true) {
 		return (
 			<>
-				{CONSOLE && (
+				{APP_CONFIG.CONSOLE && (
 					<TouchableOpacity
 						{...elementProps("SignIn_ShareIconButton")}
 						style={{

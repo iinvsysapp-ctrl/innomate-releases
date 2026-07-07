@@ -19,23 +19,12 @@ import ButtonComponent from "../../components/btn_Component";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, width } from "../../config/theme";
 import { Menu, MenuOptions, MenuOption, MenuTrigger } from "react-native-popup-menu";
 import { toPascalCase } from "../helper";
-import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
+import { APP_CONFIG, buildGroupsFromSharedByMe, getSharedUsers, getUser, normalizeGroups, removeSpecificAccess, shareLocation, useTheme, elementProps, MARGIN, NetworkErrorScreen } from "@packages/shared";
 import { useFocusEffect } from "@react-navigation/native";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import DeleteIcon from "../../AccountsManagement/ProfileSvg/DeleteIconSvg";
 import Alert from "../../AccountsManagement/Components/Alert";
-import {
-	buildGroupsFromSharedByMe,
-	getSharedUsers,
-	getUser,
-	normalizeGroups,
-	removeSpecificAccess,
-	shareLocation,
-	useTheme,
-	elementProps,
-	MARGIN,
-	NetworkErrorScreen,
-} from "@packages/shared";
+
 import HeaderComponent from "../../components/header_component";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
@@ -504,7 +493,7 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 									// <FastImage
 									//   style={styles.cardImage}
 									//   source={{
-									//     uri: `${BASEURL}users/download-room-images?file_name=${ele?.room_image}`,
+									//     uri: `${APP_CONFIG.BASEURL}users/download-room-images?file_name=${ele?.room_image}`,
 									//     priority: FastImage.priority.normal,
 									//   }}
 									//   resizeMode={FastImage.resizeMode.cover}
@@ -512,7 +501,7 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 									<Image
 										{...elementProps(`CardImage_${idx}`)}
 										source={{
-											uri: `${BASEURL}users/v2/download-room-images?user_id=${
+											uri: `${APP_CONFIG.BASEURL}users/v2/download-room-images?user_id=${
 												shareScreenInfo?.isSharedScreen ? shareScreenInfo?.user_id : getUser()
 											}&file_name=${encodeURIComponent(ele?.room_image)}`,
 										}}

@@ -34,7 +34,7 @@ const fromBase64Url = (b64url) => {
 // 		console.error("decodeSetupLink: failed to decode config token", e);
 // 	}
 // }
-export function decodeConfig(token) {
+const decodeConfig = (token) => {
 	try {
 		const encrypted = fromBase64Url(token);
 		const compressed = CryptoJS.AES.decrypt(encrypted, SETUP_LINK_SECRET_KEY).toString(
@@ -48,13 +48,13 @@ export function decodeConfig(token) {
 		console.error("decodeConfig: failed to decode config token", e);
 		throw new Error("Invalid setup link");
 	}
-}
+};
 
 export function decodeSetupLink(linkOrToken) {
 	let raw = String(linkOrToken || "").trim();
 	if (!raw) throw new Error("Invalid setup link");
 	const m = raw.match(/[?&]config=([^&]+)/);
-	if (m) raw = m[1];
+	if (Array.isArray(m) && m.length > 1) raw = m[1];
 
 	const config = decodeConfig(raw);
 	if (!config || typeof config !== "object") {

@@ -2,23 +2,7 @@
  * Devices List Page
  */
 
-import {
-	apiService,
-	ArrowIcon,
-	BASEURL,
-	CircleCancelIcon,
-	DotVerticalIcon,
-	elementProps,
-	FirmwareIcon,
-	InfoRoundIcon,
-	NetworkErrorScreen,
-	RelocateIcon,
-	ResetIcon,
-	SearchOutlineIcon,
-	toastShow,
-	updateDeviceData,
-	useTheme,
-} from "@packages/shared";
+import { APP_CONFIG, apiService, ArrowIcon, CircleCancelIcon, DotVerticalIcon, elementProps, FirmwareIcon, InfoRoundIcon, NetworkErrorScreen, RelocateIcon, ResetIcon, SearchOutlineIcon, toastShow, updateDeviceData, useTheme } from "@packages/shared";
 import { useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import DeviceGrid from "../../components/common/device_grid/DeviceGrid";
@@ -645,7 +629,7 @@ const Devices = () => {
 								>
 									<div className="w-[120px] h-[120px] rounded-[12px] overflow-hidden flex-shrink-0">
 										<img
-											src={`${BASEURL}users/v2/download-room-images?user_id=${
+											src={`${APP_CONFIG.BASEURL}users/v2/download-room-images?user_id=${
 												userState?.shareScreen?.isSharedScreen
 													? userState?.shareScreen?.user_id
 													: userState?.user_id
@@ -847,7 +831,7 @@ const Devices = () => {
 								>
 									{item?.catagory_image ? (
 										<img
-											src={`${BASEURL}users/v2/download-room-images?user_id=${
+											src={`${APP_CONFIG.BASEURL}users/v2/download-room-images?user_id=${
 												userState?.shareScreen?.isSharedScreen
 													? userState?.shareScreen?.user_id
 													: userState?.user_id

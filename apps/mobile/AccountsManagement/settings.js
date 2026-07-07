@@ -35,7 +35,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import HierarchyIcon from "./ProfileSvg/HierarchyIconSvg";
 import TimezoneIconSvg from "./MenuItemsSvg/TimezoneIconSvg";
 import ShareIconSVG from "../assets/Svg/share_svg";
-import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
+
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
 
 import DeviceInfo from "react-native-device-info";
@@ -170,7 +170,9 @@ const Setting_Screen = ({ navigation }) => {
 
 	const appVersion = DeviceInfo.getVersion();
 
-	const [menuItems, setMenuItems] = useState(CONSOLE ? baseMenuItems_Dev : baseMenuItems_Prod);
+	const [menuItems, setMenuItems] = useState(
+		APP_CONFIG.CONSOLE ? baseMenuItems_Dev : baseMenuItems_Prod,
+	);
 
 	const navigateFun = (key) => {
 		if (key === "logout") {

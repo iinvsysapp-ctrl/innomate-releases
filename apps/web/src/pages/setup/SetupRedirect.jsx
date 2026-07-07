@@ -5,7 +5,7 @@ const ANDROID_PACKAGE = "com.iinvsys.caazasmart";
 const ANDROID_SCHEME = "caazasmart";
 const IOS_SCHEME = "innomate";
 const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`;
-const APP_STORE_URL = "https://apps.apple.com/app/idXXXXXXXXXX";
+const APP_STORE_URL = "https://apps.apple.com/app/433S65WBLS7";
 
 const getPlatform = () => {
 	const ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
@@ -14,7 +14,6 @@ const getPlatform = () => {
 	return "desktop";
 };
 
-// ─── Animated illustrations (one per state) ─────────────────────────────────
 const SKY = "#0ea5e9";
 const GREEN = "#22c55e";
 const AMBER = "#f59e0b";
@@ -25,135 +24,260 @@ const ringStyle = (color, delay = 0) => ({
 	animation: `innomate-ring 1.8s ease-out ${delay}s infinite`,
 });
 
-// validating / opening — config packets flying into a phone, pulsing rings
 const OpeningArt = () => (
 	<svg width="128" height="128" viewBox="0 0 128 128" fill="none" aria-hidden="true">
 		<circle cx="64" cy="64" r="30" stroke={SKY} strokeWidth="2" style={ringStyle(SKY, 0)} />
 		<circle cx="64" cy="64" r="30" stroke={SKY} strokeWidth="2" style={ringStyle(SKY, 0.9)} />
 		<g style={{ animation: "innomate-float 2.6s ease-in-out infinite" }}>
-			<rect x="48" y="38" width="32" height="54" rx="7" fill={SKY} fillOpacity="0.12" stroke={SKY} strokeWidth="2.5" />
+			<rect
+				x="48"
+				y="38"
+				width="32"
+				height="54"
+				rx="7"
+				fill={SKY}
+				fillOpacity="0.12"
+				stroke={SKY}
+				strokeWidth="2.5"
+			/>
 			<rect x="58" y="84" width="12" height="3" rx="1.5" fill={SKY} />
-			<circle cx="64" cy="58" r="3.5" fill={SKY} style={{ animation: "innomate-travel 1.4s ease-in-out 0s infinite" }} />
-			<circle cx="64" cy="58" r="3.5" fill={SKY} style={{ animation: "innomate-travel 1.4s ease-in-out 0.45s infinite" }} />
-			<circle cx="64" cy="58" r="3.5" fill={SKY} style={{ animation: "innomate-travel 1.4s ease-in-out 0.9s infinite" }} />
+			<circle
+				cx="64"
+				cy="58"
+				r="3.5"
+				fill={SKY}
+				style={{ animation: "innomate-travel 1.4s ease-in-out 0s infinite" }}
+			/>
+			<circle
+				cx="64"
+				cy="58"
+				r="3.5"
+				fill={SKY}
+				style={{ animation: "innomate-travel 1.4s ease-in-out 0.45s infinite" }}
+			/>
+			<circle
+				cx="64"
+				cy="58"
+				r="3.5"
+				fill={SKY}
+				style={{ animation: "innomate-travel 1.4s ease-in-out 0.9s infinite" }}
+			/>
 		</g>
 	</svg>
 );
 
-// done — popping circle + self-drawing tick + ripple
 const DoneArt = () => (
 	<svg width="128" height="128" viewBox="0 0 128 128" fill="none" aria-hidden="true">
 		<circle cx="64" cy="64" r="30" fill={GREEN} fillOpacity="0.18" style={ringStyle(GREEN, 0)} />
-		<g style={{ transformBox: "fill-box", transformOrigin: "center", animation: "innomate-pop 0.5s ease-out" }}>
+		<g
+			style={{
+				transformBox: "fill-box",
+				transformOrigin: "center",
+				animation: "innomate-pop 0.5s ease-out",
+			}}
+		>
 			<circle cx="64" cy="64" r="28" fill={GREEN} />
-			<path d="M50 64 l9 9 l19 -20" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="48" strokeDashoffset="48" style={{ animation: "innomate-draw 0.5s ease-out 0.35s forwards" }} />
+			<path
+				d="M50 64 l9 9 l19 -20"
+				fill="none"
+				stroke="#fff"
+				strokeWidth="5"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+				strokeDasharray="48"
+				strokeDashoffset="48"
+				style={{ animation: "innomate-draw 0.5s ease-out 0.35s forwards" }}
+			/>
 		</g>
 	</svg>
 );
 
-// notinstalled — bouncing download arrow into a phone
 const DownloadArt = () => (
 	<svg width="128" height="128" viewBox="0 0 128 128" fill="none" aria-hidden="true">
-		<rect x="44" y="40" width="40" height="56" rx="7" fill={AMBER} fillOpacity="0.12" stroke={AMBER} strokeWidth="2.5" />
+		<rect
+			x="44"
+			y="40"
+			width="40"
+			height="56"
+			rx="7"
+			fill={AMBER}
+			fillOpacity="0.12"
+			stroke={AMBER}
+			strokeWidth="2.5"
+		/>
 		<rect x="56" y="88" width="16" height="3" rx="1.5" fill={AMBER} />
 		<g style={{ animation: "innomate-bounce 1.2s ease-in-out infinite" }}>
 			<path d="M64 48 v20" stroke={AMBER} strokeWidth="5" strokeLinecap="round" />
-			<path d="M54 60 l10 10 l10 -10" fill="none" stroke={AMBER} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+			<path
+				d="M54 60 l10 10 l10 -10"
+				fill="none"
+				stroke={AMBER}
+				strokeWidth="5"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+			/>
 		</g>
 	</svg>
 );
 
-// desktop — monitor handing off to a bobbing phone
 const DesktopArt = () => (
 	<svg width="150" height="128" viewBox="0 0 150 128" fill="none" aria-hidden="true">
-		<rect x="14" y="40" width="52" height="36" rx="5" fill={AMBER} fillOpacity="0.12" stroke={AMBER} strokeWidth="2.5" />
+		<rect
+			x="14"
+			y="40"
+			width="52"
+			height="36"
+			rx="5"
+			fill={AMBER}
+			fillOpacity="0.12"
+			stroke={AMBER}
+			strokeWidth="2.5"
+		/>
 		<path d="M32 84 h16 M40 76 v8" stroke={AMBER} strokeWidth="2.5" strokeLinecap="round" />
-		<path d="M70 58 h18" stroke={AMBER} strokeWidth="3" strokeLinecap="round" strokeDasharray="3 6" style={{ animation: "innomate-dash 1s linear infinite" }} />
-		<path d="M86 52 l8 6 l-8 6" fill="none" stroke={AMBER} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+		<path
+			d="M70 58 h18"
+			stroke={AMBER}
+			strokeWidth="3"
+			strokeLinecap="round"
+			strokeDasharray="3 6"
+			style={{ animation: "innomate-dash 1s linear infinite" }}
+		/>
+		<path
+			d="M86 52 l8 6 l-8 6"
+			fill="none"
+			stroke={AMBER}
+			strokeWidth="3"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		/>
 		<g style={{ animation: "innomate-float 2s ease-in-out infinite" }}>
-			<rect x="104" y="42" width="30" height="48" rx="6" fill={AMBER} fillOpacity="0.18" stroke={AMBER} strokeWidth="2.5" />
+			<rect
+				x="104"
+				y="42"
+				width="30"
+				height="48"
+				rx="6"
+				fill={AMBER}
+				fillOpacity="0.18"
+				stroke={AMBER}
+				strokeWidth="2.5"
+			/>
 			<circle cx="119" cy="83" r="2.2" fill={AMBER} />
 		</g>
 	</svg>
 );
 
-// invalid — shaking warning triangle
 const InvalidArt = () => (
-	<svg width="128" height="128" viewBox="0 0 128 128" fill="none" aria-hidden="true" style={{ animation: "innomate-shake 1.6s ease-in-out infinite" }}>
-		<path d="M64 34 L94 86 H34 Z" fill={RED} fillOpacity="0.15" stroke={RED} strokeWidth="3.5" strokeLinejoin="round" />
+	<svg
+		width="128"
+		height="128"
+		viewBox="0 0 128 128"
+		fill="none"
+		aria-hidden="true"
+		style={{ animation: "innomate-shake 1.6s ease-in-out infinite" }}
+	>
+		<path
+			d="M64 34 L94 86 H34 Z"
+			fill={RED}
+			fillOpacity="0.15"
+			stroke={RED}
+			strokeWidth="3.5"
+			strokeLinejoin="round"
+		/>
 		<path d="M64 52 v16" stroke={RED} strokeWidth="5.5" strokeLinecap="round" />
 		<circle cx="64" cy="77" r="3.2" fill={RED} />
 	</svg>
 );
 
+// --- Deep-link helpers -------------------------------------------------------
+
+/** Read the encrypted setup token from the current URL (?config=…). */
+const readSetupToken = () => new URLSearchParams(window.location.search).get("config");
+
+/**
+ * Build the URL that hands the token to the native app.
+ * Android → intent:// URL (opens the app, or Play Store via browser_fallback_url).
+ * iOS     → custom-scheme URL (opens the app; store fallback handled by the timer).
+ */
+const buildAppDeepLink = (platform, token) => {
+	const encoded = encodeURIComponent(token);
+	if (platform === "android") {
+		const fallback = encodeURIComponent(PLAY_STORE_URL);
+		return (
+			`intent://setup?config=${encoded}` +
+			`#Intent;scheme=${ANDROID_SCHEME};package=${ANDROID_PACKAGE};` +
+			`S.browser_fallback_url=${fallback};end`
+		);
+	}
+	return `${IOS_SCHEME}://setup?config=${encoded}`;
+};
+
+const getStoreUrl = (platform) => (platform === "ios" ? APP_STORE_URL : PLAY_STORE_URL);
+
+/**
+ * Try to open the native app; if the tab never loses focus within the timeout,
+ * assume the app isn't installed and send the user to the store.
+ * Returns a cleanup function for the effect.
+ */
+const launchAppWithStoreFallback = (platform, token, { onOpened, onNotInstalled }) => {
+	let appOpened = false;
+
+	const handleVisibility = () => {
+		if (document.hidden) {
+			appOpened = true;
+			onOpened();
+		}
+	};
+	document.addEventListener("visibilitychange", handleVisibility);
+
+	window.location.href = buildAppDeepLink(platform, token);
+
+	const timer = setTimeout(() => {
+		if (appOpened) return;
+		onNotInstalled();
+		window.location.href = getStoreUrl(platform);
+	}, 2000);
+
+	return () => {
+		clearTimeout(timer);
+		document.removeEventListener("visibilitychange", handleVisibility);
+	};
+};
+
+/** Validate the token; returns true when it decodes, false otherwise. */
+const isValidSetupToken = (token) => {
+	try {
+		decodeSetupLink(token);
+		return true;
+	} catch (e) {
+		console.error("Invalid setup link", e);
+		return false;
+	}
+};
+
+// --- Component ---------------------------------------------------------------
+
 export default function SetupRedirect() {
-	// status: validating | opening | done | notinstalled | desktop | invalid
 	const [status, setStatus] = useState("validating");
 
 	useEffect(() => {
-		const token = new URLSearchParams(window.location.search).get("config");
-
-		if (!token) {
-			setStatus("invalid");
-			return;
-		}
-		let config;
-		try {
-			config = decodeSetupLink(token);
-		} catch (e) {
-			console.error("Invalid setup link", e);
-			setStatus("invalid");
-			return;
-		}
-		// Don't rely solely on decodeSetupLink throwing — if the codec ever
-		// swallows a decode error and returns a falsy/non-object value, treat the
-		// token as invalid instead of falling through to the "open on phone" UI.
-		if (!config || typeof config !== "object") {
+		const token = readSetupToken();
+		if (!token || !isValidSetupToken(token)) {
 			setStatus("invalid");
 			return;
 		}
 
 		const platform = getPlatform();
-
 		if (platform === "desktop") {
 			setStatus("desktop");
 			return;
 		}
 
 		setStatus("opening");
-		let appOpened = false;
-		const onVisibility = () => {
-			if (document.hidden) {
-				appOpened = true;
-				setStatus("done");
-			}
-		};
-		document.addEventListener("visibilitychange", onVisibility);
-
-		const storeUrl = platform === "ios" ? APP_STORE_URL : PLAY_STORE_URL;
-
-		if (platform === "android") {
-			const fallback = encodeURIComponent(PLAY_STORE_URL);
-			const intentUrl =
-				`intent://setup?config=${encodeURIComponent(token)}` +
-				`#Intent;scheme=${ANDROID_SCHEME};package=${ANDROID_PACKAGE};` +
-				`S.browser_fallback_url=${fallback};end`;
-			window.location.href = intentUrl;
-		} else {
-			window.location.href = `${IOS_SCHEME}://setup?config=${encodeURIComponent(token)}`;
-		}
-
-		const timer = setTimeout(() => {
-			if (!appOpened) {
-				setStatus("notinstalled");
-				window.location.href = storeUrl;
-			}
-		}, 2000);
-
-		return () => {
-			clearTimeout(timer);
-			document.removeEventListener("visibilitychange", onVisibility);
-		};
+		return launchAppWithStoreFallback(platform, token, {
+			onOpened: () => setStatus("done"),
+			onNotInstalled: () => setStatus("notinstalled"),
+		});
 	}, []);
 
 	return (
@@ -227,7 +351,9 @@ function renderText(status) {
 			return (
 				<>
 					<p style={styles.title}>This setup link is invalid</p>
-					<p style={styles.sub}>The link may be corrupted or expired. Please request a new setup link.</p>
+					<p style={styles.sub}>
+						The link may be corrupted or expired. Please request a new setup link.
+					</p>
 				</>
 			);
 	}

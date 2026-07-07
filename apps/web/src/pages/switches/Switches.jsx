@@ -1,47 +1,7 @@
 import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import CryptoJS from "crypto-js";
 import { DEVICEID_SECRET_KEY } from "../../constant";
-import {
-	apiService,
-	appEventEmitter,
-	BASEURL,
-	createNotify,
-	DimmerControlIcon,
-	EnergyIconBg,
-	getDeviceDataAPI,
-	getDeviceInstallation,
-	getDeviceTimeZone,
-	instantonoffstatusFunc,
-	InventorIcon,
-	IR_ControlSvg,
-	LockIcon,
-	MotionSensor_SVG,
-	MultiSensor_SVG,
-	NetworkErrorScreen,
-	periodic_data_update2_ProuctType_five,
-	removeDeviceLoader,
-	removeOnOff,
-	reset_periodic_electrical_data1_ProductType_five,
-	resetConnection,
-	setAllDevicesList,
-	setDeviceTimeZone,
-	setONPanel,
-	setPanelInfo,
-	setSwitchesDetails_Temp,
-	settingsUpdateFromDevice,
-	socketio_allowToListenFunc,
-	socketio_room_Join,
-	socketioEmit_Events,
-	store,
-	TemperatureIcon,
-	toastError,
-	toastWarning,
-	updateMultipleDeviceSettings,
-	useTheme,
-	WaterTank_SVG,
-	elementProps,
-	getAllDeviceList,
-} from "@packages/shared";
+import { APP_CONFIG, apiService, appEventEmitter, createNotify, DimmerControlIcon, EnergyIconBg, getDeviceDataAPI, getDeviceInstallation, getDeviceTimeZone, instantonoffstatusFunc, InventorIcon, IR_ControlSvg, LockIcon, MotionSensor_SVG, MultiSensor_SVG, NetworkErrorScreen, periodic_data_update2_ProuctType_five, removeDeviceLoader, removeOnOff, reset_periodic_electrical_data1_ProductType_five, resetConnection, setAllDevicesList, setDeviceTimeZone, setONPanel, setPanelInfo, setSwitchesDetails_Temp, settingsUpdateFromDevice, socketio_allowToListenFunc, socketio_room_Join, socketioEmit_Events, store, TemperatureIcon, toastError, toastWarning, updateMultipleDeviceSettings, useTheme, WaterTank_SVG, elementProps, getAllDeviceList } from "@packages/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ToggleSwitch from "../../components/common/on_off/on_off_toggle";
@@ -190,7 +150,7 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 			<div className="flex-1 flex items-center justify-center px-4 py-3">
 				{switchItem?.switch_image ? (
 					<img
-						src={`${BASEURL}devices/download-switch-image?file_name=${encodeURIComponent(
+						src={`${APP_CONFIG.BASEURL}devices/download-switch-image?file_name=${encodeURIComponent(
 							switchItem.switch_image,
 						)}`}
 						alt={switchItem.switch_type}
@@ -439,7 +399,7 @@ const Switches = () => {
 				>
 					{categoryImage ? (
 						<img
-							src={`${BASEURL}users/v2/download-room-images?user_id=${
+							src={`${APP_CONFIG.BASEURL}users/v2/download-room-images?user_id=${
 								userState?.shareScreen?.isSharedScreen
 									? userState?.shareScreen?.user_id
 									: userState?.user_id

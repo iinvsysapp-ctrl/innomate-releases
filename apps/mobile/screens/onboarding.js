@@ -19,7 +19,7 @@ import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/
 import Icon from "react-native-vector-icons/Feather";
 import { useFocusEffect, useRoute } from "@react-navigation/native";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
-import { setIsOnboarding, storage, elementProps } from "@packages/shared";
+import { storage, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
@@ -111,7 +111,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 			navigateToIndex(index + 1);
 		} else {
 			storage.setItem("onboarding", "true");
-			dispatch(setIsOnboarding(true));
+			// dispatch(setIsOnboarding(true));
 			navigation.replace("SignIn");
 		}
 	}, [index, onboardingData.length, navigateToIndex, dispatch, navigation]);
@@ -127,7 +127,6 @@ const OnBoarding_Screen = ({ navigation }) => {
 
 	// Handle skip
 	const handleSkip = useCallback(() => {
-		dispatch(setIsOnboarding(true));
 		storage.setItem("onboarding", "true");
 		navigation.replace("SignIn");
 	}, [dispatch, navigation]);

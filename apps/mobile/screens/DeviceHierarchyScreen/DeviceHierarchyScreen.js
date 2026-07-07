@@ -20,31 +20,13 @@ import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
 import Firmware_Svg from "../../assets/Svg/Firmware_Svg";
 import ReLocateSVG from "../../assets/Svg/ReLocateSVG";
 import CloseIconSVG from "../../assets/Svg/CloseIconSVG";
-import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
+import { APP_CONFIG, apiService, KebabMenuIcon, SearchIcon, setPanelInfo, updateMultipleDeviceSettings, elementProps, setAllDevicesList, setSwitchesDetails_Temp, setShareScreen, storage, resetPeriodic, DialogService, getDeviceDataAPI, getListOfDeviceCommonAPI, NetworkErrorScreen, Globalstrings, appEventEmitter } from "@packages/shared";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import DeviceSVG from "../../assets/Svg/DeviceSVG";
 import StartPairDeviceComp from "../../components/StartPairDeviceComp";
 import NoFloorDataComponent from "../../components/no_floor_data_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
-import {
-	apiService,
-	KebabMenuIcon,
-	SearchIcon,
-	setPanelInfo,
-	updateMultipleDeviceSettings,
-	elementProps,
-	setAllDevicesList,
-	setSwitchesDetails_Temp,
-	setShareScreen,
-	storage,
-	resetPeriodic,
-	DialogService,
-	getDeviceDataAPI,
-	getListOfDeviceCommonAPI,
-	NetworkErrorScreen,
-	Globalstrings,
-	appEventEmitter,
-} from "@packages/shared";
+
 import { MARGIN, useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
 import { toPascalCase } from "../../UserControl_Management/helper";
@@ -475,7 +457,7 @@ const DeviceHierarchyScreen = (props) => {
 		}, [item?._id]);
 
 		const serverUri = item?.catagory_image
-			? `${BASEURL}users/v2/download-room-images?user_id=${
+			? `${APP_CONFIG.BASEURL}users/v2/download-room-images?user_id=${
 					userState?.shareScreen?.isSharedScreen
 						? userState?.shareScreen?.user_id
 						: userState?.user_id
@@ -548,7 +530,7 @@ const DeviceHierarchyScreen = (props) => {
        {item?.catagory_image && (
         <ImageBackground
          source={{
-          uri: `${BASEURL}users/v2/download-room-images?user_id=${
+          uri: `${APP_CONFIG.BASEURL}users/v2/download-room-images?user_id=${
            userState?.shareScreen?.isSharedScreen
             ? userState?.shareScreen?.user_id
             : userState?.user_id
@@ -637,7 +619,7 @@ const DeviceHierarchyScreen = (props) => {
 		}, [RoomData?._id]);
 
 		const serverUri = RoomData?.catagory_image
-			? `${BASEURL}users/v2/download-room-images?user_id=${
+			? `${APP_CONFIG.BASEURL}users/v2/download-room-images?user_id=${
 					userState?.shareScreen?.isSharedScreen
 						? userState?.shareScreen?.user_id
 						: userState?.user_id
@@ -651,7 +633,7 @@ const DeviceHierarchyScreen = (props) => {
 				key={RoomData?._id}
 				source={{ uri: imageUri }}
 				// source={{
-				//  uri: `${BASEURL}users/v2/download-room-images?user_id=${
+				//  uri: `${APP_CONFIG.BASEURL}users/v2/download-room-images?user_id=${
 				//   userState?.shareScreen?.isSharedScreen
 				//    ? userState?.shareScreen?.user_id
 				//    : userState?.user_id

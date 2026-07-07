@@ -20,39 +20,11 @@ import EditIconSVG from "../../assets/Svg/edit_svg";
 import { FONT_FAMILY_REGULAR, height, PRIMARY, PRIMARY_COLOR } from "../../config/theme";
 import HeaderComponent from "../../components/header_component";
 import LinearGradient from "react-native-linear-gradient";
-import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
+import { APP_CONFIG, appEventEmitter, CircleEnergyIcon, getAllDeviceList, getDeviceDataAPI, getDeviceInstallation, getRouterdetails, IR_ControlSvg, KebabMenuIcon, MotionSensor_SVG, MultiSensor_SVG, periodic_data_update2_ProuctType_five, reset_periodic_electrical_data1_ProductType_five, setAllDevicesList, setLocation_Id, setRouterdetails, settingsUpdateFromDevice, TemperatureIcon, WaterTank_SVG, elementProps, queryPeriodic, store, removeDeviceLoader, removeOnOff, resetConnection, log, queryMetricsData, socketioEmit_Events } from "@packages/shared";
 import SettingIconSVG from "../../assets/Svg/SettingsIconSVG";
 import SwitchToggle from "react-native-switch-toggle";
 
-import {
-	appEventEmitter,
-	CircleEnergyIcon,
-	getAllDeviceList,
-	getDeviceDataAPI,
-	getDeviceInstallation,
-	getRouterdetails,
-	IR_ControlSvg,
-	KebabMenuIcon,
-	MotionSensor_SVG,
-	MultiSensor_SVG,
-	periodic_data_update2_ProuctType_five,
-	reset_periodic_electrical_data1_ProductType_five,
-	setAllDevicesList,
-	setLocation_Id,
-	setRouterdetails,
-	settingsUpdateFromDevice,
-	TemperatureIcon,
-	WaterTank_SVG,
-	elementProps,
-	queryPeriodic,
-	store,
-	removeDeviceLoader,
-	removeOnOff,
-	resetConnection,
-	log,
-	queryMetricsData,
-	socketioEmit_Events,
-} from "@packages/shared";
+
 import {
 	binVersionNewAllUpdate,
 	device_parameter_update1,
@@ -527,7 +499,7 @@ const Switches_Screen = (props) => {
 
 	const renderHeader = () => {
 		const serverUri = imageData?.catagory_image
-			? `${BASEURL}users/v2/download-room-images?user_id=${
+			? `${APP_CONFIG.BASEURL}users/v2/download-room-images?user_id=${
 					userState?.shareScreen?.isSharedScreen
 						? userState?.shareScreen?.user_id
 						: userState?.user_id
@@ -543,7 +515,7 @@ const Switches_Screen = (props) => {
 						{...elementProps("RoomImageBackground")}
 						source={{ uri: imageUri }}
 						// source={{
-						// 	uri: `${BASEURL}users/v2/download-room-images?user_id=${
+						// 	uri: `${APP_CONFIG.BASEURL}users/v2/download-room-images?user_id=${
 						// 		userState?.shareScreen?.isSharedScreen
 						// 			? userState?.shareScreen?.user_id
 						// 			: userState?.user_id
@@ -796,7 +768,7 @@ const Switches_Screen = (props) => {
 						<Image
 							{...elementProps(`DeviceImage_${item.switch_id}`)}
 							source={{
-								uri: `${BASEURL}devices/download-switch-image?file_name=${item?.switch_image}`,
+								uri: `${APP_CONFIG.BASEURL}devices/download-switch-image?file_name=${item?.switch_image}`,
 							}}
 							style={styles.image}
 						/>

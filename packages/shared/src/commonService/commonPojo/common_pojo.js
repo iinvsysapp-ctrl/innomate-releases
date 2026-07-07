@@ -72,6 +72,14 @@ let thermoSettingsPayload = {};
 let statisticsFilterData = "";
 let settingsInfo = {};
 let dimmerUpdateFromMe = false;
+let onboardingScreen = false;
+
+export const setOnboardingScreen = (data) => {
+	onboardingScreen = data;
+};
+export const getOnboardingScreen = () => {
+	return onboardingScreen;
+};
 
 export const getThermoSettingsPayload = () => {
 	return thermoSettingsPayload;

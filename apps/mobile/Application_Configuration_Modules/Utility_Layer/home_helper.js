@@ -51,7 +51,6 @@ import {
 	socketio_room_Join,
 	setAddDevicePayload,
 } from "@packages/shared";
-import { BASEURL_COMMON } from "../api/base_url";
 import Globalstrings from "../Localisation/Localisation.js";
 import {
 	APPLOG_NAME,
@@ -167,7 +166,7 @@ const checkCertVersCompareAPI = async (serial_no, getLatestState, deviceStateUpd
 		associative_devices,
 	});
 	if (index !== -1 && associative_devices?.length) {
-		const URL = `${BASEURL_COMMON}cert/certCompare`;
+		const URL = `${APP_CONFIG.BASEURL_COMMON}cert/certCompare`;
 		const headers = {
 			headers: {
 				"Content-Type": "application/octet-streamg",
@@ -328,7 +327,7 @@ const OTA_handler = async (
 	};
 	log.sys("deviceVersionCheck API", versionCheckData);
 	//status/build_number_check
-	const URL = `${BASEURL_COMMON}status/v2/compare-bin-version`;
+	const URL = `${APP_CONFIG.BASEURL_COMMON}status/v2/compare-bin-version`;
 	const headers = {
 		headers: {
 			"Content-Type": "application/json",

@@ -14,11 +14,10 @@ import EditIconSVG from "../../assets/Svg/edit_svg";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
 import HeaderComponent from "../../components/header_component";
-import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
 import NoFloorDataComponent from "../../components/no_floor_data_component";
 import { useSelector } from "react-redux";
 import NetworkErrorScreen from "../../Application_Configuration_Modules/Component_Layer/NoInternet/no_internet_component";
-import { getHierarchyDetails, getlistofdevices, getSharedHierarchy, getUser, setLocation_Id, elementProps, apiService } from "@packages/shared";
+import { APP_CONFIG, getHierarchyDetails, getlistofdevices, getSharedHierarchy, getUser, setLocation_Id, elementProps, apiService } from "@packages/shared";
 import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import { useResponsive } from "../../config/responsiveConvert";
 import { toPascalCase } from "../../UserControl_Management/helper";
@@ -316,7 +315,7 @@ const Rooms_screen = (props) => {
 												<ImageBackground
 													key={index}
 													source={{
-														uri: `${BASEURL}users/v2/download-room-images?user_id=${
+														uri: `${APP_CONFIG.BASEURL}users/v2/download-room-images?user_id=${
 															shareScreenInfo?.isSharedScreen ? shareScreenInfo?.user_id : getUser()
 														}&file_name=${encodeURIComponent(item.catagory_image)}`,
 													}}

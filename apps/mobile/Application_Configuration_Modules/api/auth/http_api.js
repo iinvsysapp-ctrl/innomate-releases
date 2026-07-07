@@ -1,5 +1,4 @@
 // import axios from "axios";
-import { APPLOGS, BASEURL, BASEURL1, BASEURL_COMMON, CORE } from "../base_url";
 import { trackPromise } from "react-promise-tracker";
 import { httpClient } from "./HttpClient";
 import { trimAllFieldsInObjectAndChildren } from "./http_helper";
@@ -27,7 +26,7 @@ var config = {
 // 	// Object.assign(payload, { Product_ID: packageName.name });
 // 	return trackPromise(
 // 		httpClient
-// 			.post(BASEURL + "users/login", payload, config)
+// 			.post(APP_CONFIG.BASEURL + "users/login", payload, config)
 // 			.then((response) => {
 // 				saveConsole(
 // 					LOG_TYPE[0],
@@ -67,7 +66,7 @@ var config = {
 // 	};
 // 	return trackPromise(
 // 		httpClient
-// 			.post(BASEURL + "users/otpverify", payload, header)
+// 			.post(APP_CONFIG.BASEURL + "users/otpverify", payload, header)
 // 			.then((response) => {
 // 				saveConsole(
 // 					LOG_TYPE[0],
@@ -109,7 +108,7 @@ var config = {
 // 	};
 // 	return trackPromise(
 // 		httpClient
-// 			.post(BASEURL + "devices/listOfDevice", payload, header)
+// 			.post(APP_CONFIG.BASEURL + "devices/listOfDevice", payload, header)
 // 			.then((response) => {
 // 				saveConsole(
 // 					LOG_TYPE[0],
@@ -134,14 +133,18 @@ var config = {
 // };
 
 export const deleteDevice = (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: deleteDevice API payload", { API_IDS: API_IDS[1], payload: JSON.stringify(payload) });
+	log.sys("SEND API_ID: Data: deleteDevice API payload", {
+		API_IDS: API_IDS[1],
+		payload: JSON.stringify(payload),
+	});
 	return trackPromise(
 		httpClient
-			.post(BASEURL + "devices/deleteDevice", payload, config)
+			.post(APP_CONFIG.BASEURL + "devices/deleteDevice", payload, config)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: deleteDevice API response", { API_IDS: API_IDS[1], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: deleteDevice API response", {
+					API_IDS: API_IDS[1],
+					data2: JSON.stringify(response?.data),
+				});
 				return response?.data;
 			})
 			.catch((error) => {
@@ -167,7 +170,7 @@ export const deleteDevice = (payload, Module_Log_Number = "") => {
 // 	};
 // 	return trackPromise(
 // 		httpClient
-// 			.post(BASEURL + "users/resendotp", payload, header)
+// 			.post(APP_CONFIG.BASEURL + "users/resendotp", payload, header)
 // 			.then((response) => {
 // 				saveConsole(
 // 					LOG_TYPE[0],
@@ -202,7 +205,7 @@ export const deleteDevice = (payload, Module_Log_Number = "") => {
 
 // 	return trackPromise(
 // 		httpClient
-// 			.post(BASEURL + "users/enableUserNotification", payload, config)
+// 			.post(APP_CONFIG.BASEURL + "users/enableUserNotification", payload, config)
 // 			.then((response) => {
 // 				saveConsole(
 // 					LOG_TYPE[0],
@@ -228,15 +231,19 @@ export const deleteDevice = (payload, Module_Log_Number = "") => {
 
 export const register = (payload, Module_Log_Number = "") => {
 	payload = trimAllFieldsInObjectAndChildren(payload);
-	log.sys("SEND API_ID: Data: register API payload", { API_IDS: API_IDS[20], payload: JSON.stringify(payload) });
+	log.sys("SEND API_ID: Data: register API payload", {
+		API_IDS: API_IDS[20],
+		payload: JSON.stringify(payload),
+	});
 	// Object.assign(payload, { Product_ID: packageName.name });
 	return trackPromise(
 		httpClient
-			.post(BASEURL + "users/user_registeration", payload, config)
+			.post(APP_CONFIG.BASEURL + "users/user_registeration", payload, config)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: register API response", { API_IDS: API_IDS[20], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: register API response", {
+					API_IDS: API_IDS[20],
+					data2: JSON.stringify(response?.data),
+				});
 				return response?.data;
 			})
 			.catch((error) => {
@@ -250,7 +257,7 @@ export const register = (payload, Module_Log_Number = "") => {
 // export const device_details = (payload) => {
 // 	return trackPromise(
 // 		httpClient
-// 			.post(BASEURL + "devices/alldevices", payload, config)
+// 			.post(APP_CONFIG.BASEURL + "devices/alldevices", payload, config)
 // 			.then((response) => response.data)
 // 			.catch((error) => {
 // 				throw error;
@@ -262,7 +269,7 @@ export const register = (payload, Module_Log_Number = "") => {
 // export const user_details = (payload) => {
 // 	return trackPromise(
 // 		httpClient
-// 			.post(BASEURL + "users/alluser", payload, config)
+// 			.post(APP_CONFIG.BASEURL + "users/alluser", payload, config)
 // 			.then((response) => response.data)
 // 			.catch((error) => {
 // 				throw error;
@@ -274,7 +281,7 @@ export const register = (payload, Module_Log_Number = "") => {
 // export const user_details_edit = (payload) => {
 // 	return trackPromise(
 // 		httpClient
-// 			.post(BASEURL + "users/edit", payload, config)
+// 			.post(APP_CONFIG.BASEURL + "users/edit", payload, config)
 // 			.then((response) => response.data)
 // 			.catch((error) => {
 // 				throw error;
@@ -286,7 +293,7 @@ export const register = (payload, Module_Log_Number = "") => {
 // export const duration_daily = (payload) => {
 // 	return trackPromise(
 // 		httpClient
-// 			.post(BASEURL1 + "breecon/specific_user_usage_daily", payload, config)
+// 			.post(APP_CONFIG.BASEURL1 + "breecon/specific_user_usage_daily", payload, config)
 // 			.then((response) => response.data)
 // 			.catch((error) => {
 // 				throw error;
@@ -299,16 +306,18 @@ export const register = (payload, Module_Log_Number = "") => {
  * @returns
  */
 export const analytics_retrieve_api = (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: analytics_retrieve_api API payload", { API_IDS: API_IDS[28], data2: JSON.stringify(
-			payload,
-		) });
+	log.sys("SEND API_ID: Data: analytics_retrieve_api API payload", {
+		API_IDS: API_IDS[28],
+		data2: JSON.stringify(payload),
+	});
 	return trackPromise(
 		httpClient
-			.post(BASEURL1 + "retrieve_Monthly_Analytics", payload, config)
+			.post(APP_CONFIG.BASEURL1 + "retrieve_Monthly_Analytics", payload, config)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: analytics_retrieve_api API response", { API_IDS: API_IDS[28], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: analytics_retrieve_api API response", {
+					API_IDS: API_IDS[28],
+					data2: JSON.stringify(response?.data),
+				});
 				return response?.data;
 			})
 			.catch((error) => {
@@ -322,7 +331,7 @@ export const analytics_retrieve_api = (payload, Module_Log_Number = "") => {
 // export const power_daily = (payload) => {
 // 	return trackPromise(
 // 		httpClient
-// 			.post(BASEURL1 + "breecon/specific_user_usage_daily", payload, config)
+// 			.post(APP_CONFIG.BASEURL1 + "breecon/specific_user_usage_daily", payload, config)
 // 			.then((response) => response.data)
 // 			.catch((error) => {
 // 				throw error;
@@ -334,7 +343,7 @@ export const analytics_retrieve_api = (payload, Module_Log_Number = "") => {
 // export const power_weekly = (payload) => {
 // 	return trackPromise(
 // 		httpClient
-// 			.post(BASEURL1 + "breecon/specific_user_usage_weekly", payload, config)
+// 			.post(APP_CONFIG.BASEURL1 + "breecon/specific_user_usage_weekly", payload, config)
 // 			.then((response) => response.data)
 // 			.catch((error) => {
 // 				throw error;
@@ -346,7 +355,7 @@ export const analytics_retrieve_api = (payload, Module_Log_Number = "") => {
 // export const water_daily = (payload) => {
 // 	return trackPromise(
 // 		httpClient
-// 			.post(BASEURL1 + "breecon/specific_user_usage_daily", payload, config)
+// 			.post(APP_CONFIG.BASEURL1 + "breecon/specific_user_usage_daily", payload, config)
 // 			.then((response) => response.data)
 // 			.catch((error) => {
 // 				throw error;
@@ -358,7 +367,7 @@ export const analytics_retrieve_api = (payload, Module_Log_Number = "") => {
 // export const water_weekly = (payload) => {
 // 	return trackPromise(
 // 		httpClient
-// 			.post(BASEURL1 + "breecon/specific_user_usage_weekly", payload, config)
+// 			.post(APP_CONFIG.BASEURL1 + "breecon/specific_user_usage_weekly", payload, config)
 // 			.then((response) => response.data)
 // 			.catch((error) => {
 // 				throw error;
@@ -370,7 +379,7 @@ export const analytics_retrieve_api = (payload, Module_Log_Number = "") => {
 // export const basic_analytics = (payload) => {
 // 	return trackPromise(
 // 		httpClient
-// 			.post(BASEURL1 + "breecon/", payload, config)
+// 			.post(APP_CONFIG.BASEURL1 + "breecon/", payload, config)
 // 			.then((response) => response.data)
 // 			.catch((error) => {
 // 				throw error;
@@ -379,14 +388,18 @@ export const analytics_retrieve_api = (payload, Module_Log_Number = "") => {
 // };
 
 export const addDevice = (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: addDevice API payload", { API_IDS: API_IDS[2], payload: JSON.stringify(payload) });
+	log.sys("SEND API_ID: Data: addDevice API payload", {
+		API_IDS: API_IDS[2],
+		payload: JSON.stringify(payload),
+	});
 	return trackPromise(
 		httpClient
-			.post(BASEURL + "devices/addDevice", payload, config)
+			.post(APP_CONFIG.BASEURL + "devices/addDevice", payload, config)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: addDevice API response", { API_IDS: API_IDS[2], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: addDevice API response", {
+					API_IDS: API_IDS[2],
+					data2: JSON.stringify(response?.data),
+				});
 				return response?.data;
 			})
 			.catch((error) => {
@@ -400,7 +413,7 @@ export const addDevice = (payload, Module_Log_Number = "") => {
 // export const sendUserDetails = (payload) => {
 // 	return trackPromise(
 // 		httpClient
-// 			.post(BASEURL + "users/edit", payload, config)
+// 			.post(APP_CONFIG.BASEURL + "users/edit", payload, config)
 // 			.then((response) => response.data)
 // 			.catch((error) => {
 // 				throw error;
@@ -409,14 +422,18 @@ export const addDevice = (payload, Module_Log_Number = "") => {
 // };
 
 export const appUpdate = (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: App Version Check Payload", { API_IDS: API_IDS[27], payload: JSON.stringify(payload) });
+	log.sys("SEND API_ID: Data: App Version Check Payload", {
+		API_IDS: API_IDS[27],
+		payload: JSON.stringify(payload),
+	});
 	return trackPromise(
 		httpClient
-			.post(BASEURL_COMMON + "status/appversion", payload, config)
+			.post(APP_CONFIG.BASEURL_COMMON + "status/appversion", payload, config)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: App Version Check API response", { API_IDS: API_IDS[27], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: App Version Check API response", {
+					API_IDS: API_IDS[27],
+					data2: JSON.stringify(response?.data),
+				});
 				return response.data;
 			})
 			.catch((error) => {
@@ -426,14 +443,18 @@ export const appUpdate = (payload, Module_Log_Number = "") => {
 	);
 };
 export const secondUserToken = (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: secondUserToken API payload", { API_IDS: API_IDS[3], payload: JSON.stringify(payload) });
+	log.sys("SEND API_ID: Data: secondUserToken API payload", {
+		API_IDS: API_IDS[3],
+		payload: JSON.stringify(payload),
+	});
 	return trackPromise(
 		httpClient
-			.post(BASEURL + "devices/key", payload, config)
+			.post(APP_CONFIG.BASEURL + "devices/key", payload, config)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: secondUserToken API response", { API_IDS: API_IDS[3], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: secondUserToken API response", {
+					API_IDS: API_IDS[3],
+					data2: JSON.stringify(response?.data),
+				});
 				return response?.data;
 			})
 			.catch((error) => {
@@ -443,16 +464,18 @@ export const secondUserToken = (payload, Module_Log_Number = "") => {
 	);
 };
 export const secondUserPinGeneration = (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: secondUserPinGeneration API payload", { API_IDS: API_IDS[4], data2: JSON.stringify(
-			payload,
-		) });
+	log.sys("SEND API_ID: Data: secondUserPinGeneration API payload", {
+		API_IDS: API_IDS[4],
+		data2: JSON.stringify(payload),
+	});
 	return trackPromise(
 		httpClient
-			.post(BASEURL + "devices/token", payload, config)
+			.post(APP_CONFIG.BASEURL + "devices/token", payload, config)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: secondUserPinGeneration API response", { API_IDS: API_IDS[4], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: secondUserPinGeneration API response", {
+					API_IDS: API_IDS[4],
+					data2: JSON.stringify(response?.data),
+				});
 
 				return response.data;
 			})
@@ -464,14 +487,18 @@ export const secondUserPinGeneration = (payload, Module_Log_Number = "") => {
 };
 
 export const edit_admin = (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: edit_admin API payload", { API_IDS: API_IDS[5], payload: JSON.stringify(payload) });
+	log.sys("SEND API_ID: Data: edit_admin API payload", {
+		API_IDS: API_IDS[5],
+		payload: JSON.stringify(payload),
+	});
 	return trackPromise(
 		httpClient
-			.post(BASEURL + "devices/adminConfig_update", payload, config)
+			.post(APP_CONFIG.BASEURL + "devices/adminConfig_update", payload, config)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: edit_admin API response", { API_IDS: API_IDS[5], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: edit_admin API response", {
+					API_IDS: API_IDS[5],
+					data2: JSON.stringify(response?.data),
+				});
 				return response.data;
 			})
 			.catch((error) => {
@@ -484,7 +511,7 @@ export const edit_admin = (payload, Module_Log_Number = "") => {
 export const implicit = (payload) => {
 	return trackPromise(
 		httpClient
-			.post(BASEURL1 + "newimplicit/generate", payload, config)
+			.post(APP_CONFIG.BASEURL1 + "newimplicit/generate", payload, config)
 			.then((response) => response.data)
 			.catch((error) => {
 				throw error;
@@ -493,17 +520,19 @@ export const implicit = (payload) => {
 };
 
 export const deviceVersionCheck = (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: deviceVersionCheck API payload", { API_IDS: API_IDS[32], data2: JSON.stringify(
-			payload,
-		) });
+	log.sys("SEND API_ID: Data: deviceVersionCheck API payload", {
+		API_IDS: API_IDS[32],
+		data2: JSON.stringify(payload),
+	});
 	//  /build_number_check
 	return trackPromise(
 		httpClient
-			.post(BASEURL_COMMON + "status/v2/compare-bin-version", payload)
+			.post(APP_CONFIG.BASEURL_COMMON + "status/v2/compare-bin-version", payload)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: deviceVersionCheck API response", { API_IDS: API_IDS[32], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: deviceVersionCheck API response", {
+					API_IDS: API_IDS[32],
+					data2: JSON.stringify(response?.data),
+				});
 				return response?.data;
 			})
 			.catch((error) => {
@@ -514,14 +543,18 @@ export const deviceVersionCheck = (payload, Module_Log_Number = "") => {
 };
 
 export const addAppidAPI = (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: addAppidAPI API payload", { API_IDS: API_IDS[6], payload: JSON.stringify(payload) });
+	log.sys("SEND API_ID: Data: addAppidAPI API payload", {
+		API_IDS: API_IDS[6],
+		payload: JSON.stringify(payload),
+	});
 	return trackPromise(
 		httpClient
-			.post(BASEURL + "v3/devices/app-id-token", payload, config)
+			.post(APP_CONFIG.BASEURL + "v3/devices/app-id-token", payload, config)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: addAppidAPI API response", { API_IDS: API_IDS[6], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: addAppidAPI API response", {
+					API_IDS: API_IDS[6],
+					data2: JSON.stringify(response?.data),
+				});
 				return response?.data;
 			})
 			.catch((error) => {
@@ -532,14 +565,18 @@ export const addAppidAPI = (payload, Module_Log_Number = "") => {
 };
 
 export const accountDelete = (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: accountDelete API payload", { API_IDS: API_IDS[23], payload: JSON.stringify(payload) });
+	log.sys("SEND API_ID: Data: accountDelete API payload", {
+		API_IDS: API_IDS[23],
+		payload: JSON.stringify(payload),
+	});
 	return trackPromise(
 		httpClient
-			.post(BASEURL + "users/accountDelete", payload)
+			.post(APP_CONFIG.BASEURL + "users/accountDelete", payload)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: accountDelete API response", { API_IDS: API_IDS[23], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: accountDelete API response", {
+					API_IDS: API_IDS[23],
+					data2: JSON.stringify(response?.data),
+				});
 				return response?.data;
 			})
 			.catch((error) => {
@@ -556,16 +593,17 @@ export const fetchBinFile = (url, Module_Log_Number = "") => {
 		httpClient
 			.request({
 				responseType: "arraybuffer",
-				url: BASEURL_COMMON + "status/v2/bin_file_downloads" + PRODUCT_TYPE + url,
+				url: APP_CONFIG.BASEURL_COMMON + "status/v2/bin_file_downloads" + PRODUCT_TYPE + url,
 				method: "get",
 				headers: {
 					"Content-Type": "application/octet-streamg",
 				},
 			})
 			.then(async (response) => {
-				log.sys("RECV API_ID: Data: fetchBinFile response", { API_IDS: API_IDS[30], data2: JSON.stringify(
-						response.request._response,
-					) });
+				log.sys("RECV API_ID: Data: fetchBinFile response", {
+					API_IDS: API_IDS[30],
+					data2: JSON.stringify(response.request._response),
+				});
 				return response.request._response;
 			})
 			.catch((err) => {
@@ -577,7 +615,7 @@ export const fetchBinFile = (url, Module_Log_Number = "") => {
 // export const edit_router_credentials = (payload) => {
 // 	return trackPromise(
 // 		httpClient
-// 			.post(BASEURL + "devices/routerInfo", payload, config) //(BASEURL + "analtic/bulkdataupdate", payload,config)
+// 			.post(APP_CONFIG.BASEURL + "devices/routerInfo", payload, config) //(APP_CONFIG.BASEURL + "analtic/bulkdataupdate", payload,config)
 // 			.then((response) => response.data)
 // 			.catch((error) => {
 // 				throw error;
@@ -588,7 +626,7 @@ export const fetchBinFile = (url, Module_Log_Number = "") => {
 // export const bulkupdate = payload => {
 //   return trackPromise(
 //     httpClient
-//       .post(BASEURL1 + 'breecon/bulkdataupdate', payload, config)
+//       .post(APP_CONFIG.BASEURL1 + 'breecon/bulkdataupdate', payload, config)
 //       .then(response => response.data)
 //       .catch(error => {
 //         throw error;
@@ -596,16 +634,18 @@ export const fetchBinFile = (url, Module_Log_Number = "") => {
 //   );
 // };
 export const geyser_session_data_update = (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: geyser_session_data_update payload", { API_IDS: API_IDS[26], data2: JSON.stringify(
-			payload,
-		) });
+	log.sys("SEND API_ID: Data: geyser_session_data_update payload", {
+		API_IDS: API_IDS[26],
+		data2: JSON.stringify(payload),
+	});
 	return trackPromise(
 		httpClient
-			.post(BASEURL1 + "usage_session_Update", payload, config)
+			.post(APP_CONFIG.BASEURL1 + "usage_session_Update", payload, config)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: geyser_session_data_update response", { API_IDS: API_IDS[26], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: geyser_session_data_update response", {
+					API_IDS: API_IDS[26],
+					data2: JSON.stringify(response?.data),
+				});
 				return response?.data;
 			})
 			.catch((error) => {
@@ -619,7 +659,7 @@ export const geyser_session_data_update = (payload, Module_Log_Number = "") => {
 // export const water_session_data_update = (payload) => {
 // 	return trackPromise(
 // 		httpClient
-// 			.post(BASEURL1 + "breecon/bulkdataupdate", payload, config)
+// 			.post(APP_CONFIG.BASEURL1 + "breecon/bulkdataupdate", payload, config)
 // 			.then((response) => response.data)
 // 			.catch((error) => {
 // 				throw error;
@@ -628,14 +668,18 @@ export const geyser_session_data_update = (payload, Module_Log_Number = "") => {
 // };
 
 export const UpdateServerOTA_API = (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: UpdateServerOTA_API payload", { API_IDS: API_IDS[8], payload: JSON.stringify(payload) });
+	log.sys("SEND API_ID: Data: UpdateServerOTA_API payload", {
+		API_IDS: API_IDS[8],
+		payload: JSON.stringify(payload),
+	});
 	return trackPromise(
 		httpClient
-			.post(BASEURL + "devices/updateOtaFlag", payload, config)
+			.post(APP_CONFIG.BASEURL + "devices/updateOtaFlag", payload, config)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: UpdateServerOTA_API response", { API_IDS: API_IDS[8], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: UpdateServerOTA_API response", {
+					API_IDS: API_IDS[8],
+					data2: JSON.stringify(response?.data),
+				});
 				return response?.data;
 			})
 			.catch((error) => {
@@ -649,7 +693,7 @@ export const UpdateServerOTA_API = (payload, Module_Log_Number = "") => {
 // export const device_details_overall_editAPI = (payload) => {
 // 	return trackPromise(
 // 		httpClient
-// 			.post(BASEURL + "devices/updateSetting", payload, config)
+// 			.post(APP_CONFIG.BASEURL + "devices/updateSetting", payload, config)
 // 			.then((response) => response.data)
 // 			.catch((error) => {
 // 				throw error;
@@ -661,7 +705,7 @@ export const UpdateServerOTA_API = (payload, Module_Log_Number = "") => {
 // export const SettingsUpdate = (payload) => {
 // 	return trackPromise(
 // 		httpClient
-// 			.post(BASEURL + "devices/updateSetting", payload, config)
+// 			.post(APP_CONFIG.BASEURL + "devices/updateSetting", payload, config)
 // 			.then((response) => response.data)
 // 			.catch((error) => {
 // 				throw error;
@@ -673,7 +717,7 @@ export const UpdateServerOTA_API = (payload, Module_Log_Number = "") => {
 // export const device_details_edit = (payload) => {
 // 	return trackPromise(
 // 		httpClient
-// 			.post(BASEURL + "devices/editDevice", payload, config)
+// 			.post(APP_CONFIG.BASEURL + "devices/editDevice", payload, config)
 // 			.then((response) => response.data)
 // 			.catch((error) => {
 // 				throw error;
@@ -683,17 +727,19 @@ export const UpdateServerOTA_API = (payload, Module_Log_Number = "") => {
 
 // userConfig page
 export const device_details_update_api = (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: device_details_update_api payload", { API_IDS: API_IDS[10], data2: JSON.stringify(
-			payload,
-		) });
+	log.sys("SEND API_ID: Data: device_details_update_api payload", {
+		API_IDS: API_IDS[10],
+		data2: JSON.stringify(payload),
+	});
 
 	return trackPromise(
 		httpClient
-			.post(BASEURL + "devices/deviceDetials", payload, config)
+			.post(APP_CONFIG.BASEURL + "devices/deviceDetials", payload, config)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: device_details_update_api response", { API_IDS: API_IDS[10], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: device_details_update_api response", {
+					API_IDS: API_IDS[10],
+					data2: JSON.stringify(response?.data),
+				});
 
 				return response?.data;
 			})
@@ -705,14 +751,18 @@ export const device_details_update_api = (payload, Module_Log_Number = "") => {
 };
 
 export const deviceVersionUpdate = (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: deviceVersionUpdate payload", { API_IDS: API_IDS[11], payload: JSON.stringify(payload) });
+	log.sys("SEND API_ID: Data: deviceVersionUpdate payload", {
+		API_IDS: API_IDS[11],
+		payload: JSON.stringify(payload),
+	});
 	return trackPromise(
 		httpClient
-			.post(BASEURL + "devices/update_build_number", payload)
+			.post(APP_CONFIG.BASEURL + "devices/update_build_number", payload)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: deviceVersionUpdate response", { API_IDS: API_IDS[11], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: deviceVersionUpdate response", {
+					API_IDS: API_IDS[11],
+					data2: JSON.stringify(response?.data),
+				});
 				return response?.data;
 			})
 			.catch((error) => {
@@ -723,16 +773,18 @@ export const deviceVersionUpdate = (payload, Module_Log_Number = "") => {
 };
 
 export const device_Specific_details = (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: device_Specific_details payload", { API_IDS: API_IDS[12], data2: JSON.stringify(
-			payload,
-		) });
+	log.sys("SEND API_ID: Data: device_Specific_details payload", {
+		API_IDS: API_IDS[12],
+		data2: JSON.stringify(payload),
+	});
 	return trackPromise(
 		httpClient
-			.post(BASEURL + "devices/specificDeviceDetail", payload, config)
+			.post(APP_CONFIG.BASEURL + "devices/specificDeviceDetail", payload, config)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: device_Specific_details response", { API_IDS: API_IDS[12], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: device_Specific_details response", {
+					API_IDS: API_IDS[12],
+					data2: JSON.stringify(response?.data),
+				});
 				return response?.data;
 			})
 			.catch((error) => {
@@ -748,16 +800,17 @@ export const fetchServerCert = (url, Module_Log_Number = "") => {
 		httpClient
 			.request({
 				responseType: "arraybuffer",
-				url: BASEURL_COMMON + "cert/download/" + url,
+				url: APP_CONFIG.BASEURL_COMMON + "cert/download/" + url,
 				method: "get",
 				headers: {
 					"Content-Type": "application/octet-streamg",
 				},
 			})
 			.then(async (response) => {
-				log.sys("RECV API_ID: Data: device_Specific_details url", { API_IDS: API_IDS[31], data2: JSON.stringify(
-						response.request._response,
-					) });
+				log.sys("RECV API_ID: Data: device_Specific_details url", {
+					API_IDS: API_IDS[31],
+					data2: JSON.stringify(response.request._response),
+				});
 				return response.request._response;
 			})
 			.catch((err) => {
@@ -771,21 +824,24 @@ export const fetchServerCert = (url, Module_Log_Number = "") => {
  * @returns
  */
 export const issueReport = async (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: issueReport applogs payload", { API_IDS: API_IDS[34], APPLOGS, data3: JSON.stringify(
-			payload,
-		) });
+	log.sys("SEND API_ID: Data: issueReport applogs payload", {
+		API_IDS: API_IDS[34],
+		APPLOGS: APP_CONFIG.APP_LOG_URL,
+		data3: JSON.stringify(payload),
+	});
 	return trackPromise(
 		httpClient
-			.post(APPLOGS, payload, {
+			.post(APP_CONFIG.APP_LOG_URL, payload, {
 				headers: {
 					"Content-Type": "multipart/form-data",
 				},
 				timeout: 20000,
 			})
 			.then((response) => {
-				log.sys("RECV API_ID: Data: issueReport response", { API_IDS: API_IDS[34], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: issueReport response", {
+					API_IDS: API_IDS[34],
+					data2: JSON.stringify(response?.data),
+				});
 				return response?.data;
 			})
 			.catch((error) => {
@@ -801,16 +857,18 @@ export const issueReport = async (payload, Module_Log_Number = "") => {
  * @returns
  */
 export const age_gender_new_aiml_api = (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: age_gender_new_aiml_api payload", { API_IDS: API_IDS[24], data2: JSON.stringify(
-			payload,
-		) });
+	log.sys("SEND API_ID: Data: age_gender_new_aiml_api payload", {
+		API_IDS: API_IDS[24],
+		data2: JSON.stringify(payload),
+	});
 	return trackPromise(
 		httpClient
-			.post(BASEURL + "users/updateUserInfo", payload, config)
+			.post(APP_CONFIG.BASEURL + "users/updateUserInfo", payload, config)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: age_gender_new_aiml_api response", { API_IDS: API_IDS[24], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: age_gender_new_aiml_api response", {
+					API_IDS: API_IDS[24],
+					data2: JSON.stringify(response?.data),
+				});
 				return response?.data;
 			})
 			.catch((error) => {
@@ -826,14 +884,18 @@ export const age_gender_new_aiml_api = (payload, Module_Log_Number = "") => {
  * @returns
  */
 export const DeviceID_Getting = (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: DeviceID_Getting payload", { API_IDS: API_IDS[13], payload: JSON.stringify(payload) });
+	log.sys("SEND API_ID: Data: DeviceID_Getting payload", {
+		API_IDS: API_IDS[13],
+		payload: JSON.stringify(payload),
+	});
 	return trackPromise(
 		httpClient
-			.post(BASEURL + "devices/retrieve_device_Id", payload, config)
+			.post(APP_CONFIG.BASEURL + "devices/retrieve_device_Id", payload, config)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: DeviceID_Getting response", { API_IDS: API_IDS[13], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: DeviceID_Getting response", {
+					API_IDS: API_IDS[13],
+					data2: JSON.stringify(response?.data),
+				});
 				return response?.data;
 			})
 			.catch((error) => {
@@ -849,14 +911,18 @@ export const DeviceID_Getting = (payload, Module_Log_Number = "") => {
  * @returns
  */
 export const DeviceInfoApi = (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: DeviceInfoApi payload", { API_IDS: API_IDS[14], payload: JSON.stringify(payload) });
+	log.sys("SEND API_ID: Data: DeviceInfoApi payload", {
+		API_IDS: API_IDS[14],
+		payload: JSON.stringify(payload),
+	});
 	return trackPromise(
 		httpClient
-			.post(BASEURL + "devices/device_status_update", payload, config)
+			.post(APP_CONFIG.BASEURL + "devices/device_status_update", payload, config)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: DeviceInfoApi response", { API_IDS: API_IDS[14], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: DeviceInfoApi response", {
+					API_IDS: API_IDS[14],
+					data2: JSON.stringify(response?.data),
+				});
 				return response?.data;
 			})
 			.catch((error) => {
@@ -872,14 +938,18 @@ export const DeviceInfoApi = (payload, Module_Log_Number = "") => {
  * @returns
  */
 export const Temperature_connect_status_Api = (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: Temperature_connect_status_Api payload", { API_IDS: API_IDS[15], data2: JSON.stringify(
-			payload,
-		) });
+	log.sys("SEND API_ID: Data: Temperature_connect_status_Api payload", {
+		API_IDS: API_IDS[15],
+		data2: JSON.stringify(payload),
+	});
 	return trackPromise(
 		httpClient
-			.post(BASEURL + "devices/device_tmp_sts_update", payload, config)
+			.post(APP_CONFIG.BASEURL + "devices/device_tmp_sts_update", payload, config)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: Temperature_connect_status_Api response", { API_IDS: API_IDS[15], data: JSON.stringify(response?.data) });
+				log.sys("RECV API_ID: Data: Temperature_connect_status_Api response", {
+					API_IDS: API_IDS[15],
+					data: JSON.stringify(response?.data),
+				});
 				return response?.data;
 			})
 			.catch((error) => {
@@ -906,7 +976,7 @@ export const setPeriodicData_API = (Static_Data, Module_Log_Number = "") => {
 	//  );
 	return trackPromise(
 		httpClient
-			.post(BASEURL1 + "periodic/periodic_data_update", Static_Data, config)
+			.post(APP_CONFIG.BASEURL1 + "periodic/periodic_data_update", Static_Data, config)
 			.then((response) => {
 				// saveConsole(
 				//  LOG_TYPE[0],
@@ -937,16 +1007,22 @@ export const setPeriodicData_API = (Static_Data, Module_Log_Number = "") => {
  */
 
 export const setDeviceConDisAPI = (Static_Data, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: setDeviceConDisAPI payload", { API_IDS: API_IDS[25], data2: JSON.stringify(
-			Static_Data,
-		) });
+	log.sys("SEND API_ID: Data: setDeviceConDisAPI payload", {
+		API_IDS: API_IDS[25],
+		data2: JSON.stringify(Static_Data),
+	});
 	return trackPromise(
 		httpClient
-			.post(BASEURL + "device_Maintainance/device_connection_Update", Static_Data, config)
+			.post(
+				APP_CONFIG.BASEURL + "device_Maintainance/device_connection_Update",
+				Static_Data,
+				config,
+			)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: setDeviceConDisAPI response", { API_IDS: API_IDS[25], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: setDeviceConDisAPI response", {
+					API_IDS: API_IDS[25],
+					data2: JSON.stringify(response?.data),
+				});
 				return response?.data;
 			})
 			.catch((error) => {
@@ -962,16 +1038,17 @@ export const certVersCompare = (Module_Log_Number = "") => {
 		httpClient
 			.request({
 				responseType: "json",
-				url: BASEURL_COMMON + "cert/certCompare",
+				url: APP_CONFIG.BASEURL_COMMON + "cert/certCompare",
 				method: "get",
 				headers: {
 					"Content-Type": "application/octet-streamg",
 				},
 			})
 			.then(async (response) => {
-				log.sys("RECV API_ID: Data: certVersCompare API response", { API_IDS: API_IDS[35], data2: JSON.stringify(
-						response.request._response,
-					) });
+				log.sys("RECV API_ID: Data: certVersCompare API response", {
+					API_IDS: API_IDS[35],
+					data2: JSON.stringify(response.request._response),
+				});
 				return response.request._response;
 			})
 			.catch((err) => {
@@ -981,16 +1058,18 @@ export const certVersCompare = (Module_Log_Number = "") => {
 };
 
 export const updateDeviceBasedOnIdAPI = (payload, Module_Log_Number = "") => {
-	log.sys("SEND API_ID: Data: updateDeviceBasedOnIdAPI payload", { API_IDS: API_IDS[16], data2: JSON.stringify(
-			payload,
-		) });
+	log.sys("SEND API_ID: Data: updateDeviceBasedOnIdAPI payload", {
+		API_IDS: API_IDS[16],
+		data2: JSON.stringify(payload),
+	});
 	return trackPromise(
 		httpClient
-			.post(BASEURL + "devices/updateDeviceBasedOnId", payload, config)
+			.post(APP_CONFIG.BASEURL + "devices/updateDeviceBasedOnId", payload, config)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: updateDeviceBasedOnIdAPI response", { API_IDS: API_IDS[16], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: updateDeviceBasedOnIdAPI response", {
+					API_IDS: API_IDS[16],
+					data2: JSON.stringify(response?.data),
+				});
 				return response?.data;
 			})
 			.catch((error) => {
@@ -1009,9 +1088,10 @@ export const codepush_api_version = (Module_Log_Number = "") => {
 				config,
 			)
 			.then((response) => {
-				log.sys("RECV API_ID: Data: codepush_api_version response", { API_IDS: API_IDS[16], data2: JSON.stringify(
-						response?.data,
-					) });
+				log.sys("RECV API_ID: Data: codepush_api_version response", {
+					API_IDS: API_IDS[16],
+					data2: JSON.stringify(response?.data),
+				});
 				return response?.data;
 			})
 			.catch((error) => {

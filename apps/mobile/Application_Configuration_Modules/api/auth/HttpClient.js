@@ -1,9 +1,11 @@
 import React, { Component } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
-import { API, BASEURL } from "../base_url";
-import { log } from "@packages/shared";
+import { APP_CONFIG, log } from "@packages/shared";
 import { PRODUCT_TYPE } from "../../../constants";
+
+// Global request toggle: true → requests hit the server, false → cancelled.
+const API = true;
 
 if (PRODUCT_TYPE != "5") {
 	axios.interceptors.request.use(async (config) => {
@@ -23,7 +25,7 @@ if (PRODUCT_TYPE != "5") {
 		//     config.headers = Object.assign(config.headers, interupt);
 		//   }
 		// }
-		//  config.url= join(BASEURL, config.url);
+		//  config.url= join(APP_CONFIG.BASEURL, config.url);
 
 		return config;
 	});

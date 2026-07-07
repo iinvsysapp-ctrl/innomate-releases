@@ -4,7 +4,6 @@ const initialState = {
 	app_theme: null,
 	isTablet: false,
 	showUpdateScreen: false,
-	onboarding: false,
 	pendingSetting: [],
 };
 
@@ -20,9 +19,6 @@ const uiSlice = createSlice({
 		},
 		setShowUpdateScreen(state, action) {
 			state.showUpdateScreen = action.payload;
-		},
-		setIsOnboarding(state, action) {
-			state.onboarding = action.payload;
 		},
 		addPendingSetting(state, action) {
 			const { paramId, key, toggle, value } = action.payload;
@@ -68,7 +64,6 @@ export const {
 	setAppTheme,
 	setIsTablet,
 	setShowUpdateScreen,
-	setIsOnboarding,
 	addPendingSetting,
 	updatePendingSetting,
 	removePendingSetting,

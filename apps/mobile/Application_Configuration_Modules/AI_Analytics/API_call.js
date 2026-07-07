@@ -1,6 +1,6 @@
 import { trackPromise } from "react-promise-tracker";
 import { httpClient } from "../api/auth/HttpClient";
-import { BASEURL1 } from "../api/base_url";
+import { APP_CONFIG } from "@packages/shared";
 
 const config = {
   headers: {
@@ -13,7 +13,7 @@ const setStaticData_API = (Static_Data) => {
   
   return trackPromise(
     httpClient
-      .post(BASEURL1 + "implicit/staticData", Static_Data, config)
+      .post(APP_CONFIG.BASEURL1 + "implicit/staticData", Static_Data, config)
       .then((response) => response.data)
       .catch((error) => {
         return error;
@@ -24,7 +24,7 @@ const setStaticData_API = (Static_Data) => {
 const setSessionData_API = (Static_Data) => {
   return trackPromise(
     httpClient
-      .post(BASEURL1 + "implicit/sessionData", Static_Data, config)
+      .post(APP_CONFIG.BASEURL1 + "implicit/sessionData", Static_Data, config)
       .then((response) => response.data)
       .catch((error) => {
         return error;
@@ -35,7 +35,7 @@ const setSessionData_API = (Static_Data) => {
 const setPeriodicData_API = (Static_Data) => {
   return trackPromise(
     httpClient
-      .post(BASEURL1 + "implicit/periodicData", Static_Data, config)
+      .post(APP_CONFIG.BASEURL1 + "implicit/periodicData", Static_Data, config)
       .then((response) => response.data)
       .catch((error) => {
         return error;
