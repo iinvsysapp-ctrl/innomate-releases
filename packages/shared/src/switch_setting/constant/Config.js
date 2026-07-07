@@ -69,7 +69,23 @@ const LOW_TEMP_MAX = 32;
 const API_URL = {
 	GET_SWITCH_TYPES: "/admin/get-switch-types",
 };
+const THERMO_VALUE_MAP = {
+	OFF: 0,
+	ON: 1,
+	AUTO: 2,
+	HIGH: 3,
+	MEDIUM: 4,
+	LOW: 5,
+};
 
+const THERMO_ORDER_MAP = {
+	OFF: 0,
+	ON: 1,
+	AUTO: 2,
+	LOW: 3,
+	MEDIUM: 4,
+	HIGH: 5,
+};
 const THERMO_FAN_STATUS = {
 	0: "Off",
 	1: "On",
@@ -84,6 +100,15 @@ const THERMO_MODE_STATUS = {
 	1: "heat",
 	2: "cool",
 	3: "vent",
+};
+
+const THERMO_LABEL_MAP = {
+	LOW: "Low",
+	MEDIUM: "Medium",
+	HIGH: "High",
+	AUTO: "Auto",
+	OFF: "Off",
+	ON: "On",
 };
 
 const THERMO_MODE_KEY = {
@@ -213,4 +238,7 @@ export {
 	LOW_TEMP_MIN,
 	LOW_TEMP_MAX,
 	LOW_TEMP_RANGE,
+	THERMO_VALUE_MAP,
+	THERMO_ORDER_MAP,
+	THERMO_LABEL_MAP,
 };

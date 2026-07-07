@@ -65,7 +65,6 @@ export default function DisplayTemp({ serial_no, device_Id, switchData, colors, 
 		<div {...elementProps("DisplayTemp_Container")} style={container}>
 			<div style={card(colors)}>
 				<div style={row}>
-					<TemperatureIcon size={20} color={colors.darkBlueShade} />
 					<span style={lbl(colors)}>
 						{isOn ? "Showing Room Temperature" : "Showing Setpoint Temperature"}
 					</span>

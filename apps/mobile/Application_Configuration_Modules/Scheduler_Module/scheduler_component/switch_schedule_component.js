@@ -79,6 +79,8 @@ import {
 	setDimmerUpdateFromMe,
 	queryPeriodic,
 	saveConsole,
+	SET_TEMP_RANGE,
+	updateThermoSettings,
 } from "@packages/shared";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
 import ActiveTodayCard from "../../../components/switchInfoScreen/ActiveTodayCard.js";
@@ -431,7 +433,7 @@ const SwitchScheduleComponent = (props) => {
 
 	const onSliderValueChangeComplete = async (value) => {
 		try {
-			if (!INSTANT_DIMMER_FLAG) {
+			if (INSTANT_DIMMER_FLAG) {
 				if (productId != "9") {
 					const data = {
 						rly_id: relayId,
@@ -451,33 +453,43 @@ const SwitchScheduleComponent = (props) => {
 					const { frame, trancact } = await thermoStatSettings(frameData);
 					sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 84, trancact);
 				}
-			}
-			const relayIdLocal = props?.switchData?.switch_id;
 
-			if (productId != 9) {
-				Dispatch(
-					updateDeviceSettings({
-						serial_no: props?.serial_no,
-						relayId: relayIdLocal,
-						settings: { current_level: value },
-					}),
-				);
+				const relayIdLocal = props?.switchData?.switch_id;
 
-				dimmerControlUpdate({ rly_id: selectedSwitch?.switch_id, current_level: value });
-			} else {
-				setSettingsInfo({
-					deviceId: props.associativeDevice?.device_Id,
-					paramId: 1,
-					key: SETTINGS_KEY.FAN_SPEED,
-					value: value,
-				});
-				Dispatch(
-					updateDeviceSettings({
-						serial_no: props?.serial_no,
-						relayId: relayIdLocal,
-						settings: { fan_post_run_sts: value },
-					}),
-				);
+				if (productId != 9) {
+					Dispatch(
+						updateDeviceSettings({
+							serial_no: props?.serial_no,
+							relayId: relayIdLocal,
+							settings: { current_level: value },
+						}),
+					);
+
+					dimmerControlUpdate({ rly_id: selectedSwitch?.switch_id, current_level: value });
+				} else {
+					setSettingsInfo({
+						deviceId: props.associativeDevice?.device_Id,
+						paramId: 1,
+						key: SETTINGS_KEY.FAN_SPEED,
+						value: value,
+					});
+
+					let payload = {
+						device_id: props.associativeDevice?.device_Id,
+						setting_key: SETTINGS_KEY.FAN_SPEED,
+						switch_id: 1,
+						setting_value: value,
+					};
+					await updateThermoSettings(payload);
+
+					Dispatch(
+						updateDeviceSettings({
+							serial_no: props?.serial_no,
+							relayId: relayIdLocal,
+							settings: { fan_post_run_sts: value },
+						}),
+					);
+				}
 			}
 		} catch (e) {
 			console.error("Error in dimmer value update", {
@@ -607,21 +619,7 @@ const SwitchScheduleComponent = (props) => {
 					},
 				};
 			}
-			if (item.label === "Display Temperature") {
-				return {
-					label: item.label,
-					icon: item.icon,
-					onPress: () => {
-						navigation.navigate("SettingConfiguration", {
-							voltageType: "DisplayTemp",
-							serial_no: props.serial_no,
-							relay_id: props?.switchData?.switch_id,
-							access: props?.devRole,
-						});
-						setShowMenu(false);
-					},
-				};
-			}
+
 			if (item.label === "Display Temperature") {
 				return {
 					label: item.label,
@@ -1183,7 +1181,9 @@ const SwitchScheduleComponent = (props) => {
 			<SetTemperatureModal
 				visible={setTempModalVisible}
 				onClose={() => setSetTempModalVisible(false)}
-				currentTemp={switchSetting?.setpoint_sts ?? 24}
+				currentTemp={
+					switchSetting?.setpoint_sts ? switchSetting?.setpoint_sts : SET_TEMP_RANGE?.MIN
+				}
 				theme={theme}
 				rfFromPx={rfFromPx}
 				hpFromPx={hpFromPx}

@@ -19,6 +19,7 @@ import { useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { FONT } from "../../config/fontConfig";
+import { createHoverHandlers } from "../../utils/hoverEffect";
 
 const ThermostatModes = ({
 	theme,
@@ -37,6 +38,9 @@ const ThermostatModes = ({
 			state.settings_state?.settings_data[serial_no]?.[switchData?.switch_id || 1]?.hvac_mode_sts,
 	);
 
+	// ← removed the stray top-level useHoverEffect(isActive, ...) call;
+	// isActive doesn't exist at this scope and hover handlers are now built per-button below
+
 	const THERMOSTAT_MODES = useMemo(
 		() => [
 			{ key: "cool", label: "Cool", icon: CoolModeIcon, color: theme.colors.blue },
@@ -54,6 +58,7 @@ const ThermostatModes = ({
 
 		return THERMOSTAT_MODES.filter((mode) => allowedModes?.includes(mode.key));
 	}, [switchData, THERMOSTAT_MODES]);
+
 	const handlePress = async (modeKey) => {
 		if (!connectivity) {
 			return toastShow("Device is currently offline", "error");
@@ -62,19 +67,25 @@ const ThermostatModes = ({
 		const Modes = { auto: 0, heat: 1, cool: 2, vent: 3 };
 		const selectedMode = Modes[modeKey];
 
-		dispatch(updateDeviceSettings({ serial_no, settings: { cooling_valve: selectedMode } }));
+		dispatch(
+			updateDeviceSettings({
+				serial_no,
+				relayId: switchData?.switch_id || 1,
+				settings: { hvac_mode_sts: selectedMode },
+			}),
+		);
 
 		try {
 			const frameData = { hvac_mode: selectedMode, paramId: 0, setorquery: 1 };
 			const { frame, trancact } = await thermoStatSettings(frameData);
-			sendSocketIOMessage(frame, serial_no, SERVER, undefined, undefined, [84], trancact, "");
-			onChange?.(modeKey);
 			setSettingsInfo({
 				deviceId: deviceId,
 				paramId: 0,
 				key: SETTINGS_KEY.HVAC_MODE,
 				value: selectedMode,
 			});
+			sendSocketIOMessage(frame, serial_no, SERVER, undefined, undefined, [84], trancact, "");
+			onChange?.(modeKey);
 		} catch (e) {
 			saveConsole("error", "AutoFan Setting Update", e);
 		}
@@ -113,11 +124,17 @@ const ThermostatModes = ({
 					const isActive = THERMO_MODE_STATUS[thermoModes] === mode.key;
 					const Icon = mode.icon;
 
+					const hoverHandlers = createHoverHandlers(isActive, {
+						hoverBg: theme.colors.primaryHover,
+						restBg: theme.colors.secondary ?? "#F5F0EB",
+					});
+
 					return (
 						<button
 							key={mode.key}
 							{...elementProps(`ThermostatModes_Button_${mode.key}`)}
 							onClick={() => handlePress(mode.key)}
+							{...hoverHandlers}
 							style={{
 								flex: 1,
 								padding: "20px 0",
@@ -127,7 +144,6 @@ const ThermostatModes = ({
 								borderRadius: 20,
 								border: "none",
 								cursor: "pointer",
-
 								display: "flex",
 								flexDirection: "column",
 								alignItems: "center",
@@ -135,12 +151,10 @@ const ThermostatModes = ({
 								gap: 8,
 								paddingBlock: 40,
 								boxShadow: isActive ? "0 6px 14px rgba(0,0,0,0.15)" : "0 2px 6px rgba(0,0,0,0.08)",
-
 								transition: "all 0.2s ease",
 							}}
 						>
 							<Icon color={isActive ? "#FFF" : mode.color} />
-
 							<span
 								style={{
 									fontSize: FONT.BASE,

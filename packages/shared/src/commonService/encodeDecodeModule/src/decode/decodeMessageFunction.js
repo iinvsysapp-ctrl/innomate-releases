@@ -1176,7 +1176,6 @@ export const Panel_Compatibility_Info = async (data) => {
 			8,
 		);
 	}
-	console.error("temeeeeeeeee", JSON.stringify(tempIndex));
 	tempIndex = tempIndex + 1;
 	let Energy_Length =
 		store["no_pwr_src_support"].length + store["no_inv_pwr_src_support"].length;

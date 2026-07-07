@@ -1216,7 +1216,12 @@ export const thermostat_settings_encode = async (data) => {
 			let room_temp_setpoint = await splitBit(data.room_temp_setpoint, 8);
 			let low_temp_setpoint = await splitBit(data.low_temp_setpoint, 8);
 
-			let paramBytes = await splitBit(data.paramId, 8);
+			const bitPosition = data.paramId;
+			const bitFlag = 1;
+
+			const paramIdValue = await mergeBit(bitFlag, 0, bitPosition);
+
+			const paramId = numberToTwoBytes(paramIdValue); // [highByte, lowByte]
 
 			payload = [
 				data?.hvac_mode ?? 0,
@@ -1226,8 +1231,8 @@ export const thermostat_settings_encode = async (data) => {
 				low_temp_setpoint[1],
 				low_temp_setpoint[0],
 				settings_mode,
-				paramBytes[1],
-				paramBytes[0],
+				paramId[1],
+				paramId[0],
 				0,
 				0,
 				0,

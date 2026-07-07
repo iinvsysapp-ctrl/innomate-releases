@@ -1,19 +1,13 @@
 import {
 	ArrowIcon,
-	AutoFanIcon,
 	BASEURL,
 	DEFAULT_LIGHT_DIMMER,
-	EcoModeIcon,
 	FAN_CONTROL,
 	ir_command_control,
 	IR_ControlSvg,
-	LockIcon,
 	MotionSensor_SVG,
 	MultiSensor_SVG,
-	SleepIcon,
 	TemperatureIcon,
-	ValveIcon,
-	WarningIcon,
 	WaterTank_SVG,
 	elementProps,
 	NoConnection,
@@ -47,6 +41,7 @@ import RemoteControlSvg from "../../Application_Configuration_Modules/Scheduler_
 import WaterTankLowLevelSVG from "../../assets/Svg/WaterTankLowLevelSVG";
 import WaterTankHighLevelSVG from "../../assets/Svg/WaterTankHighLevelSVG";
 import DefaultWaterTankSVG from "../../assets/Svg/DefaultWaterTankSVG";
+import { getThermostatBadges } from "@packages/shared/src/switchInfo_module";
 
 const mapThermostatFanLabel = (value) => {
 	if (value <= 0) return "Off";
@@ -85,85 +80,6 @@ const BadgePill = ({ badge, rfFromPx, wpFromPx }) => (
 		</Text>
 	</View>
 );
-
-const getThermostatBadges = ({
-	energySavingMode,
-	sleepMode,
-	autoOnoffEnable,
-	valveOpen,
-	lockOn,
-	lowTemp,
-	autoFan,
-	ecomode,
-	buttonLock,
-	theme,
-}) => {
-	const badges = [];
-	if (energySavingMode || ecomode) {
-		badges.push({
-			key: "eco",
-			label: "ECO",
-			color: theme.colors.green,
-			bg: "#DCFCE766",
-			Icon: EcoModeIcon,
-		});
-	}
-	if (sleepMode) {
-		badges.push({
-			key: "sleep",
-			label: "SLEEP",
-			color: theme.colors.purple ?? "#7C3AED",
-			bg: "#F3E8FF66",
-			Icon: SleepIcon,
-		});
-	}
-	if (autoOnoffEnable) {
-		badges.push({
-			key: "Temp Auto On/Off",
-			label: "AUTO ON/OFF",
-			color: theme.colors.blue ?? "#7C3AED",
-			bg: "#E5EEF8",
-			Icon: TemperatureIcon,
-		});
-	}
-	if (valveOpen) {
-		badges.push({
-			key: "valve",
-			label: "VALVE",
-			color: theme.colors.darkBlue ?? "#2563EB",
-			bg: "#DBEAFE66",
-			Icon: ValveIcon,
-		});
-	}
-	if (lockOn || buttonLock) {
-		badges.push({
-			key: "lock",
-			label: "LOCK",
-			color: theme.colors.red,
-			bg: "#F8858533",
-			Icon: LockIcon,
-		});
-	}
-	if (lowTemp) {
-		badges.push({
-			key: "lowtemp",
-			label: "LOW TEMP",
-			color: theme.colors.darkRed,
-			bg: "#FFEDD566",
-			Icon: WarningIcon,
-		});
-	}
-	if (autoFan) {
-		badges.push({
-			key: "autofan",
-			label: "AUTO FAN",
-			color: theme.colors.brown,
-			bg: "#FFDEA64D",
-			Icon: AutoFanIcon,
-		});
-	}
-	return badges;
-};
 
 const OfflineOverlay = ({ theme, wpFromPx, hpFromPx, rfFromPx }) => (
 	<View

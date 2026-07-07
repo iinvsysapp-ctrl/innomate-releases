@@ -1,4 +1,5 @@
 import { useTheme } from "@innomate/theme";
+import { THERMO_LABEL_MAP, THERMO_ORDER_MAP, THERMO_VALUE_MAP } from "@packages/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -14,15 +15,6 @@ const SNAP_HYSTERESIS = 6;
 const LABEL_HEIGHT = 22;
 const TRACK_HEIGHT = 18;
 const THUMB_RADIUS = 15;
-
-const THERMO_LABEL_MAP = {
-	LOW: "Low",
-	MEDIUM: "Medium",
-	HIGH: "High",
-	AUTO: "Auto",
-	OFF: "Off",
-	ON: "On",
-};
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function normaliseType(t = "") {
@@ -41,22 +33,17 @@ function mapStepIndex(v, arr) {
 	});
 	return best;
 }
-
-/**
- * Mirrors the RN useMemo that builds thermostatLabels / thermostatValues.
- * Handles:
- *   - undefined / empty  → default ["Off","On","Auto"] / [0,1,2]
- *   - string array       → ["OFF","ON","AUTO"] → normalised labels, values = indices
- *   - object array       → [{label,value}, ...]
- */
 function normaliseThermoDimmerData(dimmerData) {
 	if (!dimmerData || dimmerData.length === 0) {
 		return { thermostatLabels: ["Off", "On", "Auto"], thermostatValues: [0, 1, 2] };
 	}
 	if (typeof dimmerData[0] === "string") {
+		const sorted = [...dimmerData].sort(
+			(a, b) => (THERMO_ORDER_MAP[a] ?? 99) - (THERMO_ORDER_MAP[b] ?? 99),
+		);
 		return {
-			thermostatLabels: dimmerData.map((s) => THERMO_LABEL_MAP[s] ?? s),
-			thermostatValues: dimmerData.map((_, i) => i),
+			thermostatLabels: sorted.map((s) => THERMO_LABEL_MAP[s] ?? s),
+			thermostatValues: sorted.map((s) => THERMO_VALUE_MAP[s] ?? 0),
 		};
 	}
 	return {

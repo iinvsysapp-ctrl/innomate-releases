@@ -1,6 +1,6 @@
 import { last_schedule_updated_check } from "../../scheduler_module";
 import { last_sync_timeStamp_cal } from "../../statistics_module";
-import { buildThermPayload } from "../../switch_setting";
+import { buildThermPayload, SETTINGS_KEY } from "../../switch_setting";
 import { apiService } from "../apiService";
 import appEventEmitter from "../appEventEmitter";
 import { saveConsole } from "../applicationLog";
@@ -972,46 +972,50 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 					switch_id: 1,
 					setting_value: settingValue,
 				};
-				const response = await apiService({
-					url: "devices/update-thermo-info",
-					data: payload,
-				});
-				if (response?.status >= 200 && response?.status <= 299) {
-					let updateData = {
-						serial_no: incommingData?.serial_no,
-						relayId: 1,
-						settings: {
-							[settingsInfo.key]: setting_value,
-						},
-					};
-					if (
-						settingsInfo.paramId == 5 ||
-						settingsInfo.paramId == 6 ||
-						settingsInfo.paramId == 8 ||
-						settingsInfo.paramId == 4 ||
-						settingsInfo.paramId == 7
-					) {
-						appEventEmitter.emit("LOADER_STATUS", false);
-					}
 
-					store.dispatch(updateDeviceSettings(updateData));
-					if (settingsInfo.paramId == 2) {
-						toastShow("Temperature updated successfully", "success");
-					} else if (settingsInfo.paramId == 5) {
-						toastShow("Eco Mode updated successfully", "success");
-					} else if (settingsInfo.paramId == 8) {
-						toastShow("Updated Succesfully", "success");
-					} else if (settingsInfo.paramId == 4) {
-						toastShow("Cooling Valve updated Succesfully", "success");
-					} else if (settingsInfo.paramId == 6) {
-						toastShow("Sleep Mode updated Succesfully", "success");
-					} else if (settingsInfo.paramId == 7) {
-						toastShow(
-							`Low Temperature Protection settings ${settingsInfo?.toggle ? "saved successfully" : "disabled successfully"}`,
-							"success",
-						);
+				if (!activeKeys.includes(SETTINGS_KEY.FAN_SPEED)) {
+					const response = await apiService({
+						url: "devices/update-thermo-info",
+						data: payload,
+					});
+					if (response?.status >= 200 && response?.status <= 299) {
+						let updateData = {
+							serial_no: incommingData?.serial_no,
+							relayId: 1,
+							settings: {
+								[settingsInfo.key]: setting_value,
+							},
+						};
+						if (
+							settingsInfo.paramId == 5 ||
+							settingsInfo.paramId == 6 ||
+							settingsInfo.paramId == 8 ||
+							settingsInfo.paramId == 4 ||
+							settingsInfo.paramId == 7
+						) {
+							appEventEmitter.emit("LOADER_STATUS", false);
+						}
+
+						store.dispatch(updateDeviceSettings(updateData));
+						if (settingsInfo.paramId == 2) {
+							toastShow("Temperature updated successfully", "success");
+						} else if (settingsInfo.paramId == 5) {
+							toastShow("Eco Mode updated successfully", "success");
+						} else if (settingsInfo.paramId == 8) {
+							toastShow("Updated Succesfully", "success");
+						} else if (settingsInfo.paramId == 4) {
+							toastShow("Cooling Valve updated Succesfully", "success");
+						} else if (settingsInfo.paramId == 6) {
+							toastShow("Sleep Mode updated Succesfully", "success");
+						} else if (settingsInfo.paramId == 7) {
+							toastShow(
+								`Low Temperature Protection settings ${settingsInfo?.toggle ? "saved successfully" : "disabled successfully"}`,
+								"success",
+							);
+						}
 					}
 				}
+
 				setSettingsInfo({});
 			}
 		} catch (err) {

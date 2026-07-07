@@ -55,6 +55,11 @@ import {
 	socketio_room_Join,
 	queryMetricsData,
 	setDimmerUpdateFromMe,
+	SET_TEMP_RANGE,
+	thermoStatSettings,
+	setSettingsInfo,
+	SETTINGS_KEY,
+	updateThermoSettings,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import {
@@ -119,6 +124,7 @@ import MultiSensorCard from "../../components/switchInfo/multiSensorCard";
 import SetTemperatureModal from "../../components/switchInfo/SetTemperatureModal";
 import FloatInfoComp from "../../components/switchInfo/FloatInfoComp";
 import DisplayTemp from "./settings/DisplayTemp";
+import ButtonLock from "./settings/ButtonLock";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -158,6 +164,7 @@ const SETTINGS_SCREEN_MAP = {
 	"Eco Mode": EcoMode,
 	"Sleep Mode": SleepMode,
 	"Display Temperature": DisplayTemp,
+	"Button Lock": ButtonLock,
 };
 
 function getSwitchVariant(sw) {
@@ -170,20 +177,16 @@ function getSwitchVariant(sw) {
 const SidebarHeader = ({ title, theme, onBack, backIcon: BackIcon }) => {
 	const headerTitle = title === "Edit" ? "Edit Switch" : title;
 	const Icon = DESCRIPTION_MAP[title]?.Icon;
-	let IconColor = null;
-	if (title == "Low Temperature Setting") {
-		IconColor = theme.colors.darkBlueShade;
-	} else if (title == "Sleep Mode") {
-		IconColor = theme.colors.purple;
-	} else if (title == "Cooling Valve") {
-		IconColor = theme.colors.darkBlue;
-	} else if (title == "Eco Mode") {
-		IconColor = theme.colors.green;
-	} else if (title == "Eco Mode") {
-		IconColor = theme.colors.green;
-	} else {
-		IconColor = theme.colors.primaryBrand;
-	}
+	const iconColorMap = {
+		"Low Temperature Setting": theme.colors.darkBlueShade,
+		"Sleep Mode": theme.colors.purple,
+		"Cooling Valve": theme.colors.darkBlue,
+		"Eco Mode": theme.colors.green,
+		"Button Lock": theme.colors.red,
+		"Display Temperature": theme.colors.darkBlueShade,
+	};
+
+	const IconColor = iconColorMap[title] ?? theme.colors.primaryBrand;
 	return (
 		<div
 			style={{ borderBottomWidth: 0.5, borderColor: theme.colors.divider1 }}
@@ -805,7 +808,7 @@ export default function SwitchInfoScreen() {
 
 	// ── Slider ────────────────────────────────────────────────────────────────
 	const onSliderChange = useCallback(
-		(value) => {
+		async (value) => {
 			setLocalLevel(value);
 			if (!INSTANT_DIMMER_FLAG) return;
 			const data = {
@@ -814,43 +817,113 @@ export default function SwitchInfoScreen() {
 				app_id: appid,
 				percent_type: selectedSwitch?.switch_type === LIGHT_DIMMER ? 0 : 1,
 			};
-			setDimmerUpdateFromMe(true);
-			setDimmerLevel(data).then(({ frame, trancact }) => {
-				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 80, trancact, data);
-			});
+			if (productId != "9") {
+				setDimmerUpdateFromMe(true);
+				setDimmerLevel(data).then(({ frame, trancact }) => {
+					sendSocketIOMessage(
+						frame,
+						serial_no,
+						undefined,
+						undefined,
+						undefined,
+						80,
+						trancact,
+						data,
+					);
+				});
+			} else {
+				const frameData = {
+					fan_speed: value,
+					paramId: 1,
+					setorquery: 1,
+				};
+				const { frame, trancact } = await thermoStatSettings(frameData);
+				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
+			}
 		},
 		[currentSwitch, appid, selectedSwitch, serial_no],
 	);
 
 	const onSliderCommit = useCallback(
 		async (value) => {
-			const relayId = selectedSwitch?.switch_id;
-			if (!INSTANT_DIMMER_FLAG) {
-				const data = {
-					rly_id: relayId,
-					current_level: value,
-					app_id: appid,
-					percent_type: selectedSwitch?.switch_type === LIGHT_DIMMER ? 0 : 1,
-				};
-				setDimmerUpdateFromMe(true);
-				const { frame, trancact } = await setDimmerLevel(data);
-				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 80, trancact, data);
-			}
-			let sliderValue = {
-				current_level: value,
-			};
-			dispatch(
-				updateDeviceSettings({
-					serial_no: serial_no,
-					relayId: relayId,
-					settings: sliderValue,
-				}),
-			);
-			dimmerControlUpdate({ rly_id: selectedSwitch?.switch_id, current_level: value });
-		},
-		[selectedSwitch, appid, serial_no, dimmerControlUpdate],
-	);
+			try {
+				const relayId = selectedSwitch?.switch_id;
 
+				if (INSTANT_DIMMER_FLAG) {
+					if (productId != "9") {
+						const data = {
+							rly_id: relayId,
+							current_level: value,
+							app_id: appid,
+							percent_type: selectedSwitch?.switch_type === LIGHT_DIMMER ? 0 : 1,
+						};
+						setDimmerUpdateFromMe(true);
+						const { frame, trancact } = await setDimmerLevel(data);
+						sendSocketIOMessage(
+							frame,
+							serial_no,
+							undefined,
+							undefined,
+							undefined,
+							80,
+							trancact,
+							data,
+						);
+					} else {
+						const frameData = {
+							fan_speed: value,
+							paramId: 1,
+							setorquery: 1,
+						};
+						const { frame, trancact } = await thermoStatSettings(frameData);
+						sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
+					}
+
+					if (productId != "9") {
+						dispatch(
+							updateDeviceSettings({
+								serial_no: serial_no,
+								relayId: relayId,
+								settings: { current_level: value },
+							}),
+						);
+
+						dimmerControlUpdate({ rly_id: selectedSwitch?.switch_id, current_level: value });
+					} else {
+						setSettingsInfo({
+							deviceId: deviceItem?.device_Id,
+							paramId: 1,
+							key: SETTINGS_KEY.FAN_SPEED,
+							value: value,
+						});
+
+						const payload = {
+							device_id: deviceItem?.device_Id,
+							setting_key: SETTINGS_KEY.FAN_SPEED,
+							switch_id: 1,
+							setting_value: value,
+						};
+						await updateThermoSettings(payload);
+
+						dispatch(
+							updateDeviceSettings({
+								serial_no: serial_no,
+								relayId: relayId,
+								settings: { fan_post_run_sts: value },
+							}),
+						);
+					}
+				}
+			} catch (e) {
+				console.error("Error in dimmer value update", {
+					message: e?.message,
+					stack: e?.stack,
+					name: e?.name,
+				});
+			}
+		},
+		[selectedSwitch, appid, serial_no, dimmerControlUpdate, productId, deviceItem],
+	);
 	// ── Schedule helpers ──────────────────────────────────────────────────────
 	const applyTimeToUI = useCallback((hour24, minute, duration) => {
 		let hour12, meridiem;
@@ -1481,8 +1554,9 @@ export default function SwitchInfoScreen() {
 						{canControl && (
 							<button
 								{...elementProps("SwitchesInfo_MenuButton")}
+								title="Switch Settings"
 								onClick={() => setShowMenu((p) => !p)}
-								className="w-9 h-9 rounded-xl flex items-center justify-center text-xl transition-opacity hover:opacity-70"
+								className="w-9 h-9 rounded-xl cursor-pointer flex items-center justify-center text-xl transition-opacity hover:opacity-70"
 								style={{ color: colors.textPrimary }}
 							>
 								<EllipsisVertical />
@@ -1825,7 +1899,9 @@ export default function SwitchInfoScreen() {
 			<SetTemperatureModal
 				visible={setTempModalVisible}
 				onClose={() => setSetTempModalVisible(false)}
-				currentTemp={switchSetting?.setpoint_sts ?? 24}
+				currentTemp={
+					switchSetting?.setpoint_sts ? switchSetting?.setpoint_sts : SET_TEMP_RANGE?.MIN
+				}
 				theme={theme}
 				serial_no={serial_no}
 				deviceId={deviceItem?.device_Id}

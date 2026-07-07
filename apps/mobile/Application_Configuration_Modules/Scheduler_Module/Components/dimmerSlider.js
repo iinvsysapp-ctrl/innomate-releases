@@ -10,7 +10,12 @@ import {
 } from "../../../constants";
 import { FONT_FAMILY_REGULAR } from "../../common_constants";
 import { useSelector } from "react-redux";
-import { elementProps } from "@packages/shared";
+import {
+	elementProps,
+	THERMO_LABEL_MAP,
+	THERMO_ORDER_MAP,
+	THERMO_VALUE_MAP,
+} from "@packages/shared";
 
 const { width } = Dimensions.get("window");
 const SLIDER_WIDTH = width - 80;
@@ -20,6 +25,8 @@ const LABEL_HEIGHT = 18;
 // Dimmer stepped config (Light Dimmer mode)
 const DIMMER_STEP_VALUES = [25, 50, 75, 100];
 const DIMMER_STEP_LABELS = ["25%", "50%", "75%", "100%"];
+
+const FAN_STEPS = FAN_CONTROL_CONFIG.length;
 
 const INACTIVE_COLOR = "#999";
 
@@ -48,38 +55,12 @@ const DimmerSlider = ({
 			return { thermostatLabels: ["Off", "On", "Auto"], thermostatValues: [0, 1, 2] };
 		}
 		if (typeof dimmerData[0] === "string") {
-			const labelMap = {
-				OFF: "Off",
-				ON: "On",
-				AUTO: "Auto",
-				HIGH: "High",
-				MEDIUM: "Medium",
-				LOW: "Low",
-			};
-			// Fixed value for each state — this is what gets sent via
-			// onValueChange / onValueChangeComplete, regardless of the
-			// order the backend sends dimmerData in.
-			const VALUE_MAP = {
-				OFF: 0,
-				ON: 1,
-				AUTO: 2,
-				HIGH: 3,
-				MEDIUM: 4,
-				LOW: 5,
-			};
-			// Left-to-right display order in the UI (independent of VALUE_MAP).
-			const ORDER_MAP = {
-				OFF: 0,
-				ON: 1,
-				AUTO: 2,
-				LOW: 3,
-				MEDIUM: 4,
-				HIGH: 5,
-			};
-			const sorted = [...dimmerData].sort((a, b) => (ORDER_MAP[a] ?? 99) - (ORDER_MAP[b] ?? 99));
+			const sorted = [...dimmerData].sort(
+				(a, b) => (THERMO_ORDER_MAP[a] ?? 99) - (THERMO_ORDER_MAP[b] ?? 99),
+			);
 			return {
-				thermostatLabels: sorted.map((s) => labelMap[s] ?? s),
-				thermostatValues: sorted.map((s) => VALUE_MAP[s] ?? 0),
+				thermostatLabels: sorted.map((s) => THERMO_LABEL_MAP[s] ?? s),
+				thermostatValues: sorted.map((s) => THERMO_VALUE_MAP[s] ?? 0),
 			};
 		}
 		return {

@@ -96,13 +96,6 @@ const MetricsDisplay = ({
 		};
 	}, [periodic_data_update, periodic_data_reset]);
 
-	// ─── Three-phase short-circuit — mirrors mobile MetricsCard exactly ───────
-	// if (isThreePhase) {
-	// 	return (
-	// 		<ThreePhaseCard periodicVal={periodic_values} app_theme={app_theme} serial_no={serial_no} />
-	// 	);
-	// }
-
 	if (isThreePhase) {
 		return <ThreePhaseCard periodicVal={periodic_values} theme={theme} serial_no={serial_no} />;
 	}
@@ -196,16 +189,23 @@ const MetricsDisplay = ({
 		: hasValidEnergyId
 			? defaultMetrics
 			: [];
+
+	const gridColsClass =
+		activeMetrics.length === 1
+			? "grid-cols-1"
+			: activeMetrics.length === 2
+				? "grid-cols-2"
+				: "grid-cols-3";
+
+	// ...
+
+	<div className={`hidden md:grid gap-6 ${gridColsClass}`}></div>;
 	return (
 		<>
 			{/* ══════════════════════════════════════════════════════════════════
           DESKTOP
       ══════════════════════════════════════════════════════════════════ */}
-			<div
-				className={`hidden md:grid gap-6 ${
-					activeMetrics.length === 1 ? "grid-cols-1" : "grid-cols-3"
-				}`}
-			>
+			<div className={`hidden md:grid gap-6 ${gridColsClass}`}>
 				{activeMetrics.map(({ Icon, label, value, iconBg, color }, i) => {
 					const isSingle = activeMetrics.length === 1;
 

@@ -1,16 +1,4 @@
-/**
- * SetTemperatureModal
- *
- * Responsive:
- *   ≤ 767px  →  bottom sheet
- *   ≥ 768px  →  centred dialog
- *
- * Fix: slider track fill was invisible on open because the old approach used
- * a useEffect + imperative ref to set background — the effect ran before
- * AnimatePresence had mounted the <input {...elementProps("SetTemperatureModal_Input1")}>, so inputRef.current was null.
- * Now the gradient is computed as an inline style during render so it is
- * applied synchronously on the very first paint.
- */
+// SetTemperatureModal.jsx
 
 import { useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
@@ -91,6 +79,11 @@ function SheetContent({
 	const fillPct = ((temp - minTemp) / (maxTemp - minTemp)) * 100;
 	const trackFill = `linear-gradient(to right, ${accent} 0%, ${accent} ${fillPct}%, ${divider} ${fillPct}%, ${divider} 100%)`;
 
+	const decrement = () => setTemp((prev) => Math.max(minTemp, prev - 1));
+	const increment = () => setTemp((prev) => Math.min(maxTemp, prev + 1));
+	const canDecrement = temp > minTemp;
+	const canIncrement = temp < maxTemp;
+
 	return (
 		<>
 			{/* Handle — mobile only */}
@@ -144,10 +137,9 @@ function SheetContent({
 						}}
 					>
 						System controls power automatically. The device turns ON/OFF to maintain your desired
-						comfort level. Drag the slider to adjust the target temperature.
+						comfort level. Drag the slider or use the buttons to adjust the target temperature.
 					</p>
 				</div>
-				{/* Close — desktop only */}
 				{!isMobile && (
 					<button
 						{...elementProps("SetTemperatureModal_Close_Button")}
@@ -176,46 +168,104 @@ function SheetContent({
 			{/* Divider */}
 			<div style={{ height: 0.5, background: divider, marginBottom: 20 }} />
 
-			{/* Big temperature display */}
+			{/* Big temperature display with +/- buttons flanking it */}
 			<div
 				style={{
 					display: "flex",
-					alignItems: "flex-start",
+					alignItems: "center",
 					justifyContent: "center",
-					gap: 4,
+					gap: 20,
 					marginBottom: 20,
 				}}
 			>
-				<motion.span
-					key={Math.round(temp)}
-					initial={{ opacity: 0, y: -6 }}
-					animate={{ opacity: 1, y: 0 }}
-					transition={{ duration: 0.13 }}
+				<button
+					{...elementProps("SetTemperatureModal_Decrease_Button")}
+					onClick={decrement}
+					disabled={!canDecrement}
 					style={{
-						fontSize: isMobile ? 64 : 72,
-						fontWeight: 700,
-						lineHeight: 1,
+						flexShrink: 0,
+						width: 40,
+						height: 40,
+						borderRadius: 20,
+						border: "none",
+						background: `${accent}14`,
 						color: accent,
-						fontFamily: "'DM Mono','Courier New',monospace",
-						letterSpacing: "-2px",
+						fontSize: 20,
+						fontWeight: 700,
+						cursor: canDecrement ? "pointer" : "not-allowed",
+						opacity: canDecrement ? 1 : 0.4,
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "center",
+						lineHeight: 1,
+						transition: "transform .1s, opacity .15s",
 					}}
+					onMouseDown={(e) => canDecrement && (e.currentTarget.style.transform = "scale(0.92)")}
+					onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1)")}
+					onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
 				>
-					{Math.round(temp)}°
-				</motion.span>
-				<span
+					−
+				</button>
+
+				<div style={{ display: "flex", alignItems: "flex-start", gap: 4 }}>
+					<motion.span
+						key={Math.round(temp)}
+						initial={{ opacity: 0, y: -6 }}
+						animate={{ opacity: 1, y: 0 }}
+						transition={{ duration: 0.13 }}
+						style={{
+							fontSize: isMobile ? 64 : 72,
+							fontWeight: 700,
+							lineHeight: 1,
+							color: accent,
+							letterSpacing: "-2px",
+						}}
+					>
+						{Math.round(temp)}°
+					</motion.span>
+					<span
+						style={{
+							fontSize: 16,
+							fontWeight: 500,
+							marginTop: isMobile ? 18 : 22,
+							color: textSecondary,
+						}}
+					>
+						Celsius
+					</span>
+				</div>
+
+				<button
+					{...elementProps("SetTemperatureModal_Increase_Button")}
+					onClick={increment}
+					disabled={!canIncrement}
 					style={{
-						fontSize: 16,
-						fontWeight: 500,
-						marginTop: isMobile ? 18 : 22,
-						color: textSecondary,
-						fontFamily: "system-ui,sans-serif",
+						flexShrink: 0,
+						width: 40,
+						height: 40,
+						borderRadius: 20,
+						border: "none",
+						background: `${accent}14`,
+						color: accent,
+						fontSize: 20,
+						fontWeight: 700,
+						cursor: canIncrement ? "pointer" : "not-allowed",
+						opacity: canIncrement ? 1 : 0.4,
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "center",
+						lineHeight: 1,
+						transition: "transform .1s, opacity .15s",
 					}}
+					onMouseDown={(e) => canIncrement && (e.currentTarget.style.transform = "scale(0.92)")}
+					onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1)")}
+					onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
 				>
-					Celsius
-				</span>
+					+
+				</button>
 			</div>
 
-			{/* Slider card */}
+			{/* Slider card — unchanged */}
 			<div
 				style={{
 					borderRadius: 16,
@@ -225,7 +275,6 @@ function SheetContent({
 					marginBottom: 24,
 				}}
 			>
-				{/* Min / Max labels */}
 				<div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
 					{[
 						{ val: `${minTemp}°C`, hint: "Min" },
@@ -238,7 +287,6 @@ function SheetContent({
 					))}
 				</div>
 
-				{/* ── FIX: background applied as inline style, computed during render ── */}
 				<input
 					{...elementProps("SetTemperatureModal_Range_Input")}
 					type="range"
@@ -318,7 +366,6 @@ function SheetContent({
 		</>
 	);
 }
-
 // ─── Main component ───────────────────────────────────────────────────────────
 export default function SetTemperatureModal({
 	visible = false,
