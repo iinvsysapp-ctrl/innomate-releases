@@ -695,7 +695,9 @@ const SettingConfiguration = () => {
 					but2Text: Globalstrings.yes,
 					but1Func: () => resolve(false),
 					but2Func: async () => {
-						await disableAllSchedules(serial_no);
+						const frame = await disableAllSchedules(serial_no);
+
+						sendMessage(frame, serial_no, undefined, undefined, undefined, "19");
 						resolve(true);
 					},
 				});
@@ -718,7 +720,7 @@ const SettingConfiguration = () => {
 								...Energy_Saving_Config.E_Default,
 							};
 							const { frame } = await Energy_Configuration_Feature(data);
-							sendMessage(frame, serial_no);
+							sendMessage(frame, serial_no, undefined, undefined, undefined, "69");
 							dispatch(
 								updateDeviceSettings({
 									serial_no,
