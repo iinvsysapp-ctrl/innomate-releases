@@ -5,23 +5,23 @@ export const loginReducer = (prevState, action) => {
 			// update_associativedevice_locally(action.associative_devices);
 			return {
 				...prevState,
-				userToken: action.token,
-				userDetails: action.details,
-				guestDetails: action.guestDetails,
+				// userToken: action.token,
+				// userDetails: action.details,
+				// guestDetails: action.guestDetails,
 				associative_devices: action.associative_devices,
-				guestAssociativeDevices: action.associative_devices,
-				language: action.language,
-				isLoading: false,
+				// guestAssociativeDevices: action.associative_devices,
+				// language: action.language,
+				// isLoading: false,
 			};
 		case "LOGIN":
 			// update_userDetails_locally(action.details);
 			// update_associativedevice_locally(action.associative_devices);
 			return {
 				...prevState,
-				userToken: action.token,
-				userDetails: action.details,
+				// userToken: action.token,
+				// userDetails: action.details,
 				associative_devices: action.associative_devices,
-				isLoading: false,
+				// isLoading: false,
 			};
 		case "LOGOUT":
 			if (prevState.userToken == "") {
@@ -29,65 +29,41 @@ export const loginReducer = (prevState, action) => {
 				// update_associativedevice_locally(null);
 				return {
 					...prevState,
-					userToken: null,
-					isLoading: false,
-					associative_devices: null,
+					// userToken: null,
+					// isLoading: false,
+					associative_devices: [],
 				};
 			} else {
 				// update_userDetails_locally(null);
 				// update_associativedevice_locally(null);
 				return {
 					...prevState,
-					userToken: null,
-					userDetails: null,
+					// userToken: null,
+					// userDetails: null,
 					associative_devices: null,
-					isLoading: false,
+					// isLoading: false,
 				};
 			}
 		case "GUESTLOGIN":
 			return {
 				...prevState,
-				userToken: action.token,
-				userDetails: action.details,
-				guestDetails: action.details,
+				// userToken: action.token,
+				// userDetails: action.details,
+				// guestDetails: action.details,
 				associative_devices: action.associative_devices,
-				guestAssociativeDevices: action.associative_devices,
-				isLoading: false,
+				// guestAssociativeDevices: action.associative_devices,
+				// isLoading: false,
 			};
 		case "ADDDEVICE":
 			if (prevState.userToken == "") {
 				let guest = prevState.guestDetails;
 				return {
 					...prevState,
-					userToken: action.token,
-					guestDetails: guest,
+					// userToken: action.token,
+					// guestDetails: guest,
 					associative_devices: action.associative_devices,
-					guestAssociativeDevices: action.associative_devices,
-					isLoading: false,
-				};
-			} else {
-				// update_userDetails_locally(action.details);
-				// update_associativedevice_locally(action.associative_devices);
-				return {
-					...prevState,
-					userToken: action.token,
-					// userDetails: action.details,
-					associative_devices: action.associative_devices,
-					isLoading: false,
-				};
-			}
-
-		case "DELETEDEVICE":
-			if (prevState.userToken == "") {
-				let guest = prevState.guestDetails;
-
-				return {
-					...prevState,
-					userToken: action.token,
-					guestDetails: guest,
-					guestAssociativeDevices: action.associative_devices,
-					associative_devices: action.associative_devices,
-					isLoading: false,
+					// guestAssociativeDevices: action.associative_devices,
+					// isLoading: false,
 				};
 			} else {
 				// update_userDetails_locally(action.details);
@@ -97,18 +73,42 @@ export const loginReducer = (prevState, action) => {
 					// userToken: action.token,
 					// userDetails: action.details,
 					associative_devices: action.associative_devices,
-					isLoading: false,
+					// isLoading: false,
+				};
+			}
+
+		case "DELETEDEVICE":
+			if (prevState.userToken == "") {
+				// let guest = prevState.guestDetails;
+
+				return {
+					...prevState,
+					// userToken: action.token,
+					// guestDetails: guest,
+					// guestAssociativeDevices: action.associative_devices,
+					associative_devices: action.associative_devices,
+					// isLoading: false,
+				};
+			} else {
+				// update_userDetails_locally(action.details);
+				// update_associativedevice_locally(action.associative_devices);
+				return {
+					...prevState,
+					// userToken: action.token,
+					// userDetails: action.details,
+					associative_devices: action.associative_devices,
+					// isLoading: false,
 				};
 			}
 		case "SETONOFF":
 			return {
 				...prevState,
-				deviceOnOffStatus: action.setOnOFF,
+				// deviceOnOffStatus: action.setOnOFF,
 			};
 		case "DEVICESTATUS":
 			return {
 				...prevState,
-				deviceConnnectedStatus: action.deviceStatus,
+				// deviceConnnectedStatus: action.deviceStatus,
 			};
 		case "DEVICESTATEUPDATE":
 			if (prevState.userToken == "") {
@@ -135,18 +135,18 @@ export const loginReducer = (prevState, action) => {
 		case "LANGUAGE":
 			return {
 				...prevState,
-				language: action.language,
+				// language: action.language,
 			};
 		case "USERDETAILS":
 			// update_userDetails_locally(action.details);
 			return {
 				...prevState,
-				userDetails: action.details,
+				// userDetails: action.details,
 			};
 		case "BEARER_TOKEN":
 			return {
 				...prevState,
-				userToken: action.token,
+				// userToken: action.token,
 			};
 		default:
 			return prevState;

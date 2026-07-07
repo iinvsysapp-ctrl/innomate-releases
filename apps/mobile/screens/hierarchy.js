@@ -16,23 +16,26 @@ import {
 import { useSelector } from "react-redux";
 import {
 	CirclePlusIcon,
+	NetworkErrorScreen,
 	toastShow,
 	useHierarchy,
 	useMinLoader,
 	useTheme,
 	VALID_NAME_REGEX,
+	elementProps,
+	DialogService,
 } from "@packages/shared";
-import { DeleteIcon, InfoIcon } from "@packages/shared/src/commonAssets";
+import { InfoIcon } from "@packages/shared/src/commonAssets";
+import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
 import { useResponsive } from "../config/responsiveConvert";
 import { FONT_FAMILY_REGULAR, width } from "../config/theme";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
-import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
-import { elementProps } from "../helper/elementid";
 import HierarchyInputRow from "../components/HierarchyInputRow";
 import TransparentButton from "../utils/TransparentBtn";
 import ButtonComponent from "../components/btn_Component";
 import HeaderComponent from "../components/header_component";
 import { useFocusEffect } from "@react-navigation/native";
+import { MOBILE_SCREEN_PADDING } from "../utils/Utils";
 
 export const CONNECTOR_WIDTH = 40;
 export const HORIZONTAL_MARGIN = 16;
@@ -82,10 +85,11 @@ const HierarchySetup = ({ navigation, route }) => {
 		removeLevel,
 	} = useHierarchy();
 
-	const { theme: app_theme } = useTheme();
+	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { rfFromPx, hpFromPx } = useResponsive();
 	const [initialHierarchy, setInitialHierarchy] = useState([]);
+	const [networkError, setNetworkError] = useState(null);
 
 	const hierarchy =
 		rawHierarchy?.length > 0 ? rawHierarchy : [{ id: Date.now().toString(), value: "" }];
@@ -112,17 +116,27 @@ const HierarchySetup = ({ navigation, route }) => {
 		return hierarchy.some((item, idx) => item.value !== saved[idx]?.value);
 	}, [hierarchy]);
 
-	useFocusEffect(
-		useCallback(() => {
-			getHierarchyLevels().then((res) => {
+	const loadHierarchy = useCallback(() => {
+		setNetworkError(null);
+		getHierarchyLevels()
+			.then((res) => {
+				if (!res?.success) throw new Error("Network error");
 				const data = res?.data ?? [];
 				savedHierarchyRef.current = data.map((item) => ({ ...item }));
 				setInitialHierarchy(data);
 				if (data.length > 0) {
 					setHierarchy(data.map((item) => ({ ...item, _isSaved: true })));
 				}
+			})
+			.catch((err) => {
+				setNetworkError(err instanceof Error ? err : new Error("Network error"));
 			});
-		}, []),
+	}, []);
+
+	useFocusEffect(
+		useCallback(() => {
+			loadHierarchy();
+		}, [loadHierarchy]),
 	);
 
 	useEffect(() => () => clearTimeout(errorTimerRef.current), []);
@@ -133,9 +147,13 @@ const HierarchySetup = ({ navigation, route }) => {
 	const showFieldError = useCallback(
 		(index, message = "Only letters, numbers and _ allowed") => {
 			setErrorMessages((prev) => ({ ...prev, [index]: message }));
-			setErrorIndex(index);
-			clearTimeout(errorTimerRef.current);
-			errorTimerRef.current = setTimeout(() => setErrorIndex(null), 2500);
+
+			setErrorIndex(null);
+			requestAnimationFrame(() => {
+				setErrorIndex(index);
+				clearTimeout(errorTimerRef.current);
+				errorTimerRef.current = setTimeout(() => setErrorIndex(null), 2500);
+			});
 		},
 		[],
 	);
@@ -188,7 +206,6 @@ const HierarchySetup = ({ navigation, route }) => {
 
 			// Block on empty rows
 			const emptyIdx = hierarchy.slice(0, index + 1).findIndex((item) => !item?.value.trim());
-
 			if (emptyIdx !== -1) {
 				buttonRef.current?.shake();
 				showFieldError(emptyIdx, "Hierarchy name cannot be empty");
@@ -251,8 +268,9 @@ const HierarchySetup = ({ navigation, route }) => {
 				desc: "This action will permanently delete this hierarchy.",
 				but1Text: "Cancel",
 				but2Text: "Delete",
-				but2Variant: "danger",
-				icon: () => <DeleteIcon color={app_theme.colors.redLight} height={24} width={20} />,
+				variant: "danger",
+				icon: () => <DeleteIcon color={theme.colors.redLight} height={24} width={20} />,
+				iconBgColor: theme.colors.redVeryLight,
 				but2Func: async () => {
 					startLoading();
 					try {
@@ -288,7 +306,7 @@ const HierarchySetup = ({ navigation, route }) => {
 				},
 			});
 		},
-		[removeLevel, navigation, app_theme.colors.redLight, startLoading, stopLoading],
+		[removeLevel, navigation, theme.colors.redLight, startLoading, stopLoading],
 	);
 
 	// ─────────────────────────────────────────────────────────────────────────
@@ -373,16 +391,13 @@ const HierarchySetup = ({ navigation, route }) => {
 	return (
 		<SafeAreaView
 			{...elementProps("CreateHierarchy_SafeAreaView")}
-			style={[styles.container, { backgroundColor: app_theme.colors.background }]}
+			style={[styles.container, { backgroundColor: theme.colors.background }]}
 		>
 			{/* Loader */}
 			<Modal visible={isLoading} transparent animationType="fade">
 				<View style={styles.loaderOverlay}>
 					<View style={styles.loaderBox}>
-						<ActivityIndicator
-							size="large"
-							color={app_theme.colors.primaryBrand ?? app_theme.colors.primary}
-						/>
+						<ActivityIndicator size="large" color={theme.colors.primaryBrand} />
 					</View>
 				</View>
 			</Modal>
@@ -406,126 +421,134 @@ const HierarchySetup = ({ navigation, route }) => {
 							showBack={auth ? false : true}
 						/>
 
-						<ScrollView
-							{...elementProps("CreateHierarchy_ScrollView")}
-							ref={scrollViewRef}
-							showsVerticalScrollIndicator={false}
-							keyboardShouldPersistTaps="handled"
-							contentContainerStyle={styles.scrollContent}
-						>
-							<Text
-								{...elementProps("CreateHierarchy_SubHeading")}
-								style={[styles.subheading, { fontSize: ds.subheadingSize }]}
-							>
-								Organize your home by creating spaces like Premise, Floor, Unit or Room. You can add
-								between 1 and 4 levels and change them anytime.
-							</Text>
-							<View
-								{...elementProps("CreateHierarchy_InputMainView")}
-								style={[styles.inputMainView, { paddingTop: ds.paddingTop }]}
-							>
-								{/* Input rows */}
-								<View
-									{...elementProps("CreateHierarchy_InputContainer")}
-									style={styles.inputContainer}
-								>
-									{hierarchy.map((val, index) => (
-										<HierarchyInputRow
-											key={val.id}
-											index={index}
-											val={val}
-											enabled
-											ds={ds}
-											CONNECTOR_WIDTH={CONNECTOR_WIDTH}
-											inputRefs={inputRefs}
-											handleTextChange={handleTextChange}
-											app_theme={app_theme}
-											handleRemove={handleRemoveWithAnimation}
-											isLast={index === lastIndex}
-											rowId={val.id}
-											hasError={errorIndex === index}
-											errorMessage={errorMessages[index] ?? "Only letters, numbers and _ allowed"}
-										/>
-									))}
-								</View>
-
-								{/* ── Duplicate warning banner ─────────────────────────── */}
-								{dupeExists && (
-									<View
-										style={[
-											styles.dupeBanner,
-											{ backgroundColor: app_theme.colors.redSubtleBg ?? "#FEE2E2" },
-										]}
-									>
-										<InfoIcon height={14} color={app_theme.colors.red ?? "#E05252"} />
-										<Text style={[styles.dupeBannerText, { color: app_theme.colors.red ?? "#E05252" }]}>
-											Each level must have a unique name. Please fix the duplicate before continuing.
-										</Text>
-									</View>
-								)}
-
-								{/* Add level button / max label */}
-								{canAddMore ? (
-									<View style={styles.addButtonContainer}>
-										<TransparentButton
-											onPress={() => handleAdd(lastIndex)}
-											ref={buttonRef}
-											Icon={CirclePlusIcon}
-											buttonWidth={buttonWidth}
-											leftIndent={buttonLeftIndent}
-										/>
-									</View>
-								) : (
-									<View style={styles.maxLabelContainer}>
-										<InfoIcon height={15} color={app_theme.colors.textSecondary} />
-										<Text style={[styles.maxLabel, { color: app_theme.colors.textSecondary }]}>
-											Maximum 4 levels reached
-										</Text>
-									</View>
-								)}
-							</View>
-						</ScrollView>
-
-						{/* Footer */}
-						<View {...elementProps("CreateHierarchy_BottomContainer")} style={styles.footer}>
-							<ButtonComponent
-								{...elementProps("CreateHierarchyButton")}
-								// Disabled if: nothing filled, empties exist, or duplicates exist
-								disabled={!isFilled || !canSave || dupeExists}
-								buttonName={buttonText}
-								onPress={handleSave}
-								loader={false}
+						{networkError ? (
+							<NetworkErrorScreen
+								loading={false}
+								error={networkError}
+								onRetry={loadHierarchy}
+								theme={theme}
+								style={{ flex: 1 }}
 							/>
-
-							{auth && initialHierarchy.length === 0 && (
-								<TouchableOpacity
-									{...elementProps("SkipButton")}
-									onPress={() => navigation.navigate("initalScreen", { screen: "DashBoard" })}
-									style={styles.skipWrapper}
+						) : (
+							<>
+								<ScrollView
+									{...elementProps("CreateHierarchy_ScrollView")}
+									ref={scrollViewRef}
+									showsVerticalScrollIndicator={false}
+									keyboardShouldPersistTaps="handled"
+									contentContainerStyle={styles.scrollContent}
 								>
 									<Text
-										{...elementProps("SkipButton_Text")}
-										style={[
-											styles.skipText,
-											{
-												fontSize: rfFromPx(14),
-												color: app_theme.colors.text,
-												textDecorationLine: "underline",
-											},
-										]}
+										{...elementProps("CreateHierarchy_SubHeading")}
+										style={[styles.subheading, { fontSize: ds.subheadingSize }]}
 									>
-										Skip
+										Organize your home by creating spaces like Premise, Floor, Unit or Room. You can add
+										between 1 and 4 levels and change them anytime.
 									</Text>
 									<View
+										{...elementProps("CreateHierarchy_InputMainView")}
+										style={[styles.inputMainView, { paddingTop: ds.paddingTop }]}
+									>
+										{/* Input rows */}
+										<View
+											{...elementProps("CreateHierarchy_InputContainer")}
+											style={styles.inputContainer}
+										>
+											{hierarchy.map((val, index) => (
+												<HierarchyInputRow
+													key={val.id}
+													index={index}
+													val={val}
+													enabled
+													ds={ds}
+													CONNECTOR_WIDTH={CONNECTOR_WIDTH}
+													inputRefs={inputRefs}
+													handleTextChange={handleTextChange}
+													theme={theme}
+													handleRemove={handleRemoveWithAnimation}
+													isLast={index === lastIndex}
+													rowId={val.id}
+													hasError={errorIndex === index}
+													errorMessage={errorMessages[index] ?? "Only letters, numbers and _ allowed"}
+												/>
+											))}
+										</View>
+
+										{/* ── Inline error strip — shown for both empty-field and duplicate errors ── */}
+										{errorIndex !== null && errorMessages[errorIndex] && (
+											<View style={[styles.errorStrip, { backgroundColor: theme.colors.redSubtleBg }]}>
+												<InfoIcon height={14} color={theme.colors.red} />
+												<Text style={[styles.errorStripText, { color: theme.colors.red }]}>
+													{errorMessages[errorIndex]}
+												</Text>
+											</View>
+										)}
+
+										{/* Add level button / max label */}
+										{canAddMore ? (
+											<View style={styles.addButtonContainer}>
+												<TransparentButton
+													onPress={() => handleAdd(lastIndex)}
+													ref={buttonRef}
+													Icon={CirclePlusIcon}
+													buttonWidth={buttonWidth}
+													leftIndent={buttonLeftIndent}
+												/>
+											</View>
+										) : (
+											<View style={styles.maxLabelContainer}>
+												<InfoIcon height={15} color={theme.colors.textSecondary} />
+												<Text style={[styles.maxLabel, { color: theme.colors.textSecondary }]}>
+													Maximum 4 levels reached
+												</Text>
+											</View>
+										)}
+									</View>
+								</ScrollView>
+
+								{/* Footer */}
+								<View {...elementProps("CreateHierarchy_BottomContainer")} style={styles.footer}>
+									<ButtonComponent
+										{...elementProps("CreateHierarchyButton")}
+										// Disabled if: nothing filled, empties exist, or duplicates exist
+										disabled={!isFilled || !canSave || dupeExists}
+										buttonName={buttonText}
+										onPress={handleSave}
+										loader={false}
+									/>
+
+									{auth && initialHierarchy.length === 0 && (
+										<TouchableOpacity
+											{...elementProps("SkipButton")}
+											onPress={() => navigation.navigate("initalScreen", { screen: "DashBoard" })}
+											style={styles.skipWrapper}
+										>
+											<Text
+												{...elementProps("SkipButton_Text")}
+												style={[
+													styles.skipText,
+													{
+														textAlign: "center",
+														fontSize: rfFromPx(14),
+														color: theme.colors.text,
+														// textDecorationLine: "underline",
+													},
+												]}
+											>
+												{"Skip"}
+											</Text>
+											{/* <View
 										{...elementProps("SkipButton_Underline")}
 										style={[
 											styles.underLine,
 											{ height: ds.underlineH, backgroundColor: app_theme.colors.text },
 										]}
-									/>
-								</TouchableOpacity>
-							)}
-						</View>
+									/> */}
+										</TouchableOpacity>
+									)}
+								</View>
+							</>
+						)}
 					</View>
 				</KeyboardAvoidingView>
 			</TouchableWithoutFeedback>
@@ -548,7 +571,7 @@ const styles = StyleSheet.create({
 		color: "#797979",
 		fontFamily: FONT_FAMILY_REGULAR,
 		textAlign: "center",
-		paddingHorizontal: 24,
+		paddingHorizontal: MOBILE_SCREEN_PADDING,
 		lineHeight: 20,
 	},
 	scrollContent: { paddingBottom: 24 },
@@ -590,14 +613,14 @@ const styles = StyleSheet.create({
 		fontFamily: FONT_FAMILY_REGULAR,
 		lineHeight: 18,
 	},
-	footer: { alignItems: "center", paddingBottom: 16 },
+	footer: { paddingBottom: 16 },
 	skipWrapper: {
-		alignItems: "center",
+		// alignItems: "center",
 		marginTop: 8,
 		paddingVertical: 6,
 		paddingHorizontal: 12,
 	},
-	skipText: { textDecorationLine: "underline", lineHeight: 22 },
+	skipText: { textDecorationLine: "underline" },
 	underLine: { width: "100%", marginTop: 2 },
 	loaderOverlay: {
 		flex: 1,
@@ -612,5 +635,21 @@ const styles = StyleSheet.create({
 		backgroundColor: "transparent",
 		alignItems: "center",
 		justifyContent: "center",
+	},
+	errorStrip: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+		marginTop: 12,
+		marginHorizontal: 16,
+		paddingHorizontal: 14,
+		paddingVertical: 10,
+		borderRadius: 16,
+	},
+	errorStripText: {
+		flex: 1,
+		fontSize: 12,
+		fontFamily: FONT_FAMILY_REGULAR,
+		lineHeight: 18,
 	},
 });

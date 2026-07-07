@@ -2,36 +2,26 @@ import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
 	apiService,
+	getAllSwitchDetails_Temp,
 	lock_mode,
+	setSwitchesDetails_Temp,
 	toastError,
 	toastSuccess,
 	updateDeviceSettings,
 	useTheme,
+	elementProps,
+	saveConsole,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { Lock } from "lucide-react";
+import Toggle from "../../../utils/Toggle";
 
 const TABS = [
-	{ key: "physical", label: "Physical Switch" },
-	{ key: "app", label: "App Switch" },
+	{ key: "physical", label: "Physical Lock" },
+	{ key: "app", label: "App Lock" },
 ];
 
 // ── Reusable toggle ───────────────────────────────────────────────────────────
-const Toggle = ({ isOn, onToggle, brand }) => (
-	<button
-		type="button"
-		role="switch"
-		aria-checked={isOn}
-		onClick={() => onToggle?.(!isOn)}
-		className="relative flex-shrink-0 w-14 h-7 rounded-full transition-colors duration-200 focus:outline-none cursor-pointer"
-		style={{ backgroundColor: isOn ? brand : "#DADADA" }}
-	>
-		<span
-			className="absolute top-[3px] bg-white rounded-full shadow-md transition-all duration-200"
-			style={{ width: 22, height: 22, left: isOn ? "calc(100% - 25px)" : 3 }}
-		/>
-	</button>
-);
 
 // ── Lock Card ─────────────────────────────────────────────────────────────────
 const LockCard = ({ label, isOn, onToggle, description, note, colors, theme }) => (
@@ -116,7 +106,7 @@ const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceDat
 
 		setLoading(true);
 		try {
-			const { frame, trancact, datas } = await lock_mode({ manual_lock: ids });
+			const { frame, trancact, datas } = await lock_mode({ manual_lock: ids.reverse() });
 			await sendSocketIOMessage(frame, serial_no, undefined, "", "", 22, trancact, datas);
 			await apiService({
 				url: "users/create-devicelock-notification",
@@ -147,6 +137,22 @@ const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceDat
 				data: { device_id: device_Id, switch_id: relay_id, app_switch_lock: appLockOn },
 			});
 			if (res?.status === 200) {
+				try {
+					const switchDetails = getAllSwitchDetails_Temp();
+					const serialSwitchData = switchDetails?.[serial_no];
+					const switchIndex = serialSwitchData?.switches?.findIndex(
+						(item) => String(item?.switch_id) === String(relay_id),
+					);
+					if (serialSwitchData && switchIndex !== -1) {
+						serialSwitchData.switches[switchIndex] = {
+							...serialSwitchData.switches[switchIndex],
+							app_switch_lock: appLockOn,
+						};
+						setSwitchesDetails_Temp(switchDetails);
+					}
+				} catch (error) {
+					saveConsole("error", "App Switch Lock cache update", error);
+				}
 				dispatch(
 					updateDeviceSettings({
 						serial_no,
@@ -167,19 +173,23 @@ const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceDat
 	const handleSave = () => (tab === "physical" ? handlePhysicalSave() : handleAppSave());
 
 	return (
-		<div className="flex flex-col h-full overflow-hidden">
-			<p className="text-xs mb-5 leading-relaxed" style={{ color: colors.textSecondary }}>
+		<div
+			{...elementProps("SwitchLock_Container")}
+			className="flex flex-col h-full overflow-hidden"
+		>
+			{/* <p className="text-xs mb-5 leading-relaxed" style={{ color: colors.textSecondary }}>
 				Automatically turn the device on or off based on your configured settings.
-			</p>
+			</p> */}
 
 			<div
 				className="flex rounded-full p-2 gap-1 mb-5"
-				style={{ background: theme.colors.card1 }}
+				style={{ background: theme.colors.card2 }}
 			>
 				{TABS.map((t) => {
 					const active = t.key === tab;
 					return (
 						<button
+							{...elementProps("SwitchLock_Button1")}
 							key={t.key}
 							onClick={() => setTab(t.key)}
 							className="flex-1 p-4 rounded-full text-[13px] font-semibold transition-all duration-200"
@@ -200,10 +210,10 @@ const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceDat
 				{tab === "physical" && (
 					<LockCard
 						colors={colors}
-						label="Physical Switch lock"
+						label="Physical lock"
 						isOn={lockOn}
 						onToggle={(val) => (canEdit ? setLockOn(val) : toastError("No permission."))}
-						description="The Physical Switch Lock Mode allows users to disable a smart panel's physical switches, ensuring the device can only be controlled via the mobile app. This prevents accidental toggles and enhances security, while still offering an emergency override option."
+						description="The Physical Lock Mode allows users to disable a smart panel's physical switches, ensuring the device can only be controlled via the mobile app. This prevents accidental toggles and enhances security, while still offering an emergency override option."
 						note="In emergencies, users can override the lock by tapping the physical switch 5 times consecutively within 10 seconds, which disables lock mode for that specific switch. The change will sync to all users once the device reconnects."
 						theme={theme}
 					/>
@@ -212,10 +222,10 @@ const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceDat
 				{tab === "app" && (
 					<LockCard
 						colors={colors}
-						label="App Switch lock"
+						label="App lock"
 						isOn={appLockOn}
 						onToggle={(val) => (canEdit ? setAppLockOn(val) : toastError("No permission."))}
-						description="App Switch Lock enables monitoring mode. This mode mimics the physical device behavior without user intervention from the app. Use this when you want to control devices only through physical switches while monitoring status in the app."
+						description="App Lock enables monitoring mode. This mode mimics the physical device behavior without user intervention from the app. Use this when you want to control devices only through physical switches while monitoring status in the app."
 						// note="The App Switch Lock feature monitors devices without interaction. It simulates behavior, allowing control via switches. In emergencies, tap the switch five times to disable the lock and sync changes."
 						theme={theme}
 					/>
@@ -225,6 +235,7 @@ const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceDat
 			{/* ── Footer: Cancel + Save Changes (matches image) ── */}
 			<div className="flex gap-3 mt-5">
 				<button
+					{...elementProps("SwitchLock_Back_Button")}
 					onClick={onBack}
 					disabled={loading}
 					className="flex-1 py-3 rounded-full text-sm font-semibold transition-opacity hover:opacity-80 disabled:opacity-50"
@@ -239,6 +250,7 @@ const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceDat
 				</button>
 
 				<button
+					{...elementProps("SwitchLock_Save_Button")}
 					onClick={handleSave}
 					disabled={loading}
 					className="flex-1 py-3 rounded-full text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50"

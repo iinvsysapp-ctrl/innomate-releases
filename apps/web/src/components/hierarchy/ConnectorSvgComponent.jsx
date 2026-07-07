@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { elementProps } from "@packages/shared";
 
 const ROW_GAP_MOBILE = 12;
 const ROW_GAP_DESKTOP = 20;
@@ -25,6 +26,7 @@ const ConnectorSVG = ({ index, paddingLeft, rowHeight, theme, width, isFocused =
 
 	return (
 		<motion.div
+			{...elementProps("ConnectorSVG_Container")}
 			layout
 			style={{
 				position: "absolute",

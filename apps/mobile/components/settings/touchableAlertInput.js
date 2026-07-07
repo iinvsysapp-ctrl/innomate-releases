@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { PADDING, MARGIN, width } from "../../config/theme";
+import { PADDING, MARGIN, width, FONT_FAMILY_SEMIBOLD } from "../../config/theme";
 import { View, Text, StyleSheet, Pressable, SafeAreaView } from "react-native";
+import { elementProps } from "@packages/shared";
 
 const TouchableAlertInput = (props) => {
   const alertfun = (trueFalseStatus) => {
@@ -17,9 +18,11 @@ const TouchableAlertInput = (props) => {
   };
 
   return (
-    <SafeAreaView>
+    <SafeAreaView
+          {...elementProps("touchableAlertInput_Container")}>
       <View>
         <Pressable
+        	{...elementProps("TouchableAlertInput_Button")}
           style={{
             borderRadius: 25,
             width: width,
@@ -33,7 +36,7 @@ const TouchableAlertInput = (props) => {
         >
           <Text
             style={{
-              fontFamily: "ApercuPro-Medium",
+              fontFamily: FONT_FAMILY_SEMIBOLD,
               fontSize: 15,
               color: "white",
               marginLeft: 15,
@@ -44,7 +47,7 @@ const TouchableAlertInput = (props) => {
           </Text>
           <Text
             style={{
-              fontFamily: "ApercuPro-Medium",
+              fontFamily: FONT_FAMILY_SEMIBOLD,
               fontSize: 13,
               color: "#9A9A9B",
               marginLeft: 15,

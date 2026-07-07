@@ -4,8 +4,7 @@ import { trackPromise } from "react-promise-tracker";
 import { httpClient } from "./HttpClient";
 import { trimAllFieldsInObjectAndChildren } from "./http_helper";
 import { PRODUCT_TYPE } from "../../../constants";
-import { APP_CONFIG } from "@packages/shared";
-import { saveConsole } from "@packages/shared";
+import { APP_CONFIG, saveConsole } from "@packages/shared";
 import { API_IDS, CONSOLE_MODE, LOG_TYPE } from "../../commonConfiguration/commonConstants";
 var packageName = require("../../../package.json");
 var config = {
@@ -1390,7 +1389,7 @@ export const codepush_api_version = (Module_Log_Number = "") => {
 	return trackPromise(
 		httpClient
 			.get(
-				`https://ftp.iinvsys.com:8443/core1/status/get_codepushList?product_type=${PRODUCT_TYPE}`,
+				`${APP_CONFIG.BASEURL_COMMON}status/get_codepushList?product_type=${PRODUCT_TYPE}`,
 				config,
 			)
 			.then((response) => {

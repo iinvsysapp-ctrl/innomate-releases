@@ -1,24 +1,23 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { useSelector } from "react-redux";
+import { StyleSheet, Text, View } from "react-native";
 import { hpFromPx } from "../config/responsiveConvert";
 import DeviceListEmpty from "../assets/Svg/DeviceListEmptySVG";
 import { useNavigation } from "@react-navigation/native";
 import AddIcon from "../assets/Svg/AddIcon";
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
+import ButtonComponent from "./btn_Component";
 
-const StartPairDeviceComp = () => {
+const StartPairDeviceComp = ({ isSearching = false }) => {
 	const { theme } = useTheme();
 	const navigation = useNavigation();
-	const isTablet = useSelector((state) => state.ui_state.isTablet);
 
 	const styles = StyleSheet.create({
 		emptyView: {
-			gap: 15,
-			width: "85%",
+			width: "90%",
 			alignItems: "center",
 			justifyContent: "center",
 			alignSelf: "center",
-			flex: 1,
+			marginTop: hpFromPx(150),
+
 			// backgroundColor: "red",
 		},
 		emptyContent: {
@@ -26,50 +25,35 @@ const StartPairDeviceComp = () => {
 			width: "100%",
 			fontSize: 20,
 			color: theme.colors.textPrimary,
-		},
-		buttonView: {
-			borderRadius: 20,
-			marginBottom: 5,
-			alignSelf: "center",
-			alignItems: "center",
-			justifyContent: "center",
-			height: hpFromPx(isTablet ? 70 : 70),
-			width: "90%",
-			backgroundColor: "rgba(201, 163, 95, 1)",
+			marginTop: -10,
 		},
 	});
 
 	return (
-		<View style={styles.emptyView}>
+		<View {...elementProps("StartPairDeviceComp_Container")} style={styles.emptyView}>
 			<DeviceListEmpty />
-			<Text style={styles.emptyContent}>No Devices Paired</Text>
-			<Text style={[styles.emptyContent, { color: theme.colors.textSecondary, fontSize: 15 }]}>
-				Start pairing your devices here
+			<Text style={styles.emptyContent}>
+				{isSearching ? "No Device Found" : "No Devices Paired"}
 			</Text>
-			<TouchableOpacity
-				onPress={() => {
-					navigation.navigate("AddNewDevice");
-				}}
-				style={[
-					styles.buttonView,
-					{
-						width: "100%",
-						flexDirection: "row",
-					},
-				]}
+
+			<Text
+				style={{ color: theme.colors.textSecondary, fontSize: 15, marginTop: 8, marginBottom: 20 }}
 			>
-				<AddIcon width={18} height={18} color={"white"} />
-				<Text
-					style={{
-						width: "40%",
-						textAlign: "center",
-						fontSize: 16,
-						color: "rgba(255, 255, 255, 1)",
-					}}
-				>
-					Start Pairing
-				</Text>
-			</TouchableOpacity>
+				{isSearching
+					? "Nothing here. Try searching with a different name"
+					: "Start pairing your devices here"}
+			</Text>
+
+			{!isSearching && (
+				<ButtonComponent
+					{...elementProps("StartPairDeviceComp_AddNewDevice_Button")}
+					disabled={false}
+					icon={<AddIcon width={18} height={18} color={"white"} />}
+					buttonName={"Start Pairing"}
+					onPress={() => navigation.navigate("AddNewDevice")}
+					loader={false}
+				/>
+			)}
 		</View>
 	);
 };

@@ -17,18 +17,29 @@ import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../conf
 import TextInputComponent from "../../components/textinput_component";
 import ButtonComponent from "../../components/btn_Component";
 import { Formik } from "formik";
-import { useEffect, useState, useRef } from "react";
+import { useState, useRef, useCallback } from "react";
 import { toPascalCase } from "../../UserControl_Management/helper";
 import { DEFAULT_LIGHT_DIMMER, SCENE_LIMIT } from "../../constants";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
-import BackIconSvg from "../../Analytics/SvgIcon/BackIcon";
 import { sceneCreationSchema } from "../../config/validator";
 import Alert from "../../AccountsManagement/Components/Alert";
 import Icon from "react-native-vector-icons/Feather";
 import DotIcon from "react-native-vector-icons/Entypo";
-import { elementProps } from "../../helper/elementid";
 import { DimmerControl } from "../components/dimmer_control_component";
-import { apiService, SCENE_APIS, useTheme, getSceneNameError } from "@packages/shared";
+import {
+	apiService,
+	SCENE_APIS,
+	useTheme,
+	getSceneNameError,
+	elementProps,
+	MARGIN,
+	NetworkErrorScreen,
+	useNetworkFetch,
+} from "@packages/shared";
+import HeaderComponent from "../../components/header_component";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
+import { THERMOSTAT } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
+import ThermostatControls from "../components/ThermostatControls";
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -49,7 +60,6 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 	const [sceneName, setSceneName] = useState("");
 	const [page, setPage] = useState(1);
 	const [totalPages, setTotalPages] = useState(1);
-	const [loading, setLoading] = useState(false);
 	const [loadingMore, setLoadingMore] = useState(false);
 	const [showInfo, setShowInfo] = useState(false);
 	const [expandedAccordions, setExpandedAccordions] = useState({}); // Track expanded accordions
@@ -165,94 +175,98 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 			};
 		});
 
-	/** Fetch Data */
-	const fetchData = async (pageNum = 1, append = false) => {
-		if (loading || pageNum > totalPages) return;
-		pageNum === 1 ? setLoading(true) : setLoadingMore(true);
+	/** Initial fetch — hook owns loading/error/retry */
+	const fetchInitialData = useCallback(async () => {
+		const url =
+			mode === "create"
+				? `v3/scenes/locations-with-devices/?page=1&limit=${LIMIT}`
+				: `v3/scenes/mapping-with-switches?scene_id=${scene_id}&mapped_only=${false}&page=1&limit=10`;
 
-		try {
-			const url =
-				mode === "create"
-					? `v3/scenes/locations-with-devices/?page=${pageNum}&limit=${LIMIT}`
-					: `v3/scenes/mapping-with-switches?scene_id=${scene_id}&mapped_only=${false}&page=${pageNum}&limit=10`;
+		const payload = { method: "get", url, data: "" };
+		const response = await apiService(payload);
 
-			const payload = { method: "get", url, data: "" };
-			const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			const newData = response.data || {};
+			const totalPagesCount = newData?.total_pages || newData?.totalPages || 1;
+			const sceneData = normalizeLocations(newData?.data || newData?.sceneMapping || []);
+			setTotalPages(totalPagesCount);
+			setAllData(sceneData);
+			setPage(1);
 
-			if (response?.status >= 200 && response?.status <= 299) {
-				const newData = response.data || {};
-				const totalPagesCount = newData?.total_pages || newData?.totalPages || 1;
-				const sceneData = normalizeLocations(newData?.data || newData?.sceneMapping || []);
-				const updatedData = append ? [...allData, ...sceneData] : sceneData;
-				setTotalPages(totalPagesCount);
-				setAllData(updatedData);
+			const grouped = groupDataByUsername(sceneData);
+			const expanded = {};
+			grouped.forEach((item) => {
+				expanded[item.username] = true;
+			});
+			setExpandedAccordions(expanded);
 
-				// Expand all accordions by default
-				const grouped = groupDataByUsername(updatedData);
-				const expanded = {};
-				grouped.forEach((item) => {
-					expanded[item.username] = true;
-				});
-				setExpandedAccordions(expanded);
-
-				if (mode !== "create") {
-					setSceneName((prev) => prev || newData?.scene?.scene_name || newData?.scene?.name || "");
-					setSelections((prevSelections) => {
-						const updatedSelections = { ...prevSelections };
-						updatedData.forEach((loc) => {
-							(loc.switches || []).forEach((sw) => {
-								if (sw.desired_state !== undefined) {
-									const key = `${loc.location_id}_${sw.device_id}_${sw.switch_id}`;
-									if (!updatedSelections[key]) {
+			if (mode !== "create") {
+				setSceneName(newData?.scene?.scene_name || newData?.scene?.name || "");
+				setSelections((prevSelections) => {
+					const updatedSelections = { ...prevSelections };
+					sceneData.forEach((loc) => {
+						(loc.switches || []).forEach((sw) => {
+							if (sw.desired_state !== undefined) {
+								const key = `${loc.location_id}_${sw.device_id}_${sw.switch_id}`;
+								if (!updatedSelections[key]) {
+									updatedSelections[key] = {
+										desired_state: sw.desired_state,
+										scene_map_id: sw.scene_map_id || null,
+									};
+								}
+							} else {
+								const key = `${loc.location_id}_${sw.device_id}_${sw.switch_id}`;
+								if (!updatedSelections[key]) {
+									if (sw.switch_type === THERMOSTAT) {
 										updatedSelections[key] = {
-											desired_state: sw.desired_state,
+											hvac_mode_sts: sw.hvac_mode_sts,
+											fan_post_run_sts: sw.fan_post_run_sts,
+											setpoint_sts: sw.setpoint_sts,
+											eco_mode_sts: sw.eco_mode_sts,
+											hvac_mode_options: sw.hvac_mode_options,
+											fan_speed_options: sw.fan_speed_options,
 											scene_map_id: sw.scene_map_id || null,
 										};
 									}
 								}
-							});
+							}
 						});
-						return updatedSelections;
 					});
-				}
+					return updatedSelections;
+				});
 			}
-		} finally {
-			setLoading(false);
-			setLoadingMore(false);
+		} else {
+			throw new Error("Failed to load data");
 		}
-	};
+	}, [mode, scene_id]);
 
-	useEffect(() => {
-		fetchData(1, false);
-	}, []);
+	const { loading, error, retry } = useNetworkFetch(fetchInitialData, []);
 
 	/** Toggle Selection */
-	const handleSelect = (locationId, deviceId, switchId, value, scene_map_id) => {
+	const handleSelectionUpdate = (
+		locationId,
+		deviceId,
+		switchId,
+		field,
+		value,
+		scene_map_id,
+		toggle = true,
+	) => {
 		const key = `${locationId}_${deviceId}_${switchId}`;
 
 		setSelections((prev) => {
-			// Unselect if same value clicked again
-			if (prev[key]?.desired_state === value) {
+			// Toggle selection for button-like fields
+			if (toggle && prev[key]?.[field] === value) {
 				const updated = { ...prev };
 				delete updated[key];
 				return updated;
 			}
-			return {
-				...prev,
-				[key]: { desired_state: value, scene_map_id },
-			};
-		});
-	};
 
-	const handleSliderUpdate = (locationId, deviceId, switchId, value, scene_map_id) => {
-		const key = `${locationId}_${deviceId}_${switchId}`;
-
-		setSelections((prev) => {
 			return {
 				...prev,
 				[key]: {
 					...prev[key],
-					current_level: value,
+					[field]: value,
 					scene_map_id,
 				},
 			};
@@ -271,14 +285,28 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 						deviceMap[sw.device_id] = {
 							location_id: location.location_id,
 							device_id: sw.device_id,
+							product_id: sw.product_id,
 							switches: [],
 						};
 					}
 					const swObj = {
 						switch_id: sw.switch_id,
-						desired_state: selections[key].desired_state,
-						is_dimmer_supported: sw?.is_dimmer_supported,
-						current_level: selections[key].current_level,
+						...(sw.product_id == "9"
+							? {
+									hvac_mode_sts: selections[key].hvac_mode_sts ?? sw?.hvac_mode_sts,
+									setpoint_sts: selections[key].setpoint_sts ?? sw?.setpoint_sts,
+									fan_post_run_sts: selections[key].fan_post_run_sts ?? sw?.fan_post_run_sts,
+									eco_mode_sts: selections[key].eco_mode_sts ?? sw?.eco_mode_sts,
+							  }
+							: sw?.is_dimmer_supported
+							? {
+									desired_state: selections[key].desired_state,
+									is_dimmer_supported: sw?.is_dimmer_supported,
+									current_level: selections[key].current_level,
+							  }
+							: {
+									desired_state: selections[key].desired_state,
+							  }),
 					};
 
 					deviceMap[sw.device_id].switches.push(swObj);
@@ -328,7 +356,6 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 			<View
 				style={{
 					marginTop: hpFromPx(10),
-					// backgroundColor: "green",
 					borderRadius: 15,
 					shadowColor: "#0000003a",
 					shadowOffset: { width: 0, height: 1 },
@@ -395,7 +422,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 										keyExtractor={(location, locIndex) =>
 											`${item?.username}_${location.location_id}_${locIndex}`
 										}
-										renderItem={({ item: location, index: locIndex }) => (
+										renderItem={({ item: location }) => (
 											<View
 												{...elementProps(`Scene_RoomContainer_${location.location_id}`)}
 												style={{ marginBottom: hpFromPx(15) }}
@@ -423,6 +450,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 														const scene_map_id = selections[key]?.scene_map_id;
 														const currentLevel =
 															selections[key]?.current_level ?? sw?.current_level ?? DEFAULT_LIGHT_DIMMER;
+														const isThermostat = sw.switch_type === THERMOSTAT;
 
 														return (
 															<View
@@ -432,7 +460,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 																	index === location.switches.length - 1 && { borderBottomWidth: 0 },
 																]}
 															>
-																<View style={{ flexDirection: "row", width: "100%" }}>
+																<View style={{ flexDirection: "row", width: "100%", opacity: 1 }}>
 																	<View
 																		{...elementProps(`Scene_SwitchInfo_${sw.switch_id}`)}
 																		style={{ width: "60%" }}
@@ -451,54 +479,76 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 																		</Text>
 																	</View>
 
-																	<View
-																		{...elementProps(`Scene_SwitchActions_${sw.switch_id}`)}
-																		style={{ flexDirection: "row", gap: 10 }}
-																	>
-																		{["On", "Off"].map((label, idx) => {
-																			const value = idx === 0;
-																			return (
-																				<TouchableOpacity
-																					key={label}
-																					{...elementProps(`Scene_Switch_${sw.switch_id}_${label}`)}
-																					style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
-																					onPress={() =>
-																						handleSelect(
-																							location.location_id,
-																							sw.device_id,
-																							sw.switch_id,
-																							value,
-																							scene_map_id,
-																						)
-																					}
-																				>
-																					<View
-																						{...elementProps(`Scene_RadioOuter_${sw.switch_id}_${label}`)}
-																						style={[
-																							styles.radioOuter,
-																							selected === value && styles.radioOuterActive,
-																						]}
+																	{!isThermostat && (
+																		<View
+																			{...elementProps(`Scene_SwitchActions_${sw.switch_id}`)}
+																			style={{ flexDirection: "row", gap: 10 }}
+																		>
+																			{["On", "Off"].map((label, idx) => {
+																				const value = idx === 0;
+																				return (
+																					<TouchableOpacity
+																						key={label}
+																						{...elementProps(`Scene_Switch_${sw.switch_id}_${label}`)}
+																						style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
+																						onPress={() =>
+																							handleSelectionUpdate(
+																								location.location_id,
+																								sw.device_id,
+																								sw.switch_id,
+																								"desired_state",
+																								value,
+																								scene_map_id,
+																							)
+																						}
 																					>
-																						{selected === value && (
-																							<View
-																								{...elementProps(`Scene_RadioInner_${sw.switch_id}_${label}`)}
-																								style={styles.radioInner}
-																							/>
-																						)}
-																					</View>
-																					<Text
-																						{...elementProps(`Scene_RadioLabel_${sw.switch_id}_${label}`)}
-																						style={styles.itemText}
-																					>
-																						{label}
-																					</Text>
-																				</TouchableOpacity>
-																			);
-																		})}
-																	</View>
+																						<View
+																							{...elementProps(`Scene_RadioOuter_${sw.switch_id}_${label}`)}
+																							style={[
+																								styles.radioOuter,
+																								selected === value && styles.radioOuterActive,
+																							]}
+																						>
+																							{selected === value && (
+																								<View
+																									{...elementProps(`Scene_RadioInner_${sw.switch_id}_${label}`)}
+																									style={styles.radioInner}
+																								/>
+																							)}
+																						</View>
+																						<Text
+																							{...elementProps(`Scene_RadioLabel_${sw.switch_id}_${label}`)}
+																							style={styles.itemText}
+																						>
+																							{label}
+																						</Text>
+																					</TouchableOpacity>
+																				);
+																			})}
+																		</View>
+																	)}
 																</View>
+
+																{isThermostat && (
+																	<ThermostatControls
+																		switch_data={sw}
+																		selectionKey={key}
+																		selection={selections[key]}
+																		locationId={location.location_id}
+																		sceneMapId={scene_map_id}
+																		theme={theme}
+																		styles={styles}
+																		rfFromPx={rfFromPx}
+																		hpFromPx={hpFromPx}
+																		wpFromPx={wpFromPx}
+																		isTablet={isTablet}
+																		toPascalCase={toPascalCase}
+																		handleSelectionUpdate={handleSelectionUpdate}
+																	/>
+																)}
+
 																{(sw?.is_dimmer_supported == 1 || sw?.is_dimmer_supported == true) && (
-																	<View style={{}}>
+																	<View>
 																		<DimmerControl
 																			locationId={location.location_id}
 																			deviceId={sw.device_id}
@@ -540,11 +590,36 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 	};
 
 	/** Load More */
-	const handleLoadMore = () => {
-		if (page < totalPages && !loadingMore) {
-			const nextPage = page + 1;
-			setPage(nextPage);
-			fetchData(nextPage, true);
+	const handleLoadMore = async () => {
+		if (page >= totalPages || loadingMore) return;
+		const nextPage = page + 1;
+		setPage(nextPage);
+		setLoadingMore(true);
+		try {
+			const url =
+				mode === "create"
+					? `v3/scenes/locations-with-devices/?page=${nextPage}&limit=${LIMIT}`
+					: `v3/scenes/mapping-with-switches?scene_id=${scene_id}&mapped_only=${false}&page=${nextPage}&limit=10`;
+
+			const payload = { method: "get", url, data: "" };
+			const response = await apiService(payload);
+
+			if (response?.status >= 200 && response?.status <= 299) {
+				const newData = response.data || {};
+				const sceneData = normalizeLocations(newData?.data || newData?.sceneMapping || []);
+				setAllData((prev) => [...prev, ...sceneData]);
+
+				const grouped = groupDataByUsername(sceneData);
+				setExpandedAccordions((prev) => {
+					const expanded = { ...prev };
+					grouped.forEach((item) => {
+						expanded[item.username] = true;
+					});
+					return expanded;
+				});
+			}
+		} finally {
+			setLoadingMore(false);
 		}
 	};
 
@@ -720,35 +795,21 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 	return (
 		<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
 			{/* Header */}
-			<View {...elementProps("create_Scene_Header")} style={styles.header}>
-				<TouchableOpacity
-					{...elementProps("create_Scene_BackButton")}
-					onPress={() => navigation.goBack()}
-					style={{
-						padding: wpFromPx(22),
-						position: "absolute",
-						left: 0,
-						zIndex: 999,
-					}}
-				>
-					<BackIconSvg
-						{...elementProps("create_Scene_BackIcon")}
-						color={theme.colors.textPrimary}
-					/>
-				</TouchableOpacity>
-				<Text
-					{...elementProps("create_Scene_HeaderTitle")}
-					style={[styles.title, { color: theme.colors.text }]}
-				>
-					{mode === "create" ? "Smart Scene Creation" : "Update Scene"}
-				</Text>
-			</View>
+
+			<HeaderComponent
+				navigation={navigation}
+				title={mode === "create" ? "Smart Scene Creation" : "Update Scene"}
+			/>
 
 			<View
 				{...elementProps("create_Scene_Body")}
 				style={[
 					styles.body,
-					{ width: isTablet ? "" : "90%", paddingHorizontal: wpFromPx(isTablet ? 20 : 0) },
+					{
+						width: isTablet ? "" : "100%",
+						paddingHorizontal: wpFromPx(isTablet ? TAB_SCREEN_PADDING : MOBILE_SCREEN_PADDING),
+						marginTop: MARGIN,
+					},
 				]}
 			>
 				<Text {...elementProps("create_Scene_Description")} style={styles.description}>
@@ -768,35 +829,43 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 						/>
 					</Text>
 				</Text>
-				{loading ? (
-					<ActivityIndicator
-						{...elementProps("create_Scene_LoadingIndicator")}
-						size="large"
-						color={PRIMARY_COLOR}
-						style={{ flex: 1 }}
-					/>
-				) : allData?.length > 0 ? (
-					<Formik
-						initialValues={{ sceneName: toPascalCase(sceneName) }}
-						enableReinitialize
-						validationSchema={sceneCreationSchema}
-						onSubmit={handleSubmitScene}
-					>
-						{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => {
-							const nameError = getSceneNameError(values.sceneName);
-							const isDisabled = !!nameError || Object.keys(selections).length === 0;
-							return (
-								<>
-									<TextInputComponent
-										{...elementProps("Scene_NameInput")}
-										inputField={inputField}
-										handleChange={handleChange}
-										handleBlur={handleBlur}
-										values={values}
-										errors={errors}
-										touched={touched}
-									/>
-									{/* <TouchableOpacity
+				<NetworkErrorScreen
+					loading={loading}
+					error={error}
+					onRetry={retry}
+					theme={theme}
+					style={{ flex: 1 }}
+				>
+					{loading ? (
+						<ActivityIndicator
+							{...elementProps("create_Scene_LoadingIndicator")}
+							size="large"
+							color={PRIMARY_COLOR}
+							style={{ flex: 1 }}
+						/>
+					) : allData?.length > 0 ? (
+						<Formik
+							initialValues={{ sceneName: toPascalCase(sceneName) }}
+							enableReinitialize
+							validationSchema={sceneCreationSchema}
+							onSubmit={handleSubmitScene}
+						>
+							{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => {
+								const nameError = getSceneNameError(values.sceneName);
+								const isDisabled = !!nameError || Object.keys(selections).length === 0;
+								return (
+									<>
+										<TextInputComponent
+											{...elementProps("Scene_NameInput")}
+											inputField={inputField}
+											handleChange={handleChange}
+											handleBlur={handleBlur}
+											values={values}
+											errors={errors}
+											touched={touched}
+										/>
+										{/* <TouchableOpacity
+										{...elementProps("CreateSceneScreen_FilterHandle_Button")}
 										onPress={filterHandle}
 										style={{ justifyContent: "flex-end", alignItems: "flex-end", padding: 5 }}
 									>
@@ -813,59 +882,60 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 										</View>
 									</TouchableOpacity> */}
 
-									<FlatList
-										{...elementProps("create_Scene_RoomList")}
-										data={groupDataByUsername(allData)}
-										renderItem={renderRoomItem}
-										keyExtractor={(item, idx) => `${item.username}_${idx}`}
-										showsVerticalScrollIndicator={false}
-										contentContainerStyle={{
-											paddingBottom: hpFromPx(100),
-										}}
-										onEndReached={handleLoadMore}
-										onEndReachedThreshold={0.2}
-										ListFooterComponent={
-											loadingMore && <ActivityIndicator size="small" color={PRIMARY_COLOR} />
-										}
-									/>
-
-									<KeyboardAvoidingView
-										{...elementProps("create_Scene_ButtonContainer")}
-										behavior={Platform.OS === "ios" ? "padding" : "padding"}
-										keyboardVerticalOffset={100}
-										style={{
-											position: "absolute",
-											left: 0,
-											right: 0,
-											bottom: 15,
-											alignItems: "center",
-										}}
-									>
-										<ButtonComponent
-											{...elementProps(mode === "create" ? "Scene_CreateButton" : "Scene_UpdateButton")}
-											buttonName={mode === "create" ? "Create Scene" : "Update Scene"}
-											onPress={handleSubmit}
-											loader={false}
-											disabled={isDisabled}
+										<FlatList
+											{...elementProps("create_Scene_RoomList")}
+											data={groupDataByUsername(allData)}
+											renderItem={renderRoomItem}
+											keyExtractor={(item, idx) => `${item.username}_${idx}`}
+											showsVerticalScrollIndicator={false}
+											contentContainerStyle={{
+												paddingBottom: hpFromPx(100),
+											}}
+											onEndReached={handleLoadMore}
+											onEndReachedThreshold={0.2}
+											ListFooterComponent={
+												loadingMore && <ActivityIndicator size="small" color={PRIMARY_COLOR} />
+											}
 										/>
-									</KeyboardAvoidingView>
-								</>
-							);
-						}}
-					</Formik>
-				) : (
-					<View style={{ alignItems: "center", justifyContent: "center", flex: 1 }}>
-						<Text
-							style={{
-								color: "#797979",
-								fontFamily: FONT_FAMILY_REGULAR,
-								fontSize: rfFromPx(isTablet ? 18 : 14),
+
+										<KeyboardAvoidingView
+											{...elementProps("create_Scene_ButtonContainer")}
+											behavior={Platform.OS === "ios" ? "padding" : "padding"}
+											keyboardVerticalOffset={100}
+											style={{
+												position: "absolute",
+												left: 0,
+												right: 0,
+												bottom: 15,
+												alignItems: "center",
+											}}
+										>
+											<ButtonComponent
+												{...elementProps(mode === "create" ? "Scene_CreateButton" : "Scene_UpdateButton")}
+												buttonName={mode === "create" ? "Create Scene" : "Update Scene"}
+												onPress={handleSubmit}
+												loader={false}
+												disabled={isDisabled}
+											/>
+										</KeyboardAvoidingView>
+									</>
+								);
 							}}
-						>
-							No devices found
-						</Text>
-					</View>
-				)}
+						</Formik>
+					) : (
+						<View style={{ alignItems: "center", justifyContent: "center", flex: 1 }}>
+							<Text
+								style={{
+									color: "#797979",
+									fontFamily: FONT_FAMILY_REGULAR,
+									fontSize: rfFromPx(isTablet ? 18 : 14),
+								}}
+							>
+								No devices found
+							</Text>
+						</View>
+					)}
+				</NetworkErrorScreen>
 			</View>
 			<Alert
 				{...elementProps("Scene_InfoAlert")}
@@ -971,13 +1041,13 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 						<View style={styles.bottomPopupContent}>
 							<View style={styles.modalHeader}>
 								<Text style={styles.modalTitle}>Filter by Owner</Text>
-								<TouchableOpacity onPress={onClose}>
+								<TouchableOpacity {...elementProps("CreateSceneScreen_Close_Button")} onPress={onClose}>
 									<Icon name="x" size={24} color={app_theme.text} />
 								</TouchableOpacity>
 							</View>
 
 							<ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }}>
-								<TouchableOpacity style={styles.ownerItem} onPress={() => toggleOwner("all")}>
+								<TouchableOpacity {...elementProps("CreateSceneScreen_Button3")} style={styles.ownerItem} onPress={() => toggleOwner("all")}>
 									<Text style={styles.ownerName}>Show All</Text>
 									<View
 										style={tempSelectedOwners.includes("all") ? styles.checkbox : styles.uncheckbox}
@@ -990,6 +1060,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 
 								{getOwners().map((owner, index) => (
 									<TouchableOpacity
+										{...elementProps("CreateSceneScreen_Button4")}
 										key={index}
 										style={styles.ownerItem}
 										onPress={() => toggleOwner(owner.name)}
@@ -1011,10 +1082,11 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 							</ScrollView>
 
 							<View style={styles.modalButtons}>
-								<TouchableOpacity style={[styles.modalButton, styles.cancelButton]} onPress={onClose}>
+								<TouchableOpacity {...elementProps("CreateSceneScreen_Close_Button")} style={[styles.modalButton, styles.cancelButton]} onPress={onClose}>
 									<Text style={[styles.buttonText, styles.cancelButtonText]}>Cancel</Text>
 								</TouchableOpacity>
 								<TouchableOpacity
+									{...elementProps("CreateSceneScreen_ApplyFilter_Button")}
 									style={[styles.modalButton, styles.applyButton]}
 									onPress={applyFilter}
 								>

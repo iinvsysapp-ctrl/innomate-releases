@@ -1,6 +1,5 @@
 import { sendMessage } from "../messageSender/messageSender";
-import { saveConsole } from "@packages/shared";
-import { getAllDeviceList } from "@packages/shared";
+import { saveConsole, getAllDeviceList, store } from "@packages/shared";
 import { toastShow } from "../../screenComponents/All_toast";
 import Globalstrings from "../../Localisation/Localisation";
 import { RETRY_MESSAGE_TIMER, MAX_MESSAGE_RETRIES } from "../config/communicationConfig";
@@ -9,8 +8,6 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../../commonConfiguration/commonConstants";
-import { store } from "@packages/shared";
-
 // const RETRY_MESSAGE_TIMER = 7000;
 // const MAX_MESSAGE_RETRIES = 3;
 
@@ -137,6 +134,7 @@ class Retry_Message_Timer {
 	deleteTimer_State = (epoch_Starter) => {
 		clearTimeout(this.retryMessage_Data[epoch_Starter]?.timerID);
 		this.retryMessage_Data[epoch_Starter]?.FailureAction?.();
+		this.retryMessage_Data[epoch_Starter]?.callback?.();
 		delete this.retryMessage_Data[epoch_Starter];
 	};
 
@@ -259,7 +257,8 @@ class Retry_Message_Timer {
 						MODULE_NUMBER[24] + "9",
 						`file: retry_Message.js RETRY MAXIMUM EXCEEDS=============>`,
 					);
-					toastShow(Globalstrings.deviceRetryMessage);
+					// toastShow(Globalstrings.deviceRetryMessage);
+					toastShow("Device is not responding. Please check the connection and try again.");
 
 					this.deleteTimer_State(epoch_Starter);
 				} else {

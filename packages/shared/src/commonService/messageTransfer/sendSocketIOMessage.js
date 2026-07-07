@@ -1,4 +1,3 @@
-// import { saveConsole } from "../../applicationLog/console";
 // import { getAuthStatus, store, socketioEmit_Events, SERVER } from "@packages/shared";
 // import { MODULE_NUMBER, CONSOLE_MODE, LOG_TYPE } from "../commonConfiguration/commonConstants";
 
@@ -131,7 +130,10 @@ const _socketIO_send = async (
 
 		console.log(currentConnection, "currentConnection");
 		if (currentConnection == true && (interFace === undefined || interFace === SERVER)) {
-			socketioEmit_Events({ frame, Json: Data, serial_no, readOnly: false }, "8")
+			socketioEmit_Events(
+				{ frame, data: { ...Data, msg_id: Msg_Id }, serial_no, readOnly: false },
+				"8",
+			)
 				.then(resolve)
 				.catch(reject);
 		} else {

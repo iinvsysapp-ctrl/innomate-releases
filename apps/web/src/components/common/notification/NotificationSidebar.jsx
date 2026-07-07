@@ -7,10 +7,17 @@ import {
 	markAsReadAPI,
 	getNotificationsAPI,
 	removeNotificationAPI,
+	elementProps,
 } from "@packages/shared";
 import { X, MoreVertical, Trash2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../../config/fontConfig";
+import { ROUTE_PATHS } from "../../../routes/routePaths";
+
+// Firmware-update notification — never auto-marked read; clicking it opens the
+// firmware page instead.
+const FIRMWARE_NOTIFICATION_TYPE = 10;
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 const HighVoltageSVG = () => (
@@ -286,13 +293,23 @@ const NotificationCard = ({
 	isMultiSelectMode,
 	isSelected,
 	onToggle,
+	onOpen,
 	containerHeight,
 }) => {
 	const ref = useRef(null);
+	const isClickable = Number(item.type) === FIRMWARE_NOTIFICATION_TYPE;
 
 	useEffect(() => {
 		const el = ref.current;
-		if (!el || item.is_read || isMultiSelectMode) return;
+		// Firmware-update (type 10) notifications are never auto-marked read on
+		// scroll — they are only marked read when the user clicks them.
+		if (
+			!el ||
+			item.is_read ||
+			isMultiSelectMode ||
+			Number(item.type) === FIRMWARE_NOTIFICATION_TYPE
+		)
+			return;
 
 		const cardEstimatedHeight = 72;
 		const threshold =
@@ -321,7 +338,15 @@ const NotificationCard = ({
 			obs.disconnect();
 			if (readTimer) clearTimeout(readTimer);
 		};
-	}, [item.id, item.is_read, scrollRoot, onBecameVisible, isMultiSelectMode, containerHeight]);
+	}, [
+		item.id,
+		item.is_read,
+		item.type,
+		scrollRoot,
+		onBecameVisible,
+		isMultiSelectMode,
+		containerHeight,
+	]);
 
 	const time = getTimeDisplay(item.created_at);
 
@@ -343,12 +368,18 @@ const NotificationCard = ({
 				// boxShadow: !item.is_read && !isSelected ? "0 1px 10px rgba(0,0,0,0.08)" : "none",
 				transition: "background-color 0.25s ease, box-shadow 0.25s ease, opacity 0.2s ease",
 				opacity: isMultiSelectMode && !isSelected ? 0.4 : 1,
-				cursor: isMultiSelectMode ? "pointer" : "default",
+				cursor: isMultiSelectMode || isClickable ? "pointer" : "default",
 			}}
-			onClick={() => isMultiSelectMode && onToggle(item.id)}
+			onClick={() => {
+				if (isMultiSelectMode) onToggle(item.id);
+				else if (isClickable) onOpen?.(item);
+			}}
 		>
 			{/* Icon / Tick */}
-			<div style={{ flexShrink: 0, marginTop: 2, width: 32, height: 32, position: "relative" }}>
+			<div
+				{...elementProps("NotificationSidebar_Container")}
+				style={{ flexShrink: 0, marginTop: 2, width: 32, height: 32, position: "relative" }}
+			>
 				<motion.div
 					animate={{
 						opacity: isMultiSelectMode && isSelected ? 0 : 1,
@@ -438,6 +469,7 @@ const KebabMenu = ({ onSelectAll, onMultiSelect, theme }) => {
 	return (
 		<div ref={ref} style={{ position: "relative" }}>
 			<button
+				{...elementProps("NotificationSidebar_Button1")}
 				onClick={() => setOpen((v) => !v)}
 				style={{
 					width: 32,
@@ -479,6 +511,7 @@ const KebabMenu = ({ onSelectAll, onMultiSelect, theme }) => {
 					>
 						{menuItems.map((item, i) => (
 							<button
+								{...elementProps("NotificationSidebar_Button2")}
 								key={i}
 								onClick={() => {
 									item.action();
@@ -564,6 +597,7 @@ const BottomActionBar = ({
 				</div>
 
 				<button
+					{...elementProps("NotificationSidebar_Cancel_Button")}
 					onClick={onCancel}
 					style={{
 						padding: "7px 16px",
@@ -585,6 +619,7 @@ const BottomActionBar = ({
 				</button>
 
 				<button
+					{...elementProps("NotificationSidebar_Delete_Button")}
 					onClick={onDelete}
 					disabled={isDeleting}
 					style={{
@@ -661,6 +696,7 @@ const NotificationSidebar = ({ isOpen, onClose }) => {
 	const scrollObsRef = useRef(null);
 
 	const { theme } = useTheme();
+	const navigate = useNavigate();
 
 	// Keep refs in sync
 	useEffect(() => {
@@ -810,6 +846,20 @@ const NotificationSidebar = ({ isOpen, onClose }) => {
 		[applyReadState],
 	);
 
+	// ── Firmware-update notification click ─────────────────────────────────────
+	// Type 10 is never auto-read; clicking it marks it read and opens firmware.
+	const handleCardOpen = useCallback(
+		(item) => {
+			if (Number(item.type) !== FIRMWARE_NOTIFICATION_TYPE) return;
+			const flag = selectedTabRef.current === "Users" ? 0 : 1;
+			markAsReadAPI([item.id], flag);
+			applyReadState(item.id, flag);
+			onClose();
+			navigate(ROUTE_PATHS.FIRMWARE);
+		},
+		[applyReadState, navigate, onClose],
+	);
+
 	// ── Multi-select handlers ─────────────────────────────────────────────────
 	const handleSelectAll = useCallback(() => {
 		setIsMultiSelectMode(true);
@@ -906,6 +956,7 @@ const NotificationSidebar = ({ isOpen, onClose }) => {
 						{/* Header */}
 						<div className="flex justify-between items-center px-2 mb-1">
 							<button
+								{...elementProps("NotificationSidebar_Button5")}
 								onClick={() => {
 									handleCancel();
 									onClose();
@@ -947,6 +998,7 @@ const NotificationSidebar = ({ isOpen, onClose }) => {
 									(tab === "Users" && !userAllRead) || (tab === "Devices" && !deviceAllRead);
 								return (
 									<button
+										{...elementProps("NotificationSidebar_Button6")}
 										key={tab}
 										onClick={() => handleTabSwitch(tab)}
 										className="flex-1 py-3 text-sm relative focus:outline-none"
@@ -1060,6 +1112,7 @@ const NotificationSidebar = ({ isOpen, onClose }) => {
 														isMultiSelectMode={isMultiSelectMode}
 														isSelected={selectedIds.has(item.id)}
 														onToggle={toggleSelectItem}
+														onOpen={handleCardOpen}
 														containerHeight={containerHeightRef.current}
 													/>
 												);

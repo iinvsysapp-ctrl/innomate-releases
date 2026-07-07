@@ -5,6 +5,7 @@ import {
 	KeyboardAvoidingView,
 	Platform,
 	SafeAreaView,
+	ScrollView,
 	StyleSheet,
 	Text,
 	TextInput,
@@ -13,15 +14,25 @@ import {
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
-import { apiService, toastShow, updateDeviceData, useTheme } from "@packages/shared";
+import {
+	apiService,
+	hasEmoji,
+	hasSpecialChar,
+	toastShow,
+	updateDeviceData,
+	useTheme,
+	elementProps,
+} from "@packages/shared";
 import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
 import EditIconSVG from "../../assets/Svg/edit_svg";
 import DeviceSVG from "../../assets/Svg/DeviceSVG";
 import HeaderComponent from "../../components/header_component";
 import Feather from "react-native-vector-icons/Feather";
 import Octicons from "react-native-vector-icons/Octicons";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 
-const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
+const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme, refreshData }) => {
+	console.log(JSON.stringify(item), "DeviceRow=========>");
 	const [draftName, setDraftName] = useState(item.name || "");
 	const [saving, setSaving] = useState(false);
 	const inputRef = useRef(null);
@@ -42,18 +53,26 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 	const canSave = nameChanged && isNameLengthValid;
 
 	const handleSave = async () => {
+		if (hasEmoji(trimmedName)) {
+			toastShow("Panel name cannot accept emoji");
+			return;
+		} else if (hasSpecialChar(trimmedName)) {
+			toastShow("Panel name cannot contain special characters");
+			return;
+		}
 		if (!canSave || saving) return;
 		setSaving(true);
 		try {
 			const payload = {
 				method: "post",
 				url: "v3/devices/update-device-name",
-				data: { name: draftName.trim(), device_id: item._id },
+				data: { name: draftName.trim(), device_id: item.device_id },
 			};
 			const response = await apiService(payload);
 			if (response?.status >= 200 && response?.status <= 299) {
+				if (refreshData) refreshData();
 				toastShow("Device name updated successfully!");
-				onSave(item._id, draftName.trim());
+				onSave(item.device_id, draftName.trim());
 			} else {
 				toastShow("Failed to update device name.");
 				setDraftName(item.name || "");
@@ -168,10 +187,11 @@ const EditDevice = (props) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 
 	const initialDevices = props?.route?.params?.allDevices || [];
+	const refreshData = props?.route?.params?.refreshData || false;
 	const [devices, setDevices] = useState(initialDevices);
 	const [editingId, setEditingId] = useState(null);
 
-	console.error("initialDevices", JSON.stringify(initialDevices));
+	console.log("initialDevices", JSON.stringify(initialDevices));
 
 	const handleEdit = (device) => {
 		const role = String(device?.role ?? "1");
@@ -179,7 +199,7 @@ const EditDevice = (props) => {
 			toastShow("You don't have access to change the device name");
 			return;
 		}
-		setEditingId(device._id);
+		setEditingId(device.device_id);
 	};
 
 	const handleCancel = () => {
@@ -190,7 +210,7 @@ const EditDevice = (props) => {
 		let updatedDevice = null;
 		setDevices((prev) =>
 			prev.map((d) => {
-				if (d._id !== deviceId) return d;
+				if (d.device_id !== deviceId) return d;
 				updatedDevice = { ...d, name: newName };
 				return updatedDevice;
 			}),
@@ -202,40 +222,53 @@ const EditDevice = (props) => {
 	};
 
 	return (
-		<SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
+		// ── Replace KeyboardAvoidingView + ScrollView block ──────────────────────────
+
+		<SafeAreaView
+			{...elementProps("edit_device_Container")}
+			style={[styles.safeArea, { backgroundColor: theme.colors.background }]}
+		>
 			<KeyboardAvoidingView
-				style={{ flex: 1 }}
-				behavior={Platform.OS === "ios" ? "padding" : undefined}
-				keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
+				style={{ flex: 1 }} // ← must be flex:1
+				behavior={Platform.OS === "ios" ? "padding" : "height"} // ← "height" on Android
+				keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20} // ← small offset on Android
 			>
 				<HeaderComponent navigation={navigation} title={"Edit Name"} />
-
-				{/* ── Device list ── */}
-				{devices.length === 0 ? (
-					<View style={styles.emptyWrapper}>
-						<Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>
-							No devices found
-						</Text>
-					</View>
-				) : (
-					<FlatList
-						data={devices}
-						keyExtractor={(item, idx) => item._id || idx.toString()}
-						contentContainerStyle={styles.listContent}
-						keyboardShouldPersistTaps="handled"
-						renderItem={({ item }) => (
-							<DeviceRow
-								item={item}
-								isEditing={editingId === item._id}
-								onEdit={handleEdit}
-								onCancel={handleCancel}
-								onSave={handleSave}
-								theme={theme}
-								isTablet={isTablet}
-							/>
-						)}
-					/>
-				)}
+				<View
+					style={{
+						flex: 1,
+						paddingHorizontal: isTablet ? TAB_SCREEN_PADDING : wpFromPx(MOBILE_SCREEN_PADDING),
+						// backgroundColor: "red",
+					}}
+				>
+					{/* ── Device list ── */}
+					{devices.length === 0 ? (
+						<View style={styles.emptyWrapper}>
+							<Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>
+								No devices found
+							</Text>
+						</View>
+					) : (
+						<FlatList
+							data={devices}
+							keyExtractor={(item, idx) => item.device_id || idx.toString()}
+							contentContainerStyle={styles.listContent}
+							keyboardShouldPersistTaps="handled"
+							renderItem={({ item }) => (
+								<DeviceRow
+									item={item}
+									isEditing={editingId === item.device_id}
+									onEdit={handleEdit}
+									onCancel={handleCancel}
+									onSave={handleSave}
+									theme={theme}
+									isTablet={isTablet}
+									refreshData={refreshData}
+								/>
+							)}
+						/>
+					)}
+				</View>
 			</KeyboardAvoidingView>
 		</SafeAreaView>
 	);
@@ -272,6 +305,9 @@ const styles = StyleSheet.create({
 		marginTop: 2,
 	},
 	// ── List
+	list: {
+		flex: 1,
+	},
 	listContent: {
 		paddingHorizontal: wpFromPx(16),
 		paddingTop: hpFromPx(16),

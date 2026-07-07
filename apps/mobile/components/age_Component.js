@@ -9,16 +9,7 @@ import {
   TouchableOpacity,
   BackHandler,
 } from "react-native";
-import {
-  COLORED_TEXT,
-  COLOR_1,
-  COLOR_2,
-  MARGIN,
-  PADDING,
-  PRIMARY,
-  text_color,
-  width,
-} from "../config/theme";
+import { COLORED_TEXT, COLOR_1, COLOR_2, MARGIN, PADDING, PRIMARY, text_color, width, FONT_FAMILY_SEMIBOLD } from "../config/theme";
 import { Formik } from "formik";
 import LinearGradient from "react-native-linear-gradient";
 import SelectDropdown from "react-native-select-dropdown";
@@ -27,7 +18,7 @@ import withPreventDoubleClick from "../Application_Configuration_Modules/commonS
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import * as Yup from "yup";
 import { age_Range } from "../constants";
-import { elementProps } from "../helper/elementid";
+import { elementProps } from "@packages/shared";
 import LocalizedStrings from "react-native-localization";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
@@ -118,7 +109,7 @@ export const Age_component = (props) => {
               style={{
                 borderWidth: 1,
                 borderRadius: 10,
-                fontFamily: "ApercuPro-Medium",
+                fontFamily: FONT_FAMILY_SEMIBOLD,
                 fontSize: 13,
                 padding: "4%",
                 color: "#fff",
@@ -244,29 +235,29 @@ const styles = StyleSheet.create({
   },
   userDetailsAdminTextStyle: {
     color: COLORED_TEXT,
-    fontFamily: "ApercuPro-Medium",
+    fontFamily: FONT_FAMILY_SEMIBOLD,
     // paddingHorizontal:"3%",
   },
   primaryText: {
-    fontFamily: "ApercuPro-Medium",
+    fontFamily: FONT_FAMILY_SEMIBOLD,
     fontSize: 15,
     color: "white",
   },
   secondaryText: {
-    fontFamily: "ApercuPro-Medium",
+    fontFamily: FONT_FAMILY_SEMIBOLD,
     fontSize: 14,
     color: "#fff",
     // opacity: 0.7,
   },
   dropDownButtonTextStyle: {
     textAlign: "left",
-    fontFamily: "ApercuPro-Medium",
+    fontFamily: FONT_FAMILY_SEMIBOLD,
     fontSize: 14,
     color: "#fff",
   },
   userSettingsText: {
     color: "teal",
-    fontFamily: "ApercuPro-Medium",
+    fontFamily: FONT_FAMILY_SEMIBOLD,
     textAlign: "left",
     fontSize: 15,
     left: 15,
@@ -280,14 +271,14 @@ const styles = StyleSheet.create({
     backgroundColor: "#202020",
   },
   userSettingsButtonText: {
-    fontFamily: "ApercuPro-Medium",
+    fontFamily: FONT_FAMILY_SEMIBOLD,
     fontSize: 14,
     color: "white",
     width: "40%",
   },
   selectDropdownRowTextStyle: {
     textAlign: "left",
-    fontFamily: "ApercuPro-Medium",
+    fontFamily: FONT_FAMILY_SEMIBOLD,
   },
   selectDropdownButtonStyle: {
     borderWidth: 1,
@@ -317,7 +308,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
   },
   switchButtonTextStyle: {
-    fontFamily: "ApercuPro-Medium",
+    fontFamily: FONT_FAMILY_SEMIBOLD,
     fontSize: 15,
     color: "white",
     marginLeft: 15,
@@ -332,14 +323,14 @@ const styles = StyleSheet.create({
     color: "grey",
   },
   discriptionButtonPrimaryText: {
-    fontFamily: "ApercuPro-Medium",
+    fontFamily: FONT_FAMILY_SEMIBOLD,
     fontSize: 13,
     color: "white",
     marginLeft: 15,
     marginVertical: 5,
   },
   discriptionButtonSecondaryText: {
-    fontFamily: "ApercuPro-Medium",
+    fontFamily: FONT_FAMILY_SEMIBOLD,
     fontSize: 13,
     color: "#9A9A9B",
     marginLeft: 15,
@@ -361,12 +352,12 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   SecondaryButtonText: {
-    fontFamily: "ApercuPro-Medium",
+    fontFamily: FONT_FAMILY_SEMIBOLD,
     fontSize: 15,
     color: text_color,
   },
   PrimaryButtonText: {
-    fontFamily: "ApercuPro-Medium",
+    fontFamily: FONT_FAMILY_SEMIBOLD,
     fontSize: 15,
     color: text_color,
   },
@@ -383,14 +374,14 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   formErrorTextage: {
-    fontFamily: "ApercuPro-Medium",
+    fontFamily: FONT_FAMILY_SEMIBOLD,
     fontSize: 13,
     color: "#d64045",
     textAlign: "left",
     paddingLeft: "2%",
   },
   formErrorTextgender: {
-    fontFamily: "ApercuPro-Medium",
+    fontFamily: FONT_FAMILY_SEMIBOLD,
     fontSize: 13,
     color: "#d64045",
     textAlign: "right",

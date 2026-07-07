@@ -6,9 +6,15 @@ import {
 	isAnyScheduleEnabled,
 	updateDeviceSettings,
 	useTheme,
+	elementProps,
+	disableAllSchedules,
+	Energy_Configuration_Feature,
+	DialogService,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { settings_API_update_func1 } from "@packages/shared/src/device_settings/src/helper/devicesettingsHelper";
+import { FONT } from "../../../config/fontConfig";
+import { Energy_Saving_Config } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 
 const TemperaturePanel = ({
 	serial_no,
@@ -41,6 +47,14 @@ const TemperaturePanel = ({
 	const [autoOff, setAutoOff] = useState(String(low_temp_thrs || ""));
 	const [saving, setSaving] = useState(false);
 	const [errors, setErrors] = useState({});
+	const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+	useEffect(() => {
+		const handleResize = () => setIsMobile(window.innerWidth < 768);
+
+		window.addEventListener("resize", handleResize);
+		return () => window.removeEventListener("resize", handleResize);
+	}, []);
 
 	useEffect(() => {
 		console.log("Sync from Redux:", {
@@ -95,29 +109,98 @@ const TemperaturePanel = ({
 		return Object.keys(newErrors).length === 0;
 	};
 
-	const checkConditions = async () => {
-		console.log("Checking conditions...");
+	// const checkConditions = async () => {
+	// 	console.log("Checking conditions...");
 
+	// 	if (!enabled) return true;
+
+	// 	const scheduleEnabled = await isAnyScheduleEnabled(serial_no);
+	// 	console.log("Schedule enabled:", scheduleEnabled);
+
+	// 	if (scheduleEnabled) {
+	// 		toastShow(
+	// 			"Auto ON/OFF configuration failed: Disable any active schedule before enabling temperature-based ON/OFF.",
+	// 			"error",
+	// 		);
+	// 		return false;
+	// 	}
+
+	// 	if (energy_config_mode && energyId?.length) {
+	// 		console.log("Energy mode conflict:", energy_config_mode);
+	// 		toastShow(
+	// 			"Disable Energy Saving Mode before enabling temperature-based Auto ON/OFF.",
+	// 			"error",
+	// 		);
+	// 		return false;
+	// 	}
+
+	// 	return true;
+	// };
+
+	const checkConditions = async () => {
 		if (!enabled) return true;
 
+		// ── 1. Active schedule check ──────────────────────────────────
 		const scheduleEnabled = await isAnyScheduleEnabled(serial_no);
-		console.log("Schedule enabled:", scheduleEnabled);
 
 		if (scheduleEnabled) {
-			toastShow(
-				"Auto ON/OFF configuration failed: Disable any active schedule before enabling temperature-based ON/OFF.",
-				"error",
-			);
-			return false;
+			const proceed = await new Promise((resolve) => {
+				DialogService.show({
+					model: 3,
+					title: "Disable Schedule?",
+					desc:
+						"An active schedule is currently running on this device. To enable temperature-based Auto ON/OFF, the schedule must be disabled first. Do you want to continue?",
+					but1Text: "No",
+					but2Text: "Yes",
+					but1Func: () => resolve(false),
+					but2Func: async () => {
+						const frame = await disableAllSchedules(serial_no);
+
+						sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, "19");
+						resolve(true);
+					},
+				});
+			});
+			if (!proceed) return false;
 		}
 
-		if (energy_config_mode && energyId?.length) {
-			console.log("Energy mode conflict:", energy_config_mode);
-			toastShow(
-				"Disable Energy Saving Mode before enabling temperature-based Auto ON/OFF.",
-				"error",
-			);
-			return false;
+		// ── 2. Energy Saving Mode check ───────────────────────────────
+		if (energy_config_mode) {
+			const proceed = await new Promise((resolve) => {
+				DialogService.show({
+					model: 3,
+					title: "Disable Energy Saving Mode?",
+					desc:
+						"Energy Saving Mode is currently active. To enable temperature-based Auto ON/OFF, Energy Saving Mode must be disabled first. Do you want to continue?",
+					but1Text: "No",
+					but2Text: "Yes",
+					but1Func: () => resolve(false),
+					but2Func: async () => {
+						if (!connectivity) {
+							toastShow(
+								"Device lost connectivity. Please try again once the device is reconnected.",
+								"error",
+							);
+							resolve(false);
+							return;
+						}
+						const data = {
+							serial_no,
+							...Energy_Saving_Config.E_Default,
+						};
+						const { frame } = await Energy_Configuration_Feature(data);
+						sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, "69");
+						dispatch(
+							updateDeviceSettings({
+								serial_no,
+								settings: { energy_config_mode: Energy_Saving_Config.E_Default?.energy_config_mode },
+							}),
+						);
+						resolve(true);
+					},
+				});
+			});
+			if (!proceed) return false;
 		}
 
 		return true;
@@ -187,7 +270,7 @@ const TemperaturePanel = ({
 
 			console.log("Socket frame:", frame, trancact, datas);
 
-			sendSocketIOMessage(frame, serial_no);
+			sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 48, "", "");
 
 			setTransaction_info?.({ trancact, datas });
 
@@ -229,32 +312,38 @@ const TemperaturePanel = ({
 				Math.abs(Number(autoOn) - Number(autoOff)) < 3));
 
 	return (
-		<div className="space-y-6">
-			<div className="flex items-start justify-between">
-				<div>
-					<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold">
-						Temperature based ON/OFF
-					</h2>
-					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
-						Control device operation by defining temperature limits for automatic on/off.
-					</p>
-				</div>
+		<div {...elementProps("TemperaturePanel_Container")} className="space-y-6">
+			{!isMobile && (
+				<div className="flex items-start justify-between">
+					<div>
+						<h2
+							style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+							className="text-md font-semibold "
+						>
+							Temperature based ON/OFF
+						</h2>
+						<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
+							Control device operation by defining temperature limits for automatic on/off.
+						</p>
+					</div>
 
-				<button
-					onClick={handleSave}
-					disabled={isSaveDisabled}
-					className={`px-6 py-2 rounded-full shadow-md transition font-medium ${
-						isSaveDisabled
-							? "bg-gray-300 text-gray-500 cursor-not-allowed"
-							: "bg-[#c9a35f] text-white hover:opacity-90"
-					}`}
-				>
-					{saving ? "Saving…" : "Save"}
-				</button>
-			</div>
+					<button
+						{...elementProps("TemperaturePanel_Save_Button")}
+						onClick={handleSave}
+						disabled={isSaveDisabled}
+						className={`px-6 py-2 rounded-full shadow-md transition font-medium ${
+							isSaveDisabled
+								? "bg-gray-300 text-gray-500 cursor-not-allowed"
+								: "bg-[#c9a35f] text-white hover:opacity-90 cursor-pointer"
+						}`}
+					>
+						{saving ? "Saving…" : "Save"}
+					</button>
+				</div>
+			)}
 
 			<div
-				style={{ backgroundColor: theme.colors.cardActive }}
+				style={{ backgroundColor: theme.colors.card1 }}
 				className="rounded-3xl p-6 flex items-start justify-between"
 			>
 				<div className="max-w-xl">
@@ -268,12 +357,13 @@ const TemperaturePanel = ({
 				</div>
 
 				<button
+					{...elementProps("TemperaturePanel_Toggleautopoweronoff_Button")}
 					onClick={() => {
 						console.log("Toggle changed:", !enabled);
 						setEnabled((prev) => !prev);
 						setErrors({});
 					}}
-					className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 ${
+					className={`flex-shrink-0 w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 cursor-pointer ${
 						enabled ? "bg-[#c9a35f]" : "bg-gray-300"
 					}`}
 					aria-label="Toggle auto power on/off"
@@ -287,10 +377,7 @@ const TemperaturePanel = ({
 			</div>
 
 			{enabled && (
-				<div
-					style={{ backgroundColor: theme.colors.cardActive }}
-					className="rounded-3xl p-6 space-y-6"
-				>
+				<div style={{ backgroundColor: theme.colors.card1 }} className="rounded-3xl p-6 space-y-6">
 					<div>
 						<h3 style={{ color: theme.colors.textPrimary }} className="text-lg font-semibold mb-1">
 							Auto ON
@@ -301,6 +388,7 @@ const TemperaturePanel = ({
 						</p>
 
 						{/* <input
+							{...elementProps("TemperaturePanel_EG30_Input")}
 							type="number"
 							value={autoOn}
 							onChange={(e) => {
@@ -323,6 +411,7 @@ const TemperaturePanel = ({
 						/> */}
 
 						<input
+							{...elementProps("TemperaturePanel_EG30_Input")}
 							type="text"
 							inputMode="numeric"
 							value={autoOn}
@@ -336,7 +425,7 @@ const TemperaturePanel = ({
 							maxLength={2}
 							style={
 								!errors.autoOn
-									? { backgroundColor: theme.colors.card3, color: theme.colors.textPrimary }
+									? { backgroundColor: theme.colors.card2, color: theme.colors.textPrimary }
 									: {}
 							}
 							className={`w-full rounded-xl px-4 py-3 text-sm outline-none transition ${
@@ -368,6 +457,7 @@ const TemperaturePanel = ({
 						</p>
 
 						{/* <input
+							{...elementProps("TemperaturePanel_EG22_Input")}
 							type="number"
 							value={autoOff}
 							onChange={(e) => {
@@ -390,6 +480,7 @@ const TemperaturePanel = ({
 						/> */}
 
 						<input
+							{...elementProps("TemperaturePanel_EG22_Input")}
 							type="text"
 							inputMode="numeric"
 							value={autoOff}
@@ -403,7 +494,7 @@ const TemperaturePanel = ({
 							maxLength={2}
 							style={
 								!errors.autoOff
-									? { backgroundColor: theme.colors.card3, color: theme.colors.textPrimary }
+									? { backgroundColor: theme.colors.card2, color: theme.colors.textPrimary }
 									: {}
 							}
 							className={`w-full rounded-xl px-4 py-3 text-sm outline-none transition ${
@@ -423,6 +514,21 @@ const TemperaturePanel = ({
 							</p>
 						)}
 					</div>
+				</div>
+			)}
+			{isMobile && (
+				<div className="sticky bottom-[10px] ">
+					<button
+						onClick={handleSave}
+						disabled={isSaveDisabled}
+						className={`w-full py-3 rounded-full transition ${
+							isSaveDisabled
+								? "bg-gray-300 text-gray-500 cursor-not-allowed"
+								: "bg-[#c9a35f] text-white"
+						}`}
+					>
+						{saving ? "Saving…" : "Save"}
+					</button>
 				</div>
 			)}
 		</div>

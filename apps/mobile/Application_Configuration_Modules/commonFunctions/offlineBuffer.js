@@ -7,6 +7,9 @@ import {
 	setoffline_buffer,
 	setoffline_buffer_api,
 	getAllDeviceList,
+	saveConsole,
+	body,
+	store,
 } from "@packages/shared";
 import {
 	edit_admin,
@@ -22,8 +25,6 @@ import {
 	device_details_update_api,
 	updateDeviceBasedOnIdAPI,
 } from "../api/auth/http_api";
-import { saveConsole } from "@packages/shared";
-import { body } from "@packages/shared";
 import { setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import EventEmitter from "react-native-eventemitter";
 import { serialNumberUnauthorisedByServer } from "../commonFunctions/CallBack";
@@ -34,7 +35,6 @@ import {
 	MODULE_NUMBER,
 } from "../commonConfiguration/commonConstants";
 import { PRODUCT_TYPE } from "../../constants";
-import { store } from "@packages/shared";
 /* var identifier = if its to device "device" else "api"
 input format for device = offline_buffer_storage(device_id ,{json : json_data})
 input format for API = api_buffer_storage({data : data ,id :Number})
@@ -144,7 +144,7 @@ export const device_buffer = async (serial_no) => {
 				var ack = getTransaction();
 				buffer[serial_no][0].ack = ack;
 				saveConsole("offline buffer send", frame, ack);
-				sendMessage(frame, serial_no);
+				sendMessage(frame, serial_no, undefined, undefined, undefined, 48, "", "");
 			} else {
 				saveConsole(
 					infoLog,

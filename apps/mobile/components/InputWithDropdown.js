@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
 import { Picker } from "@react-native-picker/picker";
 import { hpFromPx, wpFromPx } from "../config/responsiveConvert";
+import { elementProps } from "@packages/shared";
 
 const InputWithDropdown = ({ title, onSubmit, onClose }) => {
 	const [text, setText] = useState("");
@@ -12,13 +13,15 @@ const InputWithDropdown = ({ title, onSubmit, onClose }) => {
 	};
 
 	return (
-		<View style={styles.container}>
+		<View
+          {...elementProps("InputWithDropdown_Container")} style={styles.container}>
 			{title && <Text style={styles.title}>{title}</Text>}
 
 			{/* Input Field */}
 			<View style={styles.fieldContainer}>
 				<Text style={styles.label}>Enter Value</Text>
 				<TextInput
+					{...elementProps("InputWithDropdown_TypeHere_Input")}
 					style={styles.input}
 					placeholder="Type here..."
 					value={text}
@@ -40,11 +43,11 @@ const InputWithDropdown = ({ title, onSubmit, onClose }) => {
 
 			{/* Buttons */}
 			<View style={styles.buttonRow}>
-				<TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
+				<TouchableOpacity {...elementProps("InputWithDropdown_Close_Button")} style={styles.cancelBtn} onPress={onClose}>
 					<Text style={styles.cancelText}>Cancel</Text>
 				</TouchableOpacity>
 
-				<TouchableOpacity style={styles.submitBtn} onPress={handleSubmit}>
+				<TouchableOpacity {...elementProps("InputWithDropdown_Submit_Button")} style={styles.submitBtn} onPress={handleSubmit}>
 					<Text style={styles.submitText}>Submit</Text>
 				</TouchableOpacity>
 			</View>

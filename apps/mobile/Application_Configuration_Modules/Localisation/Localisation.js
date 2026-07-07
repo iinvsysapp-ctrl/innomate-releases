@@ -4,6 +4,8 @@ import { PASSWORD_MAX_LENGTH } from "../../constants";
 
 export default Globalstrings = new LocalizedStrings({
 	English: {
+		disableTemp_to_ESM:
+			"Temperature based auto ON/OFF is currently active. Enabling Energy saving mode will disable Temperature based auto ON/OFF Mode. Do you want to continue?",
 		hw_onoff_dsisable_autotemp:
 			"Since you manually switched the device ON/OFF, the Auto ON/OFF Temperature Mode is no longer active. You can re-enable it anytime from the settings.",
 		RegisterTitle: "Sign Up",
@@ -555,7 +557,7 @@ export default Globalstrings = new LocalizedStrings({
 		ConnectToManuallyUsingThePasswordTheAppSettings:
 			"Connect to {0} manually using the password {1} in the WI-FI settings. After connecting return back to app",
 		PairingInBle: "Wi-Fi not enabled. Proceeding with Bluetooth pairing",
-		ExitPairing: "Exit Pairing",
+		ExitPairing: "Exit Pairing?",
 		AreYouSureDoYouWantToExitPairing: "Do you want to exit pairing?",
 		AreYouSureDoYouWantToExitPairingProcess: `Do you want to exit pairing?`,
 		YourDeviceIsAlreadyPaired: "your device is already paired",
@@ -597,7 +599,8 @@ export default Globalstrings = new LocalizedStrings({
 		ConnectWithYourDeviceAndTryAgain: "Connect with your device and try again",
 		AdminUsersOnlyCanChangeDeviceConfigurations:
 			"Admin users only can change device configurations",
-		YourDeviceResetSuccessfully: "Your device reset successfully",
+		YourDeviceResetSuccessfully:
+			"Factory reset successfully. The device will be goes to pairing mode. If not, you can pair with device using button press",
 		HotWaterBeyondLimitDataIsUpdatedWithDevice: "Settings saved",
 		FlowSessionDurationDataUpdatedWithDevice: "Flow Session Duration is updated on the device",
 		HearingDurationDataUpdatedLocally: "Duration data is updated on the device",
@@ -703,7 +706,7 @@ export default Globalstrings = new LocalizedStrings({
 		deviceissue: "Device issue",
 		appissue: "App issue",
 		others: "Others",
-		pleaseexplainyourissue: "Please explain your issue",
+		pleaseexplainyourissue: "Please explain your issue...",
 		AreYouSureDoYouWantToExitPairingPopUp: "Do you want to exit pairing?",
 		yourDeviceIsAlreadyPaired: "your device is already paired",
 		January: "January",
@@ -742,7 +745,7 @@ export default Globalstrings = new LocalizedStrings({
 		firmwareVersionUpToDateFor: "Firmware version up to date for",
 		NotePleaseDontLockPutYourMobileInTheBackgroundWhilePairing:
 			"Note : Please Don't lock or put your mobile in the background while pairing",
-		AreYouSureThatHasNoPassword: "Are You Sure That {0} Has No Password",
+		AreYouSureThatHasNoPassword: "Are you sure that {0} has no password?",
 		pleaseEnterAValue: "Please enter a value",
 		cannotEnterDecimalValue: "Cannot enter decimal value",
 		enterAValueLessThan60: "Enter a value less than 60",
@@ -900,10 +903,10 @@ export default Globalstrings = new LocalizedStrings({
 		dontTurnBlluetoothOrWifi:
 			"Note : Please don't turn off Bluetooth or WiFi while pairing is in progress",
 		startPairing: "Start Pairing",
-		AreYouSureDoYouWantToExitPairingPopUp: "Are you sure, Do you want to exit pairing",
+		AreYouSureDoYouWantToExitPairingPopUp: "Are you sure, do you want to exit pairing?",
 		cancel: "CANCEL",
 		ok: "OK",
-		AreYouSureThatHasNoPassword: "Are You Sure That {0} Has No Password",
+		AreYouSureThatHasNoPassword: "Are you sure that {0} has no password?",
 		yes: "YES",
 		no: "NO",
 		beforeRetryingRestartTheDevice: "Before Retrying Restart The Device",
@@ -934,6 +937,8 @@ export default Globalstrings = new LocalizedStrings({
 		HighCurrentHasBeenDetectedFromYourDEVICE_NAMEPowerInputSoCaNotTurnOnYourDEVICE_NAMEAndIfItContinuesThisAlsoWillAffectInYourDEVICE_NAMEScheduledTimes: `Your ${DEVICE_NAME} detected excessive current in the power input and presented your appliance from turning ON. If this condition persists, it may affect the schedules set.`,
 		howtouse: "How to use it?",
 		vaAssist: "Voice Assistant",
+		motorTurnedOn: "Motor started: low water level detected.",
+		motorTurnedOff: "Tank is full. Motor turned off.",
 	},
 
 	Tamil: {

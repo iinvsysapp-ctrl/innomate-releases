@@ -4,7 +4,8 @@ import { View, Alert, TextInput, Dimensions, StyleSheet, TouchableOpacity, SafeA
 import { Text } from 'react-native-svg';
 import { Text as Txt } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { ICON_SIZE, ITEM_WIDTH, SPACING, width, height } from '../config/theme';
+import { ICON_SIZE, ITEM_WIDTH, SPACING, width, height, FONT_FAMILY_SEMIBOLD, FONT_FAMILY_REGULAR } from '../config/theme';
+import { elementProps } from "@packages/shared";
 
 const Pie = ({ navigation }) => {
     const data = [
@@ -54,7 +55,7 @@ const Pie = ({ navigation }) => {
                     x={pieCentroid[0]}
                     y={pieCentroid[1]}
                     fill={'black'}
-                    fontFamily="ApercuPro-Regular"
+                    fontFamily=FONT_FAMILY_REGULAR
                     textAnchor={'middle'}
                     alignmentBaseline={'middle'}
                     fontSize={24}
@@ -68,18 +69,19 @@ const Pie = ({ navigation }) => {
     }
 
     return (
-        <SafeAreaView >
+        <SafeAreaView
+          {...elementProps("Pie_Container")} >
             <LinearGradient start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} colors={['#131313', '#373737']} style={{
                 width: '100%',
                 height: '100%',
             }}>
-                <Txt style={{ color: '#a2a2a2', paddingHorizontal: 10, paddingVertical: 5, fontFamily: 'ApercuPro-Medium' }}>
+                <Txt style={{ color: '#a2a2a2', paddingHorizontal: 10, paddingVertical: 5, fontFamily: FONT_FAMILY_SEMIBOLD }}>
                     Used
                 </Txt>
-                <Txt style={{ color: '#a2a2a2', paddingHorizontal: 10, paddingVertical: 5, fontFamily: 'ApercuPro-Medium' }}>
+                <Txt style={{ color: '#a2a2a2', paddingHorizontal: 10, paddingVertical: 5, fontFamily: FONT_FAMILY_SEMIBOLD }}>
                     Used , Saved , wasted
                 </Txt>
-                <Txt style={{ color: '#a2a2a2', paddingHorizontal: 10, paddingVertical: 5, fontFamily: 'ApercuPro-Medium' }}>
+                <Txt style={{ color: '#a2a2a2', paddingHorizontal: 10, paddingVertical: 5, fontFamily: FONT_FAMILY_SEMIBOLD }}>
                     Used , Saved , wasted
                 </Txt>
                 <View style={{ marginBottom: '10%', flex: 0.5 }}>
@@ -93,7 +95,7 @@ const Pie = ({ navigation }) => {
                         <Labels />
                     </PieChart>
                 </View>
-                <Txt style={{ color: '#a2a2a2', padding: 10, paddingTop: 10, fontFamily: 'ApercuPro-Medium' }}>
+                <Txt style={{ color: '#a2a2a2', padding: 10, paddingTop: 10, fontFamily: FONT_FAMILY_SEMIBOLD }}>
                     Used Average
                 </Txt>
                 <View style={{

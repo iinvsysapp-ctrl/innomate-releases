@@ -58,33 +58,60 @@
 		"files": [
 			"dist/**/*",
 			"electron/**/*",
-			"package.json",
-			"electron/preload.mjs"
+			"package.json"
+		],
+		"extraResources": [
+			{
+				"from": "build/logo.ico",
+				"to": "logo.ico"
+			},
+			{
+				"from": "build/logo.png",
+				"to": "logo.png"
+			}
 		],
 		"win": {
 			"target": [
-				"nsis",
-				"portable"
+				{
+					"target": "nsis",
+					"arch": [
+						"x64"
+					]
+				},
+				{
+					"target": "portable",
+					"arch": [
+						"x64"
+					]
+				}
 			],
-			"icon": "build/icon.ico"
+			"icon": "build/logo.ico"
+		},
+		"nsis": {
+			"oneClick": false,
+			"allowToChangeInstallationDirectory": true,
+			"createDesktopShortcut": true,
+			"createStartMenuShortcut": true,
+			"shortcutName": "Innomate",
+			"runAfterFinish": true,
+			"installerIcon": "build/logo.ico",
+			"uninstallerIcon": "build/logo.ico",
+			"installerHeaderIcon": "build/logo.ico",
+			"deleteAppDataOnUninstall": false
 		},
 		"mac": {
 			"target": [
 				"dmg",
 				"zip"
 			],
-			"icon": "build/icon.icns"
+			"icon": "build/logo.icns"
 		},
 		"linux": {
 			"target": [
 				"AppImage",
 				"deb"
 			],
-			"icon": "build/icon.png"
-		},
-		"nsis": {
-			"oneClick": false,
-			"allowToChangeInstallationDirectory": true
+			"icon": "build/logo.png"
 		}
 	}
 }

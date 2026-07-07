@@ -1,9 +1,10 @@
 import React from "react";
-import { width, PADDING, MARGIN, PRIMARY } from "../../config/theme";
+import { width, PADDING, MARGIN, PRIMARY, FONT_FAMILY_SEMIBOLD } from "../../config/theme";
 import { View, Text, StyleSheet, Pressable, TouchableOpacity } from "react-native";
 import Icon from "react-native-vector-icons/AntDesign";
 import DebounceButton from "../DebounceButton";
 import withPreventDoubleClick from "../../Application_Configuration_Modules/commonScreen/withPreventDoubleClick";
+import { elementProps } from "@packages/shared";
 
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
@@ -61,7 +62,7 @@ const TouchableRedirect = (props) => {
             >
               <Text
                 style={{
-                  fontFamily: "ApercuPro-Medium",
+                  fontFamily: FONT_FAMILY_SEMIBOLD,
                   fontSize: 15,
                   color: "white",
                   marginLeft: 15,
@@ -72,7 +73,7 @@ const TouchableRedirect = (props) => {
               </Text>
               {/* <Text
                 style={{
-                  fontFamily: "ApercuPro-Medium",
+                  fontFamily: FONT_FAMILY_SEMIBOLD,
                   fontSize: 13,
                   color: "#9A9A9B",
                   marginHorizontal: 15,

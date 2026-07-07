@@ -1,7 +1,7 @@
 import { useRef, useEffect, useState, memo, useImperativeHandle, forwardRef } from "react";
 import { FONT } from "../../config/fontConfig";
 import { useTheme } from "@innomate/theme";
-import { CircleCancelIcon, WarningIcon } from "@packages/shared";
+import { CircleCancelIcon, WarningIcon, elementProps } from "@packages/shared";
 
 const HierarchyInputRowInner = forwardRef(
 	(
@@ -90,7 +90,10 @@ const HierarchyInputRowInner = forwardRef(
 		const errorColor = theme.colors.red ?? "#E05252";
 		const errorBg = theme.colors.redSubtleBg ?? "#FEF2F2";
 		return (
-			<div style={{ position: "relative", paddingLeft, zIndex: 2, isolation: "isolate" }}>
+			<div
+				{...elementProps("HierarchyInputRow_Container")}
+				style={{ position: "relative", paddingLeft, zIndex: 2, isolation: "isolate" }}
+			>
 				<style>{`
 					@keyframes shakeX {
 						0%, 100% { transform: translateX(0); }
@@ -186,6 +189,7 @@ const HierarchyInputRowInner = forwardRef(
 					</div>
 					{/* Text Input */}
 					<input
+						{...elementProps("HierarchyInputRow_Input")}
 						type="text"
 						ref={inputRef}
 						value={item.value}
@@ -209,11 +213,12 @@ const HierarchyInputRowInner = forwardRef(
 					{/* Remove Button */}
 					{index > 0 && (
 						<button
+							{...elementProps("HierarchyInputRow_RemoveClick_Button")}
 							onClick={handleRemoveClick}
 							className="flex items-center justify-center rounded-full shrink-0 w-6 h-6 md:w-7 md:h-7 cursor-pointer"
 						>
 							<CircleCancelIcon
-								size={25}
+								size={50}
 								bgColor={theme.colors.redSubtleBg}
 								iconColor={theme.colors.red}
 							/>

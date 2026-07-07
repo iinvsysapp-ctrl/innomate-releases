@@ -50,14 +50,14 @@ export const useHierarchy = (initialData = []) => {
 	};
 
 	// UPDATE
-	const editNode = async ({ _id, name, category, category_image, onSuccess }) => {
+	const editNode = async ({ _id, name, catagory, category_image, onSuccess }) => {
 		const payload = {
 			_id,
 			name,
 		};
 
-		if (category) {
-			payload.catagory = category;
+		if (catagory) {
+			payload.catagory = catagory;
 		}
 
 		if (category_image) {
@@ -73,7 +73,7 @@ export const useHierarchy = (initialData = []) => {
 						? {
 								...node,
 								name,
-								...(category && { catagory: category }),
+								...(catagory && { catagory: catagory }),
 								...(category_image && { catagory_image: category_image }),
 							}
 						: node,

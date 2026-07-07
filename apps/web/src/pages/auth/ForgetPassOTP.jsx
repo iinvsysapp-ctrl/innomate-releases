@@ -12,7 +12,7 @@ import { FaPaperPlane } from "react-icons/fa";
 import { FaSpinner } from "react-icons/fa";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import AuthLayout from "../../layouts/AuthLayout";
-import { apiService } from "@packages/shared";
+import { apiService, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import { ArrowLeft } from "lucide-react";
 import { useGoBack } from "../../utils/navigation";
@@ -37,6 +37,7 @@ const ForgetPassOTP = () => {
 		signIn: location?.state?.signIn,
 	});
 	const [isSendingOTP, setIsSendingOTP] = useState(false);
+	const normalizeEmail = (value = "") => value.trim().toLowerCase();
 
 	useEffect(() => {
 		setType(location?.state?.Type || "Mobile");
@@ -51,8 +52,9 @@ const ForgetPassOTP = () => {
 
 	// Check if email is valid
 	const isEmailValid = () => {
-		if (!email || email.trim() === "") return false;
-		const result = validateEmail(email);
+		const normalizedEmail = normalizeEmail(email);
+		if (!normalizedEmail) return false;
+		const result = validateEmail(normalizedEmail);
 		return result.isValid;
 	};
 
@@ -72,43 +74,41 @@ const ForgetPassOTP = () => {
 			return;
 		}
 		setIsSendingOTP(true);
-		if (signIn) {
-			const payload = await createPayload({
-				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
-				data: {
-					entity_value: selectedCountry.dialCode + phoneNumber,
-				},
-			});
-			const response = await apiService(payload);
-			if (response?.status >= 200 && response?.status <= 299) {
-				navigate(ROUTE_PATHS.OTP_VERIFICATION, {
-					state: {
-						phoneNumber: selectedCountry.dialCode + phoneNumber,
-						tag: "SignIn",
+		try {
+			if (signIn) {
+				const payload = await createPayload({
+					url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
+					data: {
+						entity_value: selectedCountry.dialCode + phoneNumber,
 					},
 				});
-			}
-		}
-
-		try {
-			const payload = await createPayload({
-				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
-				data: {
-					entity_value: selectedCountry.dialCode + phoneNumber,
-					user_id: user_id,
-				},
-			});
-			const response = await apiService(payload);
-			if (response?.status >= 200 && response?.status <= 299) {
-				navigate(ROUTE_PATHS.OTP_VERIFICATION, {
-					state: {
-						phoneNumber: selectedCountry.dialCode + phoneNumber,
-						tag: "ForgetPass",
+				const response = await apiService(payload);
+				if (response?.status >= 200 && response?.status <= 299) {
+					navigate(ROUTE_PATHS.OTP_VERIFICATION, {
+						state: {
+							phoneNumber: selectedCountry.dialCode + phoneNumber,
+							tag: "SignIn",
+						},
+					});
+				}
+			} else {
+				const payload = await createPayload({
+					url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
+					data: {
+						entity_value: selectedCountry.dialCode + phoneNumber,
 						user_id: user_id,
 					},
 				});
-			} else {
-				//console.error("Failed to send OTP to phone:", response);
+				const response = await apiService(payload);
+				if (response?.status >= 200 && response?.status <= 299) {
+					navigate(ROUTE_PATHS.OTP_VERIFICATION, {
+						state: {
+							phoneNumber: selectedCountry.dialCode + phoneNumber,
+							tag: "ForgetPass",
+							user_id: user_id,
+						},
+					});
+				}
 			}
 		} finally {
 			setIsSendingOTP(false);
@@ -117,7 +117,9 @@ const ForgetPassOTP = () => {
 
 	const handleSendEmailOTP = async () => {
 		setEmailError("");
-		const result = validateEmail(email);
+		const rawEmail = (email || "").trim();
+		const normalizedEmail = normalizeEmail(email);
+		const result = validateEmail(normalizedEmail);
 		if (!result.isValid) {
 			setEmailError(result.error);
 			return;
@@ -127,14 +129,14 @@ const ForgetPassOTP = () => {
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("email"),
 				data: {
-					entity_value: email,
+					entity_value: normalizedEmail,
 				},
 			});
 			const response = await apiService(payload);
 			if (response?.status >= 200 && response?.status <= 299) {
 				navigate(ROUTE_PATHS.OTP_VERIFICATION, {
 					state: {
-						email: email,
+						email: rawEmail,
 						tag: "SignIn",
 					},
 				});
@@ -144,7 +146,7 @@ const ForgetPassOTP = () => {
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("email"),
 				data: {
-					entity_value: email,
+					entity_value: normalizedEmail,
 					user_id: user_id,
 				},
 			});
@@ -152,7 +154,7 @@ const ForgetPassOTP = () => {
 			if (response?.status >= 200 && response?.status <= 299) {
 				navigate(ROUTE_PATHS.OTP_VERIFICATION, {
 					state: {
-						email: email,
+						email: rawEmail,
 						tag: "ForgetPass",
 						user_id: user_id,
 					},
@@ -167,8 +169,9 @@ const ForgetPassOTP = () => {
 
 	return (
 		<AuthLayout>
-			<div className=" flex justify-center items-baseline gap-2 w-full px-6">
+			<div {...elementProps("ForgetPassOTP_Container")} className=" flex justify-center items-baseline gap-2 w-full px-6">
 				<button
+					{...elementProps("ForgetPassOTP_Back_Button")}
 					onClick={goBack}
 					className=" w-[5%] text-left gap-1 transition-opacity hover:opacity-70 "
 					style={{ color: theme.colors.text }}
@@ -203,6 +206,7 @@ const ForgetPassOTP = () => {
 								// }}
 							>
 								<button
+									{...elementProps("ForgetPassOTP_Button_Button")}
 									type="button"
 									className="py-2.5 px-4 text-[2.5vw] sm:text-base"
 									style={{
@@ -216,6 +220,7 @@ const ForgetPassOTP = () => {
 									{selectedCountry.dialCode}
 								</button>
 								<input
+									{...elementProps("ForgetPassOTP_PhoneInput")}
 									type="text"
 									inputMode="numeric"
 									pattern="[0-9]*"
@@ -227,7 +232,7 @@ const ForgetPassOTP = () => {
 										setPhoneNumber(value);
 										setPhoneError("");
 									}}
-									maxLength={15}
+									maxLength={10}
 									// disabled={isPhoneVerified}
 									style={{
 										color: theme.colors.textPrimary,
@@ -264,6 +269,7 @@ const ForgetPassOTP = () => {
 								}}
 							>
 								<input
+									{...elementProps("ForgetPassOTP_EmailInput")}
 									type="email"
 									placeholder="Enter your email"
 									className="w-full px-4 py-3 outline-none"
@@ -283,6 +289,7 @@ const ForgetPassOTP = () => {
 					)}
 
 					<button
+						{...elementProps("ForgetPassOTP_SendOTPButton")}
 						onClick={() => {
 							type === "Mobile" ? handleSendPhoneOTP() : handleSendEmailOTP();
 						}}

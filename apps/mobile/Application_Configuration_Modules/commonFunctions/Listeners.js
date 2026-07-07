@@ -15,8 +15,8 @@ import {
 	profile_device_analysis,
 	session_data_syncwith_server,
 } from "../Analytics_Application_Config/usage_Analytics";
-import { saveConsole } from "@packages/shared";
 import {
+	saveConsole,
 	getAllDeviceList,
 	getGeyserTemp,
 	setGeysertemp,
@@ -38,25 +38,25 @@ import {
 	getUserDetails,
 	getFactoryDefault,
 	getSerialNumbers,
-} from "@packages/shared";
-import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
-import {
 	queryAlaram,
 	time_sync_request,
 	offline_msg_info_json,
 	set_current_device_status,
+	APP_CONFIG,
+	storage,
+	apiService,
+	store,
+	DialogService,
 } from "@packages/shared";
+import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import { groupBy, mergeMap, throttle } from "@react-native-community/rxjs/operators";
 import { interval, Subject } from "@react-native-community/rxjs";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import { Geyser_data_availability } from "../Analytics_Application_Config/Analytics_Helper";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 import { PRODUCT_TYPE } from "../../constants";
-import { APP_CONFIG, storage } from "@packages/shared";
 import { singleAlert } from "../screenComponents/All_toast";
-import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import No_Load_Component from "../Component_Layer/dialogTypes/No_Load_Component";
-import { apiService, store } from "@packages/shared";
 import { USERID } from "@repo/auth";
 
 var infoLog = "[infonotify] ";
@@ -134,7 +134,7 @@ export const Device_power_on = async (data) => {
 
 	if (data.time_resync_req) {
 		var { frame } = await time_sync_request(0, data, 0);
-		sendMessage(frame, data.serial_no, data?.interFace, "", "", 17);
+		sendMessage(frame, data.serial_no, data?.interFace, undefined, undefined, 17, "", "");
 	}
 };
 

@@ -16,20 +16,26 @@ import SettingsItem from "./settingsComponents/SettingsItem";
 import CustomModal from "./settingsComponents/CustomModal";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import { PRODUCT_TYPE } from "../../constants";
-import { setEntered_SSID, setRouter_status } from "@packages/shared";
-import HeaderComponent from "../../components/header_component";
-import { FONT_FAMILY_REGULAR, height, SECONDARY } from "../../config/theme";
+import {
+	setEntered_SSID,
+	setRouter_status,
+	elementProps,
+	saveConsole,
+	setTransaction_info,
+	setFactoryParams,
+	DialogService,
+} from "@packages/shared";
+
+import { FONT_FAMILY_BOLD, height, SECONDARY } from "../../config/theme";
 import { paringLocation_enable } from "../../Application_Configuration_Modules/Pairing_Communication_Module/helper/permission";
 import { router_connection_details_new } from "../../Application_Configuration_Modules/Pairing_Communication_Module/Worker_module/Wifi_manager";
 import ConnectionHandler from "../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
-import { saveConsole } from "../../Application_Configuration_Modules/applicationLog/console";
 import { BLE } from "../../Application_Configuration_Modules/Pairing_Communication_Module/config/pairingConfig";
 import {
 	CONSOLE_MODE,
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import DialogService from "../../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import Entypo from "react-native-vector-icons/Entypo";
 import LottieView from "lottie-react-native";
 import {
@@ -37,20 +43,33 @@ import {
 	sendFactoryResetData,
 } from "../../Application_Configuration_Modules/Utility_Layer/Settings_Helper";
 import EventEmitter from "react-native-eventemitter";
-import { useResponsive } from "../../config/responsiveConvert";
+import { useResponsive, wpFromPx } from "../../config/responsiveConvert";
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
 import { remove_device_func_panel } from "../../Application_Configuration_Modules/Utility_Layer/home_helper";
 import { hasEmoji } from "../../Application_Configuration_Modules/Utility_Layer/helperFunction";
+import HeaderComponent from "../../components/header_component";
+import { MARGIN, useTheme } from "@packages/shared/theme";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
+import ProvideInternetPopUp from "../../components/ProvideInternetPopUp";
 
 // ─── Settings list per product type ────────────────────────────────────────────
 // PRODUCT_TYPE "5" → Innomate: high/low voltage, time zone, energy monitor, remove/reset
 // PRODUCT_TYPE "6" → Szephyr : all of the above + temperature ON/OFF + energy saving + LED quiet mode
 
 const BASE_SETTINGS = [
-	{ id: "1", title: "High Voltage Cutoff", type: "arrowIcon" },
-	{ id: "2", title: "Low Voltage Cutoff", type: "arrowIcon" },
-	{ id: "3", title: "Time Zone Configuration", type: "arrowIcon" },
-	{ id: "4", title: "Energy Monitor", type: "arrowIcon" },
+	{ id: "4", title: "Time Zone Configuration", type: "arrowIcon" },
+	// { id: "4", title: "Real-time Monitor", type: "arrowIcon" },
+	// { id: "5", title: "Remove Device", type: "None" },
+	// { id: "6", title: "Reset Device", type: "None" },
+];
+const THERMO_SETTINGS = [
+	{ id: "4", title: "Time Zone Configuration", type: "arrowIcon" },
+	// { id: "4", title: "Real-time Monitor", type: "arrowIcon" },
+	// { id: "5", title: "Remove Device", type: "None" },
+	// { id: "6", title: "Reset Device", type: "None" },
+];
+
+const REMOVE_RESET_SETTINGS = [
 	{ id: "5", title: "Remove Device", type: "None" },
 	{ id: "6", title: "Reset Device", type: "None" },
 ];
@@ -61,12 +80,36 @@ const SZEPHYR_EXTRA_SETTINGS = [
 	{ id: "9", title: "LED Quiet Mode", type: "toggleIcon" },
 ];
 
-const getSettingsList = (product_id) => {
+const THREE_PHASE_SETTINGS = [
+	{ id: "10", title: "Time Zone Configuration", type: "arrowIcon" },
+	// { id: "11", title: "Real-time Monitor", type: "arrowIcon" },
+];
+
+const getSettingsList = (product_id, hasEnergySwitch) => {
+	const voltageSettings = hasEnergySwitch
+		? [
+				{ id: "1", title: "High Voltage Cutoff", type: "arrowIcon" },
+				{ id: "2", title: "Low Voltage Cutoff", type: "arrowIcon" },
+				{ id: "3", title: "Real-time Monitor", type: "arrowIcon" },
+		  ]
+		: [];
+
+	const energyMonitoringSettings = hasEnergySwitch
+		? [{ id: "3", title: "Real-time Monitor", type: "arrowIcon" }]
+		: [];
 	if (product_id == 6) {
-		return [...BASE_SETTINGS, ...SZEPHYR_EXTRA_SETTINGS];
+		return [
+			...voltageSettings,
+			...BASE_SETTINGS,
+			...SZEPHYR_EXTRA_SETTINGS,
+			...REMOVE_RESET_SETTINGS,
+		];
+	} else if (product_id == 8) {
+		return [...energyMonitoringSettings, ...THREE_PHASE_SETTINGS, ...REMOVE_RESET_SETTINGS];
+	} else if (product_id == 9) {
+		return [...voltageSettings, ...THERMO_SETTINGS, ...REMOVE_RESET_SETTINGS];
 	}
-	// Default / product type "5"
-	return BASE_SETTINGS;
+	return [...voltageSettings, ...BASE_SETTINGS, ...REMOVE_RESET_SETTINGS];
 };
 
 const routerList = [
@@ -82,10 +125,24 @@ const SettingsIndex = (props) => {
 	const { loginState, removeDevice } = React.useContext(AuthContext);
 	const { associative_devices } = loginState;
 	const user_id = useSelector((state) => state.user_state.user_id);
+	const { theme } = useTheme();
 
 	const Access = props?.route?.params?.Access;
 	const serial_no = props?.route?.params?.serial_no;
 	const product_id = props?.route?.params?.product_id || null;
+	const panelInfo = useSelector(
+		(s) => s.deviceDetails_state?.panel_info[props?.route?.params?.serial_no],
+	);
+	// const product_id = 6;
+
+	const hasEnergySwitch =
+		Array.isArray(panelInfo?.switches) &&
+		panelInfo.switches.some((sw) => {
+			const id = sw?.enrg_id;
+			return (
+				id != null && id != undefined && id != 0 && id != "0" && id != "" && id != "undefined"
+			);
+		});
 
 	const [selectedSwitchboard, setSelectedSwitchboard] = useState("");
 	const [toggle, setToggle] = useState(false);
@@ -111,7 +168,7 @@ const SettingsIndex = (props) => {
 	const [loading, setLoading] = useState(false);
 
 	// Build the settings list once (product type won't change at runtime)
-	const settingsList = getSettingsList(product_id);
+	const settingsList = getSettingsList(product_id, hasEnergySwitch);
 
 	useEffect(() => {
 		if (Array.isArray(associative_devices) && associative_devices.length > 0) {
@@ -201,28 +258,27 @@ const SettingsIndex = (props) => {
 									const hasEmojiInSSID =
 										hasEmoji(state.details?.bssid) || hasEmoji(state.details?.ssid);
 									if (!hasEmojiInSSID) {
+										console.log("hasEmojiInSSIDDDDD");
 										DialogService.show({
-											model: 1,
+											model: 7,
+											ispopup: false,
+											notClosePopup: true,
 											title: Globalstrings.toProvideInternet,
-											desc: Platform.OS === "ios" ? "" : "",
-											input1Plac: routerDetails[0].ssid,
-											input1Func: (ssid) => router_ssid_edit(ssid),
-											input1Value: routerDetails[0].ssid,
-											input2Plac: "Enter Password",
-											input2Func: (password) => router_password_edit(password),
-											input2Value: routerDetails[0].Password,
-											image: renderImage(),
-											extraTag: true,
-											but1Text: "Cancel",
-											but2Text: "Enter",
-											checkBoxText: "Show Password",
-											icon: renderIcon(),
-											iconText:
-												PRODUCT_TYPE == 5
-													? Globalstrings.wifiCantConnectDescP5
-													: Globalstrings.wifiCantConnectDesc,
-											but1Func: () => {},
-											but2Func: onEntering,
+											data: {
+												desc: routerDetails[0].ssid,
+												input2Plac: "Enter Password",
+												input2Value: routerDetails[0].password,
+												Image: Platform.OS === "ios" ? renderImage() : null,
+
+												but2Text: "Submit",
+												// checkBoxText: "Show Password",
+												icon: renderIcon(),
+												iconText: Globalstrings.wifiCantConnectDescP5,
+
+												but1Func: () => {},
+												but2Func: onEntering,
+											},
+											component: ProvideInternetPopUp,
 										});
 										setEntered_SSID(state.details.ssid);
 										SetRouterDetails(routerTemp);
@@ -268,13 +324,9 @@ const SettingsIndex = (props) => {
 	}, []);
 
 	const backAction = useCallback(async () => {
-		if (DialogService.isDialogVisible()) {
-			DialogService.hide();
-			return true;
-		} else {
-			navigation.goBack();
-			return true;
-		}
+		DialogService.hide();
+		navigation.goBack();
+		return true;
 	}, []);
 
 	const handleItemPress = (item) => {
@@ -392,7 +444,7 @@ const SettingsIndex = (props) => {
 				});
 				break;
 
-			case "Energy Monitor":
+			case "Real-time Monitor":
 				navigation.navigate("SettingConfiguration", {
 					voltageType: "Energy Monitor",
 					serial_no: selectedSwitchboard?.serial_no,
@@ -499,6 +551,8 @@ const SettingsIndex = (props) => {
 
 	const hideResetDialog = () => {
 		setShowResetAlert(false);
+		setTransaction_info({});
+		setFactoryParams({});
 	};
 
 	const handleRemoveItem = () => {
@@ -552,9 +606,9 @@ const SettingsIndex = (props) => {
 		},
 		dropdownLabel: {
 			fontSize: rfFromPx(isTablet ? 22 : 16),
-			color: "#797979",
+			color: theme.colors.textSecondary,
 			marginBottom: hpFromPx(isTablet ? 20 : 12),
-			fontFamily: FONT_FAMILY_REGULAR,
+			fontFamily: FONT_FAMILY_BOLD,
 		},
 		content: {
 			paddingBottom: 30,
@@ -562,15 +616,29 @@ const SettingsIndex = (props) => {
 	});
 
 	return (
-		<SafeAreaView style={[styles.container, { backgroundColor: app_theme.background }]}>
-			<HeaderComponent navigation={navigation} showMenu={true} title={"Device Settings"} />
+		<SafeAreaView
+			{...elementProps("settingsIndex_Container")}
+			style={[styles.container, { backgroundColor: theme.colors.background }]}
+		>
+			<HeaderComponent
+				onPressTrigger={() => {}}
+				navigation={navigation}
+				showMenu={false}
+				toggleMenu={() => {}}
+				title="Device Settings"
+				menuItems={[]}
+				showBack={true}
+			/>
+
+			{/* <HeaderComponent navigation={navigation} showMenu={true} title={"Device Settings"} /> */}
 			<View
 				style={{
 					flex: 1,
 					position: "relative",
 					zIndex: 10,
-					width: "90%",
+					width: "100%",
 					alignSelf: "center",
+					paddingHorizontal: isTablet ? TAB_SCREEN_PADDING : wpFromPx(MOBILE_SCREEN_PADDING),
 				}}
 			>
 				<ScrollView
@@ -583,11 +651,11 @@ const SettingsIndex = (props) => {
 						style={[
 							styles.dropdownLabel,
 							{
-								marginTop: hpFromPx(15),
+								marginTop: hpFromPx(MARGIN),
 							},
 						]}
 					>
-						Switch Board Settings
+						All Settings
 					</Text>
 					{settingsList.map((item, index) => (
 						<SettingsItem
@@ -682,7 +750,7 @@ const SettingsIndex = (props) => {
 								width: Platform.OS == "android" ? 500 : 100,
 								height: Platform.OS == "android" ? height : 150,
 							}}
-							source={require("../../Application_Configuration_Modules/commonAssets/lottie/sync1.json")}
+							source={require("lottieAssets/sync1.json")}
 							autoPlay
 							resizeMode="contain"
 						/>

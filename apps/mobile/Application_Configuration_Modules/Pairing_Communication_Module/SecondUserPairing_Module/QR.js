@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { SafeAreaView, View, Text } from "react-native";
 import QRCode from "react-native-qrcode-svg";
-import { PRIMARY, SECONDARY, width } from "../../../config/theme";
+import { PRIMARY, SECONDARY, width, FONT_FAMILY_SEMIBOLD } from "../../../config/theme";
 import { AuthContext } from "../../../Store/context";
 import CheckBox from "@react-native-community/checkbox";
-import { saveConsole } from "@packages/shared";
+import { saveConsole, elementProps } from "@packages/shared";
 import LocalStrings from "../../../config/localization";
 import Globalstrings from "../../Localisation/Localisation";
-import { elementProps } from "../../../helper/elementid";
+
 const infoLog = "[info] ";
 const errorLog = "[err ] ";
 const warnLog = "[warn ] ";
@@ -117,7 +117,7 @@ const QR = (props) => {
 					<Text
 						{...elementProps("ShareDevice_AssignAsAdmin")}
 						style={{
-							fontFamily: "ApercuPro-Medium",
+							fontFamily: FONT_FAMILY_SEMIBOLD,
 							color: PRIMARY,
 							fontWeight: "bold",
 							marginLeft: "2%",
@@ -129,7 +129,7 @@ const QR = (props) => {
 				<Text
 					{...elementProps("ShareDevice_QRPrivateMessage")}
 					style={{
-						fontFamily: "ApercuPro-Medium",
+						fontFamily: FONT_FAMILY_SEMIBOLD,
 						color: "rgba(255,255,255,0.75)",
 						textAlign: "center",
 						paddingBottom: "8%",

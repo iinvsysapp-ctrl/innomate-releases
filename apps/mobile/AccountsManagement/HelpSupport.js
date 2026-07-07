@@ -4,17 +4,20 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Linking } from "r
 import Ionicons from "react-native-vector-icons/Ionicons";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 import { useSelector } from "react-redux";
-import { useTheme } from "@innomate/theme";
+import { MARGIN, useTheme } from "@innomate/theme";
 
 import { useResponsive } from "../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, TEXT_FONT_SIZE } from "../config/theme";
-import qs from "qs";
 
 import UpArrowSvg from "./HelpSupportSvg/UpArrowSvg";
 import DownArrowSvg from "./HelpSupportSvg/DownArrowSvg";
 import BackIcon_Component from "./Components/back_icon";
 import RightArrowSVG from "./HelpSupportSvg/RightArrowSvg";
-import { elementProps } from "../helper/elementid";
+import { elementProps, APP_CONFIG } from "@packages/shared";
+import HeaderComponent from "../components/header_component";
+import { MOBILE_SCREEN_PADDING } from "../utils/Utils";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import ButtonComponent from "../components/btn_Component";
 
 const FAQ_DATA = [
 	{
@@ -52,14 +55,16 @@ const HelpSupport = ({ navigation }) => {
 		setExpandedIndex(index === expandedIndex ? null : index);
 	};
 
-	const userGuide = async () => {
-		navigation.navigate("userGuide");
+	const userGuide = () => {
+		try {
+			const manualUrl = `${(APP_CONFIG.MANUAL_URL || "").trim()}5_user_manual.pdf`;
+			Linking.openURL(manualUrl);
+		} catch (err) {
+			console.error("userGuide ", err);
+		}
 	};
 
-	const query = qs.stringify({
-		subject: "Queries",
-		body: "",
-	});
+	const query = `subject=${encodeURIComponent("Queries")}&body=${encodeURIComponent("")}`;
 
 	let SUPPORT_MAIL_ID = "mailto:support@iinvsys.com";
 	const querySubmit = async () => {
@@ -78,6 +83,7 @@ const HelpSupport = ({ navigation }) => {
 			width: "100%",
 			alignSelf: "center",
 			//   backgroundColor: "#fff",
+			marginTop: MARGIN,
 		},
 		header: {
 			fontSize: rfFromPx(TEXT_FONT_SIZE),
@@ -89,13 +95,14 @@ const HelpSupport = ({ navigation }) => {
 		},
 		section: {
 			alignSelf: "center",
-			width: "90%",
-			marginBottom: hpFromPx(24),
+			width: "100%",
+			marginBottom: hpFromPx(18),
+			paddingHorizontal: wpFromPx(MOBILE_SCREEN_PADDING),
 		},
 		subHeader: {
 			fontSize: rfFromPx(isTablet ? 22 : 16),
 			fontFamily: FONT_FAMILY_BOLD,
-			marginBottom: hpFromPx(isTablet ? 30 : 15),
+			marginBottom: hpFromPx(isTablet ? 34 : 16),
 			//   color: "#333",
 		},
 		accordionHeader: {
@@ -120,42 +127,38 @@ const HelpSupport = ({ navigation }) => {
 			fontFamily: FONT_FAMILY_REGULAR,
 			fontWeight: "400",
 		},
-		button: {
-			backgroundColor: "#d4b186",
-			borderRadius: 10,
-			padding: hpFromPx(15),
+		emailLinkRow: {
 			flexDirection: "row",
 			alignItems: "center",
-			justifyContent: "space-between",
-			marginBottom: hpFromPx(12),
-			width: wpFromPx(isTablet ? 460 : 380),
-			height: hpFromPx(isTablet ? 62 : 53),
-
-			alignSelf: "center",
+			gap: 8,
+			paddingVertical: 12,
+			paddingHorizontal: MOBILE_SCREEN_PADDING,
+			borderWidth: 1,
+			borderColor: theme.colors.primaryBrand,
+			borderRadius: BORDER_RADIUS.sm,
+			backgroundColor: "transparent",
 		},
-		buttonText: {
-			color: "#fff",
-			marginLeft: wpFromPx(8),
-			fontFamily: FONT_FAMILY_REGULAR,
-			fontSize: rfFromPx(isTablet ? 18 : 14),
+		emailLinkLabel: {
+			fontSize: 14,
+			color: theme.colors.textSecondary,
 			flex: 1,
 		},
-		rightText: {
-			color: "#fff",
-			fontFamily: FONT_FAMILY_REGULAR,
-			fontSize: rfFromPx(isTablet ? 18 : 14),
+		emailLinkAddress: {
+			fontSize: 13,
+			color: theme.colors.primaryBrand,
+			textDecorationLine: "underline",
 		},
 		card: {
 			borderWidth: 1,
 
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.sm,
 			padding: hpFromPx(15),
-			width: wpFromPx(isTablet ? 460 : 380),
+			width: "100%",
 			alignSelf: "center",
 			flexDirection: "row",
 			alignItems: "center",
 			justifyContent: "space-between",
-			marginBottom: hpFromPx(12),
+			// marginBottom: hpFromPx(8),
 		},
 		cardText: {
 			color: "#6c4f2f",
@@ -174,24 +177,10 @@ const HelpSupport = ({ navigation }) => {
 			color: "#797979",
 			textAlign: "center",
 			marginBottom: hpFromPx(isTablet ? 44 : 21),
-			width: "90%",
+			width: "100%",
 			alignSelf: "center",
 			fontFamily: FONT_FAMILY_REGULAR,
-		},
-		infoButton: {
-			backgroundColor: "#d4b186",
-			borderRadius: 10,
-			alignItems: "center",
-			marginBottom: hpFromPx(25),
-			width: wpFromPx(isTablet ? 460 : 380),
-			height: hpFromPx(isTablet ? 62 : 53),
-			alignSelf: "center",
-			justifyContent: "center",
-		},
-		infoButtonText: {
-			color: "#fff",
-			fontFamily: FONT_FAMILY_REGULAR,
-			fontSize: rfFromPx(isTablet ? 22 : 16),
+			paddingHorizontal: MOBILE_SCREEN_PADDING,
 		},
 	});
 
@@ -203,13 +192,10 @@ const HelpSupport = ({ navigation }) => {
 				backgroundColor: theme.colors.background,
 			}}
 		>
-			<BackIcon_Component
-				{...elementProps("HelpSupport_BackButton")}
+			<HeaderComponent
+				navigation={navigation}
 				title={"Help & Support"}
-				onPressFunc={() => {
-					navigation.pop();
-				}}
-				theme={theme}
+				onBackPress={() => navigation.pop()}
 			/>
 			<ScrollView
 				{...elementProps("HelpSupport_ScrollView")}
@@ -269,7 +255,11 @@ const HelpSupport = ({ navigation }) => {
 							)}
 						</View>
 					))}
-					<TouchableOpacity style={styles.accordionHeader} onPress={() => userGuide()}>
+					<TouchableOpacity
+						{...elementProps("HelpSupport_Button")}
+						style={styles.accordionHeader}
+						onPress={() => userGuide()}
+					>
 						<Text
 							style={[
 								styles.accordionTitle,
@@ -298,16 +288,17 @@ const HelpSupport = ({ navigation }) => {
 					</Text>
 
 					<TouchableOpacity
-						{...elementProps("HelpSupport_EmailButton")}
-						style={[styles.button, { backgroundColor: theme.colors.primaryBrand }]}
+						{...elementProps("HelpSupport_EmailLink")}
+						style={styles.emailLinkRow}
 						onPress={querySubmit}
+						activeOpacity={0.6}
 					>
-						<Ionicons name="mail-outline" size={20} color="#fff" />
+						<Ionicons name="mail-outline" size={20} color={theme.colors.primaryBrand} />
 
-						<Text {...elementProps("HelpSupport_EmailText")} style={[styles.buttonText]}>
+						<Text {...elementProps("HelpSupport_EmailText")} style={styles.emailLinkLabel}>
 							Email us
 						</Text>
-						<Text {...elementProps("HelpSupport_EmailAddress")} style={[styles.rightText]}>
+						<Text {...elementProps("HelpSupport_EmailAddress")} style={styles.emailLinkAddress}>
 							support@iinvsys.com
 						</Text>
 					</TouchableOpacity>
@@ -350,52 +341,58 @@ const HelpSupport = ({ navigation }) => {
 						<RightArrowSVG {...elementProps("HelpSupport_WarrantyArrow")} />
 					</TouchableOpacity>
 				</View>
-			</ScrollView>
-
-			<View
-				{...elementProps("HelpSupport_FixedFooter")}
-				style={{
-					paddingVertical: hpFromPx(isTablet ? 24 : 16),
-					alignItems: "center",
-					backgroundColor: theme.colors.background,
-				}}
-			>
-				<Text
-					{...elementProps("HelpSupport_InfoParagraph")}
-					style={[
-						styles.para,
-						{
-							color: theme.colors.textSecondary,
-							marginBottom: hpFromPx(isTablet ? 18 : 12),
-						},
-					]}
-				>
-					We are constantly improving our application and we value your precious feedbacks. If you
-					are facing any issue while using our application, please write to us.
-				</Text>
-
-				<TouchableOpacity
-					{...elementProps("HelpSupport_MoreInfoButton")}
-					style={[styles.infoButton, { backgroundColor: theme.colors.primaryBrand }]}
-					onPress={() => {
-						navigation.navigate("reportScreen");
-						//  Linking.openURL("https://iinvsys.com/support");
+				<View
+					{...elementProps("HelpSupport_FixedFooter")}
+					style={{
+						paddingVertical: hpFromPx(isTablet ? 24 : 10),
+						alignItems: "center",
+						backgroundColor: theme.colors.background,
 					}}
 				>
 					<Text
-						{...elementProps("HelpSupport_MoreInfoText")}
+						{...elementProps("HelpSupport_InfoParagraph")}
 						style={[
-							styles.infoButtonText,
+							styles.para,
 							{
-								color: "#FFFFFF",
-								fontFamily: FONT_FAMILY_REGULAR,
+								color: theme.colors.textSecondary,
+								marginBottom: hpFromPx(isTablet ? 26 : 22),
 							},
 						]}
 					>
-						Help with more info
+						We are constantly improving our application and we value your precious feedbacks. If you
+						are facing any issue while using our application, please write to us.
 					</Text>
-				</TouchableOpacity>
-			</View>
+
+					{/* <TouchableOpacity
+						{...elementProps("HelpSupport_MoreInfoButton")}
+						style={[styles.infoButton, { backgroundColor: theme.colors.primaryBrand }]}
+						onPress={() => {
+							navigation.navigate("reportScreen");
+							//  Linking.openURL("https://iinvsys.com/support");
+						}}
+					>
+						<Text
+							{...elementProps("HelpSupport_MoreInfoText")}
+							style={[
+								styles.infoButtonText,
+								{
+									color: "#FFFFFF",
+									fontFamily: FONT_FAMILY_REGULAR,
+								},
+							]}
+						>
+							Help with more info
+						</Text>
+					</TouchableOpacity> */}
+					<ButtonComponent
+						{...elementProps("HelpSupport_MoreInfoButton")}
+						buttonName={"Raise a query"}
+						onPress={() => {
+							navigation.navigate("reportScreen");
+						}}
+					/>
+				</View>
+			</ScrollView>
 		</View>
 	);
 };

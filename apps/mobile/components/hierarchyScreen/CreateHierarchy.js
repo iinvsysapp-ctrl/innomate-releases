@@ -29,6 +29,7 @@ import {
 	toastShow,
 	useHierarchy,
 	VALID_NAME_REGEX,
+	elementProps,
 } from "@packages/shared";
 import NodeRow from "./NodeRow";
 import TransparentButton from "../../utils/TransparentBtn";
@@ -170,8 +171,8 @@ const CreateHierarchy = ({
 			setTimeout(() => {
 				if (!activeCardRef.current || !scrollRef.current) return;
 				activeCardRef.current.measureInWindow((_x, cardY, _w, cardH) => {
-					const visibleBottom = SCREEN_HEIGHT - kbH - 12;
-					const cardBottom = cardY + cardH + 12;
+					const visibleBottom = SCREEN_HEIGHT - kbH - 24;
+					const cardBottom = cardY + cardH + 24;
 					if (cardBottom > visibleBottom) {
 						const extra = cardBottom - visibleBottom;
 						scrollRef.current.scrollTo({
@@ -394,7 +395,10 @@ const CreateHierarchy = ({
 			value={{ scrollToY, currentScrollY, scrollCardIntoView, activeCardRef }}
 		>
 			{/* No KeyboardAvoidingView — footer hides on keyboard open instead */}
-			<View style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
+			<View
+				{...elementProps("CreateHierarchy_Container")}
+				style={[styles.container, { backgroundColor: theme.colors.card1 }]}
+			>
 				{/* HEADER */}
 				<View style={styles.header}>
 					<View style={[styles.headerInner, { borderBottomColor: theme.colors.divider1 }]}>
@@ -478,6 +482,7 @@ const CreateHierarchy = ({
 						]}
 					>
 						<TouchableOpacity
+							{...elementProps("CreateHierarchy_Save_Button")}
 							onPress={handleSave}
 							disabled={saving || !hasNodes}
 							style={[
@@ -496,6 +501,7 @@ const CreateHierarchy = ({
 						</TouchableOpacity>
 						{onCancel && (
 							<TouchableOpacity
+								{...elementProps("CreateHierarchy_Cancel_Button")}
 								onPress={onCancel}
 								disabled={saving}
 								style={[styles.cancelBtn, { borderColor: theme.colors.textSecondary }]}

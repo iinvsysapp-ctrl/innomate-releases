@@ -1,9 +1,8 @@
+import { FONT_FAMILY_REGULAR } from "../config/theme";
 import PropTypes from 'prop-types';
 import React, { useEffect } from 'react';
 import { Animated, Dimensions, StyleSheet, Text, TouchableOpacity } from 'react-native';
-import { elementProps } from '../helper/elementid';
-
-
+import { elementProps } from "@packages/shared";
 const shadow = {
   shadowColor: "#000",
   shadowOffset: {
@@ -105,7 +104,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5
   },
   textStyles: {
-    fontFamily: 'ApercuPro-Regular',
+    fontFamily: FONT_FAMILY_REGULAR,
     fontSize: 18,
     textAlign: 'center',
     fontWeight: '600',

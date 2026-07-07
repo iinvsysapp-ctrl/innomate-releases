@@ -3,23 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "@innomate/theme";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
-import {
-	ApartmentIconSVG,
-	BASEURL,
-	removeSpecificAccess,
-	toastError,
-	toastSuccess,
-	getDeviceCount,
-	getVisualType,
-	normalizeGroups,
-	getAllChanges,
-	getSharedUsers,
-	DeviceIcon,
-	shareLocation,
-	APP_CONFIG,
-} from "@packages/shared";
+import { ApartmentIconSVG, BASEURL, removeSpecificAccess, toastError, toastSuccess, getDeviceCount, getVisualType, normalizeGroups, getAllChanges, getSharedUsers, DeviceIcon, shareLocation, APP_CONFIG, elementProps, HomeIconSVG } from "@packages/shared";
 import ScreenHeader from "../../components/common/ScreenHeader";
-import { HomeIconSVG } from "@packages/shared";
 import ConformationModal from "../../components/common/ConformationModel";
 import { FONT } from "../../config/fontConfig";
 
@@ -182,23 +167,25 @@ const buildGroupsFromSharedByMe = (raw = {}) => {
 			device_ids: Array.isArray(bucket?.ids) ? bucket.ids : [],
 			device_count: Array.isArray(bucket?.names) ? bucket.names.length : 0,
 			bread_crumb: path,
+			is_device_only_share: true,
 		});
 	});
 
 	return Array.from(groupsMap.values());
 };
 
-function AccessPill({ item, onChangeRole, brand }) {
+function AccessPill({ item, onChangeRole, brand, theme }) {
 	return (
 		<motion.div
 			layout
 			className="rounded-full p-0.5 flex"
-			style={{ backgroundColor: "#f0ede8" }}
+			style={{ backgroundColor: theme.colors.card2 }}
 		>
 			{ACCESS_OPTIONS.map((opt) => {
 				const active = String(item.pending_role) === opt.value;
 				return (
 					<button
+						{...elementProps("ShareControlEdit_Button1")}
 						key={opt.value}
 						onClick={() => onChangeRole(item.location_id, opt.value)}
 						className="relative text-[11px] font-semibold px-3 py-2.5 rounded-full flex-1 transition-colors"
@@ -257,7 +244,8 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 					: "0 2px 16px rgba(32,20,8,0.07)",
 			}}
 		>
-			<div className="relative flex w-full overflow-hidden py-3 ">
+			<div
+          {...elementProps("ShareControlEdit_Container")} className="relative flex w-full overflow-hidden py-3 ">
 				<div
 					style={{ width: "30%" }}
 					className="h-full w-full rounded-full md:rounded-2xl   overflow-hidden relative"
@@ -275,7 +263,7 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 						<div
 							className="absolute inset-0 flex items-center justify-center  w-full h-full"
 							style={{
-								background: `radial-gradient(circle at 12% 12%, ${brand}25, transparent 55%), linear-gradient(145deg, #fdfaf7 0%, #f4efe9 100%)`,
+								backgroundColor: theme.colors.card2 || "#fff",
 							}}
 						>
 							<Placeholder />
@@ -287,6 +275,7 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 					<div className="flex  items-start justify-between ">
 						<div className=""></div>
 						<button
+							{...elementProps("ShareControlEdit_Button2")}
 							onClick={() => onDelete(item, type)}
 							className=" w-7 h-7 rounded-full flex items-center justify-center  hover:bg-red-500/70"
 							style={{ color: "red" }}
@@ -299,7 +288,11 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 							<div className="min-w-0">
 								<p
 									className="text-sm font-semibold truncate text-stone-800"
-									style={{ fontFamily: "'Georgia', serif", fontSize: FONT.SMALL }}
+									style={{
+										fontFamily: "'Georgia', serif",
+										fontSize: FONT.SMALL,
+										color: theme.colors.textPrimary,
+									}}
 								>
 									{item.name}
 								</p>
@@ -346,8 +339,15 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 					<p className="text-[10px] font-semibold text-stone-400 uppercase tracking-wide mb-1.5">
 						Access Control
 					</p>
-					<AccessPill item={item} onChangeRole={onChangeRole} brand={brand} />
+					<AccessPill item={item} onChangeRole={onChangeRole} brand={brand} theme={theme} />
 				</div>
+
+				{visible.length > 0 && (
+					<div className="text-[10px] font-semibold text-stone-400 uppercase tracking-wide ">
+						Devices
+					</div>
+				)}
+
 				{/* Device list */}
 				{visible.length > 0 ? (
 					<div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
@@ -358,7 +358,7 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 						))}
 						{extra > 0 && (
 							<p className="text-[10px] font-semibold col-span-2 mt-0.5" style={{ color: brand }}>
-								+{extra} more switches
+								+{extra} more devices
 							</p>
 						)}
 					</div>
@@ -366,8 +366,10 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 					<p className="text-[10px] text-stone-500">No devices to display</p>
 				)}
 				{/* View All */}
-				{devices.length > 0 && (
+
+				{devices.length > 10 && (
 					<button
+						{...elementProps("ShareControlEdit_Button3")}
 						className="flex items-center gap-1 text-[11px] font-semibold mt-auto pt-1"
 						style={{ color: brand }}
 						onClick={(e) => e.stopPropagation()}
@@ -455,11 +457,7 @@ function ShareControlEdit() {
 	const conformationResponse = async () => {
 		setConformation(false);
 		try {
-			const result = await removeSpecificAccess(
-				selectedData?.location_id,
-				userId,
-				// selectedData.type,
-			);
+			const result = await removeSpecificAccess(selectedData?.location_id, userId);
 			if (result === "success" || result?.status === "success" || result?.success === true) {
 				toastSuccess("Access removed successfully");
 				const locId = selectedData.location_id;
@@ -507,14 +505,14 @@ function ShareControlEdit() {
 
 	const buildSavePayload = useCallback(() => {
 		const locationIdsPayload = unsavedChanges
-			.filter((change) => String(change.type).toLowerCase() !== "device")
+			.filter((change) => !change.is_device_only_share)
 			.map((change) => ({
 				location_id: change.location_id,
 				role: change.pending_role,
 			}));
 
 		const deviceIdsPayload = unsavedChanges
-			.filter((change) => String(change.type).toLowerCase() === "device")
+			.filter((change) => change.is_device_only_share && (change.device_ids?.length ?? 0) > 0)
 			.map((change) => ({
 				location_id: change.location_id,
 				devices: (change.device_ids || []).filter(Boolean).map((deviceId) => ({
@@ -601,10 +599,7 @@ function ShareControlEdit() {
 	return (
 		<div
 			className="relative w-full h-full flex flex-col overflow-hidden"
-			style={{
-				background: `radial-gradient(circle at 8% 8%, ${brand}20, transparent 36%),
-                    radial-gradient(circle at 94% 6%, rgba(230,218,200,0.65), transparent 35%), #f8f5f1`,
-			}}
+			style={{ backgroundColor: theme.colors.background }}
 		>
 			<ScreenHeader
 				title="User Control"
@@ -709,7 +704,7 @@ function ShareControlEdit() {
 					transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
 					className="flex items-center gap-3 rounded-3xl px-4 py-3"
 					style={{
-						backgroundColor: "rgba(255,255,255,0.76)",
+						backgroundColor: theme.colors.card1 || "#fff",
 						backdropFilter: "blur(8px)",
 						boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
 					}}
@@ -728,7 +723,7 @@ function ShareControlEdit() {
 					<div style={{ fontSize: FONT.SMALL }} className="flex-1 min-w-0">
 						<p
 							className="text-sm font-semibold text-stone-800 truncate"
-							style={{ fontFamily: "'Georgia', serif" }}
+							style={{ color: theme.colors.textPrimary }}
 						>
 							{username ?? "Liam Walker"}
 						</p>

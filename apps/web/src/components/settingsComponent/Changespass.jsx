@@ -4,7 +4,13 @@ import { useDispatch, useSelector } from "react-redux";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import { apiService, setUserToken, storage, toastSuccess } from "@packages/shared";
+import {
+	apiService,
+	setUserToken,
+	storage,
+	toastSuccess,
+	elementProps,
+} from "@packages/shared";
 import { USERTOKEN } from "../../constant";
 
 const EyeIcon = () => (
@@ -75,26 +81,43 @@ const passwordRules = [
 
 function PasswordStrength({ password }) {
 	const passed = passwordRules.filter((r) => r.test(password)).length;
-	const colors = ["bg-red-400", "bg-orange-400", "bg-yellow-400", "bg-emerald-400"];
-	const labels = ["Weak", "Fair", "Good", "Strong"];
+	const securityText = [
+		"WEAK SECURITY",
+		"LOW SECURITY",
+		"MODERATE SECURITY",
+		"STRONG SECURITY",
+	];
+
+	const brandColors = [
+		{ bar: "#C9A35F33", label: "#C9A35F99" },
+		{ bar: "#C9A35F66", label: "#C9A35FBB" },
+		{ bar: "#C9A35FAA", label: "#C9A35F" },
+		{ bar: "#C9A35F", label: "#C9A35F" },
+	];
+	const labels = ["Weak", "Fair", "Moderate", "Strong"];
+
 	return (
-		<div className="mt-2 space-y-2">
+		<div {...elementProps("Changespass_Container")} className="mt-2 space-y-2">
 			<div className="flex gap-1">
 				{[0, 1, 2, 3].map((i) => (
 					<motion.div
 						key={i}
-						className={`h-1 flex-1 rounded-full transition-all duration-500 ${i < passed ? colors[passed - 1] : "bg-stone-200"}`}
+						className="h-1 flex-1 rounded-full transition-all duration-500"
+						style={{
+							backgroundColor: i < passed ? brandColors[passed - 1].bar : "#E7E5E4",
+						}}
 						initial={{ scaleX: 0 }}
 						animate={{ scaleX: 1 }}
 						transition={{ delay: i * 0.05 }}
 					/>
 				))}
 			</div>
-			{password && (
+			{password && passed > 0 && (
 				<p
-					className={`text-xs font-medium ${["text-red-400", "text-orange-400", "text-yellow-500", "text-emerald-500"][passed - 1] || "text-stone-400"}`}
+					className="text-[10px] font-semibold tracking-widest uppercase"
+					style={{ color: brandColors[passed - 1].label }}
 				>
-					{passed > 0 ? labels[passed - 1] : ""}
+					{`STRENGTH: ${securityText[passed - 1]}`}
 				</p>
 			)}
 		</div>
@@ -116,28 +139,30 @@ function PasswordField({
 		<div className="space-y-1.5">
 			<label
 				htmlFor={id}
-				style={{ color: theme.colors.textPrimary, fontSize: FONT.SECONDARY }}
-				className="block text-xs font-semibold tracking-widest uppercase "
+				style={{ color: theme.colors.text, fontSize: FONT.SECONDARY }}
+				className="block  font-semibold tracking-widest uppercase "
 			>
 				{label}
 			</label>
 			<div className="relative group">
 				<input
+					{...elementProps("Changespass_Input1")}
 					id={id}
 					type={show ? "text" : "password"}
 					value={value}
 					onChange={onChange}
 					placeholder={placeholder}
 					style={{ backgroundColor: theme.colors.card1 }}
-					className={`w-full  rounded-xl px-4 py-3.5 pr-12 text-md text-stone-800 placeholder-stone-400
+					className={`w-full  rounded-2xl px-4 py-3.5 pr-12 text-sm text-stone-800 placeholder-stone-400
             focus:outline-none  transition-all duration-200
             ${error ? "border-red-300 focus:ring-red-200" : "border-stone-200 outline-none "}`}
 				/>
 				<button
+					{...elementProps("Changespass_Toggle_Button")}
 					type="button"
 					onClick={onToggle}
 					style={{ color: theme.colors.textSecondary }}
-					className="absolute right-3.5 top-1/2 -translate-y-1/2   transition-colors"
+					className="absolute right-3.5 top-1/2 -translate-y-1/2   transition-colors cursor-pointer"
 				>
 					{show ? <EyeIcon /> : <EyeOffIcon />}
 				</button>
@@ -213,7 +238,7 @@ function ChangePasswordPage({ onForgot, onSubmit, theme }) {
 			animate={{ opacity: 1, x: 0 }}
 			exit={{ opacity: 0, x: -30 }}
 			transition={{ duration: 0.3, ease: "easeInOut" }}
-			className="space-y-4  max-w-lg"
+			className="space-y-4 w-full max-w-2xl  "
 		>
 			{/* <StepBar current={0} /> */}
 			<PasswordField
@@ -255,9 +280,10 @@ function ChangePasswordPage({ onForgot, onSubmit, theme }) {
 
 			<div className="flex items-end justify-end pt-1 ">
 				<button
+					{...elementProps("Changespass_Forgot_Button")}
 					onClick={onForgot}
 					style={{ color: theme.colors.primaryBrand }}
-					className="text-xs  font-medium underline underline-offset-2 transition-colors"
+					className="text-xs  font-medium underline underline-offset-2 transition-colors cursor-pointer"
 				>
 					Forgot password?
 				</button>
@@ -274,8 +300,8 @@ function ChangePasswordPage({ onForgot, onSubmit, theme }) {
 				style={{ backgroundColor: theme.colors.primaryBrand }}
 				disabled={loading}
 				className="w-full 
-          text-white font-semibold py-3.5 rounded-xl transition-all duration-200 
-		          flex items-center justify-center gap-2 text-sm tracking-wide disabled:opacity-60"
+          text-white font-semibold py-3.5 rounded-2xl transition-all duration-200 
+		          flex items-center justify-center gap-2 text-sm tracking-wide disabled:opacity-60 cursor-pointer"
 			>
 				{loading ? (
 					<motion.div
@@ -346,7 +372,7 @@ function SecurityPage({ onVerified, onBack, theme }) {
 			animate={{ opacity: 1, x: 0 }}
 			exit={{ opacity: 0, x: -30 }}
 			transition={{ duration: 0.3, ease: "easeInOut" }}
-			className="space-y-3  max-w-lg"
+			className="space-y-4 w-full max-w-2xl "
 		>
 			{questions.map((q, i) => (
 				<div
@@ -356,12 +382,13 @@ function SecurityPage({ onVerified, onBack, theme }) {
 				>
 					<p className="text-sm text-stone-700 font-medium ">{q.label}</p>
 					<input
+						{...elementProps("Changespass_YourAnswer_Input")}
 						type="text"
 						value={answers[q.key]}
 						onChange={handleAnswerChange(q.key)}
 						placeholder="Your answer"
 						style={{ backgroundColor: theme.colors.card1 }}
-						className={`w-full  rounded-xl px-4 py-3.5 text-sm placeholder-stone-400
+						className={`w-full  rounded-2xl px-4 py-3.5 text-sm placeholder-stone-400
               focus:outline-none transition-all duration-200
               ${errors[q.key] ? "border-red-300 focus:ring-red-200" : "border-stone-200 "}`}
 					/>
@@ -380,8 +407,8 @@ function SecurityPage({ onVerified, onBack, theme }) {
 				disabled={loading}
 				style={{ backgroundColor: theme.colors.primaryBrand }}
 				className="w-full 
-          text-white font-semibold py-3.5 rounded-xl transition-all duration-200 
-		          flex items-center justify-center gap-2 text-sm tracking-wide disabled:opacity-60"
+          text-white font-semibold py-3.5 rounded-2xl transition-all duration-200 
+		          flex items-center justify-center gap-2 text-sm tracking-wide disabled:opacity-60 cursor-pointer"
 			>
 				{loading ? (
 					<motion.div
@@ -400,8 +427,9 @@ function SecurityPage({ onVerified, onBack, theme }) {
 			)}
 
 			<button
+				{...elementProps("Changespass_Back_Button")}
 				onClick={onBack}
-				className="w-full flex items-center justify-center gap-1.5 text-sm text-stone-500 hover:text-stone-700 transition-colors"
+				className="w-full flex items-center justify-center gap-1.5 text-sm text-stone-500 hover:text-stone-700 transition-colors cursor-pointer"
 			>
 				<ArrowLeftIcon /> Back to Change Password
 			</button>
@@ -547,6 +575,7 @@ function ResetPage({ onDone, onBack, theme, onReset }) {
 			)}
 
 			<button
+				{...elementProps("Changespass_Back_Button")}
 				onClick={onBack}
 				className="w-full flex items-center justify-center gap-1.5 text-sm text-stone-500 hover:text-stone-700 transition-colors"
 			>
@@ -649,7 +678,7 @@ export default function Changepass() {
 			initial={{ opacity: 0, y: 24 }}
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ duration: 0.5, ease: "easeOut" }}
-			className="relative w-full "
+			className="relative w-full mt-4 "
 		>
 			{/* Card */}
 			<div className=" overflow-hidden">
@@ -663,6 +692,9 @@ export default function Changepass() {
 							>
 								{step === 0 ? "Change Password" : step === 1 ? "Verify Identity" : "Reset Password"}
 							</h2>
+							<p style={{ color: theme.colors.textSecondary }} className=" text-xs mt-0.5">
+								Update your account password to keep your account secure
+							</p>
 						</div>
 					</div>
 				</div>

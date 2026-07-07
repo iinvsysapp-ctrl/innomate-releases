@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTheme } from "@innomate/theme";
+import { elementProps } from "@packages/shared";
 
 const LinkButton = ({ children, onClick, className = "" }) => {
 	const { theme } = useTheme();
@@ -7,6 +8,7 @@ const LinkButton = ({ children, onClick, className = "" }) => {
 
 	return (
 		<button
+			{...elementProps("LinkButton_Button")}
 			type="button"
 			onClick={onClick}
 			onMouseEnter={() => setHover(true)}

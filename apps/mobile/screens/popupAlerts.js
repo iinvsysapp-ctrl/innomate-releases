@@ -1,13 +1,15 @@
 import React from "react";
 import { View, Text } from "react-native";
-import { PRIMARY, SECONDARY, descriptionColor, isDarkMode, textColor } from "../config/theme";
+import { PRIMARY, SECONDARY, descriptionColor, isDarkMode, textColor, FONT_FAMILY_SEMIBOLD, FONT_FAMILY_REGULAR } from "../config/theme";
 import LocalStrings from "../config/localization";
 import Dialog from "react-native-dialog";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
+import { elementProps } from "@packages/shared";
 
 const RemoveDevicePopup = (props) => {
   return (
-    <View>
+    <View
+          {...elementProps("popupAlerts_Container")}>
       <Dialog.Container
         contentStyle={{ backgroundColor: "#FFFFFF" }}
         visible={props.remove_device}
@@ -16,7 +18,7 @@ const RemoveDevicePopup = (props) => {
           style={{
             color: textColor,
             fontSize: 18,
-            fontFamily: "ApercuPro-Medium",
+            fontFamily: FONT_FAMILY_SEMIBOLD,
           }}
         >
           {Globalstrings.removeDevice}
@@ -26,7 +28,7 @@ const RemoveDevicePopup = (props) => {
             style={{
               fontSize: 16,
               color: descriptionColor,
-              fontFamily: "ApercuPro-Regular",
+              fontFamily: FONT_FAMILY_REGULAR,
             }}
           >
             {Globalstrings.doYouWantToRemoveThe}{" "}
@@ -36,14 +38,14 @@ const RemoveDevicePopup = (props) => {
         </Dialog.Description>
         <Dialog.Button
           style={{
-            fontFamily: "ApercuPro-Medium",
+            fontFamily: FONT_FAMILY_SEMIBOLD,
           }}
           label={Globalstrings.no}
           onPress={() => props.setRemoveDevice(false)}
         />
         <Dialog.Button
           style={{
-            fontFamily: "ApercuPro-Medium",
+            fontFamily: FONT_FAMILY_SEMIBOLD,
           }}
           label={Globalstrings.yes}
           onPress={() => props.remove_device_func()}
@@ -61,7 +63,7 @@ const LogoutPopup = (props) => {
           style={{
             color: textColor,
             fontSize: 18,
-            fontFamily: "ApercuPro-Medium",
+            fontFamily: FONT_FAMILY_SEMIBOLD,
           }}
         >
           {Globalstrings.logout}
@@ -71,7 +73,7 @@ const LogoutPopup = (props) => {
             style={{
               fontSize: 16,
               color: descriptionColor,
-              fontFamily: "ApercuPro-Regular",
+              fontFamily: FONT_FAMILY_REGULAR,
             }}
           >
             {Globalstrings.doYouWantToLogout}
@@ -80,7 +82,7 @@ const LogoutPopup = (props) => {
         <View style={{ flexDirection: "row", justifyContent: "space-around" }}>
           <Dialog.Button
             style={{
-              fontFamily: "ApercuPro-Medium",
+              fontFamily: FONT_FAMILY_SEMIBOLD,
               color: SECONDARY,
               borderColor: PRIMARY,
               borderWidth: 1,
@@ -90,7 +92,7 @@ const LogoutPopup = (props) => {
           />
           <Dialog.Button
             style={{
-              fontFamily: "ApercuPro-Medium",
+              fontFamily: FONT_FAMILY_SEMIBOLD,
             }}
             label={Globalstrings.logout}
             onPress={() => props.logout()}
@@ -114,7 +116,7 @@ const ExitPopup = (props) => {
           style={{
             color: textColor,
             fontSize: 18,
-            fontFamily: "ApercuPro-Medium",
+            fontFamily: FONT_FAMILY_SEMIBOLD,
           }}
         >
           {LocalStrings.exitSmaZer}
@@ -124,7 +126,7 @@ const ExitPopup = (props) => {
             style={{
               fontSize: 16,
               color: descriptionColor,
-              fontFamily: "ApercuPro-Regular",
+              fontFamily: FONT_FAMILY_REGULAR,
             }}
           >
             {LocalStrings.exitSmaZerDescription}
@@ -132,14 +134,14 @@ const ExitPopup = (props) => {
         </Dialog.Description>
         <Dialog.Button
           style={{
-            fontFamily: "ApercuPro-Medium",
+            fontFamily: FONT_FAMILY_SEMIBOLD,
           }}
           label={Globalstrings.cancel}
           onPress={() => props.setCloseApp(false)}
         />
         <Dialog.Button
           style={{
-            fontFamily: "ApercuPro-Medium",
+            fontFamily: FONT_FAMILY_SEMIBOLD,
           }}
           label={Globalstrings.exit}
           onPress={() => props.closeApplication()}

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Badge, ExternalLink, Plus, Search, X } from "lucide-react";
-import { getCountLabel, storage, toBadge } from "@packages/shared";
+import { getCountLabel, storage, toBadge, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import QRCodeModal from "@packages/ui/QRCodeModal";
 import { useSelector } from "react-redux";
@@ -53,6 +53,7 @@ export default function SelectedDevicesPanel({
 
 	return (
 		<div
+          {...elementProps("SelectedDevicesPanel_Container")}
 			style={{
 				borderWidth: 1,
 				borderColor: theme.colors.divider1,
@@ -69,7 +70,7 @@ export default function SelectedDevicesPanel({
 					>
 						Share Device Access
 					</h3>
-					<button className="md:hidden">
+					<button {...elementProps("SelectedDevicesPanel_Button1")} className="md:hidden">
 						<X size={15} onClick={onCancel} />
 					</button>
 				</div>
@@ -100,6 +101,7 @@ export default function SelectedDevicesPanel({
 						</span>
 						{selectedDevices.length > 0 && (
 							<button
+								{...elementProps("SelectedDevicesPanel_Button_Button")}
 								type="button"
 								onClick={() => setShowAllDevices(true)}
 								style={{ color: theme.colors.primaryBrand }}
@@ -158,6 +160,7 @@ export default function SelectedDevicesPanel({
 											</div>
 										</div>
 										<button
+											{...elementProps("SelectedDevicesPanel_Button_Button")}
 											type="button"
 											onClick={() => onRemove(device)}
 											style={{ color: theme.colors.textSecondary }}
@@ -181,15 +184,17 @@ export default function SelectedDevicesPanel({
 						Share with User
 					</span>
 					<div
-						style={{ backgroundColor: theme.colors.card2 }}
+						style={{ backgroundColor: theme.colors.card2, color: theme.colors.textPrimary }}
 						className="flex items-center gap-2 rounded-2xl  mt-2  px-3 py-2.5"
 					>
 						<Search size={13} className="text-stone-400 shrink-0" />
 						<input
+							{...elementProps("SelectedDevicesPanel_EnterUserName_Input")}
 							type="text"
 							value={users}
 							onChange={(e) => onUsersChange(e.target.value)}
 							placeholder="Enter user name"
+							style={{ color: theme.colors.textPrimary }}
 							className="flex-1 bg-transparent border-none outline-none ring-0 focus:border-none focus:outline-none font-semibold focus:ring-0 text-sm text-stone-700 placeholder:text-stone-400"
 						/>
 					</div>
@@ -354,6 +359,7 @@ export default function SelectedDevicesPanel({
 									</p>
 								</div>
 								<button
+									{...elementProps("SelectedDevicesPanel_Button_Button")}
 									type="button"
 									onClick={() => {
 										setShowAllDevices(false);
@@ -372,6 +378,7 @@ export default function SelectedDevicesPanel({
 								>
 									<Search size={20} className="text-stone-400" />
 									<input
+										{...elementProps("SelectedDevicesPanel_SearchDevices_Input")}
 										style={{ color: theme.colors.textPrimary }}
 										type="text"
 										value={searchText}
@@ -412,6 +419,7 @@ export default function SelectedDevicesPanel({
 											</div>
 										</div>
 										<button
+											{...elementProps("SelectedDevicesPanel_Button_Button")}
 											type="button"
 											onClick={() => onRemove(device)}
 											className="text-stone-400 hover:text-stone-700 p-1"
@@ -427,6 +435,7 @@ export default function SelectedDevicesPanel({
 							{/* <div className="h-px bg-stone-200 mx-5 shrink-0" />
 							<div className="px-4 py-3  shrink-0 grid grid-cols-2 gap-3">
 								<button
+									{...elementProps("SelectedDevicesPanel_Button_Button")}
 									type="button"
 									onClick={() => {
 										setShowAllDevices(false);
@@ -438,6 +447,7 @@ export default function SelectedDevicesPanel({
 									Back
 								</button>
 								<button
+									{...elementProps("SelectedDevicesPanel_Button_Button")}
 									type="button"
 									onClick={() => {
 										setShowAllDevices(false);

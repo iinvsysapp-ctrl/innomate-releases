@@ -1,7 +1,7 @@
 import { Text, TouchableOpacity, View } from "react-native";
-import { elementProps } from "../../helper/elementid";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
-import { ArrowIcon } from "@packages/shared";
+import { ArrowIcon, elementProps } from "@packages/shared";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const ActiveTodayCard = ({
 	energyConsumed,
@@ -15,10 +15,9 @@ const ActiveTodayCard = ({
 }) => (
 	<View
 		style={{
-			marginHorizontal: wpFromPx(16),
 			marginBottom: hpFromPx(10),
 			backgroundColor: theme.colors.secondary,
-			borderRadius: 28,
+			borderRadius: BORDER_RADIUS.md,
 			paddingHorizontal: wpFromPx(18),
 			paddingVertical: hpFromPx(14),
 			flexDirection: "row",

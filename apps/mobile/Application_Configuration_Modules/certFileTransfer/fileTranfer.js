@@ -2,20 +2,22 @@ import {
 	encryptFrameData,
 	sendMessage,
 } from "../Pairing_Communication_Module/messageSender/messageSender";
-import { saveConsole } from "@packages/shared";
-import { server_cert_file_encode } from "@packages/shared";
+import {
+	saveConsole,
+	server_cert_file_encode,
+	getAllDeviceList,
+	getConnection_SecurityStatus,
+	getSerialNoMacAdd,
+	getUserDetails,
+	APP_CONFIG,
+	store,
+} from "@packages/shared";
 import ConnectionHandler from "../Pairing_Communication_Module/Communication_Module/establish_Communication";
 import {
 	BLE,
 	WiFi_MTU_SIZE,
 } from "../Pairing_Communication_Module/config/communicationConfig";
 import { getDeviceMTU } from "../Pairing_Communication_Module/config/bleConfiguration";
-import {
-	getAllDeviceList,
-	getConnection_SecurityStatus,
-	getSerialNoMacAdd,
-	getUserDetails,
-} from "@packages/shared";
 import { BLESECURITY } from "../../constants";
 import { BLEWriteMessages } from "../Pairing_Communication_Module/messageSender/bleMessageSender";
 // import { sendThroughLocalSockets } from "../../communication/Socket/Socket";
@@ -23,10 +25,7 @@ import { retrieve_certFile, store_certFile } from "./certCacheStorage";
 import { fetchServerCert } from "../api/auth/http_api";
 import { binToByteArray } from "./binToByteArrayConversion";
 import { BLE_MTU_DEVIATION } from "../Pairing_Communication_Module/config/bleConfiguration";
-import { APP_CONFIG } from "@packages/shared";
 import { sendThroughLocalSockets } from "../Pairing_Communication_Module/Communication_Module/tcpSocket/Socket";
-import { store } from "@packages/shared";
-
 // cert type CAcert = 00, clientCert == 01, clientKey = 10.
 const certLog = "certLog";
 const segmentSize = 4096;
@@ -127,7 +126,7 @@ export const certUpdateRequest = async (device_Id, selectedDevice) => {
 		saveConsole("certUpdateRequest data before frame", data);
 		let { frame } = await server_cert_file_encode(data);
 		saveConsole(certLog + ":2 certUpdateRequest frame ==> ", { frame });
-		sendMessage(frame, device_Id)
+		sendMessage(frame, device_Id, undefined, undefined, undefined, 34, "", "")
 			.then((res) => {
 				saveConsole(certLog + ":3 certUpdateRequest msg_id 34 sent => ", data, frame);
 			})

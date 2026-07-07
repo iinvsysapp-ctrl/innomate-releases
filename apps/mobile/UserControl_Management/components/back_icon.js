@@ -3,7 +3,7 @@ import { rfFromPx, useResponsive } from "../../config/responsiveConvert";
 import { useSelector } from "react-redux";
 import BackIconSvg from "../../Analytics/SvgIcon/BackIcon";
 import { FONT_FAMILY_BOLD } from "../../Application_Configuration_Modules/common_constants";
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
 
 const BackIcon_Component = ({ navigation, title, onPress }) => {
 	const { theme } = useTheme();
@@ -27,8 +27,10 @@ const BackIcon_Component = ({ navigation, title, onPress }) => {
 	});
 
 	return (
-		<View style={styles.header}>
+		<View
+          {...elementProps("back_icon_Container")} style={styles.header}>
 			<TouchableOpacity
+				{...elementProps("BackIcon_Button")}
 				style={{
 					padding: wpFromPx(22),
 					flex: 1,

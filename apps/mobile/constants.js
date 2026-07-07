@@ -250,6 +250,8 @@ const DEFAULT_LIGHT_DIMMER = 100;
 const DEFAULT_FAN_CONTROL = 100;
 const LIGHT_DIMMER = "Light Dimmer";
 const FAN_CONTROL = "Fan Control";
+const THERMOSTAT = "Thermostat";
+export const THERMOSTAT_CONTROL_CONFIG = [0, 1, 2, 3, 100];
 const LIGHT_DIMMER_CONFIG = [];
 const FAN_CONTROL_CONFIG = [25, 50, 75, 100];
 const INSTANT_DIMMER_FLAG = true;
@@ -276,7 +278,7 @@ const SUB_URL = {
 	FIRMWARE_AVAILABLITY_LIST: "v3/devices/get-update-available-devices",
 	CREATE_SCENE: "users/scene",
 	USER_GUIDE_GET: "admin/download-manual?file_name=5_user_manual.pdf",
-	ANALYTICS_GET_THIS_MONTH: "get_last_month", // not in use
+	// ANALYTICS_GET_THIS_MONTH: "get_last_month", // not in use
 	// GET_DEV_TIMEZONE: "devices/get-dev-timezone",
 
 	GET_DEV_TIMEZONE: "devices/v2/get-timezone",
@@ -309,6 +311,7 @@ export {
 	LIGHT_DIMMER_CONFIG,
 	FAN_CONTROL_CONFIG,
 	INSTANT_DIMMER_FLAG,
+	THERMOSTAT,
 };
 
 // /**

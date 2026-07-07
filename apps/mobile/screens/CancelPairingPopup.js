@@ -1,11 +1,10 @@
 import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import Dialog from "react-native-dialog";
-import { PRIMARY, width, isDarkMode, textColor, descriptionColor } from "../config/theme";
+import { PRIMARY, width, isDarkMode, textColor, descriptionColor, FONT_FAMILY_REGULAR } from "../config/theme";
 import LocalizedStrings from "react-native-localization";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
-import { elementProps } from "../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 export function CancelPairingPopup(props) {
  return (
   <View  {...elementProps("CancelPairingPopup_Container")}>
@@ -15,7 +14,7 @@ export function CancelPairingPopup(props) {
       color: textColor,
       fontSize: 18,
       fontWeight: "bold",
-      fontFamily: "OpenSans-Regular",
+      fontFamily: FONT_FAMILY_REGULAR,
      }}
     >
      {Globalstrings.ExitPairing}
@@ -25,7 +24,7 @@ export function CancelPairingPopup(props) {
       style={{
        fontSize: 16,
        color: descriptionColor,
-       fontFamily: "OpenSans-Regular",
+       fontFamily: FONT_FAMILY_REGULAR,
       }}
      >
       {Globalstrings.AreYouSureDoYouWantToExitPairing}
@@ -55,7 +54,7 @@ export function CancelPairingPopup(props) {
            {...elementProps("CancelPairingPopup_CancelText")}
         style={{
          color: "#000000",
-         fontFamily: "OpenSans-Regular",
+         fontFamily: FONT_FAMILY_REGULAR,
          fontSize: 18,
          fontWeight: "normal",
          top: 1.5,
@@ -81,7 +80,7 @@ export function CancelPairingPopup(props) {
            {...elementProps("CancelPairingPopup_OkText")}
         style={{
          color: "#000000",
-         fontFamily: "OpenSans-Regular",
+         fontFamily: FONT_FAMILY_REGULAR,
          fontSize: 18,
          fontWeight: "normal",
          top: 1.5,

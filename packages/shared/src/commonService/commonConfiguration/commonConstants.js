@@ -284,10 +284,14 @@ export const EVENT_DELAY = 300;
 export const DEFAULT_DEVICENAME = "device";
 export const DEFAULT_SWITCHBOARD = "Panel";
 export const APPLOG_NAME = "Innomate";
+export const DEVICE_LOG_NAME = "InnomateDeviceLOG";
+export const deviceLogCropSize = 2000;
 export const DEFAULT_LIGHT_DIMMER = 100;
 export const DEFAULT_FAN_CONTROL = 100;
 export const LIGHT_DIMMER = "Light Dimmer";
 export const FAN_CONTROL = "Fan Control";
+export const THERMOSTAT = "Thermostat";
+
 export const LIGHT_DIMMER_CONFIG = [];
 export const FAN_CONTROL_CONFIG = [25, 50, 75, 100];
 export const INSTANT_DIMMER_FLAG = true;
@@ -296,6 +300,21 @@ export var BLESECURITY = true;
 export const APP_NAME = "innomate";
 export const DEVICE_NAME = "innomate";
 export const DEVICE_NAME1 = "AC";
+
+export const THREEPHASE_ENRGY_ID_PARAM = {
+	1: 12,
+};
+
+export const ENERGY_ID_PARAM = {
+	0: 1,
+	1: 6,
+	2: 7,
+	3: 8,
+	4: 9,
+	5: 10,
+	6: 11,
+	7: 12,
+};
 //Production Energy Saving
 export const Energy_Saving_Config = {
 	E_Default: {
@@ -360,10 +379,54 @@ export const Periodic_Config = {
 	},
 };
 const FAN_SPEED_LABELS = {
-	25: "Low",
-	50: "Medium",
-	75: "High",
-	100: "Very High",
+	25: "1",
+	50: "2",
+	75: "3",
+	100: "4",
 };
 
-export const fanControlConfig = (sliderValue) => FAN_SPEED_LABELS[sliderValue] ?? "Very High";
+export const fanControlConfig = (sliderValue) => FAN_SPEED_LABELS[sliderValue] ?? "Maximum";
+
+const DEVICE_TYPE = {
+	DIMMER: "light_dimmer",
+	SMAMP_MAX: "max",
+	SMAZER: "smazer",
+	SZEPHYR: "szephyr",
+	IR_SENSOR: "ir_sensor",
+	MOTION_SENSOR: "motion_sensor",
+	MULTI_SENSOR: "multi_sensor",
+	WATER_SENSOR: "water_sensor",
+};
+const PRODUCT_NAME = {
+	MAX: "0",
+	SMZ: "1",
+	SWB: "2",
+	UNI: "3",
+	PRO: "4",
+	SPL: "5",
+	SAC: "6",
+};
+
+const SWITCH_TYPE = {
+	WASHINGMACHINE: "Washingmachine",
+	THREE_PHASE_MOTOR: "3-Phase Motor",
+	LIGHT_DIMMER: "Light Dimmer",
+	FAN_CONTROL: "Fan Control",
+	THREE_PIN_SOCKET: "3 pinsocket",
+	THREE_PIN_SOCKET_UAE: "3 pinsocketUAE",
+	AC: "ac",
+	COOKER: "cooker",
+	COVE_LIGHT: "covelight",
+	BACKWARD_ROOM: "BACKWARDROOM",
+	SZEPHYR: "szephyr",
+	SMAMPMAX: "smampmax",
+	SMAZER: "smazer",
+	THERMOSTAT: "Thermostat",
+	WATER_LEVEL: "Water Level",
+	MULTI_SENSOR: "Multi Sensor",
+	MOTION_SENSOR: "Motion Sensor",
+	IR_TELEVISION: "IR Television",
+	IR_AIR_CONDITIONER: "IR Air Conditioner",
+};
+
+export { DEVICE_TYPE, SWITCH_TYPE, PRODUCT_NAME };

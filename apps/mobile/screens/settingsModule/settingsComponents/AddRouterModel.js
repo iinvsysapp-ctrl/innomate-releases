@@ -1,3 +1,4 @@
+import { FONT_FAMILY_REGULAR } from "../../../config/theme";
 // components/AddRouterModal.js
 import React, { useEffect, useState } from "react";
 import {
@@ -11,8 +12,7 @@ import {
 } from "react-native";
 import { useSelector } from "react-redux";
 import { FONT_FAMILY_BOLD } from "../../../Application_Configuration_Modules/common_constants";
-import { elementProps } from "../../../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 const PASS_SHOW = require("../settingsAssets/password_view.png");
 const PASS_HIDE = require("../settingsAssets/password_hide.png");
 
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
 	textInput: {
 		flex: 1,
 		fontSize: 16,
-		fontFamily: "Lato",
+		fontFamily: FONT_FAMILY_REGULAR,
 	},
 	icon: {
 		width: 24,
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
 	error: {
 		color: "red",
 		fontSize: 14,
-		fontFamily: "Lato",
+		fontFamily: FONT_FAMILY_REGULAR,
 		marginBottom: 8,
 	},
 	note: {
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
 		marginTop: 8,
 		marginBottom: 16,
 		lineHeight: 20,
-		fontFamily: "Lato",
+		fontFamily: FONT_FAMILY_REGULAR,
 	},
 	buttonGroup: {
 		gap: 12,
@@ -245,13 +245,13 @@ const styles = StyleSheet.create({
 	},
 	submitText: {
 		fontSize: 16,
-		fontFamily: "Lato",
+		fontFamily: FONT_FAMILY_REGULAR,
 		fontWeight: "500",
 	},
 	cancelText: {
 		color: "#797979",
 		fontSize: 16,
-		fontFamily: "Lato",
+		fontFamily: FONT_FAMILY_REGULAR,
 		fontWeight: "500",
 	},
 });

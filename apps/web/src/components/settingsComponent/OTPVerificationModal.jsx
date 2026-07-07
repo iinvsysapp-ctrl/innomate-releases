@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence, useAnimationControls } from "framer-motion";
 import { useDispatch } from "react-redux";
-import { apiService, setProfileInfo } from "@packages/shared";
+import { apiService, setProfileInfo, elementProps } from "@packages/shared";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { useTheme } from "@innomate/theme";
 import { X } from "lucide-react";
@@ -20,6 +20,7 @@ const OTPVerificationModal = ({
 	const dispatch = useDispatch();
 	const { theme } = useTheme();
 	const [selectedCountry] = useState(DEFAULT_COUNTRY);
+	const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
 
 	const [otp, setOtp] = useState(["", "", "", ""]);
 	const [isResendDisabled, setIsResendDisabled] = useState(true);
@@ -27,6 +28,8 @@ const OTPVerificationModal = ({
 	const [hasError, setHasError] = useState(false);
 	const [errorMessage, setErrorMessage] = useState("");
 	const [isLoading, setIsLoading] = useState(false);
+	const [isResending, setIsResending] = useState(false);
+	const [maxAttempts, setMaxAttempts] = useState(false);
 
 	const inputRefs = useRef([]);
 	const hasAutoVerifiedRef = useRef(false);
@@ -41,6 +44,8 @@ const OTPVerificationModal = ({
 			setHasError(false);
 			setErrorMessage("");
 			setIsLoading(false);
+			setIsResending(false);
+			setMaxAttempts(false);
 			hasAutoVerifiedRef.current = false;
 			setTimeout(() => inputRefs.current[0]?.focus(), 150);
 		}
@@ -49,13 +54,17 @@ const OTPVerificationModal = ({
 	// Countdown timer
 	useEffect(() => {
 		if (!open) return;
+		if (maxAttempts) {
+			setIsResendDisabled(true);
+			return;
+		}
 		if (timer <= 0) {
 			setIsResendDisabled(false);
 			return;
 		}
 		const id = setInterval(() => setTimer((p) => p - 1), 1000);
 		return () => clearInterval(id);
-	}, [timer, open]);
+	}, [timer, open, maxAttempts]);
 
 	// Close on Escape
 	useEffect(() => {
@@ -87,7 +96,7 @@ const OTPVerificationModal = ({
 		setOtp(newOtp);
 		if (hasError && newOtp.some((d) => d === "")) clearError();
 		if (value !== "" && index < 3) inputRefs.current[index + 1]?.focus();
-		if (newOtp.every((d) => d !== "") && !isLoading) {
+		if (newOtp.every((d) => d !== "") && !isLoading && !maxAttempts) {
 			setTimeout(() => {
 				hasAutoVerifiedRef.current = true;
 				handleVerify(newOtp);
@@ -108,25 +117,25 @@ const OTPVerificationModal = ({
 			setOtp(newOtp);
 			inputRefs.current[3]?.focus();
 			clearError();
-			if (!isLoading) {
+			if (!isLoading && !maxAttempts) {
 				hasAutoVerifiedRef.current = true;
 				handleVerify(newOtp);
 			}
 		}
 	};
 
-	const isVerifyEnabled = otp.every((d) => d !== "") && !hasError && !isLoading;
+	const isVerifyEnabled = otp.every((d) => d !== "") && !hasError && !isLoading && !maxAttempts;
 
 	const handleVerify = async (otpArray) => {
 		const otpCode = (otpArray || otp).join("");
-		if (otpCode.length !== 4) return;
+		if (otpCode.length !== 4 || maxAttempts) return;
 		setIsLoading(true);
 
 		try {
 			if (tag === "ForgetPass") {
 				const payload = await createPayload({
-					url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no"),
-					data: { entity_value: email || phoneNumber, otp: otpCode, user_id },
+					url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(normalizedEmail ? "email" : "mobile_no"),
+					data: { entity_value: normalizedEmail || phoneNumber, otp: otpCode, user_id },
 				});
 				const response = await apiService(payload);
 				if (response?.status === 200) onClose(true);
@@ -135,8 +144,8 @@ const OTPVerificationModal = ({
 			}
 
 			const payload = await createPayload({
-				url: AUTH_SUB_URL.VERIFYOTP_ENTITY(email ? "email" : "mobile_no"),
-				data: { entity_value: email || phoneNumber, otp: otpCode },
+				url: AUTH_SUB_URL.VERIFYOTP_ENTITY(normalizedEmail ? "email" : "mobile_no"),
+				data: { entity_value: normalizedEmail || phoneNumber, otp: otpCode },
 			});
 			const response = await apiService(payload);
 
@@ -147,11 +156,11 @@ const OTPVerificationModal = ({
 				return;
 			}
 
-			const verifiedField = email ? "is_email_verified" : "is_mobile_verified";
+			const verifiedField = normalizedEmail ? "is_email_verified" : "is_mobile_verified";
 			dispatch(setProfileInfo({ [verifiedField]: true }));
 			dispatch(
 				setProfileInfo({
-					[email ? "email" : "mobile_no"]:
+					[normalizedEmail ? "email" : "mobile_no"]:
 						email || phoneNumber.slice(selectedCountry.dialCode.length),
 				}),
 			);
@@ -159,24 +168,40 @@ const OTPVerificationModal = ({
 		} catch (error) {
 			console.error("OTP verification failed:", error);
 			hasAutoVerifiedRef.current = false;
+			const responseMessage = error?.response?.data?.message || "";
+			if (/maximum attempts/i.test(responseMessage)) {
+				setMaxAttempts(true);
+				setHasError(false);
+				setErrorMessage(responseMessage || "Maximum attempts reached. Please try again later.");
+				return;
+			}
+			if (responseMessage) {
+				triggerErrorAnimation(responseMessage);
+				return;
+			}
 			triggerErrorAnimation("Verification failed. Please try again.");
 		} finally {
 			setIsLoading(false);
 		}
 	};
 
-	const handleResendOTP = () => {
-		if (isResendDisabled) return;
-		resentOtp(true);
-		setTimer(90);
-		setIsResendDisabled(true);
-		setOtp(["", "", "", ""]);
-		clearError();
-		inputRefs.current[0]?.focus();
+	const handleResendOTP = async () => {
+		if (isResendDisabled || isResending || maxAttempts) return;
+		setIsResending(true);
+		try {
+			await Promise.resolve(resentOtp(true));
+			setTimer(90);
+			setIsResendDisabled(true);
+			setOtp(["", "", "", ""]);
+			clearError();
+			inputRefs.current[0]?.focus();
+		} finally {
+			setIsResending(false);
+		}
 	};
 
 	const getBoxBorder = (digit) => {
-		if (hasError) return { border: "2px solid #D32F2F" };
+		if (hasError || maxAttempts) return { border: "2px solid #D32F2F" };
 		if (digit !== "") return { border: `2px solid ${theme.colors.primaryBrand}` };
 		return { border: `2px solid ${theme.colors.border || "#e5e7eb"}` };
 	};
@@ -184,7 +209,7 @@ const OTPVerificationModal = ({
 	return (
 		<AnimatePresence>
 			{open && (
-				<>
+				<div {...elementProps("OTPVerificationModal_Container")}>
 					{/* Backdrop */}
 					<motion.div
 						key="backdrop"
@@ -209,6 +234,7 @@ const OTPVerificationModal = ({
 						>
 							{/* Close button */}
 							<button
+								{...elementProps("OTPVerificationModal_Button1")}
 								onClick={() => onClose(false)}
 								className="absolute top-4 right-4 p-1 rounded-full opacity-50 hover:opacity-100 transition-opacity"
 								style={{ color: theme.colors.text }}
@@ -256,6 +282,7 @@ const OTPVerificationModal = ({
 										transition={{ delay: 0.2 + index * 0.06, type: "spring", stiffness: 200 }}
 									>
 										<input
+											{...elementProps("OTPVerificationModal_Input")}
 											ref={(el) => (inputRefs.current[index] = el)}
 											type="text"
 											inputMode="numeric"
@@ -276,7 +303,7 @@ const OTPVerificationModal = ({
 
 							{/* Error */}
 							<AnimatePresence>
-								{hasError && (
+								{(hasError || maxAttempts) && (
 									<motion.p
 										key="error"
 										initial={{ opacity: 0, y: -6 }}
@@ -285,7 +312,9 @@ const OTPVerificationModal = ({
 										transition={{ duration: 0.2 }}
 										className="text-xs text-red-500 text-center mt-2 mb-1"
 									>
-										{errorMessage}
+										{maxAttempts
+											? errorMessage || "Maximum attempts reached. Please try again later."
+											: errorMessage}
 									</motion.p>
 								)}
 							</AnimatePresence>
@@ -329,22 +358,26 @@ const OTPVerificationModal = ({
 							>
 								<span style={{ color: theme.colors.text }}>Didn't receive the code?</span>
 								<button
+									{...elementProps("OTPVerificationModal_ResendOTP_Button")}
 									onClick={handleResendOTP}
-									disabled={isResendDisabled}
+									disabled={isResendDisabled || isResending || maxAttempts}
 									className="font-semibold transition-colors duration-200 disabled:cursor-not-allowed underline"
 									style={{
-										color: isResendDisabled
-											? theme.colors.primaryBrand + "80"
-											: theme.colors.primaryBrand,
+										color:
+											isResendDisabled || maxAttempts
+												? theme.colors.primaryBrand + "80"
+												: theme.colors.primaryBrand,
 									}}
 								>
 									Resend OTP
 								</button>
-								{isResendDisabled && <span style={{ color: theme.colors.text }}>({timer}s)</span>}
+								{isResendDisabled && timer > 0 && !maxAttempts && (
+									<span style={{ color: theme.colors.text }}>({timer}s)</span>
+								)}
 							</motion.div>
 						</motion.div>
 					</motion.div>
-				</>
+				</div>
 			)}
 		</AnimatePresence>
 	);

@@ -13,7 +13,7 @@ import {
 import AddIconSVg from "../assets/Svg/AddIconSVG";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
-import { apiService } from "@packages/shared";
+import { apiService, elementProps } from "@packages/shared";
 const data = ["Apartment 1", "Apartment 2", "Apartment 3"];
 
 const TopHeirarchySection = ({ setHeirarchyName, setHeirarchyId, setRemoveDevice }) => {
@@ -53,7 +53,8 @@ const TopHeirarchySection = ({ setHeirarchyName, setHeirarchyId, setRemoveDevice
 	}, []);
 
 	return (
-		<View style={styles.container}>
+		<View
+          {...elementProps("TopHeirarchy_Container")} style={styles.container}>
 			<View style={styles.textbox}>
 				<Text
 					style={[

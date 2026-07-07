@@ -2,10 +2,12 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 //*************Dependent Module change for multi product**************//
 import { BLE, WIFI } from "../config/pairingConfig";
-import { PRIMARY, width } from "../../../config/theme";
+import { PRIMARY, width, FONT_FAMILY_SEMIBOLD } from "../../../config/theme";
+import { elementProps } from "@packages/shared";
 export const PairingSelectScreen = (props) => {
   return (
     <View
+          {...elementProps("PairingSelectScreen_Container")}
       style={{
         width: "100%",
         height: "100%",
@@ -16,7 +18,7 @@ export const PairingSelectScreen = (props) => {
       <View>
         <Text
           style={{
-            fontFamily: "ApercuPro-Medium",
+            fontFamily: FONT_FAMILY_SEMIBOLD,
             fontSize: 20,
             color: PRIMARY,
             padding: 20,
@@ -33,6 +35,7 @@ export const PairingSelectScreen = (props) => {
         }}
       >
         <Pressable
+        	{...elementProps("PairingSelectScreen_Button1")}
           style={{
             backgroundColor: "#39FFE7",
             height: 50,
@@ -59,7 +62,7 @@ export const PairingSelectScreen = (props) => {
         >
           <Text
             style={{
-              fontFamily: "ApercuPro-Medium",
+              fontFamily: FONT_FAMILY_SEMIBOLD,
               fontSize: 17,
               color: "black",
               paddingHorizontal: 20,
@@ -77,6 +80,7 @@ export const PairingSelectScreen = (props) => {
         }}
       >
         <Pressable
+        	{...elementProps("PairingSelectScreen_Button2")}
           style={{
             marginVertical: 5,
             width: width * 0.37,
@@ -101,7 +105,7 @@ export const PairingSelectScreen = (props) => {
         >
           <Text
             style={{
-              fontFamily: "ApercuPro-Medium",
+              fontFamily: FONT_FAMILY_SEMIBOLD,
               fontSize: 17,
               color: PRIMARY,
               paddingHorizontal: 20,

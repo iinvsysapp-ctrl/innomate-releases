@@ -3,16 +3,23 @@
  * Main application wrapper with routing
  */
 
-import { useEffect } from "react";
-import { useDispatch } from "react-redux";
-import { storage, socketioIntialize_Func } from "@packages/shared";
-import { clearProfileInfo } from "@packages/shared";
+import { Suspense, useEffect, useState } from "react";
+import CONFIG from "./constant";
+import {
+	storage,
+	socketioIntialize_Func,
+	saveConsole,
+	appEventEmitter,
+	elementProps,
+} from "@packages/shared";
 import RouterStack from "./routes/RouterStack";
-import { saveConsole, appEventEmitter } from "@packages/shared";
-import GlobalCustomDialog from "./components/PopUpComponent/popupComponent.jsx";
-import { Suspense } from "react";
+import EventEmitter from "./InstantSocket/eventEmitterStore";
 import { ErrorBoundary } from "react-error-boundary";
-// LoadingFallback.jsx
+import ConfirmationModal from "./components/common/ConformationModel.jsx";
+import { useTheme } from "@innomate/theme";
+import GlobalCustomDialog from "@packages/shared/src/commonService/commonDialogService/DialogBox/popUpConfiguration.jsx";
+// import GlobalCustomDialog from "@packages/shared/src/commonService/commonDialogService/DialogBox/popUpConfiguration.jsx";
+
 export function LoadingFallback() {
 	return (
 		<div
@@ -95,6 +102,7 @@ export function ErrorFallback() {
 			</div>
 			<div style={{ display: "flex", gap: 10 }}>
 				<button
+					{...elementProps("App_Button")}
 					onClick={() => window.location.reload()}
 					style={{
 						fontSize: 13,
@@ -109,7 +117,7 @@ export function ErrorFallback() {
 					Refresh page
 				</button>
 				<a
-					href="/login"
+					href="#/"
 					style={{
 						fontSize: 13,
 						padding: "8px 18px",
@@ -127,7 +135,16 @@ export function ErrorFallback() {
 }
 
 function App() {
-	const dispatch = useDispatch();
+	const { theme } = useTheme();
+	const [sessionChecked, setSessionChecked] = useState(false);
+	const [sessionMessage, setSessionMessage] = useState("");
+
+	const resetApp = () => {
+		if (typeof window !== "undefined" && window.electronAPI?.isElectron) {
+			window.location.replace("#/");
+		}
+		window.location.reload();
+	};
 
 	useEffect(() => {
 		try {
@@ -136,22 +153,29 @@ function App() {
 			saveConsole("Error initializing socket connection", String(e?.message || e), "", "");
 		}
 
-		const clearAuth = async () => {
-			await storage.multiRemove(["userToken", "session_id", "user_id", "socket_id"]);
-			dispatch(clearProfileInfo());
+		const clearSessionAndResetApp = async (alertMessage) => {
+			await storage.multiRemove([
+				"userToken",
+				"user_token",
+				"session_id",
+				"user_id",
+				"socket_id",
+				"SCREEN_SHARED",
+			]);
+			setSessionMessage(alertMessage);
+			setSessionChecked(true);
 		};
 
+		// Listen for multi-session termination event to force logout
 		const handleMultiSessionTermination = async (data) => {
-			await clearAuth();
+			console.log("Multi-session termination triggered, logging out...", data);
+
 			const message = data?.message || "Your session has been terminated.";
-			// Use non-blocking notification instead of window.alert
-			saveConsole("SESSION_TERMINATED", message, "", "");
-			window.location.href = "/login";
+			await clearSessionAndResetApp(`Session Terminated\n${message}`);
 		};
 
 		const handleForceLogout = async () => {
-			await clearAuth();
-			window.location.href = "/login";
+			await clearSessionAndResetApp("Session expired. Please log in again.");
 		};
 
 		appEventEmitter.on("multi_session_termination", handleMultiSessionTermination);
@@ -167,6 +191,20 @@ function App() {
 		<ErrorBoundary fallback={<ErrorFallback />}>
 			<Suspense fallback={<LoadingFallback />}>
 				<RouterStack />
+				{sessionChecked && (
+					<div className="fixed inset-0 z-99999">
+						<ConfirmationModal
+							visible={sessionChecked}
+							title="Session Expired"
+							message={sessionMessage || "Session expired. Please log in again."}
+							button1="OK"
+							button2={null}
+							onConfirm={resetApp}
+							onCancel={resetApp}
+							theme={theme}
+						/>
+					</div>
+				)}
 				<GlobalCustomDialog />
 			</Suspense>
 		</ErrorBoundary>

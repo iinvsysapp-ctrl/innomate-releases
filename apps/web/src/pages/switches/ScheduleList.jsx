@@ -1,7 +1,7 @@
 import { useTheme } from "@innomate/theme";
 import React from "react";
 import ScheduleRow from "./ScheduleRow";
-import { NoScheduleIcon, PlusIcon } from "@packages/shared";
+import { NoScheduleIcon, PlusIcon, elementProps } from "@packages/shared";
 import { FONT } from "../../config/fontConfig";
 
 const SmartScheduleSection = ({
@@ -23,6 +23,7 @@ const SmartScheduleSection = ({
 
 	return (
 		<div
+			{...elementProps("SmartScheduleSection_Container")}
 			className="flex flex-col h-full rounded-[56px] overflow-hidden"
 			style={{ background: theme.colors.secondary }}
 		>
@@ -40,7 +41,7 @@ const SmartScheduleSection = ({
 				<div
 					className="flex items-center justify-center rounded-[36px] overflow-hidden p-1.5 gap-1"
 					style={{
-						background: theme.colors.card1,
+						background: theme.colors.card2,
 						boxShadow: "0px 0px 25px 0px #0000000F",
 					}}
 				>
@@ -52,6 +53,7 @@ const SmartScheduleSection = ({
 						return (
 							<button
 								key={k}
+								{...elementProps(`SmartScheduleSection_Tab_${k}`)}
 								onClick={() => {
 									if (k === "others") Otherschedulesclick();
 									else setTab("yours");
@@ -131,6 +133,7 @@ const SmartScheduleSection = ({
 			{canControl && (
 				<div className="px-5 pb-5 pt-2">
 					<button
+						{...elementProps("SmartScheduleSection_AddButton")}
 						onClick={normal_Schedule}
 						className="w-full py-3 rounded-[36px] font-bold text-white flex items-center justify-center gap-2.5 transition-opacity hover:opacity-90 cursor-pointer border-0 outline-none"
 						style={{

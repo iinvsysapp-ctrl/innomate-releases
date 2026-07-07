@@ -67,6 +67,21 @@ let dimmerControlValue = {};
 let queryDimmerControlValue = {};
 let UserMonitor = false;
 let socketInfo = null;
+let factoryResetParams = {};
+let thermoSettingsPayload = {};
+let HierarchyFilterData = "";
+let statisticsFilterData = "";
+let settingsInfo = {};
+let thermFeature = {};
+let dimmerUpdateFromMe = false;
+
+export const getThermoSettingsPayload = () => {
+	return thermoSettingsPayload;
+};
+
+export const setThermoSettingsPayload = (payload) => {
+	thermoSettingsPayload = payload;
+};
 
 export const getSocketInfo = () => {
 	return socketInfo;
@@ -155,6 +170,20 @@ export const setScreenInitalize = (data) => {
 
 export const getScreenInitalize = () => {
 	return isAddDevice_Screen;
+};
+export const getThermFeature = () => {
+	return thermFeature;
+};
+export const setThermFeature = (data) => {
+	thermFeature = data;
+};
+
+export const setSettingsInfo = (data) => {
+	settingsInfo = data;
+};
+
+export const getSettingsInfo = () => {
+	return settingsInfo;
 };
 
 export const setTempPanel_Info = (data) => {
@@ -362,7 +391,7 @@ export const setdatacount = (data, serial) => {
 		? (datacount[serial].count = data)
 		: (datacount[serial] = {
 				count: data,
-			});
+		  });
 	//  saveConsole("POJO.JS, setdatacount()", datacount);
 };
 
@@ -424,7 +453,7 @@ export const getDeviceLocation = () => {
 export const getoffline_buffer = async () => {
 	offline_buffer == null
 		? ((offline_buffer = await storage.getItem("offlinebuffer")),
-			(offline_buffer = offline_buffer ? offline_buffer : {}))
+		  (offline_buffer = offline_buffer ? offline_buffer : {}))
 		: null;
 	return offline_buffer;
 };
@@ -438,8 +467,8 @@ export const getoffline_buffer_api = async () => {
 		? ((offline_buffer_api = await storage.getItem(
 				"offlinebuffer_api",
 				MODULE_NUMBER[7] + "10",
-			)),
-			(offline_buffer_api = offline_buffer_api ? offline_buffer_api : []))
+		  )),
+		  (offline_buffer_api = offline_buffer_api ? offline_buffer_api : []))
 		: null;
 	return offline_buffer_api;
 };
@@ -562,7 +591,7 @@ export const set_analytics_sync = (data, serial) => {
 		? (overallState[serial].loaderState = data)
 		: (overallState[serial] = {
 				loaderState: data,
-			});
+		  });
 };
 
 export const get_auth_sync = (serial) => {
@@ -574,7 +603,7 @@ export const set_auth_sync = (data, serial) => {
 		? (authRequestState[serial].authState = data)
 		: (authRequestState[serial] = {
 				authState: data,
-			});
+		  });
 };
 /**
  *
@@ -620,7 +649,7 @@ export const setDeviceTimeZone = (data) => {
 };
 
 export const getDeviceTimeZone = () => {
-	return deviceTimeZone;
+	return deviceTimeZone ?? "";
 };
 
 export const setDimmerControlValue = (data) => {
@@ -637,4 +666,43 @@ export const setQueryDimmerControlValue = (data) => {
 
 export const getQueryDimmerControlValue = () => {
 	return queryDimmerControlValue;
+};
+
+export const setFactoryParams = (data) => {
+	factoryResetParams = data;
+};
+
+export const getFactoryParams = () => {
+	return factoryResetParams;
+};
+
+export const setHierarchyFilterData = (data) => {
+	HierarchyFilterData = data;
+};
+
+export const getHierarchyFilterData = () => {
+	return HierarchyFilterData;
+};
+
+const setStatisticsFilterData = (data) => {
+	statisticsFilterData = data;
+};
+
+const getStatisticsFilterData = () => {
+	return statisticsFilterData;
+};
+
+const setDimmerUpdateFromMe = (data) => {
+	dimmerUpdateFromMe = data;
+};
+
+const getDimmerUpdateFromMe = () => {
+	return dimmerUpdateFromMe;
+};
+
+export {
+	setStatisticsFilterData,
+	getStatisticsFilterData,
+	setDimmerUpdateFromMe,
+	getDimmerUpdateFromMe,
 };

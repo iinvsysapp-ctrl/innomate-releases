@@ -21,27 +21,14 @@ import withPreventDoubleClick from "../../Application_Configuration_Modules/comm
 import AntDesign from "react-native-vector-icons/AntDesign";
 import LinearGradient from "react-native-linear-gradient";
 import ToggleSwitch from "toggle-switch-react-native";
-import {
-	ASHCOLOR,
-	BUTTON_BACKGROUND_COLOR,
-	BUTTON_TEXT_COLOR,
-	COLOR_1,
-	COLOR_2,
-	PRIMARY,
-	SECONDARY,
-	SECONDARY_COLOR,
-	text_color,
-} from "../../config/theme";
-import { saveConsole } from "../../Application_Configuration_Modules/applicationLog/console";
+import { ASHCOLOR, BUTTON_BACKGROUND_COLOR, BUTTON_TEXT_COLOR, COLOR_1, COLOR_2, PRIMARY, SECONDARY, SECONDARY_COLOR, text_color, FONT_FAMILY_SEMIBOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import LocalStrings from "../../config/localization";
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
-import { elementProps } from "../../helper/elementid";
 import { useSelector } from "react-redux";
 import { PRODUCT_TYPE } from "../../constants";
-import DialogService from "../../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { getAsyncStorage } from "../../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
 import { FONT_FAMILY_BOLD } from "../../Application_Configuration_Modules/common_constants";
-import { isAnyScheduleEnabled } from "@packages/shared";
+import { isAnyScheduleEnabled, elementProps , DialogService } from "@packages/shared";
 
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 const UsageLimit = ({ navigation, route }) => {
@@ -385,7 +372,7 @@ const UsageLimit = ({ navigation, route }) => {
 												<Text
 													{...elementProps("lowVoltageConfig_Text_Enable")}
 													style={{
-														fontFamily: "ApercuPro-Regular",
+														fontFamily: FONT_FAMILY_REGULAR,
 														fontSize: 15,
 														color: "#fff",
 													}}
@@ -424,7 +411,7 @@ const UsageLimit = ({ navigation, route }) => {
 											<View style={{ paddingTop: 20 }}>
 												<Text
 													style={{
-														fontFamily: "ApercuPro-Medium",
+														fontFamily: FONT_FAMILY_SEMIBOLD,
 														fontSize: 15,
 														color: "white",
 														textAlign: "left",
@@ -436,6 +423,7 @@ const UsageLimit = ({ navigation, route }) => {
 														: Globalstrings.lowVoltageConfig_value}
 												</Text>
 												<TextInput
+													{...elementProps("UsageLimit_Input1")}
 													{...TextThresholdBoxConfigId}
 													style={styles.textInputStyle}
 													maxLength={3}
@@ -484,7 +472,7 @@ const UsageLimit = ({ navigation, route }) => {
 														<Text
 															{...elementProps("AutoPowerON/OFF_Enable")}
 															style={{
-																fontFamily: "ApercuPro-Regular",
+																fontFamily: FONT_FAMILY_REGULAR,
 																fontSize: 15,
 																color: "#fff",
 															}}
@@ -521,7 +509,7 @@ const UsageLimit = ({ navigation, route }) => {
 													<View style={{ paddingTop: 20 }}>
 														<Text
 															style={{
-																fontFamily: "ApercuPro-Medium",
+																fontFamily: FONT_FAMILY_SEMIBOLD,
 																fontSize: 15,
 																color: "white",
 																textAlign: "left",
@@ -531,6 +519,7 @@ const UsageLimit = ({ navigation, route }) => {
 															{Globalstrings.autoON}
 														</Text>
 														<TextInput
+															{...elementProps("UsageLimit_Input2")}
 															style={styles.textInputStyle}
 															maxLength={2}
 															placeholder={Globalstrings.autoONplaceholder}
@@ -548,7 +537,7 @@ const UsageLimit = ({ navigation, route }) => {
 
 														<Text
 															style={{
-																fontFamily: "ApercuPro-Medium",
+																fontFamily: FONT_FAMILY_SEMIBOLD,
 																fontSize: 15,
 																color: "white",
 																textAlign: "left",
@@ -558,6 +547,7 @@ const UsageLimit = ({ navigation, route }) => {
 															{Globalstrings.autoOFF}
 														</Text>
 														<TextInput
+															{...elementProps("UsageLimit_Input3")}
 															style={styles.textInputStyle}
 															maxLength={2}
 															placeholder={Globalstrings.autoOFFplaceholder}
@@ -605,7 +595,7 @@ const UsageLimit = ({ navigation, route }) => {
 																<Text
 																	{...elementProps("DurationForOn_InfinitePowerOn")}
 																	style={{
-																		fontFamily: "ApercuPro-Regular",
+																		fontFamily: FONT_FAMILY_REGULAR,
 																		fontSize: 15,
 																		color: "#fff",
 																	}}
@@ -662,6 +652,7 @@ const UsageLimit = ({ navigation, route }) => {
 																		}}
 																	>
 																		<TouchableOpacity
+																			{...elementProps("UsageLimit_Button1")}
 																			onPress={() => decrement_hours_on(true)}
 																			onLongPress={() => decrement_hours_on(false)}
 																			onPressOut={() => clearInDec_Interval(false)}
@@ -675,6 +666,7 @@ const UsageLimit = ({ navigation, route }) => {
 																			/>
 																		</TouchableOpacity>
 																		<TextInput
+																			{...elementProps("UsageLimit_EnterAValue_Input")}
 																			style={styles.durationInputStyle}
 																			placeholder="Enter a value"
 																			maxLength={2}
@@ -685,6 +677,7 @@ const UsageLimit = ({ navigation, route }) => {
 																			editable={false}
 																		/>
 																		<TouchableOpacity
+																			{...elementProps("UsageLimit_Button2")}
 																			onPress={() => increment_hours_on(true)}
 																			onLongPress={() => increment_hours_on(false)}
 																			onPressOut={() => clearInDec_Interval(true)}
@@ -724,6 +717,7 @@ const UsageLimit = ({ navigation, route }) => {
 																		}}
 																	>
 																		<TouchableOpacity
+																			{...elementProps("UsageLimit_Button3")}
 																			onPress={() => decrement_min_on(true)}
 																			onLongPress={() => decrement_min_on(false)}
 																			onPressOut={() => clearInDecMin_Interval(false)}
@@ -737,6 +731,7 @@ const UsageLimit = ({ navigation, route }) => {
 																			/>
 																		</TouchableOpacity>
 																		<TextInput
+																			{...elementProps("UsageLimit_EnterAValue_Input")}
 																			style={styles.durationInputStyle}
 																			placeholder="Enter a value"
 																			maxLength={2}
@@ -747,6 +742,7 @@ const UsageLimit = ({ navigation, route }) => {
 																			editable={false}
 																		/>
 																		<TouchableOpacity
+																			{...elementProps("UsageLimit_Button4")}
 																			onPress={() => increment_min_on(true)}
 																			onLongPress={() => increment_min_on(false)}
 																			onPressOut={() => clearInDecMin_Interval(true)}
@@ -771,7 +767,7 @@ const UsageLimit = ({ navigation, route }) => {
 																	<Text
 																		style={{
 																			color: "red",
-																			fontFamily: "ApercuPro-Medium",
+																			fontFamily: FONT_FAMILY_SEMIBOLD,
 																			fontSize: 10,
 																			opacity: 1,
 																		}}
@@ -807,6 +803,7 @@ const UsageLimit = ({ navigation, route }) => {
 												) : (
 													<View>
 														<TextInput
+															{...elementProps("UsageLimit_Input6")}
 															style={styles.textInputStyle}
 															placeholder={
 																String(currentValue) != null
@@ -867,26 +864,26 @@ const styles = StyleSheet.create({
 		borderWidth: 1,
 		borderColor: "rgba(255,255, 255, 0.3)",
 		borderRadius: 10,
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 15,
 		paddingVertical: "4.5%",
 		paddingHorizontal: 15,
 		backgroundColor: "#202020",
 	},
 	formErrorText: {
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 13,
 		color: "#d64045",
 		textAlign: "left",
 	},
 	PriviousDataText: {
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 17,
 		color: "#ffffff",
 		textAlign: "center",
 	},
 	discriptionTextStyle: {
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 15,
 		color: "#fff",
 		paddingBottom: "10%",
@@ -904,7 +901,7 @@ const styles = StyleSheet.create({
 		width: "50%",
 	},
 	buttonTextStyle: {
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 15,
 		color: "black",
 	},
@@ -915,7 +912,7 @@ const styles = StyleSheet.create({
 		borderWidth: 1,
 		borderColor: "rgba(255,255, 255, 0.3)",
 		borderRadius: 10,
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 15,
 		backgroundColor: SECONDARY_COLOR,
 		justifyContent: "center",
@@ -933,7 +930,7 @@ const styles = StyleSheet.create({
 		paddingVertical: 10,
 	},
 	PriviousDataText_dur: {
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 17,
 		color: "#ffffff",
 		// textAlign: "left",

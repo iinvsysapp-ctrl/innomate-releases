@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import { elementProps } from "@packages/shared";
 /* progress bar is 100 % CSS-driven — no React state needed */
 import "./Toast.css";
 
@@ -82,14 +83,14 @@ const ToastItem = ({ id, type, message, onClose }) => {
 	};
 
 	return (
-		<div className={`toast-item toast-${type} ${exiting ? "toast-exit" : "toast-enter"}`}>
+		<div {...elementProps("ToastItem_Container")} className={`toast-item toast-${type} ${exiting ? "toast-exit" : "toast-enter"}`}>
 			{/* Left accent border */}
 			<div className="toast-accent" style={{ backgroundColor: barColorMap[type] }} />
 
 			<div className="toast-body">
 				<div className="toast-icon">{iconMap[type]}</div>
 				<span className="toast-message">{message}</span>
-				<button className="toast-close" onClick={handleClose} aria-label="Close toast">
+				<button {...elementProps("ToastItem_CloseButton")} className="toast-close" onClick={handleClose} aria-label="Close toast">
 					<CloseIcon />
 				</button>
 			</div>
@@ -109,7 +110,7 @@ const ToastItem = ({ id, type, message, onClose }) => {
 
 const ToastContainer = ({ toasts, removeToast }) => {
 	return (
-		<div className="toast-container">
+		<div {...elementProps("ToastContainer_Container")} className="toast-container">
 			{toasts.map((t) => (
 				<ToastItem key={t.id} id={t.id} type={t.type} message={t.message} onClose={removeToast} />
 			))}

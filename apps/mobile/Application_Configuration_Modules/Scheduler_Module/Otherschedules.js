@@ -1,13 +1,12 @@
 import React from "react";
 import { View, Text, SafeAreaView, TouchableOpacity, Pressable } from "react-native";
-import { PRIMARY, height, width } from "../../config/theme";
+import { PRIMARY, height, width, FONT_FAMILY_SEMIBOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import ToggleSwitch from "toggle-switch-react-native";
-import { saveConsole } from "@packages/shared";
+import { saveConsole, scheduleEndTime_Func, elementProps } from "@packages/shared";
 import { toastShow } from "../screenComponents/All_toast";
 import Globalstrings from "../Localisation/Localisation";
 import { PRODUCT_TYPE } from "../../constants";
-import { elementProps } from "../../helper/elementid";
-import { scheduleEndTime_Func } from "@packages/shared";
+
 // import { scheduleEndTime_Func } from "./Schedule_Operation";
 
 const Otherschedules = (props) => {
@@ -41,7 +40,7 @@ const Otherschedules = (props) => {
 								<Text
 									style={{
 										color: "white",
-										fontFamily: "ApercuPro-Medium",
+										fontFamily: FONT_FAMILY_SEMIBOLD,
 										fontWeight: "bold",
 										alignItems: "center",
 									}}
@@ -52,7 +51,7 @@ const Otherschedules = (props) => {
 						);
 					}
 				})()}
-				<Pressable onPress={handlemodify}>
+				<Pressable {...elementProps("Otherschedules_Modify_Button")} onPress={handlemodify}>
 					{props.others &&
 						props.others
 							.filter(function (element) {
@@ -78,7 +77,7 @@ const Otherschedules = (props) => {
 												alignItems: "center",
 											}}
 										>
-											<TouchableOpacity>
+											<TouchableOpacity {...elementProps("Otherschedules_Button")}>
 												<View
 													style={{
 														alignItems: "flex-end",
@@ -93,7 +92,7 @@ const Otherschedules = (props) => {
 																{...elementProps("OtherUsersSchedule_Time")}
 																style={{
 																	fontSize: 35,
-																	fontFamily: "ApercuPro-Medium",
+																	fontFamily: FONT_FAMILY_SEMIBOLD,
 																	color: e.toggle ? PRIMARY : "#716F81",
 																	fontWeight: "500",
 																}}
@@ -108,7 +107,7 @@ const Otherschedules = (props) => {
 															<Text
 																{...elementProps("OtherUsersSchedule_Time_Meridiem")}
 																style={{
-																	fontFamily: "ApercuPro-Medium",
+																	fontFamily: FONT_FAMILY_SEMIBOLD,
 																	paddingLeft: 3,
 																	paddingVertical: 5,
 																	color: e.toggle ? PRIMARY : "#716F81",
@@ -129,7 +128,7 @@ const Otherschedules = (props) => {
 																	{...elementProps("OtherUsersSchedule_Time")}
 																	style={{
 																		fontSize: 35,
-																		fontFamily: "ApercuPro-Medium",
+																		fontFamily: FONT_FAMILY_SEMIBOLD,
 																		color: e.toggle ? PRIMARY : "#716F81",
 																		fontWeight: "500",
 																	}}
@@ -143,7 +142,7 @@ const Otherschedules = (props) => {
 																<Text
 																	{...elementProps("OtherUsersSchedule_Time_Meridiem")}
 																	style={{
-																		fontFamily: "ApercuPro-Medium",
+																		fontFamily: FONT_FAMILY_SEMIBOLD,
 																		paddingLeft: 3,
 																		paddingVertical: 5,
 																		color: e.toggle ? PRIMARY : "#716F81",
@@ -204,7 +203,7 @@ const Otherschedules = (props) => {
 													return (
 														<Text
 															style={{
-																fontFamily: "ApercuPro",
+																fontFamily: FONT_FAMILY_REGULAR,
 																opacity: 1,
 																textDecorationLine: "none",
 																color: e.toggle
@@ -226,7 +225,7 @@ const Otherschedules = (props) => {
 															{"\n"}
 															<Text
 																style={{
-																	fontFamily: "ApercuPro",
+																	fontFamily: FONT_FAMILY_REGULAR,
 																	opacity: e.enable_disable == 1 ? 1 : 0.5,
 																	textDecorationLine:
 																		e.enable_disable == 0 && e.synced == false ? "line-through" : "none",
@@ -245,7 +244,7 @@ const Otherschedules = (props) => {
 													return (
 														<Text
 															style={{
-																fontFamily: "ApercuPro",
+																fontFamily: FONT_FAMILY_REGULAR,
 																opacity: 1,
 																textDecorationLine: "none",
 																color: e.toggle
@@ -267,7 +266,7 @@ const Otherschedules = (props) => {
 															{"\n"}
 															<Text
 																style={{
-																	fontFamily: "ApercuPro-Medium",
+																	fontFamily: FONT_FAMILY_SEMIBOLD,
 																	opacity: e.enable_disable == 1 ? 1 : 0.5,
 																	textDecorationLine:
 																		e.enable_disable == 0 && e.synced == false ? "line-through" : "none",
@@ -290,7 +289,7 @@ const Otherschedules = (props) => {
 													return (
 														<Text
 															style={{
-																fontFamily: "ApercuPro",
+																fontFamily: FONT_FAMILY_REGULAR,
 																opacity: 1,
 																textDecorationLine: "none",
 																color: e.toggle
@@ -312,7 +311,7 @@ const Otherschedules = (props) => {
 															{"\n"}
 															<Text
 																style={{
-																	fontFamily: "ApercuPro-Medium",
+																	fontFamily: FONT_FAMILY_SEMIBOLD,
 																	opacity: e.enable_disable == 1 ? 1 : 0.5,
 																	textDecorationLine:
 																		e.enable_disable == 0 && e.synced == false ? "line-through" : "none",
@@ -340,7 +339,7 @@ const Otherschedules = (props) => {
 													return (
 														<Text
 															style={{
-																fontFamily: "ApercuPro",
+																fontFamily: FONT_FAMILY_REGULAR,
 																opacity: 1,
 																textDecorationLine: "none",
 																color: e.toggle
@@ -363,7 +362,7 @@ const Otherschedules = (props) => {
 															<Text
 																{...elementProps("OtherUsersSchedule_Day")}
 																style={{
-																	fontFamily: "ApercuPro-Medium",
+																	fontFamily: FONT_FAMILY_SEMIBOLD,
 																	opacity: e.enable_disable == 1 ? 1 : 0.5,
 																	textDecorationLine:
 																		e.enable_disable == 0 && e.synced == false ? "line-through" : "none",

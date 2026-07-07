@@ -1,6 +1,7 @@
 export * from "./src/commonService";
 export * from "./src/commonAssets";
 export * from "./src/hierarchy";
+export * from "./src/dashboard";
 export * from "./src/usershare_module";
 export * from "./src/statistics_module";
 export * from "./src/router_module";
@@ -10,3 +11,4 @@ export * from "./src/user_settings";
 export * from "./src/switch_setting";
 export * from "./src/scene_management";
 export * from "./src/notification";
+export * from "./src/ui";

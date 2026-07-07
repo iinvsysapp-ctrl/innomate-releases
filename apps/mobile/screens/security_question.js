@@ -20,19 +20,20 @@ import ButtonComponent from "../components/btn_Component";
 import { securityQuestionSchema } from "../config/validator";
 import { USERID, USERTOKEN } from "../constants";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
-import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import { getSocketInfo, storage } from "@packages/shared";
-import Entypo from "react-native-vector-icons/Entypo";
-import Fontisto from "react-native-vector-icons/Fontisto";
 import {
+	getSocketInfo,
+	storage,
+	elementProps,
 	setUserToken,
 	setUserId,
 	apiService,
 	setAsyncStorage,
 	setIsOnboarding,
 } from "@packages/shared";
+import Entypo from "react-native-vector-icons/Entypo";
+import Fontisto from "react-native-vector-icons/Fontisto";
 import { useTheme } from "@innomate/theme";
 
 const Security_Question = ({ navigation, route }) => {
@@ -61,79 +62,82 @@ const Security_Question = ({ navigation, route }) => {
 		},
 	];
 	const handleRegister = async (values) => {
-		setLoader(true);
-		let notification_token = await messaging().getToken();
-		const payload = await createPayload({
-			url: AUTH_SUB_URL.REGISTER,
-			data: {
-				username: username,
-				password: password,
-				name: name,
-				security_questions: [
-					{ qn: "What is your school name", ans: values?.school },
-					{ qn: "What is the name of your favorite movie", ans: values?.movie },
-				],
-				push_notification_token: notification_token,
-				user_role: "user",
-				socket_id: getSocketInfo(), // Get socket ID from common_pojo
-			},
-			includeDeviceInfo: true,
-		});
+		try {
+			Keyboard.dismiss();
+			setLoader(true);
+			let notification_token = await messaging().getToken();
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.REGISTER,
+				data: {
+					username: username,
+					password: password,
+					name: name,
+					security_questions: [
+						{ qn: "What is your school name", ans: values?.school },
+						{ qn: "What is the name of your favorite movie", ans: values?.movie },
+					],
+					push_notification_token: notification_token,
+					user_role: "user",
+					socket_id: getSocketInfo(), // Get socket ID from common_pojo
+				},
+				includeDeviceInfo: true,
+			});
 
-		// const payload = {
-		// 	url: SUB_URL.REGISTER,
-		// 	data: value,
-		// };
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			console.warn("Registration successful:", response.data);
-			const responseData = response.data?.data || response.data;
-			const { jwt_token, user_id, session_id } = responseData;
-			dispatch(setIsOnboarding(true));
-			dispatch(setUserToken(jwt_token));
-			// signIn(responseData, jwt_token);
-			dispatch(setUserId(user_id));
-			storage.multiSet([
-				[USERTOKEN, jwt_token],
-				[USERID, user_id],
-				["session_id", session_id],
-			]);
-			// await setAsyncStorage([USERTOKEN, "session_id"], [jwt_token, session_id]);
-			// await AsyncStorage.multiSet([
-			// 	[USERTOKEN, jwt_token],
-			// 	["session_id", session_id],
-			// ]);
-			navigation.navigate("Verification", { jwt_token, user_id });
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				const responseData = response.data?.data || response.data;
+				const { jwt_token, user_id, session_id } = responseData;
+				dispatch(setIsOnboarding(true));
+				dispatch(setUserToken(jwt_token));
+
+				dispatch(setUserId(user_id));
+				storage.multiSet([
+					[USERTOKEN, jwt_token],
+					[USERID, user_id],
+					["session_id", session_id],
+				]);
+
+				navigation.navigate("Verification", { jwt_token, user_id });
+			}
+		} catch (error) {
+			console.error("Error in handleRegister:", error);
+		} finally {
+			setLoader(false);
 		}
-		setLoader(false);
 	};
 
 	const handleForgotPassword = async (values) => {
-		setLoader(true);
-		const value = {
-			user_id: user_id,
-			security_questions: [
-				{
-					qn: "What is your school name",
-					ans: values?.school,
-				},
-				{
-					qn: "What is the name of your favorite movie",
-					ans: values?.movie,
-				},
-			],
-		};
+		try {
+			Keyboard.dismiss();
+			setLoader(true);
+			const value = {
+				user_id: user_id,
+				security_questions: [
+					{
+						qn: "What is your school name",
+						ans: values?.school,
+					},
+					{
+						qn: "What is the name of your favorite movie",
+						ans: values?.movie,
+					},
+				],
+			};
 
-		const payload = {
-			url: AUTH_SUB_URL.FORGOT_PASSWORD,
-			data: value,
-		};
+			const payload = {
+				url: AUTH_SUB_URL.FORGOT_PASSWORD,
+				data: value,
+			};
 
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			navigation.navigate("resetPassword", { value });
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				navigation.navigate("resetPassword", { value });
+			}
+		} catch (error) {
+			console.error("Error in handleForgotPassword:", error);
+		} finally {
+			setLoader(false);
 		}
-		setLoader(false);
 	};
 
 	const handleVerify = (values) => {
@@ -319,6 +323,7 @@ const Security_Question = ({ navigation, route }) => {
 												}}
 											>
 												<TouchableOpacity
+													{...elementProps("SecurityQuestion_ForgetPassOTP_Button")}
 													style={[styles.OTP_button, { borderColor: theme.colors.divider1 }]}
 													onPress={() =>
 														navigation.navigate("ForgetPass_OTP", { Type: "Mobile", user_id: user_id })
@@ -331,6 +336,7 @@ const Security_Question = ({ navigation, route }) => {
 												</TouchableOpacity>
 
 												<TouchableOpacity
+													{...elementProps("SecurityQuestion_ForgetPassOTP_Button")}
 													style={[styles.OTP_button, { borderColor: theme.colors.divider1 }]}
 													onPress={() =>
 														navigation.navigate("ForgetPass_OTP", { Type: "Email", user_id: user_id })

@@ -17,6 +17,7 @@ import {
 	isDateDisabled,
 	MONTH_NAMES,
 } from "./exportStatisticsUtilss";
+import { elementProps } from "@packages/shared";
 
 // ─── Chevron icons (SVG-free, text-based) ─────────────────────────────────────
 const ChevronLeft = ({ color = "#78716c", size = 15 }) => (
@@ -65,11 +66,13 @@ export default function MiniCalendar({ value, onChange, onClose, minDate, maxDat
 
 	return (
 		<View
+			{...elementProps("MiniCalendar_Container")}
 			style={[styles.container, { borderColor: divider, backgroundColor: theme.colors.card1 }]}
 		>
 			{/* ── Month navigation ── */}
 			<View style={styles.navRow}>
 				<TouchableOpacity
+					{...elementProps("MiniCalendar_Button")}
 					onPress={prevMonth}
 					hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
 					style={styles.navBtn}
@@ -80,6 +83,7 @@ export default function MiniCalendar({ value, onChange, onClose, minDate, maxDat
 					{MONTH_NAMES[viewMonth]} {viewYear}
 				</Text>
 				<TouchableOpacity
+					{...elementProps("MiniCalendar_NextButton")}
 					onPress={nextMonth}
 					hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
 					style={styles.navBtn}
@@ -104,6 +108,7 @@ export default function MiniCalendar({ value, onChange, onClose, minDate, maxDat
 					const selected = d && isSelected(d);
 					return (
 						<TouchableOpacity
+							{...elementProps("MiniCalendar_DayButton")}
 							key={i}
 							disabled={!d || disabled}
 							onPress={() => {
@@ -134,6 +139,7 @@ export default function MiniCalendar({ value, onChange, onClose, minDate, maxDat
 			{/* ── Today shortcut ── */}
 			<View style={[styles.todayRow, { borderTopColor: divider }]}>
 				<TouchableOpacity
+					{...elementProps("MiniCalendar_TodayButton")}
 					onPress={() => {
 						onChange(today);
 						onClose();
@@ -216,8 +222,8 @@ const styles = StyleSheet.create({
 	},
 	todayRow: {
 		borderTopWidth: 1,
-		marginTop: 8,
-		paddingTop: 8,
+		// marginTop: 8,
+		paddingTop: 4,
 		alignItems: "center",
 	},
 	todayText: {

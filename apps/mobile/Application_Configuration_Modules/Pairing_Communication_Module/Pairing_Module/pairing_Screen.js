@@ -20,6 +20,7 @@ import {
 	goToBLESettings,
 } from "../Worker_module/Bluetooth_manager";
 import { openSettings } from "react-native-permissions";
+import ProvideInternetPopUp from "../../../components/ProvideInternetPopUp";
 
 import { SafeAreaView, View, Text, Platform, AppState, Image } from "react-native";
 import {
@@ -67,7 +68,6 @@ import {
 	SMART_CONFIG_TIMEOUT,
 	PAIRING_WIFI_PASSWORD,
 	MANUAL_ACTIONS,
-	ROUTER_AUTO_CONNECT_TIME,
 	DEVICE_AP_SSID,
 	WIFI_CONNECT_CONFIG,
 	CLEAN_UP,
@@ -84,26 +84,21 @@ import {
 import { toastShow } from "../../screenComponents/All_toast";
 import { AuthContext } from "../../../Store/context";
 import {
-	getConnectionSuccess,
 	getcrediantial,
 	getDeviceLocation,
 	getFactoryDefault,
-	getRouterIp,
 	setcrediantial,
 	setDeviceLocation,
 	setRouterIp,
 	setSecurity_context,
 	device_config_availbilty,
+	saveConsole,
+	elementProps,
+	DialogService,
+	useTheme,
+	store,
 } from "@packages/shared";
-import { saveConsole } from "@packages/shared";
-import {
-	APP_NAME,
-	height,
-	PRIMARY,
-	PRIMARY_COLOR,
-	SECONDARY,
-	width,
-} from "../../../config/theme";
+import { APP_NAME, height, width } from "../../../config/theme";
 import LocalStrings from "../../../config/localization";
 import LottiComponent from "../components/lottiComponent";
 import { ADDDEVICE_ANIMATION_FILTERS, ADDDEVICE_ANIMATION_PATH } from "../config/lottiConfig";
@@ -127,8 +122,9 @@ import {
 	DEFAULT_DEVICENAME,
 	LOG_TYPE,
 	MODULE_NUMBER,
+	THREE_PHASE,
 } from "../../commonConfiguration/commonConstants";
-import { elementProps } from "../../../helper/elementid";
+
 var foreground = 0;
 var pairingEstablishConnection = false;
 var nullPasswordyesNo = false;
@@ -139,11 +135,11 @@ const errorLog = "[err ] ";
 const warnLog = "[warn ] ";
 const js = "addNewDevice";
 import KeepAwake from "react-native-keep-awake";
-import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import { connect } from "react-redux";
 import { FONT_FAMILY_REGULAR } from "../../common_constants";
 import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";
 import { hasEmoji } from "../../Utility_Layer/helperFunction";
+import { setNewDeviceData } from "../../Utility_Layer/home_helper";
 
 class AddNewDevice extends React.Component {
 	// cosole.
@@ -780,7 +776,9 @@ class AddNewDevice extends React.Component {
 	};
 
 	renderIcon = () => {
-		return <Entypo name="info-with-circle" size={20} color={SECONDARY} />;
+		return (
+			<Entypo name="info-with-circle" size={20} color={this.props.theme.colors.primaryBrand} />
+		);
 	};
 
 	renderImage = () => {
@@ -851,21 +849,24 @@ class AddNewDevice extends React.Component {
 							// } else {
 							if (!hasEmojiInSSID) {
 								DialogService.show({
-									model: Platform.OS === "android" ? 1 : 2,
+									model: 7,
+									ispopup: false,
+									notClosePopup: true,
 									title: Globalstrings.toProvideInternet,
-									desc: this.state.ssid,
-									input2Plac: Globalstrings.enterPassword,
-									input2Value: this.state.Password,
-									image: this.renderImage(),
-									but1Text: "Cancel",
-									but2Text: "Enter",
-									checkBoxText: "Show Password",
-									input2Func: null,
-									icon: this.renderIcon(),
-									iconText:
-										PRODUCT_TYPE == 5 ? Globalstrings.wifiCOnnectDescP5 : Globalstrings.wifiCOnnectDesc,
-									but1Func: this.routerCancelButton,
-									but2Func: this.routerPassword,
+									data: {
+										desc: this.state.ssid,
+										input2Plac: Globalstrings.enterPassword,
+										input2Value: this.state.Password,
+										Image: Platform.OS === "ios" ? this.renderImage() : null,
+										but2Text: "Submit",
+										checkBoxText: "Show Password",
+										icon: this.renderIcon(),
+										iconText: Globalstrings.wifiCOnnectDescP5,
+										iconText1: null,
+										but1Func: this.routerCancelButton,
+										but2Func: this.routerPassword,
+									},
+									component: ProvideInternetPopUp,
 								});
 							} else {
 								DialogService.show({
@@ -1344,12 +1345,12 @@ class AddNewDevice extends React.Component {
 				routerExist: false,
 			},
 			() => {
-				if (PRODUCT_TYPE == "5") {
-					this.pairingAbstract();
-				} else {
-					this.pairingAbstract();
-					this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
-				}
+				// if (PRODUCT_TYPE == "5") {
+				// 	this.pairingAbstract();
+				// } else {
+				// 	this.pairingAbstract();
+				this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
+				// }
 			},
 		);
 		// this.prePairingSetup(SETUP.PROCEEDTOPAIRING);
@@ -1526,7 +1527,7 @@ class AddNewDevice extends React.Component {
 	 * Step 5 in proceed pairing switch
 	 */
 	sendBLEMessages = () => {
-		this.changeAnimation(4);
+		this.changeAnimation(2);
 		sendBLEPairingMessages(
 			this.state.deviceid,
 			this.state.ssid,
@@ -1678,15 +1679,17 @@ class AddNewDevice extends React.Component {
 			? (Bluetooth_ip = factoryDefaultData.blu_addr)
 			: (Bluetooth_ip = "");
 		var devicelocation = await getDeviceLocation();
-		const { _id, UserName } =
-			loginState.userToken == ""
-				? loginState.guestDetails
-					? loginState.guestDetails
-					: {}
-				: loginState.userDetails
-				? loginState.userDetails
-				: {};
-		const { associative_devices } = loginState;
+		// const { _id, UserName } =
+		// 	loginState.userToken == ""
+		// 		? loginState.guestDetails
+		// 			? loginState.guestDetails
+		// 			: {}
+		// 		: loginState.userDetails
+		// 		? loginState.userDetails
+		// 		: {};
+		const user_id = store.getState()?.user_state?.user_id;
+		let { associative_devices } = loginState;
+		associative_devices = associative_devices ? associative_devices : [];
 		var router = await getcrediantial();
 		let productTypeinString = PRODUCT_TYPE;
 		try {
@@ -1725,7 +1728,7 @@ class AddNewDevice extends React.Component {
 				cur_firm_vrs: factoryDefaultData.cur_firm_vrs,
 				hw_vrs: factoryDefaultData.hw_vrs,
 				product_type: productTypeinString,
-				svr_ota: productTypeinString == "5" ? true : false,
+				svr_ota: productTypeinString == "5" || productTypeinString == THREE_PHASE ? true : false,
 				max_alaram_supported: device_config?.max_alaram_supported
 					? device_config?.max_alaram_supported
 					: 24,
@@ -1746,7 +1749,7 @@ class AddNewDevice extends React.Component {
 				longitude: devicelocation?.longitude,
 				// Wifi_mac : factoryDefaultData.wifi_addr,
 				BLE_mac: Bluetooth_ip,
-				id: _id,
+				id: user_id,
 				build_number: factoryDefaultData?.build_number,
 				IP_add: device_ip,
 			};
@@ -1762,7 +1765,7 @@ class AddNewDevice extends React.Component {
 					saveConsole(
 						LOG_TYPE[0],
 						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 170.1,
+						MODULE_NUMBER.pairing + 170,
 						"initiate BLE disconnect for MAC: " + this.state.deviceid,
 					);
 					await disconnect_Bluetooth(this.state.deviceid);
@@ -1777,6 +1780,7 @@ class AddNewDevice extends React.Component {
 				await this.delay(3000);
 			}
 			await setDevice(data);
+			// await setNewDeviceData(data);
 			this.proceedWIFIPairing(CLEAN_UP);
 			// this.setState({ Isalert: true });
 
@@ -1999,50 +2003,55 @@ class AddNewDevice extends React.Component {
 			this.setState({
 				routerPopupVisible: true,
 			});
+			saveConsole("nullPasswordNo wifi frequency checking", this.state.wifiFrequency);
+			// if (this.state.wifiFrequency === 5) {
+			// 	if (Platform.OS == "ios") {
+			// 		DialogService.show({
+			// 			model: 3,
+			// 			title: Globalstrings.WifiNotSupportedSwitchWifi,
+			// 			desc:
+			// 				Globalstrings.YourMobilePhoneIsConnectToIfTheDeviceDoesNotSupportsPleaseChangeContinue,
+			// 			but1Text: Globalstrings.cancel,
+			// 			but2Text: Globalstrings.settings,
+			// 			but2Func: this.goToSettings,
+			// 		});
+			// 	} else {
+			// 		DialogService.show({
+			// 			model: 5,
+			// 			title: Globalstrings.WifiNotSupportedSwitchWifi,
 
-			if (this.state.wifiFrequency === 5) {
-				if (Platform.OS == "ios") {
-					DialogService.show({
-						model: 3,
-						title: Globalstrings.WifiNotSupportedSwitchWifi,
-						desc:
-							Globalstrings.YourMobilePhoneIsConnectToIfTheDeviceDoesNotSupportsPleaseChangeContinue,
-						but1Text: Globalstrings.cancel,
-						but2Text: Globalstrings.settings,
-						but2Func: this.goToSettings,
-					});
-				} else {
-					DialogService.show({
-						model: 5,
-						title: Globalstrings.WifiNotSupportedSwitchWifi,
+			// 			desc:
+			// 				Globalstrings.YourMobilePhoneIsConnectToIfTheDeviceDoesNotSupportsPleaseChangeContinue,
+			// 			icon: this.renderIcon(),
+			// 			iconText: Globalstrings.wifiCantConnectDesc,
 
-						desc:
-							Globalstrings.YourMobilePhoneIsConnectToIfTheDeviceDoesNotSupportsPleaseChangeContinue,
-						icon: this.renderIcon(),
-						iconText: Globalstrings.wifiCantConnectDesc,
-
-						but2Text: Globalstrings.cancel,
-						// but2Func: this.goToSettings,
-					});
-				}
-			} else {
-				DialogService.show({
-					model: Platform.OS === "android" ? 1 : 2,
-					title: Globalstrings.toProvideInternet,
+			// 			but2Text: Globalstrings.cancel,
+			// 			// but2Func: this.goToSettings,
+			// 		});
+			// 	}
+			// } else {
+			DialogService.show({
+				model: 7,
+				ispopup: false,
+				notClosePopup: true,
+				title: Globalstrings.toProvideInternet,
+				data: {
 					desc: this.state.ssid,
 					input2Plac: Globalstrings.enterPassword,
 					input2Value: this.state.Password,
-					image: this.renderImage(),
+					Image: Platform.OS === "ios" ? this.renderImage() : null,
 					but1Text: "Cancel",
-					but2Text: "Enter",
+					but2Text: "Submit",
 					checkBoxText: "Show Password",
-					input2Func: null,
 					icon: this.renderIcon(),
 					iconText: Globalstrings.wifiCantConnectDesc,
+					iconText1: null,
 					but1Func: this.routerCancelButton,
 					but2Func: this.routerPassword,
-				});
-			}
+				},
+				component: ProvideInternetPopUp,
+			});
+			// }
 		}, 1000);
 	};
 
@@ -2218,8 +2227,6 @@ class AddNewDevice extends React.Component {
 					);
 					this.proceedWIFIPairing(PAIRING_FAILURE);
 				});
-		} else {
-			this.changeAnimation(3);
 		}
 	};
 
@@ -2464,7 +2471,7 @@ class AddNewDevice extends React.Component {
 							this.state.Password,
 							this.state.ssid != "",
 						);
-						this.changeAnimation(4);
+						this.changeAnimation(2);
 					} catch (e) {
 						saveConsole(
 							LOG_TYPE[2],
@@ -2500,7 +2507,7 @@ class AddNewDevice extends React.Component {
 	};
 
 	render() {
-		const { app_theme, isTablet } = this.props;
+		const { isTablet, theme } = this.props;
 		const { rfFromPx } = useResponsive("class");
 		return (
 			<>
@@ -2520,7 +2527,7 @@ class AddNewDevice extends React.Component {
 				<SafeAreaView
 					style={{
 						flex: 1,
-						backgroundColor: app_theme.background,
+						backgroundColor: theme.colors.background,
 						flexDirection: "column",
 						alignItems: "center",
 					}}
@@ -2556,7 +2563,7 @@ class AddNewDevice extends React.Component {
 									]}
 									timerCallBack={this.timerCallBack}
 									showUI={true}
-									app_theme={this.props.app_theme}
+									theme={this.props.theme}
 									isTablet={this.props.isTablet}
 								/>
 								<LottiComponent
@@ -2570,8 +2577,8 @@ class AddNewDevice extends React.Component {
 									<Text
 										{...elementProps("TimeLeft_Bottom_Line")}
 										style={{
-											color: app_theme?.text || "white",
-											fontFamily: PRODUCT_TYPE == "5" ? FONT_FAMILY_REGULAR : "ApercuPro-Regular",
+											color: theme.colors.textPrimary,
+											fontFamily: FONT_FAMILY_REGULAR,
 											textAlign: "center",
 											marginHorizontal: "5%",
 											fontSize: rfFromPx(isTablet ? 18 : 14),
@@ -2591,8 +2598,11 @@ class AddNewDevice extends React.Component {
 	}
 }
 const mapStateToProps = (state) => ({
-	app_theme: state.ui_state.app_theme,
 	isTablet: state.ui_state.isTablet,
 });
+const AddNewDeviceWrapper = (props) => {
+	const { theme } = useTheme();
+	return <AddNewDevice {...props} theme={theme} />;
+};
 
-export default connect(mapStateToProps)(AddNewDevice);
+export default connect(mapStateToProps)(AddNewDeviceWrapper);

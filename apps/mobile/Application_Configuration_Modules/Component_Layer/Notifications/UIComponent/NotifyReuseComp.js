@@ -2,7 +2,7 @@ import React, { useRef } from "react";
 import { View, Text, Animated } from "react-native";
 import Entypo from "react-native-vector-icons/Entypo";
 import LottieView from "lottie-react-native";
-import { elementProps } from "../../../../helper/elementid";
+import { elementProps, FONT_FAMILY_SEMIBOLD } from "@packages/shared";
 
 const ItemComponent = ({
  title,
@@ -68,7 +68,7 @@ const ItemComponent = ({
   >
    <Text
     style={{
-     fontFamily: "ApercuPro-Medium",
+     fontFamily: FONT_FAMILY_SEMIBOLD,
      fontSize: 13,
      color: SECONDARY,
      paddingBottom: 5,
@@ -86,7 +86,7 @@ const ItemComponent = ({
    >
     <Text
      style={{
-      fontFamily: "ApercuPro-Medium",
+      fontFamily: FONT_FAMILY_SEMIBOLD,
       fontSize: 10,
       color: "white",
      }}
@@ -97,7 +97,7 @@ const ItemComponent = ({
      <Entypo style={{ paddingHorizontal: 3 }} name="back-in-time" color={PRIMARY} size={15} />
      <Text
       style={{
-       fontFamily: "ApercuPro-Medium",
+       fontFamily: FONT_FAMILY_SEMIBOLD,
        fontSize: 10,
        color: "white",
       }}
@@ -142,7 +142,7 @@ const EmptyComponent = ({ fadeAnim, animationSource, noDataText, PRIMARY, SECOND
     {...elementProps("Notification_NoNotificationFound")}
     style={{
      color: PRIMARY,
-     fontFamily: "ApercuPro-Medium",
+     fontFamily: FONT_FAMILY_SEMIBOLD,
      fontSize: 14,
      padding: 20,
     }}

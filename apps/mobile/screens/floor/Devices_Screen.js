@@ -27,20 +27,21 @@ import {
 	setTempBreadCrumb,
 	setDatacentre_info,
 	setNavigation_info,
+	elementProps,
+	apiService,
+	updateMultipleDeviceSettings,
+	setPanelInfo,
+	socketio_allowToListenFunc,
 } from "@packages/shared";
 import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import ButtonComponent from "../../components/btn_Component";
 import { useResponsive } from "../../config/responsiveConvert";
-import { elementProps } from "../../helper/elementid";
 import Firmware_Svg from "../../assets/Svg/Firmware_Svg";
 import { toPascalCase } from "../../UserControl_Management/helper";
 import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
-import { allowToListenFunc } from "../../InstantSocket/InstantSocketIntialize";
 import EventEmitter from "react-native-eventemitter";
 import MainBottomTabBar from "../../components/MainBottomTabBar";
-import { apiService, updateMultipleDeviceSettings } from "@packages/shared";
-import { setPanelInfo } from "@packages/shared";
 
 const MenuObj = [
 	{
@@ -291,7 +292,7 @@ const Devices_Screen = (props) => {
 	});
 
 	const onPressTrigger = async () => {
-		allowToListenFunc(false);
+		socketio_allowToListenFunc(false);
 	};
 
 	const RenderHeader = () => {
@@ -406,7 +407,7 @@ const Devices_Screen = (props) => {
 		EventEmitter.on("otaState", buildNoUpdate);
 		EventEmitter.on("updatefirmVersion", updateFirmVersion);
 		EventEmitter.on("removedevice_Listener", removeFunc);
-		allowToListenFunc(true);
+		socketio_allowToListenFunc(true);
 		return () => {
 			EventEmitter.off("otaState", buildNoUpdate);
 			EventEmitter.off("updatefirmVersion", updateFirmVersion);

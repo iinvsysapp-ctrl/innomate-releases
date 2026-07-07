@@ -8,9 +8,11 @@ import {
 	FONT_FAMILY_BOLD,
 	FONT_FAMILY_REGULAR,
 } from "../../Application_Configuration_Modules/common_constants";
-import { elementProps } from "../../helper/elementid";
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
-import { apiService, setProfileInfo } from "@packages/shared";
+import {
+	apiService, setProfileInfo,
+	elementProps
+} from "@packages/shared";
 import { AUTH_SUB_URL } from "@repo/auth";
 
 const capitalizeFirstLetter = (str) => {

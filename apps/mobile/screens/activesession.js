@@ -8,19 +8,22 @@ import {
 	ScrollView,
 	ActivityIndicator,
 } from "react-native";
-import BackIcon_Component from "../AccountsManagement/Components/back_icon";
-import { elementProps } from "../helper/elementid";
-import { useSelector } from "react-redux";
 import { useFocusEffect } from "@react-navigation/native";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import Entypo from "react-native-vector-icons/Entypo";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { useTheme } from "@innomate/theme";
 import EvilIcons from "react-native-vector-icons/EvilIcons";
 import ConfirmationModal from "../components/model/ConfirmationModal";
-import { apiService, storage, saveConsole } from "@packages/shared";
+import HeaderComponent from "../components/header_component";
+import {
+	apiService,
+	storage,
+	saveConsole,
+	elementProps,
+	NetworkErrorScreen,
+} from "@packages/shared";
 
 // ── Platform flag → label & icon ─────────────────────────────────────────────
 const PLATFORM_MAP = {
@@ -64,9 +67,11 @@ const ActiveSessions = ({ navigation }) => {
 	const [loading, setLoading] = useState(true);
 	const [removing, setRemoving] = useState(false);
 	const [showConfirmation, setShowConfirmation] = useState(false);
+	const [networkError, setNetworkError] = useState(null);
 
 	// ── Fetch sessions + current session id from storage ─────────────────────
 	const getSessions = async () => {
+		setNetworkError(null);
 		setLoading(true);
 		try {
 			const [storedSessionId, payload] = await Promise.all([
@@ -77,11 +82,13 @@ const ActiveSessions = ({ navigation }) => {
 			setCurrentSessionId(storedSessionId);
 
 			const response = await apiService(payload);
+			if (!response) throw new Error("Network error");
 			if (response?.status >= 200 && response?.status < 300) {
 				setSessions(response.data?.sessions ?? []);
 			}
 		} catch (err) {
 			saveConsole("Failed to fetch sessions:", err);
+			setNetworkError(err instanceof Error ? err : new Error("Network error"));
 		} finally {
 			setLoading(false);
 		}
@@ -172,6 +179,7 @@ const ActiveSessions = ({ navigation }) => {
 
 		return (
 			<TouchableOpacity
+				{...elementProps("Activesession_Button1")}
 				key={session._id}
 				style={[
 					styles.deviceItem,
@@ -224,11 +232,11 @@ const ActiveSessions = ({ navigation }) => {
 				{ backgroundColor: theme.colors.background, position: "relative" },
 			]}
 		>
-			<BackIcon_Component
+			<HeaderComponent
 				title="Active Sessions"
-				onPressFunc={() => navigation.pop()}
+				navigation={navigation}
 				theme={theme}
-				{...elementProps("Profile_BackButton")}
+				{...elementProps("Activesession_Header")}
 			/>
 			<Text
 				style={{
@@ -242,12 +250,23 @@ const ActiveSessions = ({ navigation }) => {
 
 			{loading ? (
 				<ActivityIndicator style={{ marginTop: 40 }} color={theme.colors.text} />
+			) : networkError ? (
+				<NetworkErrorScreen
+					loading={false}
+					error={networkError}
+					onRetry={getSessions}
+					theme={theme}
+					style={{ flex: 1 }}
+				/>
 			) : (
 				<ScrollView style={styles.content}>
 					{isEditMode && (
 						<View style={styles.selectAllSection}>
 							<Text style={styles.selectedCount}>Selected {selectedSessions.length}</Text>
-							<TouchableOpacity onPress={handleSelectAll}>
+							<TouchableOpacity
+								{...elementProps("Activesession_SelectAll_Button")}
+								onPress={handleSelectAll}
+							>
 								<Text style={[styles.selectAllText, { color: theme.colors.primaryBrand }]}>
 									{selectedSessions.length === removableSessions.length ? "Deselect All" : "Select All"}
 								</Text>
@@ -264,6 +283,7 @@ const ActiveSessions = ({ navigation }) => {
 								</Text>
 								{index === 0 && (
 									<TouchableOpacity
+										{...elementProps("Activesession_EditToggle_Button")}
 										style={styles.editButtonHeader}
 										onPress={handleEditToggle}
 										activeOpacity={0.7}
@@ -291,6 +311,7 @@ const ActiveSessions = ({ navigation }) => {
 			{isEditMode && selectedSessions.length > 0 && (
 				<View style={styles.footer}>
 					<TouchableOpacity
+						{...elementProps("Activesession_Remove_Button")}
 						style={[
 							styles.removeButton,
 							removing && styles.removeButtonDisabled,

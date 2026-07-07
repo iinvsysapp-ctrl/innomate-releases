@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-import { width, PADDING, MARGIN } from "../../config/theme";
+import { width, PADDING, MARGIN, FONT_FAMILY_SEMIBOLD } from "../../config/theme";
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import Icon from "react-native-vector-icons/AntDesign";
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
+import { elementProps } from "@packages/shared";
 
 const TouchableMultiChoice = (props) => {
   const [showDropdown, setShowDropdown] = useState(false);
@@ -44,6 +45,7 @@ const TouchableMultiChoice = (props) => {
         <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
           {/* Pressable view */}
           <Pressable
+          	{...elementProps("TouchableMultiChoice_Button1")}
             style={{
               width: width,
               paddingVertical: 10,
@@ -59,7 +61,7 @@ const TouchableMultiChoice = (props) => {
             <View activeOpacity={0.5}>
               <Text
                 style={{
-                  fontFamily: "ApercuPro-Medium",
+                  fontFamily: FONT_FAMILY_SEMIBOLD,
                   fontSize: 15,
                   color: "white",
                   marginLeft: 15,
@@ -70,7 +72,7 @@ const TouchableMultiChoice = (props) => {
               </Text>
               <Text
                 style={{
-                  fontFamily: "ApercuPro-Medium",
+                  fontFamily: FONT_FAMILY_SEMIBOLD,
                   fontSize: 13,
                   color: "#9A9A9B",
                   marginHorizontal: 15,
@@ -83,6 +85,7 @@ const TouchableMultiChoice = (props) => {
             </View>
             {/* Icon view */}
             <Pressable
+            	{...elementProps("TouchableMultiChoice_Button2")}
               style={{
                 flexDirection: "row",
                 justifyContent: "flex-end",

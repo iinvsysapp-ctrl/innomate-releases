@@ -20,18 +20,10 @@ import Animated, {
 	Easing,
 	runOnJS,
 } from "react-native-reanimated";
-import { AUTH_SUB_URL, createPayload, DEFAULT_COUNTRY } from "@repo/auth";
+import { AUTH_SUB_URL, createPayload, DEFAULT_COUNTRY, USERID, USERTOKEN } from "@repo/auth";
 import { useFocusEffect } from "@react-navigation/native";
 import { useDispatch } from "react-redux";
-import {
-	apiService,
-	setProfileInfo,
-	saveConsole,
-	toastShow,
-	storage,
-	setUserToken,
-	setUserId,
-} from "@packages/shared";
+import { apiService, setProfileInfo, saveConsole, toastShow, storage, setUserToken, setUserId, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import RNOtpVerify from "react-native-otp-verify";
 import { wpFromPx } from "../config/responsiveConvert";
@@ -79,6 +71,7 @@ const OtpCell = memo(
 				]}
 			>
 				<TextInput
+					{...elementProps("OTPScreen_Input")}
 					ref={inputRef}
 					style={[styles.otpInput, { color: theme.colors.text }]}
 					value={digit}
@@ -101,10 +94,10 @@ const OtpCell = memo(
 const OTP_Screen = ({ route, navigation }) => {
 	const phoneNumber = route?.params?.phoneNumber || "";
 	const email = route?.params?.email || "";
+	const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
 	const tag = route?.params?.tag || "signup";
 	const user_id = route?.params?.user_id || "";
 
-	const smsPermissionGranted = route?.params?.smsPermissionGranted || false;
 	const [limitData, setLimitData] = useState({
 		limit_reached: false,
 		session_list: [],
@@ -126,7 +119,6 @@ const OTP_Screen = ({ route, navigation }) => {
 	const [maxAtempts, setMaxAttempts] = useState(false);
 
 	const [selectedCountry] = useState(DEFAULT_COUNTRY);
-	console.error("Selected country in OTP screen:", maxAtempts);
 
 	// ── Refs ─────────────────────────────────────────────────────────────────
 	const inputRefs = useRef([]);
@@ -159,7 +151,7 @@ const OTP_Screen = ({ route, navigation }) => {
 		return () => clearInterval(id);
 	}, [timer]);
 	useEffect(() => {
-		if (Platform.OS !== "android" || !smsPermissionGranted || !phoneNumber) return;
+		if (Platform.OS !== "android" || !phoneNumber) return;
 
 		RNOtpVerify.getHash().catch(() => {});
 		RNOtpVerify.getOtp()
@@ -179,7 +171,7 @@ const OTP_Screen = ({ route, navigation }) => {
 			.catch(() => {});
 
 		return () => RNOtpVerify.removeListener();
-	}, [smsPermissionGranted, phoneNumber]);
+	}, [phoneNumber]);
 
 	useEffect(() => {
 		const canAutoVerify =
@@ -334,11 +326,11 @@ const OTP_Screen = ({ route, navigation }) => {
 					dispatch(setUserToken(resolvedToken));
 					dispatch(setUserId(resolvedUserId));
 					storage.setItem("userToken", resolvedToken);
-					storage.setItem("user_id", resolvedUserId);
+					storage.setItem(USERID, resolvedUserId);
 					if (resolvedSessionId) {
 						storage.setItem("session_id", resolvedSessionId);
 					}
-					navigation.navigate("initalScreen");
+					navigation.reset({ index: 0, routes: [{ name: "initalScreen" }] });
 				} else {
 					toastShow("Selected sessions removed. Please log in again.", "success");
 				}
@@ -370,8 +362,8 @@ const OTP_Screen = ({ route, navigation }) => {
 			try {
 				if (tag === "ForgetPass") {
 					const payload = await createPayload({
-						url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no"),
-						data: { entity_value: email || phoneNumber, otp: otpCode, user_id },
+						url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(normalizedEmail ? "email" : "mobile_no"),
+						data: { entity_value: normalizedEmail || phoneNumber, otp: otpCode, user_id },
 					});
 					const response = await apiService(payload);
 					if (response?.status === 200) {
@@ -384,8 +376,12 @@ const OTP_Screen = ({ route, navigation }) => {
 				}
 				if (tag === "SignIn") {
 					const payload = await createPayload({
-						url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no"),
-						data: { entity_value: email || phoneNumber, otp: otpCode, use_for_login: true },
+						url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(normalizedEmail ? "email" : "mobile_no"),
+						data: {
+							entity_value: normalizedEmail || phoneNumber,
+							otp: otpCode,
+							use_for_login: true,
+						},
 						includeDeviceInfo: true,
 					});
 					const response = await apiService(payload);
@@ -405,12 +401,16 @@ const OTP_Screen = ({ route, navigation }) => {
 							return;
 						}
 
-						const { jwt_token, user_id } = responseData;
+						const { jwt_token, user_id, session_id } = responseData;
 						dispatch(setUserToken(jwt_token));
 						dispatch(setUserId(user_id));
-						storage.setItem("userToken", jwt_token);
-						storage.setItem("user_id", user_id);
-						navigation.navigate("initalScreen");
+						storage.multiSet([
+							[USERTOKEN, jwt_token],
+							[USERID, user_id],
+							["session_id", session_id],
+						]);
+
+						navigation.reset({ index: 0, routes: [{ name: "initalScreen" }] });
 					} else {
 						console.error("OTP verification error response:", JSON.stringify(response));
 						setMaxAttempts(true);
@@ -419,8 +419,8 @@ const OTP_Screen = ({ route, navigation }) => {
 				}
 
 				const payload = await createPayload({
-					url: AUTH_SUB_URL.VERIFYOTP_ENTITY(email ? "email" : "mobile_no"),
-					data: { entity_value: email || phoneNumber, otp: otpCode },
+					url: AUTH_SUB_URL.VERIFYOTP_ENTITY(normalizedEmail ? "email" : "mobile_no"),
+					data: { entity_value: normalizedEmail || phoneNumber, otp: otpCode },
 				});
 				const response = await apiService(payload);
 
@@ -430,7 +430,7 @@ const OTP_Screen = ({ route, navigation }) => {
 					return;
 				}
 
-				const verifiedField = email ? "is_email_verified" : "is_mobile_verified";
+				const verifiedField = normalizedEmail ? "is_email_verified" : "is_mobile_verified";
 				dispatch(setProfileInfo({ [verifiedField]: true }));
 
 				if (tag === "ContactInfo_EmailVerification") {
@@ -438,8 +438,8 @@ const OTP_Screen = ({ route, navigation }) => {
 				} else {
 					dispatch(
 						setProfileInfo({
-							[email ? "email" : "mobile_no"]:
-								email || phoneNumber.slice(selectedCountry.dialCode.length),
+							[normalizedEmail ? "email" : "mobile_no"]:
+								normalizedEmail || phoneNumber.slice(selectedCountry.dialCode.length),
 						}),
 					);
 					navigation.navigate("Verification");
@@ -449,6 +449,12 @@ const OTP_Screen = ({ route, navigation }) => {
 				if (/maximum attempts/i.test(responseMessage)) {
 					setMaxAttempts(true);
 					setHasError(false);
+					dispatch(
+						setProfileInfo({
+							[normalizedEmail ? "email" : "mobile_no"]:
+								normalizedEmail || phoneNumber.slice(selectedCountry.dialCode.length),
+						}),
+					);
 					setErrorMessage(responseMessage || "Maximum attempts reached. Please try again later.");
 					return;
 				}
@@ -466,7 +472,7 @@ const OTP_Screen = ({ route, navigation }) => {
 		},
 		[
 			tag,
-			email,
+			normalizedEmail,
 			phoneNumber,
 			user_id,
 			selectedCountry,
@@ -486,7 +492,7 @@ const OTP_Screen = ({ route, navigation }) => {
 		hasAutoVerifiedRef.current = false;
 		requestAnimationFrame(() => inputRefs.current[0]?.focus());
 
-		const entityValue = email || phoneNumber.replace(/\s+/g, "");
+		const entityValue = normalizedEmail || phoneNumber.replace(/\s+/g, "");
 		if (!entityValue) {
 			toastShow("Missing contact details. Please try again.", "error");
 			return;
@@ -496,8 +502,8 @@ const OTP_Screen = ({ route, navigation }) => {
 			const useForgotPasswordFlow = tag === "ForgetPass" || tag === "SignIn";
 			const payload = await createPayload({
 				url: useForgotPasswordFlow
-					? AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no")
-					: AUTH_SUB_URL.SENDOTP_ENTITY(email ? "email" : "mobile_no"),
+					? AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD(normalizedEmail ? "email" : "mobile_no")
+					: AUTH_SUB_URL.SENDOTP_ENTITY(normalizedEmail ? "email" : "mobile_no"),
 				data: {
 					entity_value: entityValue,
 					...(tag === "ForgetPass" && user_id ? { user_id } : {}),
@@ -513,9 +519,10 @@ const OTP_Screen = ({ route, navigation }) => {
 		} catch (error) {
 			toastShow("Failed to resend OTP. Please try again.", "error");
 		}
-	}, [isResendDisabled, clearError, email, phoneNumber, tag, user_id]);
+	}, [isResendDisabled, clearError, normalizedEmail, phoneNumber, tag, user_id]);
 	return (
-		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
+		<SafeAreaView
+          {...elementProps("OTP_screen_Container")} style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<View style={styles.content}>
 				<Text style={[styles.title, { color: theme.colors.primaryBrand }]}>
 					Enter Verification Code
@@ -523,7 +530,7 @@ const OTP_Screen = ({ route, navigation }) => {
 				<Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
 					We've sent a 4-digit verification code to{"\n"}
 					<Text style={[styles.phoneNumber, { color: theme.colors.textSecondary }]}>
-						{phoneNumber ? "+" + phoneNumber : email}
+						{phoneNumber ? "+" + phoneNumber : normalizedEmail}
 					</Text>
 					{"\n"}Enter the code below to confirm{"\n"}your account and continue{" "}
 					<Text
@@ -558,6 +565,7 @@ const OTP_Screen = ({ route, navigation }) => {
 				)}
 
 				<TouchableOpacity
+					{...elementProps("OTPScreen_Button1")}
 					style={[
 						styles.verifyButton,
 						{
@@ -600,7 +608,7 @@ const OTP_Screen = ({ route, navigation }) => {
 					<Text style={[styles.resendText, { color: theme.colors.textSecondary }]}>
 						Didn't receive the code?{" "}
 					</Text>
-					<TouchableOpacity onPress={handleResendOTP} disabled={isResendDisabled}>
+					<TouchableOpacity {...elementProps("OTPScreen_ResendOTP_Button")} onPress={handleResendOTP} disabled={isResendDisabled}>
 						<Text
 							style={[
 								styles.resendLink,

@@ -4,14 +4,8 @@ import BackIcon from "../screenComponents/BackIcon";
 import LinearGradient from "react-native-linear-gradient";
 import Globalstrings from "../Localisation/Localisation";
 import DebounceButton from "../../components/DebounceButton";
-import {
-	BUTTON_BORDER_COLOR,
-	BUTTON_TEXT_COLOR,
-	COLORED_TEXT,
-	COLOR_1,
-	COLOR_2,
-} from "../../config/theme";
-import { elementProps } from "../../helper/elementid";
+import { BUTTON_BORDER_COLOR, BUTTON_TEXT_COLOR, COLORED_TEXT, COLOR_1, COLOR_2, FONT_FAMILY_SEMIBOLD } from "../../config/theme";
+import { elementProps } from "@packages/shared";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const Pairing = ({ navigation }) => {
@@ -49,7 +43,7 @@ const Pairing = ({ navigation }) => {
 							<Text
 								{...elementProps("AddDevice_NewDevicePairing_ButtonText")}
 								style={{
-									fontFamily: "ApercuPro-Medium",
+									fontFamily: FONT_FAMILY_SEMIBOLD,
 									fontSize: 15,
 									color: BUTTON_TEXT_COLOR,
 								}}
@@ -67,7 +61,7 @@ const Pairing = ({ navigation }) => {
 						<Text
 							{...elementProps("AddDevice_KnownDevicePairing_ButtonText")}
 							style={{
-								fontFamily: "ApercuPro-Medium",
+								fontFamily: FONT_FAMILY_SEMIBOLD,
 								fontSize: 15,
 								color: COLORED_TEXT,
 								flexWrap: "wrap",

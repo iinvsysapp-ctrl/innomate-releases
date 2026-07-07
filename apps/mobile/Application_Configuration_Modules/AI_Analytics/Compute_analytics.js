@@ -1,5 +1,4 @@
-import { getUser } from "@packages/shared";
-import { saveConsole } from "@packages/shared";
+import { getUser, saveConsole } from "@packages/shared";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import {
 	DeviceID_Getting,

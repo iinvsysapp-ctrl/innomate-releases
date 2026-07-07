@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, Animated, StyleSheet, TextInput, Easing } from "react-native";
-import { PRIMARY, SECONDARY, SECONDARY_COLOR, width } from "../../../config/theme";
+import { PRIMARY, SECONDARY, SECONDARY_COLOR, width, FONT_FAMILY_SEMIBOLD, FONT_FAMILY_REGULAR } from "../../../config/theme";
 // import IonIcons from "react-native-vector-icons/FontAwesome";
 import IonIcons from "react-native-vector-icons/Entypo";
 import Svg, { G, Circle } from "react-native-svg";
 import { PRODUCT_TYPE } from "../../../constants";
-import { saveConsole } from "@packages/shared";
-import { elementProps } from "../../../helper/elementid";
+import { saveConsole, elementProps } from "@packages/shared";
+
 import { formatTimeHMS, formatTimeCompact } from "../../Utility_Layer/timeformatter";
 
 export const WeekChart = ({
@@ -141,7 +141,7 @@ export const WeekChart = ({
 			>
 				<Text
 					style={{
-						fontFamily: "ApercuPro-Medium",
+						fontFamily: FONT_FAMILY_SEMIBOLD,
 						fontSize: 12,
 						color: "#fff",
 						paddingTop: 12,
@@ -173,7 +173,7 @@ export const WeekChart = ({
 					style={[
 						{
 							fontSize: 12,
-							fontFamily: "ApercuPro-Medium",
+							fontFamily: FONT_FAMILY_SEMIBOLD,
 							color: color ? color : PRIMARY,
 							textAlign: "center",
 							padding: 0,
@@ -187,7 +187,7 @@ export const WeekChart = ({
       fontSize: 10,
       // alignSelf: "center",
       // paddingLeft: 2,
-      fontFamily: "ApercuPro-Regular",
+      fontFamily: FONT_FAMILY_REGULAR,
       textAlign: "center",
      }}
     >
@@ -384,7 +384,7 @@ export const Progress = ({ step, steps, width, height, color, label, units }) =>
 				>
 					<Text
 						style={{
-							fontFamily: "ApercuPro-Medium",
+							fontFamily: FONT_FAMILY_SEMIBOLD,
 							fontSize: 8.5,
 							width: 23,
 							//  top: -33,
@@ -407,7 +407,7 @@ export const Progress = ({ step, steps, width, height, color, label, units }) =>
 						color: SECONDARY,
 						justifyContent: "space-around",
 						fontSize: 10,
-						fontFamily: "OpenSans-Regular",
+						fontFamily: FONT_FAMILY_REGULAR,
 					}}
 				>
 					{label}
@@ -527,7 +527,7 @@ export const Progress = ({ step, steps, width, height, color, label, units }) =>
 //     }}>
 //     <Text
 //      style={{
-//       fontFamily: "ApercuPro-Medium",
+//       fontFamily: FONT_FAMILY_SEMIBOLD,
 //       fontSize: 12,
 //       marginBottom: 8,
 //       color: "#fff",
@@ -543,7 +543,7 @@ export const Progress = ({ step, steps, width, height, color, label, units }) =>
 //       color: "#fff",
 //       justifyContent: "space-around",
 //       fontSize: 10,
-//       fontFamily: "OpenSans-Regular",
+//       fontFamily: FONT_FAMILY_REGULAR,
 //       paddingRight: 10,
 //      }}>
 //      {label}
@@ -651,7 +651,7 @@ export const Progress = ({ step, steps, width, height, color, label, units }) =>
 //      StyleSheet.absoluteFillObject,
 //      {
 //       fontSize: radius / 2,
-//       fontFamily: "ApercuPro-Medium",
+//       fontFamily: FONT_FAMILY_SEMIBOLD,
 //       color: color ? color : PRIMARY,
 //      },
 //      { textAlign: "center" },
@@ -661,7 +661,7 @@ export const Progress = ({ step, steps, width, height, color, label, units }) =>
 //     style={[
 //      {
 //       fontSize: radius / 5,
-//       fontFamily: "ApercuPro-Medium",
+//       fontFamily: FONT_FAMILY_SEMIBOLD,
 //       color: color ? color : PRIMARY,
 //      },
 //      {

@@ -1,6 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Dimensions, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useTheme } from "@innomate/theme";
+import {
+	Animated,
+	Dimensions,
+	Platform,
+	ScrollView,
+	StyleSheet,
+	Text,
+	View,
+} from "react-native";
+import { MARGIN, useTheme } from "@innomate/theme";
 import {
 	collectSelectedDevicesBfs,
 	getBreadcrumb,
@@ -22,9 +30,14 @@ import {
 	apiService,
 	socketioEmit_Events,
 	appEventEmitter,
+	toastShowONOFF,
+	elementProps,
+	NetworkErrorScreen,
+	useNetworkFetch,
 } from "@packages/shared";
 import { AUTH_REGEX, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@repo/auth";
 import TreeNodeRow from "./TreeNodeRow";
+import ConfirmationModal from "../model/ConfirmationModal";
 import SelectedDevicesPanel from "./SelectedDevicesPanel";
 import Viewdevices from "./Viewdevices";
 import { SUB_URL } from "../../constants";
@@ -53,30 +66,46 @@ const permissionDefaults = [
 
 // ─── File download helper (React Native) ─────────────────────────────────────
 async function downloadFileRN(downloadUrl, filename) {
-	// On React Native use react-native-blob-util or expo-file-system.
-	// This is a thin wrapper — swap the implementation for your project's file lib.
 	try {
-		// Option A – react-native-blob-util (most common in RN)
 		const RNFetchBlob = require("react-native-blob-util").default;
 		const { dirs } = RNFetchBlob.fs;
-		const destPath = `${dirs.DownloadDir}/${filename}`;
+		const isIOS = Platform.OS === "ios";
+
+		// iOS: DocumentDir is accessible & shareable; DownloadDir is Android-only
+		const destPath = `${isIOS ? dirs.DocumentDir : dirs.DownloadDir}/${filename}`;
 
 		await RNFetchBlob.config({
 			path: destPath,
-			addAndroidDownloads: {
-				useDownloadManager: true,
-				notification: true,
-				path: destPath,
-				description: "Statistics report",
-			},
+			fileCache: true,
+			// iOS: opens share sheet so user can save to Files, Mail, etc.
+			...(isIOS
+				? {
+						ios_mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+				  }
+				: {
+						addAndroidDownloads: {
+							useDownloadManager: true,
+							notification: true,
+							path: destPath,
+							description: "Statistics report",
+							mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+						},
+				  }),
 		}).fetch("GET", downloadUrl, {
 			"Content-Type": "application/json",
 			"X-Request-Id": String(Date.now()),
 		});
 
+		// iOS requires explicitly triggering the share sheet to let the user
+		// save the file to the Files app / other destinations
+		if (isIOS) {
+			await RNFetchBlob.ios.openDocument(destPath);
+		}
+
 		return destPath;
-	} catch {
-		// Option B – expo-file-system fallback
+	} catch (err) {
+		saveConsole("downloadFileRN error:", err);
+		throw err;
 	}
 }
 
@@ -110,6 +139,7 @@ export default function ShareUserWorkspace({
 	downloadTabs = [], // [{ key, label }] — passed when module="statistics"
 	onSubmit,
 	username,
+	deviceTimeZone,
 }) {
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 
@@ -149,14 +179,16 @@ export default function ShareUserWorkspace({
 	const [users, setUsers] = useState("");
 	const [userNameTouched, setUserNameTouched] = useState(false);
 	const [selectedRole, setSelectedRole] = useState(permissionOptions[1]?.role_id || "2");
-	const [loadingTop, setLoadingTop] = useState(false);
 	const [subLoadingId, setSubLoadingId] = useState("");
 	const [sharing, setSharing] = useState(false);
+	const [shareLocked, setShareLocked] = useState(false);
 	const [downloading, setDownloading] = useState(false);
 	const [recursiveSelectionByLocation, setRecursiveSelectionByLocation] = useState({});
 	const [recursiveSelectionEdited, setRecursiveSelectionEdited] = useState(false);
 	const [showQRCode, setShowQRCode] = useState(false);
+	const [showForceShareConfirm, setShowForceShareConfirm] = useState(false);
 	const shareSelectedDevicesRef = useRef(null);
+	const pendingShareRequestRef = useRef(null);
 	const { user_id } = useSelector((state) => state.user_state);
 	const userNameValidation = useMemo(() => {
 		if (!userNameTouched && !users) {
@@ -197,6 +229,14 @@ export default function ShareUserWorkspace({
 		}
 	};
 
+	const handleCloseSharePanel = useCallback(() => {
+		setShareLocked(false);
+		setSharing(false);
+		setShowForceShareConfirm(false);
+		pendingShareRequestRef.current = null;
+		onCancel();
+	}, [onCancel]);
+
 	// ── Derived: top heading ───────────────────────────────────────────────────
 	const topHeading = useMemo(() => {
 		if (roots.length === 0) return { label: "Hierarchy", count: 0 };
@@ -230,23 +270,26 @@ export default function ShareUserWorkspace({
 
 	// ── Fetch top hierarchy ────────────────────────────────────────────────────
 	const fetchTopHierarchy = useCallback(async () => {
-		setLoadingTop(true);
 		try {
 			const result = await getHierarchyDetails(null, module == "statistics");
+			if (!result || !(result?.status >= 200 && result?.status <= 499)) {
+				throw new Error("Network error");
+			}
 			const topData = normalizeTopHierarchy(result?.data);
 			setRoots(topData.map((item) => item._id));
 			mergeNodes(topData, 0, null);
 		} catch (error) {
 			saveConsole(error);
 			toastError("Unable to load hierarchy");
-		} finally {
-			setLoadingTop(false);
+			throw error;
 		}
-	}, [mergeNodes]);
+	}, [mergeNodes, module]);
 
-	useEffect(() => {
-		fetchTopHierarchy();
-	}, [fetchTopHierarchy]);
+	const {
+		loading: loadingTop,
+		error: topError,
+		retry: retryTop,
+	} = useNetworkFetch(fetchTopHierarchy, [module]);
 
 	// ── Fetch children ─────────────────────────────────────────────────────────
 	const fetchChildren = useCallback(
@@ -546,7 +589,7 @@ export default function ShareUserWorkspace({
 				childHierarchies.length > 0 ||
 				loadedChildren.some((child) => !child?.isDevice && child?._id !== nodeId);
 			if (recursiveDevices.length === 0 && !hasChildHierarchy) {
-				toastWarning("there is no hierarchy or device please select with another one");
+				toastShow("there is no hierarchy or device please select with another one");
 				return;
 			}
 
@@ -609,7 +652,7 @@ export default function ShareUserWorkspace({
 		});
 		const affectedLeafIds = selectedDevicesFromNode.map((d) => d._id).filter(Boolean);
 		if (checked && affectedLeafIds.length === 0) {
-			toastWarning("there is no hierarchy or device please select with another one");
+			toastShow("there is no hierarchy or device please select with another one");
 			return;
 		}
 		setSelectedIds((prev) => {
@@ -821,8 +864,72 @@ export default function ShareUserWorkspace({
 		return { location_ids, device_ids };
 	}, [nodesById, selectedHierarchyIds, recursiveSelectionByLocation, selectedDevices]);
 
+	const submitShareRequest = useCallback(
+		async ({
+			targetUser,
+			recursiveLocationIds,
+			individualDeviceIds,
+			isRecursivePayload,
+			forceFlag,
+		}) => {
+			setSharing(true);
+			try {
+				await apiService({
+					method: "post",
+					url: SUB_URL.POST_SHARE,
+					data: {
+						to_user: targetUser,
+						location_ids: recursiveLocationIds,
+						device_ids: individualDeviceIds,
+						force_flag: forceFlag,
+						is_recursive: isRecursivePayload,
+						type: "smart_panel",
+					},
+				});
+				setUsers("");
+				setUserNameTouched(false);
+				resetSelectedDevices();
+				// setShareLocked(true);
+				toastShow("Share access updated successfully");
+			} catch (error) {
+				const status = Number(error?.status || error?.response?.status);
+				if (status === 409 && !forceFlag) {
+					pendingShareRequestRef.current = {
+						targetUser,
+						recursiveLocationIds,
+						individualDeviceIds,
+						isRecursivePayload,
+					};
+					setShowForceShareConfirm(true);
+					return;
+				}
+				console.warn(error);
+				toastError(error?.message || "Unable to share access. Please try again.");
+			} finally {
+				setSharing(false);
+			}
+		},
+		[resetSelectedDevices],
+	);
+
+	const handleForceShareConfirm = useCallback(() => {
+		const pendingShareRequest = pendingShareRequestRef.current;
+		pendingShareRequestRef.current = null;
+		setShowForceShareConfirm(false);
+		if (pendingShareRequest) {
+			submitShareRequest({ ...pendingShareRequest, forceFlag: true });
+		}
+	}, [submitShareRequest]);
+
+	const handleForceShareCancel = useCallback(() => {
+		pendingShareRequestRef.current = null;
+		setShowForceShareConfirm(false);
+	}, []);
+
 	// ── Share handler (non-statistics) ────────────────────────────────────────
 	const shareSelectedDevices = async (data, overrideUserName) => {
+		if (sharing || shareLocked) return;
+
 		const rawUser = typeof overrideUserName === "string" ? overrideUserName : users;
 		let targetUser = "";
 		if (module !== "statistics") {
@@ -834,10 +941,10 @@ export default function ShareUserWorkspace({
 			}
 			targetUser = validation.value;
 		}
-		// if (selectedDevices.length === 0) {
-		// 	toastWarning("Select at least one device");
-		// 	return;
-		// }
+		if (selectedDevices.length === 0) {
+			toastShow("Select at least one device");
+			return;
+		}
 
 		// Handle statistics module separately
 		// if (module === "statistics") {
@@ -869,12 +976,16 @@ export default function ShareUserWorkspace({
 			.filter((locationId) => recursiveSelectionByLocation[locationId])
 			.map((locationId) => ({ location_id: locationId, role: selectedRole }));
 
+		const isRecursivePayload = recursiveLocationIds.length > 0 && !recursiveSelectionEdited;
+
 		const devicesFromRecursive = new Set();
-		topLevelLocationIds.forEach((locationId) => {
-			(recursiveSelectionByLocation[locationId] || []).forEach((deviceId) =>
-				devicesFromRecursive.add(deviceId),
-			);
-		});
+		if (isRecursivePayload) {
+			topLevelLocationIds.forEach((locationId) => {
+				(recursiveSelectionByLocation[locationId] || []).forEach((deviceId) =>
+					devicesFromRecursive.add(deviceId),
+				);
+			});
+		}
 
 		const selectedDevicesByLocation = selectedDevices.reduce((acc, device) => {
 			if (devicesFromRecursive.has(device._id)) return acc;
@@ -893,54 +1004,24 @@ export default function ShareUserWorkspace({
 			})),
 		}));
 
-		const isRecursivePayload = recursiveLocationIds.length > 0 && !recursiveSelectionEdited;
 		const hasAnySelection =
 			(isRecursivePayload && recursiveLocationIds.length > 0) || individualDeviceIds.length > 0;
 
 		if (!hasAnySelection) {
-			toastWarning("Select at least one device or hierarchy");
+			toastShow("Select at least one device or hierarchy");
 			return;
 		}
 
 		if (module == "statistics") {
 			onSubmit({ ...data, location_ids, device_ids });
 		} else {
-			// const payload = {
-			// 	method: "post",
-			// 	url: SUB_URL.POST_SHARE,
-			// 	data: {
-			// 		to_user: users.trim(),
-			// 		location_ids: recursiveLocationIds,
-			// 		device_ids: individualDeviceIds,
-			// 		force_flag: false,
-			// 		is_recursive: isRecursivePayload,
-			// 		type: "smart_panel",
-			// 	},
-			// };
-			// console.log("Payload for sharing:", payload);
-
-			try {
-				await apiService({
-					method: "post",
-					url: SUB_URL.POST_SHARE,
-					data: {
-						to_user: targetUser,
-						location_ids: recursiveLocationIds,
-						device_ids: individualDeviceIds,
-						force_flag: false,
-						is_recursive: isRecursivePayload,
-						type: "smart_panel",
-					},
-				});
-				toastShow("Share access updated successfully");
-				setUsers("");
-				setUserNameTouched(false);
-				resetSelectedDevices();
-			} catch (error) {
-				console.warn(error);
-			} finally {
-				setSharing(false);
-			}
+			submitShareRequest({
+				targetUser,
+				recursiveLocationIds,
+				individualDeviceIds,
+				isRecursivePayload,
+				forceFlag: false,
+			});
 		}
 	};
 	shareSelectedDevicesRef.current = shareSelectedDevices;
@@ -949,7 +1030,7 @@ export default function ShareUserWorkspace({
 	const handleStatisticsDownload = useCallback(
 		async (formData) => {
 			if (selectedDevices.length === 0) {
-				toastWarning("Select at least one device");
+				toastShow("Select at least one device");
 				return;
 			}
 			if (downloading) return;
@@ -971,7 +1052,7 @@ export default function ShareUserWorkspace({
 					...(shareScreenInfo?.isSharedScreen && { shared_user_id: shareScreenInfo?.user_id }),
 				};
 
-				saveConsole("Export statistics payload", payload);
+				saveConsole("Export statistics payload", JSON.stringify(payload));
 				const filename = await getExportFile(payload);
 				if (!filename) throw new Error("No filename returned from server");
 
@@ -980,7 +1061,6 @@ export default function ShareUserWorkspace({
 
 				await downloadFileRN(downloadUrl, safeFileName);
 				toastShow("File downloaded successfully");
-				console.log("333____");
 
 				onSubmit?.();
 			} catch (error) {
@@ -1036,7 +1116,11 @@ export default function ShareUserWorkspace({
 			].filter((group) => group.count > 0);
 
 			return (
-				<View key={nodeId} style={styles.nodeWrapper}>
+				<View
+					{...elementProps("ShareUserWorkspace_Container")}
+					key={nodeId}
+					style={styles.nodeWrapper}
+				>
 					<TreeNodeRow
 						node={node}
 						level={depth}
@@ -1068,69 +1152,82 @@ export default function ShareUserWorkspace({
 				]}
 			>
 				{/* ── Left: Hierarchy Tree ── */}
-				<View
-					style={[
-						styles.treePanel,
-						isXl && styles.treePanelXl,
-						{ backgroundColor: theme.colors.card1, borderColor: theme.colors.divider1 },
-					]}
+				<NetworkErrorScreen
+					loading={loadingTop}
+					error={topError}
+					onRetry={retryTop}
+					theme={theme}
+					style={{ flex: 1 }}
 				>
-					<View style={[styles.treeHeader, { borderBottomColor: theme.colors.divider1 }]}>
-						<Text style={[styles.treeTitle, { color: theme.colors.textPrimary }]}>
-							Hierarchy Tree
-						</Text>
-					</View>
-
-					<ScrollView
-						style={styles.treeScroll}
-						contentContainerStyle={styles.treeScrollContent}
-						showsVerticalScrollIndicator={false}
-						removeClippedSubviews={false}
+					<View
+						style={[
+							styles.treePanel,
+							isXl && styles.treePanelXl,
+							{ backgroundColor: theme.colors.card1, borderColor: theme.colors.divider1 },
+						]}
 					>
-						{/* Section badge */}
-						<View style={styles.sectionDivider}>
-							<View style={[styles.dividerLine, { backgroundColor: theme.colors.divider1 }]} />
-							<View style={[styles.sectionBadge, { backgroundColor: "#FFF5E3" }]}>
-								<Text style={[styles.sectionBadgeText, { color: theme.colors.primaryBrand }]}>
-									{topHeading.label} * {topHeading.count}
-								</Text>
-							</View>
-							<View style={[styles.dividerLine, { backgroundColor: theme.colors.divider1 }]} />
+						<View style={[styles.treeHeader, { borderBottomColor: theme.colors.divider1 }]}>
+							<Text style={[styles.treeTitle, { color: theme.colors.textPrimary }]}>
+								Hierarchy Tree
+							</Text>
 						</View>
 
-						{loadingTop ? (
-							<Text style={styles.loadingText}>Loading hierarchy...</Text>
-						) : (
-							roots.map((rootId) => renderNode(rootId))
-						)}
-					</ScrollView>
+						<View style={{ flex: 1 }}>
+							<ScrollView
+								style={styles.treeScroll}
+								contentContainerStyle={styles.treeScrollContent}
+								showsVerticalScrollIndicator={false}
+								removeClippedSubviews={false}
+							>
+								{/* Section badge */}
+								<View style={styles.sectionDivider}>
+									<View style={[styles.dividerLine, { backgroundColor: theme.colors.divider1 }]} />
+									<View style={[styles.sectionBadge, { backgroundColor: "#FFF5E3" }]}>
+										<Text style={[styles.sectionBadgeText, { color: theme.colors.primaryBrand }]}>
+											{topHeading.label} * {topHeading.count}
+										</Text>
+									</View>
+									<View style={[styles.dividerLine, { backgroundColor: theme.colors.divider1 }]} />
+								</View>
 
-					{/* Mobile footer — Viewdevices handles both share and statistics */}
-					<Viewdevices
-						selectedDevices={selectedDevices}
-						selectedHierarchyCount={selectedHierarchyIds.size}
-						onRemove={removeSelectedDevice}
-						onResetSelection={resetSelectedDevices}
-						users={users}
-						onUsersChange={handleUsersChange}
-						userNameError={userNameError}
-						selectedRole={selectedRole}
-						onRoleChange={setSelectedRole}
-						permissionOptions={permissionOptions}
-						onShare={shareSelectedDevices}
-						sharing={sharing}
-						onCancel={onCancel}
-						module={module}
-						// QR-specific
-						showQRCode={showQRCode}
-						setShowQRCode={setShowQRCode}
-						onGenerateQR={handleGenerateQR}
-						// Statistics-specific
-						downloadTabs={downloadTabs}
-						onDownload={handleStatisticsDownload}
-						downloading={downloading}
-					/>
-				</View>
+								{loadingTop ? (
+									<Text style={styles.loadingText}>Loading hierarchy...</Text>
+								) : (
+									roots.map((rootId) => renderNode(rootId))
+								)}
+							</ScrollView>
+
+							{/* Mobile footer — Viewdevices handles both share and statistics */}
+							<Viewdevices
+								selectedDevices={selectedDevices}
+								selectedHierarchyCount={selectedHierarchyIds.size}
+								onRemove={removeSelectedDevice}
+								onResetSelection={resetSelectedDevices}
+								users={users}
+								onUsersChange={handleUsersChange}
+								userNameError={userNameError}
+								selectedRole={selectedRole}
+								onRoleChange={setSelectedRole}
+								permissionOptions={permissionOptions}
+								onShare={shareSelectedDevices}
+								sharing={sharing}
+								shareLocked={shareLocked}
+								onCancel={handleCloseSharePanel}
+								onPanelClosed={() => setShareLocked(false)}
+								module={module}
+								// QR-specific
+								showQRCode={showQRCode}
+								setShowQRCode={setShowQRCode}
+								onGenerateQR={handleGenerateQR}
+								// Statistics-specific
+								downloadTabs={downloadTabs}
+								onDownload={handleStatisticsDownload}
+								downloading={downloading}
+								deviceTimeZone={deviceTimeZone}
+							/>
+						</View>
+					</View>
+				</NetworkErrorScreen>
 
 				{/* ── Right: Panel (xl only) ── */}
 				{isXl && (
@@ -1143,6 +1240,7 @@ export default function ShareUserWorkspace({
 								downloading={downloading}
 								onCancel={onCancel}
 								downloadTabs={downloadTabs}
+								deviceTimeZone={deviceTimeZone}
 							/>
 						) : (
 							<SelectedDevicesPanel
@@ -1156,7 +1254,8 @@ export default function ShareUserWorkspace({
 								permissionOptions={permissionOptions}
 								onShare={shareSelectedDevices}
 								sharing={sharing}
-								onCancel={onCancel}
+								shareLocked={shareLocked}
+								onCancel={handleCloseSharePanel}
 								module={module}
 								// QR-specific
 								showQRCode={showQRCode}
@@ -1167,6 +1266,17 @@ export default function ShareUserWorkspace({
 					</View>
 				)}
 			</Animated.View>
+
+			<ConfirmationModal
+				visible={showForceShareConfirm}
+				onConfirm={handleForceShareConfirm}
+				onCancel={handleForceShareCancel}
+				theme={theme}
+				title="Higher access already exists"
+				message="Child locations have higher access. Do you want to override and force share?"
+				button1="OK"
+				button2="Cancel"
+			/>
 		</View>
 	);
 }

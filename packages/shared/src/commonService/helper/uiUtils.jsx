@@ -1,5 +1,5 @@
 export const pluralise = (word, count) => {
-	if (!word) return word;
+	if (!word || word == "Devices") return word;
 	if (count === 1) return word;
 
 	const lower = word.toLowerCase();
@@ -18,7 +18,10 @@ export const pluralise = (word, count) => {
 
 	return word + "s";
 };
-
+export const capitalizeFirstLetter = (str) => {
+	if (!str) return "";
+	return str.charAt(0).toUpperCase() + str.slice(1);
+};
 export const toPascalCase = (text) => text.replace(/[^a-zA-Z0-9 ]/g, "");
 
 export const fmtTime = (epoch) => {

@@ -24,16 +24,15 @@ import {
 	AUTH_SUB_URL,
 } from "@repo/auth";
 import { useDispatch, useSelector } from "react-redux";
-import { apiService, storage } from "@packages/shared";
+import { apiService, storage, elementProps } from "@packages/shared";
 
 const { width, height } = Dimensions.get("window");
 import { useTheme } from "@innomate/theme";
 import { hpFromPx, rfFromPx, wpFromPx } from "../config/responsiveConvert";
 import ConfirmationModal from "../components/model/ConfirmationModal";
-import { checkAndRequestPermission } from "../helper/permission_helper";
 import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
 import Fontisto from "react-native-vector-icons/Fontisto";
-import { CommonActions } from "@react-navigation/native";
+import { CommonActions, useFocusEffect } from "@react-navigation/native";
 
 const Verification_Screen = ({ navigation, route }) => {
 	const [phoneNumber, setPhoneNumber] = useState("");
@@ -44,7 +43,6 @@ const Verification_Screen = ({ navigation, route }) => {
 	const [emailError, setEmailError] = useState("");
 	const [isPhoneVerified, setIsPhoneVerified] = useState(false);
 	const [isEmailVerified, setIsEmailVerified] = useState(false);
-	const [SMSPermissionGranted, setSMSPermissionGranted] = useState(false);
 	const [isSendingPhoneOTP, setIsSendingPhoneOTP] = useState(false);
 	const [isSendingEmailOTP, setIsSendingEmailOTP] = useState(false);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
@@ -53,43 +51,60 @@ const Verification_Screen = ({ navigation, route }) => {
 	const { theme } = useTheme();
 
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
+	console.error("Profile info from Redux:", JSON.stringify(profileInfo));
 	const { user_id } = route?.params || "";
+	const normalizeEmail = useCallback((value = "") => value.trim().toLowerCase(), []);
+	const normalizePhone = useCallback(
+		(value = "") => String(value ?? "").replace(/\D/g, ""),
+		[],
+	);
+	const getLocalPhoneNumber = useCallback(
+		(value = "") => {
+			const digitsOnly = normalizePhone(value);
+			const countryDialCode = normalizePhone(selectedCountry.dialCode);
+			return digitsOnly.startsWith(countryDialCode)
+				? digitsOnly.slice(countryDialCode.length)
+				: digitsOnly;
+		},
+		[normalizePhone, selectedCountry.dialCode],
+	);
 
 	const isPhoneValid = () => {
-		if (!phoneNumber || phoneNumber.trim() === "") return false;
-		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
+		const localPhoneNumber = getLocalPhoneNumber(phoneNumber);
+		if (!localPhoneNumber) return false;
+		const result = validatePhoneNumberByCountry(
+			localPhoneNumber,
+			selectedCountry.code,
+			COUNTRIES,
+		);
 		return result.isValid;
 	};
 
 	const isEmailValid = () => {
-		if (!email || email.trim() === "") return false;
-		const result = validateEmail(email);
+		const normalizedEmail = normalizeEmail(email);
+		if (!normalizedEmail) return false;
+		const result = validateEmail(normalizedEmail);
 		return result.isValid;
 	};
-	const requestSMSPermission = async () => {
-		const result = await checkAndRequestPermission();
-		console.log("SMS Permission Granted:", result);
-		setSMSPermissionGranted(result);
-		return result;
-	};
 
-	useEffect(() => {
-		setTimeout(() => {
-			requestSMSPermission();
-		}, 2000); // Delay to ensure it runs after initial render
-		// Request SMS permission on mount so it's ready before user taps Send OTP
-	}, []);
+	useFocusEffect(
+		useCallback(() => {
+			if (profileInfo?.mobile_no) {
+				setPhoneNumber(getLocalPhoneNumber(profileInfo?.mobile_no || ""));
+			} else {
+				setPhoneNumber("");
+			}
+			setIsPhoneVerified(Boolean(profileInfo?.is_mobile_verified));
 
-	useEffect(() => {
-		if (profileInfo?.is_mobile_verified) {
-			setPhoneNumber(profileInfo.mobile_no);
-			setIsPhoneVerified(true);
-		}
-		if (profileInfo?.is_email_verified) {
-			setEmail(profileInfo.email);
-			setIsEmailVerified(true);
-		}
-	}, [profileInfo]);
+			if (profileInfo?.is_email_verified) {
+				setEmail(profileInfo?.email || "");
+				setIsEmailVerified(true);
+			} else {
+				setEmail("");
+				setIsEmailVerified(false);
+			}
+		}, [profileInfo, getLocalPhoneNumber]),
+	);
 
 	const updateProfileInfo = async (field, entity) => {
 		const payload = await createPayload({
@@ -110,27 +125,40 @@ const Verification_Screen = ({ navigation, route }) => {
 	};
 
 	const handleSendPhoneOTP = async () => {
+		const localPhoneNumber = getLocalPhoneNumber(phoneNumber);
+		const profileLocalPhoneNumber = getLocalPhoneNumber(profileInfo?.mobile_no || "");
+		const shouldUpdateMobile =
+			!profileInfo?.mobile_no || profileLocalPhoneNumber !== localPhoneNumber;
+
+		console.error("Profile phone number:", profileInfo?.mobile_no);
+		console.error("Local phone number:", localPhoneNumber);
+		console.error("Should update mobile:", shouldUpdateMobile);
+
 		setPhoneError("");
-		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
+		const result = validatePhoneNumberByCountry(
+			localPhoneNumber,
+			selectedCountry.code,
+			COUNTRIES,
+		);
 		if (!result.isValid) {
 			setPhoneError(result.error);
 			return;
 		}
 		setIsSendingPhoneOTP(true);
 		try {
-			await updateProfileInfo("mobile_no", selectedCountry.dialCode + phoneNumber);
+			if (shouldUpdateMobile)
+				await updateProfileInfo("mobile_no", selectedCountry.dialCode + localPhoneNumber);
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SENDOTP_ENTITY("mobile_no"),
 				data: {
-					entity_value: selectedCountry.dialCode + phoneNumber,
+					entity_value: selectedCountry.dialCode + localPhoneNumber,
 				},
 			});
 			const response = await apiService(payload);
 			if (response?.status === 200) {
 				navigation.navigate("otpScreen", {
-					phoneNumber: selectedCountry.dialCode + phoneNumber,
+					phoneNumber: selectedCountry.dialCode + localPhoneNumber,
 					user_id: user_id,
-					smsPermissionGranted: SMSPermissionGranted,
 				});
 			} else {
 				setPhoneError("Failed to send OTP. Please try again.");
@@ -142,26 +170,26 @@ const Verification_Screen = ({ navigation, route }) => {
 
 	const handleSendEmailOTP = async () => {
 		setEmailError("");
-		const result = validateEmail(email);
+		const normalizedEmail = normalizeEmail(email);
+		const result = validateEmail(normalizedEmail);
 		if (!result.isValid) {
 			setEmailError(result.error);
 			return;
 		}
 		setIsSendingEmailOTP(true);
 		try {
-			await updateProfileInfo("email", email);
+			if (!profileInfo?.email) await updateProfileInfo("email", normalizedEmail);
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SENDOTP_ENTITY("email"),
 				data: {
-					entity_value: email,
+					entity_value: normalizedEmail,
 				},
 			});
 			const response = await apiService(payload);
 			if (response?.status === 200) {
 				navigation.navigate("otpScreen", {
-					email: email,
+					email: (email || "").trim(),
 					user_id: user_id,
-					smsPermissionGranted: false,
 				});
 			}
 		} finally {
@@ -433,7 +461,8 @@ const Verification_Screen = ({ navigation, route }) => {
 	});
 
 	return (
-		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
+		<SafeAreaView
+          {...elementProps("Verification_screen_Container")} style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<KeyboardAvoidingView
 				// behavior={Platform.OS === "ios" ? "padding" : "height"}
 				style={styles.keyboardView}
@@ -470,6 +499,7 @@ const Verification_Screen = ({ navigation, route }) => {
 								</View>
 								<View style={[styles.phoneInputContainer]}>
 									<TouchableOpacity
+										{...elementProps("VerificationScreen_Button1")}
 										style={[
 											styles.countryCodeButton,
 											{
@@ -490,6 +520,7 @@ const Verification_Screen = ({ navigation, route }) => {
 										</Text>
 									</TouchableOpacity>
 									<TextInput
+										{...elementProps("VerificationScreen_PhoneNumber_Input")}
 										style={[
 											styles.phoneInput,
 											{
@@ -508,18 +539,20 @@ const Verification_Screen = ({ navigation, route }) => {
 										]}
 										placeholder="Phone number"
 										placeholderTextColor="#999"
-										value={phoneNumber}
+										value={getLocalPhoneNumber(phoneNumber)}
 										onChangeText={(text) => {
-											setPhoneNumber(text);
+											setPhoneNumber(normalizePhone(text).slice(0, 10));
+											if (isPhoneVerified) setIsPhoneVerified(false);
 											setPhoneError("");
 										}}
 										keyboardType="phone-pad"
 										maxLength={10}
-										editable={!isPhoneVerified}
+										editable
 									/>
 								</View>
 								{phoneError ? <Text style={styles.errorText}>{phoneError}</Text> : null}
 								<TouchableOpacity
+									{...elementProps("VerificationScreen_SendPhoneOTP_Button")}
 									style={[
 										styles.sendOTPButton,
 										{
@@ -606,6 +639,7 @@ const Verification_Screen = ({ navigation, route }) => {
 								</View>
 
 								<TextInput
+									{...elementProps("VerificationScreen_EmailAddress_Input")}
 									style={[
 										styles.input,
 										{
@@ -640,6 +674,7 @@ const Verification_Screen = ({ navigation, route }) => {
 								/>
 								{emailError ? <Text style={styles.errorText}>{emailError}</Text> : null}
 								<TouchableOpacity
+									{...elementProps("VerificationScreen_SendEmailOTP_Button")}
 									style={[
 										styles.sendOTPButton,
 										{
@@ -714,6 +749,7 @@ const Verification_Screen = ({ navigation, route }) => {
 
 						{/* Continue Button */}
 						<TouchableOpacity
+							{...elementProps("VerificationScreen_Button4")}
 							style={[
 								styles.continueButton,
 								{
@@ -738,6 +774,7 @@ const Verification_Screen = ({ navigation, route }) => {
 						{/* Skip Link */}
 						{!(isEmailVerified || isPhoneVerified) && (
 							<TouchableOpacity
+								{...elementProps("VerificationScreen_Button5")}
 								onPress={() => setAlertVisible(true)}
 								style={styles.skipButton}
 								activeOpacity={0.7}

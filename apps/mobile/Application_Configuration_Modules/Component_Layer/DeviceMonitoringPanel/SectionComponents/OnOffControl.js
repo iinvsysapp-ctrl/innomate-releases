@@ -3,14 +3,12 @@ import { View, ActivityIndicator, TouchableOpacity, Text } from "react-native";
 import withPreventDoubleClick from "../../../commonScreen/withPreventDoubleClick";
 import Switch_SVG_Component from "../../../../components/Switch_SVG_Component";
 import SwitchOFF_SVG from "../../../../components/SwitchOFF_SVG";
-import { elementProps } from "../../../../helper/elementid";
+import { elementProps, saveConsole, auto_OnOff_Temperature, isScheduleRunningNow , DialogService } from "@packages/shared";
 import { useSelector } from "react-redux";
 import Globalstrings from "../../../../Application_Configuration_Modules/Localisation/Localisation";
-import DialogService from "../../../Component_Layer/DialogBox/popUpClass";
 
 import { PRODUCT_TYPE } from "../../../../constants";
-import { saveConsole } from "@packages/shared";
-import { auto_OnOff_Temperature, isScheduleRunningNow } from "@packages/shared";
+
 import { sendMessage } from "../../../Pairing_Communication_Module/messageSender/messageSender";
 
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
@@ -111,7 +109,7 @@ const OnOffControl = (props) => {
 					data.setorquery = 1;
 					var { frame, trancact } = await auto_OnOff_Temperature(data);
 
-					sendMessage(frame, props.associative_devices[props.selectedDevice].serial_no);
+					sendMessage(frame, props.associative_devices[props.selectedDevice].serial_no, undefined, undefined, undefined, 48);
 					turnOffDevice();
 				},
 			});

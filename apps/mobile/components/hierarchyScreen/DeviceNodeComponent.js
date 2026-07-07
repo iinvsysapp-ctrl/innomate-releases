@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { elementProps } from "@packages/shared";
 
 const DeviceNode = ({
 	device,
@@ -27,29 +28,32 @@ const DeviceNode = ({
 	};
 
 	const rowBg = isSelected
-		? theme.colors.cardActive
+		? theme.colors.card1
 		: isChecked
 		? theme.colors.primaryActive
 		: "transparent";
 
 	const avatarBg =
-		isSelected || isChecked ? theme.colors.cardPassive : theme.colors.primaryHover;
+		isSelected || isChecked ? theme.colors.card2 : theme.colors.primaryHover;
 
 	const avatarTextColor =
 		isSelected || isChecked ? theme.colors.textSecondary : theme.colors.textSecondary;
 
 	return (
 		<TouchableOpacity
+			{...elementProps("DeviceNodeComponent_Press_Button")}
 			activeOpacity={0.7}
 			onPress={handlePress}
 			style={[styles.row, { backgroundColor: rowBg }]}
 		>
 			{/* Arrow spacer — matches TreeNode toggle width */}
-			<View style={styles.spacer} />
+			<View
+          {...elementProps("DeviceNodeComponent_Container")} style={styles.spacer} />
 
 			{/* Checkbox — relocate mode only (blue to differentiate from node) */}
 			{isRelocateMode ? (
 				<TouchableOpacity
+					{...elementProps("DeviceNodeComponent_Check_Button")}
 					onPress={onCheck}
 					style={[
 						styles.checkbox,

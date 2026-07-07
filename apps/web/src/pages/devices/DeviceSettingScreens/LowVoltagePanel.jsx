@@ -1,9 +1,15 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { updateDeviceSettings, useTheme } from "@packages/shared";
-import { panel_energy_id } from "@packages/shared";
+import {
+	updateDeviceSettings,
+	useTheme,
+	elementProps,
+	panel_energy_id,
+} from "@packages/shared";
+
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { toastShow } from "@packages/shared/src/commonService/toast";
+import { FONT } from "../../../config/fontConfig";
 
 const LowVoltagePanel = ({
 	serial_no,
@@ -22,6 +28,14 @@ const LowVoltagePanel = ({
 	const [lowVoltageValue, setLowVoltageValue] = useState("");
 	const [lowVoltageError, setLowVoltageError] = useState("");
 	const [saving, setSaving] = useState(false);
+	const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+	useEffect(() => {
+		const handleResize = () => setIsMobile(window.innerWidth < 768);
+
+		window.addEventListener("resize", handleResize);
+		return () => window.removeEventListener("resize", handleResize);
+	}, []);
 
 	useEffect(() => {
 		console.log("useEffect settingsDetails:", settingsDetails);
@@ -65,6 +79,10 @@ const LowVoltagePanel = ({
 
 	const handleSave = async () => {
 		console.log("handleSave triggered");
+		// if (!navigator.onLine) {
+		// 	toastShow("Please check your internet connection and try again.", "error");
+		// 	return;
+		// }
 
 		if (!connectivity) {
 			console.log("No connectivity");
@@ -136,16 +154,11 @@ const LowVoltagePanel = ({
 			toastShow("Low voltage threshold value saved", "success");
 		} catch (err) {
 			console.error("LowVoltage save failed:", err);
-			toastShow("Failed to save. Please try again.", "error");
 
-			if (settingsDetails) {
-				console.log("Rollback settings:", settingsDetails);
-				dispatch(
-					updateDeviceSettings({
-						serial_no,
-						settings: JSON.parse(JSON.stringify(settingsDetails)),
-					}),
-				);
+			if (!navigator.onLine || err?.message === "Network Error" || err?.name === "NetworkError") {
+				toastShow("Please check your internet connection and try again.", "error");
+			} else {
+				toastShow("Failed to save. Please try again.", "error");
 			}
 		} finally {
 			setSaving(false);
@@ -154,37 +167,47 @@ const LowVoltagePanel = ({
 		}
 	};
 
+	const hasChanged =
+		lowVoltageToggle !== !!settingsDetails?.enable_low_volt ||
+		lowVoltageValue !== String(settingsDetails?.low_volt_thrs ?? "");
+
 	const isSaveDisabled =
-		saving || (lowVoltageToggle && (!lowVoltageValue || !!lowVoltageError));
+		saving || !hasChanged || (lowVoltageToggle && (!lowVoltageValue || !!lowVoltageError));
 
 	return (
-		<div className="space-y-6">
-			<div className="flex items-start justify-between">
-				<div>
-					<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold">
-						Low Voltage Cutoff
-					</h2>
-					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
-						Set a voltage threshold to automatically disconnect power and prevent damage from low
-						voltage.
-					</p>
-				</div>
+		<div {...elementProps("LowVoltagePanel_Container")} className="space-y-6">
+			{!isMobile && (
+				<div className="flex items-start justify-between">
+					<div>
+						<h2
+							style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+							className="text-md font-semibold "
+						>
+							Low Voltage Cutoff
+						</h2>
+						<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
+							Set a voltage threshold to automatically disconnect power and prevent damage from low
+							voltage.
+						</p>
+					</div>
 
-				<button
-					onClick={handleSave}
-					disabled={isSaveDisabled}
-					className={`px-6 py-2 rounded-full shadow-md transition ${
-						isSaveDisabled
-							? "bg-gray-300 text-gray-500 cursor-not-allowed"
-							: "bg-[#c9a35f] text-white hover:opacity-90"
-					}`}
-				>
-					{saving ? "Saving…" : "Save"}
-				</button>
-			</div>
+					<button
+						{...elementProps("LowVoltagePanel_Save_Button")}
+						onClick={handleSave}
+						disabled={isSaveDisabled}
+						className={`px-6 py-2 rounded-full shadow-md transition ${
+							isSaveDisabled
+								? "bg-gray-300 text-white cursor-not-allowed"
+								: "bg-[#c9a35f] text-white hover:opacity-90 cursor-pointer"
+						}`}
+					>
+						{saving ? "Saving…" : "Save"}
+					</button>
+				</div>
+			)}
 
 			<div
-				style={{ backgroundColor: theme.colors.cardActive }}
+				style={{ backgroundColor: theme.colors.card1 }}
 				className="rounded-3xl p-6 flex items-start justify-between gap-4"
 			>
 				<div className="max-w-xl">
@@ -203,9 +226,10 @@ const LowVoltagePanel = ({
 				</div>
 
 				<button
+					{...elementProps("LowVoltagePanel_Toggle_Button")}
 					onClick={handleToggle}
 					aria-pressed={lowVoltageToggle}
-					className={`flex-shrink-0 w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 ${
+					className={`flex-shrink-0 w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 cursor-pointer ${
 						lowVoltageToggle ? "bg-[#c9a35f]" : "bg-gray-300"
 					}`}
 				>
@@ -219,7 +243,7 @@ const LowVoltagePanel = ({
 
 			{lowVoltageToggle && (
 				<div
-					style={{ backgroundColor: theme.colors.cardActive }}
+					style={{ backgroundColor: theme.colors.card1 }}
 					className="rounded-3xl p-6 transition-all duration-300"
 				>
 					<h3 className="text-lg font-semibold mb-4" style={{ color: theme.colors.textPrimary }}>
@@ -227,10 +251,11 @@ const LowVoltagePanel = ({
 					</h3>
 
 					<div
-						style={{ backgroundColor: theme.colors.card3 }}
+						style={{ backgroundColor: theme.colors.card2 }}
 						className="flex items-center rounded-2xl px-4 h-12 mt-3"
 					>
 						<input
+							{...elementProps("LowVoltagePanel_EnterVoltageValue_Input")}
 							type="text"
 							inputMode="numeric"
 							placeholder="Enter voltage value"
@@ -249,6 +274,21 @@ const LowVoltagePanel = ({
 						Note: Input value must be between <span className="text-[#c9a35f] font-medium">100</span>{" "}
 						and <span className="text-[#c9a35f] font-medium">200</span>.
 					</p>
+				</div>
+			)}
+			{isMobile && (
+				<div className="sticky bottom-[10px] ">
+					<button
+						onClick={handleSave}
+						disabled={isSaveDisabled}
+						className={`w-full py-3 rounded-full transition ${
+							isSaveDisabled
+								? "bg-gray-300 text-gray-500 cursor-not-allowed"
+								: "bg-[#c9a35f] text-white"
+						}`}
+					>
+						{saving ? "Saving…" : "Save"}
+					</button>
 				</div>
 			)}
 		</div>

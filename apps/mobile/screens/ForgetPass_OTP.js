@@ -24,8 +24,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useSelector } from "react-redux";
 import { useTheme } from "@innomate/theme";
 import Ionicons from "react-native-vector-icons/Ionicons";
-import { apiService } from "@packages/shared";
-import { checkAndRequestPermission } from "../helper/permission_helper";
+import { apiService, elementProps } from "@packages/shared";
 import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
 import Fontisto from "react-native-vector-icons/Fontisto";
 import { rfFromPx } from "../config/responsiveConvert";
@@ -39,10 +38,11 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 	const [type, setType] = useState(route?.params?.Type || "Mobile");
 	const user_id = route?.params?.user_id || "";
 	const { signIn } = route?.params || {};
-	const [SMSPermissionGranted, setSMSPermissionGranted] = useState(false);
+
 	const [isSendingOTP, setIsSendingOTP] = useState(false);
 	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const normalizeEmail = useCallback((value = "") => value.trim().toLowerCase(), []);
 
 	useFocusEffect(
 		useCallback(() => {
@@ -59,8 +59,9 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 
 	// Check if email is valid
 	const isEmailValid = () => {
-		if (!email || email.trim() === "") return false;
-		const result = validateEmail(email);
+		const normalizedEmail = normalizeEmail(email);
+		if (!normalizedEmail) return false;
+		const result = validateEmail(normalizedEmail);
 		return result.isValid;
 	};
 
@@ -72,19 +73,6 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 		}
 	};
 
-	const requestSMSPermission = async () => {
-		const result = await checkAndRequestPermission();
-		console.log("SMS Permission Granted:", result);
-		setSMSPermissionGranted(result);
-		return result;
-	};
-
-	useEffect(() => {
-		setTimeout(() => {
-			requestSMSPermission();
-		}, 2000);
-	}, []);
-
 	const handleSendPhoneOTP = async () => {
 		setPhoneError("");
 		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
@@ -93,16 +81,16 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 			return;
 		}
 		setIsSendingOTP(true);
-		if (signIn) {
-			console.error("Sending OTP to phone number:", selectedCountry.dialCode + phoneNumber);
-			const payload = await createPayload({
-				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
-				data: {
-					entity_value: selectedCountry.dialCode + phoneNumber,
-					// user_id: user_id,
-				},
-			});
-			try {
+		try {
+			if (signIn) {
+				const payload = await createPayload({
+					url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
+					data: {
+						entity_value: selectedCountry.dialCode + phoneNumber,
+						// user_id: user_id,
+					},
+				});
+
 				const response = await apiService(payload);
 				if (response?.status >= 200 && response?.status <= 299) {
 					navigation.navigate("otpScreen", {
@@ -110,29 +98,22 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 						tag: "SignIn",
 					});
 				}
-			} finally {
-				setIsSendingOTP(false);
-			}
-		}
-
-		try {
-			const payload = await createPayload({
-				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
-				data: {
-					entity_value: selectedCountry.dialCode + phoneNumber,
-					user_id: user_id,
-				},
-			});
-			const response = await apiService(payload);
-			if (response?.status >= 200 && response?.status <= 299) {
-				navigation.navigate("otpScreen", {
-					phoneNumber: selectedCountry.dialCode + " " + phoneNumber,
-					tag: "ForgetPass",
-					user_id: user_id,
-					smsPermissionGranted: SMSPermissionGranted,
-				});
 			} else {
-				//console.error("Failed to send OTP to phone:", response);
+				const payload = await createPayload({
+					url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
+					data: {
+						entity_value: selectedCountry.dialCode + phoneNumber,
+						user_id: user_id,
+					},
+				});
+				const response = await apiService(payload);
+				if (response?.status >= 200 && response?.status <= 299) {
+					navigation.navigate("otpScreen", {
+						phoneNumber: selectedCountry.dialCode + phoneNumber,
+						tag: "ForgetPass",
+						user_id: user_id,
+					});
+				}
 			}
 		} finally {
 			setIsSendingOTP(false);
@@ -141,7 +122,9 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 
 	const handleSendEmailOTP = async () => {
 		setEmailError("");
-		const result = validateEmail(email);
+		const rawEmail = (email || "").trim();
+		const normalizedEmail = normalizeEmail(email);
+		const result = validateEmail(normalizedEmail);
 		if (!result.isValid) {
 			setEmailError(result.error);
 			return;
@@ -151,7 +134,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("email"),
 				data: {
-					entity_value: email,
+					entity_value: normalizedEmail,
 					// user_id: user_id,
 				},
 			});
@@ -159,7 +142,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 				const response = await apiService(payload);
 				if (response?.status >= 200 && response?.status <= 299) {
 					navigation.navigate("otpScreen", {
-						phoneNumber: email,
+						email: rawEmail,
 						tag: "SignIn",
 					});
 				}
@@ -172,14 +155,14 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("email"),
 				data: {
-					entity_value: email,
+					entity_value: normalizedEmail,
 					user_id: user_id,
 				},
 			});
 			const response = await apiService(payload);
 			if (response?.status >= 200 && response?.status <= 299) {
 				navigation.navigate("otpScreen", {
-					email: email,
+					email: rawEmail,
 					tag: "ForgetPass",
 					user_id: user_id,
 				});
@@ -283,7 +266,10 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 
 	return (
 		<TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-			<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
+			<SafeAreaView
+				{...elementProps("ForgetPass_OTP_Container")}
+				style={[styles.container, { backgroundColor: theme.colors.background }]}
+			>
 				<View style={styles.content}>
 					{type === "Mobile" ? (
 						<View>
@@ -307,6 +293,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 							</View>
 							<View style={[styles.inputContainer]}>
 								<TouchableOpacity
+									{...elementProps("ForgetPassOTP_Button1")}
 									style={[
 										styles.countryCodeButton,
 										{
@@ -327,6 +314,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 								</TouchableOpacity>
 
 								<TextInput
+									{...elementProps("ForgetPassOTP_EnterYourNumber_Input")}
 									style={[
 										styles.input,
 										{
@@ -384,6 +372,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 								]}
 							>
 								<TextInput
+									{...elementProps("ForgetPassOTP_EnterYourEmail_Input")}
 									style={[
 										styles.input,
 										{
@@ -401,6 +390,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 					)}
 
 					<TouchableOpacity
+						{...elementProps("ForgetPassOTP_Button2")}
 						style={
 							isPhoneValid() || isEmailValid()
 								? [

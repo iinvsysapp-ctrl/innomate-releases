@@ -1,6 +1,15 @@
-import { apiService, ArrowIcon, InfoRoundIcon, toastShow } from "@packages/shared";
+import {
+	apiService,
+	ArrowIcon,
+	elementProps,
+	InfoRoundIcon,
+	toastShow,
+	NetworkErrorScreen,
+	CircleCancelIcon,
+} from "@packages/shared";
 import DeviceGrid from "../../components/common/device_grid/DeviceGrid";
 import { useEffect, useRef, useState } from "react";
+import { useTheme } from "@packages/shared";
 
 const LinkDevice = () => {
 	const searchTimeout = useRef(null);
@@ -13,14 +22,24 @@ const LinkDevice = () => {
 	const [showSidebar, setShowSidebar] = useState(false);
 	const [hierarchyLevel, setHierarchyLevel] = useState([]);
 	const [relocateHierarchy, setRelocateHierarchy] = useState([]);
+	const [networkError, setNetworkError] = useState(null);
+	const { theme } = useTheme();
+
+	const runInitialFetch = () => {
+		setNetworkError(null);
+		Promise.all([getHierarchyLevel(), getAllUnlinkedDeviceList(page)]).catch((err) => {
+			setNetworkError(err instanceof Error ? err : new Error("Network error"));
+		});
+	};
 
 	useEffect(() => {
-		getHierarchyLevel();
-		getAllUnlinkedDeviceList(page);
+		runInitialFetch();
 	}, []);
 
 	useEffect(() => {
-		getAllUnlinkedDeviceList(page);
+		getAllUnlinkedDeviceList(page).catch((err) => {
+			setNetworkError(err instanceof Error ? err : new Error("Network error"));
+		});
 	}, [page]);
 
 	const selectedCount = selectedDevices.length;
@@ -28,6 +47,7 @@ const LinkDevice = () => {
 	const getHierarchyLevel = async () => {
 		const payload = { method: "get", url: "users/get-hierarchy-level", data: "" };
 		const response = await apiService(payload);
+		if (!response) throw new Error("Network error");
 		if (response?.status >= 200 && response?.status <= 299) {
 			setHierarchyLevel(response?.data?.hierarchy_level || []);
 		}
@@ -40,6 +60,7 @@ const LinkDevice = () => {
 			data: "",
 		};
 		const response = await apiService(payload);
+		if (!response) throw new Error("Network error");
 		if (response?.status >= 200 && response?.status <= 299) {
 			setDevices(response.data.data.devices);
 			setTotalPages(response.data?.data?.total_pages || 1);
@@ -178,20 +199,31 @@ const LinkDevice = () => {
 	};
 
 	return (
-		<div className="relative h-full flex flex-col">
+		<div className="relative h-full flex flex-col" {...elementProps("LinkDevice_Container")}>
 			<div className="flex flex-row items-center justify-between w-full mb-4">
 				<div className="flex items-start gap-3">
 					<button
 						onClick={manageMode ? exitManageMode : () => window.history.back()}
-						className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
+						className="flex justify-center items-center h-8 w-8 rounded-full border  cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
+						style={{
+							borderColor: theme.colors.textSecondary,
+							backgroundColor: theme.colors.secondary,
+						}}
+						{...elementProps("LinkDevice_BackButton")}
 					>
-						<ArrowIcon />
+						<ArrowIcon color={theme.colors.textPrimary} />
 					</button>
 					<div className="flex flex-col">
-						<h2 className="text-[22px] font-bold text-[rgba(28,28,30,0.92)] leading-tight">
+						<h2
+							className="text-[22px] font-bold leading-tight"
+							style={{ color: theme.colors.textPrimary }}
+						>
 							{manageMode ? "Select Devices" : "Assign Devices"}
 						</h2>
-						<p className="max-[800px]:hidden text-[13px] text-[rgba(107,107,107,1)] mt-0.5">
+						<p
+							className="max-[800px]:hidden text-[13px] mt-0.5"
+							style={{ color: theme.colors.textSecondary }}
+						>
 							{manageMode
 								? "Select devices to assign to a location."
 								: "Select unlinked devices to assign them to a location."}
@@ -202,7 +234,12 @@ const LinkDevice = () => {
 				{manageMode ? (
 					<button
 						onClick={exitManageMode}
-						className="flex items-center gap-2 px-8 py-2.5 rounded-full border border-[rgba(216,210,202,0.8)] text-[rgba(107,107,107,1)] text-[13.5px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
+						className="flex items-center gap-2 px-8 py-2.5 rounded-full border border-[rgba(216,210,202,0.8)] text-[13.5px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
+						style={{
+							backgroundColor: theme.colors.secondary,
+							color: theme.colors.textSecondary,
+						}}
+						{...elementProps("LinkDevice_CancelButton")}
 					>
 						Cancel
 					</button>
@@ -210,7 +247,9 @@ const LinkDevice = () => {
 					devices.length > 0 && (
 						<button
 							onClick={enterManageMode}
-							className="flex items-center gap-2 px-8 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
+							className="flex items-center gap-2 px-8 py-2.5 rounded-full text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
+							style={{ backgroundColor: theme.colors.primaryBrand }}
+							{...elementProps("LinkDevice_AssignButton")}
 						>
 							Assign
 						</button>
@@ -224,11 +263,11 @@ const LinkDevice = () => {
 					<label className="flex items-center gap-2.5 cursor-pointer select-none">
 						<div
 							onClick={toggleSelectAll}
-							className={`w-5 h-5 rounded-[5px] border-2 flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors ${
-								allSelected
-									? "bg-[rgba(201,163,95,1)] border-[rgba(201,163,95,1)]"
-									: "bg-white border-[rgba(216,210,202,1)]"
-							}`}
+							className="w-5 h-5 rounded-[5px] border-2 flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors"
+							style={{
+								backgroundColor: allSelected ? theme.colors.primaryBrand : theme.colors.secondary,
+								borderColor: allSelected ? theme.colors.primaryBrand : theme.colors.divider1,
+							}}
 						>
 							{allSelected && (
 								<svg width="11" height="9" viewBox="0 0 11 9" fill="none">
@@ -242,17 +281,25 @@ const LinkDevice = () => {
 								</svg>
 							)}
 						</div>
-						<span className="text-[14px] font-medium text-[rgba(28,28,30,0.85)]">Select All</span>
+						<span className="text-[14px] font-medium" style={{ color: theme.colors.textPrimary }}>
+							Select All
+						</span>
 					</label>
 				</div>
 			)}
-			<div className="flex items-center gap-3 bg-white border border-[rgba(216,210,202,0.6)] rounded-full px-5 h-11 w-full max-w-[480px] mb-4">
+
+			<div
+				className="flex items-center gap-3 rounded-full px-5 h-11 w-full max-w-[480px] mb-4"
+				style={{
+					backgroundColor: theme.colors.secondary,
+				}}
+			>
 				<svg
 					width="15"
 					height="15"
 					viewBox="0 0 24 24"
 					fill="none"
-					stroke="rgba(107,107,107,0.6)"
+					stroke={theme.colors.textSecondary}
 					strokeWidth="2.2"
 					strokeLinecap="round"
 				>
@@ -261,12 +308,29 @@ const LinkDevice = () => {
 				</svg>
 				<input
 					placeholder="Search by switch panel name..."
-					className="w-full bg-transparent text-[13px] text-[rgba(28,28,30,1)] placeholder-[rgba(107,107,107,0.5)]"
-					style={{ border: "none", outline: "none", boxShadow: "none" }}
+					className="w-full bg-transparent text-[13px] placeholder-[rgba(107,107,107,0.5)]"
+					style={{
+						border: "none",
+						outline: "none",
+						boxShadow: "none",
+						color: theme.colors.textPrimary,
+					}}
 					onChange={handleSearchChange}
+					{...elementProps("LinkDevice_SearchInput")}
 				/>
 			</div>
-			{devices.length > 0 ? (
+
+			{networkError ? (
+				<div style={{ flex: 1, position: "relative", minHeight: 0 }}>
+					<NetworkErrorScreen
+						loading={false}
+						error={networkError}
+						onRetry={runInitialFetch}
+						theme={theme}
+						style={{ position: "absolute", inset: 0 }}
+					/>
+				</div>
+			) : devices.length > 0 ? (
 				<>
 					<DeviceGrid
 						devices={devices}
@@ -284,10 +348,13 @@ const LinkDevice = () => {
 				<div className="flex flex-col gap-4 text-center items-center justify-center flex-1">
 					<InfoRoundIcon />
 					<div>
-						<h3 className="text-[18px] text-[rgba(28,28,30,0.9)] font-semibold mb-1">
+						<h3
+							className="text-[18px] font-semibold mb-1"
+							style={{ color: theme.colors.textPrimary }}
+						>
 							No Devices Found
 						</h3>
-						<p className="text-[13px] text-[rgba(107,107,107,1)]">
+						<p className="text-[13px]" style={{ color: theme.colors.textSecondary }}>
 							Start by adding your first smart device
 						</p>
 					</div>
@@ -296,25 +363,38 @@ const LinkDevice = () => {
 
 			{/* ── BOTTOM BAR ── */}
 			{manageMode && selectedCount > 0 && !showSidebar && (
-				<div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 w-[97%] flex items-center justify-between px-6 py-4 bg-[rgba(255,245,227,1)] shadow-[0_-4px_24px_rgba(0,0,0,0.07)] rounded-[20px]">
+				<div
+					className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 w-[97%] flex items-center justify-between px-6 py-4 shadow-[0_-4px_24px_rgba(0,0,0,0.07)] rounded-[20px]"
+					style={{
+						backgroundColor: theme.mode === "dark" ? "#2C2416" : theme.colors.primaryActive,
+					}}
+				>
 					<div>
-						<p className="text-[15px] font-bold text-[rgba(201,163,95,1)]">
+						<p className="text-[15px] font-bold" style={{ color: theme.colors.primaryBrand }}>
 							{selectedCount} Device{selectedCount > 1 ? "s" : ""} Selected
 						</p>
-						<p className="text-[12px] text-[rgba(107,107,107,1)] mt-0.5">
+						<p className="text-[12px] mt-0.5" style={{ color: theme.colors.textSecondary }}>
 							Tap Assign to link them to a location
 						</p>
 					</div>
 					<div className="flex items-center gap-3">
 						<button
-							className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[rgba(216,210,202,0.8)] text-[rgba(107,107,107,1)] text-[13px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
+							className="flex items-center gap-2 px-5 py-2.5 rounded-full border text-[13px] font-medium cursor-pointer hover:opacity-70 transition-opacity"
+							style={{
+								backgroundColor: "transparent",
+								color: theme.colors.textSecondary,
+								borderColor: theme.colors.textSecondary,
+							}}
 							onClick={() => setSelectedDevices([])}
+							{...elementProps("LinkDevice_Button1")}
 						>
 							Clear
 						</button>
 						<button
+							{...elementProps("LinkDevice_AssignClick_Button")}
 							onClick={handleAssignClick}
-							className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13px] font-semibold border-none cursor-pointer hover:opacity-85 transition-opacity"
+							className="flex items-center gap-2 px-6 py-2.5 rounded-full text-white text-[13px] font-semibold border-none cursor-pointer hover:opacity-85 transition-opacity"
+							style={{ backgroundColor: theme.colors.primaryBrand }}
 						>
 							Assign Devices
 						</button>
@@ -330,33 +410,36 @@ const LinkDevice = () => {
 					onClick={() => setShowSidebar(false)}
 				>
 					<div
-						className="flex flex-col h-full w-[420px] max-w-[95vw] bg-white ml-auto shadow-[-8px_0_32px_rgba(0,0,0,0.1)] rounded-l-[20px] overflow-hidden"
+						className="flex flex-col h-full w-[420px] max-w-[95vw] ml-auto shadow-[-8px_0_32px_rgba(0,0,0,0.1)] rounded-l-[20px] overflow-hidden"
+						style={{ backgroundColor: theme.colors.secondary }}
 						onClick={(e) => e.stopPropagation()}
+						{...elementProps("LinkDevice_Modal")}
 					>
 						{/* Header */}
-						<div className="flex justify-between items-start px-6 pt-6 pb-4 border-b border-[rgba(216,210,202,0.6)] flex-shrink-0">
+						<div
+							className="flex justify-between items-start px-6 pt-6 pb-4 border-b flex-shrink-0"
+							style={{ borderBottom: `1px solid ${theme.colors.divider1}` }}
+						>
 							<div>
-								<h2 className="text-[20px] font-bold text-[rgba(28,28,30,1)]">Link Devices</h2>
-								<div className="mt-2 inline-flex items-center px-3 py-1 rounded-full bg-[rgba(201,163,95,0.12)] text-[rgba(201,163,95,1)] text-[12px] font-semibold">
+								<h2 className="text-[20px] font-bold" style={{ color: theme.colors.textPrimary }}>
+									Link Devices
+								</h2>
+								<div
+									className="mt-2 inline-flex items-center px-3 py-1 rounded-full text-[12px] font-semibold"
+									style={{
+										color: theme.colors.primaryBrand,
+										backgroundColor: `${theme.colors.primaryBrand}1F`,
+									}}
+								>
 									{selectedCount} Device{selectedCount > 1 ? "s" : ""} Selected
 								</div>
 							</div>
 							<button
-								className="w-8 h-8 flex items-center justify-center rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-gray-50 flex-shrink-0"
+								className="w-8 h-8 flex items-center justify-center cursor-pointer flex-shrink-0 hover:opacity-70 transition-opacity"
+								{...elementProps("LinkDevice_Button3")}
 								onClick={() => setShowSidebar(false)}
 							>
-								<svg
-									width="13"
-									height="13"
-									viewBox="0 0 24 24"
-									fill="none"
-									stroke="currentColor"
-									strokeWidth="2.5"
-									strokeLinecap="round"
-								>
-									<line x1="18" y1="6" x2="6" y2="18" />
-									<line x1="6" y1="6" x2="18" y2="18" />
-								</svg>
+								<CircleCancelIcon size={50} bgColor="None" iconColor={theme.colors.textSecondary} />
 							</button>
 						</div>
 
@@ -364,7 +447,10 @@ const LinkDevice = () => {
 						<div className="flex-1 overflow-y-auto px-6 py-5 flex flex-col gap-6">
 							{/* Selected devices list */}
 							<div>
-								<p className="text-[11px] font-bold text-[rgba(28,28,30,0.5)] tracking-widest uppercase mb-3">
+								<p
+									className="text-[11px] font-bold tracking-widest uppercase mb-3"
+									style={{ color: theme.colors.textSecondary }}
+								>
 									Selected Devices
 								</p>
 								<div className="flex flex-col gap-2 max-h-[220px] overflow-y-auto pr-1">
@@ -374,18 +460,27 @@ const LinkDevice = () => {
 										return (
 											<div
 												key={idx}
-												className="flex items-center gap-3 px-4 py-3 bg-[rgba(244,244,244,0.9)] rounded-full"
+												className="flex items-center gap-3 px-4 py-3 rounded-full"
+												style={{ backgroundColor: theme.colors.primaryActive }}
 											>
-												<div className="w-9 h-9 rounded-full bg-[rgba(201,163,95,1)] text-white text-[12px] font-bold flex items-center justify-center flex-shrink-0">
+												<div
+													className="w-9 h-9 rounded-full text-white text-[12px] font-bold flex items-center justify-center flex-shrink-0"
+													style={{ backgroundColor: theme.colors.primaryBrand }}
+												>
 													{initials}
 												</div>
 												<div className="flex-1 min-w-0">
-													<p className="text-[13px] font-semibold text-[rgba(201,163,95,1)] truncate">
+													<p
+														className="text-[13px] font-semibold truncate"
+														style={{ color: theme.colors.primaryBrand }}
+													>
 														{label}
 													</p>
 												</div>
 												<button
-													className="text-[rgba(107,107,107,0.5)] hover:text-[rgba(28,28,30,0.7)] flex-shrink-0 transition-colors"
+													className="flex-shrink-0 transition-colors hover:opacity-70"
+													style={{ color: theme.colors.textSecondary }}
+													{...elementProps("LinkDevice_Button4")}
 													onClick={() => toggleDeviceSelect(deviceItem)}
 												>
 													<svg
@@ -409,19 +504,30 @@ const LinkDevice = () => {
 
 							{/* Destination dropdowns */}
 							<div>
-								<p className="text-[11px] font-bold text-[rgba(28,28,30,0.5)] tracking-widest uppercase mb-3">
+								<p
+									className="text-[11px] font-bold tracking-widest uppercase mb-3"
+									style={{ color: theme.colors.textPrimary }}
+								>
 									Destination
 								</p>
 								<div className="flex flex-col gap-3">
 									{relocateHierarchy.map((levelData, levelIndex) => (
 										<div key={levelIndex}>
-											<p className="text-[13px] font-medium text-[rgba(28,28,30,0.8)] mb-1.5">
+											<p
+												className="text-[13px] font-medium mb-1.5"
+												style={{ color: theme.colors.textSecondary }}
+											>
 												Select {levelData.level}
 											</p>
 											<div className="relative">
 												<select
-													className="w-full h-12 px-4 pr-10 rounded-2xl bg-[rgba(244,244,244,1)] border border-transparent text-[14px] text-[rgba(28,28,30,0.85)] appearance-none cursor-pointer"
-													style={{ outline: "none", boxShadow: "none" }}
+													className="w-full h-12 px-4 pr-10 rounded-2xl border-transparent text-[14px] appearance-none cursor-pointer"
+													style={{
+														outline: "none",
+														boxShadow: "none",
+														backgroundColor: theme.colors.card2,
+														color: theme.colors.textSecondary,
+													}}
 													value={levelData.selected?._id || ""}
 													onChange={(e) => {
 														const found = levelData.options.find((o) => o._id === e.target.value);
@@ -443,7 +549,7 @@ const LinkDevice = () => {
 													height="14"
 													viewBox="0 0 24 24"
 													fill="none"
-													stroke="rgba(107,107,107,0.8)"
+													stroke={theme.colors.textSecondary}
 													strokeWidth="2.5"
 													strokeLinecap="round"
 												>
@@ -456,13 +562,19 @@ const LinkDevice = () => {
 
 								{/* Preview path */}
 								{getRelocatePath() && (
-									<div className="mt-4 flex items-start gap-2.5 p-4 rounded-2xl bg-[rgba(201,163,95,0.07)] border border-[rgba(201,163,95,0.18)]">
+									<div
+										className="mt-4 flex items-start gap-2.5 p-4 rounded-2xl border"
+										style={{
+											backgroundColor: `${theme.colors.primaryBrand}12`,
+											borderColor: `${theme.colors.primaryBrand}2E`,
+										}}
+									>
 										<svg
 											width="15"
 											height="15"
 											viewBox="0 0 24 24"
 											fill="none"
-											stroke="rgba(201,163,95,1)"
+											stroke={theme.colors.primaryBrand}
 											strokeWidth="2"
 											strokeLinecap="round"
 											className="mt-0.5 flex-shrink-0"
@@ -470,30 +582,44 @@ const LinkDevice = () => {
 											<polyline points="1 4 1 10 7 10" />
 											<path d="M3.51 15a9 9 0 1 0 .49-4.88" />
 										</svg>
-										<p className="text-[13px] text-[rgba(107,107,107,1)] leading-relaxed">
-											<strong className="text-[rgba(28,28,30,0.85)]">
+										<p
+											className="text-[13px] leading-relaxed"
+											style={{ color: theme.colors.textSecondary }}
+										>
+											<strong style={{ color: theme.colors.textPrimary }}>
 												{selectedCount} Device{selectedCount > 1 ? "s" : ""}
 											</strong>{" "}
 											will be linked to{" "}
-											<span className="text-[rgba(201,163,95,1)] font-semibold">{getRelocatePath()}</span>
+											<span className="font-semibold" style={{ color: theme.colors.primaryBrand }}>
+												{getRelocatePath()}
+											</span>
 										</p>
 									</div>
 								)}
 							</div>
 						</div>
-
 						{/* Footer */}
-						<div className="flex gap-3 px-6 py-4 border-t border-[rgba(216,210,202,0.6)] flex-shrink-0">
+						<div
+							className="flex gap-3 px-6 py-4 flex-shrink-0"
+							style={{ border: `1px solid ${theme.colors.divider1}` }}
+						>
 							<button
-								className="flex-1 h-12 flex items-center justify-center rounded-full border border-[#d1d5db] bg-white text-[rgba(107,107,107,1)] text-[14px] font-medium cursor-pointer hover:bg-gray-50 transition-colors"
+								className="flex-1 h-12 flex items-center justify-center rounded-full border border-[#d1d5db] bg-white  text-[14px] font-medium cursor-pointer hover:bg-gray-50 transition-colors"
 								onClick={() => setShowSidebar(false)}
+								style={{
+									backgroundColor: theme.colors.secondary,
+									color: theme.colors.textSecondary,
+								}}
+								{...elementProps("LinkDevice_Button5")}
 							>
 								Back
 							</button>
 							<button
+								{...elementProps("LinkDevice_ConfirmAssign_Button")}
 								disabled={!getRelocatePath() || assigning}
 								onClick={handleConfirmAssign}
-								className={`flex-1 h-12 flex items-center justify-center rounded-full bg-[rgba(201,163,95,1)] text-white text-[14px] font-semibold border-none transition-opacity ${
+								style={{ backgroundColor: theme.colors.primaryBrand, color: theme.colors.textPrimary }}
+								className={`flex-1 h-12 flex items-center justify-center rounded-full text-[14px] font-semibold border-none transition-opacity ${
 									!getRelocatePath() || assigning
 										? "opacity-45 cursor-not-allowed"
 										: "cursor-pointer hover:opacity-85"

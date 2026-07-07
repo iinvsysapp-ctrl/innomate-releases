@@ -1,4 +1,3 @@
-// import { saveConsole } from "../applicationLog/console";
 // import { toastShow } from "../screenComponents/All_toast";
 // import { BASEURL } from "./base_url";
 // import { apiInterceptor } from "./interceptor";

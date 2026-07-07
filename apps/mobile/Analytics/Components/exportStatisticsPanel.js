@@ -19,7 +19,9 @@ import StatisticsTabSelector from "./statisticsTabSelector";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import { rfFromPx } from "../../config/responsiveConvert";
 import { ViewAllDrawer } from "../../components/user-share/SelectedDevicesPanel";
-import { ENERGY } from "@packages/shared";
+import { ENERGY, elementProps, getDayEndEpoch } from "@packages/shared";
+import { RootSiblingParent } from "react-native-root-siblings";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 // ─── Device Badge Row ─────────────────────────────────────────────────────────
 function DeviceBadgeRow({ device, onRemove, theme }) {
@@ -38,6 +40,7 @@ function DeviceBadgeRow({ device, onRemove, theme }) {
 					</Text>
 				</View>
 				<TouchableOpacity
+					{...elementProps("ExportStatisticsPanel_Button1")}
 					onPress={() => onRemove?.(device)}
 					hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
 					style={styles.removeBtn}
@@ -59,6 +62,7 @@ export default function ExportStatisticsPanel({
 	onCancel,
 	downloadTabs = [],
 	isMobileSheet = false,
+	deviceTimeZone,
 }) {
 	const { theme } = useTheme();
 	const primaryBrand = theme?.colors?.primaryBrand || "#C9A35F";
@@ -75,6 +79,22 @@ export default function ExportStatisticsPanel({
 	const [fromDate, setFromDate] = useState(null);
 	const [toDate, setToDate] = useState(null);
 	const [showAllDevices, setShowAllDevices] = useState(false);
+	const scrollRef = useRef(null);
+	const fromRowRef = useRef(null);
+	const toRowRef = useRef(null);
+
+	const scrollFieldIntoView = useCallback((rowRef, deficit) => {
+		if (!rowRef.current || !scrollRef.current) return;
+
+		rowRef.current.measureLayout(
+			scrollRef.current.getInnerViewNode(),
+			(x, y) => {
+				const target = y - 12 + deficit;
+				scrollRef.current.scrollTo({ y: Math.max(0, target), animated: true });
+			},
+			() => {},
+		);
+	}, []);
 
 	// Duration badge animation
 	const durationAnim = useRef(new Animated.Value(0)).current;
@@ -113,14 +133,26 @@ export default function ExportStatisticsPanel({
 	// ── Submit ────────────────────────────────────────────────────────────────
 	const handleDownload = useCallback(() => {
 		if (!isReady || downloading) return;
+
+		let resolvedFrom = fromDate;
+		let resolvedTo = toDate;
+
+		if (intervalMode == "month") {
+			resolvedFrom = new Date(fromDate.getFullYear(), fromDate.getMonth(), 1);
+
+			const lastDayOfMonth = new Date(toDate.getFullYear(), toDate.getMonth() + 1, 0);
+			const today = getDayEndEpoch(Date.now(), deviceTimeZone?.timezone);
+			// Cap to today if the selected to-month is the current month
+			resolvedTo = lastDayOfMonth > today ? today : lastDayOfMonth;
+		}
+
 		onDownload?.({
-			from_formatted: toYMD(fromDate),
-			to_formatted: toYMD(toDate),
+			from_formatted: toYMD(resolvedFrom),
+			to_formatted: toYMD(resolvedTo),
 			export_for: activeTab,
 			interval: intervalMode,
 		});
 	}, [isReady, downloading, onDownload, fromDate, toDate, activeTab, intervalMode]);
-
 	// ─── Render ───────────────────────────────────────────────────────────────
 	return (
 		<View
@@ -130,241 +162,271 @@ export default function ExportStatisticsPanel({
 				{ backgroundColor: card1, borderColor: dividerColor },
 			]}
 		>
-			{/* ── Header ── */}
-			<View style={styles.header}>
-				<Text style={[styles.headerTitle, { color: textPrimary }]}>Report Configuration</Text>
-				<View style={styles.badgeWrap}>
-					<Text
-						style={[
-							styles.badgeText,
-							{ color: primaryBrand, backgroundColor: theme.colors.primaryLight },
-						]}
-					>
-						{selectedDevices.length} Devices Selected
-					</Text>
-				</View>
-			</View>
-
-			<View style={[styles.divider, { backgroundColor: dividerColor }]} />
-
-			{/* ── Scrollable Body ── */}
-			<ScrollView
-				style={styles.scrollBody}
-				contentContainerStyle={styles.scrollContent}
-				showsVerticalScrollIndicator={false}
-				nestedScrollEnabled
-			>
-				{/* ── Statistics Tab (Energy / Water) ── */}
-				{downloadTabs.length > 0 && (
-					<View style={styles.section}>
-						<StatisticsTabSelector
-							tabs={[downloadTabs[0]]}
-							activeTab={activeTab}
-							onTabChange={setActiveTab}
-							theme={theme}
-						/>
-					</View>
-				)}
-
-				{/* ── Selected Devices ── */}
-				<View style={styles.section}>
-					<View style={styles.sectionRow}>
-						<Text style={[styles.sectionLabel, { color: textPrimary }]}>
-							Selected Devices ({selectedDevices.length})
+			<RootSiblingParent>
+				{/* ── Header ── */}
+				<View style={styles.header}>
+					<Text style={[styles.headerTitle, { color: textPrimary }]}>Report Configuration</Text>
+					<View style={styles.badgeWrap}>
+						<Text
+							style={[
+								styles.badgeText,
+								{ color: primaryBrand, backgroundColor: theme.colors.primaryLight },
+							]}
+						>
+							{selectedDevices.length} Devices Selected
 						</Text>
-						{selectedDevices.length > 0 && (
-							<TouchableOpacity onPress={() => setShowAllDevices(true)}>
-								<Text style={[styles.viewAllLink, { color: primaryBrand }]}>View All</Text>
-							</TouchableOpacity>
-						)}
-					</View>
-
-					<View style={[styles.deviceListCard, { borderColor: dividerColor }]}>
-						{selectedDevices.length === 0 ? (
-							<Text style={[styles.emptyText, { color: textSecondary }]}>
-								No devices selected yet.
-							</Text>
-						) : (
-							<ScrollView
-								nestedScrollEnabled
-								showsVerticalScrollIndicator={false}
-								style={{ maxHeight: 176, backgroundColor: theme.colors.divider1 }}
-							>
-								{selectedDevices.map((device) => (
-									<DeviceBadgeRow key={device._id} device={device} onRemove={onRemove} theme={theme} />
-								))}
-							</ScrollView>
-						)}
 					</View>
 				</View>
 
-				{/* ── Select Interval ── */}
-				<View style={styles.section}>
-					<Text style={[styles.sectionLabel, { color: textPrimary }]}>Select Interval</Text>
+				<View style={[styles.divider, { backgroundColor: dividerColor }]} />
 
-					{/* Day / Month pill toggle */}
-					<View style={[styles.pillToggle, { backgroundColor: card2 }]}>
-						{["day", "month"].map((mode) => {
-							const isActive = intervalMode === mode;
-							return (
+				{/* ── Scrollable Body ── */}
+				<ScrollView
+					ref={scrollRef}
+					style={styles.scrollBody}
+					contentContainerStyle={styles.scrollContent}
+					showsVerticalScrollIndicator={false}
+					nestedScrollEnabled
+				>
+					{/* ── Statistics Tab (Energy / Water) ── */}
+					{downloadTabs.length > 0 && (
+						<View style={styles.section}>
+							<StatisticsTabSelector
+								tabs={[downloadTabs[0]]}
+								activeTab={activeTab}
+								onTabChange={setActiveTab}
+								theme={theme}
+							/>
+						</View>
+					)}
+
+					{/* ── Selected Devices ── */}
+					<View style={styles.section}>
+						<View style={styles.sectionRow}>
+							<Text style={[styles.sectionLabel, { color: textPrimary }]}>
+								Selected Devices ({selectedDevices.length})
+							</Text>
+							{selectedDevices.length > 0 && (
 								<TouchableOpacity
-									key={mode}
-									onPress={() => handleIntervalMode(mode)}
-									activeOpacity={0.8}
-									style={[
-										styles.pillTab,
-										isActive && {
-											backgroundColor: primaryBrand,
-											shadowColor: primaryBrand,
-											shadowOpacity: 0.25,
-											shadowRadius: 4,
-											shadowOffset: { width: 0, height: 2 },
-											elevation: 2,
-										},
-									]}
+									{...elementProps("ExportStatisticsPanel_Button2")}
+									onPress={() => setShowAllDevices(true)}
 								>
-									<Text style={[styles.pillTabText, { color: isActive ? "#fff" : textSecondary }]}>
-										{mode === "day" ? "By Day" : "By Month"}
-									</Text>
+									<Text style={[styles.viewAllLink, { color: primaryBrand }]}>View All</Text>
 								</TouchableOpacity>
-							);
-						})}
-					</View>
-
-					{/* ── From / To date pickers ── */}
-					<View style={styles.datePickerBlock}>
-						{/* From */}
-						<View style={styles.datePickerRow}>
-							<Text style={[styles.dateLabel, { color: textPrimary }]}>From</Text>
-							<DatePickerInput
-								value={fromDate}
-								onChange={(d) => {
-									setFromDate(d);
-									if (toDate && d > toDate) setToDate(null);
-								}}
-								placeholder={intervalMode === "month" ? "Start month" : "Start date"}
-								intervalMode={intervalMode}
-								maxDate={toDate || undefined}
-								theme={theme}
-							/>
+							)}
 						</View>
 
-						{/* Connecting line */}
-						<View style={styles.dateConnector}>
-							<View style={styles.dateConnectorLine} />
-						</View>
-
-						{/* To */}
-						<View style={styles.datePickerRow}>
-							<Text style={[styles.dateLabel, { color: textPrimary }]}>To</Text>
-							<DatePickerInput
-								value={toDate}
-								onChange={setToDate}
-								placeholder={intervalMode === "month" ? "End month" : "End date"}
-								intervalMode={intervalMode}
-								minDate={fromDate || undefined}
-								theme={theme}
-							/>
+						<View style={[styles.deviceListCard, { borderColor: dividerColor }]}>
+							{selectedDevices.length === 0 ? (
+								<Text style={[styles.emptyText, { color: textSecondary }]}>
+									No devices selected yet.
+								</Text>
+							) : (
+								<ScrollView
+									nestedScrollEnabled
+									showsVerticalScrollIndicator={false}
+									style={{ maxHeight: 176, backgroundColor: theme.colors.divider1 }}
+								>
+									{selectedDevices.map((device) => (
+										<DeviceBadgeRow key={device._id} device={device} onRemove={onRemove} theme={theme} />
+									))}
+								</ScrollView>
+							)}
 						</View>
 					</View>
 
-					{/* ── Duration summary badge (animated) ── */}
-					<Animated.View
+					{/* ── Select Interval ── */}
+					<View style={styles.section}>
+						<Text style={[styles.sectionLabel, { color: textPrimary }]}>Select Interval</Text>
+
+						{/* Day / Month pill toggle */}
+						<View style={[styles.pillToggle, { backgroundColor: card2 }]}>
+							{["day", "month"].map((mode) => {
+								const isActive = intervalMode === mode;
+								return (
+									<TouchableOpacity
+										{...elementProps("ExportStatisticsPanel_Button3")}
+										key={mode}
+										onPress={() => handleIntervalMode(mode)}
+										activeOpacity={0.8}
+										style={[
+											styles.pillTab,
+											isActive && {
+												backgroundColor: primaryBrand,
+												shadowColor: primaryBrand,
+												shadowOpacity: 0.25,
+												shadowRadius: 4,
+												shadowOffset: { width: 0, height: 2 },
+												elevation: 2,
+											},
+										]}
+									>
+										<Text style={[styles.pillTabText, { color: isActive ? "#fff" : textSecondary }]}>
+											{mode === "day" ? "By Day" : "By Month"}
+										</Text>
+									</TouchableOpacity>
+								);
+							})}
+						</View>
+
+						{/* ── From / To date pickers ── */}
+						<View style={styles.datePickerBlock}>
+							{/* From */}
+							<View ref={fromRowRef} style={styles.datePickerRow}>
+								<Text style={[styles.dateLabel, { color: textPrimary }]}>From</Text>
+								<DatePickerInput
+									value={fromDate}
+									onChange={(d) => {
+										setFromDate(d);
+										if (toDate && d > toDate) setToDate(null);
+									}}
+									onOpen={(deficit) => scrollFieldIntoView(fromRowRef, deficit)}
+									placeholder={intervalMode === "month" ? "Start month" : "Start date"}
+									intervalMode={intervalMode}
+									minDate={
+										deviceTimeZone?.installationEpoch
+											? new Date(deviceTimeZone.installationEpoch)
+											: undefined
+									}
+									maxDate={
+										new Date(
+											new Date().toLocaleDateString("en-CA", { timeZone: deviceTimeZone?.timezone }),
+										)
+									}
+									theme={theme}
+								/>
+							</View>
+
+							{/* Connecting line */}
+							<View style={styles.dateConnector}>
+								<View style={styles.dateConnectorLine} />
+							</View>
+
+							{/* To */}
+							<View ref={toRowRef} style={styles.datePickerRow}>
+								<Text style={[styles.dateLabel, { color: textPrimary }]}>To</Text>
+								<DatePickerInput
+									value={toDate}
+									onChange={setToDate}
+									onOpen={(deficit) => scrollFieldIntoView(toRowRef, deficit)}
+									placeholder={intervalMode === "month" ? "End month" : "End date"}
+									intervalMode={intervalMode}
+									minDate={fromDate || undefined}
+									maxDate={
+										new Date(
+											new Date().toLocaleDateString("en-CA", { timeZone: deviceTimeZone?.timezone }),
+										)
+									}
+									theme={theme}
+								/>
+							</View>
+						</View>
+
+						{/* ── Duration summary badge (animated) ── */}
+						<Animated.View
+							style={[
+								styles.durationBadgeWrap,
+								{
+									opacity: durationAnim,
+									// maxHeight: durationHeightAnim.interpolate({
+									// 	inputRange: [0, 1],
+									// 	outputRange: [0, 48],
+									// }),
+									overflow: "hidden",
+									marginTop: durationLabel ? 10 : 0,
+								},
+							]}
+						>
+							<View style={[styles.durationBadge, { backgroundColor: theme.colors.primaryLight }]}>
+								<Text style={[styles.durationText, { color: primaryBrand }]}>{durationLabel}</Text>
+								<TouchableOpacity
+									{...elementProps("ExportStatisticsPanel_Button4")}
+									onPress={() => {
+										setFromDate(null);
+										setToDate(null);
+									}}
+									hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+								>
+									<Text style={[styles.removeX, { color: primaryBrand, fontSize: 11 }]}>✕</Text>
+								</TouchableOpacity>
+							</View>
+						</Animated.View>
+					</View>
+
+					{/* ── File Format ── */}
+					<View style={[styles.section, { marginBottom: 40 }]}>
+						<Text style={[styles.sectionLabel, { color: textPrimary }]}>File Format</Text>
+						<View
+							style={[styles.fileFormatCard, { backgroundColor: card2, borderColor: dividerColor }]}
+						>
+							<View style={styles.fileFormatLeft}>
+								<View style={styles.xlsBadge}>
+									<Text style={styles.xlsBadgeText}>XLS</Text>
+								</View>
+								<Text style={[styles.fileFormatText, { color: textPrimary }]}>Excel (.xlsx)</Text>
+							</View>
+							{/* Radio - always selected */}
+							<View style={[styles.radioOuter, { borderColor: primaryBrand }]}>
+								<View style={[styles.radioInner, { backgroundColor: primaryBrand }]} />
+							</View>
+						</View>
+					</View>
+				</ScrollView>
+
+				{/* ── Footer ── */}
+				<View style={[styles.divider, { backgroundColor: dividerColor }]} />
+				<View style={[styles.footer, isMobileSheet && styles.footerMobile]}>
+					{/* Cancel (always shown on mobile sheet) */}
+					{isMobileSheet && (
+						<TouchableOpacity
+							{...elementProps("ExportStatisticsPanel_Cancel_Button")}
+							onPress={onCancel}
+							disabled={downloading}
+							style={[
+								styles.cancelBtn,
+								{ borderColor: dividerColor, borderRadius: btnRadius, opacity: downloading ? 0.5 : 1 },
+							]}
+						>
+							<Text style={[styles.cancelBtnText, { color: textPrimary }]}>Cancel</Text>
+						</TouchableOpacity>
+					)}
+
+					{/* Download */}
+					<TouchableOpacity
+						{...elementProps("ExportStatisticsPanel_Download_Button")}
+						onPress={handleDownload}
+						disabled={!isReady || downloading}
+						activeOpacity={isReady && !downloading ? 0.85 : 1}
 						style={[
-							styles.durationBadgeWrap,
+							styles.downloadBtn,
 							{
-								opacity: durationAnim,
-								// maxHeight: durationHeightAnim.interpolate({
-								// 	inputRange: [0, 1],
-								// 	outputRange: [0, 48],
-								// }),
-								overflow: "hidden",
-								marginTop: durationLabel ? 10 : 0,
+								backgroundColor: isReady ? primaryBrand : "#e7e5e4",
+								borderRadius: btnRadius,
+								opacity: downloading ? 0.7 : 1,
+								flex: isMobileSheet ? 1 : undefined,
 							},
 						]}
 					>
-						<View style={[styles.durationBadge, { backgroundColor: theme.colors.primaryLight }]}>
-							<Text style={[styles.durationText, { color: primaryBrand }]}>{durationLabel}</Text>
-							<TouchableOpacity
-								onPress={() => {
-									setFromDate(null);
-									setToDate(null);
-								}}
-								hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-							>
-								<Text style={[styles.removeX, { color: primaryBrand, fontSize: 11 }]}>✕</Text>
-							</TouchableOpacity>
-						</View>
-					</Animated.View>
-				</View>
-
-				{/* ── File Format ── */}
-				<View style={styles.section}>
-					<Text style={[styles.sectionLabel, { color: textPrimary }]}>File Format</Text>
-					<View
-						style={[styles.fileFormatCard, { backgroundColor: card2, borderColor: dividerColor }]}
-					>
-						<View style={styles.fileFormatLeft}>
-							<View style={styles.xlsBadge}>
-								<Text style={styles.xlsBadgeText}>XLS</Text>
-							</View>
-							<Text style={[styles.fileFormatText, { color: textPrimary }]}>Excel (.xlsx)</Text>
-						</View>
-						{/* Radio - always selected */}
-						<View style={[styles.radioOuter, { borderColor: primaryBrand }]}>
-							<View style={[styles.radioInner, { backgroundColor: primaryBrand }]} />
-						</View>
-					</View>
-				</View>
-			</ScrollView>
-
-			{/* ── Footer ── */}
-			<View style={[styles.divider, { backgroundColor: dividerColor }]} />
-			<View style={[styles.footer, isMobileSheet && styles.footerMobile]}>
-				{/* Cancel (always shown on mobile sheet) */}
-				{isMobileSheet && (
-					<TouchableOpacity
-						onPress={onCancel}
-						style={[styles.cancelBtn, { borderColor: dividerColor, borderRadius: btnRadius }]}
-					>
-						<Text style={[styles.cancelBtnText, { color: textPrimary }]}>Cancel</Text>
+						{downloading && <DownloadSpinner color={isReady ? "#fff" : "#a8a29e"} />}
+						<Text style={[styles.downloadBtnText, { color: isReady ? "#fff" : "#a8a29e" }]}>
+							{downloading ? "Downloading…" : "Download"}
+						</Text>
 					</TouchableOpacity>
-				)}
+				</View>
 
-				{/* Download */}
-				<TouchableOpacity
-					onPress={handleDownload}
-					disabled={!isReady || downloading}
-					activeOpacity={isReady && !downloading ? 0.85 : 1}
-					style={[
-						styles.downloadBtn,
-						{
-							backgroundColor: isReady ? primaryBrand : "#e7e5e4",
-							borderRadius: btnRadius,
-							opacity: downloading ? 0.7 : 1,
-							flex: isMobileSheet ? 1 : undefined,
-						},
-					]}
-				>
-					{downloading && <DownloadSpinner color={isReady ? "#fff" : "#a8a29e"} />}
-					<Text style={[styles.downloadBtnText, { color: isReady ? "#fff" : "#a8a29e" }]}>
-						{downloading ? "Downloading…" : "Download"}
-					</Text>
-				</TouchableOpacity>
-			</View>
-
-			{/* ── View All Modal ── */}
-			<ViewAllDrawer
-				visible={showAllDevices}
-				onClose={() => setShowAllDevices(false)}
-				selectedDevices={selectedDevices}
-				onRemove={onRemove}
-				primaryBrand={primaryBrand}
-				textPrimary={textPrimary}
-				textSecondary={textSecondary}
-				card2={card2}
-				theme={theme}
-			/>
+				{/* ── View All Modal ── */}
+				<ViewAllDrawer
+					visible={showAllDevices}
+					onClose={() => setShowAllDevices(false)}
+					selectedDevices={selectedDevices}
+					onRemove={onRemove}
+					primaryBrand={primaryBrand}
+					textPrimary={textPrimary}
+					textSecondary={textSecondary}
+					card2={card2}
+					theme={theme}
+				/>
+			</RootSiblingParent>
 		</View>
 	);
 }
@@ -398,7 +460,7 @@ const styles = StyleSheet.create({
 		overflow: "hidden",
 	},
 	panelDesktop: {
-		borderRadius: 24,
+		borderRadius: BORDER_RADIUS.md,
 		borderWidth: 1,
 	},
 	panelSheet: {
@@ -467,7 +529,7 @@ const styles = StyleSheet.create({
 
 	// ── Device list card ─────────────────────────────────────────────────────────
 	deviceListCard: {
-		borderRadius: 16,
+		borderRadius: BORDER_RADIUS.sm,
 		borderWidth: 1,
 		overflow: "hidden",
 		...Platform.select({
@@ -582,7 +644,7 @@ const styles = StyleSheet.create({
 		justifyContent: "space-between",
 		paddingHorizontal: 12,
 		paddingVertical: 8,
-		borderRadius: 24,
+		borderRadius: BORDER_RADIUS.md,
 	},
 	durationText: {
 		fontSize: 12,
@@ -596,7 +658,7 @@ const styles = StyleSheet.create({
 		justifyContent: "space-between",
 		paddingHorizontal: 16,
 		paddingVertical: 14,
-		borderRadius: 16,
+		borderRadius: BORDER_RADIUS.sm,
 		borderWidth: 1,
 	},
 	fileFormatLeft: {

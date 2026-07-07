@@ -2,6 +2,7 @@ import { View } from "react-native";
 import React from "react";
 import LottieView from "lottie-react-native";
 import { BlurView } from "@react-native-community/blur";
+import { elementProps } from "@packages/shared";
 
 const SyncDevice = () => {
 	return (
@@ -31,7 +32,7 @@ const SyncDevice = () => {
 			>
 				<LottieView
 					style={{ width: 500, height: 500 }}
-					source={require("../commonAssets/lottie/sync.json")}
+					source={require("lottieAssets/sync1.json")}
 					autoPlay
 					resizeMode="contain"
 				/>

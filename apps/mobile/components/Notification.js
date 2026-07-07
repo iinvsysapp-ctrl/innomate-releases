@@ -9,7 +9,7 @@ import {
 	ActivityIndicator,
 	Animated,
 } from "react-native";
-import moment from "moment";
+import moment from "moment-timezone";
 import { useSelector } from "react-redux";
 import HighVoltageSVG from "../assets/Svg/highVoltageSVG";
 import LowVoltageSVG from "../assets/Svg/lowVoltageSVG";
@@ -19,7 +19,6 @@ import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, height } from "../config/theme";
 import UpdateSVG from "../assets/Svg/UpdateSVG";
 import SuccessSVG from "../assets/Svg/SuccessSVG";
 import { useResponsive } from "../config/responsiveConvert";
-import { elementProps } from "../helper/elementid";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import {
 	useTheme,
@@ -30,14 +29,12 @@ import {
 	getTimeDisplay,
 	KebabMenuIcon,
 	removeNotificationAPI,
+	NetworkErrorScreen,
+	elementProps,
 } from "@packages/shared";
 import SettingIconSVG from "../assets/Svg/SettingsIconSVG";
 import EditIconSVG from "../assets/Svg/edit_svg";
 import HeaderComponent from "./header_component";
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Constants — defined OUTSIDE the component so they are never recreated
-// ─────────────────────────────────────────────────────────────────────────────
 
 const NOTIFICATION_TYPES = [
 	{ type: 5, Icon: HighCurrentSVG },
@@ -47,9 +44,7 @@ const NOTIFICATION_TYPES = [
 	{ type: 11, Icon: SuccessSVG },
 ];
 
-// ─────────────────────────────────────────────────────────────────────────────
-// TickSelectedIcon — animated golden tick that pops in on selection
-// ─────────────────────────────────────────────────────────────────────────────
+const FIRMWARE_NOTIFICATION_TYPE = 10;
 
 const TickSelectedIcon = memo(({ size, color, textColor, testProps }) => {
 	const scaleAnim = useRef(new Animated.Value(0)).current;
@@ -176,6 +171,7 @@ const NotificationCard = memo(
 		isMultiSelectMode,
 		isSelected,
 		onToggle,
+		onOpen,
 		theme,
 		isDark,
 		iconSize,
@@ -307,6 +303,18 @@ const NotificationCard = memo(
 			);
 		}
 
+		if (Number(item.type) === FIRMWARE_NOTIFICATION_TYPE) {
+			return (
+				<TouchableOpacity
+					activeOpacity={0.8}
+					onPress={() => onOpen?.(item)}
+					{...elementProps(`Notification_OpenCard_${item.id}`)}
+				>
+					{cardBody}
+				</TouchableOpacity>
+			);
+		}
+
 		return cardBody;
 	},
 );
@@ -397,11 +405,14 @@ const createStyles = (wpFromPx, hpFromPx, rfFromPx, isTablet) =>
 // Main component
 // ─────────────────────────────────────────────────────────────────────────────
 
-const Notification = ({ navigation }) => {
+const Notification = ({ navigation, route }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const { theme } = useTheme();
+
+	const initialTab = route?.params?.tab === "Devices" ? "Devices" : "Users";
+	console.error("Notification initialTab", initialTab, route?.params?.tab);
 
 	const isDark = app_theme?.mode === "dark";
 	const iconSize = wpFromPx(isTablet ? 40 : 32);
@@ -415,9 +426,9 @@ const Notification = ({ navigation }) => {
 	// ── Notification list state ──────────────────────────────────────────────
 	const viewableNotificationIds = useRef(new Set());
 	const markReadTimeout = useRef(null);
-	const selectedTabRef = useRef("Users");
+	const selectedTabRef = useRef(initialTab);
 
-	const [selectedTab, setSelectedTab] = useState("Users");
+	const [selectedTab, setSelectedTab] = useState(initialTab);
 	const [notifications, setNotifications] = useState([]);
 	const [sectionData, setSectionData] = useState({});
 	const [userAllRead, setUserAllRead] = useState(true);
@@ -426,6 +437,7 @@ const Notification = ({ navigation }) => {
 	const [totalPages, setTotalPages] = useState(1);
 	const [loading, setLoading] = useState(false);
 	const [loader, setLoader] = useState(false);
+	const [error, setError] = useState(null);
 
 	// ── Multi-select state ───────────────────────────────────────────────────
 	const [isMultiSelectMode, setIsMultiSelectMode] = useState(false);
@@ -460,6 +472,7 @@ const Notification = ({ navigation }) => {
 	const groupNotifications = useCallback((data = []) => {
 		const sections = { Today: [], Yesterday: [], "Last 7 Days": [], "Last 30 Days": [] };
 		const today = moment().startOf("day");
+		console.error("groupNotifications data", JSON.stringify(today));
 		data.forEach((item) => {
 			const daysAgo = today.diff(moment(item.created_at).startOf("day"), "days");
 			if (daysAgo === 0) sections.Today.push(item);
@@ -467,38 +480,39 @@ const Notification = ({ navigation }) => {
 			else if (daysAgo >= 2 && daysAgo <= 7) sections["Last 7 Days"].push(item);
 			else if (daysAgo >= 8 && daysAgo <= 30) sections["Last 30 Days"].push(item);
 		});
+		console.error("groupNotifications sections", JSON.stringify(sections));
 		return sections;
 	}, []);
 
 	// ── Fetch ─────────────────────────────────────────────────────────────────
 	const fetchNotifications = useCallback(
 		async (tab = "Users", pageNo = 1) => {
+			if (pageNo === 1) setError(null);
 			try {
 				setLoading(true);
 				const result = await getNotificationsAPI(tab === "Users" ? 0 : 1, pageNo);
-				if (result) {
-					setTotalPages(result.totalPages);
-					setUserAllRead(result.user_all_read);
-					setDeviceAllRead(result.device_all_read);
-					const newGrouped = groupNotifications(result.notifications);
+				if (!result) throw new Error("Network error");
+				setTotalPages(result.totalPages);
+				setUserAllRead(result.user_all_read);
+				setDeviceAllRead(result.device_all_read);
+				const newGrouped = groupNotifications(result.notifications);
 
-					setSectionData((prev) => {
-						const merged = pageNo === 1 ? newGrouped : mergeGroupedNotifications(prev, newGrouped);
-						setNotifications(flattenSections(merged));
+				setSectionData((prev) => {
+					const merged = pageNo === 1 ? newGrouped : mergeGroupedNotifications(prev, newGrouped);
+					setNotifications(flattenSections(merged));
 
-						// Auto-select newly paged items when Select All is active
-						if (isSelectAllRef.current) {
-							const newIds = result.notifications.map((n) => n.id);
-							setSelectedIds((prev) => {
-								const next = new Set(prev);
-								newIds.forEach((id) => next.add(id));
-								return next;
-							});
-						}
-						return merged;
-					});
-				}
-			} catch (_) {
+					if (isSelectAllRef.current) {
+						const newIds = result.notifications.map((n) => n.id);
+						setSelectedIds((prev) => {
+							const next = new Set(prev);
+							newIds.forEach((id) => next.add(id));
+							return next;
+						});
+					}
+					return merged;
+				});
+			} catch (err) {
+				if (pageNo === 1) setError(err);
 			} finally {
 				setLoading(false);
 				setLoader(false);
@@ -507,10 +521,19 @@ const Notification = ({ navigation }) => {
 		[groupNotifications],
 	);
 
-	useEffect(() => {
-		selectedTabRef.current = "Users";
+	// Retry — re-fetches only the current tab from page 1
+	const retryFetch = useCallback(() => {
+		setError(null);
 		setLoader(true);
-		fetchNotifications("Users", 1);
+		setPage(1);
+		setNotifications([]);
+		fetchNotifications(selectedTabRef.current, 1);
+	}, [fetchNotifications]);
+
+	useEffect(() => {
+		selectedTabRef.current = initialTab;
+		setLoader(true);
+		fetchNotifications(initialTab, 1);
 		return () => {
 			if (markReadTimeout.current) clearTimeout(markReadTimeout.current);
 		};
@@ -534,6 +557,10 @@ const Notification = ({ navigation }) => {
 		},
 		[fetchNotifications],
 	);
+	useEffect(() => {
+		const tab = route?.params?.tab;
+		if (tab === "Devices" || tab === "Users") handleTabSwitch(tab);
+	}, [route?.params?.tab, handleTabSwitch]);
 
 	const loadMore = useCallback(() => {
 		if (page < totalPages && !loading) {
@@ -551,6 +578,7 @@ const Notification = ({ navigation }) => {
 			if (
 				item?.itemType === "notification" &&
 				!item?.is_read &&
+				item?.type != FIRMWARE_NOTIFICATION_TYPE &&
 				!viewableNotificationIds.current.has(item.id)
 			) {
 				viewableNotificationIds.current.add(item.id);
@@ -620,7 +648,7 @@ const Notification = ({ navigation }) => {
 				fetchNotifications(selectedTabRef.current, 1);
 			}
 		} catch (err) {
-			console.error("Delete notifications error:", err);
+			// log("Error deleting notifications:", err);
 		} finally {
 			setIsDeleting(false);
 		}
@@ -640,6 +668,30 @@ const Notification = ({ navigation }) => {
 		});
 	}, []);
 
+	const handleCardOpen = useCallback(
+		(item) => {
+			if (item?.type == FIRMWARE_NOTIFICATION_TYPE && item.is_read == true) return;
+			const ids = [item.id];
+			markAsReadAPI(ids, selectedTabRef.current === "Users" ? 0 : 1);
+			setNotifications((prev) =>
+				prev.map((n) => (n.id === item.id ? { ...n, is_read: true } : n)),
+			);
+			setSectionData((prev) => {
+				const updated = { ...prev };
+				Object.keys(updated).forEach((section) => {
+					updated[section] = updated[section].map((it) =>
+						it.id === item.id ? { ...it, is_read: true } : it,
+					);
+				});
+				return updated;
+			});
+			navigation.navigate("OnTheAir", {
+				title: "Firmware Update",
+			});
+		},
+		[navigation],
+	);
+
 	// ── Stable keyExtractor (use item id, not index, for correct diffing) ─────
 	const keyExtractor = useCallback(
 		(item, idx) => (item?.id ? item.id.toString() : idx.toString()),
@@ -654,6 +706,7 @@ const Notification = ({ navigation }) => {
 				isMultiSelectMode={isMultiSelectMode}
 				isSelected={selectedIds.has(item.id)}
 				onToggle={toggleSelectItem}
+				onOpen={handleCardOpen}
 				theme={theme}
 				isDark={isDark}
 				iconSize={iconSize}
@@ -666,6 +719,7 @@ const Notification = ({ navigation }) => {
 			isMultiSelectMode,
 			selectedIds,
 			toggleSelectItem,
+			handleCardOpen,
 			theme,
 			isDark,
 			iconSize,
@@ -705,97 +759,105 @@ const Notification = ({ navigation }) => {
 			{loader ? (
 				<SkeletonLoader type="notification" />
 			) : (
-				<View {...elementProps("Notification_Body")} style={styles.body}>
-					{/* ── Tabs ────────────────────────────────────────────── */}
-					<View {...elementProps("Notification_HeaderTabs")} style={styles.header}>
-						{["Users", "Devices"].map((tab) => {
-							const isSelected = selectedTab === tab;
-							const hasUnread =
-								(tab === "Users" && !userAllRead) || (tab === "Devices" && !deviceAllRead);
+				<NetworkErrorScreen
+					loading={false}
+					error={error}
+					onRetry={retryFetch}
+					theme={theme}
+					style={{ flex: 1 }}
+				>
+					<View {...elementProps("Notification_Body")} style={styles.body}>
+						{/* ── Tabs ────────────────────────────────────────────── */}
+						<View {...elementProps("Notification_HeaderTabs")} style={styles.header}>
+							{["Users", "Devices"].map((tab) => {
+								const isSelected = selectedTab === tab;
+								const hasUnread =
+									(tab === "Users" && !userAllRead) || (tab === "Devices" && !deviceAllRead);
 
-							return (
-								<TouchableOpacity
-									key={tab}
-									{...elementProps(`Notification_Tab_${tab}`)}
-									style={[
-										{
-											alignItems: "center",
-											width: "50%",
-											paddingVertical: hpFromPx(10),
-											borderBottomWidth: isSelected ? 1 : 0,
-										},
-										isDark && { borderBottomColor: "rgba(242, 242, 242, 1)" },
-									]}
-									onPress={() => handleTabSwitch(tab)}
-									activeOpacity={0.7}
-								>
-									<Text
-										{...elementProps(`Notification_TabText_${tab}`)}
+								return (
+									<TouchableOpacity
+										key={tab}
+										{...elementProps(`Notification_Tab_${tab}`)}
 										style={[
-											styles.tab,
 											{
-												color: isSelected
-													? isDark
-														? "rgba(242, 242, 242, 1)"
-														: "rgba(50, 50, 50, 1)"
-													: "rgba(121, 121, 121, 1)",
+												alignItems: "center",
+												width: "50%",
+												paddingVertical: hpFromPx(10),
+												borderBottomWidth: isSelected ? 1 : 0,
 											},
+											isDark && { borderBottomColor: "rgba(242, 242, 242, 1)" },
 										]}
+										onPress={() => handleTabSwitch(tab)}
+										activeOpacity={0.7}
 									>
-										{tab}
-										{hasUnread && (
-											<Text {...elementProps(`Notification_UnreadDot_${tab}`)} style={styles.greenDot}>
-												{" "}
-												•
-											</Text>
-										)}
-									</Text>
-								</TouchableOpacity>
-							);
-						})}
-					</View>
+										<Text
+											{...elementProps(`Notification_TabText_${tab}`)}
+											style={[
+												styles.tab,
+												{
+													color: isSelected
+														? isDark
+															? "rgba(242, 242, 242, 1)"
+															: "rgba(50, 50, 50, 1)"
+														: "rgba(121, 121, 121, 1)",
+												},
+											]}
+										>
+											{tab}
+											{hasUnread && (
+												<Text {...elementProps(`Notification_UnreadDot_${tab}`)} style={styles.greenDot}>
+													{" "}
+													•
+												</Text>
+											)}
+										</Text>
+									</TouchableOpacity>
+								);
+							})}
+						</View>
 
-					{/* ── List ─────────────────────────────────────────────── */}
-					<FlatList
-						{...elementProps("Notification_FlatList")}
-						data={notifications}
-						keyExtractor={keyExtractor}
-						renderItem={renderItem}
-						// ↓ Forces cells to re-render when mode or selection changes
-						extraData={flatListExtraData}
-						onViewableItemsChanged={onViewableItemsChanged}
-						viewabilityConfig={{ itemVisiblePercentThreshold: 50 }}
-						onEndReached={loadMore}
-						onEndReachedThreshold={0.5}
-						removeClippedSubviews={true}
-						windowSize={10}
-						maxToRenderPerBatch={10}
-						initialNumToRender={10}
-						ListFooterComponent={
-							<View
-								{...elementProps("Notification_ListFooter")}
-								style={
-									notifications.length === 0
-										? { height: height / 1.3, justifyContent: "center" }
-										: { height: height / 5 }
-								}
-							>
-								{loading ? (
-									<ActivityIndicator
-										{...elementProps("Notification_ListFooter_Loader")}
-										style={{ marginVertical: 16 }}
-									/>
-								) : (
-									<Text {...elementProps("Notification_NoMoreText")} style={styles.noMoreText}>
-										No more notifications
-									</Text>
-								)}
-							</View>
-						}
-						contentContainerStyle={{ padding: 16 }}
-						showsVerticalScrollIndicator={false}
-					/>
-				</View>
+						{/* ── List ─────────────────────────────────────────────── */}
+						<FlatList
+							{...elementProps("Notification_FlatList")}
+							data={notifications}
+							keyExtractor={keyExtractor}
+							renderItem={renderItem}
+							// ↓ Forces cells to re-render when mode or selection changes
+							extraData={flatListExtraData}
+							onViewableItemsChanged={onViewableItemsChanged}
+							viewabilityConfig={{ itemVisiblePercentThreshold: 50 }}
+							onEndReached={loadMore}
+							onEndReachedThreshold={0.5}
+							removeClippedSubviews={true}
+							windowSize={10}
+							maxToRenderPerBatch={10}
+							initialNumToRender={10}
+							ListFooterComponent={
+								<View
+									{...elementProps("Notification_ListFooter")}
+									style={
+										notifications.length === 0
+											? { height: height / 1.3, justifyContent: "center" }
+											: { height: height / 5 }
+									}
+								>
+									{loading ? (
+										<ActivityIndicator
+											{...elementProps("Notification_ListFooter_Loader")}
+											style={{ marginVertical: 16 }}
+										/>
+									) : (
+										<Text {...elementProps("Notification_NoMoreText")} style={styles.noMoreText}>
+											No more notifications
+										</Text>
+									)}
+								</View>
+							}
+							contentContainerStyle={{ padding: 16 }}
+							showsVerticalScrollIndicator={false}
+						/>
+					</View>
+				</NetworkErrorScreen>
 			)}
 
 			{/* Animated bottom bar — slides up/down */}

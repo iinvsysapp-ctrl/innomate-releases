@@ -1,42 +1,30 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import React, { useCallback, useState } from "react";
+import { View, Text, StyleSheet, TouchableOpacity, Image, Dimensions } from "react-native";
 import NotificationComponent from "../homeScreen/NotificationComponent";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 
 import {
 	apiService,
-	ManageDeviceIcon,
-	SettingsIcon,
 	useTheme,
-	getUserInfo,
-	setProfileInfo,
 	getNotificationCountAPI,
 	APP_CONFIG,
+	elementProps,
+	capitalizeFirstLetter,
 } from "@packages/shared";
 import UnlinkedSVG from "../../assets/Svg/unlinked_svg";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import PushNotification from "react-native-push-notification";
-import { elementProps } from "../../helper/elementid";
 import { isTablet } from "react-native-device-info";
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 export default function Header() {
-	const [userDetails, setUserDetails] = useState();
-	const dispatch = useDispatch();
 	const { theme } = useTheme();
 	const navigation = useNavigation();
 	const [notificationCount, setNotificationCount] = useState(0);
 	const [unlinkedCount, setUnlinkedCount] = useState(0);
 	const userState = useSelector((state) => state.user_state);
-
-	useEffect(() => {
-		const fetchUserDetails = async () => {
-			const result = await getUserInfo();
-			dispatch(setProfileInfo(result));
-			setUserDetails(result);
-		};
-		fetchUserDetails();
-	}, []);
+	const userDetails = useSelector((state) => state.user_state.profileInfo);
 
 	useFocusEffect(
 		useCallback(() => {
@@ -92,9 +80,13 @@ export default function Header() {
 
 	return (
 		<View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-			<View>
-				<Text style={[styles.name, { color: theme.colors.text }]}>
-					{userDetails?.username || "Alex"}
+			<View style={styles.userInfo}>
+				<Text
+					style={[styles.name, { color: theme.colors.text }]}
+					numberOfLines={1}
+					ellipsizeMode="tail"
+				>
+					{capitalizeFirstLetter(userDetails?.username) || "User"}
 				</Text>
 
 				<Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
@@ -104,7 +96,15 @@ export default function Header() {
 
 			<View style={styles.actions}>
 				{/* Notification */}
-				<View style={[styles.iconWrapper, { backgroundColor: theme.colors.primarybg }]}>
+				<View
+					style={[
+						styles.iconWrapper,
+						{
+							backgroundColor: theme.colors.card1,
+							overflow: "visible",
+						},
+					]}
+				>
 					<NotificationComponent number={notificationCount} />
 				</View>
 
@@ -112,50 +112,75 @@ export default function Header() {
 				{/* <View style={[styles.iconWrapper, { backgroundColor: theme.colors.primarybg }]}> */}
 				{/* <ManageDeviceIcon /> */}
 				{!userState?.shareScreen?.role && (
-					<TouchableOpacity onPress={() => navigation.navigate("UnlinkedDevice")}>
-						<UnlinkedSVG count={unlinkedCount} />
+					<TouchableOpacity
+						{...elementProps("Header_UnlinkedDevice_Button")}
+						onPress={() => navigation.navigate("UnlinkedDevice")}
+					>
+						<View
+							style={[
+								styles.iconWrapper,
+								{
+									backgroundColor: theme.colors.card1,
+									overflow: "visible",
+								},
+							]}
+						>
+							<View>
+								<UnlinkedSVG count={unlinkedCount} background={theme.colors.card1} />
+							</View>
+						</View>
 					</TouchableOpacity>
 				)}
 				{/* </View> */}
 
 				{/* Settings */}
-				<View
-					style={[
-						styles.iconWrapper,
-						{ backgroundColor: theme.colors.primarybg, borderRadius: 100 },
-					]}
+				<TouchableOpacity
+					{...elementProps("Header_Settings_Button")}
+					onPress={() => navigation.navigate("profileScreen")}
 				>
-					{userDetails?.profile_img != null ? (
-						<Image
-							{...elementProps("ProfileImage")}
-							style={{ objectFit: "cover", height: "100%", width: "100%", borderRadius: 100 }}
-							source={{
-								uri: APP_CONFIG.BASEURL + `users/download-image?file_name=` + userDetails?.profile_img,
-							}}
-						/>
-					) : (
-						<View
-							style={{
-								height: "100%",
-								width: "100%",
-								borderRadius: 10,
-								alignItems: "center",
-								justifyContent: "center",
-							}}
-						>
-							<Text
+					<View
+						style={[
+							styles.iconWrapper,
+							{
+								backgroundColor: theme.colors.card1,
+							},
+						]}
+					>
+						{userDetails?.profile_img != null ? (
+							<Image
+								{...elementProps("ProfileImage")}
+								style={{ objectFit: "cover", height: "100%", width: "100%", borderRadius: 100 }}
+								source={{
+									uri:
+										APP_CONFIG.BASEURL + `users/download-image?file_name=` + userDetails?.profile_img,
+								}}
+							/>
+						) : (
+							<View
 								style={{
-									textTransform: "uppercase",
-									fontWeight: "bold",
-									fontSize: rfFromPx(isTablet ? 29 : 20),
-									color: theme.colors.textPrimary,
+									height: "100%",
+									width: "100%",
+									borderRadius: 10,
+									alignItems: "center",
+									justifyContent: "center",
 								}}
 							>
-								{userDetails?.username ? userDetails.username.slice(0, 1) : ""}
-							</Text>
-						</View>
-					)}
-				</View>
+								<Text
+									style={{
+										textTransform: "uppercase",
+										fontWeight: "bold",
+										fontSize: rfFromPx(isTablet ? 29 : 20),
+										color: theme.colors.textPrimary,
+									}}
+								>
+									{userDetails?.username
+										? capitalizeFirstLetter(userDetails.username.slice(0, 1))
+										: "U"}
+								</Text>
+							</View>
+						)}
+					</View>
+				</TouchableOpacity>
 			</View>
 		</View>
 	);
@@ -167,9 +192,14 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		paddingVertical: hpFromPx(16),
 	},
+	userInfo: {
+		flex: 1,
+		marginRight: wpFromPx(12),
+		minWidth: 0,
+	},
 
 	name: {
-		fontSize: rfFromPx(28),
+		fontSize: Math.max(20, Math.min(28, SCREEN_WIDTH * 0.07)),
 		fontWeight: "700",
 		letterSpacing: -0.3,
 	},
@@ -191,5 +221,6 @@ const styles = StyleSheet.create({
 		borderRadius: 20,
 		justifyContent: "center",
 		alignItems: "center",
+		overflow: "hidden",
 	},
 });

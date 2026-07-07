@@ -1,5 +1,5 @@
 // contactInformation.js
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
 	View,
 	Text,
@@ -10,7 +10,6 @@ import {
 	TextInput,
 } from "react-native";
 import BackIcon_Component from "../AccountsManagement/Components/back_icon";
-import { elementProps } from "../helper/elementid";
 import { useDispatch, useSelector } from "react-redux";
 import Entypo from "react-native-vector-icons/Entypo";
 import Fontisto from "react-native-vector-icons/Fontisto";
@@ -23,10 +22,10 @@ import {
 	createPayload,
 	AUTH_SUB_URL,
 } from "@repo/auth";
-import { apiService, saveConsole, setProfileInfo } from "@packages/shared";
+import { apiService, saveConsole, setProfileInfo, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
-import { checkAndRequestPermission } from "../helper/permission_helper";
+import HeaderComponent from "../components/header_component";
 
 const Contactinformation = ({ navigation }) => {
 	const dispatch = useDispatch();
@@ -44,8 +43,8 @@ const Contactinformation = ({ navigation }) => {
 	const [tempEmail, setTempEmail] = useState("");
 	const [phoneError, setPhoneError] = useState("");
 	const [emailError, setEmailError] = useState("");
-	const [SMSPermissionGranted, setSMSPermissionGranted] = useState(false);
 	const { theme } = useTheme();
+	const normalizeEmail = useCallback((value = "") => value.trim().toLowerCase(), []);
 
 	const updateContactField = async (field, newValue) => {
 		const payload = await createPayload({
@@ -67,24 +66,10 @@ const Contactinformation = ({ navigation }) => {
 		}
 	};
 
-	const requestSMSPermission = async () => {
-		const result = await checkAndRequestPermission();
-		console.log("SMS Permission Granted:", result);
-		setSMSPermissionGranted(result);
-		return result;
-	};
-
-	useEffect(() => {
-		setTimeout(() => {
-			requestSMSPermission();
-		}, 2000); // Delay to ensure it runs after initial render
-		// Request SMS permission on mount so it's ready before user taps Send OTP
-	}, []);
-
 	// ─── Phone handlers ─────────────────────────────────────────────────────────
 	const handleChangePhone = async () => {
 		if (!isEditingPhone) {
-			setTempPhone(profileInfo?.mobile_no.slice(-10) ?? "");
+			setTempPhone(profileInfo?.mobile_no?.slice(-10) ?? "");
 			setPhoneError("");
 			setIsEditingPhone(true);
 			return;
@@ -116,19 +101,20 @@ const Contactinformation = ({ navigation }) => {
 			return;
 		}
 
-		const result = validateEmail(tempEmail);
+		const normalizedTempEmail = normalizeEmail(tempEmail);
+		const result = validateEmail(normalizedTempEmail);
 		if (!result.isValid) {
 			setEmailError(result.error);
 			return;
 		}
 
-		if (tempEmail === profileInfo?.email) {
+		if (normalizedTempEmail === normalizeEmail(profileInfo?.email || "")) {
 			setEmailError("No changes made to email");
 			return;
 		}
 
 		setEmailError("");
-		await updateContactField("email", tempEmail);
+		await updateContactField("email", normalizedTempEmail);
 		setIsEditingEmail(false);
 	};
 
@@ -163,7 +149,6 @@ const Contactinformation = ({ navigation }) => {
 				phoneNumber: fullNumber,
 				user_id,
 				tag: "ContactInfo_EmailVerification",
-				smsPermissionGranted: SMSPermissionGranted, // Pass current permission status
 			});
 		} else {
 			setPhoneError("Failed to send OTP. Please try again.");
@@ -174,7 +159,8 @@ const Contactinformation = ({ navigation }) => {
 		setEmailError("");
 
 		// Use current profileInfo value if user hasn't entered a new one
-		const emailToVerify = tempEmail || profileInfo?.email;
+		const rawEmailToVerify = (tempEmail || profileInfo?.email || "").trim();
+		const emailToVerify = normalizeEmail(rawEmailToVerify);
 
 		const result = validateEmail(emailToVerify);
 		if (!result.isValid) {
@@ -190,7 +176,7 @@ const Contactinformation = ({ navigation }) => {
 		const response = await apiService(payload);
 		if (response?.status === 200) {
 			navigation.navigate("otpScreen", {
-				email: emailToVerify,
+				email: rawEmailToVerify,
 				user_id,
 				tag: "ContactInfo_EmailVerification",
 			});
@@ -202,11 +188,11 @@ const Contactinformation = ({ navigation }) => {
 	// ─── Render ─────────────────────────────────────────────────────────────────
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
-			<BackIcon_Component
+			<HeaderComponent
 				title="Contact Information"
-				onPressFunc={() => navigation.pop()}
+				navigation={navigation}
 				theme={theme}
-				{...elementProps("Profile_BackButton")}
+				{...elementProps("ContactInformation_Header")}
 			/>
 
 			<ScrollView
@@ -237,6 +223,7 @@ const Contactinformation = ({ navigation }) => {
 							</Text>
 							{isEditingPhone ? (
 								<TextInput
+									{...elementProps("Contactinformation_EnterPhoneNumber_Input")}
 									style={[
 										styles.phoneInput,
 										{
@@ -266,6 +253,7 @@ const Contactinformation = ({ navigation }) => {
 						{phoneError ? <Text style={styles.errorText}>{phoneError}</Text> : null}
 
 						<TouchableOpacity
+							{...elementProps("Contactinformation_ChangePhone_Button")}
 							style={[
 								styles.changeButton,
 								{
@@ -306,6 +294,7 @@ const Contactinformation = ({ navigation }) => {
 					>
 						{isEditingEmail ? (
 							<TextInput
+								{...elementProps("Contactinformation_EnterEmailAddress_Input")}
 								style={[
 									styles.textInput,
 									{
@@ -334,6 +323,7 @@ const Contactinformation = ({ navigation }) => {
 						{emailError ? <Text style={styles.errorText}>{emailError}</Text> : null}
 
 						<TouchableOpacity
+							{...elementProps("Contactinformation_ChangeEmail_Button")}
 							style={[
 								styles.changeButton,
 								{
@@ -383,6 +373,7 @@ const ContactSection = ({ icon, label, isVerified, onVerify, theme, children, ve
 			) : (
 				verify && (
 					<TouchableOpacity
+						{...elementProps("Contactinformation_Verify_Button")}
 						style={[styles.verifyButton, { backgroundColor: theme.colors.blueVeryLight }]}
 						onPress={onVerify}
 					>

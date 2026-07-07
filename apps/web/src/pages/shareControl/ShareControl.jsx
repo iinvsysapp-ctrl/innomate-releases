@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Share, Trash, ChevronRight, Share2 } from "lucide-react";
-import { APP_CONFIG, deleteSharedUser, getSharedUsers, toastSuccess } from "@packages/shared";
+import { APP_CONFIG, deleteSharedUser, getSharedUsers, NetworkErrorScreen, toastSuccess, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import { useNavigate } from "react-router-dom";
 import ConfirmationModal from "../../components/common/ConformationModel";
@@ -33,7 +33,8 @@ function Avatar({ user, size = "lg", primaryBrand }) {
 	const initials = user?.initials || user?.username?.charAt(0)?.toUpperCase() || "?";
 
 	return (
-		<div className="relative">
+		<div
+          {...elementProps("ShareControl_Container")} className="relative">
 			{user?.profile_img && !imageError && (
 				<img
 					src={profileImgUrl}
@@ -54,20 +55,22 @@ function Avatar({ user, size = "lg", primaryBrand }) {
 	);
 }
 
-function ThreeDotMenu({ user, userId, open, onToggle, onAction }) {
+function ThreeDotMenu({ user, userId, open, onToggle, onAction, theme }) {
 	return (
 		<div className="relative">
 			<button
+				{...elementProps("ShareControl_Button1")}
 				onClick={(e) => {
 					e.stopPropagation();
 					onToggle(userId);
 				}}
-				className="p-1.5 rounded-full hover:bg-black/5 transition-colors"
+				className="p-1.5 rounded-full  transition-colors"
+				style={{ color: theme.colors.textPrimary }}
 			>
 				<svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-					<circle cx="12" cy="5" r="1.8" fill="#9CA3AF" />
-					<circle cx="12" cy="12" r="1.8" fill="#9CA3AF" />
-					<circle cx="12" cy="19" r="1.8" fill="#9CA3AF" />
+					<circle cx="12" cy="5" r="1.8" fill={theme.colors.textPrimary} />
+					<circle cx="12" cy="12" r="1.8" fill={theme.colors.textPrimary} />
+					<circle cx="12" cy="19" r="1.8" fill={theme.colors.textPrimary} />
 				</svg>
 			</button>
 
@@ -84,6 +87,7 @@ function ThreeDotMenu({ user, userId, open, onToggle, onAction }) {
 					>
 						{["Edit", "Remove"].map((item, i) => (
 							<button
+								{...elementProps("ShareControl_Button2")}
 								key={item}
 								onClick={() => onAction(item, userId, user)}
 								className={`
@@ -105,8 +109,15 @@ function ThreeDotMenu({ user, userId, open, onToggle, onAction }) {
 
 function UserCard({ user, index, openMenu, onToggleMenu, onAction, onViewDetails, theme }) {
 	const subtitle = (() => {
-		if (user?.devices_count) return `${user.devices_count} devices`;
-		if (user?.location_count) return `${user.location_count} locations`;
+		const devicesCount = Number(user?.devices_count) || 0;
+		const locationCount = Number(user?.location_count) || 0;
+
+		if (devicesCount > 0 && locationCount > 0) {
+			return `${locationCount} location${locationCount !== 1 ? "s" : ""}, ${devicesCount} device${devicesCount !== 1 ? "s" : ""}`;
+		}
+		if (devicesCount > 0) return `${devicesCount} device${devicesCount !== 1 ? "s" : ""}`;
+		if (locationCount > 0) return `${locationCount} location${locationCount !== 1 ? "s" : ""}`;
+		return "No access";
 	})();
 
 	return (
@@ -126,13 +137,14 @@ function UserCard({ user, index, openMenu, onToggleMenu, onAction, onViewDetails
 			onClick={() => onViewDetails(user)}
 		>
 			{/* Three-dot — top right */}
-			<div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
+			<div className="absolute top-3 right-3  transition-opacity">
 				<ThreeDotMenu
 					user={user}
 					userId={user.user_id}
 					open={openMenu === user.user_id}
 					onToggle={onToggleMenu}
 					onAction={onAction}
+					theme={theme}
 				/>
 			</div>
 
@@ -144,6 +156,7 @@ function UserCard({ user, index, openMenu, onToggleMenu, onAction, onViewDetails
 					open={openMenu === user.user_id}
 					onToggle={onToggleMenu}
 					onAction={onAction}
+					theme={theme}
 				/>
 			</div>
 
@@ -152,13 +165,12 @@ function UserCard({ user, index, openMenu, onToggleMenu, onAction, onViewDetails
 
 			{/* Name + subtitle */}
 			<div className="text-center min-w-0 w-full">
-				<p
-					className="text-sm font-semibold text-stone-800 truncate"
-					style={{ fontFamily: "'Georgia', serif" }}
-				>
+				<p className="text-sm font-semibold  truncate" style={{ color: theme.colors.textPrimary }}>
 					{user.username}
 				</p>
-				<p className="text-xs text-stone-400 mt-0.5 truncate">{subtitle}</p>
+				<p style={{ color: theme.colors.textSecondary }} className="text-xs  mt-0.5 truncate">
+					{subtitle}
+				</p>
 			</div>
 
 			{/* Divider */}
@@ -166,6 +178,7 @@ function UserCard({ user, index, openMenu, onToggleMenu, onAction, onViewDetails
 
 			{/* View Details */}
 			<button
+				{...elementProps("ShareControl_Button3")}
 				className="flex items-center gap-1 text-xs font-semibold transition-colors"
 				style={{ color: theme.colors.primaryBrand }}
 				onClick={(e) => {
@@ -204,6 +217,7 @@ export default function ShareControl() {
 	const [usersData, setUsersData] = useState([]);
 	const [showConfirmation, setShowConfirmation] = useState(false);
 	const [userId, setUserId] = useState(null);
+	const [networkError, setNetworkError] = useState(null);
 	const navigate = useNavigate();
 	const { theme } = useTheme();
 
@@ -213,13 +227,21 @@ export default function ShareControl() {
 		return () => document.removeEventListener("click", close);
 	}, []);
 
-	useEffect(() => {
-		(async () => {
-			const users = await getSharedUsers();
-			console.log("Fetched shared users:", users.data.users);
+	const fetchSharedUsers = async () => {
+		const users = await getSharedUsers();
+		if (!users) throw new Error("Network error");
+		setUsersData(users.data.users || []);
+	};
 
-			setUsersData(users.data.users || []);
-		})();
+	const runInitialFetch = () => {
+		setNetworkError(null);
+		fetchSharedUsers().catch((err) => {
+			setNetworkError(err instanceof Error ? err : new Error("Network error"));
+		});
+	};
+
+	useEffect(() => {
+		runInitialFetch();
 	}, []);
 
 	const removeSharedUser = async (id) => {
@@ -291,36 +313,46 @@ export default function ShareControl() {
 			/>
 
 			<div className=" pb-24 pt-2 flex-1 min-h-0 overflow-y-auto">
-				<motion.div
-					variants={containerVariants}
-					initial="hidden"
-					animate="visible"
-					className="grid gap-4
-						grid-cols-2
-						sm:grid-cols-3
-						md:grid-cols-4
-						lg:grid-cols-5
-						xl:grid-cols-6"
-				>
-					<AnimatePresence mode="popLayout">
-						{usersData.length === 0 ? (
-							<EmptyState primaryBrand={theme.colors.primaryBrand} />
-						) : (
-							usersData.map((user, index) => (
-								<UserCard
-									key={user.user_id}
-									user={user}
-									index={index}
-									openMenu={openMenu}
-									onToggleMenu={(id) => setOpenMenu((prev) => (prev === id ? null : id))}
-									onAction={handleAction}
-									onViewDetails={handleViewDetails}
-									theme={theme}
-								/>
-							))
-						)}
-					</AnimatePresence>
-				</motion.div>
+				{networkError ? (
+					<NetworkErrorScreen
+						loading={false}
+						error={networkError}
+						onRetry={runInitialFetch}
+						theme={theme}
+						style={{ minHeight: 320 }}
+					/>
+				) : (
+					<motion.div
+						variants={containerVariants}
+						initial="hidden"
+						animate="visible"
+						className="grid gap-4
+							grid-cols-2
+							sm:grid-cols-3
+							md:grid-cols-4
+							lg:grid-cols-5
+							xl:grid-cols-6"
+					>
+						<AnimatePresence mode="popLayout">
+							{usersData.length === 0 ? (
+								<EmptyState primaryBrand={theme.colors.primaryBrand} />
+							) : (
+								usersData.map((user, index) => (
+									<UserCard
+										key={user.user_id}
+										user={user}
+										index={index}
+										openMenu={openMenu}
+										onToggleMenu={(id) => setOpenMenu((prev) => (prev === id ? null : id))}
+										onAction={handleAction}
+										onViewDetails={handleViewDetails}
+										theme={theme}
+									/>
+								))
+							)}
+						</AnimatePresence>
+					</motion.div>
+				)}
 			</div>
 		</div>
 	);

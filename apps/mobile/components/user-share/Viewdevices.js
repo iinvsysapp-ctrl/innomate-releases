@@ -8,9 +8,11 @@ import {
 	TouchableOpacity,
 	View,
 } from "react-native";
+import { RootSiblingParent } from "react-native-root-siblings";
 import { useTheme } from "@innomate/theme";
 import SelectedDevicesPanel from "./SelectedDevicesPanel";
 import ExportStatisticsPanel from "../../Analytics/Components/exportStatisticsPanel";
+import { elementProps } from "@packages/shared";
 
 const BREAKPOINT_XL = 1280;
 
@@ -27,7 +29,9 @@ export default function Viewdevices({
 	permissionOptions = [],
 	onShare = () => {},
 	onCancel = () => {},
+	onPanelClosed = () => {},
 	sharing = false,
+	shareLocked = false,
 	module = "",
 	// Statistics-specific
 	downloadTabs = [],
@@ -37,9 +41,9 @@ export default function Viewdevices({
 	showQRCode = false,
 	setShowQRCode = () => {},
 	onGenerateQR = () => {},
+	deviceTimeZone,
 }) {
 	const { theme } = useTheme();
-
 	// ── Responsive ───────────────────────────────────────────────────────────
 	const [screenWidth, setScreenWidth] = useState(Dimensions.get("window").width);
 	useEffect(() => {
@@ -76,8 +80,9 @@ export default function Viewdevices({
 		if (selectedDevices.length === 0 && hierarchyCount === 0) {
 			setIsPanelOpen(false);
 			setShowResetConfirm(false);
+			onPanelClosed();
 		}
-	}, [selectedDevices.length, hierarchyCount]);
+	}, [selectedDevices.length, hierarchyCount, onPanelClosed]);
 
 	// ── Swipe-reveal animation ────────────────────────────────────────────────
 	const swipeAnim = useRef(new Animated.Value(0)).current;
@@ -119,12 +124,12 @@ export default function Viewdevices({
 	// ── Hidden on xl screens (mirrors xl:hidden) ─────────────────────────────
 	if (isXl) return null;
 
+	const isStatistics = module === "statistics";
+
 	const closeSheet = () => {
 		setIsPanelOpen(false);
-		onCancel();
+		!isStatistics && onCancel();
 	};
-
-	const isStatistics = module === "statistics";
 
 	return (
 		<>
@@ -133,6 +138,7 @@ export default function Viewdevices({
 				{/* Reset row (revealed on swipe) */}
 				<View style={styles.resetRow}>
 					<TouchableOpacity
+						{...elementProps("Viewdevices_Button1")}
 						onPress={() => {
 							onResetSelection();
 							setShowResetConfirm(false);
@@ -166,6 +172,7 @@ export default function Viewdevices({
 
 					{/* Action button */}
 					<TouchableOpacity
+						{...elementProps("Viewdevices_Button2")}
 						onPress={() => {
 							setShowResetConfirm(false);
 							setIsPanelOpen(true);
@@ -179,6 +186,7 @@ export default function Viewdevices({
 
 					{/* X / reset toggle */}
 					<TouchableOpacity
+						{...elementProps("Viewdevices_Button3")}
 						onPress={() => setShowResetConfirm((prev) => !prev)}
 						style={styles.closeBarBtn}
 						hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
@@ -196,51 +204,56 @@ export default function Viewdevices({
 				onRequestClose={closeSheet}
 				statusBarTranslucent
 			>
-				{/* Backdrop */}
-				<Animated.View
-					style={[styles.backdrop, { opacity: backdropAnim }]}
-					pointerEvents={isPanelOpen ? "auto" : "none"}
-				>
-					<TouchableOpacity
-						style={StyleSheet.absoluteFill}
-						activeOpacity={1}
-						onPress={closeSheet}
-					/>
-				</Animated.View>
+				<RootSiblingParent>
+					{/* Backdrop */}
+					<Animated.View
+						style={[styles.backdrop, { opacity: backdropAnim }]}
+						pointerEvents={isPanelOpen ? "auto" : "none"}
+					>
+						<TouchableOpacity
+							{...elementProps("Viewdevices_CloseSheet_Button")}
+							style={StyleSheet.absoluteFill}
+							activeOpacity={1}
+							onPress={closeSheet}
+						/>
+					</Animated.View>
 
-				{/* Sheet */}
-				<Animated.View style={[styles.sheet, { transform: [{ translateY: sheetAnim }] }]}>
-					{isStatistics ? (
-						<ExportStatisticsPanel
-							selectedDevices={selectedDevices}
-							onRemove={onRemove}
-							onDownload={onDownload}
-							downloading={downloading}
-							onCancel={closeSheet}
-							downloadTabs={downloadTabs}
-							isMobileSheet
-						/>
-					) : (
-						<SelectedDevicesPanel
-							selectedDevices={selectedDevices}
-							onRemove={onRemove}
-							users={users}
-							onUsersChange={onUsersChange}
-							userNameError={userNameError}
-							selectedRole={selectedRole}
-							onRoleChange={onRoleChange}
-							permissionOptions={permissionOptions}
-							onShare={onShare}
-							sharing={sharing}
-							onCancel={closeSheet}
-							module={module}
-							isMobileSheet
-							showQRCode={showQRCode}
-							setShowQRCode={setShowQRCode}
-							onGenerateQR={onGenerateQR}
-						/>
-					)}
-				</Animated.View>
+					{/* Sheet */}
+					<Animated.View style={[styles.sheet, { transform: [{ translateY: sheetAnim }] }]}>
+						{isStatistics ? (
+							<ExportStatisticsPanel
+								selectedDevices={selectedDevices}
+								onRemove={onRemove}
+								onDownload={onDownload}
+								downloading={downloading}
+								onCancel={closeSheet}
+								downloadTabs={downloadTabs}
+								isMobileSheet
+								deviceTimeZone={deviceTimeZone}
+							/>
+						) : (
+							<SelectedDevicesPanel
+								selectedDevices={selectedDevices}
+								onRemove={onRemove}
+								users={users}
+								onUsersChange={onUsersChange}
+								userNameError={userNameError}
+								selectedRole={selectedRole}
+								onRoleChange={onRoleChange}
+								permissionOptions={permissionOptions}
+								onShare={onShare}
+								sharing={sharing}
+								shareLocked={shareLocked}
+								onCancel={closeSheet}
+								module={module}
+								isMobileSheet
+								showQRCode={showQRCode}
+								setShowQRCode={setShowQRCode}
+								onGenerateQR={onGenerateQR}
+							/>
+						)}
+					</Animated.View>
+				</RootSiblingParent>
 			</Modal>
 		</>
 	);
@@ -332,11 +345,11 @@ const styles = StyleSheet.create({
 	},
 	sheet: {
 		position: "absolute",
-		top: "30%",
+		top: "12%",
 		left: 0,
 		right: 0,
 		bottom: 0,
-		maxHeight: SCREEN_H * 0.92,
+		maxHeight: SCREEN_H * 0.99,
 		backgroundColor: "#fff",
 		borderTopLeftRadius: 24,
 		borderTopRightRadius: 24,

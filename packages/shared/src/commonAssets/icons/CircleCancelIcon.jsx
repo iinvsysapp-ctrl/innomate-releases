@@ -1,16 +1,17 @@
 import * as React from "react";
-const CircleCancelIcon = ({ size = 20, color = "#CBAF87" }) => (
+const CircleCancelIcon = ({ size = 25, bgColor = "#FEF2F2", iconColor = "#D92D20" }) => (
 	<svg
 		width={size}
 		height={size}
-		viewBox="0 0 32 32"
+		viewBox="0 0 50 50"
 		fill="none"
 		xmlns="http://www.w3.org/2000/svg"
 	>
-		<rect width="32" height="32" rx="16" fill="#FEF2F2" />
+		<rect width={50} height={50} rx={25} fill={bgColor} />
+
 		<path
-			d="M20.6562 12.2812L16.9375 16L20.6562 19.7188L19.7188 20.6562L16 16.9375L12.2812 20.6562L11.3438 19.7188L15.0625 16L11.3438 12.2812L12.2812 11.3438L16 15.0625L19.7188 11.3438L20.6562 12.2812Z"
-			fill="#D92D20"
+			d="M32 19.4094L26.4094 25L32 30.5906L30.5906 32L25 26.4094L19.4094 32L18 30.5906L23.5906 25L18 19.4094L19.4094 18L25 23.5906L30.5906 18L32 19.4094Z"
+			fill={iconColor}
 		/>
 	</svg>
 );

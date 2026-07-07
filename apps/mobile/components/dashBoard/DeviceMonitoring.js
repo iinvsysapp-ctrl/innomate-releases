@@ -1,212 +1,270 @@
-import React from "react";
-import { View, Text, TouchableOpacity, Switch, StyleSheet } from "react-native";
-import { colors, spacing, radius, shadow } from "./Theme";
-import { devices } from "./mockdata";
-import { ArrowIcon, TimerIcon, useTheme, WaveIcon } from "@packages/shared";
-import { useNavigation } from "@react-navigation/native";
+// DeviceMonitoring.js
 
-function DeviceCard({ device }) {
-	const { theme } = useTheme();
+import React from "react";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import Svg, { Defs, RadialGradient, Stop, Ellipse, Circle, Line, G } from "react-native-svg";
+import { colors, spacing, radius, shadow } from "./Theme";
+import { ArrowIcon, useTheme, DeviceIcon, WaveIcon, elementProps } from "@packages/shared";
+import { useNavigation } from "@react-navigation/native";
+import DeviceTable from "./deviceMonitoring/DeviceTable";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+
+// ---------------------------------------------------------------------------
+// Empty State
+// ---------------------------------------------------------------------------
+function EmptyState({ theme }) {
+	// Node connector coords matching web: [x1,y1, x2,y2]
+	const connectors = [
+		[90, 60, 130, 90],
+		[310, 60, 270, 90],
+		[80, 150, 130, 135],
+		[320, 150, 270, 135],
+	];
+
 	return (
-		<View style={[styles.deviceCard, { backgroundColor: theme.colors.cardActive }]}>
-			<View style={[styles.deviceIconWrap, { backgroundColor: theme.colors.greenHierarchy1 }]}>
-				<WaveIcon color={theme.colors.green} />
-			</View>
-			<View style={styles.deviceInfo}>
-				<View style={styles.deviceTopRow}>
-					<Text style={[styles.switch, { color: theme.colors.text }]}>{device.switch}</Text>
-					<View
-						style={[
-							styles.statusBadge,
-							{ backgroundColor: device.isOn ? colors.greenLight : colors.redLight },
-						]}
-					>
-						<View
-							style={[styles.statusDot, { backgroundColor: device.isOn ? colors.green : colors.red }]}
+		<View style={styles.emptyWrapper}>
+			{/* Radial glow SVG background */}
+			<Svg
+				style={StyleSheet.absoluteFillObject}
+				viewBox="0 0 400 240"
+				preserveAspectRatio="xMidYMid meet"
+			>
+				<Defs>
+					<RadialGradient id="emptyGlow" cx="50%" cy="50%" r="50%">
+						<Stop offset="0%" stopColor={theme.colors.primaryBrand} stopOpacity="0.07" />
+						<Stop offset="100%" stopColor={theme.colors.primaryBrand} stopOpacity="0" />
+					</RadialGradient>
+				</Defs>
+
+				{/* Glow ellipse */}
+				<Ellipse cx="200" cy="120" rx="170" ry="110" fill="url(#emptyGlow)" />
+
+				{/* Concentric rings */}
+				{[100, 68, 38].map((r, i) => (
+					<Circle
+						key={r}
+						cx="200"
+						cy="120"
+						r={r}
+						fill="none"
+						stroke={theme.colors.primaryBrand}
+						strokeOpacity={0.07 + i * 0.035}
+						strokeWidth="1"
+					/>
+				))}
+
+				{/* Node connectors */}
+				{connectors.map(([x1, y1, x2, y2], i) => (
+					<G key={i}>
+						<Line
+							x1={x1}
+							y1={y1}
+							x2={x2}
+							y2={y2}
+							stroke={theme.colors.primaryBrand}
+							strokeOpacity="0.12"
+							strokeWidth="0.8"
+							strokeDasharray="3,3"
 						/>
-						<Text style={[styles.statusText, { color: device.isOn ? colors.green : colors.red }]}>
-							{device.status}
-						</Text>
+						<Circle
+							cx={x1}
+							cy={y1}
+							r="4"
+							fill={theme.colors.card1}
+							stroke={theme.colors.primaryBrand}
+							strokeOpacity="0.3"
+							strokeWidth="1"
+						/>
+						<Circle cx={x1} cy={y1} r="2" fill={theme.colors.primaryBrand} fillOpacity="0.25" />
+					</G>
+				))}
+			</Svg>
+
+			{/* Icon */}
+			<View style={styles.emptyIconOuter}>
+				<View
+					style={[
+						styles.emptyIconInner,
+						{
+							backgroundColor: theme.colors.card2,
+							borderColor: "rgba(99,179,237,0.25)",
+							shadowColor: theme.colors.primaryBrand,
+						},
+					]}
+				>
+					<DeviceIcon />
+					{/* Offline dot */}
+					<View style={[styles.offlineDotWrap, { backgroundColor: theme.colors.card1 }]}>
+						<View
+							style={[
+								styles.offlineDot,
+								{
+									backgroundColor: theme.colors.inactive,
+									borderColor: theme.colors.border,
+								},
+							]}
+						/>
 					</View>
 				</View>
-				<Text style={[styles.deviceName, { color: theme.colors.textSecondary }]}>
-					{device.name}
+			</View>
+
+			{/* Text */}
+			<View style={styles.emptyTextWrap}>
+				<Text style={[styles.emptyTitle, { color: theme.colors.textPrimary }]}>
+					No devices connected
 				</Text>
-				<Text style={[styles.deviceLocation, { color: theme.colors.textSecondary }]}>
-					{device.location}
+				<Text style={[styles.emptySubtitle, { color: theme.colors.textSecondary }]}>
+					No devices have been paired or were active during this period
 				</Text>
-				<View style={styles.runtimeCont}>
-					<TimerIcon height={15} />
-					<Text style={[styles.deviceRuntime, { color: theme.colors.text }]}>{device.runtime}</Text>
-				</View>
 			</View>
 		</View>
 	);
 }
 
-export default function DeviceMonitoring() {
+// ---------------------------------------------------------------------------
+// Main Component
+// ---------------------------------------------------------------------------
+export default function DeviceMonitoring({ data = [] }) {
 	const { theme } = useTheme();
 	const navigation = useNavigation();
+
+	const isEmpty = !data || data.length === 0;
+
 	return (
-		<View style={[styles.section, { backgroundColor: theme.colors.card1 }]}>
+		<View
+			{...elementProps("DeviceMonitoring_Container")}
+			style={[styles.section, { backgroundColor: theme.colors.card1 }]}
+		>
+			{/* Header */}
 			<View style={styles.header}>
-				<View>
+				<View style={styles.headerText}>
 					<Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
 						Device Monitoring & Power Analysis
 					</Text>
 					<Text style={[styles.sectionSub, { color: theme.colors.textSecondary }]}>
-						Real-time data and power usage insights
+						Real-time status and power surge alerts
 					</Text>
 				</View>
-				<TouchableOpacity
-					style={styles.viewMoreBtn}
-					activeOpacity={0.7}
-					onPress={() => {
-						navigation.navigate("DeviceMonitoring");
-					}}
-				>
-					<Text style={styles.viewAll}>View All</Text>
-					<ArrowIcon height={10} color={theme.colors.primaryBrand} direction="right" />
-				</TouchableOpacity>
+
+				{!isEmpty && (
+					<TouchableOpacity
+						{...elementProps("DeviceMonitoring_ViewMoreButton")}
+						style={styles.viewMoreBtn}
+						activeOpacity={0.7}
+						onPress={() => navigation.navigate("DeviceMonitoring")}
+					>
+						<Text style={[styles.viewAll, { color: theme.colors.primaryBrand }]}>View More</Text>
+						<ArrowIcon height={10} color={theme.colors.primaryBrand} direction="right" />
+					</TouchableOpacity>
+				)}
 			</View>
 
-			{devices.map((device, i) => (
-				<DeviceCard key={i} device={device} />
-			))}
-
-			{/* Summary stats row */}
-			<View style={[styles.statsRow, { borderColor: theme.colors.divider1 }]}>
-				{[
-					{ label: "High Voltage", value: "1", color: theme.colors.red },
-					{ label: "High Current", value: "1", color: theme.colors.purple },
-					{ label: "Low Voltage", value: "1", color: theme.colors.yellow },
-					{ label: "Most Running Devices", value: "1", color: theme.colors.primaryBrand },
-				].map((s, i) => (
-					<View key={i} style={styles.statBox}>
-						<Text style={[styles.statValue, { color: s.color }]}>{s.value}</Text>
-						<Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>{s.label}</Text>
-					</View>
-				))}
-			</View>
+			{/* Body */}
+			{isEmpty ? <EmptyState theme={theme} /> : <DeviceTable devices={data} />}
 		</View>
 	);
 }
 
+// ---------------------------------------------------------------------------
+// Styles
+// ---------------------------------------------------------------------------
 const styles = StyleSheet.create({
 	section: {
 		marginBottom: spacing.md,
-		borderRadius: radius.lg,
+		borderRadius: BORDER_RADIUS.sm,
 		padding: spacing.md,
 		...shadow.card,
 	},
+
+	// Header
 	header: {
 		flexDirection: "row",
 		justifyContent: "space-between",
 		alignItems: "flex-start",
 		marginBottom: spacing.md,
 	},
+	headerText: {
+		flex: 1,
+	},
 	sectionTitle: {
-		width: "75%",
 		fontSize: 18,
 		fontWeight: "700",
-		flex: 1,
 	},
 	sectionSub: {
 		fontSize: 10,
-		color: colors.textMuted,
 		marginTop: 2,
 	},
 	viewMoreBtn: {
 		flexDirection: "row",
 		alignItems: "center",
+		gap: 4,
 		paddingTop: 2,
+		flexShrink: 0,
+		marginLeft: 8,
 	},
 	viewAll: {
-		fontSize: 11,
-		color: colors.primary,
-		fontWeight: "600",
-		marginRight: 6,
-	},
-	deviceCard: {
-		flexDirection: "row",
-		borderRadius: radius.md,
-		padding: spacing.md,
-		marginBottom: spacing.sm,
-		gap: spacing.md,
-	},
-	deviceIconWrap: {
-		width: 40,
-		height: 40,
-		borderRadius: 20,
-		justifyContent: "center",
-		alignItems: "center",
-	},
-	deviceIcon: { fontSize: 20 },
-	deviceInfo: { flex: 1 },
-	deviceTopRow: {
-		flexDirection: "row",
-		justifyContent: "space-between",
-		alignItems: "center",
-		marginBottom: 2,
-	},
-	switch: {
-		fontSize: 13,
-		fontWeight: "700",
-	},
-	statusBadge: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 4,
-		paddingHorizontal: spacing.sm,
-		paddingVertical: 3,
-		borderRadius: radius.sm,
-	},
-	statusDot: {
-		width: 6,
-		height: 6,
-		borderRadius: 3,
-	},
-	runtimeCont: {
-		width: "100%",
-		flexDirection: "row",
-		justifyContent: "flex-end",
-		alignItems: "center",
-	},
-	statusText: {
-		fontSize: 10,
-		fontWeight: "700",
-	},
-	deviceName: {
 		fontSize: 12,
 		fontWeight: "600",
 	},
-	deviceLocation: {
-		fontSize: 10,
-		marginTop: 1,
-	},
-	deviceRuntime: {
-		fontSize: 11,
-		fontWeight: "600",
-		marginTop: 3,
-	},
-	statsRow: {
-		flexDirection: "row",
-		justifyContent: "space-between",
-		marginTop: spacing.sm,
-		paddingTop: spacing.md,
-		borderTopWidth: 1,
-	},
-	statBox: {
+
+	// Empty state
+	emptyWrapper: {
+		minHeight: 240,
 		alignItems: "center",
-		flex: 1,
+		justifyContent: "center",
+		paddingBottom: 24,
+		overflow: "hidden",
+		position: "relative",
 	},
-	statValue: {
-		fontSize: 16,
-		fontWeight: "800",
+	emptyIconOuter: {
+		zIndex: 2,
+		marginBottom: 18,
 	},
-	statLabel: {
-		fontSize: 9,
+	emptyIconInner: {
+		width: 76,
+		height: 76,
+		borderRadius: BORDER_RADIUS.lg,
+		borderWidth: 1,
+		alignItems: "center",
+		justifyContent: "center",
+		shadowOffset: { width: 0, height: 0 },
+		shadowOpacity: 0.1,
+		shadowRadius: 16,
+		elevation: 4,
+	},
+	offlineDotWrap: {
+		position: "absolute",
+		top: -2,
+		right: -2,
+		width: 16,
+		height: 16,
+		borderRadius: 8,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	offlineDot: {
+		width: 9,
+		height: 9,
+		borderRadius: 4.5,
+		borderWidth: 1.5,
+	},
+	emptyTextWrap: {
+		zIndex: 2,
+		alignItems: "center",
+		marginBottom: 18,
+		paddingHorizontal: 16,
+	},
+	emptyTitle: {
+		fontSize: 14,
+		fontWeight: "700",
+		marginBottom: 7,
+		letterSpacing: 0.1,
 		textAlign: "center",
-		marginTop: 2,
+	},
+	emptySubtitle: {
+		fontSize: 12,
+		textAlign: "center",
+		lineHeight: 18,
+		maxWidth: 210,
 	},
 });

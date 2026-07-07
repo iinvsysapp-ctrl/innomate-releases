@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { motion, AnimatePresence } from "framer-motion";
-import { apiService, getUserInfo, setProfileInfo } from "@packages/shared";
+import { apiService, getUserInfo, setProfileInfo, elementProps } from "@packages/shared";
 import {
 	AUTH_SUB_URL,
 	COUNTRIES,
@@ -358,7 +358,8 @@ const ContactField = ({
 	theme,
 }) => {
 	return (
-		<div style={{ padding: "22px 4px" }}>
+		<div
+          {...elementProps("ContactinformationMobile_Container")} style={{ padding: "22px 4px" }}>
 			{/* Header */}
 			<div
 				style={{
@@ -466,6 +467,7 @@ const ContactField = ({
 								<span style={{ color: "#8A8070", fontSize: "14px", flexShrink: 0 }}>{prefix}</span>
 							)}
 							<input
+								{...elementProps("ContactinformationMobile_Input")}
 								autoFocus
 								type={inputType || "text"}
 								value={inputValue}
@@ -752,18 +754,19 @@ export default function ContactInformation({ onBack }) {
 	};
 
 	const handleSaveEmail = async () => {
-		const result = validateEmail(tempEmail);
+		const normalizedTempEmail = (tempEmail || "").trim().toLowerCase();
+		const result = validateEmail(normalizedTempEmail);
 		if (!result.isValid) {
 			setEmailError(result.error);
 			return;
 		}
-		if (tempEmail === profileInfo?.email) {
+		if (normalizedTempEmail === (profileInfo?.email || "").trim().toLowerCase()) {
 			setEmailError("No changes made");
 			return;
 		}
 
 		setIsSavingEmail(true);
-		const ok = await updateContactField("email", tempEmail);
+		const ok = await updateContactField("email", normalizedTempEmail);
 		setIsSavingEmail(false);
 
 		if (ok) {
@@ -780,7 +783,8 @@ export default function ContactInformation({ onBack }) {
 
 	const handleSendEmailOTP = async () => {
 		setEmailError("");
-		const emailToVerify = profileInfo?.email;
+		const rawEmailToVerify = (profileInfo?.email || "").trim();
+		const emailToVerify = rawEmailToVerify.toLowerCase();
 		const result = validateEmail(emailToVerify);
 		if (!result.isValid) {
 			setEmailError(result.error);
@@ -798,7 +802,7 @@ export default function ContactInformation({ onBack }) {
 		if (response?.status === 200) {
 			navigate(ROUTE_PATHS.OTP_VERIFICATION, {
 				state: {
-					email: emailToVerify,
+					email: rawEmailToVerify,
 					user_id: user_id,
 				},
 			});

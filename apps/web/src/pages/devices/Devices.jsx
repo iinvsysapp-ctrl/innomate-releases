@@ -8,8 +8,10 @@ import {
 	BASEURL,
 	CircleCancelIcon,
 	DotVerticalIcon,
+	elementProps,
 	FirmwareIcon,
 	InfoRoundIcon,
+	NetworkErrorScreen,
 	RelocateIcon,
 	ResetIcon,
 	SearchOutlineIcon,
@@ -43,6 +45,8 @@ const Devices = () => {
 	const [selectedValue, setSelectedValue] = useState("");
 	const [childHierarchyList, setChildHierarchyList] = useState([]);
 
+	const [networkError, setNetworkError] = useState(null);
+
 	// ── Manage Device mode ──
 	const [manageMode, setManageMode] = useState(false);
 	const [selectedDevices, setSelectedDevices] = useState([]); // [{deviceItem, hierarchyPath}]
@@ -62,20 +66,19 @@ const Devices = () => {
 				}
 			: { method: "get", url: "users/get-hierarchy-level", data: "" };
 		const response = await apiService(payload);
+		if (!response) throw new Error("Network error");
 		if (response?.status >= 200 && response?.status <= 299) {
 			const hl = userState?.shareScreen?.isSharedScreen
 				? response?.data?.data?.level
 				: response?.data?.hierarchy_level;
-			console.error(hl, "hl");
 			setHierarchyLevel(hl);
-			hl.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
+			hl?.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
 		}
 		if (response?.data?.hierarchy_level?.length === 0) setSkeleton(false);
 		setSkeleton(false);
 	};
 
 	const getListOfDeviceAPI = async (location_id = null, pageNumber = 1) => {
-		console.log(userState, "getListOfDeviceAPI");
 		const payload = {
 			method: "get",
 			url: `v3/devices/list-of-device?location_id=${location_id}&shared_user_id=${
@@ -84,20 +87,35 @@ const Devices = () => {
 			data: "",
 		};
 		const response = await apiService(payload);
+		if (!response) throw new Error("Network error");
 		if (response?.status >= 200 && response?.status <= 299) {
 			const deviceList = response.data.data;
-			console.log(deviceList, "deviceList");
 			setDevices(deviceList);
 			const total = response.data?.total || 0;
 			setTotalPages(Math.ceil(total / 10));
 		}
 	};
 
+	const runInitialFetch = () => {
+		setNetworkError(null);
+		setSkeleton(true);
+		setDevices([]);
+		getHierarchyLevel().catch((err) => {
+			setNetworkError(err instanceof Error ? err : new Error("Network error"));
+			setSkeleton(false);
+		});
+	};
+
 	useEffect(() => {
-		getHierarchyLevel();
+		runInitialFetch();
 	}, []);
+
 	useEffect(() => {
-		if (hierarchyLevel?.length > 0) getListOfDeviceAPI(null, page);
+		if (hierarchyLevel?.length > 0) {
+			getListOfDeviceAPI(null, page).catch((err) => {
+				setNetworkError(err instanceof Error ? err : new Error("Network error"));
+			});
+		}
 	}, [page, hierarchyLevel]);
 
 	const handleChildNode = () => {
@@ -329,11 +347,11 @@ const Devices = () => {
 	const Checkbox = ({ checked, onClick }) => (
 		<div
 			onClick={onClick}
-			className={`w-5 h-5 rounded-[5px] border-2 flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors ${
-				checked
-					? "bg-[rgba(201,163,95,1)] border-[rgba(201,163,95,1)]"
-					: "bg-white border-[rgba(216,210,202,1)]"
-			}`}
+			className="w-5 h-5 rounded-[5px] border-2 flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors"
+			style={{
+				backgroundColor: checked ? theme.colors.primaryBrand : "transparent",
+				borderColor: checked ? theme.colors.primaryBrand : theme.colors.textSecondary,
+			}}
 		>
 			{checked && (
 				<svg width="11" height="9" viewBox="0 0 11 9" fill="none">
@@ -350,30 +368,68 @@ const Devices = () => {
 	);
 
 	// ─────────────────────────────────────────────────────────────────────────
+	// Skeleton card
+	// ─────────────────────────────────────────────────────────────────────────
+	const DeviceCardSkeleton = () => (
+		<div
+			className="rounded-[1.25rem] p-4 animate-pulse"
+			style={{ backgroundColor: theme.colors.secondary }}
+		>
+			<div className="flex items-center gap-3 mb-4">
+				<div
+					className="w-11 h-11 rounded-full shrink-0"
+					style={{ backgroundColor: "rgba(0,0,0,0.08)" }}
+				/>
+				<div className="flex-1">
+					<div
+						className="h-4 rounded-lg mb-2 w-3/4"
+						style={{ backgroundColor: "rgba(0,0,0,0.08)" }}
+					/>
+					<div className="h-3 rounded-lg w-1/2" style={{ backgroundColor: "rgba(0,0,0,0.06)" }} />
+				</div>
+			</div>
+			<div
+				className="h-3 rounded-lg mb-2 w-full"
+				style={{ backgroundColor: "rgba(0,0,0,0.06)" }}
+			/>
+			<div
+				className="h-3 rounded-lg mb-4 w-4/5"
+				style={{ backgroundColor: "rgba(0,0,0,0.05)" }}
+			/>
+			<div className="h-9 rounded-full w-full" style={{ backgroundColor: "rgba(0,0,0,0.08)" }} />
+		</div>
+	);
+
+	// ─────────────────────────────────────────────────────────────────────────
 	// Render
 	// ─────────────────────────────────────────────────────────────────────────
 	return (
-		<div className="p-5 relative h-[100%] flex flex-col">
+		<div className="flex flex-col min-h-screen" {...elementProps("Devices_Container")}>
 			{/* ── HEADER ── */}
-			<div className="flex mb-4 justify-between items-start">
+			<div className="flex mb-4 justify-between items-start" {...elementProps("Devices_Header")}>
 				<div className="flex flex-row items-start gap-3">
 					<button
+						{...elementProps("Devices_Button1")}
 						className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
 						style={{ backgroundColor: theme.colors.secondary }}
 						onClick={manageMode ? exitManageMode : () => window.history.back()}
 					>
-						<ArrowIcon color={theme.colors.textPrimary} />
+						<ArrowIcon height={12} color={theme.colors.textPrimary} />
 					</button>
 					<div className="flex flex-col">
-						<h2
-							className="text-[22px] font-bold leading-tight"
-							style={{ color: theme.colors.textPrimary }}
+						<h1
+							className="font-bold leading-tight"
+							style={{
+								color: theme.colors.text,
+								fontSize: FONT.SCREENTITLE,
+								margin: 0,
+							}}
 						>
 							{manageMode ? "Manage Device" : "Device List"}
-						</h2>
+						</h1>
 						<p
-							className="max-[800px]:hidden text-[13px] mt-0.5"
-							style={{ color: theme.colors.textSecondary }}
+							className="font-normal hidden md:block "
+							style={{ color: theme.colors.textSecondary, fontSize: FONT.SECONDARY, margin: 0 }}
 						>
 							Manage and control smart devices installed across your building hierarchy.
 						</p>
@@ -385,24 +441,37 @@ const Devices = () => {
 					<div className="hidden min-[800px]:flex items-center gap-3">
 						{manageMode ? (
 							<button
-								className="flex items-center gap-2 px-8 py-2.5 rounded-full border border-[rgba(216,210,202,0.8)] text-[rgba(107,107,107,1)] text-[13.5px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
+								className="flex items-center gap-2 px-8 py-2.5 rounded-full border  text-[13.5px] font-medium cursor-pointer hover:opacity-70 transition-opacity"
+								style={{
+									backgroundColor: theme.colors.secondary,
+									color: theme.colors.textSecondary,
+									borderColor: theme.colors.textSecondary,
+								}}
 								onClick={exitManageMode}
+								{...elementProps("Devices_CancelManageButton")}
 							>
 								Cancel
 							</button>
 						) : (
 							<button
-								className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[rgba(201,163,95,1)] text-[rgba(201,163,95,1)] text-[13.5px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
+								className="flex items-center gap-2 px-5 py-2.5 rounded-full border text-[13.5px] font-medium cursor-pointer hover:opacity-70 transition-opacity"
 								onClick={enterManageMode}
-								style={{ backgroundColor: theme.colors.secondary }}
+								style={{
+									backgroundColor: theme.colors.transparent,
+									borderColor: theme.colors.primaryBrand,
+									color: theme.colors.primaryBrand,
+								}}
+								{...elementProps("Devices_ManageDevicesButton")}
 							>
-								<RelocateIcon />
+								<RelocateIcon color={theme.colors.primaryBrand} />
 								Manage Devices
 							</button>
 						)}
 						<button
+							{...elementProps("Devices_FirmwareUpdateButton")}
 							onClick={() => navigate(ROUTE_PATHS.FIRMWARE)}
-							className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
+							className="flex items-center gap-2 px-5 py-2.5 rounded-full  text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
+							style={{ backgroundColor: theme.colors.primaryBrand }}
 						>
 							<FirmwareIcon />
 							Firmware update
@@ -423,7 +492,8 @@ const Devices = () => {
 						{menuOpen && (
 							<div className="absolute right-0 top-10 z-20 bg-white rounded-2xl shadow-lg w-52 py-2 flex flex-col border border-[rgba(216,210,202,0.6)]">
 								<div
-									className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
+									className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[13px] font-medium"
+									style={{ color: theme.colors.textPrimary }}
 									onClick={() => {
 										enterManageMode();
 										setMenuOpen(false);
@@ -432,7 +502,8 @@ const Devices = () => {
 									Manage Devices
 								</div>
 								<div
-									className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
+									className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[13px] font-medium"
+									style={{ color: theme.colors.textPrimary }}
 									onClick={() => setMenuOpen(false)}
 								>
 									Firmware update
@@ -444,11 +515,12 @@ const Devices = () => {
 			</div>
 
 			{/* ── FILTER BAR (normal mode only) ── */}
-			{hierarchyLevel.length > 0 && !manageMode && (
+			{hierarchyLevel?.length > 0 && !manageMode && (
 				<div className="flex mb-4 items-center justify-between flex-wrap gap-2">
 					<div className="flex items-center gap-2 flex-wrap">
 						{childHierarchyList.length <= hierarchyStage && (
 							<button
+								{...elementProps("Devices_ShowPopup_Button")}
 								className="flex items-center px-4 h-9 rounded-full bg-white text-[rgba(201,163,95,1)] text-[13px] font-medium cursor-pointer hover:bg-[rgba(201,163,95,0.06)] transition-colors"
 								style={{ backgroundColor: theme.colors.secondary }}
 								onClick={handleShowPopup}
@@ -458,23 +530,40 @@ const Devices = () => {
 						)}
 						{childHierarchyList.map((item, index) => (
 							<button
+								{...elementProps("Devices_Button3")}
 								key={index}
 								className="flex items-center gap-1.5 px-4 h-9 rounded-full bg-white border border-[rgba(216,210,202,0.6)] text-[rgba(28,28,30,0.85)] text-[13px] cursor-pointer hover:border-[rgba(201,163,95,1)] transition-colors"
+								style={{
+									backgroundColor: theme.colors.secondary,
+									border: "none",
+									color: theme.colors.textSecondary,
+								}}
 								onClick={() => handleRemoveChildNode(index)}
 							>
 								<span className="max-w-[120px] truncate">{item?.name}</span>
-								<span className="text-[rgba(107,107,107,0.6)] text-[10px] ml-0.5">✕</span>
+								<span className="text-[10px] ml-0.5">✕</span>
 							</button>
 						))}
+						{childHierarchyList.length > 0 && (
+							<button
+								{...elementProps("Devices_Button4")}
+								className="flex items-center gap-1.5 text-[13px] text-[rgba(107,107,107,1)] cursor-pointer hover:text-[rgba(201,163,95,1)] transition-colors px-2 py-1 rounded-lg border-none bg-transparent"
+								onClick={() => handleRemoveChildNode(0)}
+							>
+								<ResetIcon />
+								Reset
+							</button>
+						)}
 					</div>
 					<div className="flex items-center gap-3">
 						{!userState?.shareScreen?.role && (
 							<div
-								className="flex items-center gap-2 rounded-full px-4 h-9 min-w-[350px]"
+								className="flex items-center gap-2 rounded-full px-4 h-9 w-full md:min-w-[350px] md:w-auto"
 								style={{ backgroundColor: theme.colors.secondary }}
 							>
 								<SearchOutlineIcon />
 								<input
+									{...elementProps("Devices_SearchInput")}
 									placeholder="Search switch panel..."
 									className="w-full bg-transparent text-[13px] text-[rgba(28,28,30,1)] placeholder-[rgba(107,107,107,0.55)]"
 									style={{ border: "none", outline: "none", boxShadow: "none" }}
@@ -482,13 +571,6 @@ const Devices = () => {
 								/>
 							</div>
 						)}
-						<button
-							className="flex items-center gap-1.5 text-[13px] text-[rgba(107,107,107,1)] cursor-pointer hover:text-[rgba(201,163,95,1)] transition-colors px-2 py-1 rounded-lg border-none bg-transparent"
-							onClick={() => handleRemoveChildNode(0)}
-						>
-							<ResetIcon />
-							Reset
-						</button>
 					</div>
 				</div>
 			)}
@@ -527,92 +609,128 @@ const Devices = () => {
 			)}
 
 			{/* ── MAIN CONTENT ── */}
-			{devices.length > 0 && hierarchyLevel.length > 0 ? (
-				<>
-					{/* Location card (normal mode only) */}
-					{childHierarchyList.length > 0 &&
-						childHierarchyList[childHierarchyList.length - 1]?.catagory_image &&
-						!manageMode && (
-							<div className="w-full rounded-[1.25rem] border border-[rgba(216,210,202,0.5)] flex items-center gap-4 px-4 py-3 mb-3">
-								<div className="w-[120px] h-[120px] rounded-[12px] overflow-hidden flex-shrink-0">
-									<img
-										src={`${BASEURL}users/v2/download-room-images?user_id=${
-											userState?.user_id
-										}&file_name=${encodeURIComponent(
-											childHierarchyList[childHierarchyList.length - 1]?.catagory_image,
-										)}`}
-										alt={childHierarchyList[childHierarchyList.length - 1]?.name}
-										className="w-full h-full object-cover"
-										onError={(e) => {
-											e.currentTarget.parentElement.parentElement.style.display = "none";
-										}}
-									/>
-								</div>
-								<div className="flex flex-col gap-1 min-w-0">
-									<h3 className="text-[18px] font-bold text-[rgba(28,28,30,1)] leading-tight truncate">
-										{childHierarchyList[childHierarchyList.length - 1]?.name}
-									</h3>
-									<div className="flex items-center gap-1 flex-wrap">
-										{childHierarchyList.map((node, idx) => (
-											<span key={idx} className="flex items-center gap-1">
-												<span
-													className={`text-[13px] ${
-														idx === childHierarchyList.length - 1
-															? "text-[rgba(201,163,95,1)] font-medium"
-															: "text-[rgba(107,107,107,1)]"
-													}`}
-												>
-													{node?.name}
+			<div style={{ flex: 1, position: "relative", minHeight: 0 }}>
+				{networkError ? (
+					<NetworkErrorScreen
+						loading={false}
+						error={networkError}
+						onRetry={runInitialFetch}
+						theme={theme}
+						style={{ position: "absolute", inset: 0 }}
+					/>
+				) : skeleton ? (
+					<div
+						style={{ position: "absolute", inset: 0, overflowY: "auto" }}
+						className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 pb-4 content-start"
+					>
+						{Array.from({ length: 10 }).map((_, i) => (
+							<DeviceCardSkeleton key={i} />
+						))}
+					</div>
+				) : devices.length > 0 && hierarchyLevel.length > 0 ? (
+					<div style={{ position: "absolute", inset: 0, overflowY: "auto" }}>
+						{childHierarchyList.length > 0 &&
+							childHierarchyList[childHierarchyList.length - 1]?.catagory_image &&
+							!manageMode && (
+								<div
+									className="w-full rounded-[1.25rem] flex items-center gap-4 px-4 py-3 mb-3 border"
+									style={{
+										borderColor: theme.colors.divider1,
+										backgroundColor: theme.colors.secondary,
+									}}
+								>
+									<div className="w-[120px] h-[120px] rounded-[12px] overflow-hidden flex-shrink-0">
+										<img
+											src={`${BASEURL}users/v2/download-room-images?user_id=${
+												userState?.shareScreen?.isSharedScreen
+													? userState?.shareScreen?.user_id
+													: userState?.user_id
+											}&file_name=${encodeURIComponent(
+												childHierarchyList[childHierarchyList.length - 1]?.catagory_image,
+											)}`}
+											alt={childHierarchyList[childHierarchyList.length - 1]?.name}
+											className="w-full h-full object-cover"
+											onError={(e) => {
+												e.currentTarget.parentElement.parentElement.style.display = "none";
+											}}
+										/>
+									</div>
+									<div className="flex flex-col gap-1 min-w-0">
+										<h3
+											className="text-[18px] font-bold leading-tight truncate"
+											style={{ color: theme.colors.textPrimary }}
+										>
+											{childHierarchyList[childHierarchyList.length - 1]?.name}
+										</h3>
+										<div className="flex items-center gap-1 flex-wrap">
+											{childHierarchyList.map((node, idx) => (
+												<span key={idx} className="flex items-center gap-1">
+													<span
+														style={{
+															color:
+																idx === childHierarchyList.length - 1
+																	? theme.colors.primaryBrand
+																	: theme.colors.textSecondary,
+															fontWeight: idx === childHierarchyList.length - 1 ? "500" : "400",
+														}}
+														className="text-[13px]"
+													>
+														{node?.name}
+													</span>
+													{idx < childHierarchyList.length - 1 && (
+														<span className="text-[13px]" style={{ color: theme.colors.textSecondary }}>
+															{">"}
+														</span>
+													)}
 												</span>
-												{idx < childHierarchyList.length - 1 && (
-													<span className="text-[13px] text-[rgba(107,107,107,0.5)]">{">"}</span>
-												)}
-											</span>
-										))}
+											))}
+										</div>
 									</div>
 								</div>
-							</div>
-						)}
+							)}
 
-					<DeviceGrid
-						devices={devices}
-						manageMode={manageMode}
-						selectedDevices={selectedDevices}
-						onToggleSelect={toggleDeviceSelect}
-						page={page}
-						totalPages={totalPages}
-						onPageChange={setPage}
-						showPagination={!manageMode}
-						flat={false}
-						childHierarchyList={childHierarchyList}
-						onDeviceNameUpdate={handleDeviceNameUpdate}
-					/>
-				</>
-			) : (
-				<div className="flex flex-col gap-4 text-center items-center justify-center flex-1">
-					<InfoRoundIcon />
-					<div>
-						<h3
-							style={{ color: theme.colors.textPrimary }}
-							className="text-[18px]  font-semibold mb-1"
-						>
-							No Devices Found
-						</h3>
-						<p className="text-[13px] text-[rgba(107,107,107,1)]">
-							Start by adding your first smart device
-						</p>
+						<DeviceGrid
+							devices={devices}
+							manageMode={manageMode}
+							selectedDevices={selectedDevices}
+							onToggleSelect={toggleDeviceSelect}
+							page={page}
+							totalPages={totalPages}
+							onPageChange={setPage}
+							showPagination={!manageMode}
+							flat={false}
+							childHierarchyList={childHierarchyList}
+							onDeviceNameUpdate={handleDeviceNameUpdate}
+						/>
 					</div>
-				</div>
-			)}
+				) : (
+					<div className="absolute inset-0 flex flex-col gap-4 text-center items-center justify-center">
+						<InfoRoundIcon />
+						<div>
+							<h3
+								style={{ color: theme.colors.textPrimary }}
+								className="text-[18px] font-semibold mb-1"
+							>
+								No Devices Found
+							</h3>
+							<p className="text-[13px] text-[rgba(107,107,107,1)]">
+								Start by adding your first smart device
+							</p>
+						</div>
+					</div>
+				)}
+			</div>
 
 			{/* ── MANAGE MODE BOTTOM BAR ── */}
 			{manageMode && selectedCount > 0 && !actionSidebar && (
 				<div
 					className="absolute bottom-0 left-1/2 -translate-x-1/2 z-20 w-[97%] flex items-center justify-between px-6 py-4 shadow-[0_-4px_24px_rgba(0,0,0,0.07)] rounded-[20px]"
-					style={{ backgroundColor: theme.colors.primaryActive }}
+					style={{
+						backgroundColor: theme.mode === "dark" ? "#2C2416" : theme.colors.primaryActive,
+					}}
 				>
 					<div>
-						<p className="text-[15px] font-bold text-[rgba(201,163,95,1)]">
+						<p className="text-[15px] font-bold" style={{ color: theme.colors.primaryBrand }}>
 							{selectedCount} Device{selectedCount > 1 ? "s" : ""} Selected
 						</p>
 						<p className="text-[12px] mt-0.5" style={{ color: theme.colors.textSecondary }}>
@@ -621,8 +739,14 @@ const Devices = () => {
 					</div>
 					<div className="flex items-center gap-3">
 						<button
-							className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[rgba(201,163,95,1)] text-[rgba(201,163,95,1)] text-[13px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
+							className="flex items-center gap-2 px-5 py-2.5 rounded-full border text-[13px] font-medium cursor-pointer hover:opacity-70 transition-opacity"
+							style={{
+								borderColor: theme.colors.primaryBrand,
+								color: theme.colors.primaryBrand,
+								backgroundColor: "transparent",
+							}}
 							onClick={() => setActionSidebar("unlink")}
+							{...elementProps("Devices_UnlinkDeviceButton")}
 						>
 							<svg
 								width="14"
@@ -640,8 +764,10 @@ const Devices = () => {
 							Unlink Device
 						</button>
 						<button
-							className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
+							className="flex items-center gap-2 px-5 py-2.5 rounded-full text-white text-[13px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
+							style={{ backgroundColor: theme.colors.primaryBrand }}
 							onClick={openRelocateSidebar}
+							{...elementProps("Devices_RelocateDeviceButton")}
 						>
 							<RelocateIcon color={"#ffffff"} />
 							Relocate Device
@@ -662,86 +788,118 @@ const Devices = () => {
 				}}
 			>
 				<div
-					className={`flex flex-col h-full w-[420px] max-w-[95vw] bg-white justify-between py-0 shadow-[-8px_0_32px_rgba(0,0,0,0.1)] ml-auto rounded-l-[20px] transform transition-transform duration-[380ms] ease-[cubic-bezier(.4,0,.2,1)] ${
+					className={`flex flex-col h-full w-[420px] max-w-[95vw] justify-between py-0 shadow-[-8px_0_32px_rgba(0,0,0,0.1)] ml-auto rounded-l-[20px] transform transition-transform duration-[380ms] ease-[cubic-bezier(.4,0,.2,1)] ${
 						cardOpen ? "translate-x-0" : "translate-x-full"
 					}`}
+					style={{ backgroundColor: theme.colors.secondary }}
 					onClick={(e) => e.stopPropagation()}
 				>
-					<div className="flex justify-between items-start px-6 pt-6 pb-4 border-b border-[rgba(216,210,202,0.6)]">
+					{/* Header */}
+					<div
+						className="flex justify-between items-start px-6 pt-6 pb-4 border-b"
+						style={{ borderColor: theme.colors.divider1 }}
+					>
 						<div>
-							<p className="text-[16px] font-semibold text-[rgba(28,28,30,1)]">
-								Choose {hierarchyLevel[hierarchyStage] || "location"}
+							<p className="text-[16px] font-semibold" style={{ color: theme.colors.textPrimary }}>
+								Choose {hierarchyLevel?.[hierarchyStage] || "location"}
 							</p>
-							<p className="text-[13px] font-light text-[rgba(107,107,107,1)] mt-1">
+							<p
+								className="text-[13px] font-light mt-1"
+								style={{ color: theme.colors.textSecondary }}
+							>
 								Select a location to filter devices
 							</p>
 						</div>
 						<button
-							className="w-8 h-8 flex items-center justify-center rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-gray-50 flex-shrink-0"
+							className="w-8 h-8 flex items-center justify-center cursor-pointer flex-shrink-0 hover:opacity-70 transition-opacity"
+							style={{
+								backgroundColor: theme.colors.secondary,
+							}}
 							onClick={() => {
 								setCardOpen(false);
 								setSelectedValue("");
 							}}
+							{...elementProps("Devices_Button5")}
 						>
-							<CircleCancelIcon size={18} />
+							<CircleCancelIcon size={50} bgColor="None" iconColor={theme.colors.textSecondary} />
 						</button>
 					</div>
+
+					{/* List */}
 					<div className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-4 flex flex-col gap-2">
 						{cardData.map((item) => {
 							const label = item?.name;
 							const text = `${label[0]}${label[label.length - 1]}`.toUpperCase();
+							const isSelected = selectedValue._id === item._id;
 							return (
 								<div
 									key={item._id}
-									className={`flex items-center gap-3 p-2 rounded-2xl cursor-pointer transition-all border ${
-										selectedValue._id === item._id
-											? "border-[rgba(201,163,95,1)] bg-[rgba(201,163,95,0.08)]"
-											: "border-transparent bg-[rgba(244,244,244,1)] hover:border-[rgba(201,163,95,0.5)]"
-									}`}
+									className="flex items-center gap-3 p-2 rounded-2xl cursor-pointer transition-all border"
+									style={{
+										borderColor: isSelected ? theme.colors.primaryBrand : "transparent",
+										backgroundColor: isSelected ? "rgba(201,163,95,0.08)" : theme.colors.card2,
+									}}
 									onClick={() => setSelectedValue(item)}
 								>
 									{item?.catagory_image ? (
 										<img
 											src={`${BASEURL}users/v2/download-room-images?user_id=${
-												userState?.user_id
+												userState?.shareScreen?.isSharedScreen
+													? userState?.shareScreen?.user_id
+													: userState?.user_id
 											}&file_name=${encodeURIComponent(item?.catagory_image)}`}
 											alt="category"
 											className="w-30 h-20 rounded-xl object-contain flex-shrink-0"
 										/>
 									) : (
 										<div
-											className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-[13px] font-bold transition-colors ${
-												selectedValue._id === item._id
-													? "bg-[rgba(201,163,95,1)] text-white"
-													: "bg-[rgba(201,163,95,0.2)] text-[rgba(201,163,95,1)]"
-											}`}
+											className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-[13px] font-bold transition-colors"
+											style={{
+												backgroundColor: theme.colors.primaryBrand,
+												color: "#ffffff",
+											}}
 										>
 											{text}
 										</div>
 									)}
-									<p className="text-[14px] font-medium text-[rgba(28,28,30,1)]">{label}</p>
+									<p className="text-[14px] font-medium" style={{ color: theme.colors.textSecondary }}>
+										{label}
+									</p>
 								</div>
 							);
 						})}
 					</div>
-					<div className="flex items-center justify-center gap-3 px-6 py-4 border-t border-[rgba(216,210,202,0.6)]">
+
+					{/* Footer */}
+					<div
+						className="flex items-center justify-center gap-3 px-6 py-4 border-t"
+						style={{ borderColor: theme.colors.divider1 }}
+					>
 						<button
-							className="flex-1 h-11 flex items-center justify-center rounded-full border border-[#d1d5db] bg-white text-[rgba(107,107,107,1)] text-[14px] font-medium cursor-pointer hover:bg-gray-50 transition-colors"
+							className="flex-1 h-11 flex items-center justify-center rounded-full text-[14px] font-medium cursor-pointer hover:opacity-70 transition-opacity"
+							style={{
+								border: `1px solid ${theme.colors.textSecondary}`,
+								backgroundColor: theme.colors.secondary,
+								color: theme.colors.textSecondary,
+							}}
 							onClick={() => {
 								setCardOpen(false);
 								setSelectedValue("");
 							}}
+							{...elementProps("Devices_Button6")}
 						>
 							Close
 						</button>
 						<button
+							{...elementProps("Devices_ChildNode_Button")}
 							disabled={selectedValue === ""}
 							onClick={handleChildNode}
-							className={`flex-1 h-11 flex items-center justify-center rounded-full bg-[rgba(201,163,95,1)] text-white text-[14px] font-semibold border-none transition-opacity ${
+							className={`flex-1 h-11 flex items-center justify-center rounded-full text-white text-[14px] font-semibold border-none transition-opacity ${
 								selectedValue === ""
 									? "opacity-45 cursor-not-allowed"
 									: "cursor-pointer hover:opacity-85"
 							}`}
+							style={{ backgroundColor: theme.colors.primaryBrand }}
 						>
 							Confirm
 						</button>
@@ -758,12 +916,16 @@ const Devices = () => {
 				>
 					<div
 						className="flex flex-col h-full w-[420px] max-w-[95vw] bg-white ml-auto shadow-[-8px_0_32px_rgba(0,0,0,0.1)] rounded-l-[20px] overflow-hidden"
+						style={{ backgroundColor: theme.colors.card1 }}
 						onClick={(e) => e.stopPropagation()}
 					>
 						{/* Sidebar header */}
-						<div className="flex justify-between items-start px-6 pt-6 pb-4 border-b border-[rgba(216,210,202,0.6)] flex-shrink-0">
+						<div
+							className="flex justify-between items-start px-6 pt-6 pb-4 border-b border-[rgba(216,210,202,0.6)] flex-shrink-0"
+							style={{ borderBottom: `1px solid ${theme.colors.divider1}` }}
+						>
 							<div>
-								<h2 className="text-[20px] font-bold text-[rgba(28,28,30,1)]">
+								<h2 className="text-[20px] font-bold" style={{ color: theme.colors.textPrimary }}>
 									{actionSidebar === "relocate" ? "Relocate Devices" : "Unlink Devices"}
 								</h2>
 								<div className="mt-2 inline-flex items-center px-3 py-1 rounded-full bg-[rgba(201,163,95,0.12)] text-[rgba(201,163,95,1)] text-[12px] font-semibold">
@@ -771,21 +933,14 @@ const Devices = () => {
 								</div>
 							</div>
 							<button
-								className="w-8 h-8 flex items-center justify-center rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-gray-50 flex-shrink-0"
+								className="w-8 h-8 flex items-center justify-center cursor-pointer flex-shrink-0 hover:opacity-70 transition-opacity"
+								style={{
+									backgroundColor: theme.colors.secondary,
+								}}
 								onClick={() => setActionSidebar(null)}
+								{...elementProps("Devices_Button8")}
 							>
-								<svg
-									width="13"
-									height="13"
-									viewBox="0 0 24 24"
-									fill="none"
-									stroke="currentColor"
-									strokeWidth="2.5"
-									strokeLinecap="round"
-								>
-									<line x1="18" y1="6" x2="6" y2="18" />
-									<line x1="6" y1="6" x2="18" y2="18" />
-								</svg>
+								<CircleCancelIcon size={50} bgColor="None" iconColor={theme.colors.textSecondary} />
 							</button>
 						</div>
 
@@ -794,10 +949,17 @@ const Devices = () => {
 							<div>
 								{actionSidebar === "relocate" && (
 									<div className="flex items-center justify-between mb-3">
-										<p className="text-[11px] font-bold text-[rgba(28,28,30,0.5)] tracking-widest uppercase">
+										<p
+											className="text-[11px] font-bold tracking-widest uppercase"
+											style={{ color: theme.colors.textPrimary }}
+										>
 											Selected Devices
 										</p>
-										<button className="text-[12px] text-[rgba(201,163,95,1)] font-medium flex items-center gap-1 hover:opacity-70">
+										<button
+											className="text-[12px] font-medium flex items-center gap-1 hover:opacity-70"
+											style={{ color: theme.colors.primaryBrand }}
+											{...elementProps("Devices_Button9")}
+										>
 											View All
 											<svg
 												width="11"
@@ -826,22 +988,31 @@ const Devices = () => {
 										return (
 											<div
 												key={idx}
-												className="flex items-center gap-3 px-4 py-3 bg-[rgba(244,244,244,0.9)] rounded-full"
+												className="flex items-center gap-3 px-4 py-3  rounded-full"
+												style={{ backgroundColor: theme.colors.primaryActive }}
 											>
-												<div className="w-9 h-9 rounded-full bg-[rgba(201,163,95,1)] text-white text-[12px] font-bold flex items-center justify-center flex-shrink-0">
+												<div
+													className="w-9 h-9 rounded-full text-white text-[12px] font-bold flex items-center justify-center flex-shrink-0"
+													style={{ backgroundColor: theme.colors.primaryBrand }}
+												>
 													{initials}
 												</div>
 												<div className="flex-1 min-w-0">
-													<p className="text-[13px] font-semibold text-[rgba(201,163,95,1)] truncate">
+													<p
+														className="text-[13px] font-semibold truncate"
+														style={{ color: theme.colors.primaryBrand }}
+													>
 														{deviceItem?.name}
 													</p>
-													<p className="text-[11px] text-[rgba(107,107,107,1)] truncate">
+													<p className="text-[11px] truncate" style={{ color: theme.colors.textSecondary }}>
 														{hierarchyPath?.join(" > ")}
 													</p>
 												</div>
 												<button
-													className="text-[rgba(107,107,107,0.5)] hover:text-[rgba(28,28,30,0.7)] flex-shrink-0 transition-colors"
+													className="flex-shrink-0 transition-colors hover:opacity-70"
 													onClick={() => toggleDeviceSelect(deviceItem, hierarchyPath)}
+													style={{ color: theme.colors.textSecondary }}
+													{...elementProps("Devices_Button10")}
 												>
 													<svg
 														width="13"
@@ -865,19 +1036,31 @@ const Devices = () => {
 							{/* Relocate: destination dropdowns */}
 							{actionSidebar === "relocate" && (
 								<div>
-									<p className="text-[11px] font-bold text-[rgba(28,28,30,0.5)] tracking-widest uppercase mb-3">
+									<p
+										className="text-[11px] font-bold  tracking-widest uppercase mb-3"
+										style={{ color: theme.colors.textPrimary }}
+									>
 										Destination
 									</p>
 									<div className="flex flex-col gap-3">
 										{relocateHierarchy.map((levelData, levelIndex) => (
 											<div key={levelIndex}>
-												<p className="text-[13px] font-medium text-[rgba(28,28,30,0.8)] mb-1.5">
+												<p
+													className="text-[13px] font-medium mb-1.5"
+													style={{ color: theme.colors.textSecondary }}
+												>
 													Select {levelData.level}
 												</p>
 												<div className="relative">
 													<select
-														className="w-full h-12 px-4 pr-10 rounded-2xl bg-[rgba(244,244,244,1)] border border-transparent text-[14px] text-[rgba(28,28,30,0.85)] appearance-none cursor-pointer"
-														style={{ outline: "none", boxShadow: "none" }}
+														className="w-full h-12 px-4 pr-10 rounded-2xl border border-transparent text-[14px] appearance-none cursor-pointer"
+														style={{
+															outline: "none",
+															boxShadow: "none",
+															backgroundColor: theme.colors.card2,
+															color: theme.colors.textSecondary,
+														}}
+														{...elementProps("Devices_Select")}
 														value={levelData.selected?._id || ""}
 														onChange={(e) => {
 															const found = levelData.options.find((o) => o._id === e.target.value);
@@ -912,13 +1095,18 @@ const Devices = () => {
 
 									{/* Preview relocation path */}
 									{getRelocatePath() && (
-										<div className="mt-4 flex items-start gap-2.5 p-4 rounded-2xl bg-[rgba(201,163,95,0.07)] border border-[rgba(201,163,95,0.18)]">
+										<div
+											className="mt-4 flex items-start gap-2.5 p-4 rounded-2xl"
+											style={{
+												backgroundColor: theme.colors.primaryActive,
+											}}
+										>
 											<svg
 												width="15"
 												height="15"
 												viewBox="0 0 24 24"
 												fill="none"
-												stroke="rgba(201,163,95,1)"
+												stroke={theme.colors.primaryBrand}
 												strokeWidth="2"
 												strokeLinecap="round"
 												className="mt-0.5 flex-shrink-0"
@@ -926,12 +1114,15 @@ const Devices = () => {
 												<polyline points="1 4 1 10 7 10" />
 												<path d="M3.51 15a9 9 0 1 0 .49-4.88" />
 											</svg>
-											<p className="text-[13px] text-[rgba(107,107,107,1)] leading-relaxed">
-												<strong className="text-[rgba(28,28,30,0.85)]">
+											<p
+												className="text-[13px] leading-relaxed"
+												style={{ color: theme.colors.textSecondary }}
+											>
+												<strong style={{ color: theme.colors.textPrimary }}>
 													{selectedCount} Device{selectedCount > 1 ? "s" : ""}
 												</strong>{" "}
 												will be relocated to{" "}
-												<span className="text-[rgba(201,163,95,1)] font-semibold">
+												<span className="font-semibold" style={{ color: theme.colors.primaryBrand }}>
 													{getRelocatePath()}
 												</span>
 											</p>
@@ -942,27 +1133,39 @@ const Devices = () => {
 						</div>
 
 						{/* Sidebar footer */}
-						<div className="flex gap-3 px-6 py-4 border-t border-[rgba(216,210,202,0.6)]">
+						<div
+							className="flex gap-3 px-6 py-4 "
+							style={{ borderTop: `1px solid ${theme.colors.divider1}` }}
+						>
 							<button
-								className="flex-1 h-12 flex items-center justify-center rounded-full border border-[#d1d5db] bg-white text-[rgba(107,107,107,1)] text-[14px] font-medium cursor-pointer hover:bg-gray-50 transition-colors"
+								className="flex-1 h-12 flex items-center justify-center rounded-full border bg-white text-[14px] font-medium cursor-pointer hover:bg-gray-50 transition-colors"
+								style={{
+									backgroundColor: theme.colors.card2,
+									color: theme.colors.textSecondary,
+									borderColor: theme.colors.textSecondary,
+								}}
+								{...elementProps("Devices_Button11")}
 								onClick={() => setActionSidebar(null)}
 							>
 								Cancel
 							</button>
 							{actionSidebar === "relocate" ? (
 								<button
+									{...elementProps("Devices_MoveDevices_Button")}
 									disabled={!getRelocatePath()}
 									onClick={handleMoveDevices}
-									className={`flex-1 h-12 flex items-center justify-center rounded-full bg-[rgba(201,163,95,1)] text-white text-[14px] font-semibold border-none transition-opacity ${
+									className={`flex-1 h-12 flex items-center justify-center rounded-full text-white text-[14px] font-semibold border-none transition-opacity ${
 										!getRelocatePath()
 											? "opacity-45 cursor-not-allowed"
 											: "cursor-pointer hover:opacity-85"
 									}`}
+									style={{ backgroundColor: theme.colors.primaryBrand }}
 								>
 									Move Devices
 								</button>
 							) : (
 								<button
+									{...elementProps("Devices_Button13")}
 									disabled={selectedDevices.length == 0}
 									onClick={() => setShowUnlinkConfirm(true)}
 									className={`flex-1 h-12 flex items-center justify-center rounded-full bg-[rgba(201,163,95,1)] text-white text-[14px] font-semibold border-none cursor-pointer ${
@@ -983,15 +1186,19 @@ const Devices = () => {
 					onClick={() => setShowUnlinkConfirm(false)}
 				>
 					<div
-						className="bg-white rounded-[24px] w-[400px] max-w-[90vw] p-8 flex flex-col items-center gap-5 shadow-[0_20px_60px_rgba(0,0,0,0.15)]"
+						className="rounded-[24px] w-[400px] max-w-[90vw] p-8 flex flex-col items-center gap-5 shadow-[0_20px_60px_rgba(0,0,0,0.15)]"
+						style={{ backgroundColor: theme.colors.secondary }}
 						onClick={(e) => e.stopPropagation()}
 					>
 						{/* Warning icon */}
-						<div className="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center flex-shrink-0">
+						<div
+							className="w-16 h-16 rounded-full flex items-center justify-center flex-shrink-0"
+							style={{ backgroundColor: theme.colors.redVeryLight }}
+						>
 							<svg width="28" height="28" viewBox="0 0 24 24" fill="none">
 								<path
 									d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
-									fill="rgba(217, 45, 32, 1)"
+									fill={theme.colors.red}
 								/>
 								<line
 									x1="12"
@@ -1015,12 +1222,18 @@ const Devices = () => {
 						</div>
 
 						{/* Title */}
-						<h2 className="text-[22px] font-bold text-[rgba(28,28,30,1)] text-center">
+						<h2
+							className="text-[22px] font-bold text-center"
+							style={{ color: theme.colors.textPrimary }}
+						>
 							Unlink Device?
 						</h2>
 
 						{/* Description */}
-						<p className="text-[14px] text-[rgba(107,107,107,1)] text-center leading-relaxed">
+						<p
+							className="text-[14px] text-center leading-relaxed"
+							style={{ color: theme.colors.textSecondary }}
+						>
 							Unlinking this device will remove all configured settings and saved data. Any setup or
 							configuration you have done will be lost permanently. Are you sure you want to continue?
 						</p>
@@ -1032,13 +1245,21 @@ const Devices = () => {
 									setShowUnlinkConfirm(false);
 									await handleUnlinkDevices();
 								}}
-								className="w-full h-14 flex items-center justify-center rounded-full bg-[rgba(217,45,32,1)] text-white text-[16px] font-semibold border-none cursor-pointer hover:opacity-90 transition-opacity"
+								className="w-full h-14 flex items-center justify-center rounded-full text-white text-[16px] font-semibold border-none cursor-pointer hover:opacity-90 transition-opacity"
+								style={{ backgroundColor: theme.colors.red }}
+								{...elementProps("Devices_UnlinkConfirmButton")}
 							>
 								Confirm
 							</button>
 							<button
 								onClick={() => setShowUnlinkConfirm(false)}
-								className="w-full h-14 flex items-center justify-center rounded-full border border-[rgba(216,210,202,0.8)] bg-white text-[rgba(107,107,107,1)] text-[16px] font-medium cursor-pointer hover:bg-gray-50 transition-colors"
+								className="w-full h-14 flex items-center justify-center rounded-full text-[16px] font-medium cursor-pointer hover:opacity-70 transition-opacity border"
+								style={{
+									backgroundColor: theme.colors.secondary,
+									borderColor: theme.colors.textSecondary,
+									color: theme.colors.textSecondary,
+								}}
+								{...elementProps("Devices_UnlinkCancelButton")}
 							>
 								Cancel
 							</button>

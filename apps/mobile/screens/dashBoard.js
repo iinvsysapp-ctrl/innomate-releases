@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
+// screens/DashboardScreen.js
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
 	SafeAreaView,
 	ScrollView,
@@ -7,17 +8,10 @@ import {
 	TouchableOpacity,
 	BackHandler,
 	AppState,
+	RefreshControl,
 } from "react-native";
 import Header from "../components/dashBoard/Header";
-import UsersSection from "../components/dashBoard/UserSection";
-import SharedHierarchy from "../components/dashBoard/SharedHierarchy";
 import DashboardOverview from "../components/dashBoard/DashboardOverview";
-import RecentAlerts from "../components/dashBoard/RecentAlerts";
-import AnnualEnergyChart from "../components/dashBoard/AnualEnergyCharts";
-import EnergyComparisonChart from "../components/dashBoard/EnergyComparison";
-import ApplianceStatus from "../components/dashBoard/ApplianceStatus";
-import CostSavings from "../components/dashBoard/CostSavings";
-import DeviceMonitoring from "../components/dashBoard/DeviceMonitoring";
 import AIInsights from "../components/dashBoard/Aiinsights";
 import {
 	appEventEmitter,
@@ -28,6 +22,13 @@ import {
 	removeUserToken,
 	toastShow,
 	useTheme,
+	elementProps,
+	updateAlert,
+	DialogService,
+	getUserInfo,
+	setProfileInfo,
+	NetworkErrorScreen,
+	useUserSetting,
 } from "@packages/shared";
 import TopCardsSection from "../components/TopCardsSection";
 import EnableScreenSharing from "../components/EnableScreenSharing";
@@ -39,23 +40,78 @@ import {
 	backgroundAction1,
 	localNetworkPermission,
 } from "../Application_Configuration_Modules/Utility_Layer/home_helper";
-import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
-import { AuthContext } from "../Store/context";
 import { useDispatch, useSelector } from "react-redux";
+import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_constants";
+import AppScrollView from "../utils/AppScrollview";
+import { sendMessage } from "../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
+import { MOBILE_SCREEN_PADDING } from "../utils/Utils";
+import { useFocusEffect } from "@react-navigation/native";
 
-// Components
+// ── New dashboard data hook ────────────────────────────────────────────────────
+
+// ── New dashboard section components ─────────────────────────────────────────
+// import EnergyCard from "../components/dashBoard/new/EnergyCard";
+// import PowerChartCard from "../components/dashBoard/new/PowerChartCard";
+// import DeviceMonitoringCard from "../components/dashBoard/new/DeviceMonitoringCard";
+// import CostSavingsCard from "../components/dashBoard/new/CostSavingsCard";
+// import EnergyComparisonCard from "../components/dashBoard/new/EnergyComparisonCard";
+// import DeviceHealthCard from "../components/dashBoard/new/DeviceHealthCard";
+import useDashboardData from "@packages/shared/src/dashboard/src/hooks/useDashboardData";
+import RecentAlerts from "../components/dashBoard/RecentAlerts";
+import CostSavings from "../components/dashBoard/CostSavings";
+import BottomPopup from "../components/BottomPopup";
+import CostConfigSheet from "../components/costSavings/CostConfigSheet";
+import EnergyComparisonChart from "../components/dashBoard/EnergyComparison";
+import OverallEnergyChart from "../components/dashBoard/OverallEnergyChart";
+import VoltageMonitoring from "../components/dashBoard/voltageMonitoring/VoltageMonitoring";
+import DeviceMonitoring from "../components/dashBoard/DeviceMonitoring";
+import DeviceHealth from "../components/dashBoard/DeviceHealth";
 
 export default function DashboardScreen({ navigation }) {
 	const { theme } = useTheme();
+	const { handleLogoutConfirm } = useUserSetting();
 	const [showOptions, setOptions] = useState(false);
 	const [lastBackPressed, setLastBackPressed] = useState(false);
 	const backPressCount = useRef(0);
 	const backPressTimer = useRef(null);
 	const appState = useRef(AppState.currentState);
-	const { signOut } = React.useContext(AuthContext);
 	const reducerDispatch = useDispatch();
 	const userState = useSelector((state) => state.user_state);
+	const [acknowledging, setAcknowledging] = useState(null);
+	const [costSheetOpen, setCostSheetOpen] = useState(false);
 
+	// ── New dashboard data ──────────────────────────────────────────────────────
+	const profile = useSelector((s) => s.user_state.profileInfo);
+	const userId = profile?._id;
+	const sharedInfo = useSelector((s) => s.user_state.shareScreen);
+
+	const {
+		data,
+		loading,
+		refreshing,
+		refresh,
+		lastUpdated,
+		sectionErrors,
+		error: dashError,
+	} = useDashboardData({
+		userId,
+		sharedInfo,
+		deviceMonitoringConfig: {
+			month: new Date().getMonth() + 1,
+			year: new Date().getFullYear(),
+			sortBy: "energy_consume",
+			sortOrder: "desc",
+			page: 1,
+			limit: 4,
+			overtimeThresholdHours: 150,
+		},
+		powerChart: { filter: "all" },
+	});
+	// ───────────────────────────────────────────────────────────────────────────
+	const [error, setError] = useState(null);
+	const [loader, setloader] = useState(false);
+	// Connectivity state — drives the network retry screen when there's no data
+	const [isOffline, setIsOffline] = useState(false);
 	/**
   @description 
   This hook manages side effects related to the component's lifecycle. It checks if there are associative devices available; if so, it calls the `localNetworkPermission` function to request local network permissions. 
@@ -72,12 +128,8 @@ export default function DashboardScreen({ navigation }) {
 		localNetworkPermission();
 		const backHandler = BackHandler.addEventListener("hardwareBackPress", goBack);
 		const subscription = AppState.addEventListener("change", backgroundAction);
-		const subscribe = NetInfo.addEventListener((data) => {
-			// data.isInternetReachable &&
-			// associative_devices?.length &&
-			// (api_buffer_call(),
-			// Offline_Data_Trigger_Func_Call(associative_devices),
-			// Geyser_session_data_sync_with_server(associative_devices));
+		const subscribe = NetInfo.addEventListener((state) => {
+			setIsOffline(state?.isConnected === false || state?.isInternetReachable === false);
 		});
 		return () => {
 			subscribe();
@@ -88,17 +140,24 @@ export default function DashboardScreen({ navigation }) {
 
 	useEffect(() => {
 		appEventEmitter.on("fore_logout_out", foreLogoutOut);
+		appEventEmitter.on("SendBLEMessage", sendBLEMessage_Func);
 		return () => {
 			appEventEmitter.off("fore_logout_out", foreLogoutOut);
+			appEventEmitter.off("SendBLEMessage", sendBLEMessage_Func);
 		};
 	}, []);
 
-	const logoutconfirm = async () => {
-		DialogService.hide();
-		signOut();
-		reducerDispatch(removeUserToken());
-		removeAsyncStorage(["SCREEN_SHARED"]);
-		reducerDispatch(clearShareScreen());
+	const sendBLEMessage_Func = (
+		frame,
+		serial_no,
+		interFace,
+		auth,
+		forceinterface,
+		Msg_Id,
+		Trans_Id,
+		Data,
+	) => {
+		sendMessage(frame, serial_no, interFace, auth, forceinterface, Msg_Id, Trans_Id, Data);
 	};
 
 	const foreLogoutOut = () => {
@@ -109,12 +168,12 @@ export default function DashboardScreen({ navigation }) {
 				title: LocalStrings.Logout,
 				desc: LocalStrings.LogoutDescription,
 				but2Text: Globalstrings.ok,
-				but2Func: () => logoutconfirm(),
+				but2Func: () => handleLogoutConfirm(),
 			});
 		}, 100);
 	};
+
 	useEffect(() => {
-		console.log("####");
 		getDeviceZone(getUserBasedPayload());
 	}, []);
 
@@ -122,19 +181,6 @@ export default function DashboardScreen({ navigation }) {
 		backgroundAction1(appState, nextAppState);
 		appState.current = nextAppState;
 	};
-
-	/**
-	 * @description Handles the back navigation behavior. If the user can navigate back within the app, it goes back to the previous screen.
-	 * If not, it handles a double-tap on the back button to exit the app. It also checks and hides options if they are shown.
-	 * @param {Object} navigation - The navigation object used for managing screen transitions.
-	 * @param {boolean} showOptions - A boolean state to check if options are visible on the screen.
-	 * @param {function} setOptions - A setter function to hide the options.
-	 * @param {number} lastBackPressed - The timestamp of the last back button press.
-	 * @param {function} setLastBackPressed - A setter function to update the timestamp of the last back button press.
-	 * @param {function} closeApplication - A function that closes the application.
-	 * @returns {boolean} Always returns true to indicate the back press was handled.
-	 * @copyright Last modified 22/10/2024 prasanthi
-	 */
 
 	const goBack = () => {
 		if (!navigation.canGoBack()) {
@@ -166,40 +212,149 @@ export default function DashboardScreen({ navigation }) {
 		}
 		return true;
 	};
+	const handleAcknowledge = useCallback(
+		async (alertId) => {
+			if (!alertId || acknowledging) return;
+			setAcknowledging(alertId);
+			try {
+				const res = await updateAlert(alertId);
+				if (res?.success) {
+					await refresh();
+				} else {
+					toastShow(res?.message ?? "Failed to acknowledge alert");
+				}
+			} catch {
+				toastShow("Network error while acknowledging");
+			} finally {
+				setAcknowledging(null);
+			}
+		},
+		[acknowledging, refresh],
+	);
+
+	const fetchUserDetails = useCallback(async () => {
+		setError(null);
+		setloader(true);
+		try {
+			const result = await getUserInfo();
+			reducerDispatch(setProfileInfo(result));
+		} catch (err) {
+			setError(err);
+		} finally {
+			setloader(false);
+		}
+	});
+
+	// Retry the initial load from the network error screen
+	const handleRetry = useCallback(async () => {
+		const state = await NetInfo.fetch();
+		setIsOffline(state?.isConnected === false || state?.isInternetReachable === false);
+		fetchUserDetails();
+		refresh();
+	}, [refresh]);
+
+	useFocusEffect(
+		useCallback(() => {
+			fetchUserDetails();
+		}, [reducerDispatch, setProfileInfo]),
+	);
+
+	// Show the retry screen when we're offline or the initial load failed and
+	// there's no data yet. Transient failures after data has loaded are ignored
+	// so the dashboard doesn't flash away on a polling blip.
+	const showRetry = (isOffline || error || dashError) && !data;
 
 	return (
-		<SafeAreaView style={[styles.safe, { backgroundColor: theme.colors.background }]}>
-			{/* Fixed Header */}
+		<SafeAreaView
+			{...elementProps("dashBoard_Container")}
+			style={[styles.safe, { backgroundColor: theme.colors.background }]}
+		>
+			{/* Fixed Header — unchanged */}
 			<Header />
 
 			{/* Scrollable content */}
-			<ScrollView
+			<AppScrollView
 				style={styles.scroll}
 				contentContainerStyle={styles.content}
 				showsVerticalScrollIndicator={false}
+				refreshControl={
+					<RefreshControl
+						refreshing={refreshing}
+						onRefresh={refresh}
+						tintColor={theme.colors.primaryBrand}
+						colors={[theme.colors.primaryBrand]}
+					/>
+				}
 			>
-				{/* <UsersSection /> */}
+				{/* ── Existing sections (unchanged) ── */}
 				<TopCardsSection userShared={{}} navigation={navigation} />
 				<EnableScreenSharing usersShared={{}} />
+				{/* ── New: Overview stat cards ── */}
+				<DashboardOverview
+					data={data}
+					loading={loading}
+					refreshing={refreshing}
+					onRefresh={refresh}
+					lastUpdated={lastUpdated}
+				/>
+				<RecentAlerts
+					alertsData={data?.alerts}
+					onAcknowledge={handleAcknowledge}
+					acknowledging={acknowledging}
+					unackCount={data?.deviceHealth?.unacknowledgedCount ?? 0}
+				/>
+				<OverallEnergyChart
+					data={data?.energy}
+					loading={loading}
+					error={sectionErrors?.energy}
+					onRetry={refresh}
+				/>
+				<CostSavings data={data?.costSavings} onConfigure={() => setCostSheetOpen(true)} />
+				<VoltageMonitoring data={data?.powerChart} />
+				<DeviceMonitoring
+					data={data?.deviceMonitoring}
+					loading={loading}
+					onViewMore={() => navigation.navigate("DeviceMonitoring")}
+				/>
+				<EnergyComparisonChart data={data?.energyComparison} loading={loading} />
 
-				<DashboardOverview />
-				<RecentAlerts />
-				<AnnualEnergyChart />
-				<EnergyComparisonChart />
-				<ApplianceStatus />
-				<CostSavings />
-				<DeviceMonitoring />
-				<AIInsights />
-			</ScrollView>
+				<DeviceHealth data={data} />
+			</AppScrollView>
+			{/* {costSheetOpen && (
+				<BottomPopup
+					theme={theme}
+					onClose={() => setCostSheetOpen(false)}
+					Component={() => (
+						<CostConfigSheet
+							onClose={() => setCostSheetOpen(false)}
+							onSaved={() => {
+								setCostSheetOpen(false);
+								refresh();
+							}}
+						/>
+					)}
+				/>
+			)} */}
+			{/* FAB — unchanged */}
 			{!userState?.shareScreen?.role && (
 				<TouchableOpacity
+					{...elementProps("DashBoard_AddNewDevice_Button")}
 					onPress={() => {
 						navigation.navigate("AddNewDevice");
 					}}
-					style={{ position: "absolute", bottom: 20, right: 20 }}
+					style={{ position: "absolute", bottom: 100, right: 20 }}
 				>
 					<AddIconRoundSVG />
 				</TouchableOpacity>
+			)}
+			{showRetry && (
+				<NetworkErrorScreen
+					loading={loader}
+					error={loader ? null : new Error("Network error")}
+					onRetry={handleRetry}
+					theme={theme}
+					style={StyleSheet.absoluteFillObject}
+				/>
 			)}
 		</SafeAreaView>
 	);
@@ -208,13 +363,17 @@ export default function DashboardScreen({ navigation }) {
 const styles = StyleSheet.create({
 	safe: {
 		flex: 1,
-		paddingHorizontal: wpFromPx(16),
+		paddingHorizontal: wpFromPx(MOBILE_SCREEN_PADDING),
 	},
 	scroll: {
 		flex: 1,
 	},
 	content: {
 		paddingTop: 8,
-		paddingBottom: 16,
+	},
+	fab: {
+		position: "absolute",
+		bottom: 100,
+		right: 20,
 	},
 });

@@ -1,7 +1,7 @@
 import { Text, View } from "react-native";
 import { FONT_FAMILY_REGULAR } from "../../config/theme";
 import { useResponsive } from "../../config/responsiveConvert";
-import { elementProps } from "../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { useSelector } from "react-redux";
 
 const NoDeviceComponent = () => {

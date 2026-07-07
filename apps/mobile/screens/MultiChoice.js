@@ -12,9 +12,8 @@ import {
 import BackIcon from "../Application_Configuration_Modules/screenComponents/BackIcon";
 import LinearGradient from "react-native-linear-gradient";
 import ToggleSwitch from "toggle-switch-react-native";
-import { width, PADDING, MARGIN } from "../config/theme";
-import { elementProps } from "../helper/elementid";
-
+import { width, PADDING, MARGIN, FONT_FAMILY_REGULAR } from "../config/theme";
+import { elementProps } from "@packages/shared";
 const MultiChoice = ({ route, navigation }) => {
 	let pageTitle = route.params.title;
 	let choices = route.params.value;
@@ -79,7 +78,7 @@ const MultiChoice = ({ route, navigation }) => {
 				<Text
 					{...elementProps("MultiChoice_DescriptionText")}
 					style={{
-						fontFamily: "ApercuPro-Regular",
+						fontFamily: FONT_FAMILY_REGULAR,
 						fontSize: 15,
 						color: "#fff",
 						textAlign: "center",
@@ -123,7 +122,7 @@ const styles = StyleSheet.create({
 	title: {
 		// textTransform: "capitalize",
 		color: "#ffffff",
-		fontFamily: "ApercuPro-Regular",
+		fontFamily: FONT_FAMILY_REGULAR,
 		fontSize: 15,
 	},
 });

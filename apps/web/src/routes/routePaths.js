@@ -18,6 +18,10 @@ export const ROUTE_PATHS = {
 	HOME: "/home",
 	DASHBOARD: "/dashboard",
 	COST_SAVINGS: "/costsavings",
+	DEVICE_MONITORING: "/device-monitoring",
+	RECENT_ALERTS: "/recent-alerts",
+	BMS_Dashboard: "/bms-dashboard",
+	IBMS_Dashboard: "/ibms-dashboard",
 
 	// Device Management
 	DEVICES: "/devices",

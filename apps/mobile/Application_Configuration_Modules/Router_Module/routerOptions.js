@@ -1,37 +1,32 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, Platform } from "react-native";
-import {
-	width,
-	MARGIN,
-	PADDING,
-	isDarkMode,
-	textColor,
-	descriptionColor,
-} from "../../config/theme";
-import { RouterPopUp } from "../../components/settings/routerPopUp";
-import Dialog from "react-native-dialog";
+import { width, MARGIN, PADDING, FONT_FAMILY_SEMIBOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import Globalstrings from "../Localisation/Localisation";
-import { SECONDARY } from "../../config/theme";
 
 import { paringLocation_enable } from "../Pairing_Communication_Module/helper/permission";
 import { router_connection_details } from "../Pairing_Communication_Module/Worker_module/Wifi_manager";
 import ConnectionHandler from "../Pairing_Communication_Module/Communication_Module/establish_Communication";
 import withPreventDoubleClick from "../commonScreen/withPreventDoubleClick";
-import { saveConsole } from "@packages/shared";
+import {
+	saveConsole,
+	setEntered_SSID,
+	setRouter_status,
+	elementProps,
+	DialogService,
+} from "@packages/shared";
 import { toastShow } from "../screenComponents/All_toast";
 import { BLE } from "../Pairing_Communication_Module/config/pairingConfig";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
-import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import { Image } from "react-native-svg";
 import Entypo from "react-native-vector-icons/Entypo";
+import { useTheme } from "@packages/shared";
 
-import { elementProps } from "../../helper/elementid";
-import { setEntered_SSID, setRouter_status } from "@packages/shared";
 import { PRODUCT_TYPE } from "../../constants";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
 export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 	const [removeRouter, setRemoverouter] = useState(false);
+	const { theme } = useTheme();
 	const [routerDetails, SetRouterDetails] = useState([
 		{
 			ssid: "",
@@ -51,7 +46,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 	}
 
 	const renderIcon = () => {
-		return <Entypo name="info-with-circle" size={20} color={SECONDARY} />;
+		return <Entypo name="info-with-circle" size={20} color={theme.colors.primaryBrand} />;
 	};
 
 	const renderImage = () => {
@@ -315,7 +310,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 						<View>
 							<Text
 								style={{
-									fontFamily: "ApercuPro-Medium",
+									fontFamily: FONT_FAMILY_SEMIBOLD,
 									fontSize: 15,
 									color: "white",
 									marginLeft: 15,
@@ -326,7 +321,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 							</Text>
 							<Text
 								style={{
-									fontFamily: "ApercuPro-Medium",
+									fontFamily: FONT_FAMILY_SEMIBOLD,
 									fontSize: 13,
 									color: "#9A9A9B",
 									marginLeft: 15,
@@ -368,7 +363,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 							>
 								<Text
 									style={{
-										fontFamily: "ApercuPro-Medium",
+										fontFamily: FONT_FAMILY_SEMIBOLD,
 										fontSize: 15,
 										color: "white",
 										marginLeft: 15,
@@ -379,7 +374,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 								</Text>
 								<Text
 									style={{
-										fontFamily: "ApercuPro-Medium",
+										fontFamily: FONT_FAMILY_SEMIBOLD,
 										fontSize: 13,
 										// color: "white",
 										color: "#9A9A9B",
@@ -436,7 +431,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 							>
 								<Text
 									style={{
-										fontFamily: "ApercuPro-Medium",
+										fontFamily: FONT_FAMILY_SEMIBOLD,
 										fontSize: 15,
 										color: "white",
 										marginLeft: 15,
@@ -448,7 +443,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 
 								<Text
 									style={{
-										fontFamily: "ApercuPro-Medium",
+										fontFamily: FONT_FAMILY_SEMIBOLD,
 										fontSize: 13,
 										color: "#9A9A9B",
 										marginLeft: 15,
@@ -486,7 +481,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 							<View>
 								<Text
 									style={{
-										fontFamily: "ApercuPro-Medium",
+										fontFamily: FONT_FAMILY_SEMIBOLD,
 										fontSize: 15,
 										color: "white",
 										marginLeft: 15,
@@ -498,7 +493,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 								{/* <Text style>{""}</Text> */}
 								<Text
 									style={{
-										fontFamily: "ApercuPro-Medium",
+										fontFamily: FONT_FAMILY_SEMIBOLD,
 										fontSize: 13,
 										color: "#9A9A9B",
 										marginLeft: 15,
@@ -529,7 +524,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
          //  color: "#000",
          color: textColor,
          fontSize: 20,
-         fontFamily: "ApercuPro-Medium",
+         fontFamily: FONT_FAMILY_SEMIBOLD,
          fontWeight: "bold",
          // fontWeight:'800'
         }}
@@ -542,7 +537,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
           fontSize: 16,
           // color: "rgba(0, 0, 0, 0.8)",
           color: descriptionColor,
-          fontFamily: "ApercuPro-Regular",
+          fontFamily: FONT_FAMILY_REGULAR,
          }}
         >
         
@@ -553,12 +548,12 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
         </Text>
        </Dialog.Description>
        <Dialog.Button
-        style={{ fontFamily: "ApercuPro-Medium" }}
+        style={{ fontFamily: FONT_FAMILY_SEMIBOLD }}
         label={Globalstrings.cancel}
         onPress={() => setRemoverouter(false)}
        />
        <Dialog.Button
-        style={{ fontFamily: "ApercuPro-Medium" }}
+        style={{ fontFamily: FONT_FAMILY_SEMIBOLD }}
         label={Globalstrings.Remove}
         onPress={() => remove_router()}
        />

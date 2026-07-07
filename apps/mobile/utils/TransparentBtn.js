@@ -2,6 +2,7 @@ import React, { forwardRef, useEffect, useImperativeHandle, useRef } from "react
 import { TouchableOpacity, Text, StyleSheet, Animated, View, Vibration } from "react-native";
 import { hpFromPx, rfFromPx } from "../config/responsiveConvert";
 import { useTheme } from "@react-navigation/native";
+import { elementProps } from "@packages/shared";
 
 const PRIMARY_COLOR = "#C4A882";
 
@@ -94,6 +95,7 @@ const TransparentButton = forwardRef(
 
 		return (
 			<Animated.View
+				{...elementProps("TransparentBtn_Button")}
 				style={{
 					width: buttonWidth ? widthAnim : "100%",
 					marginLeft: leftIndent ? indentAnim : 0,
@@ -106,6 +108,7 @@ const TransparentButton = forwardRef(
 					}}
 				>
 					<TouchableOpacity
+						{...elementProps("TransparentBtn_Press_Button")}
 						onPress={onPress}
 						onPressIn={handlePressIn}
 						onPressOut={handlePressOut}
@@ -133,7 +136,7 @@ const styles = StyleSheet.create({
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "center",
-		height: 56,
+		height: 45,
 		borderRadius: 28,
 		borderWidth: 1.5,
 		fontSize: rfFromPx(16),

@@ -5,14 +5,17 @@ import { FONT_FAMILY_REGULAR, height } from "../config/theme";
 import { useSelector } from "react-redux";
 import { rfFromPx, useResponsive } from "../config/responsiveConvert";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { getSharedHierarchy, setLocation_Id } from "@packages/shared";
+import {
+	getSharedHierarchy,
+	setLocation_Id,
+	elementProps,
+	apiService,
+	buildSharedGroups,
+	saveConsole,
+} from "@packages/shared";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
-import { elementProps } from "../helper/elementid";
 import Icon from "react-native-vector-icons/Feather";
 import ButtonComponent from "./btn_Component";
-import { apiService, buildSharedGroups } from "@packages/shared";
-
 const AreaListSection = ({ heirarchyName, isSharedScreen }) => {
 	const THEME = useSelector((state) => state.ui_state.app_theme);
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);

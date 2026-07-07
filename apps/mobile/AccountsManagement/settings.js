@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View, TouchableOpacity, Image, Appearance } from "react-native";
 
 import { useDispatch, useSelector } from "react-redux";
@@ -12,31 +12,43 @@ import HelpIconSvg from "./MenuItemsSvg/HelpIconSvg";
 import LogoutIconSvg from "./MenuItemsSvg/LogoutIconSvg";
 import Alert from "./Components/Alert";
 import { SUB_URL } from "../constants";
-import { APP_CONFIG, storage, uploadFilesApi } from "@packages/shared";
-import { AuthContext } from "../Store/context";
-import { getFirstLetter } from "./Config/Config";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import HierarchyIcon from "./ProfileSvg/HierarchyIconSvg";
-import ShareIconSVG from "../assets/Svg/share_svg";
-import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
-import BackIcon_Component from "../UserControl_Management/components/back_icon";
-import { elementProps } from "../helper/elementid";
-import DeviceInfo from "react-native-device-info";
-import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
-import Router_SVG from "./Router_Svg";
 import {
+	APP_CONFIG,
+	storage,
+	uploadFilesApi,
+	setAppTheme,
+	elementProps,
 	clearShareScreen,
 	removeUserToken,
 	setProfileInfo,
 	clearProfileInfo,
 	setIsOnboarding,
 	apiService,
+	uploadDeviceLogApi,
+	NetworkErrorScreen,
+	saveConsole,
+	useUserSetting,
 } from "@packages/shared";
+import { getFirstLetter } from "./Config/Config";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import HierarchyIcon from "./ProfileSvg/HierarchyIconSvg";
+import TimezoneIconSvg from "./MenuItemsSvg/TimezoneIconSvg";
+import ShareIconSVG from "../assets/Svg/share_svg";
+import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
+import BackIcon_Component from "../UserControl_Management/components/back_icon";
+
+import DeviceInfo from "react-native-device-info";
+import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
+import Router_SVG from "./Router_Svg";
 import { removeAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
-import { setAppTheme } from "@packages/shared";
+
 import { useFocusEffect } from "@react-navigation/native";
-import { useTheme } from "@innomate/theme";
+import { MARGIN, useTheme } from "@innomate/theme";
 import { ScrollView } from "react-native-gesture-handler";
+import { USERID } from "@repo/auth";
+import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_constants";
+import HeaderComponent from "../components/header_component";
+import { MARGIN_TOP, MOBILE_SCREEN_PADDING } from "../utils/Utils";
 
 const capitalizeFirstLetter = (str) => {
 	if (!str) return "";
@@ -47,14 +59,13 @@ const Setting_Screen = ({ navigation }) => {
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
-	const { signOut, userDetailUpdate } = React.useContext(AuthContext);
-	// const { loginState, signOut, userDetailUpdate, languageUpdate } =
-	//  React.useContext(AuthContext);
+	const { handleLogoutConfirm } = useUserSetting();
 	const reducerDispatch = useDispatch();
 	const [showAlert, setShowAlert] = useState(false);
 	const [loader, setLoader] = useState(false);
 	const [themePreference, setThemePreference] = useState("auto");
 	const { theme, mode, setMode } = useTheme();
+	const [error, setError] = useState(null);
 
 	const normalizeThemePreference = (value) => {
 		if (value == "light" || value == "dark" || value == "auto") return value;
@@ -65,6 +76,12 @@ const Setting_Screen = ({ navigation }) => {
 		value == "light" ? "1" : value == "dark" ? "2" : "3";
 
 	const baseMenuItems_Prod = [
+		{
+			key: "hierarchy",
+			label: "Hierarchy",
+			icon: <HierarchyIcon />,
+			showArrow: true,
+		},
 		{
 			key: "QRScanner",
 			label: "Scan to Pair",
@@ -84,7 +101,12 @@ const Setting_Screen = ({ navigation }) => {
 			icon: <Router_SVG />,
 			showArrow: true,
 		},
-
+		// {
+		// 	key: "globalTimezone",
+		// 	label: "Time Zone",
+		// 	icon: <TimezoneIconSvg />,
+		// 	showArrow: true,
+		// },
 		{
 			key: "logout",
 			label: "Logout",
@@ -119,7 +141,12 @@ const Setting_Screen = ({ navigation }) => {
 			icon: <Router_SVG />,
 			showArrow: true,
 		},
-
+		// {
+		// 	key: "globalTimezone",
+		// 	label: "Time Zone",
+		// 	icon: <TimezoneIconSvg />,
+		// 	showArrow: true,
+		// },
 		{
 			key: "logout",
 			label: "Logout",
@@ -132,56 +159,31 @@ const Setting_Screen = ({ navigation }) => {
 			icon: <ShareIconSVG />,
 			showArrow: false,
 		},
+		{
+			key: "sharedevicelog",
+			label: "Share Device Log",
+			icon: <ShareIconSVG />,
+			showArrow: false,
+		},
 	];
 
 	const appVersion = DeviceInfo.getVersion();
 
 	const [menuItems, setMenuItems] = useState(CONSOLE ? baseMenuItems_Dev : baseMenuItems_Prod);
 
-	useFocusEffect(
-		useCallback(() => {
-			getHierarchyFunc();
-		}, []),
-	);
-
-	const getHierarchyFunc = async () => {
-		setLoader(true);
-		var payload = {
-			url: SUB_URL.GET_HIERARCHY,
-			method: "get",
-		};
-		const response = await apiService(payload);
-
-		if (response?.status >= 200 && response?.status <= 299) {
-			if (response?.data?.hierarchy_level?.length === 0) {
-				setMenuItems((prev) => {
-					const alreadyAdded = prev.some((item) => item.key === "hierarchy");
-					if (alreadyAdded) return prev;
-
-					return [
-						{
-							key: "hierarchy",
-							label: "Hierarchy",
-							icon: <HierarchyIcon />,
-							showArrow: true,
-						},
-						...prev,
-					];
-				});
-			} else {
-				setMenuItems(CONSOLE ? baseMenuItems_Dev : baseMenuItems_Prod);
-			}
-		}
-		setLoader(false);
-	};
-
 	const navigateFun = (key) => {
 		if (key === "logout") {
 			setShowAlert(true);
-		} else if (key === "hierarchy") {
+		}
+		//  else if (key === "globalTimezone") {
+		// 	navigation.navigate("GlobalTimezone");
+		// }
+		else if (key === "hierarchy") {
 			navigation.navigate("hierarchy");
 		} else if (key === "sharelog") {
 			uploadFilesApi();
+		} else if (key === "sharedevicelog") {
+			uploadDeviceLogApi();
 		} else if (key === "QRScanner") {
 			navigation.reset({
 				index: 1,
@@ -228,59 +230,65 @@ const Setting_Screen = ({ navigation }) => {
 	};
 
 	const handleDisconnect = async () => {
-		// Add your disconnect logic here
+		try {
+			const SessionId = await storage.getItem("session_id");
 
-		const SessionId = await storage.getItem("session_id");
+			var payload = {
+				url: SUB_URL.LOGOUT_SESSION(SessionId),
+				method: "get",
+			};
+			const response = await apiService(payload);
 
-		var payload = {
-			url: SUB_URL.LOGOUT_SESSION(SessionId),
-			method: "get",
-		};
-		const response = await apiService(payload);
-
-		if (response?.status >= 200 && response?.status <= 299) {
-			//    reducerDispatch(profileInfoAction(response.data.user));
+			if (response?.status >= 200 && response?.status <= 299) {
+				//    reducerDispatch(profileInfoAction(response.data.user));
+				handleLogoutConfirm();
+				// reducerDispatch(clearProfileInfo());
+				// reducerDispatch(removeUserToken());
+				// removeAsyncStorage(["SCREEN_SHARED"]);
+				// reducerDispatch(clearShareScreen());
+				// await storage.multiRemove(["userToken", "session_id", USERID, "socket_id"]);
+			}
+		} catch (error) {
+			saveConsole("Error handleDisconnect", error);
+		} finally {
 			setShowAlert(false);
-			signOut();
-			reducerDispatch(clearProfileInfo());
-			reducerDispatch(removeUserToken());
-			removeAsyncStorage(["SCREEN_SHARED"]);
-			reducerDispatch(clearShareScreen());
-			await storage.multiRemove(["userToken", "session_id", "user_id", "socket_id", "app"]);
-			// navigation.reset({
-			// 	index: 0,
-			// 	routes: [{ name: "SignIn" }],
-			// });
 		}
 	};
-
 	const getProfileApi = async () => {
 		const storedTheme = normalizeThemePreference(await storage.getItem("appTheme"));
 		const profileThemeValue = preferenceToProfileCode(storedTheme);
 		setThemePreference(storedTheme);
+		try {
+			var payload = {
+				url: SUB_URL.PROFILE,
+				method: "get",
+			};
 
-		var payload = {
-			url: SUB_URL.PROFILE,
-			method: "get",
-		};
+			const response = await apiService(payload);
 
-		const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				var tempProfileData = response.data.data;
 
-		if (response?.status >= 200 && response?.status <= 299) {
-			var tempProfileData = response.data.user;
-
-			reducerDispatch(setProfileInfo(tempProfileData));
-		} else {
-			reducerDispatch(setProfileInfo({ app_theme: profileThemeValue }));
+				reducerDispatch(setProfileInfo(tempProfileData));
+			} else {
+				reducerDispatch(setProfileInfo({ app_theme: profileThemeValue }));
+			}
+		} catch (error) {
+			setError(error);
 		}
 	};
-
-	//  useFocusEffect(() => {
-
-	//  }, []);
+	const fetchSettingsData = async () => {
+		setError(null);
+		setLoader(true);
+		try {
+			await getProfileApi();
+		} finally {
+			setLoader(false);
+		}
+	};
 	useFocusEffect(
 		useCallback(() => {
-			getProfileApi();
+			fetchSettingsData();
 		}, []),
 	);
 	// const updateTheme = (res) => {
@@ -341,21 +349,23 @@ const Setting_Screen = ({ navigation }) => {
 	const styles = StyleSheet.create({
 		container: {
 			flex: 1,
-			width: "90%",
+			width: "100%",
 			alignSelf: "center",
+			paddingHorizontal: MOBILE_SCREEN_PADDING,
 		},
 		menuSection: {
-			marginTop: hpFromPx(30),
+			marginTop: hpFromPx(15),
 			flex: 1,
 			borderRadius: 10,
 		},
 		menuScrollContent: {
 			paddingBottom: hpFromPx(2),
+			marginTop: MARGIN,
 		},
 		versionText: {
 			textAlign: "center",
-			paddingTop: hpFromPx(5),
-			paddingBottom: hpFromPx(8),
+			paddingTop: hpFromPx(10),
+			// paddingBottom: hpFromPx(8),
 		},
 
 		headerText: {
@@ -398,19 +408,32 @@ const Setting_Screen = ({ navigation }) => {
 			style={{
 				flex: 1,
 				backgroundColor: theme.colors.background,
+				paddingBottom: TAB_BAR_HEIGHT,
 			}}
 		>
-			<BackIcon_Component
+			{/* <BackIcon_Component
 				title={"Settings"}
 				navigation={navigation}
 				theme={theme}
 				{...elementProps("SettingScreen_BackIcon")}
+			/> */}
+			<HeaderComponent
+				navigation={navigation}
+				title={"Settings"}
+				theme={theme}
+				{...elementProps("Settings_Header")}
 			/>
 
 			{loader ? (
 				<SkeletonLoader type={"settings"} itemCount={menuItems?.length} />
 			) : (
-				<>
+				<NetworkErrorScreen
+					loading={false}
+					error={error}
+					onRetry={fetchSettingsData}
+					theme={theme}
+					{...elementProps("SettingScreen_NetworkError")}
+				>
 					<ScrollView
 						showsVerticalScrollIndicator={false}
 						contentContainerStyle={styles.menuScrollContent}
@@ -427,6 +450,7 @@ const Setting_Screen = ({ navigation }) => {
 								{...elementProps("SettingScreen_ProfileContainer")}
 							>
 								<TouchableOpacity
+									{...elementProps("Settings_profileScreen_Button")}
 									onPress={() => {
 										navigation.navigate("profileScreen");
 									}}
@@ -558,7 +582,7 @@ const Setting_Screen = ({ navigation }) => {
 					<Text style={[styles.versionText, { color: app_theme.text }]}>
 						App Version : {appVersion}
 					</Text>
-				</>
+				</NetworkErrorScreen>
 			)}
 		</View>
 	);

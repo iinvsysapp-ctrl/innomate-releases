@@ -7,15 +7,15 @@ import {
 	frimware_Update_Info,
 	binary_Download_Data_Msg,
 	binary_download_data_msg_query,
-} from "@packages/shared";
-import {
 	getAllDeviceList,
 	getSerialNoMacAdd,
 	getConnection_SecurityStatus,
 	getLoginState,
 	getUserDetails,
+	saveConsole,
+	store,
+	DialogService,
 } from "@packages/shared";
-import { saveConsole } from "@packages/shared";
 import { Alert } from "react-native";
 import EventEmitter from "react-native-eventemitter";
 // import { BLE_MTU_DEVIATION } from "../config/bluetooth_Configuration";
@@ -47,9 +47,8 @@ import {
 } from "../commonConfiguration/commonConstants.js";
 import Globalstrings from "../Localisation/Localisation.js";
 import { BLEWriteMessages } from "../Pairing_Communication_Module/messageSender/bleMessageSender.js";
-import DialogService from "../Component_Layer/DialogBox/popUpClass.js";
-import { store } from "@packages/shared";
 import RetryMsg_Timer from "../Pairing_Communication_Module/Communication_Module/retry_Message.js";
+import { binVersionNewAllUpdate } from "../Utility_Layer/home_helper.js";
 var otaLog = "OTA binFileDownload";
 
 export let OTA_Inprogress = false;
@@ -212,7 +211,7 @@ export const frimwareUpdateFunc = async (
 				data,
 			})}`,
 		);
-		sendMessage(frame, deviceID)
+		sendMessage(frame, deviceID, undefined, undefined, undefined, 33)
 			.then((res) => {
 				saveConsole(
 					LOG_TYPE[0],
@@ -719,19 +718,8 @@ export const frim_Update_Info_Handler = async (data) => {
 					MODULE_NUMBER[3] + "44",
 					` frim_Update_Info_Handler msg_id 33 case 0: success`,
 				);
-				if (PRODUCT_TYPE == "5") {
-					DialogService.show({
-						model: 3,
-						title: "Firmware Update Started!",
-						note:
-							"If the device does not reconnect within 6 minutes, please check your router or device connection.",
-						desc:
-							"Firmware update has started. You may lose connection for a short time — usually between 2 to 6 minutes. Thanks for your patience!",
-						but2Text: Globalstrings.ok,
-						but2Func: async () => {},
-					});
-					return;
-				}
+				// PT5 (SmartPanel) uses BLE-segment OTA just like other product types —
+				// fall through so OTA_send_message is called and the progress bar runs.
 
 				if (app_id == data.app_id) {
 					await setAsyncStorage(
@@ -765,21 +753,13 @@ export const frim_Update_Info_Handler = async (data) => {
 						(app_id == data?.ota_app_id, data.ota_app_id)
 					}`,
 				);
-				if (PRODUCT_TYPE !== "5") {
-					if (PRODUCT_TYPE == "5" && app_id == data.app_id) {
-						toastShow(
-							`Firmware Update already in progress for ${
-								All_Devices[selectedDevice]?.name || "device"
-							}`,
-						);
-					} else {
-						if (app_id == data.ota_app_id) {
-							querryOTA_Status(data.serial_no);
-						} else {
-							toastShow("Update already in progress with another user");
-							update_Inprogress(All_Devices, currentUpdateIndex, data.serial_no);
-						}
-					}
+				// Handle for ALL product types including PT5.
+				// Previously PT5 was excluded, leaving it with no resume/restart path.
+				if (app_id == data.ota_app_id) {
+					querryOTA_Status(data.serial_no);
+				} else {
+					toastShow("Update already in progress with another user");
+					update_Inprogress(All_Devices, currentUpdateIndex, data.serial_no);
 				}
 
 				break;
@@ -837,7 +817,7 @@ const reqResponse_Func = (deviceID, segmentNumber) => {
 		query_Recovery = setTimeout(async () => {
 			noResp_from_device_alert(deviceID);
 			let { frame } = await binary_download_data_msg_query();
-			sendMessage(frame, deviceID)
+			sendMessage(frame, deviceID, undefined, undefined, undefined, 37)
 				.then((res) => {
 					isQueryInitiated = true;
 					saveConsole(
@@ -1017,7 +997,7 @@ export const Bin_Download_Msg_Handler = async (data) => {
 								deviceID,
 							)}`,
 						);
-						sendMessage(frame, deviceID)
+						sendMessage(frame, deviceID, undefined, undefined, undefined, 37)
 							.then((res) => {
 								isQueryInitiated = true;
 								saveConsole(
@@ -1175,7 +1155,13 @@ export const updated_firm_status_handler = async (data) => {
 								desc: "Firmware update completed successfully. Your device is now up to date!",
 								but2Text: Globalstrings.ok,
 								but2Func: async () => {
-									EventEmitter.emit("firmwareSuccess", true);
+									EventEmitter.emit(
+										"firmwareSuccess",
+										currentUpdateIndex,
+										"Updated",
+										data?.build_number,
+										data.serial_no,
+									);
 								},
 							});
 						}
@@ -1293,31 +1279,23 @@ export const updated_firm_status_handler = async (data) => {
 				}
 				break;
 			case 7:
-				if (All_Devices[currentUpdateIndex]?.app_id == data.app_id) {
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "90",
-						` updated_firm_status_handler msg_id 38 case 7: no update in progress ==>`,
-					);
-					//check if firmware file is available and update
-					OTA_Inprogress = false;
-					EventEmitter.emit("otaState", currentUpdateIndex, "NotUpdated");
-					setAsyncStorage(
-						["OTA_Resume_status"],
-						["false"],
-						"updated_firm_status_handler " + otaLog,
-					);
-				} else {
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[3] + "91",
-						` updated_firm_status_handler msg_id 38 case 7: no update in progress ==> ${
-							(All_Devices[currentUpdateIndex]?.app_id, data.app_id)
-						}`,
-					);
-				}
+				// Device reports "no update in progress" — always reset regardless of app_id.
+				// The device sends the OTA-session app_id (e.g. 253 from server params or 0
+				// after reset), not the device's regular app_id, so any strict equality check
+				// will fail and leave update_Status stuck as "Inprogress".
+				saveConsole(
+					LOG_TYPE[0],
+					CONSOLE_MODE[6],
+					MODULE_NUMBER[3] + "90",
+					` updated_firm_status_handler msg_id 38 case 7: no update in progress ==>`,
+				);
+				OTA_Inprogress = false;
+				EventEmitter.emit("otaState", currentUpdateIndex, "NotUpdated");
+				setAsyncStorage(
+					["OTA_Resume_status"],
+					["false"],
+					"updated_firm_status_handler " + otaLog,
+				);
 				break;
 			case 8:
 				saveConsole(
@@ -1465,13 +1443,23 @@ export const updateDeviceVersionOnConnectivity = async (factoryDefaultsData) => 
 	let selectedDevice = All_Devices?.findIndex(function (element) {
 		return element?.serial_no == factoryDefaultsData.serial_no;
 	});
+	// EventEmitter.emit(
+	// 	"binVersionUpdateAfterOTAUpdate",
+	// 	factoryDefaultsData.cur_firm_vrs,
+	// 	factoryDefaultsData.build_number,
+	// 	selectedDevice,
+	// 	All_Devices,
+	// 	userDetails,
+	// 	factoryDefaultsData.srv_typ,
+	// 	factoryDefaultsData.srv_vrs,
+	// 	factoryDefaultsData.cert_vrs,
+	// );
+
 	EventEmitter.emit(
-		"binVersionUpdateAfterOTAUpdate",
+		"binversionAllProductUpdate",
 		factoryDefaultsData.cur_firm_vrs,
 		factoryDefaultsData.build_number,
 		selectedDevice,
-		All_Devices,
-		userDetails,
 		factoryDefaultsData.srv_typ,
 		factoryDefaultsData.srv_vrs,
 		factoryDefaultsData.cert_vrs,
@@ -1650,7 +1638,7 @@ const querryOTA_Status = async (serial_no, isAutoRetry) => {
 			` after querry delay   ${new Date().getTime()}`,
 		);
 
-		sendMessage(frame, serial_no)
+		sendMessage(frame, serial_no, undefined, undefined, undefined, 37)
 			.then((res) => {
 				isQueryInitiated = true;
 				saveConsole(

@@ -114,7 +114,7 @@ const removeSpecificAccess = async (location_id, userId, device_ids, is_recursiv
 			shared_to: userId,
 			location_ids: [location_id],
 			device_ids: device_ids || [],
-			is_recursive: is_recursive || false,
+			is_recursive: true,
 		},
 	};
 	const response = await apiService(payload);

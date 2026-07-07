@@ -3,7 +3,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import { internetState } from "../Application_Configuration_Modules/Pairing_Communication_Module/helper/NetworkListner";
 import { api_buffer_storage } from "../Application_Configuration_Modules/commonFunctions/offlineBuffer";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import { deleteDevice } from "../Application_Configuration_Modules/api/auth/http_api";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import {
@@ -21,7 +20,7 @@ import {
 	CONSOLE_MODE,
 	LOG_TYPE,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { storage } from "@packages/shared";
+import { saveConsole, storage } from "@packages/shared";
 var appStateHandlerLog = "appStateHandler.js";
 
 export const login_Data_Handler = async (userDetailsResp, user_id) => {
@@ -193,58 +192,58 @@ export const remove_StateUpdate = async (prevData, serial_no) => {
 	return updatedData;
 };
 
-export const remove_Device_Handler = async (data, loginState) => {
-	saveConsole("file: App.js:358 , removeDevice: , data:", data);
-	try {
-		var associative_devices = await getAsyncStorage("associativeDevices");
-		await ConnectionHandler.demolishConnection();
-		saveConsole("associative_devices", associative_devices);
-		var index = associative_devices?.findIndex(
-			(asso_device) => asso_device.serial_no == data.serial_no,
-		);
-		saveConsole("index", index);
-		associative_devices.splice(index, 1);
-		await ConnectionHandler.establishCommunication(associative_devices);
-		const associative_devices_update = ["associativeDevices", associative_devices];
-		try {
-			await storage.setItem("userToken", data.user_id);
-			await setAsyncStorage(
-				[associative_devices_update[0]],
-				[associative_devices_update[1]],
-				"setDevice app.js",
-			);
-			await removeAsyncStorage("OTA_Resume_status");
-		} catch (e) {}
-		if (loginState.userToken != "") {
-			saveConsole("infoLog", "entering API1", data);
-			deleteDevice(data)
-				.then(async (response) => {
-					saveConsole("deleteDevice check 1", response);
-					if (response) {
-						if (response.status == "success") {
-						} else {
-							saveConsole(response.status);
-							api_buffer_storage({ data: data, id: 5 });
-						}
-					} else {
-						saveConsole("deleteDevice check 2", response);
-						api_buffer_storage({ data: data, id: 5 });
-					}
-				})
-				.catch((error) => {
-					saveConsole("deleteDevice check 3", error);
-					api_buffer_storage({ data: data, id: 5 });
-					if (!internetState) {
-						toastShow(Globalstrings.CheckYourInternetConnection);
-					} else {
-						toastShow(Globalstrings.somethingWentWrong);
-					}
-				});
-		}
-	} catch (e) {
-		saveConsole("error in removeDeviceHandler", e);
-	}
-};
+// export const remove_Device_Handler = async (data, loginState) => {
+// 	saveConsole("file: App.js:358 , removeDevice: , data:", data);
+// 	try {
+// 		var associative_devices = await getAsyncStorage("associativeDevices");
+// 		await ConnectionHandler.demolishConnection();
+// 		saveConsole("associative_devices", associative_devices);
+// 		var index = associative_devices?.findIndex(
+// 			(asso_device) => asso_device.serial_no == data.serial_no,
+// 		);
+// 		saveConsole("index", index);
+// 		associative_devices.splice(index, 1);
+// 		await ConnectionHandler.establishCommunication(associative_devices);
+// 		const associative_devices_update = ["associativeDevices", associative_devices];
+// 		try {
+// 			await storage.setItem("userToken", data.user_id);
+// 			await setAsyncStorage(
+// 				[associative_devices_update[0]],
+// 				[associative_devices_update[1]],
+// 				"setDevice app.js",
+// 			);
+// 			await removeAsyncStorage("OTA_Resume_status");
+// 		} catch (e) {}
+// 		if (loginState.userToken != "") {
+// 			saveConsole("infoLog", "entering API1", data);
+// 			deleteDevice(data)
+// 				.then(async (response) => {
+// 					saveConsole("deleteDevice check 1", response);
+// 					if (response) {
+// 						if (response.status == "success") {
+// 						} else {
+// 							saveConsole(response.status);
+// 							api_buffer_storage({ data: data, id: 5 });
+// 						}
+// 					} else {
+// 						saveConsole("deleteDevice check 2", response);
+// 						api_buffer_storage({ data: data, id: 5 });
+// 					}
+// 				})
+// 				.catch((error) => {
+// 					saveConsole("deleteDevice check 3", error);
+// 					api_buffer_storage({ data: data, id: 5 });
+// 					if (!internetState) {
+// 						toastShow(Globalstrings.CheckYourInternetConnection);
+// 					} else {
+// 						toastShow(Globalstrings.somethingWentWrong);
+// 					}
+// 				});
+// 		}
+// 	} catch (e) {
+// 		saveConsole("error in removeDeviceHandler", e);
+// 	}
+// };
 
 export const removeUnusedAssoPram = (associative_devices) => {
 	let asso_devices = [];

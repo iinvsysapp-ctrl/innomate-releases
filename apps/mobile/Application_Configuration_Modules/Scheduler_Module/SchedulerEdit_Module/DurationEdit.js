@@ -1,8 +1,8 @@
 import { View, Text } from "react-native";
 import React from "react";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import Globalstrings from "../../Localisation/Localisation";
-import { COLORED_TEXT, height, PRIMARY, width } from "../../../config/theme";
+import { COLORED_TEXT, height, PRIMARY, width, FONT_FAMILY_SEMIBOLD } from "../../../config/theme";
 import ScheduleInfo from "../../../assets/Svg/ScheduleInfo";
 
 const DurationEdit = (props) => {
@@ -39,7 +39,7 @@ const DurationEdit = (props) => {
 						style={{
 							textAlign: "left",
 
-							fontFamily: "ApercuPro-Medium",
+							fontFamily: FONT_FAMILY_SEMIBOLD,
 							color: "#fff",
 							fontSize: 18,
 							fontWeight: "600",
@@ -63,7 +63,7 @@ const DurationEdit = (props) => {
 						{...elementProps("Edit_Schedule_Duration_Hours_Minutes")}
 						style={{
 							textAlign: "center",
-							fontFamily: "ApercuPro-Medium",
+							fontFamily: FONT_FAMILY_SEMIBOLD,
 							color: COLORED_TEXT,
 							fontWeight: "600",
 							fontSize: 18,
@@ -117,7 +117,7 @@ const DurationEdit = (props) => {
 							{...elementProps("Edit_Schedule_Hours")}
 							style={{
 								textAlign: "left",
-								fontFamily: "ApercuPro-Medium",
+								fontFamily: FONT_FAMILY_SEMIBOLD,
 								color: "white",
 								// fontWeight: "400",
 								fontSize: 12,
@@ -163,7 +163,7 @@ const DurationEdit = (props) => {
        {...elementProps("Edit_Schedule_Minutes")}
        style={{
         textAlign: "left",
-        fontFamily: "ApercuPro-Medium",
+        fontFamily: FONT_FAMILY_SEMIBOLD,
         color: COLORED_TEXT,
         fontWeight: "400",
         fontSize: 16,

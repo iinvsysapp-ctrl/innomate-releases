@@ -1,6 +1,6 @@
 import { API_SUB_URL } from "./statistics_config";
 import { apiService } from "../../commonService/apiService/api_service";
-import { APP_CONFIG, setDeviceTimeZone } from "../../commonService";
+import { APP_CONFIG, saveConsole, setDeviceTimeZone } from "../../commonService";
 
 const getIsWaterAPI = async (shareScreenInfo) => {
 	let sub_url = shareScreenInfo?.isSharedScreen
@@ -18,14 +18,19 @@ const getIsWaterAPI = async (shareScreenInfo) => {
 };
 
 const getCummulationAPI = async (payloadData) => {
-	const payload = {
-		url: API_SUB_URL.ANALYTICS_GET_CUMMULATION,
-		data: payloadData,
-		baseUrl: APP_CONFIG.BASEURL1,
-	};
-	const response = await apiService(payload);
-	if (response?.status >= 200 && response?.status <= 299) {
-		return response?.data?.data;
+	try {
+		const payload = {
+			url: API_SUB_URL.ANALYTICS_GET_CUMMULATION,
+			data: payloadData,
+			baseUrl: APP_CONFIG.BASEURL1,
+		};
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			return response?.data?.data;
+		}
+	} catch (error) {
+		saveConsole("Error in getCummulationAPI", error);
+		throw new Error("Unable to fetch cummulation data", error);
 	}
 };
 
@@ -54,13 +59,17 @@ const getSwitchDurationAPI = async (payloadData) => {
 };
 
 const getDeviceZone = async (payloadData) => {
-	if (!payloadData?.user_id) return;
+	if (!payloadData?.user_id) {
+		saveConsole("getDeviceZone", "user_id is missing in payloadData", payloadData);
+		return;
+	}
 	const payload = {
 		method: "post",
 		url: API_SUB_URL.GET_DEV_TIMEZONE,
 		data: payloadData,
 	};
 	const response = await apiService(payload);
+	if (!response) throw new Error("Network error");
 	if (response?.status >= 200 && response?.status <= 299) {
 		setDeviceTimeZone(response?.data?.data);
 		return response?.data?.data;

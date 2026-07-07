@@ -15,7 +15,7 @@ import { useDispatch, useSelector } from "react-redux";
 import AuthLayout from "../../layouts/AuthLayout";
 import { useTheme } from "@innomate/theme";
 import { useGoBack } from "../../utils/navigation";
-import { apiService, setProfileInfo } from "@packages/shared";
+import { apiService, elementProps, setProfileInfo } from "@packages/shared";
 import ConfirmationModal from "../../components/common/ConformationModel";
 
 const VerificationScreen = () => {
@@ -37,18 +37,33 @@ const VerificationScreen = () => {
 	const goBack = useGoBack();
 
 	const { user_id } = location.state || {};
+	const normalizeEmail = (value = "") => value.trim().toLowerCase();
+	const normalizePhone = (value = "") => String(value ?? "").replace(/\D/g, "");
+	const getLocalPhoneNumber = (value = "") => {
+		const digitsOnly = normalizePhone(value);
+		const countryDialCode = normalizePhone(selectedCountry.dialCode);
+		return digitsOnly.startsWith(countryDialCode)
+			? digitsOnly.slice(countryDialCode.length)
+			: digitsOnly;
+	};
 
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 
 	const isPhoneValid = () => {
-		if (!phoneNumber || phoneNumber.trim() === "") return false;
-		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
+		const localPhoneNumber = getLocalPhoneNumber(phoneNumber);
+		if (!localPhoneNumber) return false;
+		const result = validatePhoneNumberByCountry(
+			localPhoneNumber,
+			selectedCountry.code,
+			COUNTRIES,
+		);
 		return result.isValid;
 	};
 
 	const isEmailValid = () => {
-		if (!email || email.trim() === "") return false;
-		const result = validateEmail(email);
+		const normalizedEmail = normalizeEmail(email);
+		if (!normalizedEmail) return false;
+		const result = validateEmail(normalizedEmail);
 		return result.isValid;
 	};
 
@@ -81,7 +96,7 @@ const VerificationScreen = () => {
 
 	useEffect(() => {
 		if (profileInfo?.mobile_no) {
-			setPhoneNumber(profileInfo.mobile_no);
+			setPhoneNumber(getLocalPhoneNumber(profileInfo.mobile_no));
 		}
 		if (profileInfo?.email) {
 			setEmail(profileInfo.email);
@@ -108,26 +123,35 @@ const VerificationScreen = () => {
 	};
 
 	const handleSendPhoneOTP = async () => {
+		const localPhoneNumber = getLocalPhoneNumber(phoneNumber);
+		const profileLocalPhoneNumber = getLocalPhoneNumber(profileInfo?.mobile_no || "");
+		const shouldUpdateMobile =
+			!profileInfo?.mobile_no || profileLocalPhoneNumber !== localPhoneNumber;
 		setPhoneError("");
-		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
+		const result = validatePhoneNumberByCountry(
+			localPhoneNumber,
+			selectedCountry.code,
+			COUNTRIES,
+		);
 		if (!result.isValid) {
 			setPhoneError(result.error);
 			return;
 		}
 		setIsSendingPhoneOTP(true);
 		try {
-			await updateProfileInfo("mobile_no", selectedCountry.dialCode + phoneNumber);
+			if (shouldUpdateMobile)
+				await updateProfileInfo("mobile_no", selectedCountry.dialCode + localPhoneNumber);
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SENDOTP_ENTITY("mobile_no"),
 				data: {
-					entity_value: selectedCountry.dialCode + phoneNumber,
+					entity_value: selectedCountry.dialCode + localPhoneNumber,
 				},
 			});
 			const response = await apiService(payload);
 			if (response?.status === 200) {
 				navigate(ROUTE_PATHS.OTP_VERIFICATION, {
 					state: {
-						phoneNumber: selectedCountry.dialCode + phoneNumber,
+						phoneNumber: selectedCountry.dialCode + localPhoneNumber,
 						user_id: user_id,
 					},
 				});
@@ -141,25 +165,26 @@ const VerificationScreen = () => {
 
 	const handleSendEmailOTP = async () => {
 		setEmailError("");
-		const result = validateEmail(email);
+		const normalizedEmail = normalizeEmail(email);
+		const result = validateEmail(normalizedEmail);
 		if (!result.isValid) {
 			setEmailError(result.error);
 			return;
 		}
 		setIsSendingEmailOTP(true);
 		try {
-			await updateProfileInfo("email", email);
+			if (!profileInfo?.email) await updateProfileInfo("email", normalizedEmail);
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SENDOTP_ENTITY("email"),
 				data: {
-					entity_value: email,
+					entity_value: normalizedEmail,
 				},
 			});
 			const response = await apiService(payload);
 			if (response?.status === 200) {
 				navigate(ROUTE_PATHS.OTP_VERIFICATION, {
 					state: {
-						email: email,
+						email: (email || "").trim(),
 						user_id: user_id,
 					},
 				});
@@ -207,10 +232,11 @@ const VerificationScreen = () => {
 
 	return (
 		<AuthLayout>
-			<div className=" w-full max-w-lg">
+			<div {...elementProps("VerificationScreen_Container")} className=" w-full max-w-lg">
 				<div className="my-5 ">
 					<div className="flex items-center gap-2 ">
 						<button
+							{...elementProps("VerificationScreen_Back_Button")}
 							onClick={goBack}
 							className="flex items-center gap-1 mb-6 transition-opacity hover:opacity-70 pr-3"
 							style={{ color: theme.colors.textPrimary }}
@@ -245,6 +271,7 @@ const VerificationScreen = () => {
 							</div>
 							<div className="flex items-center p-1 rounded-lg mb-3 gap-2 ">
 								<button
+									{...elementProps("VerificationScreen_Button_Button")}
 									type="button"
 									className="py-2.5 px-4 text-[4vw]  shadow  sm:text-base"
 									style={{
@@ -257,14 +284,15 @@ const VerificationScreen = () => {
 									{"+" + selectedCountry.dialCode}
 								</button>
 								<input
+									{...elementProps("VerificationScreen_PhoneInput")}
 									type="tel"
 									className={`block w-full  py-2.5 px-4 shadow  rounded-lg placeholder-gray-400 transition-colors text-sm sm:text-base ${
 										isPhoneVerified ? "opacity-60" : ""
 									}`}
 									placeholder="Phone number"
-									value={phoneNumber.slice(-10)}
+									value={getLocalPhoneNumber(phoneNumber)}
 									onChange={(e) => {
-										setPhoneNumber(e.target.value);
+										setPhoneNumber(normalizePhone(e.target.value).slice(0, 10));
 										setPhoneError("");
 									}}
 									maxLength={10}
@@ -283,6 +311,7 @@ const VerificationScreen = () => {
 								<p className="text-red-500 text-[3.2vw] sm:text-xs mb-2">{phoneError}</p>
 							)}
 							<button
+								{...elementProps("VerificationScreen_SendPhoneOTPButton")}
 								type="button"
 								className={`w-full shadow text-center rounded-lg py-3  cursor-pointer px-4 text-[4vw] sm:text-base mb-3 ${
 									(!isPhoneValid() && !isPhoneVerified) || isSendingPhoneOTP ? "opacity-50" : ""
@@ -361,6 +390,7 @@ const VerificationScreen = () => {
 								</label>
 							</div>
 							<input
+								{...elementProps("VerificationScreen_EmailInput")}
 								type="email"
 								className={`w-full shadow rounded-lg px-4 py-3 text-[4vw] sm:text-base mb-3 outline-none ${
 									isEmailVerified ? "opacity-60" : ""
@@ -387,6 +417,7 @@ const VerificationScreen = () => {
 								<p className="text-red-500 text-[3.2vw] sm:text-xs mb-2">{emailError}</p>
 							)}
 							<button
+								{...elementProps("VerificationScreen_SendEmailOTPButton")}
 								type="button"
 								className={`w-full text-center shadow rounded-lg py-3 cursor-pointer px-4 text-[4vw] sm:text-base mb-3 ${
 									(!isEmailValid() && !isEmailVerified) || isSendingEmailOTP ? "opacity-50" : ""
@@ -449,6 +480,7 @@ const VerificationScreen = () => {
 
 					{/* Continue Button */}
 					<button
+						{...elementProps("VerificationScreen_ContinueButton")}
 						type="button"
 						className="w-full rounded-lg py-4 text-center mt-10 transition-colors cursor-pointer"
 						onClick={handleContinue}
@@ -470,6 +502,7 @@ const VerificationScreen = () => {
 					{/* Skip Link */}
 					{!(isEmailVerified || isPhoneVerified) && (
 						<button
+							{...elementProps("VerificationScreen_SkipButton")}
 							type="button"
 							className="w-full text-center mt-4 py-2"
 							onClick={() => {

@@ -1,10 +1,16 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-import { updateDeviceSettings, useTheme } from "@packages/shared";
-import { let_quiet_mode } from "@packages/shared";
+import {
+	updateDeviceSettings,
+	useTheme,
+	elementProps,
+	let_quiet_mode,
+} from "@packages/shared";
+
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { toastShow } from "@packages/shared/src/commonService/toast";
+import { FONT } from "../../../config/fontConfig";
 
 const LedQuietModePanel = ({
 	serial_no,
@@ -20,6 +26,14 @@ const LedQuietModePanel = ({
 
 	const [ledQuietMode, setLedQuietMode] = useState(false);
 	const [saving, setSaving] = useState(false);
+	const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+	useEffect(() => {
+		const handleResize = () => setIsMobile(window.innerWidth < 768);
+
+		window.addEventListener("resize", handleResize);
+		return () => window.removeEventListener("resize", handleResize);
+	}, []);
 
 	useEffect(() => {
 		console.log("useEffect settingsDetails:", settingsDetails);
@@ -45,6 +59,11 @@ const LedQuietModePanel = ({
 
 	const handleSave = async () => {
 		console.log("handleSave triggered");
+
+		// if (!navigator.onLine) {
+		// 	toastShow("Please check your internet connection and try again.", "error");
+		// 	return;
+		// }
 
 		if (!connectivity) {
 			console.log("No connectivity");
@@ -106,7 +125,13 @@ const LedQuietModePanel = ({
 			toastShow(ledQuietMode ? "LED Quiet Mode Enabled" : "LED Quiet Mode Disabled", "success");
 		} catch (err) {
 			console.error("LED Quiet Mode save failed:", err);
-			toastShow("Failed to save. Please try again.", "error");
+
+			// toastShow("Failed to save. Please try again.", "error");
+			if (!navigator.onLine || err?.message === "Network Error" || err?.name === "NetworkError") {
+				toastShow("Please check your internet connection and try again.", "error");
+			} else {
+				toastShow("Failed to save. Please try again.", "error");
+			}
 
 			if (settingsDetails) {
 				console.log("Rollback settings:", settingsDetails);
@@ -126,36 +151,43 @@ const LedQuietModePanel = ({
 			console.log("handleSave completed");
 		}
 	};
+	const hasChanged = ledQuietMode !== !!settingsDetails?.dev_led_quiet_mode;
 
-	const isSaveDisabled = saving;
+	const isSaveDisabled = saving || !hasChanged;
 
 	return (
-		<div className="space-y-6">
-			<div className="flex items-start justify-between">
-				<div>
-					<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold">
-						LED Quiet Mode
-					</h2>
-					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
-						Turn off device LEDs for a distraction-free environment.
-					</p>
-				</div>
+		<div {...elementProps("LedQuietModePanel_Container")} className="space-y-6">
+			{!isMobile && (
+				<div className="flex items-start justify-between">
+					<div>
+						<h2
+							style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+							className="text-md font-semibold "
+						>
+							LED Quiet Mode
+						</h2>
+						<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
+							Turn off device LEDs for a distraction-free environment.
+						</p>
+					</div>
 
-				<button
-					onClick={handleSave}
-					disabled={isSaveDisabled}
-					className={`px-6 py-2 rounded-full shadow-md transition ${
-						isSaveDisabled
-							? "bg-gray-300 text-gray-500 cursor-not-allowed"
-							: "bg-[#c9a35f] text-white hover:opacity-90"
-					}`}
-				>
-					{saving ? "Saving…" : "Save"}
-				</button>
-			</div>
+					<button
+						{...elementProps("LedQuietModePanel_Save_Button")}
+						onClick={handleSave}
+						disabled={isSaveDisabled}
+						className={`px-6 py-2 rounded-full shadow-md transition ${
+							isSaveDisabled
+								? "bg-gray-300 text-gray-500 cursor-not-allowed"
+								: "bg-[#c9a35f] text-white hover:opacity-90 cursor-pointer"
+						}`}
+					>
+						{saving ? "Saving…" : "Save"}
+					</button>
+				</div>
+			)}
 
 			<div
-				style={{ backgroundColor: theme.colors.cardActive }}
+				style={{ backgroundColor: theme.colors.card1 }}
 				className="rounded-3xl p-6 flex items-start justify-between gap-4"
 			>
 				<div className="max-w-xl">
@@ -174,9 +206,10 @@ const LedQuietModePanel = ({
 				</div>
 
 				<button
+					{...elementProps("LedQuietModePanel_Toggle_Button")}
 					onClick={handleToggle}
 					aria-pressed={ledQuietMode}
-					className={`flex-shrink-0 w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 ${
+					className={`flex-shrink-0 w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 cursor-pointer ${
 						ledQuietMode ? "bg-[#c9a35f]" : "bg-gray-300"
 					}`}
 				>
@@ -187,6 +220,21 @@ const LedQuietModePanel = ({
 					/>
 				</button>
 			</div>
+			{isMobile && (
+				<div className="sticky bottom-[10px] ">
+					<button
+						onClick={handleSave}
+						disabled={isSaveDisabled}
+						className={`w-full py-3 rounded-full transition ${
+							isSaveDisabled
+								? "bg-gray-300 text-gray-500 cursor-not-allowed"
+								: "bg-[#c9a35f] text-white"
+						}`}
+					>
+						{saving ? "Saving…" : "Save"}
+					</button>
+				</div>
+			)}
 		</div>
 	);
 };

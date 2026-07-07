@@ -5,18 +5,9 @@ import CheckBox from "@react-native-community/checkbox";
 import Entypo from "react-native-vector-icons/Entypo";
 import Globalstrings from "../../Localisation/Localisation";
 //*************Dependent Module change for multi product**************//
-import {
-  height,
-  PRIMARY,
-  width,
-  SECONDARY,
-  isDarkMode,
-  textColor,
-  descriptionColor,
-} from "../../../config/theme";
+import { height, PRIMARY, width, SECONDARY, isDarkMode, textColor, descriptionColor, FONT_FAMILY_REGULAR } from "../../../config/theme";
 import { openSettings } from "react-native-permissions";
-import { elementProps } from "../../../helper/elementid";
-import DialogService from "../../Component_Layer/DialogBox/popUpClass";
+import { elementProps , DialogService } from "@packages/shared";
 
 export const WifiRouterPasswordPopup = (props) => {
   const Check5G = () => {
@@ -74,7 +65,7 @@ export const WifiRouterPasswordPopup = (props) => {
             color: textColor,
             fontSize: 18,
             fontWeight: "bold",
-            fontFamily: "OpenSans-Regular",
+            fontFamily: FONT_FAMILY_REGULAR,
           }}
         >
           {props.wifiFrequency == 5
@@ -92,7 +83,7 @@ export const WifiRouterPasswordPopup = (props) => {
             style={{
               fontSize: 16,
               color: descriptionColor,
-              fontFamily: "OpenSans-Regular",
+              fontFamily: FONT_FAMILY_REGULAR,
             }}
           >
             {props.ssid}
@@ -110,7 +101,7 @@ export const WifiRouterPasswordPopup = (props) => {
               placeholder={Globalstrings.enterPassword}
               style={{
                 color: "#000",
-                fontFamily: "OpenSans-Regular",
+                fontFamily: FONT_FAMILY_REGULAR,
                 borderBottomColor: SECONDARY,
                 // borderBottomWidth: 2,
               }}
@@ -140,7 +131,7 @@ export const WifiRouterPasswordPopup = (props) => {
               style={{
                 marginLeft: "2%",
                 color: "rgba(0,0,0,0.8)",
-                fontFamily: "OpenSans-Regular",
+                fontFamily: FONT_FAMILY_REGULAR,
                 marginLeft: "2%",
               }}
             >
@@ -157,10 +148,10 @@ export const WifiRouterPasswordPopup = (props) => {
             {...elementProps("Wifi_RouterPasswerd_Description")}
             style={{
               color: "black",
-              fontFamily: "OpenSans-Regular",
+              fontFamily: FONT_FAMILY_REGULAR,
               fontSize: 13,
               textAlign: "left",
-              fontFamily: "OpenSans-Regular",
+              fontFamily: FONT_FAMILY_REGULAR,
             }}
           >
             <Entypo name="info-with-circle" size={20} color={SECONDARY} />{" "}
@@ -214,7 +205,7 @@ export const WifiRouterPasswordPopup = (props) => {
                 {...elementProps("Wifi_RouterPasswerd_Cancel_Text")}
                 style={{
                   color: "black",
-                  fontFamily: "OpenSans-Regular",
+                  fontFamily: FONT_FAMILY_REGULAR,
                   fontSize: 18,
                   fontWeight: "normal",
                 }}
@@ -240,7 +231,7 @@ export const WifiRouterPasswordPopup = (props) => {
                 {...elementProps("Wifi_RouterPasswerd_Enter_Text")}
                 style={{
                   color: "#000000",
-                  fontFamily: "OpenSans-Regular",
+                  fontFamily: FONT_FAMILY_REGULAR,
                   fontSize: 18,
                   fontWeight: "normal",
                 }}

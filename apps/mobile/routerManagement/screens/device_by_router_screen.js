@@ -1,24 +1,23 @@
 import { useLayoutEffect, useState } from "react";
-import {
-	FlatList,
-	SafeAreaView,
-	StyleSheet,
-	Text,
-	TouchableOpacity,
-	View,
-} from "react-native";
+import { FlatList, SafeAreaView, StyleSheet, Text, View } from "react-native";
 import { hpFromPx } from "../../Application_Configuration_Modules/Scheduler_Module/scheduler_component/config";
-import { elementProps } from "../../helper/elementid";
 import { useSelector } from "react-redux";
-import BackIcon_Component from "../../UserControl_Management/components/back_icon";
-import { AuthContext } from "../../Store/context";
 import { rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import { FONT_FAMILY_REGULAR } from "../../config/theme";
 import CheckBox from "@react-native-community/checkbox";
 import { toPascalCase } from "../../UserControl_Management/helper";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
-import { getDevicesByRouter, getUserBasedPayload, useTheme } from "@packages/shared";
+import {
+	getDevicesByRouter,
+	getUserBasedPayload,
+	useTheme,
+	elementProps,
+	NetworkErrorScreen,
+} from "@packages/shared";
+import HeaderComponent from "../../components/header_component";
+import ButtonComponent from "../../components/btn_Component";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 
 const DevicesByRouter_Screen = ({ navigation, route }) => {
 	const { theme } = useTheme();
@@ -27,11 +26,13 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 
 	const [allDeviceList, setAllDeviceList] = useState([]);
 	const [loader, setLoader] = useState(false);
+	const [networkError, setNetworkError] = useState(null);
 
 	const [show, setShow] = useState({ routerSelectAll: false });
 
-	useLayoutEffect(() => {
-		if (screen == "routList" && selectedDevice.length == 0) {
+	const fetchDevices = () => {
+		try {
+			setNetworkError(null);
 			setLoader(true);
 			const payloadData = [
 				{
@@ -41,12 +42,23 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 			];
 			getDevicesByRouter(payloadData, getUserBasedPayload())
 				.then((res) => {
+					if (!res) throw new Error("Network error");
 					setAllDeviceList(res[0]?.dev_list);
 					setLoader(false);
 				})
 				.catch((err) => {
+					setNetworkError(err instanceof Error ? err : new Error("Network error"));
 					setLoader(false);
 				});
+		} catch (e) {
+			setNetworkError(e instanceof Error ? e : new Error("Network error"));
+			setLoader(false);
+		}
+	};
+
+	useLayoutEffect(() => {
+		if (screen == "routList" && selectedDevice.length == 0) {
+			fetchDevices();
 		} else {
 			if (routerDetails?.selectAllFlag) {
 				setShow((prev) => {
@@ -160,13 +172,19 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 				backgroundColor: theme.colors.background,
 			}}
 		>
-			<BackIcon_Component
+			<HeaderComponent
 				title={"Router Configuration"}
 				navigation={navigation}
 				{...elementProps("DeviceByRouterScreen_BackIcon")}
 			/>
 			{loader && <SkeletonLoader type="skeletonlist" />}
-			<View style={{ paddingHorizontal: wpFromPx(22), flex: 1 }}>
+
+			<View
+				style={{
+					paddingHorizontal: isTablet ? TAB_SCREEN_PADDING : wpFromPx(MOBILE_SCREEN_PADDING),
+					flex: 1,
+				}}
+			>
 				<View
 					style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
 				>
@@ -246,86 +264,46 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 			</View>
 			<View
 				style={{
-					flexDirection: "row",
+					flexDirection: "column",
 					alignItems: "center",
-					bottom: 50,
+					bottom: 20,
 					position: "absolute",
 					flex: 1,
 					paddingHorizontal: wpFromPx(22),
 					justifyContent: "space-around",
 					width: "100%",
 					zIndex: 999,
+					gap: 12,
 				}}
 			>
 				{screen == "routList" ? (
 					<>
-						<TouchableOpacity
+						<ButtonComponent
+							{...elementProps("DeviceByRouterScreen_Button1")}
+							buttonName="Cancel"
 							onPress={() => navigation.goBack()}
-							style={{
-								backgroundColor: theme.colors.card2,
-								width: wpFromPx(isTablet ? 150 : 137),
-								height: hpFromPx(isTablet ? 55 : 50),
-								borderRadius: 10,
-								borderWidth: 1,
-								borderColor: theme.colors.primaryBrand,
-								justifyContent: "center",
-								alignItems: "center",
-							}}
-						>
-							<Text
-								style={{
-									fontFamily: FONT_FAMILY_REGULAR,
-									color: theme.colors.primaryBrand,
-									fontSize: rfFromPx(isTablet ? 20 : 16),
-								}}
-							>
-								Cancel
-							</Text>
-						</TouchableOpacity>
-						<TouchableOpacity
+							backgroundColor={theme.colors.card2}
+							color={theme.colors.primaryBrand}
+							isNotPrimary={true}
+							borderWidth={1}
+							borderColor={theme.colors.primaryBrand}
+						/>
+						<ButtonComponent
+							{...elementProps("DeviceByRouterScreen_Done_Button")}
+							buttonName="Done"
 							onPress={handleDone}
-							style={{
-								backgroundColor: theme.colors.primaryBrand,
-								width: wpFromPx(isTablet ? 150 : 137),
-								height: hpFromPx(isTablet ? 55 : 50),
-								borderRadius: 36,
-								justifyContent: "center",
-								alignItems: "center",
-							}}
-						>
-							<Text
-								style={{
-									fontFamily: FONT_FAMILY_REGULAR,
-									color: "#FFF",
-									fontSize: rfFromPx(isTablet ? 20 : 16),
-								}}
-							>
-								Done
-							</Text>
-						</TouchableOpacity>
+							backgroundColor={theme.colors.primaryBrand}
+							color={theme.colors.white}
+						/>
 					</>
 				) : (
-					<TouchableOpacity
+					<ButtonComponent
+						{...elementProps("DeviceByRouterScreen_Button3")}
+						buttonName="Done"
 						onPress={() => navigation.goBack()}
-						style={{
-							backgroundColor: theme.colors.primaryBrand,
-							width: wpFromPx(isTablet ? 150 : 137),
-							height: hpFromPx(isTablet ? 55 : 50),
-							borderRadius: 36,
-							justifyContent: "center",
-							alignItems: "center",
-						}}
-					>
-						<Text
-							style={{
-								fontFamily: FONT_FAMILY_REGULAR,
-								color: "#FFF",
-								fontSize: rfFromPx(isTablet ? 20 : 16),
-							}}
-						>
-							Done
-						</Text>
-					</TouchableOpacity>
+						backgroundColor={theme.colors.primaryBrand}
+						color={theme.colors.white}
+					/>
 				)}
 			</View>
 		</SafeAreaView>

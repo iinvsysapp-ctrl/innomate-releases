@@ -1,4 +1,12 @@
-import { convertEpochTimeToEpochDays, mergeBit, mergeBit8, splitBit } from "../helper";
+import {
+	bitArrayToNumber,
+	build16BitArray,
+	convertEpochTimeToEpochDays,
+	mergeBit,
+	mergeBit8,
+	numberToTwoBytes,
+	splitBit,
+} from "../helper";
 
 export const instant_on_off_encode = async (data) => {
 	var payload = [];
@@ -489,13 +497,9 @@ export const current_devicestatus = async (data) => {
 			data.panel_status,
 			data.no_load_status,
 			data.three_phase_panel_status,
+			0,
 			data.thermo_stat_status,
-			0,
-			0,
-			0,
-			0,
-			0,
-			0,
+			data.multisensor_status,
 			0,
 		];
 	}
@@ -943,7 +947,7 @@ export const periodic_status_parameter_func = async (data) => {
 			0,
 			0,
 			data.thermo_stat_sensor,
-			0,
+			data.multi_sensor_status,
 			0,
 			0,
 		];
@@ -989,6 +993,8 @@ export const periodic_status_parameter_func = async (data) => {
 // //      slot1 slot2                      slot12 dummy
 
 export const user_control_parameter_func = async (data) => {
+	console.error("user_control_parameter_func ir_command_control", JSON.stringify(data));
+
 	var payload = [];
 	if (data.setorquery) {
 		switch (data.parameterID) {
@@ -1014,6 +1020,9 @@ export const user_control_parameter_func = async (data) => {
 			case 4:
 				var pow_led_en_dis = await mergeBit8(data.dev_led_quiet_mode, 0, 0, 0, 0, 0, 0, 0);
 				payload = [data.parameterID, pow_led_en_dis, 0, 0];
+				break;
+			case 6:
+				payload = [data.parameterID, data.ir_command, 0, 0];
 				break;
 			default:
 				break;
@@ -1059,6 +1068,57 @@ export const Periodic_notify_set_msg_func = async (data) => {
 			case 4:
 				payload = [data.parameterID, data.flow_session_dur, data.max_volume_usg, 0];
 				break;
+
+			case 5: {
+				let low_v = await splitBit(data.low_voltage_value, 8);
+				let high_v = await splitBit(data.high_voltage_value, 8);
+				payload = [
+					data.parameterID,
+					data.threshold_set_bit,
+					low_v[1],
+					low_v[0],
+					high_v[1],
+					high_v[0],
+					data.energy_id,
+					0,
+				];
+				break;
+			}
+
+			case 6: {
+				// FIX 1: multiply float amps by 100 → integer for device encoding
+				//         e.g. 2.5 A → 250,  15.75 A → 1575
+				const minRaw = Math.round(parseFloat(data.minimum_current_threshold) * 100);
+				const maxRaw = Math.round(parseFloat(data.max_current_threshold) * 100);
+
+				let min_curr = await splitBit(minRaw, 8);
+				let max_curr = await splitBit(maxRaw, 8);
+
+				// FIX 2: threshold_set_bit = 1 to enable, 0 to disable  (NOT 3)
+				payload = [
+					data.parameterID,
+					data.threshold_set_bit, // caller passes 1 (enable) or 0 (disable)
+					min_curr[1],
+					min_curr[0],
+					max_curr[1],
+					max_curr[0],
+					data.motor_id,
+					0,
+				];
+				break;
+			}
+
+			case 7: {
+				// enable_disable_bit: 1 = enable dry-run protection, 0 = disable
+				payload = [data.parameterID, data.enable_disable_bit, data.motor_id, 0];
+				break;
+			}
+
+			case 8: {
+				// enable_disable_bit: 1 = enable phase no-load / reverse detection, 0 = disable
+				payload = [data.parameterID, data.enable_disable_bit, data.motor_id, 0];
+				break;
+			}
 			case 9:
 				let room_temp = await splitBit(data.room_temp, 8);
 				let coil_temp = await splitBit(data.coil_temp, 8);
@@ -1070,6 +1130,18 @@ export const Periodic_notify_set_msg_func = async (data) => {
 					coil_temp[1],
 					coil_temp[0],
 					data.humidity,
+					0,
+					0,
+				];
+				break;
+			case 10:
+				payload = [
+					data.parameterID,
+					data.co_sensor,
+					data.air_quality,
+					data.humidity,
+					data.noise_sensor,
+					0,
 					0,
 					0,
 				];
@@ -1129,30 +1201,40 @@ export const dimmer_fan_control_feature_encode = async (data) => {
 
 export const thermostat_settings_encode = async (data) => {
 	let payload = [];
-	if (data.setorquery) {
-		let settings_mode = await mergeBit8(
-			data.cooling_valve,
-			data.eco_mode,
-			data.sleep_mode,
-			data.low_temp_protect,
-			data.fan_onoff_control,
-			data.auto_fan,
-			data.display_temp_sel,
-			data.button_lock,
-		);
-		let room_temp_setpoint = await splitBit(data.room_temp_setpoint, 8);
-		let low_temp_setpoint = await splitBit(data.low_temp_setpoint, 8);
+	try {
+		if (data.setorquery) {
+			let settings_mode = await mergeBit8(
+				data?.cooling_valve ?? 0,
+				data?.eco_mode ?? 0,
+				data?.sleep_mode ?? 0,
+				data?.low_temp_protect ?? 0,
+				data?.display_temp_sel ?? 0,
+				data?.button_lock ?? 0,
+				0,
+				0,
+			);
+			let room_temp_setpoint = await splitBit(data.room_temp_setpoint, 8);
+			let low_temp_setpoint = await splitBit(data.low_temp_setpoint, 8);
 
-		payload = [
-			data.hvac_mode,
-			data.fan_speed,
-			room_temp_setpoint[1],
-			room_temp_setpoint[0],
-			low_temp_setpoint[1],
-			low_temp_setpoint[0],
-			settings_mode,
-			data.onOff,
-		];
+			let paramBytes = await splitBit(data.paramId, 8);
+
+			payload = [
+				data?.hvac_mode ?? 0,
+				data?.fan_speed ?? 0,
+				room_temp_setpoint[1],
+				room_temp_setpoint[0],
+				low_temp_setpoint[1],
+				low_temp_setpoint[0],
+				settings_mode,
+				paramBytes[1],
+				paramBytes[0],
+				0,
+				0,
+				0,
+			];
+		}
+		return payload;
+	} catch (e) {
+		console.error("Error in encode 84", e);
 	}
-	return payload;
 };

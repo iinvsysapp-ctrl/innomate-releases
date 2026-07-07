@@ -2,15 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useAnimationControls } from "framer-motion";
 import { useDispatch, useSelector } from "react-redux";
-import {
-	apiService,
-	setProfileInfo,
-	setUserId,
-	setUserToken,
-	storage,
-	toastSuccess,
-	toastWarning,
-} from "@packages/shared";
+import { apiService, elementProps, setProfileInfo, setUserId, setUserToken, storage, toastSuccess, toastWarning } from "@packages/shared";
 import { AUTH_SUB_URL, createPayload, SessionOverrideLogin } from "@repo/auth";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { useTheme } from "@innomate/theme";
@@ -29,6 +21,7 @@ const OTPVerification = () => {
 
 	const phoneNumber = location.state?.phoneNumber || "";
 	const email = location.state?.email || "";
+	const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
 	const tag = location.state?.tag || "signup";
 	const user_id = location.state?.user_id || "";
 	const jwt_token = location.state?.jwt_token || "";
@@ -140,8 +133,8 @@ const OTPVerification = () => {
 		try {
 			if (tag === "ForgetPass") {
 				const payload = await createPayload({
-					url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no"),
-					data: { entity_value: email || phoneNumber, otp: otpCode, user_id: user_id },
+					url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(normalizedEmail ? "email" : "mobile_no"),
+					data: { entity_value: normalizedEmail || phoneNumber, otp: otpCode, user_id: user_id },
 				});
 				const response = await apiService(payload);
 				if (response?.status === 200) {
@@ -152,8 +145,12 @@ const OTPVerification = () => {
 			}
 			if (tag === "SignIn") {
 				const payload = await createPayload({
-					url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no"),
-					data: { entity_value: email || phoneNumber, otp: otpCode, use_for_login: true },
+					url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(normalizedEmail ? "email" : "mobile_no"),
+					data: {
+						entity_value: normalizedEmail || phoneNumber,
+						otp: otpCode,
+						use_for_login: true,
+					},
 					includeDeviceInfo: true,
 				});
 				const response = await apiService(payload);
@@ -185,8 +182,8 @@ const OTPVerification = () => {
 
 			// Shared payload for all other cases
 			const payload = await createPayload({
-				url: AUTH_SUB_URL.VERIFYOTP_ENTITY(email ? "email" : "mobile_no"),
-				data: { entity_value: email || phoneNumber, otp: otpCode },
+				url: AUTH_SUB_URL.VERIFYOTP_ENTITY(normalizedEmail ? "email" : "mobile_no"),
+				data: { entity_value: normalizedEmail || phoneNumber, otp: otpCode },
 				// includeDeviceInfo: true,
 			});
 			console.log("Verification payload:", payload);
@@ -199,15 +196,15 @@ const OTPVerification = () => {
 			}
 
 			if (tag === "ContactInfo_EmailVerification") {
-				const verifiedField = email ? "is_email_verified" : "is_mobile_verified";
+				const verifiedField = normalizedEmail ? "is_email_verified" : "is_mobile_verified";
 				dispatch(setProfileInfo({ [verifiedField]: true }));
 				navigate(-1);
 			} else {
-				const verifiedField = email ? "is_email_verified" : "is_mobile_verified";
+				const verifiedField = normalizedEmail ? "is_email_verified" : "is_mobile_verified";
 				dispatch(setProfileInfo({ [verifiedField]: true }));
 				dispatch(
 					setProfileInfo({
-						[email ? "email" : "mobile_no"]:
+						[normalizedEmail ? "email" : "mobile_no"]:
 							email || phoneNumber.slice(selectedCountry.dialCode.length),
 					}),
 				);
@@ -287,13 +284,13 @@ const OTPVerification = () => {
 		}
 	};
 	const sendOtp = async () => {
-		const entityValue = email || phoneNumber.replace(/\s+/g, "");
+		const entityValue = normalizedEmail || phoneNumber.replace(/\s+/g, "");
 		if (!entityValue) {
 			toastWarning("Missing contact details. Please try again.");
 			return null;
 		}
 
-		const entity = email ? "email" : "mobile_no";
+		const entity = normalizedEmail ? "email" : "mobile_no";
 		const useForgotPasswordFlow = tag === "ForgetPass" || tag === "SignIn";
 		const payload = await createPayload({
 			url: useForgotPasswordFlow
@@ -342,7 +339,7 @@ const OTPVerification = () => {
 
 	return (
 		<AuthLayout>
-			<div className=" flex  max-w-lg flex-row items-baseline w-full  ">
+			<div {...elementProps("OTPVerification_Container")} className=" flex  max-w-lg flex-row items-baseline w-full  ">
 				<motion.button
 					onClick={goBack}
 					className="flex items-center gap-1 mb-6 transition-opacity hover:opacity-70 pr-3"
@@ -418,6 +415,7 @@ const OTPVerification = () => {
 								transition={{ delay: 0.3 + index * 0.07, type: "spring", stiffness: 200 }}
 							>
 								<input
+									{...elementProps(`OTPVerification_OTPInput_${index}`)}
 									ref={(el) => (inputRefs.current[index] = el)}
 									type="text"
 									inputMode="numeric"
@@ -457,6 +455,7 @@ const OTPVerification = () => {
 
 					{/* Verify Button */}
 					<motion.button
+						{...elementProps("OTPVerification_VerifyButton")}
 						initial={{ opacity: 0, y: 10 }}
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ delay: 0.45 }}
@@ -494,6 +493,7 @@ const OTPVerification = () => {
 					>
 						<span style={{ color: theme.colors.text }}>Didn't receive the code?</span>
 						<button
+							{...elementProps("OTPVerification_ResendOTPButton")}
 							onClick={handleResendOTP}
 							disabled={isResendDisabled}
 							className="font-semibold transition-colors duration-200 disabled:cursor-not-allowed underline"

@@ -2,6 +2,7 @@ import { useTheme } from "@innomate/theme";
 import { FONT } from "../config/fontConfig";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRef } from "react";
+import { elementProps } from "@packages/shared";
 
 const Button = ({ title, disabled = false, onClick, Icon, className = "" }) => {
 	const { theme } = useTheme();
@@ -20,6 +21,7 @@ const Button = ({ title, disabled = false, onClick, Icon, className = "" }) => {
 
 	return (
 		<button
+			{...elementProps("Button_Button")}
 			type="button"
 			disabled={disabled}
 			onClick={handleClick}

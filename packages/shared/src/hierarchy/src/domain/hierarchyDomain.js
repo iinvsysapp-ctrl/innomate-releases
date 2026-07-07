@@ -179,7 +179,8 @@ export const getLevelHierarchy = async () => {
 		}
 
 		return { success: false, data: [] };
-	} catch {
+	} catch (err) {
+		if (!err?.response) throw err;
 		return { success: false, data: [] };
 	}
 };
@@ -195,7 +196,8 @@ export const getChildHierarchy = async (id) => {
 		}
 
 		return { success: false, data: [] };
-	} catch {
+	} catch (err) {
+		if (!err?.response) throw err;
 		return { success: false, data: [] };
 	}
 };

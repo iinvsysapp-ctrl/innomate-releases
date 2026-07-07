@@ -1,17 +1,7 @@
 import { Platform } from "react-native";
 import RNFS from "react-native-fs";
-// import Share from 'react-native-share';
 import Share from "react-native-share";
-// import axios from "axios";
-// import Globalstrings from "../Localisation/Localisation";
-// import { CONSOLE } from "../api/base_url";
-// import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
-// import LocalStrings from "../../config/localization";
-var newLogPrint = 0;
-// import { APP_NAME, DEVICE_NAME } from "../../config/theme";
-// import { APPLOG_NAME } from "../commonConfiguration/commonConstants";
-// import { APP_CONFIG } from "@packages/shared";
-import { groupBy, mergeMap, throttle } from "@react-native-community/rxjs/operators";
+import { throttle } from "@react-native-community/rxjs/operators";
 import { interval, Subject } from "@react-native-community/rxjs";
 import {
 	CONSOLE_MODE,
@@ -20,6 +10,8 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 	APPLOG_NAME,
+	DEVICE_LOG_NAME,
+	deviceLogCropSize,
 } from "../commonConfiguration/commonConstants";
 import DeviceInfo from "react-native-device-info";
 // var logHit = false
@@ -34,6 +26,7 @@ result.subscribe(() => {
 });
 
 export var logs = [];
+export var deviceLogs = [];
 var fixlength = 0;
 
 const log_crop_hitting = async () => {
@@ -84,14 +77,6 @@ export const saveConsole = async (...args) => {
 	}
 	let TestCase = "";
 	try {
-		// let path =
-		// 	Platform.select({
-		// 		android: RNFS.DocumentDirectoryPath,
-		// 		ios: RNFS.DocumentDirectoryPath,
-		// 	}) +
-		// 	"/" +
-		// 	APPLOG_NAME +
-		// 	".txt";
 		let today = new Date();
 		let date = today.getDate();
 		let month = today.getMonth() + 1;
@@ -101,7 +86,6 @@ export const saveConsole = async (...args) => {
 		let seconds = today.getSeconds();
 		let milliseconds = today.getMilliseconds();
 		let merid = hour >= 12 ? "PM" : "AM";
-		let time = hour + ":" + minute + ":" + seconds + ":" + milliseconds + " " + merid;
 		// UTC time calculation
 		let utcDate = today.getUTCDate();
 		let utcMonth = today.getUTCMonth() + 1;
@@ -151,21 +135,6 @@ export const saveConsole = async (...args) => {
 			utcMerid +
 			" ] ";
 		console.log(logDateTime, logDateTimeUTC, ...args);
-		if (newLogPrint === 0) {
-			let init =
-				"----------------------------- New Log Started------------------------------------\n" +
-				"Operating System: " +
-				Platform.OS +
-				"\n" +
-				"Version: " +
-				Platform.Version +
-				"\n" +
-				"Mobile Details: " +
-				JSON.stringify(Platform.constants);
-			// Append all log data at once
-			//  await RNFS.appendFile(path, init, "ascii");
-			newLogPrint++;
-		}
 		let newLogEntry =
 			logDateTime +
 			logDateTimeUTC +
@@ -180,12 +149,21 @@ export const saveConsole = async (...args) => {
 			"\n";
 		if (!fixlength) {
 			fixlength = 1;
+			let path =
+				Platform.select({
+					android: RNFS.DocumentDirectoryPath,
+					ios: RNFS.DocumentDirectoryPath,
+				}) +
+				"/" +
+				APPLOG_NAME +
+				".txt";
+
 			const stat = await RNFS.stat(path);
 			const fileSize = stat.size;
 			const startPosition = Math.max(0, fileSize - consoleCropSize);
 			const data = await RNFS.read(path, consoleCropSize, startPosition, "utf8");
-			// logs = JSON.parse(data);
-			logs = data.split("\n");
+			logs = JSON.parse(data);
+
 			let platformConfig =
 				"------------- APP CLOSE/OPEN TIME -------------\n" +
 				"OPERATING SYSTEM: " +
@@ -200,6 +178,7 @@ export const saveConsole = async (...args) => {
 				"APPLICATION REVISION NO: " +
 				DeviceInfo.getVersion() +
 				"\n";
+
 			logs.push(platformConfig);
 		} else if (logs.length <= ConsoleStorageSize && fixlength == 1) {
 			logs.push(newLogEntry);
@@ -207,27 +186,6 @@ export const saveConsole = async (...args) => {
 			log_crop();
 		}
 	} catch (err) {}
-};
-
-//upload file***************************
-
-export const uploadFilesApi = async () => {
-	var path =
-		Platform.select({
-			android: "file://" + RNFS.DocumentDirectoryPath,
-			ios: RNFS.DocumentDirectoryPath,
-		}) +
-		"/" +
-		APPLOG_NAME +
-		".txt";
-
-	const formattedLogs = logs.join("\n");
-	await RNFS.writeFile(path, formattedLogs, "utf8");
-
-	let options = {
-		url: path,
-	};
-	Share.open(options).then((res) => {});
 };
 
 export const clear_console = () => {
@@ -264,4 +222,109 @@ export const clear_console = () => {
 		);
 		// saveConsole("Error detected clearing logs");
 	}
+};
+
+const device_log_waiting_subject = new Subject();
+const deviceLogResult = device_log_waiting_subject.pipe(
+	throttle(() => interval(15000), { leading: false, trailing: true }),
+);
+deviceLogResult.subscribe(() => {
+	devicelog_crop_hitting();
+});
+
+let newLogStarted = 0;
+
+const deviceLogCrop = async () => {
+	try {
+		if (deviceLogs.length > deviceLogCropSize) {
+			device_log_waiting_subject.next();
+		}
+	} catch (e) {}
+};
+
+const devicelog_crop_hitting = async () => {
+	console.log("cdacjadskdsjkl;fsd");
+	try {
+		let filePath =
+			Platform.select({
+				android: RNFS.DocumentDirectoryPath,
+				ios: RNFS.DocumentDirectoryPath,
+			}) +
+			"/" +
+			DEVICE_LOG_NAME +
+			".txt";
+
+		let slicedData = deviceLogs.slice(deviceLogCropSize);
+		deviceLogs = slicedData;
+		const formattedLogs = deviceLogs.join("\n");
+
+		await RNFS.writeFile(filePath, ...formattedLogs, "utf8");
+	} catch (e) {}
+};
+
+export const deviceLogStorage = async (log) => {
+	if (!newLogStarted) {
+		newLogStarted = 1;
+		let init =
+			"----------------------------- New Log Started------------------------------------";
+		let deviceLogpath =
+			Platform.select({
+				android: RNFS.DocumentDirectoryPath,
+				ios: RNFS.DocumentDirectoryPath,
+			}) +
+			"/" +
+			DEVICE_LOG_NAME +
+			".txt";
+
+		const stat = await RNFS.stat(deviceLogpath);
+		const fileSize = stat.size;
+		const startPosition = Math.max(0, fileSize - deviceLogCropSize);
+		const data = await RNFS.read(deviceLogpath, deviceLogCropSize, startPosition, "utf8");
+
+		deviceLogs = JSON.parse(data);
+	} else if (deviceLogs?.length <= deviceLogCropSize && newLogStarted == 1) {
+		deviceLogs.push(log);
+	} else {
+		deviceLogCrop();
+	}
+};
+
+//upload file***************************
+
+export const uploadFilesApi = async () => {
+	var path =
+		Platform.select({
+			android: "file://" + RNFS.DocumentDirectoryPath,
+			ios: RNFS.DocumentDirectoryPath,
+		}) +
+		"/" +
+		APPLOG_NAME +
+		".txt";
+
+	const formattedLogs = logs.join("\n");
+	await RNFS.writeFile(path, formattedLogs, "utf8");
+
+	let options = {
+		url: path,
+	};
+	Share.open(options).then((res) => {});
+};
+
+export const uploadDeviceLogApi = async () => {
+	var path =
+		Platform.select({
+			android: "file://" + RNFS.DocumentDirectoryPath,
+			ios: RNFS.DocumentDirectoryPath,
+		}) +
+		"/" +
+		DEVICE_LOG_NAME +
+		".txt";
+
+	const formattedLogs = deviceLogs.join("\n");
+	await RNFS.writeFile(path, formattedLogs, "utf8");
+
+	let options = {
+		url: path,
+	};
+	Share.open(options).then((res) => {});
 };

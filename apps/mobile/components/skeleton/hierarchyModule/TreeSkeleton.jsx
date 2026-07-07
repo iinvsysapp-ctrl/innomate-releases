@@ -1,6 +1,7 @@
 import React from "react";
 import { View, StyleSheet } from "react-native";
 import SkeletonRow from "./SkeletonRow";
+import { elementProps } from "@packages/shared";
 
 const Group = () => (
 	<View style={styles.group}>

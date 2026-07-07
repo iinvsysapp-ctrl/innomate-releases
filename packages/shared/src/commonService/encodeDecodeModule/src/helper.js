@@ -1,4 +1,4 @@
-import moment from "moment";
+import moment from "moment-timezone";
 import { getDeviceTimeZone } from "../../commonPojo";
 
 export const splitBit = async (a, b) => {
@@ -121,16 +121,13 @@ export const convertEpochTimeToEpochDays = (date) => {
 
 	return epochDays;
 };
-export const M2UTCZone = async (hh, mm, week, dateConvert) => {
+export const M2UTCZone = async (hh, mm, week, dateConvert, repeat = true) => {
 	try {
 		const ZONE = getDeviceTimeZone()?.timezone || "Asia/Kolkata";
+		console.error("M2UTCZone ZONE", ZONE);
 		const now = moment.tz(ZONE);
 
-		// ✅ Device weekday: 0=Mon,1=Tue,...,5=Sat,6=Sun
-		// moment.js day():  0=Sun,1=Mon,...,6=Sat
-		// Convert device week → moment day
-		const deviceToMomentDay = [1, 2, 3, 4, 5, 6, 0]; // Mon→1, Tue→2,...,Sun→0
-		const targetMomentDay = deviceToMomentDay[week];
+		const targetMomentDay = week;
 
 		const convertEpochDaysToDateTime = (epochDays, hh = 0, mm = 0) => {
 			return moment
@@ -138,31 +135,29 @@ export const M2UTCZone = async (hh, mm, week, dateConvert) => {
 				.hour(hh)
 				.minute(mm)
 				.second(0)
+				.millisecond(0)
 				.utc()
 				.toISOString();
 		};
 
-		if (dateConvert) {
+		if (dateConvert !== undefined && dateConvert !== null) {
 			return convertEpochDaysToDateTime(dateConvert, hh, mm);
 		}
-
-		const current_day = now.day(); // moment JS day: 0=Sun...6=Sat
-
+		const current_day = now.day();
 		let target = moment.tz(ZONE).hour(hh).minute(mm).second(0).millisecond(0);
 
 		let dayDiff = (targetMomentDay - current_day + 7) % 7;
 
-		// Same weekday but time already passed → next week
 		if (dayDiff === 0 && target.isSameOrBefore(now)) {
 			dayDiff = 7;
 		}
-
 		if (dayDiff > 0) {
 			target.add(dayDiff, "days");
 		}
 		return target.utc().toISOString();
 	} catch (e) {
 		console.error("Error in M2UTCZone convert", e);
+		return null;
 	}
 };
 export const M2UTC = async (hh, mm, week, dateConvert) => {
@@ -299,3 +294,96 @@ export const getSetBitPositionOrArray = async (num) => {
 
 	return positions.length == 1 ? positions[0] : positions;
 };
+
+export const mergeTwoBit = async (value, from, to) => {
+	// Create mask of required length
+	const mask = (1 << (to - from + 1)) - 1;
+
+	// Shift right and apply mask
+	return (value >> from) & mask;
+};
+
+export const build16BitArray = (index) => {
+	let arr = new Array(16).fill(0);
+
+	if (index >= 0 && index < 16) {
+		arr[index] = 1; // 0-based
+	}
+
+	return arr;
+};
+
+export const bitArrayToNumber = (arr) => {
+	let num = 0;
+
+	arr.forEach((bit, i) => {
+		if (bit) {
+			num |= 1 << i;
+		}
+	});
+
+	return num;
+};
+
+export const numberToTwoBytes = (num) => {
+	let byte1 = num & 0xff; // low byte
+	let byte2 = (num >> 8) & 0xff; // high byte
+
+	return [byte2, byte1];
+};
+
+export const splitUint64 = async (value) => {
+	let bytes = [];
+	let temp = Number(value);
+
+	for (let i = 0; i < 8; i++) {
+		bytes.push(temp % 256); // LSB first (little endian)
+		temp = Math.floor(temp / 256);
+	}
+
+	return bytes; // returns [b0, b1, b2, b3, b4, b5, b6, b7]
+};
+
+export const mergeUint64FromBytes = async (b0, b1, b2, b3, b4, b5, b6, b7) => {
+	let low32 = await mergeBit(await mergeBit(b3, b2, 8), await mergeBit(b1, b0, 8), 16);
+
+	let high32 = await mergeBit(await mergeBit(b7, b6, 8), await mergeBit(b5, b4, 8), 16);
+
+	return await mergeBit(high32, low32, 32);
+};
+
+export const getSignedSignalValue = async (sign, value) => {
+	if (sign == 0) {
+		return -value;
+	}
+	return value;
+};
+
+// /**
+//  * @param {number|number[]|null|undefined|string} msgId
+//  * @returns {boolean}
+//  */
+// export const isMsgIdEmpty = (msgId) =>
+// 	msgId === null ||
+// 	msgId === undefined ||
+// 	msgId === "" ||
+// 	(Array.isArray(msgId) && msgId.length === 0);
+
+// /**
+//  * @param {number[]} frame
+//  * @returns {number|number[]|null}
+//  */
+// export const extractMsgIdFromFrame = (frame) => {
+// 	if (!Array.isArray(frame) || frame.length < 5 || frame[0] !== 170) {
+// 		return null;
+// 	}
+// 	const messageCount = frame[2] & 0x0f;
+// 	const ids = [];
+// 	for (let i = 0; i < messageCount; i++) {
+// 		const metaByte = frame[4 + i * 2];
+// 		if (metaByte === undefined) break;
+// 		ids.push(metaByte & 0x7f);
+// 	}
+// 	if (ids.length === 0) return null;
+// 	return ids.length === 1 ? ids[0] : ids;
+// };

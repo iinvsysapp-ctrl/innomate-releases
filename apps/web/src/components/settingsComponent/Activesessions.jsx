@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import { apiService, saveConsole, storage } from "@packages/shared";
+import { apiService, saveConsole, storage, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 
@@ -115,7 +115,10 @@ function ConfirmModal({ visible, count, onConfirm, onCancel, loading, theme }) {
 						style={{ backgroundColor: theme.colors.card1 }}
 						className="rounded-2xl shadow-2xl p-8 max-w-sm w-full mx-4 "
 					>
-						<div className="flex items-center flex-col gap-3 mb-4">
+						<div
+							{...elementProps("Activesessions_Container")}
+							className="flex items-center flex-col gap-3 mb-4"
+						>
 							<div
 								style={{ backgroundColor: theme.colors.redVeryLight }}
 								className="w-10  h-10 rounded-full  flex  items-center justify-center text-red-500"
@@ -150,20 +153,22 @@ function ConfirmModal({ visible, count, onConfirm, onCancel, loading, theme }) {
 						</p>
 						<div className="flex gap-3">
 							<button
+								{...elementProps("Activesessions_Cancel_Button")}
 								onClick={onCancel}
 								style={{
 									color: theme.colors.textSecondary,
 									borderWidth: 1,
 									borderColor: theme.colors.textSecondary,
 								}}
-								className="flex-1 py-2.5 rounded-full  text-sm font-medium hover:bg-[#F0EBE3] transition-colors"
+								className="flex-1 py-2.5 rounded-full  text-sm font-medium hover:bg-[#F0EBE3] transition-colors cursor-pointer"
 							>
 								Cancel
 							</button>
 							<button
+								{...elementProps("Activesessions_Confirm_Button")}
 								onClick={onConfirm}
 								disabled={loading}
-								className="flex-1 py-2.5 rounded-full  bg-[#C9343A] text-white text-sm font-semibold hover:bg-[#B02E33] transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+								className="flex-1 py-2.5 rounded-full  bg-[#C9343A] text-white text-sm font-semibold hover:bg-[#B02E33] transition-colors disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
 							>
 								{loading ? (
 									<svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -205,10 +210,11 @@ function SessionCard({ session, isCurrent, isEditMode, isSelected, onToggle, ind
 			exit={{ opacity: 0, scale: 0.96 }}
 			transition={{ delay: index * 0.04, duration: 0.25, ease: "easeOut" }}
 			onClick={() => isEditMode && !isCurrent && onToggle(session)}
-			style={{ backgroundColor: theme.colors.card1 }}
+			style={{
+				backgroundColor: theme.colors.card1,
+			}}
 			className={[
-				"flex items-center justify-between rounded-xl px-2  transition-all duration-200 select-none",
-
+				"flex items-center justify-between rounded-2xl px-3 py-2.5 transition-all duration-200 select-none",
 				isEditMode && !isCurrent
 					? "cursor-pointer hover:shadow-md hover:border-[#C9A97E]/60"
 					: "cursor-default",
@@ -220,8 +226,11 @@ function SessionCard({ session, isCurrent, isEditMode, isSelected, onToggle, ind
 			<div className="flex items-center justify-between flex-1 min-w-0">
 				<div className="flex items-center gap-2 min-w-0">
 					<div
-						style={{ color: theme.colors.textPrimary }}
-						className={`w-10 h-10 rounded-lg flex items-center justify-center`}
+						style={{
+							backgroundColor: theme.colors.background,
+							color: theme.colors.textSecondary,
+						}}
+						className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
 					>
 						{platform.icon}
 					</div>
@@ -235,11 +244,11 @@ function SessionCard({ session, isCurrent, isEditMode, isSelected, onToggle, ind
 					</div>
 				</div>
 				<div style={{ opacity: isCurrent ? 1 : 0 }}>
-					<span className=" w-20 flex items-center gap-1 p-2 rounded-full bg-[#E8F5E9] text-[#4CAF50] text-[10px] font-semibold tracking-wide">
-						<span
-							style={{ color: theme.colors.textPrimary }}
-							className="w-1.5 h-1.5 rounded-full bg-[#4CAF50] inline-block"
-						/>
+					<span
+						className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-wide"
+						style={{ backgroundColor: "#E8F5E9", color: "#3B6D11" }}
+					>
+						<span className="w-1.5 h-1.5 rounded-full bg-[#4CAF50] inline-block" />
 						My Device
 					</span>
 				</div>
@@ -398,10 +407,10 @@ export default function ActiveSessions() {
 
 	return (
 		<>
-			<div style={{ background: theme.colors.background }} className="min-h-screen ">
+			<div style={{ background: theme.colors.background }} className="min-h-screen mt-4">
 				{/* ── Header ── */}
-				<div className="sticky top-0 z-30  ">
-					<div className="max-w-4xl  flex items-center justify-between ">
+				<div className="top-0 z-30  ">
+					<div className="w-full  flex items-center justify-between ">
 						<div>
 							<h1
 								className=" font-semibold text-md"
@@ -420,22 +429,30 @@ export default function ActiveSessions() {
 									initial={{ opacity: 0, x: 10 }}
 									animate={{ opacity: 1, x: 0 }}
 									onClick={handleRevokeAll}
-									className="px-4 py-2 rounded-full  border border-[#C9343A]/40 text-[#C9343A] text-sm font-medium  transition-colors"
+									className="min-w-[140px] px-3 py-1.5 sm:px-4 sm:py-2 rounded-full border border-red text-[#C9343A] text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
 								>
 									Revoke All
 								</motion.button>
 							)}
 							{/* Edit / Cancel */}
 							<motion.button
-								onClick={
-									selectedSessions.length > 0 ? () => setShowConfirmation(true) : handleEditToggle
-								}
+								onClick={() => {
+									if (isEditMode) {
+										if (selectedSessions.length > 0) {
+											setShowConfirmation(true);
+										} else {
+											handleEditToggle();
+										}
+									} else {
+										handleEditToggle();
+									}
+								}}
 								whileTap={{ scale: 0.97 }}
 								style={{
-									backgroundColor: selectedSessions.length > 0 ? "#C9343A" : theme.colors.primaryBrand,
+									backgroundColor: theme.colors.red,
 									color: theme.colors.textButton,
 								}}
-								className="px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 flex items-center gap-1.5"
+								className=" min-w-[140px] px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer"
 							>
 								{isEditMode ? (
 									selectedSessions.length > 0 ? (
@@ -473,22 +490,7 @@ export default function ActiveSessions() {
 									)
 								) : (
 									// ✅ Edit button when not in edit mode
-									<>
-										<svg
-											viewBox="0 0 24 24"
-											fill="none"
-											stroke="currentColor"
-											strokeWidth={2}
-											className="w-3.5 h-3.5"
-										>
-											<path
-												strokeLinecap="round"
-												strokeLinejoin="round"
-												d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-											/>
-										</svg>
-										Edit
-									</>
+									<>Delete Session</>
 								)}
 							</motion.button>
 						</div>
@@ -503,7 +505,7 @@ export default function ActiveSessions() {
 								exit={{ height: 0, opacity: 0 }}
 								className="overflow-hidden"
 							>
-								<div className="max-w-4xl py-2.5 flex items-center justify-between ">
+								<div className="w-full py-2.5 flex items-center justify-between ">
 									<span style={{ color: theme.colors.primaryBrand }} className=" text-sm">
 										{selectedSessions.length > 0 ? (
 											<>
@@ -514,9 +516,10 @@ export default function ActiveSessions() {
 										)}
 									</span>
 									<button
+										{...elementProps("Activesessions_SelectAll_Button")}
 										onClick={handleSelectAll}
 										style={{ color: theme.colors.primaryBrand }}
-										className=" text-sm font-semibold hover:text-[#BA9A6E] transition-colors"
+										className=" text-sm font-semibold hover:text-[#BA9A6E] transition-colors cursor-pointer"
 									>
 										{allSelected ? "Deselect All" : "Select All"}
 									</button>
@@ -527,7 +530,7 @@ export default function ActiveSessions() {
 				</div>
 
 				{/* ── Content ── */}
-				<div className="max-w-4xl   py-8">
+				<div className=" w-full  py-8">
 					{loading ? (
 						<div className="flex flex-col items-center justify-center py-24 gap-4">
 							<div className="w-10 h-10 rounded-full border-2 border-[#C9A97E] border-t-transparent animate-spin" />
@@ -558,18 +561,31 @@ export default function ActiveSessions() {
 							<p className="text-[#9A8E82] text-sm">You're not logged in anywhere else.</p>
 						</motion.div>
 					) : (
-						<div className="grid grid-cols-1 xl:grid-cols-2 gap-x-6 gap-y-8">
+						<div className="grid grid-cols-1 xl:grid-cols-2 gap-x-12 gap-y-12">
 							{Object.entries(groupedSessions).map(([flag, group]) => {
 								const platform = PLATFORM_MAP[flag] ?? PLATFORM_MAP.Others;
 								return (
 									<motion.div key={flag} layout className="space-y-3">
 										{/* Section header */}
-										<div className="flex items-center gap-2 mb-1">
-											<span className="text-[#9A8E82] text-[11px] font-semibold tracking-widest uppercase">
+										<div className="flex items-center gap-2 mb-2">
+											<span
+												style={{ color: theme.colors.textSecondary, fontSize: FONT.SMALL }}
+												className="block  font-semibold tracking-widest uppercase "
+											>
 												{platform.label}
 											</span>
-											<div className="flex-1 h-px bg-[#E3DDD5]" />
-											<span className="text-[#BEB5AC] text-[11px]">{group.length}</span>
+											<div className="flex-1 h-px" style={{ background: theme.colors.divider1 }} />
+											<span
+												className=" font-semibold px-2 py-0.5 rounded-full"
+												style={{
+													color: theme.colors.textSecondary,
+													border: `1px solid ${theme.colors.divider1}`,
+													fontSize: FONT.SMALL,
+													backgroundColor: theme.colors.card1,
+												}}
+											>
+												{group.length}
+											</span>
 										</div>
 
 										{/* Cards */}

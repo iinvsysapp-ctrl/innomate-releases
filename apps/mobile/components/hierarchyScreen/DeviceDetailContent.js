@@ -1,9 +1,7 @@
 import { useTheme } from "@innomate/theme";
-import { useState, useRef, useEffect } from "react";
-import { View, Text, TextInput, ScrollView, TouchableOpacity, StyleSheet } from "react-native";
-import { apiService, toastSuccess } from "@packages/shared";
+import { View, Text, ScrollView, StyleSheet } from "react-native";
+import { elementProps } from "@packages/shared";
 import { rfFromPx } from "../../config/responsiveConvert";
-import TransparentButton from "../../utils/TransparentBtn";
 import Breadcrumb from "../BreadCrumb";
 
 export default function DeviceDetailContent({
@@ -15,17 +13,6 @@ export default function DeviceDetailContent({
 	onClose,
 }) {
 	const { theme } = useTheme();
-	const [deviceName, setDeviceName] = useState(device?.name ?? "");
-	const [saving, setSaving] = useState(false);
-
-	const deviceNameRef = useRef(deviceName);
-	useEffect(() => {
-		deviceNameRef.current = deviceName;
-	}, [deviceName]);
-
-	useEffect(() => {
-		setDeviceName(device?.name ?? "");
-	}, [device?.device_Id, device?.name]);
 
 	if (!device) return null;
 
@@ -34,29 +21,6 @@ export default function DeviceDetailContent({
 	const parentLocation = breadcrumb[breadcrumb.length - 1]?.name ?? device.parentName ?? "—";
 	const region = device?.region ?? "—";
 	const timezone = device?.timezone ?? "—";
-	const isDirty = deviceName !== (device.name ?? "");
-
-	const handleSave = async () => {
-		const currentName = deviceNameRef.current;
-		if (!currentName || currentName === device.name || saving) return;
-		setSaving(true);
-		try {
-			const response = await apiService({
-				method: "post",
-				url: `devices/updateDeviceName`,
-				data: { device_id: device.device_Id, name: currentName },
-			});
-			if (response?.status >= 200 && response?.status <= 299) {
-				toastSuccess("Device name updated.");
-				setDeviceName(currentName);
-				onUpdateDevice?.(device.device_Id ?? device._id, { name: currentName });
-				await onRefresh?.();
-				onClose?.();
-			}
-		} finally {
-			setSaving(false);
-		}
-	};
 
 	const infoRows = [
 		{ label: "Switches", value: String(switchCount) },
@@ -71,7 +35,10 @@ export default function DeviceDetailContent({
 	].filter(Boolean);
 
 	return (
-		<View style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
+		<View
+			{...elementProps("DeviceDetailContent_Container")}
+			style={[styles.container, { backgroundColor: theme.colors.card1 }]}
+		>
 			{/* ── HEADER ── */}
 			<View style={[styles.header, { borderBottomColor: theme.colors.divider1 }]}>
 				<View style={styles.headerTop}>
@@ -92,35 +59,25 @@ export default function DeviceDetailContent({
 				{/* Device Name */}
 				<View style={styles.detailsHeader}>
 					<Text style={[styles.sectionLabel, { color: theme.colors.text }]}>DETAILS</Text>
-
-					{isDirty && (
-						<TouchableOpacity onPress={handleSave} disabled={saving}>
-							<Text style={[styles.saveBtnText, { color: theme.colors.primaryBrand }]}>
-								{saving ? "Saving…" : "Save Changes"}
-							</Text>
-						</TouchableOpacity>
-					)}
 				</View>
 				<View style={styles.section}>
 					<Text style={[styles.tableLabel, { color: theme.colors.textSecondary }]}>
 						Device Name
 					</Text>
-
-					<TextInput
-						value={deviceName}
-						onChangeText={setDeviceName}
+					<View
+						{...elementProps("DeviceDetailContent_DeviceName_Card")}
 						style={[
 							styles.input,
 							{
 								backgroundColor: theme.colors.card2,
-								color: theme.colors.text,
-								borderColor: isDirty ? theme.colors.primaryBrand : "transparent",
+								borderColor: "transparent",
 							},
 						]}
-						placeholderTextColor={theme.colors.textSecondary}
-						placeholder="Device name"
-					/>
+					>
+						<Text style={{ color: theme.colors.text, fontSize: 15 }}>{device?.name ?? "—"}</Text>
+					</View>
 				</View>
+
 				{/* System Information */}
 				<View style={styles.section}>
 					<Text style={[styles.sectionLabel, { color: theme.colors.text }]}>
@@ -161,19 +118,6 @@ export default function DeviceDetailContent({
 					</View>
 				)}
 			</ScrollView>
-			<View
-				style={[
-					styles.bottomBar,
-					{ backgroundColor: theme.colors.card1, borderColor: theme.colors.divider1 },
-				]}
-			>
-				<TransparentButton
-					label="Cancel"
-					onPress={onClose}
-					className="w-full"
-					color={theme.colors.textSecondary}
-				/>
-			</View>
 		</View>
 	);
 }

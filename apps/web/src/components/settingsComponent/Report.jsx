@@ -1,5 +1,13 @@
 import { useTheme } from "@innomate/theme";
-import { APP_CONFIG, Globalstrings, toastError, toastSuccess } from "@packages/shared";
+import {
+	APP_CONFIG,
+	Globalstrings,
+	toastError,
+	toastSuccess,
+	elementProps,
+	ArrowIcon,
+	logs,
+} from "@packages/shared";
 import {
 	APP_NAME,
 	IssueReportDescription,
@@ -99,6 +107,7 @@ function ReportThankYou({ theme, onBack }) {
 			className="flex flex-col items-center justify-center text-center px-4 py-16 max-w-md mx-auto"
 		>
 			<div
+				{...elementProps("Report_Container")}
 				className="w-16 h-16 rounded-full flex items-center justify-center mb-6"
 				style={{ backgroundColor: `${theme.colors.primaryBrand}33` }}
 			>
@@ -114,6 +123,7 @@ function ReportThankYou({ theme, onBack }) {
 				{Globalstrings.resolvingItYourPatienceIsAppreciated}
 			</p>
 			<button
+				{...elementProps("Report_Back_Button")}
 				type="button"
 				onClick={onBack}
 				className="px-8 py-3 rounded-full font-semibold text-sm tracking-wide"
@@ -173,6 +183,7 @@ export default function Report({ onBack }) {
 	};
 
 	const uploadReport = async (values) => {
+		console.log("LOGS CONTENT:\n", logs?.join("\n")); // readable format
 		if (!navigator.onLine) {
 			toastError("Check your internet connection!");
 			return;
@@ -191,34 +202,102 @@ export default function Report({ onBack }) {
 			userName,
 		});
 
-		const applogBlob = new Blob(["\n"], { type: "text/plain" });
-		const descBlob = new Blob([descText], { type: "text/plain" });
+		const UploadApplogpath = `${userName}.txt`;
+		const path = `${IssueReportDescription}.txt`;
+
+		const getFile = {
+			uri: UploadApplogpath,
+			name: `${userName}.txt`,
+			type: "text/plain",
+		};
+		const issueFile = {
+			uri: path,
+			name: `${IssueReportDescription}.txt`,
+			type: "text/plain",
+		};
+		const uploadBegin = (response) => {
+			const jobId = response.jobId;
+		};
+		const uploadProgress = (response) => {
+			const percentage = Math.floor(
+				(response.totalBytesSent / response.totalBytesExpectedToSend) * 100,
+			);
+			setUploadPct(percentage);
+		};
+
+		const files = [];
+		const applogText = logs?.length ? logs.join("\n") : "\n";
+		files.push({
+			name: "applog_file",
+			filename: `${userName}.txt`,
+			file: new Blob([applogText], { type: getFile.type }),
+			filetype: getFile.type,
+		});
+		files.push({
+			name: "description_file",
+			filename: `${IssueReportDescription}.txt`,
+			file: new Blob([descText], { type: issueFile.type }),
+			filetype: issueFile.type,
+		});
+
+		images.forEach((imageSource) => {
+			files.push({
+				name: "images",
+				filename: imageSource.name,
+				file: imageSource,
+				filetype: imageSource.type || "image/jpeg",
+			});
+		});
+
+		const metadata = {
+			product_Type: APP_NAME,
+			UserName: userName,
+			UserEmail: values.EmailId,
+		};
 
 		const formData = new FormData();
-		formData.append("product_Type", APP_NAME);
-		formData.append("UserName", userName);
-		formData.append("UserEmail", values.EmailId);
-		formData.append("applog_file", applogBlob, `${userName}.txt`);
-		formData.append("description_file", descBlob, `${IssueReportDescription}.txt`);
-		images.forEach((file) => {
-			formData.append("images", file, file.name);
+		Object.entries(metadata).forEach(([key, value]) => {
+			formData.append(key, value);
+		});
+		files.forEach((fileEntry) => {
+			if (fileEntry.file instanceof Blob) {
+				formData.append(fileEntry.name, fileEntry.file, fileEntry.filename);
+			} else {
+				formData.append(fileEntry.name, fileEntry.file, fileEntry.filename);
+			}
 		});
 
 		try {
 			await new Promise((resolve, reject) => {
 				const xhr = new XMLHttpRequest();
+				console.error("Upload URL:", JSON.stringify(APP_CONFIG.APP_LOG_URL));
 				xhr.open("POST", APP_CONFIG.APP_LOG_URL);
 				xhr.setRequestHeader("Accept", "application/json");
+				uploadBegin({ jobId: 0 });
+				xhr.timeout = 30000;
+
 				xhr.upload.onprogress = (ev) => {
 					if (ev.lengthComputable) {
-						setUploadPct(Math.min(100, Math.round((ev.loaded / ev.total) * 100)));
+						uploadProgress({ totalBytesSent: ev.loaded, totalBytesExpectedToSend: ev.total });
 					}
 				};
+
 				xhr.onload = () => {
 					if (xhr.status >= 200 && xhr.status < 300) resolve();
-					else reject(new Error(`Upload failed (${xhr.status})`));
+					else {
+						const body = xhr.responseText ? ` - ${xhr.responseText.slice(0, 300)}` : "";
+						reject(new Error(`Upload failed (${xhr.status})${body}`));
+					}
 				};
-				xhr.onerror = () => reject(new Error("Network error"));
+				xhr.onerror = () => {
+					reject(new Error(`Network error while uploading to ${APP_CONFIG.APP_LOG_URL}`));
+				};
+				xhr.ontimeout = () => {
+					reject(new Error(`Upload timeout after ${xhr.timeout}ms`));
+				};
+				xhr.onabort = () => {
+					reject(new Error("Upload aborted"));
+				};
 				xhr.send(formData);
 			});
 			setCompleted(true);
@@ -237,7 +316,7 @@ export default function Report({ onBack }) {
 	}
 
 	return (
-		<div className="w-full max-w-4xl mx-auto pb-10">
+		<div className="w-full max-w-4xl mt-4 ">
 			<motion.div
 				initial={{ opacity: 0, y: 12 }}
 				animate={{ opacity: 1, y: 0 }}
@@ -246,13 +325,15 @@ export default function Report({ onBack }) {
 				{/* Header */}
 				<div className="flex items-start gap-3 mb-2">
 					<button
+						{...elementProps("Report_Back_Button")}
 						type="button"
 						onClick={onBack}
-						className="mt-1 p-2 rounded-full transition hover:opacity-80"
-						style={{ color: theme.colors.textPrimary, backgroundColor: theme.colors.card1 }}
-						aria-label="Back"
+						className="flex rounded-full border border-[rgba(216,210,202,0.6)] cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors justify-center items-center h-8 w-8  shrink-0  hover:opacity-70 "
+						style={{
+							backgroundColor: theme.colors.card1,
+						}}
 					>
-						<FaArrowLeft size={18} />
+						<ArrowIcon color={theme.colors.textPrimary} height={12} />
 					</button>
 					<div>
 						<h1
@@ -280,7 +361,10 @@ export default function Report({ onBack }) {
 					enableReinitialize
 				>
 					{({ values, errors, touched, handleChange, handleBlur, handleSubmit }) => (
-						<form onSubmit={handleSubmit} className="mt-8 space-y-6">
+						<form
+							onSubmit={handleSubmit}
+							className="mt-4 sm:mt-6 lg:mt-8 ml-4 sm:ml-6 lg:ml-10 space-y-4 sm:space-y-6"
+						>
 							{/* Row 1 — Issue type + Device / location */}
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
 								<div>
@@ -292,6 +376,7 @@ export default function Report({ onBack }) {
 									</label>
 									<div className="relative">
 										<select
+											{...elementProps("Report_Select")}
 											name="IssueType"
 											value={values.IssueType}
 											onChange={handleChange}
@@ -328,6 +413,7 @@ export default function Report({ onBack }) {
 										Device / Location (Optional)
 									</label>
 									<input
+										{...elementProps("Report_Input1")}
 										type="text"
 										name="DeviceName"
 										value={values.DeviceName}
@@ -357,6 +443,7 @@ export default function Report({ onBack }) {
 									}}
 								>
 									<textarea
+										{...elementProps("Report_Input")}
 										name="Description"
 										value={values.Description}
 										onChange={handleChange}
@@ -389,6 +476,7 @@ export default function Report({ onBack }) {
 										Email Address<span style={{ color: "#e53e3e" }}> *</span>
 									</label>
 									<input
+										{...elementProps("Report_EnterYourEmail_Input")}
 										type="email"
 										name="EmailId"
 										value={values.EmailId}
@@ -421,6 +509,7 @@ export default function Report({ onBack }) {
 											const active = frequencyIndex === opt.id;
 											return (
 												<button
+													{...elementProps("Report_Button_Button")}
 													key={opt.id}
 													type="button"
 													onClick={() => setFrequencyIndex(opt.id)}
@@ -448,6 +537,7 @@ export default function Report({ onBack }) {
 										Date Observed (Optional)
 									</label>
 									<input
+										{...elementProps("Report_Date_Input")}
 										type="date"
 										name="issueObservedDate"
 										value={values.issueObservedDate}
@@ -467,6 +557,7 @@ export default function Report({ onBack }) {
 										Upload Screenshots (Optional)
 									</label>
 									<button
+										{...elementProps("Report_Button_Button")}
 										type="button"
 										onClick={() => fileInputRef.current?.click()}
 										className="w-full rounded-xl border-2 border-dashed px-4 py-8 text-center transition hover:opacity-95"
@@ -487,6 +578,7 @@ export default function Report({ onBack }) {
 										</p>
 									</button>
 									<input
+										{...elementProps("Report_File_Input")}
 										ref={fileInputRef}
 										type="file"
 										accept="image/jpeg,image/png,image/webp,image/gif"
@@ -506,6 +598,7 @@ export default function Report({ onBack }) {
 														{file.name}
 													</span>
 													<button
+														{...elementProps("Report_Button_Button")}
 														type="button"
 														onClick={() => removeImageAt(idx)}
 														className="shrink-0 text-red-500 font-semibold px-2"
@@ -522,6 +615,7 @@ export default function Report({ onBack }) {
 							{/* Submit */}
 							<div className="flex flex-col sm:flex-row sm:justify-end pt-2">
 								<button
+									{...elementProps("Report_Submit_Button")}
 									type="submit"
 									disabled={submitting}
 									className="w-full sm:w-auto min-w-[200px] py-3.5 px-10 rounded-full font-bold text-sm tracking-[0.12em] uppercase disabled:opacity-60"

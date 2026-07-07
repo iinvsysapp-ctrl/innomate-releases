@@ -4,9 +4,8 @@ import LocalStrings from "../../config/localization";
 import DeviceInfo from "react-native-device-info";
 import { appUpdate } from "../api/auth/http_api";
 import { APP_IDENTIFIER, PRODUCT_TYPE, ios_AppLink } from "../../constants";
-import { saveConsole } from "@packages/shared";
+import { saveConsole , DialogService } from "@packages/shared";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
-import DialogService from "../Component_Layer/DialogBox/popUpClass";
 // import { Alert } from "react-native";
 
 /**

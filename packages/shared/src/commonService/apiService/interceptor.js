@@ -46,34 +46,6 @@ axios.interceptors.request.use(async (config) => {
 });
 
 let toastCooldown = false;
-let isRefreshing = false;
-let refreshSubscribers = [];
-
-const subscribeTokenRefresh = (cb) => refreshSubscribers.push(cb);
-const onTokenRefreshed = (newToken) => {
-	refreshSubscribers.forEach((cb) => cb(newToken));
-	refreshSubscribers = [];
-};
-
-const tryRefreshToken = async () => {
-	const refreshToken = await storage.getItem("refreshToken");
-	if (!refreshToken) return null;
-	try {
-		const res = await axios.post(
-			`${axios.defaults.baseURL || ""}v3/users/refresh-token`,
-			{ refreshToken },
-			{ skipToast: true },
-		);
-		const newToken = res?.data?.token || res?.data?.jwt_token;
-		if (newToken) {
-			await storage.setItem("userToken", newToken);
-			return newToken;
-		}
-	} catch (_e) {
-		// Refresh failed — token is no longer valid
-	}
-	return null;
-};
 
 axios.interceptors.response.use(
 	(res) => {
@@ -84,7 +56,11 @@ axios.interceptors.response.use(
 				LOG_TYPE[0],
 				CONSOLE_MODE[3],
 				MODULE_NUMBER[21] + "11",
-				`API RESPONSE: STATUS: ${res?.status} URL: ${responseUrl} X-Request-Id: ${requestId}`,
+				`API RESPONSE: 
+							STATUS: ${res?.status}
+							URL: ${responseUrl}
+							X-Request-Id: ${requestId}
+							DATA: ${JSON.stringify(res?.data)} `,
 			);
 			return res;
 		}
@@ -100,80 +76,81 @@ axios.interceptors.response.use(
 				? `${error.config.baseURL || ""}${error.config.url}`
 				: "UNKNOWN_URL";
 
+			// Always surface the backend error body for diagnostics — even for
+			// skipToast requests (e.g. dashboard polls), where the detailed log
+			// below is otherwise skipped. This makes 4xx validation reasons (422
+			// detail, etc.) visible instead of just "Request failed with status …".
 			if (error?.response) {
-				const status = error.response?.status;
-				const message = error.response.data?.message;
-				const requestId =
-					error.response?.headers?.["x-request-id"] || error.config?.headers?.["X-Request-Id"];
-
 				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[3],
-					MODULE_NUMBER[21] + "12",
-					status >= 500 ? "API ERROR" : "API WARN",
-					`STATUS: ${status} URL: ${responseUrl} X-Request-Id: ${requestId} MESSAGE: ${message}`,
+					"API ERROR DETAIL",
+					`STATUS: ${error.response.status}
+						URL: ${responseUrl}
+						BODY: ${JSON.stringify(error.response.data)}`,
+					"",
+					"",
 				);
-
-				if (status === 401 && !error.config._retry) {
-					// Attempt token refresh once
-					if (isRefreshing) {
-						return new Promise((resolve, reject) => {
-							subscribeTokenRefresh((newToken) => {
-								error.config.headers.Authorization = `Bearer ${newToken}`;
-								resolve(axios(error.config));
-							});
-						});
-					}
-					isRefreshing = true;
-					error.config._retry = true;
-					const newToken = await tryRefreshToken();
-					isRefreshing = false;
-					if (newToken) {
-						onTokenRefreshed(newToken);
-						error.config.headers.Authorization = `Bearer ${newToken}`;
-						return axios(error.config);
-					}
-					// Refresh failed — force logout
-					appEventEmitter.emit("force_logout");
-					return Promise.reject(error);
-				}
-
-				if (status === 403) {
-					appEventEmitter.emit("force_logout");
-					return Promise.reject(error);
-				}
-
-				if (status >= 400 && status < 500 && !skipToast) {
-					if (!toastCooldown) {
-						toastCooldown = true;
-						setTimeout(() => { toastCooldown = false; }, 3000);
-						showToastError(message);
-					}
-				}
-
-				return Promise.reject(error);
-			} else {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE[3],
-					MODULE_NUMBER[21] + "13",
-					`API ERROR STATUS: NO RESPONSE URL: ${responseUrl} MESSAGE: ${error.message}`,
-				);
-
-				const isTimeout =
-					error?.code === "ECONNABORTED" ||
-					(error?.message || "").toLowerCase().includes("timeout");
-
-				if (!isTimeout && !toastCooldown) {
-					toastCooldown = true;
-					setTimeout(() => { toastCooldown = false; }, 3000);
-					toastShow("Please check your internet connection and try again", "error");
-				}
 			}
 
+			if (!toastCooldown && !skipToast) {
+				toastCooldown = true;
+				setTimeout(() => {
+					toastCooldown = false;
+				}, 3000);
+
+				if (error?.response) {
+					const status = error.response?.status;
+					const message = error.response.data?.message;
+					const requestId =
+						error.response?.headers?.["x-request-id"] || error.config?.headers?.["X-Request-Id"];
+
+					saveConsole(
+						LOG_TYPE[2],
+						CONSOLE_MODE[3],
+						MODULE_NUMBER[21] + "12",
+						status >= 500 ? "API ERROR" : "API WARN",
+						`STATUS: ${status}
+											URL: ${responseUrl}
+											X-Request-Id: ${requestId}
+											MESSAGE: ${message}`,
+					);
+
+					if (status >= 400 && status < 500) {
+						if (status === 403) {
+							appEventEmitter.emit("fore_logout_out");
+							return Promise.reject(error);
+						}
+						showToastError(message);
+
+						return Promise.reject(error);
+					}
+
+					return Promise.reject(error);
+				} else {
+					saveConsole(
+						LOG_TYPE[2],
+						CONSOLE_MODE[3],
+						MODULE_NUMBER[21] + "13",
+						`API ERROR
+											STATUS: NO RESPONSE
+											URL: ${responseUrl}
+											MESSAGE: ${error.message}`,
+					);
+
+					const isTimeout =
+						error?.code === "ECONNABORTED" ||
+						(error?.message || "").toLowerCase().includes("timeout");
+
+					if (!isTimeout) {
+						saveConsole("API ERROR", "Please check your internet connection and try again", "", "");
+						toastShow("Oops! Something went wrong", "error");
+						return Promise.reject(error);
+					}
+				}
+			}
 			return Promise.reject(error);
 		} catch (e) {
 			saveConsole("CATCH ERROR in axios INTERCEPTOR", String(e?.message || e), "", "");
+			return Promise.reject(e);
 		}
 	},
 );

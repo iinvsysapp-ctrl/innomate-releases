@@ -1,65 +1,49 @@
-// import { analytics, analytics_offline_session_sync } from "../commonFunctions/Listeners";
-// import {
-// 	authCallBack,
-// 	admin_config_update,
-// 	appIdResponce,
-// 	remove_appId,
-// 	appID_full,
-// 	communicationStatusUpdate,
-// 	sendTestMessage,
-// 	updateDeviceIPFromDevice,
-// } from "../commonFunctions/CallBack";
-// import { saveConsole } from "../applicationLog/console";
-// import { messageFlowControlUpdate } from "../Pairing_Communication_Module/messageSender/messageFlowControl";
-// import {
-// 	updated_firm_status_handler,
-// 	frim_Update_Info_Handler,
-// 	Bin_Download_Msg_Handler,
-// 	updateDeviceVersionOnConnectivity,
-// 	wifi_ota_check_handler,
-// 	wifi_ota_init_handler,
-// } from "../OTA/binFileDownload";
 import {
 	appID_full,
 	appIdResponce,
 	createNotify,
 	Device_power_on1,
+	deviceSettingsUpdate,
+	dimerControlUpdateFromDevice,
 	instantonoffstatusFunc,
 	PanelInfoUpdate,
 	periodic_data_update2_ProuctType_five,
 	Schedule_update_from_device,
 	setRouterConnectionStatus,
+	SimStatusHandler,
 } from "@packages/shared";
-// import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
-// import { device_info_update } from "../AI_Analytics/Compute_analytics";
-// import {
-// 	dimerControlUpdateFromDevice,
-// 	dimmerControlSetResponse,
-// 	PanelInfoUpdate,
-// } from "../Utility_Layer/home_helper";
 import appEventEmitter from "../appEventEmitter";
-
-import { saveConsole } from "../applicationLog";
+import { saveConsole, deviceLogStorage } from "../applicationLog";
 import {
 	Energy_Saving_Update_Func1,
+	onPeriodicNotify,
 	panelSettingsUpdate,
 	remove_appId,
 	TimeSyncStatus,
 	user_control_params_update2,
 } from "../../device_settings/src/helper/devicesettingsHelper";
+import {
+	App_ID_Full_Status_Check1,
+	authCallBack1,
+	sendTestMessage1,
+	updateDeviceIPFromDevice1,
+	updateDeviceVersionOnConnect,
+} from "../communicationModule";
+import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
+import { offline_index_sync_wait1, panelSettingsUpdate1 } from "../helper";
 
 export const messageDistributer = async (payload, serialNO, interFace) => {
 	if (payload) {
 		for (var i = 0; i < payload.length; i++) {
 			saveConsole(
-				// LOG_TYPE[0],
-				// CONSOLE_MODE[0],
-				// MODULE_NUMBER[2] + "1",
+				LOG_TYPE[0],
+				CONSOLE_MODE[0],
+				MODULE_NUMBER[2] + "1",
 				`RECV Serial_No: ${serialNO} Msg_Id: ${payload[i]?.id} Trans_Id: ${
 					payload[i]?.transactionbit
 				} InterFace: ${interFace} SetOrQuery: ${payload[i]?.set_query} Data: ${JSON.stringify(
-					payload[i]?.data
-				)}`
+					payload[i]?.data,
+				)}`,
 			);
 			payload[i].interFace = interFace;
 			switch (payload[i].id) {
@@ -84,27 +68,24 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					fctoryDetailsData.srv_vrs = payload[i]?.data?.srv_vrs;
 					fctoryDetailsData.cert_vrs = payload[i]?.data?.cert_vrs;
 					fctoryDetailsData.build_number = payload[i]?.data?.build_number;
-					// updateDeviceVersionOnConnectivity(fctoryDetailsData);
+					updateDeviceVersionOnConnect(fctoryDetailsData);
 					break;
 				case 12:
 					payload[i].serial_no = serialNO;
-					device_info_update(payload[i]);
 					break;
 				case 13:
 					payload[i].data.transactionBit = payload[i].transactionbit;
 					payload[i].data.serial_no = serialNO;
 					if (payload[i].set_query) {
-						"remove_status" in payload[i].data && remove_appId(payload[i].data, serialNO);
-
 						"add_status" in payload[i].data || "replace_status" in payload[i].data
 							? appIdResponce(payload[i].data, serialNO)
 							: "remove_status" in payload[i].data
-							? remove_appId(payload[i].data, serialNO)
-							: "full_status" in payload[i].data
-							? appID_full(payload[i].data, serialNO)
-							: null;
+								? remove_appId(payload[i].data, serialNO)
+								: "full_status" in payload[i].data
+									? appID_full(payload[i].data, serialNO)
+									: null;
 					} else {
-						appEventEmitter.emit("App_ID_Full_Check", payload[i].data);
+						App_ID_Full_Status_Check1(payload[i].data);
 					}
 					break;
 				case 14:
@@ -126,18 +107,21 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						RouterDetailsData.msg_stquery = payload[i]?.set_query;
 						setRouterConnectionStatus(RouterDetailsData);
 						appEventEmitter.emit("Device_Params", RouterDetailsData);
-						// communicationStatusUpdate(RouterDetailsData);
 						saveConsole(
 							"Verifying the router connection status received from the device",
 							RouterDetailsData,
 							"",
-							""
+							"",
 						);
 						if (RouterDetailsData.router_conn_success == 0) {
 							appEventEmitter.emit("routerDetailsUpdate", RouterDetailsData);
 						}
 					}
 
+					break;
+
+				case 15:
+					deviceLogStorage(payload[i].data.msg_log_buf);
 					break;
 				case 16:
 					var datas = payload[i].data;
@@ -162,7 +146,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 							"Timesync set response from the server ",
 							payload[i].data.time_set_response,
 							"",
-							""
+							"",
 						);
 					}
 
@@ -188,48 +172,44 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					} else {
 						await Schedule_update_from_device(datas);
 					}
-
 					break;
 				case 22:
 					var datas = {};
 					datas.manual_lock = payload[i].data.manual_lock;
 					datas.serial_no = serialNO;
-
-					appEventEmitter.emit("energy_drive_config", datas);
+					panelSettingsUpdate1(datas);
 					break;
 				case 24:
-					var geyserSession = {};
-					geyserSession.data = payload[i].data;
-					geyserSession.msg_id = payload[i].id;
-					geyserSession.serial_no = serialNO;
-					// analytics_offline_session_sync(geyserSession);
-
+					// var geyserSession = {};
+					// geyserSession.data = payload[i].data;
+					// geyserSession.msg_id = payload[i].id;
+					// geyserSession.serial_no = serialNO;
+					// // analytics_offline_session_sync(geyserSession);
 					break;
 				case 25:
-					if (payload[i].set_query) {
-						var data = {};
-						data.device_recover_state = payload[i].data?.device_recover_state;
-						data.serial_no = serialNO;
-						appEventEmitter.emit("Malfunction_recovery_state", data);
-					} else {
-						var device_parameter = {};
-						device_parameter.malfun_notify_recovery = payload[i].data?.Electrical_malfunc_notify_en;
-						device_parameter.serial_no = serialNO;
-					}
+					// if (payload[i].set_query) {
+					// 	var data = {};
+					// 	data.device_recover_state = payload[i].data?.device_recover_state;
+					// 	data.serial_no = serialNO;
+					// 	// appEventEmitter.emit("Malfunction_recovery_state", data);
+					// } else {
+					// 	var device_parameter = {};
+					// 	device_parameter.malfun_notify_recovery = payload[i].data?.Electrical_malfunc_notify_en;
+					// 	device_parameter.serial_no = serialNO;
+					// }
 					break;
 				case 26:
-					appEventEmitter.emit("offline_info_json", payload[i]);
+					offline_index_sync_wait1(payload[i]);
 					break;
-
 				case 31:
-					var usageSession = {};
-					usageSession.data = payload[i].data;
-					usageSession.msg_id = payload[i].id;
-					usageSession.serial_no = serialNO;
-					// analytics_offline_session_sync(usageSession);
+					// var usageSession = {};
+					// usageSession.data = payload[i].data;
+					// usageSession.msg_id = payload[i].id;
+					// usageSession.serial_no = serialNO;
+					// // analytics_offline_session_sync(usageSession);
 					break;
 				case 32:
-					analytics(payload[i]);
+					// analytics(payload[i]);
 					break;
 				case 33:
 					let frimUpdateInfo = {};
@@ -239,7 +219,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					frimUpdateInfo.app_id = payload[i]?.data?.app_id;
 					frimUpdateInfo.ota_app_id = payload[i]?.data?.ota_app_id;
 					frimUpdateInfo.transactionId = payload[i].transactionbit;
-					frim_Update_Info_Handler(frimUpdateInfo);
+					appEventEmitter.emit("firmwareInfoHandler", frimUpdateInfo);
 					break;
 				case 34:
 					let serverCertResp = {};
@@ -262,13 +242,13 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					datas.serial_no = serialNO;
 					datas.interFace = interFace;
 
-					authCallBack(datas, serialNO);
-					payload[i].data.serial_no = serialNO;
-					payload[i].data.prime_mode_enable ? admin_config_update(payload[i].data, serialNO) : null;
+					authCallBack1(datas, serialNO);
+					// payload[i].data.serial_no = serialNO;
+					// payload[i].data.prime_mode_enable ? admin_config_update(payload[i].data, serialNO) : null;
 					break;
 				case 36:
-					payload[i].data.serial_no = serialNO;
-					admin_config_update(payload[i].data, serialNO);
+					// payload[i].data.serial_no = serialNO;
+					// admin_config_update(payload[i].data, serialNO);
 					break;
 				case 37:
 					let bin_Data_Download_Info = {};
@@ -279,7 +259,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					bin_Data_Download_Info.msg_id = payload[i].id;
 					bin_Data_Download_Info.serial_no = serialNO;
 					bin_Data_Download_Info.transactionBit = payload[i].transactionbit;
-					Bin_Download_Msg_Handler(bin_Data_Download_Info);
+					// Bin_Download_Msg_Handler(bin_Data_Download_Info);
+					appEventEmitter.emit("Bin_Download_Msg_Handler", bin_Data_Download_Info);
 					break;
 				case 38:
 					let updateFrimStatus = {};
@@ -289,40 +270,39 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					updateFrimStatus.serial_no = serialNO;
 					updateFrimStatus.cur_firm_vrs = payload[i]?.data?.cur_firm_vrs;
 					updateFrimStatus.build_number = payload[i]?.data?.build_number;
-					console.log(updateFrimStatus, "updateFrimStatus");
+					// console.log(updateFrimStatus, "updateFrimStatus");
 					// updated_firm_status_handler(updateFrimStatus);
+					appEventEmitter.emit("updated_firm_status_handler", updateFrimStatus);
 					break;
 
 				case 40:
-					var datas = {};
-					datas.flow_ctrl_ste = payload[i].data.flow_ctrl_ste;
-					datas.alwd_msg_per_sec = payload[i].data.alwd_msg_per_sec;
-					datas.wait_time = payload[i].data.wait_time;
-					datas.next_possible_resume_min_time = payload[i].data.next_possible_resume_min_time;
-					datas.reason = payload[i].data.reason;
-
-					messageFlowControlUpdate(datas);
+					// var datas = {};
+					// datas.flow_ctrl_ste = payload[i].data.flow_ctrl_ste;
+					// datas.alwd_msg_per_sec = payload[i].data.alwd_msg_per_sec;
+					// datas.wait_time = payload[i].data.wait_time;
+					// datas.next_possible_resume_min_time = payload[i].data.next_possible_resume_min_time;
+					// datas.reason = payload[i].data.reason;
+					// messageFlowControlUpdate(datas);
 					break;
 				case 42:
-					sendTestMessage(payload[i].data, serialNO);
+					sendTestMessage1(payload[i].data, serialNO);
 					break;
 				case 43:
-					let wifiOTA_CheckInfo = {};
-					wifiOTA_CheckInfo.Status = payload[i]?.data?.ota_init_sts;
-					wifiOTA_CheckInfo.skt_open_dur = payload[i]?.data?.skt_open_dur;
-					wifiOTA_CheckInfo.msg_id = payload[i].id;
-					wifiOTA_CheckInfo.serial_no = serialNO;
-					wifi_ota_check_handler(wifiOTA_CheckInfo);
+					// let wifiOTA_CheckInfo = {};
+					// wifiOTA_CheckInfo.Status = payload[i]?.data?.ota_init_sts;
+					// wifiOTA_CheckInfo.skt_open_dur = payload[i]?.data?.skt_open_dur;
+					// wifiOTA_CheckInfo.msg_id = payload[i].id;
+					// wifiOTA_CheckInfo.serial_no = serialNO;
+					// wifi_ota_check_handler(wifiOTA_CheckInfo);
 					break;
 				case 44:
-					let wifiOTA_InitInfo = {};
-					wifiOTA_InitInfo.Status = payload[i]?.data?.ota_init_sts;
-					wifiOTA_InitInfo.msg_id = payload[i].id;
-					wifiOTA_InitInfo.serial_no = serialNO;
-					wifiOTA_InitInfo.app_id = payload[i]?.data?.app_id;
-					wifi_ota_init_handler(wifiOTA_InitInfo);
+					// let wifiOTA_InitInfo = {};
+					// wifiOTA_InitInfo.Status = payload[i]?.data?.ota_init_sts;
+					// wifiOTA_InitInfo.msg_id = payload[i].id;
+					// wifiOTA_InitInfo.serial_no = serialNO;
+					// wifiOTA_InitInfo.app_id = payload[i]?.data?.app_id;
+					// wifi_ota_init_handler(wifiOTA_InitInfo);
 					break;
-
 				case 46:
 					if (
 						payload[i].data?.parameter_ID == 1 ||
@@ -347,7 +327,13 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						notification_state.device_malfunc_err = true;
 					}
 					await createNotify(notification_state);
-					// appEventEmitter.emit("currentDeviceStatus", notification_state);
+					break;
+				case 47:
+					var configJSON = {
+						serial_no: serialNO,
+						data: payload[i]?.data,
+					};
+					await periodic_data_update2_ProuctType_five(configJSON);
 					break;
 				case 48:
 					var configJSON = {
@@ -356,23 +342,21 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					};
 					// appEventEmitter.emit("user_control_params_update", configJSON);
 					user_control_params_update2(configJSON);
-
+					//completed upto this
 					break;
-				case 47:
-					var configJSON = {
-						serial_no: serialNO,
-						data: payload[i]?.data,
-					};
-					// if (payload[i]?.data?.hasOwnProperty("temperature")) {
-					await periodic_data_update2_ProuctType_five(configJSON);
-					// appEventEmitter.emit("periodic_data_update", configJSON);
-					// } else {
-					// 	appEventEmitter.emit("periodic_data_temp_update", configJSON);
-					// }
 
+				case 49:
+					var datas = {};
+					datas.serial_no = serialNO;
+					datas.setorQuery = payload[i].set_query;
+					datas.data = payload[i].data;
+					// EventEmitter.emit("periodic_notify_config_update", datas);
+					onPeriodicNotify(datas);
+					// console.log("Periodic notify config received", datas);
 					break;
 				case 68:
 					// updateDeviceIPFromDevice(payload[i], serialNO);
+					updateDeviceIPFromDevice1(payload[i], serialNO);
 					break;
 				case 69:
 					payload[i].data.transactionBit = payload[i].transactionbit;
@@ -405,7 +389,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						rly_dmr_fan_spt: payload[i]?.data?.rly_dmr_fan_spt,
 						...payload[i]?.data,
 					};
-
+					console.error("Panel indffffffffff",JSON.stringify(panel_info))
 					PanelInfoUpdate(panel_info);
 					break;
 				case 80:
@@ -415,7 +399,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.rly_id = payload[i].data.rly_id;
 						datas.current_level = payload[i].data?.current_level;
 						datas.app_id = payload[i].data?.app_id;
-						// dimerControlUpdateFromDevice(datas);
+						datas.qry_not = payload[i].data?.qry_not;
+						dimerControlUpdateFromDevice(datas);
 					} else {
 						datas.serial_no = serialNO;
 						datas.rly_id = payload[i].data.rly_id;
@@ -423,12 +408,110 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.response_sts = payload[i].data.response_sts;
 					}
 					break;
+
+				case 81:
+					var datas = {};
+
+					if (payload[i].set_query == 0) {
+						datas.serial_no = serialNO;
+						datas.user_index = payload[i].data.user_index;
+						datas.mobile_no_1 = payload[i].data.mobile_no_1;
+						datas.mobile_no_2 = payload[i].data.mobile_no_2;
+						datas.mobile_no_3 = payload[i].data.mobile_no_3;
+						datas.mobile_no_4 = payload[i].data.mobile_no_4;
+						datas.mobile_no_5 = payload[i].data.mobile_no_5;
+						datas.app_id = payload[i].data.app_id;
+					} else {
+						datas.serial_no = serialNO;
+						datas.user_index = payload[i].data.user_index;
+						datas.setorQuery = payload[i].set_query;
+						datas.status = payload[i].data.status;
+						datas.app_id = payload[i].data.app_id;
+					}
+
+					break;
+				// case 82:
+				// 	var datas = {};
+
+				// 	if (payload[i].set_query == 0) {
+				// 	} else {
+				// 		datas.serial_no = serialNO;
+				// 		datas.setorQuery = payload[i].set_query;
+				// 		datas.auth_response = payload[i].data.auth_response;
+				// 		datas.app_id = payload[i].data.app_id;
+				// 	}
+
+				// 	break;
+
+				case 82: {
+					var simdatas = {};
+
+					const decodedData = payload[i].data;
+
+					simdatas.serial_no = serialNO;
+					simdatas.setorQuery = payload[i].set_query;
+					simdatas.sim_status = decodedData.sim_status;
+					simdatas.reason = decodedData.reason;
+					simdatas.app_id = decodedData.app_id;
+					simdatas.call_sms_enable = decodedData.call_sms_enable;
+					simdatas.qry_not = decodedData.qry_not;
+
+					// EventEmitter.emit("SIM_Status_Update", {
+					// 	sim_exists: simdatas.sim_status === 1,
+					// 	sim_status: simdatas.sim_status,
+					// 	reason: simdatas.reason,
+					// 	app_id: simdatas.app_id,
+					// 	call_sms_enable: simdatas.call_sms_enable,
+					// 	qry_not: simdatas.qry_not,
+					// });
+
+					SimStatusHandler(simdatas);
+
+					console.log("SIM authentication message received", simdatas);
+					break;
+				}
+
+				case 84:
+					var datas = {};
+					if (payload[i].set_query == 1) {
+						datas.serial_no = serialNO;
+						datas.hvac_mode_sts = payload[i].data.hvac_mode_sts;
+						datas.fan_speed_sts = payload[i].data.fan_speed_sts;
+						datas.setpoint_sts = payload[i].data.setpoint_sts;
+						datas.cooling_valve_sts = payload[i].data.cooling_valve_sts;
+						datas.eco_mode_sts = payload[i].data.eco_mode_sts;
+						datas.sleep_mode_sts = payload[i].data.sleep_mode_sts;
+						datas.low_temp_protect_sts = payload[i].data.low_temp_protect_sts;
+						datas.fan_post_run_sts = payload[i].data.fan_post_run_sts;
+						datas.auto_fan_sts = payload[i].data.auto_fan_sts;
+						datas.display_temp_sel_sts = payload[i].data.display_temp_sel_sts;
+						datas.button_lock_sts = payload[i].data.button_lock_sts;
+					} else {
+						datas.serial_no = serialNO;
+						datas.hvac_mode_sts = payload[i].data.hvac_mode_sts;
+						datas.fan_speed_sts = payload[i].data.fan_speed_sts;
+						datas.setpoint_sts = payload[i].data.setpoint_sts;
+						datas.cooling_valve_sts = payload[i].data.cooling_valve_sts;
+						datas.eco_mode_sts = payload[i].data.eco_mode_sts;
+						datas.sleep_mode_sts = payload[i].data.sleep_mode_sts;
+						datas.low_temp_protect_sts = payload[i].data.low_temp_protect_sts;
+						datas.low_temp_toggle = payload[i].data.low_temp_toggle;
+						datas.fan_post_run_sts = payload[i].data.fan_post_run_sts;
+						datas.auto_fan_sts = payload[i].data.auto_fan_sts;
+						datas.display_temp_sel_sts = payload[i].data.display_temp_sel_sts;
+						datas.button_lock_sts = payload[i].data.button_lock_sts;
+						datas.param_id = payload[i].data.param_id;
+						console.warn("84 query response msg", JSON.stringify(datas));
+					}
+					await deviceSettingsUpdate(datas, payload[i].set_query);
+
+					break;
 				default:
 					saveConsole(
 						LOG_TYPE[0],
 						CONSOLE_MODE[0],
 						MODULE_NUMBER[2] + "2",
-						`Error: ERROR Invalid Message ID in message Distributor ${payload[i]?.id}`
+						`Error: ERROR Invalid Message ID in message Distributor ${payload[i]?.id}`,
 					);
 			}
 		}
@@ -437,7 +520,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[0],
 			MODULE_NUMBER[2] + "2",
-			"INVALID PAYLOAD LENGTH: " + payload
+			"INVALID PAYLOAD LENGTH: " + payload,
 		);
 	}
 };

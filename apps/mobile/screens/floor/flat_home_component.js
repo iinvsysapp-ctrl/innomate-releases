@@ -18,7 +18,7 @@ import LinearGradient from "react-native-linear-gradient";
 import HeaderComponent from "../../components/header_component";
 import { toPascalCase } from "../../UserControl_Management/helper";
 import NoFloorDataComponent from "../../components/no_floor_data_component";
-import { elementProps } from "../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { useFocusEffect } from "@react-navigation/native";
 import { useCallback } from "react";
 

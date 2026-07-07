@@ -7,6 +7,9 @@ import CreateHierarchy from "./CreateHierarchy";
 import { useState } from "react";
 import TreeSkeleton from "../skeleton/hierarchyModule/TreeSkeleton";
 import { useNavigation } from "@react-navigation/native";
+import { elementProps, MARGIN } from "@packages/shared";
+import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const TreePanel = ({
 	theme,
@@ -66,26 +69,16 @@ const TreePanel = ({
 	};
 
 	return (
-		<View style={[styles.panel, { backgroundColor: theme.colors.card1 }]}>
+		<View
+			{...elementProps("TreePanel_Container")}
+			style={[styles.panel, { backgroundColor: theme.colors.card1 }]}
+		>
 			<View style={[styles.panelHeader, { borderBottomColor: theme.colors.divider1 }]}>
 				<Text style={[styles.panelTitle, { color: theme.colors.text }]}>Hierarchy Tree</Text>
 				<View style={styles.headerActions}>
-					{/* <TouchableOpacity
-						onPress={onRelocateToggle}
-						style={[
-							styles.headerBtn,
-							{
-								backgroundColor: relocateMode ? theme.colors.primaryActive : theme.colors.primaryLight,
-								marginRight: 8,
-							},
-						]}
-					>
-						<Text style={[styles.headerBtnText, { color: theme.colors.primaryBrand }]}>
-							{relocateMode ? "Cancel" : "Relocate"}
-						</Text>
-					</TouchableOpacity> */}
 					{rootIds.length > 0 && (
 						<TouchableOpacity
+							{...elementProps("TreePanel_Button")}
 							onPress={() => handleOpenCreate(null, null)}
 							style={[styles.headerBtn]}
 						>
@@ -185,7 +178,14 @@ const TreePanel = ({
 export default TreePanel;
 
 const styles = StyleSheet.create({
-	panel: { flex: 1, marginHorizontal: 12, marginTop: 20, borderRadius: 20, overflow: "hidden" },
+	panel: {
+		flex: 1,
+		marginHorizontal: MOBILE_SCREEN_PADDING,
+		marginTop: MARGIN,
+		borderRadius: BORDER_RADIUS.md,
+		overflow: "hidden",
+		marginBottom: 12,
+	},
 	panelHeader: {
 		flexDirection: "row",
 		alignItems: "center",

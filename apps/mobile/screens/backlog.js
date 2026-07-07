@@ -1107,7 +1107,6 @@ const wattCalculation = (value) => {
 //          "attempt to destroy server connectivity since device is connected locally",
 //          ""
 //         );
-//         await socketDisconnect(data?.serial_no);
 //         device_connection_table(
 //          {
 //           conn_sts_time: Math.round(new Date().getTime() / 1000),
@@ -1132,7 +1131,6 @@ const wattCalculation = (value) => {
 //         await RetryMsg_Timer.destroySpecific_deviceTimer(data?.serial_no);
 //         setAuthStatus(data?.serial_no, 0);
 //         reset_periodic_electrical_data(data?.serial_no);
-//         await createSocket(data?.serial_no, false);
 //         ota_connectionLostUpdate();
 //         device_app_disconnect({
 //          serial_no: data?.serial_no,
@@ -1644,7 +1642,7 @@ const wattCalculation = (value) => {
 // import Ionicons from "react-native-vector-icons/SimpleLineIcons";
 // import FontIcons from "react-native-vector-icons/AntDesign";
 // import withPreventDoubleClick from "../Application_Configuration_Modules/commonScreen/withPreventDoubleClick";
-// import { elementProps } from "../helper/elementid";
+import { elementProps } from "@packages/shared";
 
 // const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
@@ -1844,7 +1842,6 @@ const wattCalculation = (value) => {
 //  LOG_TYPE,
 //  MODULE_NUMBER,
 // } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-// import { elementProps } from "../helper/elementid";
 
 // const Notification = ({ props, navigation }) => {
 //  const [from_local, setLocal] = useState([]);
@@ -2183,7 +2180,7 @@ const wattCalculation = (value) => {
 // import LocalStrings from "../config/localization";
 // import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
 // import { body } from "../Application_Configuration_Modules/encode_decode_Module/encode/encode";
-// import { elementProps } from "../helper/elementid";
+
 // import {
 //  CONSOLE_MODE,
 //  HomeAnalyticsPrecision,
@@ -3093,7 +3090,7 @@ const wattCalculation = (value) => {
 //  import LocalStrings from "../config/localization";
 //  import { Capacity_Range, Room_Size } from "../constants";
 //  import { MODULE_NUMBER } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-//  import { elementProps } from "../helper/elementid";
+
 //  import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 
 //  const PressableEx = withPreventDoubleClick(TouchableOpacity);
@@ -3777,7 +3774,7 @@ const wattCalculation = (value) => {
 //  LOG_TYPE,
 //  MODULE_NUMBER,
 // } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-// import { elementProps } from "../helper/elementid";
+
 // import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass.js";
 
 // const PressableEx = withPreventDoubleClick(TouchableOpacity);
@@ -4882,7 +4879,7 @@ const wattCalculation = (value) => {
 //       import LocalStrings from "../config/localization";
 //       import { Capacity_Range, Room_Size } from "../constants";
 //       import { MODULE_NUMBER } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-//       import { elementProps } from "../helper/elementid";
+
 //       import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 
 //       const PressableEx = withPreventDoubleClick(TouchableOpacity);

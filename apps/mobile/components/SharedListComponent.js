@@ -2,12 +2,13 @@ import { Image, StyleSheet, Text, View } from "react-native";
 import React from "react";
 import RightArrowSVG from "../Application_Configuration_Modules/commonAssets/svg/right_arrow_svg";
 import { useSelector } from "react-redux";
-import { AVATARS_BG } from "../config/theme";
+import { AVATARS_BG, FONT_FAMILY_REGULAR } from "../config/theme";
 import { getColorFromUserId, toPascalCase } from "../UserControl_Management/helper";
 import Tick from "../assets/Svg/Tick";
-import { APP_CONFIG, getSubtitle } from "@packages/shared";
+import { APP_CONFIG, getSubtitle, elementProps } from "@packages/shared";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { useResponsive } from "../config/responsiveConvert";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const SharedListComponent = ({ name, type, image, user_id, isSelected, style, userData }) => {
 	const THEME = useSelector((state) => state.ui_state.app_theme);
@@ -26,7 +27,7 @@ const SharedListComponent = ({ name, type, image, user_id, isSelected, style, us
 			flex: 1,
 			flexDirection: "row",
 			height: hpFromPx(isTablet ? 77 : 77),
-			paddingLeft: wpFromPx(20),
+			paddingLeft: wpFromPx(10),
 			alignItems: "center",
 			// backgroundColor: "red",
 			// padding: 8,
@@ -36,7 +37,7 @@ const SharedListComponent = ({ name, type, image, user_id, isSelected, style, us
 		image: {
 			width: wpFromPx(60),
 			height: hpFromPx(60),
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.sm,
 			backgroundColor: "#D9D9D9",
 			alignItems: "center",
 			justifyContent: "center",
@@ -44,7 +45,7 @@ const SharedListComponent = ({ name, type, image, user_id, isSelected, style, us
 		name: {
 			fontSize: rfFromPx(isTablet ? 18 : 14),
 			fontWeight: "500",
-			fontFamily: "Lato-Regular",
+			fontFamily: FONT_FAMILY_REGULAR,
 		},
 		content: {
 			// height: "100%",
@@ -63,7 +64,10 @@ const SharedListComponent = ({ name, type, image, user_id, isSelected, style, us
 	});
 
 	return (
-		<View style={[styles.container, { backgroundColor: THEME.profileBoxColor }, style]}>
+		<View
+			{...elementProps("SharedListComponent_Container")}
+			style={[styles.container, { backgroundColor: THEME.profileBoxColor }, style]}
+		>
 			<View style={[styles.image, { backgroundColor: "#D9D9D9" }]}>
 				{imageUrl != null ? (
 					<Image

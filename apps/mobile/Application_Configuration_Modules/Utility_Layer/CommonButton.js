@@ -2,7 +2,7 @@ import React from "react";
 import { TouchableOpacity } from "react-native";
 import WithPreventDoubleClick from "../Application_Configuration_Modules/StateManagement_Layer/WithPreventDoubleClick";
 import Ionicons from "react-native-vector-icons/SimpleLineIcons";
-import { elementProps } from "../helper/elementid";
+import { elementProps } from "@packages/shared";
 
 const PressableEx = WithPreventDoubleClick(TouchableOpacity);
 

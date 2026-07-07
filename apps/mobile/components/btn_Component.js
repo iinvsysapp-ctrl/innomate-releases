@@ -1,6 +1,6 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import LottieView from "lottie-react-native";
-import { elementProps } from "../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { FONT_FAMILY_REGULAR, height, PRIMARY, PRIMARY_COLOR } from "../config/theme";
 import { useResponsive } from "../config/responsiveConvert";
 import withPreventDoubleClick from "../Application_Configuration_Modules/commonScreen/withPreventDoubleClick";
@@ -27,8 +27,8 @@ const ButtonComponent = (props) => {
 			height: "100%",
 			width: "100%",
 			borderRadius: 36,
-			// borderWidth: 1,
-			borderColor: PRIMARY_COLOR,
+			borderWidth: props.borderWidth ?? 0,
+			borderColor: props.borderColor ?? PRIMARY_COLOR,
 		},
 		button_text: {
 			fontFamily: FONT_FAMILY_BOLD,

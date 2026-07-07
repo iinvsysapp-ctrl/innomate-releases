@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { Animated, StyleSheet, View } from "react-native";
+import { elementProps } from "@packages/shared";
 
 const ShimmerBox = ({ style = {}, delay = 0 }) => {
 	const opacity = useRef(new Animated.Value(0.3)).current;
@@ -24,7 +25,7 @@ const ShimmerBox = ({ style = {}, delay = 0 }) => {
 		return () => animation.stop();
 	}, []);
 
-	return <Animated.View style={[styles.shimmer, style, { opacity }]} />;
+	return <Animated.View {...elementProps("ShimmerEffect_Container")} style={[styles.shimmer, style, { opacity }]} />;
 };
 
 const styles = StyleSheet.create({

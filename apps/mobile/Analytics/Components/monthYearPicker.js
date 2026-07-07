@@ -11,6 +11,7 @@
 import React, { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { isMonthDisabled, MONTH_NAMES } from "./exportStatisticsUtilss";
+import { elementProps } from "@packages/shared";
 
 const ChevronLeft = ({ color = "#78716c", size = 18 }) => (
 	<Text style={{ fontSize: size, color, lineHeight: size + 4, fontWeight: "600" }}>{"‹"}</Text>
@@ -42,11 +43,13 @@ export default function MonthYearPicker({
 
 	return (
 		<View
+			{...elementProps("MonthYearPicker_Container")}
 			style={[styles.container, { borderColor: divider, backgroundColor: theme.colors.card1 }]}
 		>
 			{/* ── Year navigation ── */}
 			<View style={styles.navRow}>
 				<TouchableOpacity
+					{...elementProps("MonthYearPicker_Button1")}
 					onPress={() => setViewYear((y) => y - 1)}
 					hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
 					style={styles.navBtn}
@@ -55,6 +58,7 @@ export default function MonthYearPicker({
 				</TouchableOpacity>
 				<Text style={[styles.yearLabel, { color: textPrimary }]}>{viewYear}</Text>
 				<TouchableOpacity
+					{...elementProps("MonthYearPicker_Button2")}
 					onPress={() => setViewYear((y) => y + 1)}
 					hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
 					style={styles.navBtn}
@@ -70,6 +74,7 @@ export default function MonthYearPicker({
 					const sel = isSelected(i);
 					return (
 						<TouchableOpacity
+							{...elementProps("MonthYearPicker_Button3")}
 							key={name}
 							disabled={disabled}
 							onPress={() => {
@@ -133,16 +138,15 @@ const styles = StyleSheet.create({
 	grid: {
 		flexDirection: "row",
 		flexWrap: "wrap",
-		gap: 4,
+		justifyContent: "space-between",
 	},
 	monthCell: {
-		width: "30%",
-		paddingVertical: 8,
-		paddingHorizontal: 4,
+		width: "32%",
+		paddingVertical: 10,
 		borderRadius: 12,
 		alignItems: "center",
-		marginHorizontal: "1.5%",
-		marginVertical: 2,
+		justifyContent: "center",
+		marginBottom: 6,
 	},
 	monthCellDisabled: {
 		opacity: 0.35,

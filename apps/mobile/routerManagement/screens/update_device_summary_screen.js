@@ -9,8 +9,6 @@ import {
 } from "react-native";
 import { useSelector } from "react-redux";
 
-import BackIcon_Component from "../../UserControl_Management/components/back_icon";
-import { elementProps } from "../../helper/elementid";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import Success_SVG from "../svg/success_svg";
 import Failure_SVG from "../svg/Failure_svg";
@@ -19,7 +17,8 @@ import { FONT_FAMILY_REGULAR } from "../../config/theme";
 import InfoIcon_SVG from "../../Analytics/SvgIcon/infoIcon_Svg";
 import DotIcon from "react-native-vector-icons/Entypo";
 import Alert from "../../AccountsManagement/Components/Alert";
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
+import HeaderComponent from "../../components/header_component";
 
 const RouterUpdateSummary_Screen = ({ navigation, route }) => {
 	const { theme } = useTheme();
@@ -106,7 +105,11 @@ const RouterUpdateSummary_Screen = ({ navigation, route }) => {
 						{title}
 					</Text>
 					{title == "Waiting for update" && (
-						<TouchableOpacity style={{ padding: 5 }} onPress={() => setShowInfo(true)}>
+						<TouchableOpacity
+							{...elementProps("UpdateDeviceSummaryScreen_Button1")}
+							style={{ padding: 5 }}
+							onPress={() => setShowInfo(true)}
+						>
 							<InfoIcon_SVG isTablet={isTablet} />
 						</TouchableOpacity>
 					)}
@@ -129,7 +132,7 @@ const RouterUpdateSummary_Screen = ({ navigation, route }) => {
 
 	return (
 		<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
-			<BackIcon_Component
+			<HeaderComponent
 				title="Router Update Summary"
 				navigation={navigation}
 				{...elementProps("RouterUpdateSummaryScreen_BackIcon")}
@@ -166,6 +169,7 @@ const RouterUpdateSummary_Screen = ({ navigation, route }) => {
 			{/* Footer */}
 			<View style={styles.footer}>
 				<TouchableOpacity
+					{...elementProps("UpdateDeviceSummaryScreen_Button2")}
 					onPress={() => navigation.goBack()}
 					style={[
 						styles.backBtn,

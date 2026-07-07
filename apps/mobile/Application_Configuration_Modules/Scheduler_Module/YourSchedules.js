@@ -1,8 +1,8 @@
 import { View, Text } from "react-native";
 import React from "react";
-import { elementProps } from "../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import Globalstrings from "../Localisation/Localisation";
-import { height } from "../../config/theme";
+import { height, FONT_FAMILY_SEMIBOLD } from "../../config/theme";
 
 const YourSchedules = (props) => {
   return (
@@ -28,7 +28,7 @@ const YourSchedules = (props) => {
                 {...elementProps("Scheduler_YouDoNotHaveAnySchedules")}
                 style={{
                   color: "white",
-                  fontFamily: "ApercuPro-Medium",
+                  fontFamily: FONT_FAMILY_SEMIBOLD,
                   fontWeight: "bold",
                 }}
               >

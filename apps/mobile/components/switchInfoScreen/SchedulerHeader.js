@@ -16,7 +16,6 @@ const ScheduleHeader = ({
 			flexDirection: "row",
 			justifyContent: "space-between",
 			alignItems: "center",
-			paddingHorizontal: wpFromPx(16),
 			marginBottom: hpFromPx(10),
 		}}
 	>

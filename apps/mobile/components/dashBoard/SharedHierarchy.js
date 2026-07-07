@@ -2,14 +2,17 @@ import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { spacing, radius, shadow } from "./Theme";
 import { wpFromPx } from "../../config/responsiveConvert";
+import { elementProps } from "@packages/shared";
 
 export default function SharedHierarchy() {
 	const [expanded, setExpanded] = useState(false);
 
 	return (
-		<View style={styles.section}>
+		<View
+          {...elementProps("SharedHierarchy_Container")} style={styles.section}>
 			<Text style={styles.sectionTitle}>Shared Hierarchy</Text>
 			<TouchableOpacity
+				{...elementProps("SharedHierarchy_Button")}
 				style={styles.card}
 				onPress={() => setExpanded(!expanded)}
 				activeOpacity={0.8}

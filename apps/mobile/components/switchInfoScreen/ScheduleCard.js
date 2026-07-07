@@ -9,10 +9,10 @@ import {
 } from "@packages/shared";
 import { Text, TouchableOpacity, View } from "react-native";
 import ToggleSwitch from "toggle-switch-react-native";
-import { elementProps } from "../../helper/elementid";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
 import withPreventDoubleClick from "../../Application_Configuration_Modules/commonScreen/withPreventDoubleClick";
+import Feather from "react-native-vector-icons/Feather";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
 const ScheduleCard = ({
@@ -24,6 +24,9 @@ const ScheduleCard = ({
 	isTablet,
 	onPress,
 	onToggle,
+	onDelete,
+	isMySchedule,
+	access = null,
 }) => {
 	const date = new Date(item.selectedtime);
 	const tz = getDeviceTimeZone()?.timezone;
@@ -58,7 +61,6 @@ const ScheduleCard = ({
 		<PressableEx
 			onPress={onPress}
 			style={{
-				marginHorizontal: wpFromPx(16),
 				marginBottom: hpFromPx(10),
 				backgroundColor: theme.colors.secondary,
 				borderRadius: 28,
@@ -109,7 +111,6 @@ const ScheduleCard = ({
 					</Text>
 
 					<ToggleSwitch
-						{...elementProps("Scheduler_Switch")}
 						onColor={theme.colors.primaryBrand}
 						offColor="#E0E0E0"
 						animationSpeed={0}
@@ -119,6 +120,11 @@ const ScheduleCard = ({
 						size="medium"
 						onToggle={onToggle}
 					/>
+					{!isMySchedule && access == null && (
+						<TouchableOpacity onPress={onDelete} style={{ padding: wpFromPx(4) }}>
+							<Feather name="trash-2" size={18} color={theme.colors.primaryBrand} />
+						</TouchableOpacity>
+					)}
 				</View>
 
 				{/* ROW 2 → Duration + pills */}

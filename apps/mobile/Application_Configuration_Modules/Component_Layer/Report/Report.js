@@ -15,12 +15,7 @@ import BackIcon from "../../screenComponents/BackIcon";
 import SelectDropdown from "react-native-select-dropdown";
 import Entypo from "react-native-vector-icons/Entypo";
 import AntDesign from "react-native-vector-icons/AntDesign";
-import {
-	APP_NAME,
-	Button_Text_Font,
-	FONT_FAMILY_REGULAR,
-	PRIMARY,
-} from "../../../config/theme";
+import { APP_NAME, FONT_FAMILY_REGULAR, PRIMARY } from "../../../config/theme";
 import { AuthContext } from "../../../Store/context";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import ImagePicker from "react-native-image-crop-picker";
@@ -30,16 +25,24 @@ import RNFS from "react-native-fs";
 import Globalstrings from "../../Localisation/Localisation";
 import * as Yup from "yup";
 import { PRODUCT_TYPE } from "../../../constants";
-import { APP_CONFIG, useTheme } from "@packages/shared";
-import { logs } from "../../applicationLog/console";
-import { saveConsole } from "@packages/shared";
+import {
+	APP_CONFIG,
+	useTheme,
+	saveConsole,
+	elementProps,
+	logs,
+	MARGIN,
+	deviceLogs,
+} from "@packages/shared";
+
 import ReportCompletedScreen from "./ReportCompletedScreen";
-import { elementProps } from "../../../helper/elementid";
+
 import {
 	CONSOLE_MODE,
 	IssueReportDescription,
 	LOG_TYPE,
 	MODULE_NUMBER,
+	DEVICE_LOG_NAME,
 } from "../../commonConfiguration/commonConstants";
 import { checkPermission } from "../../Pairing_Communication_Module/helper/permission";
 import NetInfo from "@react-native-community/netinfo";
@@ -48,18 +51,21 @@ import BackIcon_Component from "../../Scheduler_Module/Components/backIcon_Compo
 import ButtonComponent from "../Button/button_component";
 import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";
 import DeviceInfo from "react-native-device-info";
+import { wpFromPx } from "../../../config/responsiveConvert";
+import { MOBILE_SCREEN_PADDING } from "../../../utils/Utils";
+import HeaderComponent from "../../../components/header_component";
 
 const Report = ({ navigation }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { rfFromPx, hpFromPx } = useResponsive();
 	const { loginState } = React.useContext(AuthContext);
-	const { associative_devices, userDetails } = loginState;
+	const { associative_devices } = loginState;
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const UserName = profileInfo?.username;
 	const [pairedDeviceName_Array, setPairedDeviceName_Array] = useState(["No device found"]);
 	const [isThanksReport, setIsThanksReport] = useState(false);
 	const [description, setDescription] = useState("");
-	const [EmailAddress, setEmailAddress] = useState(userDetails?.EmailId || "");
+	const [EmailAddress, setEmailAddress] = useState(profileInfo?.email || "");
 	const [IssueType, setIssueType] = useState("");
 	const [DeviceName, setDeviceName] = useState("");
 	const [colorPicker, setColorPicker] = useState(0);
@@ -190,11 +196,7 @@ const Report = ({ navigation }) => {
 		var state = await NetInfo.fetch();
 
 		if (!state.isInternetReachable) {
-			if (Platform.OS === "android") {
-				toastShow("Check your internet connection!");
-			} else {
-				Alert.alert("Network Error", "Check your internet connection!");
-			}
+			toastShow("Check your internet connection!");
 			loaderFun(false);
 			return;
 		}
@@ -206,6 +208,16 @@ const Report = ({ navigation }) => {
 				}) + "/uploadLogs.txt";
 			RNFS.unlink(UploadApplogpathUnlink);
 		} catch (e) {}
+
+		try {
+			let UploadDeviceLogpathUnlink =
+				Platform.select({
+					android: "file://" + RNFS.DocumentDirectoryPath,
+					ios: RNFS.DocumentDirectoryPath,
+				}) + "/uploadDeviceLogs.txt";
+			RNFS.unlink(UploadDeviceLogpathUnlink);
+		} catch (e) {}
+
 		try {
 			loaderFun(true);
 
@@ -215,10 +227,35 @@ const Report = ({ navigation }) => {
 					ios: RNFS.DocumentDirectoryPath,
 				}) + "/uploadLogs.txt";
 
+			var UploadDeviceLoglogpath =
+				Platform.select({
+					android: "file://" + RNFS.DocumentDirectoryPath,
+					ios: RNFS.DocumentDirectoryPath,
+				}) + "/uploadDeviceLogs.txt";
+
 			try {
 				const formattedLogs = logs.join("\n");
 				await RNFS.writeFile(UploadApplogpath, formattedLogs, "utf8");
+				console.log("gettting data changes1");
+				if (deviceLogs?.length) {
+					const formattedDeviceLogs = deviceLogs.join("\n");
+					await RNFS.writeFile(UploadDeviceLoglogpath, formattedDeviceLogs, "utf8");
+					console.log("gettting data changes");
+				}
 			} catch (error) {}
+
+			// // Snapshot device log to a temp file so it won't change size during upload
+			// var deviceLogSnapshotPath = null;
+			// try {
+			// 	const deviceLogSrc = RNFS.DocumentDirectoryPath + "/" + DEVICE_LOG_NAME + ".txt";
+			// 	const exists = await RNFS.exists(deviceLogSrc);
+			// 	if (exists) {
+			// 		deviceLogSnapshotPath = RNFS.DocumentDirectoryPath + "/uploadDeviceLogs.txt";
+			// 		await RNFS.copyFile(deviceLogSrc, deviceLogSnapshotPath);
+			// 	}
+			// } catch (e) {
+			// 	deviceLogSnapshotPath = null;
+			// }
 
 			let path =
 				Platform.select({
@@ -296,6 +333,15 @@ const Report = ({ navigation }) => {
 				},
 			];
 
+			if (deviceLogs?.length) {
+				files.push({
+					name: "devicelog_file",
+					filename: DEVICE_LOG_NAME + ".txt",
+					filepath: RNFS.DocumentDirectoryPath + "/uploadDeviceLogs.txt",
+					filetype: "text/plain",
+				});
+			}
+
 			imageSources.forEach((imageSource, index) => {
 				const profilePictureFilename =
 					Platform.OS === "ios"
@@ -317,55 +363,67 @@ const Report = ({ navigation }) => {
 			};
 
 			try {
-				RNFS.uploadFiles({
-					toUrl: APP_CONFIG.APP_LOG_URL,
-					files: files,
-					method: "POST",
-					headers: {
-						Accept: "application/json",
-					},
-					fields: metadata,
-					begin: uploadBegin,
-					progress: uploadProgress,
-				})
-					.promise.then((response) => {
-						RNFS.unlink(path)
-							.then(() => {})
-							.catch((error) => {
-								RNFS.unlink(path);
-
-								saveConsole("Error deleting file:", error);
-							});
-						loaderFun(false);
-						if (response.statusCode == 200) {
-							setIsThanksReport(true);
-						} else {
-							saveConsole("SERVER ERROR", JSON.stringify(response));
-						}
-					})
-					.catch((err) => {
-						saveConsole("Detailed error: ", JSON.stringify(err));
-						if (
-							err.message ===
-							'Unable to resolve host "ftp.iinvsys.com": No address associated with hostname'
-						) {
-							var state = NetInfo.fetch();
-
-							if (!state.isInternetReachable) {
-								if (Platform.OS === "android") {
-									toastShow("Network connection lost. Upload cancelled!");
-								} else {
-									Alert.alert("Network Error", "Network connection lost. Upload cancelled!");
-								}
-								loaderFun(false);
-								return;
-							}
-						}
-						if (err.code === "EUNSPECIFIED") {
-							submit(data);
-						}
-						RNFS.unlink(path);
+				const formData = new FormData();
+				Object.entries(metadata).forEach(([key, value]) => {
+					formData.append(key, value);
+				});
+				files.forEach((f) => {
+					formData.append(f.name, {
+						uri: Platform.OS === "android" ? "file://" + f.filepath : f.filepath,
+						name: f.filename,
+						type: f.filetype || "application/octet-stream",
 					});
+				});
+
+				const xhr = new XMLHttpRequest();
+				xhr.open("POST", APP_CONFIG.APP_LOG_URL);
+				xhr.setRequestHeader("Accept", "application/json");
+
+				xhr.upload.onprogress = (ev) => {
+					if (ev.lengthComputable) {
+						uploadProgress({
+							totalBytesSent: ev.loaded,
+							totalBytesExpectedToSend: ev.total,
+						});
+					}
+				};
+
+				xhr.onload = () => {
+					console.error("response", xhr.status, xhr.responseText);
+					RNFS.unlink(path)
+						.then(() => {})
+						.catch((error) => {
+							RNFS.unlink(path);
+							saveConsole("Error deleting file:", error);
+						});
+					loaderFun(false);
+					if (xhr.status == 200) {
+						setIsThanksReport(true);
+					} else {
+						saveConsole("SERVER ERROR", xhr.status + " " + xhr.responseText);
+					}
+				};
+
+				xhr.onerror = () => {
+					saveConsole(
+						"Detailed error: ",
+						"Network error while uploading to " + APP_CONFIG.APP_LOG_URL,
+					);
+					var state = NetInfo.fetch();
+					if (!state.isInternetReachable) {
+						if (Platform.OS === "android") {
+							toastShow("Network connection lost. Upload cancelled!");
+						} else {
+							Alert.alert("Network Error", "Network connection lost. Upload cancelled!");
+						}
+						loaderFun(false);
+						return;
+					}
+					loaderFun(false);
+					RNFS.unlink(path);
+				};
+
+				xhr.send(formData);
 			} catch (e) {
 				RNFS.unlink(path);
 				saveConsole(e, "error_report_page");
@@ -401,7 +459,7 @@ const Report = ({ navigation }) => {
 					style={{
 						color: "#fff",
 						fontSize: rfFromPx(isTablet ? 18 : 16),
-						fontFamily: Button_Text_Font,
+						fontFamily: FONT_FAMILY_REGULAR,
 					}}
 				>
 					{`Uploading ${UploadPercentage}%`}
@@ -409,7 +467,7 @@ const Report = ({ navigation }) => {
 			</View>
 		);
 	}
-	const BORDER_RADUIS = 10;
+	const BORDER_RADUIS = 16;
 	const APP_FONT_FAMILY = FONT_FAMILY_REGULAR;
 
 	const dropDownStyle = {
@@ -487,7 +545,7 @@ const Report = ({ navigation }) => {
 				backgroundColor: theme.colors.background,
 			}}
 		>
-			<BackIcon_Component navigation={navigation} title={Globalstrings.ReportAnIssue} />
+			<HeaderComponent navigation={navigation} title={Globalstrings.ReportAnIssue} />
 
 			{isThanksReport ? (
 				<ReportCompletedScreen />
@@ -496,8 +554,10 @@ const Report = ({ navigation }) => {
 					<View
 						style={{
 							paddingBottom: "5%",
-							width: "90%",
+							width: "100%",
 							alignSelf: "center",
+							paddingHorizontal: wpFromPx(MOBILE_SCREEN_PADDING),
+							marginTop: MARGIN,
 						}}
 					>
 						<Formik
@@ -537,7 +597,11 @@ const Report = ({ navigation }) => {
 											<Text style={{ color: "red" }}>*</Text>
 										</Text>
 
-										<TouchableOpacity accessible={true} testID="select_issue_dropdown">
+										<TouchableOpacity
+											{...elementProps("Report_selectissuedropdown_Button")}
+											accessible={true}
+											testID="select_issue_dropdown"
+										>
 											<SelectDropdown
 												renderDropdownIcon={dropdown}
 												defaultValue={IssueType}
@@ -803,6 +867,7 @@ const Report = ({ navigation }) => {
 												}}
 											>
 												<TouchableOpacity
+													{...elementProps("Report_Button2")}
 													onPress={() => {
 														setColorPicker(0);
 													}}
@@ -828,6 +893,7 @@ const Report = ({ navigation }) => {
 													</View>
 												</TouchableOpacity>
 												<TouchableOpacity
+													{...elementProps("Report_Button3")}
 													onPress={() => {
 														setColorPicker(1);
 													}}
@@ -854,6 +920,7 @@ const Report = ({ navigation }) => {
 													</View>
 												</TouchableOpacity>
 												<TouchableOpacity
+													{...elementProps("Report_Button4")}
 													onPress={() => {
 														setColorPicker(2);
 													}}
@@ -879,6 +946,7 @@ const Report = ({ navigation }) => {
 													</View>
 												</TouchableOpacity>
 												<TouchableOpacity
+													{...elementProps("Report_Button5")}
 													onPress={() => {
 														setColorPicker(3);
 													}}
@@ -932,7 +1000,10 @@ const Report = ({ navigation }) => {
 												justifyContent: "center",
 											}}
 										>
-											<TouchableOpacity onPress={() => setDatePickerVisibility(true)}>
+											<TouchableOpacity
+												{...elementProps("Report_Button6")}
+												onPress={() => setDatePickerVisibility(true)}
+											>
 												<Text
 													{...elementProps("Report_IssueObserve_Date_Text")}
 													style={{
@@ -1009,7 +1080,7 @@ const Report = ({ navigation }) => {
 												Globalstrings.NoteUsersAreLimitedToUploadingMaximumOfFiveImagesAndEachImageMustBeSize
 											}
 										</Text>
-										<TouchableOpacity onPress={() => imagePicking()}>
+										<TouchableOpacity {...elementProps("Report_Button7")} onPress={() => imagePicking()}>
 											<View
 												style={{
 													marginTop: "2%",
