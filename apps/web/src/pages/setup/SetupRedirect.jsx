@@ -219,7 +219,7 @@ const getStoreUrl = (platform) => (platform === "ios" ? APP_STORE_URL : PLAY_STO
  * assume the app isn't installed and send the user to the store.
  * Returns a cleanup function for the effect.
  */
-const launchAppWithStoreFallback = (platform, token, { onOpened, onNotInstalled }) => {
+const launchAppWithStoreFallback = (platform, token, { onOpened, processFaild }) => {
 	let appOpened = false;
 
 	const handleVisibility = () => {
@@ -234,7 +234,7 @@ const launchAppWithStoreFallback = (platform, token, { onOpened, onNotInstalled 
 
 	const timer = setTimeout(() => {
 		if (appOpened) return;
-		onNotInstalled();
+		processFaild();
 		window.location.href = getStoreUrl(platform);
 	}, 2000);
 
@@ -258,7 +258,7 @@ const isValidSetupToken = (token) => {
 // --- Component ---------------------------------------------------------------
 
 export default function SetupRedirect() {
-	const [status, setStatus] = useState("validating");
+	const [status, setStatus] = useState("");
 
 	useEffect(() => {
 		const token = readSetupToken();
@@ -276,7 +276,7 @@ export default function SetupRedirect() {
 		setStatus("opening");
 		return launchAppWithStoreFallback(platform, token, {
 			onOpened: () => setStatus("done"),
-			onNotInstalled: () => setStatus("notinstalled"),
+			processFaild: () => setStatus("processfaild"),
 		});
 	}, []);
 
@@ -293,12 +293,11 @@ export default function SetupRedirect() {
 
 function renderArt(status) {
 	switch (status) {
-		case "validating":
 		case "opening":
 			return <OpeningArt />;
 		case "done":
 			return <DoneArt />;
-		case "notinstalled":
+		case "processfaild":
 			return <DownloadArt />;
 		case "desktop":
 			return <DesktopArt />;
@@ -309,12 +308,15 @@ function renderArt(status) {
 
 function renderText(status) {
 	switch (status) {
-		case "validating":
 		case "opening":
 			return (
 				<>
 					<p style={styles.title}>Opening the Innomate app…</p>
 					<p style={styles.sub}>Hang on while we send your server setup to the app.</p>
+					<p style={styles.note}>
+						Please don’t close this page, switch Tab, or press back icon until this Process
+						completes.
+					</p>
 				</>
 			);
 		case "done":
@@ -326,13 +328,15 @@ function renderText(status) {
 					</p>
 				</>
 			);
-		case "notinstalled":
+		case "processfaild":
 			return (
 				<>
-					<p style={styles.title}>Innomate isn’t installed</p>
+					<p style={styles.title}>Couldn’t open the Innomate app</p>
 					<p style={styles.sub}>
-						We’re taking you to the store to install the app.{" "}
-						<b>After installing, please open this setup link again</b> to finish the server setup.
+						This can happen if the app isn’t installed yet, or if it didn’t open automatically. We’re
+						taking you to the store now —{" "}
+						<b>after installing (or updating) the app, please open this setup link again</b> to
+						finish the server setup.
 					</p>
 				</>
 			);
@@ -383,6 +387,16 @@ const styles = {
 	art: { height: 128, display: "flex", alignItems: "center", justifyContent: "center" },
 	title: { margin: "12px 0 8px", fontSize: 18, fontWeight: 600, color: "#0f172a" },
 	sub: { margin: 0, fontSize: 14, lineHeight: 1.5, color: "#475569" },
+	note: {
+		margin: "14px 0 0",
+		fontSize: 12.5,
+		lineHeight: 1.5,
+		color: "#92400e",
+		background: "#fffbeb",
+		border: "1px solid #fde68a",
+		borderRadius: 10,
+		padding: "8px 12px",
+	},
 };
 
 // Inject keyframes once (inline styles can't declare @keyframes).

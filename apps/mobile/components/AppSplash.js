@@ -1,18 +1,18 @@
-import React from "react";
-import { View, Image, ActivityIndicator, StyleSheet } from "react-native";
+import React, { useEffect } from "react";
+import { View, Image, StyleSheet } from "react-native";
 import { hpFromPx, wpFromPx } from "../config/responsiveConvert";
-const AppSplash = ({ showLoader = true }) => (
-	<View style={styles.container}>
-		<Image
-			source={require("../assets/images/innomate_splash.png")}
-			style={styles.image}
-			resizeMode="contain"
-		/>
-		{showLoader ? (
-			<ActivityIndicator style={styles.loader} size="small" color="#0ea5e9" />
-		) : null}
-	</View>
-);
+
+const AppSplash = () => {
+	return (
+		<View style={styles.container}>
+			<Image
+				source={require("../assets/images/innomate_splash.png")}
+				style={styles.image}
+				resizeMode="contain"
+			/>
+		</View>
+	);
+};
 
 const styles = StyleSheet.create({
 	container: {
