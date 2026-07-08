@@ -21,7 +21,7 @@ import {
 	PRODUCT_TYPE,
 } from "../../../commonService/commonConfiguration/commonConstants";
 import { storage } from "../../../commonService/storage";
-import { appEventEmitter, queryAlaram, saveConsole } from "../../../commonService";
+import { appEventEmitter, body, queryAlaram, saveConsole } from "../../../commonService";
 import { sendSocketIOMessage } from "../../../commonService/messageTransfer/sendSocketIOMessage";
 
 export const get_existing_all_index = async (data) => {
