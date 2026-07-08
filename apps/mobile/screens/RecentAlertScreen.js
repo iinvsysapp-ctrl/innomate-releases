@@ -17,10 +17,9 @@ import {
 	Pressable,
 	Platform,
 } from "react-native";
-import Svg, { Path, Circle, Polyline, Line, Rect } from "react-native-svg";
+import Svg, { Path, Circle, Polyline } from "react-native-svg";
 import {
 	elementProps,
-	FilterIcon,
 	SearchIcon,
 	useTheme,
 	updateAlert,
@@ -30,6 +29,7 @@ import {
 } from "@packages/shared";
 import { useSelector } from "react-redux";
 import HeaderComponent from "../components/header_component";
+import { MOBILE_SCREEN_PADDING } from "../utils/Utils";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -135,7 +135,6 @@ const AlertCard = ({ alert, onAcknowledge, acknowledging, onOpen, isDark, theme 
 			activeOpacity={0.85}
 			onPress={() => onOpen(alert)}
 		>
-
 			{/* Row 1 — type pill + subtype + date + open icon */}
 			<View style={styles.cardRow1}>
 				<View style={[styles.typeBadge, { backgroundColor: tk.typeBg }]}>
@@ -304,7 +303,6 @@ const AlertDetailSheet = ({
 
 					{/* ── Header ── */}
 					<View style={[detailStyles.sheetHeader, { borderBottomColor: divider }]}>
-
 						{/* Left: badges + device name + highlighted location */}
 						<View style={{ flex: 1, minWidth: 0, marginRight: 10 }}>
 							<View style={detailStyles.headerBadges}>
@@ -313,9 +311,14 @@ const AlertDetailSheet = ({
 										{alert.type.toUpperCase()}
 									</Text>
 								</View>
-								<View style={[detailStyles.subtypePill, {
-									backgroundColor: isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.05)",
-								}]}>
+								<View
+									style={[
+										detailStyles.subtypePill,
+										{
+											backgroundColor: isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.05)",
+										},
+									]}
+								>
 									<Text style={[detailStyles.subtypePillText, { color: textSecondary }]}>
 										{alert.subtype}
 									</Text>
@@ -324,14 +327,14 @@ const AlertDetailSheet = ({
 
 							<Text style={[detailStyles.deviceName, { color: textPrimary }]} numberOfLines={1}>
 								{(alert.device?.name ?? alert.device ?? "") !== ""
-									? (alert.device?.name ?? alert.device)
+									? alert.device?.name ?? alert.device
 									: alert.subtype}
 							</Text>
 
 							{/* Highlighted location */}
 							{alert.loc ? (
 								<View style={[detailStyles.locationRow, { backgroundColor: `${tk.bar}18` }]}>
-									<Text style={{ fontSize: 9, color: tk.bar, marginRight: 3 }}>📍</Text>
+									<LocationIcon color={tk.bar} size={11} />
 									<Text style={[detailStyles.locationText, { color: tk.bar }]} numberOfLines={1}>
 										{alert.loc}
 									</Text>
@@ -344,10 +347,15 @@ const AlertDetailSheet = ({
 							<Text style={[detailStyles.headerTime, { color: textSecondary }]}>{alert.time}</Text>
 
 							{isAcked ? (
-								<View style={[detailStyles.ackedBadge, {
-									backgroundColor: isDark ? `${greenColor}18` : "#DCFCE7",
-									borderColor: `${greenColor}33`,
-								}]}>
+								<View
+									style={[
+										detailStyles.ackedBadge,
+										{
+											backgroundColor: isDark ? `${greenColor}18` : "#DCFCE7",
+											borderColor: `${greenColor}33`,
+										},
+									]}
+								>
 									<Text style={[detailStyles.ackedText, { color: greenColor }]}>✓ Acknowledged</Text>
 								</View>
 							) : (
@@ -355,14 +363,21 @@ const AlertDetailSheet = ({
 									onPress={() => onAcknowledge?.(alert.id)}
 									disabled={!!acknowledging}
 									activeOpacity={0.85}
-									style={[detailStyles.ackBtn, {
-										backgroundColor: isAcking ? `${primaryBrand}99` : primaryBrand,
-										opacity: acknowledging && !isAcking ? 0.5 : 1,
-									}]}
+									style={[
+										detailStyles.ackBtn,
+										{
+											backgroundColor: isAcking ? `${primaryBrand}99` : primaryBrand,
+											opacity: acknowledging && !isAcking ? 0.5 : 1,
+										},
+									]}
 								>
 									{isAcking ? (
 										<View style={detailStyles.ackBtnInner}>
-											<ActivityIndicator size="small" color="#fff" style={{ transform: [{ scale: 0.65 }] }} />
+											<ActivityIndicator
+												size="small"
+												color="#fff"
+												style={{ transform: [{ scale: 0.65 }] }}
+											/>
 											<Text style={detailStyles.ackBtnText}>Acknowledging…</Text>
 										</View>
 									) : (
@@ -370,15 +385,6 @@ const AlertDetailSheet = ({
 									)}
 								</TouchableOpacity>
 							)}
-
-							<TouchableOpacity
-								onPress={onClose}
-								hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-								style={detailStyles.closeBtn}
-								activeOpacity={0.7}
-							>
-								<Text style={[detailStyles.closeBtnText, { color: textSecondary }]}>✕</Text>
-							</TouchableOpacity>
 						</View>
 					</View>
 
@@ -469,76 +475,75 @@ const AlertDetailSheet = ({
 						{/* Affected Device */}
 						{/* Resolve device name safely — alert.device may be { id, name } or a string */}
 						{(() => {
-							const devName = typeof alert.device === "object"
-								? (alert.device?.name ?? "")
-								: (alert.device ?? "");
+							const devName =
+								typeof alert.device === "object" ? alert.device?.name ?? "" : alert.device ?? "";
 							if (!devName || devName === "—") return null;
 							return (
-							<View style={detailStyles.section}>
-								<View style={detailStyles.deviceSectionHeader}>
-									<SectionLabel color={textSecondary}>AFFECTED DEVICE</SectionLabel>
-									<View
-										style={[
-											detailStyles.deviceCountBadge,
-											{
-												backgroundColor: `${primaryBrand}18`,
-												borderColor: `${primaryBrand}33`,
-											},
-										]}
-									>
-										<Text style={[detailStyles.deviceCountText, { color: primaryBrand }]}>1</Text>
-									</View>
-								</View>
-								<View
-									style={[
-										detailStyles.deviceCard,
-										{
-											backgroundColor: cellBg,
-											borderColor: alert.type === "critical" ? "rgba(220,38,38,0.28)" : divider,
-										},
-									]}
-								>
-									<View
-										style={[
-											detailStyles.deviceDot,
-											{
-												backgroundColor: alert.type === "critical" ? "#DC2626" : greenColor,
-												shadowColor: alert.type === "critical" ? "#DC2626" : greenColor,
-											},
-										]}
-									/>
-									<View style={{ flex: 1, minWidth: 0 }}>
-										<Text
-											style={[detailStyles.deviceCardName, { color: textPrimary }]}
-											numberOfLines={1}
-										>
-											{devName}
-										</Text>
-										{alert.loc ? (
-											<Text
-												style={[detailStyles.deviceCardLoc, { color: textSecondary }]}
-												numberOfLines={1}
-											>
-												{alert.loc}
-											</Text>
-										) : null}
-									</View>
-									{alert.switchInfo?.type && alert.switchInfo.type !== "Device" && (
+								<View style={detailStyles.section}>
+									<View style={detailStyles.deviceSectionHeader}>
+										<SectionLabel color={textSecondary}>AFFECTED DEVICE</SectionLabel>
 										<View
 											style={[
-												detailStyles.deviceTypePill,
+												detailStyles.deviceCountBadge,
 												{
-													backgroundColor: isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.05)",
+													backgroundColor: `${primaryBrand}18`,
+													borderColor: `${primaryBrand}33`,
 												},
 											]}
 										>
-											<Text style={[detailStyles.deviceTypePillText, { color: textSecondary }]}>
-												{alert.switchInfo.type}
-											</Text>
+											<Text style={[detailStyles.deviceCountText, { color: primaryBrand }]}>1</Text>
 										</View>
-									)}
+									</View>
+									<View
+										style={[
+											detailStyles.deviceCard,
+											{
+												backgroundColor: cellBg,
+												borderColor: alert.type === "critical" ? "rgba(220,38,38,0.28)" : divider,
+											},
+										]}
+									>
+										<View
+											style={[
+												detailStyles.deviceDot,
+												{
+													backgroundColor: alert.type === "critical" ? "#DC2626" : greenColor,
+													shadowColor: alert.type === "critical" ? "#DC2626" : greenColor,
+												},
+											]}
+										/>
+										<View style={{ flex: 1, minWidth: 0 }}>
+											<Text
+												style={[detailStyles.deviceCardName, { color: textPrimary }]}
+												numberOfLines={1}
+											>
+												{devName}
+											</Text>
+											{alert.loc ? (
+												<Text
+													style={[detailStyles.deviceCardLoc, { color: textSecondary }]}
+													numberOfLines={1}
+												>
+													{alert.loc}
+												</Text>
+											) : null}
+										</View>
+										{alert.switchInfo?.type && alert.switchInfo.type !== "Device" && (
+											<View
+												style={[
+													detailStyles.deviceTypePill,
+													{
+														backgroundColor: isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.05)",
+													},
+												]}
+											>
+												<Text style={[detailStyles.deviceTypePillText, { color: textSecondary }]}>
+													{alert.switchInfo.type}
+												</Text>
+											</View>
+										)}
+									</View>
 								</View>
-							</View>
 							);
 						})()}
 
@@ -672,16 +677,23 @@ const RecentAlertScreen = ({ navigation }) => {
 	// ── Fetch ────────────────────────────────────────────────────────────────
 	const fetchAlerts = useCallback(
 		async (pageNum = 1) => {
-			if (!userId) { setLoading(false); return; }
+			if (!userId) {
+				setLoading(false);
+				return;
+			}
 			const isRefresh = pageNum === 1;
-			if (isRefresh) { setLoading(true); } else { setLoadingMore(true); }
+			if (isRefresh) {
+				setLoading(true);
+			} else {
+				setLoadingMore(true);
+			}
 			setError(null);
 			try {
 				const res = await getAlertsAPI({ userId, limit: LIMIT, page: pageNum });
 				if (res?.status >= 200 && res?.status <= 299) {
 					const raw = res.data?.data ?? res.data ?? {};
 					const normalized = normalizeAlerts(raw);
-					setAlerts((prev) => isRefresh ? normalized.alerts : [...prev, ...normalized.alerts]);
+					setAlerts((prev) => (isRefresh ? normalized.alerts : [...prev, ...normalized.alerts]));
 					setTotal(normalized.total);
 					setPage(normalized.page ?? pageNum);
 					setTotalPages(normalized.totalPages ?? 1);
@@ -691,19 +703,26 @@ const RecentAlertScreen = ({ navigation }) => {
 			} catch {
 				setError("Could not load alerts. Please try again.");
 			} finally {
-				if (isRefresh) { setLoading(false); } else { setLoadingMore(false); }
+				if (isRefresh) {
+					setLoading(false);
+				} else {
+					setLoadingMore(false);
+				}
 			}
 		},
 		[userId],
 	);
 
-	const handleScrollEnd = useCallback(({ nativeEvent }) => {
-		const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
-		const nearBottom = contentOffset.y + layoutMeasurement.height >= contentSize.height - 120;
-		if (nearBottom && page < totalPages && !loadingMore && !loading) {
-			fetchAlerts(page + 1);
-		}
-	}, [page, totalPages, loadingMore, loading, fetchAlerts]);
+	const handleScrollEnd = useCallback(
+		({ nativeEvent }) => {
+			const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
+			const nearBottom = contentOffset.y + layoutMeasurement.height >= contentSize.height - 120;
+			if (nearBottom && page < totalPages && !loadingMore && !loading) {
+				fetchAlerts(page + 1);
+			}
+		},
+		[page, totalPages, loadingMore, loading, fetchAlerts],
+	);
 
 	// ── Acknowledge ──────────────────────────────────────────────────────────
 	const handleAcknowledge = useCallback(
@@ -891,10 +910,14 @@ const RecentAlertScreen = ({ navigation }) => {
 					{loadingMore ? (
 						<View style={styles.loadMoreFooter}>
 							<ActivityIndicator size="small" color={t.primaryBrand} />
-							<Text style={[styles.loadMoreFooterText, { color: t.textSecondary }]}>Loading more…</Text>
+							<Text style={[styles.loadMoreFooterText, { color: t.textSecondary }]}>
+								Loading more…
+							</Text>
 						</View>
 					) : page < totalPages ? (
-						<Text style={[styles.loadMoreHint, { color: t.textSecondary }]}>Scroll down for more</Text>
+						<Text style={[styles.loadMoreHint, { color: t.textSecondary }]}>
+							Scroll down for more
+						</Text>
 					) : null}
 
 					<View style={{ height: 32 }} />
@@ -920,7 +943,7 @@ const RecentAlertScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
 	safeArea: { flex: 1 },
 	scroll: { flex: 1 },
-	scrollContent: { paddingHorizontal: 16, paddingTop: 4 },
+	scrollContent: { paddingHorizontal: MOBILE_SCREEN_PADDING, paddingTop: 4 },
 
 	ackErrorBanner: {
 		marginHorizontal: 16,
@@ -1161,6 +1184,7 @@ const detailStyles = StyleSheet.create({
 		borderRadius: 6,
 		marginTop: 5,
 		alignSelf: "flex-start",
+		gap: 4,
 	},
 	locationText: {
 		fontSize: 10,

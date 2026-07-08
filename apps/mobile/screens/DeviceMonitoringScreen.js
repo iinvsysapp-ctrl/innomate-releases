@@ -17,6 +17,7 @@ import {
 	Animated,
 	Dimensions,
 	ScrollView,
+	PanResponder,
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import {
@@ -30,15 +31,16 @@ import {
 import { useSelector } from "react-redux";
 import useDashboardData from "@packages/shared/src/dashboard/src/hooks/useDashboardData";
 import HeaderComponent from "../components/header_component";
+import Icon from "react-native-vector-icons/Ionicons";
+import { IS_SMALL_SCREEN } from "../Application_Configuration_Modules/common_constants";
 
 const SCREEN_HEIGHT = Dimensions.get("window").height;
 
 // ─── Table config ─────────────────────────────────────────────────────────────
-const COL_FLEX = [2, 2.5, 1, 1.3, 1.3];
+const COL_FLEX = [2, 2.5, 1.5, 1.6];
 const COL_HEADERS = [
 	{ label: "Appliance", sortKey: null },
 	{ label: "Location", sortKey: null },
-	{ label: "Status", sortKey: null },
 	{ label: "Energy", sortKey: "energy" },
 	{ label: "Runtime", sortKey: "runtime" },
 ];
@@ -90,6 +92,10 @@ function sortDevices(devices, sortKey, sortDir) {
 		return sortDir === "asc" ? va - vb : vb - va;
 	});
 }
+const deviceKey = (item, i) =>
+	item.id != null
+		? String(item.id)
+		: `${item.name ?? item.appliance_name ?? "device"}-${item.device_name ?? ""}-${i}`;
 
 // ─── HeroBanner ───────────────────────────────────────────────────────────────
 
@@ -210,9 +216,22 @@ const bannerStyles = StyleSheet.create({
 // ─── SortIcon ─────────────────────────────────────────────────────────────────
 
 const SortIcon = ({ active, dir, color }) => (
-	<Text style={{ fontSize: 9, color, opacity: active ? 1 : 0.4, marginLeft: 2 }}>
-		{!active ? "↕" : dir === "desc" ? "↓" : "↑"}
-	</Text>
+	<View
+		style={{
+			width: 14,
+			height: 14,
+			alignItems: "center",
+			justifyContent: "center",
+			// marginLeft: 2,
+		}}
+	>
+		<Icon
+			name={!active ? "swap-vertical" : dir === "desc" ? "arrow-down" : "arrow-up"}
+			size={12}
+			color={color}
+			style={{ opacity: active ? 1 : 0.4 }}
+		/>
+	</View>
 );
 
 // ─── TableHeader ──────────────────────────────────────────────────────────────
@@ -265,6 +284,7 @@ const TableRow = ({ device, selected, onPress, isEven, theme }) => {
 		? "rgba(34,197,94,0.15)"
 		: "rgba(156,163,175,0.15)";
 	const badgeColor = hasAlert ? "#D97706" : isOn ? "#16A34A" : "#6B7280";
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 
 	return (
 		<TouchableOpacity
@@ -276,8 +296,8 @@ const TableRow = ({ device, selected, onPress, isEven, theme }) => {
 					backgroundColor: selected
 						? t.primaryLight
 						: theme.mode === "dark"
-							? "rgba(255,255,255,0.03)"
-							: "rgba(0,0,0,0.02)",
+						? "rgba(255,255,255,0.03)"
+						: "rgba(0,0,0,0.02)",
 				},
 			]}
 		>
@@ -285,14 +305,16 @@ const TableRow = ({ device, selected, onPress, isEven, theme }) => {
 
 			{/* Col 0 — Appliance */}
 			<View style={[tableStyles.cell, tableStyles.applianceCell, { flex: COL_FLEX[0] }]}>
-				<View
-					style={[
-						tableStyles.iconWrap,
-						{ backgroundColor: t.greenHierarchy1 ?? "rgba(34,197,94,0.12)" },
-					]}
-				>
-					<WaveIcon color={t.green} />
-				</View>
+				{isTablet && (
+					<View
+						style={[
+							tableStyles.iconWrap,
+							{ backgroundColor: t.greenHierarchy1 ?? "rgba(34,197,94,0.12)" },
+						]}
+					>
+						<WaveIcon color={t.green} />
+					</View>
+				)}
 				<View style={tableStyles.applianceText}>
 					<Text
 						style={[tableStyles.applianceName, { color: t.textPrimary ?? t.text }]}
@@ -318,20 +340,12 @@ const TableRow = ({ device, selected, onPress, isEven, theme }) => {
 				{formatLocation(device.location)}
 			</Text>
 
-			{/* Col 2 — Status */}
-			<View style={[tableStyles.cell, { flex: COL_FLEX[2] }]}>
-				<View style={[tableStyles.badgePill, { backgroundColor: badgeBg }]}>
-					<View style={[tableStyles.badgeDot, { backgroundColor: badgeColor }]} />
-					<Text style={[tableStyles.badgeText, { color: badgeColor }]}>{badgeLabel}</Text>
-				</View>
-			</View>
-
 			{/* Col 3 — Energy */}
 			<Text
 				style={[
 					tableStyles.cell,
 					tableStyles.valueText,
-					{ flex: COL_FLEX[3], color: t.textPrimary ?? t.text },
+					{ flex: COL_FLEX[2], color: t.textPrimary ?? t.text, textAlign: "center" },
 				]}
 				numberOfLines={1}
 			>
@@ -343,7 +357,7 @@ const TableRow = ({ device, selected, onPress, isEven, theme }) => {
 				style={[
 					tableStyles.cell,
 					tableStyles.valueText,
-					{ flex: COL_FLEX[4], color: t.textPrimary ?? t.text },
+					{ flex: COL_FLEX[3], color: t.textPrimary ?? t.text },
 				]}
 				numberOfLines={1}
 			>
@@ -363,12 +377,15 @@ const tableStyles = StyleSheet.create({
 		borderTopLeftRadius: 16,
 		borderTopRightRadius: 16,
 	},
-	headerCell: { flexDirection: "row", alignItems: "center", paddingRight: 4 },
+	headerCell: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "center",
+		paddingRight: 4,
+	},
 	headerText: {
-		fontSize: 10,
+		fontSize: IS_SMALL_SCREEN ? 9 : 11,
 		fontWeight: "700",
-		textTransform: "uppercase",
-		letterSpacing: 0.4,
 	},
 	dataRow: {
 		flexDirection: "row",
@@ -567,9 +584,10 @@ const DeviceTable = ({ devices, onSelect, selected, theme }) => {
 
 			{/* Scrollable rows — flex:1 + flexShrink:1 so it shrinks to give room to pagination */}
 			<FlatList
+				key={`${sortKey ?? "none"}-${sortDir}-${page}`}
 				ref={flatListRef}
 				data={pageDevices}
-				keyExtractor={(item, i) => String(item.id ?? i)}
+				keyExtractor={deviceKey}
 				renderItem={renderRow}
 				ListEmptyComponent={EmptyView}
 				showsVerticalScrollIndicator={false}
@@ -704,6 +722,7 @@ const insightStyles = StyleSheet.create({
 
 const DetailSheet = ({ device, allDevices, visible, onClose, theme }) => {
 	const translateY = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
+	const dragOffset = useRef(0);
 
 	useEffect(() => {
 		Animated.spring(translateY, {
@@ -713,7 +732,53 @@ const DetailSheet = ({ device, allDevices, visible, onClose, theme }) => {
 			stiffness: 220,
 			mass: 0.9,
 		}).start();
+		dragOffset.current = 0;
 	}, [visible]);
+
+	const closeToBottom = () => {
+		dragOffset.current = 0;
+		Animated.timing(translateY, {
+			toValue: SCREEN_HEIGHT,
+			duration: 200,
+			useNativeDriver: true,
+		}).start(() => onClose());
+	};
+
+	const snapBack = () => {
+		dragOffset.current = 0;
+		Animated.spring(translateY, {
+			toValue: 0,
+			useNativeDriver: true,
+			damping: 22,
+			stiffness: 220,
+			mass: 0.9,
+		}).start();
+	};
+
+	const panResponder = useRef(
+		PanResponder.create({
+			onStartShouldSetPanResponder: () => true,
+			onMoveShouldSetPanResponder: (_, g) =>
+				Math.abs(g.dy) > 4 && Math.abs(g.dy) > Math.abs(g.dx),
+			onPanResponderGrant: () => {
+				translateY.setOffset(dragOffset.current);
+				translateY.setValue(0);
+			},
+			onPanResponderMove: (_, g) => {
+				// only allow dragging the sheet downward, not above its open position
+				if (g.dy > 0) translateY.setValue(g.dy);
+			},
+			onPanResponderRelease: (_, g) => {
+				translateY.flattenOffset();
+				const pastThreshold = g.dy > 120 || g.vy > 0.8;
+				pastThreshold ? closeToBottom() : snapBack();
+			},
+			onPanResponderTerminate: () => {
+				translateY.flattenOffset();
+				snapBack();
+			},
+		}),
+	).current;
 
 	if (!device && !visible) return null;
 
@@ -779,7 +844,7 @@ const DetailSheet = ({ device, allDevices, visible, onClose, theme }) => {
 			<Animated.View
 				style={[sheetStyles.sheet, { backgroundColor: t.card1, transform: [{ translateY }] }]}
 			>
-				<View style={sheetStyles.handleWrap}>
+				<View style={sheetStyles.handleWrap} {...panResponder.panHandlers}>
 					<View
 						style={[
 							sheetStyles.handle,
@@ -789,7 +854,10 @@ const DetailSheet = ({ device, allDevices, visible, onClose, theme }) => {
 				</View>
 
 				{device && (
-					<View style={[sheetStyles.header, { borderBottomColor: t.divider1 }]}>
+					<View
+						style={[sheetStyles.header, { borderBottomColor: t.divider1 }]}
+						{...panResponder.panHandlers}
+					>
 						<View
 							style={[
 								sheetStyles.deviceIconWrap,
@@ -809,12 +877,6 @@ const DetailSheet = ({ device, allDevices, visible, onClose, theme }) => {
 								{device.device_name ?? device.type ?? ""}
 							</Text>
 						</View>
-						<TouchableOpacity
-							onPress={onClose}
-							hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-						>
-							<Text style={[sheetStyles.closeBtn, { color: t.primaryBrand }]}>✕</Text>
-						</TouchableOpacity>
 					</View>
 				)}
 
@@ -904,7 +966,7 @@ const sheetStyles = StyleSheet.create({
 		elevation: 16,
 	},
 	handleWrap: { alignItems: "center", paddingBottom: 4 },
-	handle: { width: 40, height: 4, borderRadius: 2 },
+	handle: { width: 40, height: 4, borderRadius: 2, marginBottom: 10 },
 	header: {
 		flexDirection: "row",
 		alignItems: "center",
@@ -1000,13 +1062,34 @@ const BannerSkeleton = ({ shimmer }) => (
 		<View style={bannerStyles.circle1} />
 		<View style={bannerStyles.circle2} />
 		{/* tag pill */}
-		<SkeletonBox h={22} w={120} radius={20} style={{ marginBottom: 10 }} shimmer={shimmer} color="rgba(255,255,255,0.35)" />
+		<SkeletonBox
+			h={22}
+			w={120}
+			radius={20}
+			style={{ marginBottom: 10 }}
+			shimmer={shimmer}
+			color="rgba(255,255,255,0.35)"
+		/>
 		{/* title */}
-		<SkeletonBox h={26} w={200} radius={8} style={{ marginBottom: 14 }} shimmer={shimmer} color="rgba(255,255,255,0.35)" />
+		<SkeletonBox
+			h={26}
+			w={200}
+			radius={8}
+			style={{ marginBottom: 14 }}
+			shimmer={shimmer}
+			color="rgba(255,255,255,0.35)"
+		/>
 		{/* stats row */}
 		<View style={{ flexDirection: "row", gap: 20 }}>
 			{[80, 60, 90, 60].map((w, i) => (
-				<SkeletonBox key={i} h={34} w={w} radius={6} shimmer={shimmer} color="rgba(255,255,255,0.3)" />
+				<SkeletonBox
+					key={i}
+					h={34}
+					w={w}
+					radius={6}
+					shimmer={shimmer}
+					color="rgba(255,255,255,0.3)"
+				/>
 			))}
 		</View>
 	</LinearGradient>
@@ -1039,8 +1122,7 @@ const TableSkeleton = ({ theme, shimmer }) => {
 							paddingHorizontal: 12,
 							paddingVertical: 10,
 							borderRadius: 10,
-							backgroundColor:
-								theme.mode === "dark" ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.02)",
+							backgroundColor: theme.mode === "dark" ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.02)",
 							gap: 12,
 						}}
 					>

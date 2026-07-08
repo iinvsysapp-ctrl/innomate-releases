@@ -21,8 +21,7 @@ import LevelPicker from "./steps/LevelPicker";
 import HierarchyPickerForLevel from "./steps/HierarchyPickerForLevel";
 import TariffEditor from "./steps/TariffEditor";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
-import { Dimensions } from "react-native";
-const { height: SCREEN_HEIGHT } = Dimensions.get("window");
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const STEP_LABELS = [
 	{ n: 1, label: "Level" },
@@ -74,18 +73,6 @@ const Header = ({ theme, title, subtitle, onClose, saving }) => (
 			<Text style={[styles.title, { color: theme.colors.textPrimary }]}>{title}</Text>
 			<Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>{subtitle}</Text>
 		</View>
-		<TouchableOpacity
-			onPress={onClose}
-			disabled={saving}
-			hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-			style={[styles.closeBtn, { borderColor: theme.colors.divider1, opacity: saving ? 0.4 : 1 }]}
-		>
-			<Text
-				style={{ color: theme.colors.primaryBrand, fontSize: rfFromPx(15), fontWeight: "600" }}
-			>
-				✕
-			</Text>
-		</TouchableOpacity>
 	</View>
 );
 
@@ -249,7 +236,7 @@ export default function CostConfigSheet({ onClose, onSaved }) {
 
 			<KeyboardAvoidingView
 				behavior={Platform.OS === "ios" ? "padding" : undefined}
-				style={{ flex: 1, paddingBottom: 80 }}
+				style={{ flex: 1 }}
 				keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
 			>
 				<ScrollView
@@ -410,7 +397,7 @@ const styles = StyleSheet.create({
 	pill: {
 		flex: 1,
 		paddingVertical: hpFromPx(7),
-		borderRadius: wpFromPx(8),
+		borderRadius: BORDER_RADIUS.sm,
 		alignItems: "center",
 		justifyContent: "center",
 	},
@@ -453,8 +440,8 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 		gap: wpFromPx(6),
-		paddingVertical: hpFromPx(11),
-		borderRadius: wpFromPx(10),
+		paddingVertical: hpFromPx(14),
+		borderRadius: BORDER_RADIUS.md,
 	},
 	primaryBtnText: {
 		fontSize: rfFromPx(13),
