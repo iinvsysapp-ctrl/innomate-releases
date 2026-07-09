@@ -1,5 +1,6 @@
 // components/dashBoard/DeviceHealth.js
 // Matches web DeviceHealth.jsx — Device Health Summary card with 4 health items
+// Optimized for small iOS phones (SE / mini, ~320-375pt width)
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import {
@@ -21,6 +22,7 @@ import {
 	TooltipFootnote,
 } from "./TooltipPrimitive";
 import useTooltipState from "../../hooks/useTooltipState";
+import { IS_SMALL_SCREEN } from "../../Application_Configuration_Modules/common_constants";
 
 // ─── Build health items (same logic as web) ──────────────────────────────────
 const buildHealthItems = ({
@@ -102,7 +104,9 @@ const buildHealthItems = ({
 			key: "voltage",
 			count: totalVoltageEvents,
 			label: "Power Fluctuations",
-			sub: `${highVoltageEvents + lowVoltageEvents} voltage · ${highCurrentEvents + lowCurrentEvents} current`,
+			sub: `${highVoltageEvents + lowVoltageEvents} voltage · ${
+				highCurrentEvents + lowCurrentEvents
+			} current`,
 			monthNote: "this month",
 			Icon: VoltageFluctuationIcon,
 			color: "#2B7FFF",
@@ -234,7 +238,9 @@ const TooltipContent = ({ itemKey, data, palette }) => {
 						palette={palette}
 					/>
 					<TooltipFootnote
-						text={`${data.totalEvents ?? 0} total voltage & current fluctuation events logged this month across all locations`}
+						text={`${
+							data.totalEvents ?? 0
+						} total voltage & current fluctuation events logged this month across all locations`}
 						palette={palette}
 					/>
 				</>
@@ -316,36 +322,48 @@ const HealthCard = ({ item, theme, isDark }) => {
 				{/* Icon + count row */}
 				<View style={s.topRow}>
 					<View style={[s.iconWrap, { backgroundColor: item.bgColor }]}>
-						<item.Icon size={22} color={item.color} />
+						<item.Icon size={IS_SMALL_SCREEN ? 18 : 22} color={item.color} />
 					</View>
 					<View style={s.countWrap}>
-						<Text style={[s.count, { color: item.color }]}>{item.count}</Text>
-						<Text style={[s.monthNote, { color: t.textSecondary }]}>{item.monthNote}</Text>
+						<Text
+							style={[s.count, { color: item.color }]}
+							numberOfLines={1}
+							adjustsFontSizeToFit
+							minimumFontScale={0.6}
+							maxFontSizeMultiplier={1.3}
+						>
+							{item.count}
+						</Text>
+						<Text style={[s.monthNote, { color: t.textSecondary }]} maxFontSizeMultiplier={1.3}>
+							{item.monthNote}
+						</Text>
 					</View>
 				</View>
 
 				{/* Label + sub + info */}
 				<View style={s.labelRow}>
-					<Text style={[s.label, { color: t.textPrimary ?? t.text }]} numberOfLines={2}>
+					<Text
+						style={[s.label, { color: t.textPrimary ?? t.text }]}
+						numberOfLines={2}
+						maxFontSizeMultiplier={1.4}
+					>
 						{item.label}
 					</Text>
 					<TouchableOpacity
-						ref={tooltip.ref}
 						onPress={tooltip.toggle}
-						hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-						style={[
-							s.infoBtn,
-							{ backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)" },
-						]}
+						hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+						accessibilityRole="button"
+						accessibilityLabel={`More information about ${item.label}`}
+						style={[s.infoBtn, { backgroundColor: theme.colors.card2 }]}
 					>
-						<InfoIcon
-							width={13}
-							height={13}
-							color={isDark ? "rgba(255,255,255,0.55)" : "#9CA3AF"}
-						/>
+						<InfoIcon width={13} height={13} color={theme.colors.textSecondary} />
 					</TouchableOpacity>
 				</View>
-				<Text style={[s.sub, { color: t.textSecondary }]} numberOfLines={2}>
+				<Text
+					style={[s.sub, { color: t.textSecondary }]}
+					numberOfLines={2}
+					maxFontSizeMultiplier={1.4}
+				>
 					{item.sub}
 				</Text>
 			</View>
@@ -355,10 +373,10 @@ const HealthCard = ({ item, theme, isDark }) => {
 
 const s = StyleSheet.create({
 	card: {
-		borderRadius: 16,
-		padding: 16,
+		borderRadius: IS_SMALL_SCREEN ? 12 : 16,
+		padding: IS_SMALL_SCREEN ? 12 : 16,
 		overflow: "hidden",
-		minHeight: 160,
+		minHeight: IS_SMALL_SCREEN ? 148 : 160,
 		shadowOffset: { width: 0, height: 2 },
 		shadowOpacity: 0.08,
 		shadowRadius: 8,
@@ -369,26 +387,36 @@ const s = StyleSheet.create({
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "space-between",
-		marginBottom: 14,
+		marginBottom: IS_SMALL_SCREEN ? 10 : 14,
 		marginTop: 6,
 	},
 	iconWrap: {
-		width: 48,
-		height: 48,
-		borderRadius: 14,
+		width: IS_SMALL_SCREEN ? 38 : 48,
+		height: IS_SMALL_SCREEN ? 38 : 48,
+		borderRadius: IS_SMALL_SCREEN ? 11 : 14,
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	countWrap: { alignItems: "flex-end" },
-	count: { fontSize: 34, fontWeight: "900", letterSpacing: -1.2, lineHeight: 38 },
-	monthNote: { fontSize: 10, fontWeight: "500", marginTop: 2 },
+	countWrap: { alignItems: "flex-end", maxWidth: "62%" },
+	count: {
+		fontSize: IS_SMALL_SCREEN ? 20 : 34,
+		fontWeight: "900",
+		letterSpacing: -1,
+		lineHeight: IS_SMALL_SCREEN ? 31 : 38,
+	},
+	monthNote: { fontSize: IS_SMALL_SCREEN ? 9 : 10, fontWeight: "500", marginTop: 2 },
 	labelRow: {
 		flexDirection: "row",
 		alignItems: "flex-start",
 		justifyContent: "space-between",
 		gap: 6,
 	},
-	label: { fontSize: 14, fontWeight: "700", flex: 1, lineHeight: 18 },
+	label: {
+		fontSize: IS_SMALL_SCREEN ? 12 : 14,
+		fontWeight: "700",
+		flex: 1,
+		lineHeight: IS_SMALL_SCREEN ? 16 : 18,
+	},
 	infoBtn: {
 		width: 20,
 		height: 20,
@@ -397,7 +425,11 @@ const s = StyleSheet.create({
 		justifyContent: "center",
 		flexShrink: 0,
 	},
-	sub: { fontSize: 11, marginTop: 4, lineHeight: 15 },
+	sub: {
+		fontSize: IS_SMALL_SCREEN ? 9 : 11,
+		marginTop: 4,
+		lineHeight: IS_SMALL_SCREEN ? 13 : 15,
+	},
 });
 
 // ─── Main component ───────────────────────────────────────────────────────────
@@ -423,13 +455,18 @@ export default function DeviceHealth({ data }) {
 		>
 			{/* Header */}
 			<View style={c.header}>
-				<Text style={[c.title, { color: t.textPrimary ?? t.text }]}>Device Health Summary</Text>
-				<Text style={[c.sub, { color: t.textSecondary }]}>
+				<Text style={[c.title, { color: t.textPrimary ?? t.text }]} maxFontSizeMultiplier={1.3}>
+					Device Health Summary
+				</Text>
+				<Text
+					style={[c.sub, { color: t.textSecondary }]}
+					numberOfLines={1}
+					maxFontSizeMultiplier={1.3}
+				>
 					{monthLabel} · across all locations
 				</Text>
 			</View>
 
-			{/* 2×2 grid */}
 			<View style={c.grid}>
 				{healthItems.map((item) => (
 					<View key={item.key} style={c.cell}>
@@ -444,11 +481,20 @@ export default function DeviceHealth({ data }) {
 const c = StyleSheet.create({
 	container: {
 		borderRadius: wpFromPx(20),
-		padding: wpFromPx(16),
+		padding: wpFromPx(IS_SMALL_SCREEN ? 12 : 16),
 	},
-	header: { marginBottom: hpFromPx(16) },
-	title: { fontSize: rfFromPx(18), fontWeight: "700", letterSpacing: -0.3 },
+	header: { marginBottom: hpFromPx(IS_SMALL_SCREEN ? 12 : 16) },
+	title: {
+		fontSize: rfFromPx(IS_SMALL_SCREEN ? 16 : 18),
+		fontWeight: "700",
+		letterSpacing: -0.3,
+	},
 	sub: { fontSize: rfFromPx(11), marginTop: hpFromPx(3) },
-	grid: { flexDirection: "row", flexWrap: "wrap", gap: wpFromPx(12) },
-	cell: { width: "47.5%" },
+	grid: {
+		flexDirection: "row",
+		flexWrap: "wrap",
+		gap: wpFromPx(IS_SMALL_SCREEN ? 8 : 12),
+	},
+
+	cell: { width: IS_SMALL_SCREEN ? "48.5%" : "47.5%" },
 });

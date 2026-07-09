@@ -6,6 +6,7 @@ import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import { ArrowIcon, useTheme, WarningIcon, elementProps } from "@packages/shared";
 import { useNavigation } from "@react-navigation/native";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { IS_SMALL_SCREEN } from "../../Application_Configuration_Modules/common_constants";
 
 // ─── Label → display config ───────────────────────────────────────────────────
 
@@ -299,22 +300,22 @@ const styles = StyleSheet.create({
 		marginBottom: hpFromPx(14),
 	},
 	sectionTitle: {
-		fontSize: rfFromPx(20),
+		fontSize: rfFromPx(18),
 		fontWeight: "700",
 		letterSpacing: -0.3,
 	},
 	sectionSub: {
-		fontSize: rfFromPx(11),
+		fontSize: IS_SMALL_SCREEN ? rfFromPx(10) : rfFromPx(11),
 		marginTop: hpFromPx(2),
 	},
 	headerRight: {
 		flexDirection: "row",
 		alignItems: "center",
 		gap: wpFromPx(6),
-		paddingTop: hpFromPx(2),
+		paddingTop: hpFromPx(8),
 	},
 	hiddenCount: {
-		fontSize: rfFromPx(11),
+		fontSize: IS_SMALL_SCREEN ? rfFromPx(9) : rfFromPx(11),
 		fontWeight: "500",
 	},
 	viewMoreBtn: {
@@ -323,7 +324,7 @@ const styles = StyleSheet.create({
 		gap: wpFromPx(4),
 	},
 	viewMoreText: {
-		fontSize: rfFromPx(12),
+		fontSize: IS_SMALL_SCREEN ? rfFromPx(10) : rfFromPx(12),
 		fontWeight: "600",
 	},
 

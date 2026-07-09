@@ -6,12 +6,16 @@ import { rfFromPx } from "../config/responsiveConvert";
 const Breadcrumb = ({ items, onNavigate }) => {
 	const { theme } = useTheme();
 	return (
-		<View
-          {...elementProps("BreadCrumb_Container")} style={styles.breadcrumbRow}>
+		<View {...elementProps("BreadCrumb_Container")} style={styles.breadcrumbRow}>
 			{items.map((item, i) => (
 				<React.Fragment key={item.id}>
-					{i > 0 && <Text style={styles.ArrowIcon}>{">"}</Text>}
-					<TouchableOpacity {...elementProps("BreadCrumb_Button")} onPress={() => onNavigate?.(item.id)}>
+					{i > 0 && (
+						<Text style={[styles.ArrowIcon, { color: theme.colors.textSecondary }]}>{">"}</Text>
+					)}
+					<TouchableOpacity
+						{...elementProps("BreadCrumb_Button")}
+						onPress={() => onNavigate?.(item.id)}
+					>
 						<Text
 							style={[
 								styles.breadcrumbItem,

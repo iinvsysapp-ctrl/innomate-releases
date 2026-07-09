@@ -33,7 +33,9 @@ const TemperaturePanel = ({
 	const deviceSettings = useSelector(
 		(state) => state.settings_state.settings_data?.[serial_no],
 	);
-
+	// const connectivity = useSelector(
+	// 	(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
+	// );
 	console.log("Redux deviceSettings:", deviceSettings);
 
 	const auto_onoff_enable = deviceSettings?.auto_onoff_enable ?? false;
@@ -310,7 +312,6 @@ const TemperaturePanel = ({
 				Number(autoOff) < 16 ||
 				Number(autoOff) > 27 ||
 				Math.abs(Number(autoOn) - Number(autoOff)) < 3));
-
 	return (
 		<div {...elementProps("TemperaturePanel_Container")} className="space-y-6">
 			{!isMobile && (
