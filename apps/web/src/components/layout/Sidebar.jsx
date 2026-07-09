@@ -5,7 +5,7 @@
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { navItems } from "../../config/sideBarConfig";
 import { ROUTE_PATHS } from "../../routes/routePaths";
-import { apiService, storage, elementProps } from "@packages/shared";
+import { apiService, storage, elementProps, leaveRoom } from "@packages/shared";
 import { AUTH_SUB_URL } from "@repo/auth";
 import { useTheme } from "@innomate/theme";
 import { useState } from "react";
@@ -85,7 +85,10 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 							<NavLink
 								key={item.label}
 								to={item.path}
-								onClick={() => onClose?.()}
+								onClick={() => {
+									leaveRoom();
+									onClose?.();
+								}}
 								className={`
                     group relative
                     flex items-center

@@ -484,7 +484,7 @@ import {
 	HARDWARE_TYPE,
 	LOG_TYPE,
 } from "../../commonConfiguration/commonConstants";
-import { setSocketInfo, getUserDetails } from "../../commonPojo";
+import { setSocketInfo, getUserDetails, setAllDevicesList } from "../../commonPojo";
 import { decodePayload } from "../../encodeDecodeModule";
 import { messageDistributer } from "../../messageTransfer";
 import appEventEmitter from "../../appEventEmitter";
@@ -492,6 +492,7 @@ import { SERVER } from "../helper/communicationConfig";
 import { storage } from "../../storage";
 import { APP_CONFIG } from "../../config";
 import { setconnectionCommonFunc1 } from "../helper";
+import { resetConnection, removeOnOff, removeDeviceLoader, store } from "../../redux";
 
 let socketInformation;
 let allowToListen = false;
@@ -823,15 +824,23 @@ const socketioEmit_Events = async (data, id) => {
 };
 
 const socketio_room_Join = async (Devices) => {
-	console.log("join room=========>");
 	for (let i = 0; i < Devices.length; i++) {
 		if (!socketInformation[Devices[i]]) {
+			console.log("join room=========>", JSON.stringify(Devices));
 			socketioEmit_Events(Devices[i], "7");
 		}
 	}
 	return true;
 };
-
+const leaveRoom = () => {
+	if (serial_no_Local) {
+		setAllDevicesList([]);
+		store.dispatch(removeOnOff(serial_no_Local));
+		store.dispatch(removeDeviceLoader(serial_no_Local));
+		store.dispatch(resetConnection());
+		socketioEmit_Events(serial_no_Local, "9");
+	}
+};
 const socketio_allowToListenFunc = (value) => {
 	allowToListen = value;
 };
@@ -842,6 +851,7 @@ export {
 	socketioIntialize_Func,
 	socketio_allowToListenFunc,
 	socketInformation,
+	leaveRoom,
 };
 
 //**********RETRY LOGIC*************** */
