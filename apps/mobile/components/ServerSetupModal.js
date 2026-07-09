@@ -15,6 +15,7 @@ import {
 	storage,
 	applyAppConfigData,
 	buildOnPremiseConfig,
+	resolveStoredOnPremiseConfig,
 	APP_CONFIG_STORAGE_KEY,
 	log,
 	useUserSetting,
@@ -22,9 +23,11 @@ import {
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 
 // The server host embedded in the built URLs identifies the organisation:
-// same host ⇒ same organisation.
+// same host ⇒ same organisation. (VITE_ONPREMISE_* fallback is legacy — only for
+// configs saved by older builds.)
 const orgKeyOf = (cfg) => {
-	const m = (cfg?.VITE_ONPREMISE_CORE_API_URL || "").match(/^https?:\/\/([^:/]+)/);
+	const url = cfg?.BASEURL || cfg?.VITE_ONPREMISE_CORE_API_URL || "";
+	const m = url.match(/^https?:\/\/([^:/]+)/);
 	return m ? m[1] : "";
 };
 
@@ -68,17 +71,21 @@ const ServerSetupModal = () => {
 		const open = async (data) => {
 			if (!data || !mounted) return;
 			try {
+				// We persist the compact raw payload and rebuild the URL set from it,
+				// both for the comparison below and when applying.
 				const built = buildOnPremiseConfig(data);
-				const stored = await storage.getItem(APP_CONFIG_STORAGE_KEY);
-				const sameOrg = !!stored && !!orgKeyOf(built) && orgKeyOf(built) === orgKeyOf(stored);
+				const storedPayload = await storage.getItem(APP_CONFIG_STORAGE_KEY);
+				const storedBuilt = resolveStoredOnPremiseConfig(storedPayload);
+				const sameOrg =
+					!!storedBuilt && !!orgKeyOf(built) && orgKeyOf(built) === orgKeyOf(storedBuilt);
 
-				if (sameOrg && isSameConfig(built, stored)) {
+				if (sameOrg && isSameConfig(built, storedBuilt)) {
 					return; // same organisation, nothing changed
 				}
 
 				if (sameOrg) {
 					// Same organisation, some values differ → apply directly + toast.
-					await storage.setItem(APP_CONFIG_STORAGE_KEY, built);
+					await storage.setItem(APP_CONFIG_STORAGE_KEY, data);
 					applyAppConfigData(built);
 					toastShow("Server configuration updated");
 					// Restart so the socket / services pick up the new URLs.
@@ -121,9 +128,9 @@ const ServerSetupModal = () => {
 	const handleOrganisationServer = async () => {
 		try {
 			setPhase("processing");
-			const built = buildOnPremiseConfig(payload);
-			await storage.setItem(APP_CONFIG_STORAGE_KEY, built);
-			applyAppConfigData(built);
+			// Persist the compact raw payload; apply the URLs rebuilt from it in memory.
+			await storage.setItem(APP_CONFIG_STORAGE_KEY, payload);
+			applyAppConfigData(buildOnPremiseConfig(payload));
 			handleLogoutConfirm();
 			setPhase("done");
 			setTimeout(() => {

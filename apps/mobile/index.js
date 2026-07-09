@@ -8,6 +8,7 @@ import {
 	APP_CONFIG,
 	APP_CONFIG_STORAGE_KEY,
 	applyAppConfigData,
+	resolveStoredOnPremiseConfig,
 	decodeSetupLink,
 	store,
 	storage,
@@ -35,7 +36,8 @@ const RootApp = () => {
 
 			const storedConfig = await storage.getItem(APP_CONFIG_STORAGE_KEY);
 			if (storedConfig) {
-				applyAppConfigData(storedConfig);
+				// Saved value is the raw payload; rebuild the URLs from it before applying.
+				applyAppConfigData(resolveStoredOnPremiseConfig(storedConfig));
 			}
 
 			handleUrl(await Linking.getInitialURL());
