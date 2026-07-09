@@ -113,6 +113,7 @@ import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { RootSiblingParent } from "react-native-root-siblings";
 // import { createAppSocket } from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/socketIo/socketio";
 import { useTheme } from "@innomate/theme";
+import UpdateBanner from "./components/dashBoard/updateBanner";
 // import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
 // import { getConnectionStatus, subscribeToNetworkChanges } from "./helper/NetworkStatus";
 // import * as Sentry from "@sentry/react-native";
@@ -907,6 +908,7 @@ const App = ({ isBootstrapped = true }) => {
 							<ServerSetupModal />
 						</AuthContext.Provider>
 					</MenuProvider>
+					<UpdateBanner />
 				</SafeAreaView>
 				{(splash || !isBootstrapped) && <AppSplash />}
 			</SafeAreaProvider>

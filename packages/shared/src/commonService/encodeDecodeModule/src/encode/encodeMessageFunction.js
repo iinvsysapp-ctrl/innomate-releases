@@ -1205,24 +1205,23 @@ export const thermostat_settings_encode = async (data) => {
 	try {
 		if (data.setorquery) {
 			let settings_mode = await mergeBit8(
-				data.cooling_valve,
-				data.eco_mode,
-				data.sleep_mode,
-				data.low_temp_protect,
-				data.display_temp_sel,
-				data.button_lock,
+				data?.cooling_valve ?? 0,
+				data?.eco_mode ?? 0,
+				data?.sleep_mode ?? 0,
+				data?.low_temp_protect ?? 0,
+				data?.display_temp_sel ?? 0,
+				data?.button_lock ?? 0,
 				0,
 				0,
 			);
 			let room_temp_setpoint = await splitBit(data.room_temp_setpoint, 8);
 			let low_temp_setpoint = await splitBit(data.low_temp_setpoint, 8);
-			let bitArray = build16BitArray(data.paramId);
-			let paramValue = bitArrayToNumber(bitArray);
-			let paramBytes = numberToTwoBytes(paramValue);
+
+			let paramBytes = await splitBit(data.paramId, 8);
 
 			payload = [
-				data.hvac_mode,
-				data.fan_speed,
+				data?.hvac_mode ?? 0,
+				data?.fan_speed ?? 0,
 				room_temp_setpoint[1],
 				room_temp_setpoint[0],
 				low_temp_setpoint[1],

@@ -1,7 +1,7 @@
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { PRIMARY } from "@innomate/theme";
 import { elementProps } from "../../helper";
-import { useTheme } from "@packages/shared";
+import { useTheme, FONT_FAMILY_REGULAR } from "@packages/shared";
 import { BORDER_RADIUS } from "@innomate/theme/base/spacing";
 
 const SingleButton = ({ text, onClick, variant = "primary" }) => {
@@ -19,8 +19,8 @@ const SingleButton = ({ text, onClick, variant = "primary" }) => {
 		},
 		outline: {
 			background: "transparent",
-			color: theme.colors.textPrimary,
-			borderColor: theme.colors.border,
+			color: theme.colors.textSecondary,
+			borderColor: theme.colors.textSecondary,
 		},
 		brand: {
 			background: theme.colors.card1,
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
 
 	text: {
 		fontSize: 15,
-		fontFamily: "OpenSans-Regular",
+		fontFamily: FONT_FAMILY_REGULAR,
 		fontWeight: "600",
 		textAlign: "center",
 	},

@@ -22,7 +22,7 @@ import MultiChoice from "./screens/MultiChoice";
 import SingleChoice from "./screens/SingleChoice";
 // import PairedDevice from "./Application_Configuration_Modules/commonScreen/PairedDevice";
 import Energy_Savings from "./Application_Configuration_Modules/commonScreen/Energy_Savings";
-import Support from "./Application_Configuration_Modules/Component_Layer/Report/Support";
+// import Support from "./Application_Configuration_Modules/Component_Layer/Report/Support";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import Home_SVG from "./assets/Svg/home_svg";
 import Room_SVG from "./assets/Svg/room_svg";
@@ -34,9 +34,9 @@ import HelpSupport from "./AccountsManagement/HelpSupport";
 import QRScanner_Screen from "./screens/QRScanner_Screen";
 import { View } from "react-native";
 import AnalyticsMain from "./Analytics/AnalyticsMain";
-import Floor_screen from "./screens/floor/floor";
-import Homes_screen from "./screens/floor/home_screen.js";
-import Rooms_screen from "./screens/floor/rooms";
+// import Floor_screen from "./screens/floor/floor";
+// import Homes_screen from "./screens/floor/home_screen.js";
+// import Rooms_screen from "./screens/floor/rooms";
 import SharedScreen from "./screens/sharedScreen";
 import Switches_Screen from "./screens/floor/switches_screen";
 import UserControl_Screen from "./UserControl_Management/screens/user_control";
@@ -59,9 +59,9 @@ import {
 	elementProps,
 	ENERGY,
 	setAnalyticsCard,
+	setHierarchyFilterData,
 	setStatisticsFilterData,
 } from "@packages/shared";
-import UserGuide from "./screens/userGuide/user_guide.js";
 import RegionList from "./components/RegionList.js";
 import TimezoneList from "./components/TimeZoneList.js";
 import Devices_Screen from "./screens/floor/Devices_Screen.js";
@@ -162,6 +162,11 @@ const BottomTabNavigator = () => {
 			<Tab.Screen
 				name="Apartment"
 				component={DeviceHierarchyScreen}
+				listeners={({ navigation, route }) => ({
+					tabPress: (e) => {
+						setHierarchyFilterData("");
+					},
+				})}
 				options={{
 					tabBarIcon: ({ focused }) => (
 						<View
@@ -337,12 +342,12 @@ export function LoggedInStack() {
 			<Stack.Screen name="UsageLimit" component={UsageLimit} />
 			<Stack.Screen name="reportScreen" component={Report} />
 			<Stack.Screen name="Energy_Saving" component={Energy_Savings} />
-			<Stack.Screen name="Support" component={Support} />
+			{/* <Stack.Screen name="Support" component={Support} /> */}
 			<Stack.Screen name="profileScreen" component={ProfileScreen} />
 			<Stack.Screen name="helpSupport" component={HelpSupport} />
-			<Stack.Screen name="HomeScreen" component={Homes_screen} />
-			<Stack.Screen name="Rooms" component={Rooms_screen} />
-			<Stack.Screen name="Floor" component={Floor_screen} />
+			{/* <Stack.Screen name="HomeScreen" component={Homes_screen} /> */}
+			{/* <Stack.Screen name="Rooms" component={Rooms_screen} /> */}
+			{/* <Stack.Screen name="Floor" component={Floor_screen} /> */}
 			<Stack.Screen name="Switches" component={Switches_Screen} />
 			<Stack.Screen name="DevicesScreen" component={Devices_Screen} />
 			<Stack.Screen name="userControl" component={UserControl_Screen} />
@@ -356,7 +361,6 @@ export function LoggedInStack() {
 			<Stack.Screen name="SwitchBoardEdit" component={SwitchBoardEdit} />
 			<Stack.Screen name="createScene" component={Create_Scene_Screen} />
 			<Stack.Screen name="scene" component={Scene_Screen} />
-			<Stack.Screen name="userGuide" component={UserGuide} />
 			<Stack.Screen name="RegionList" component={RegionList} />
 			<Stack.Screen name="TimeZoneList" component={TimezoneList} />
 			<Stack.Screen name="routerList" component={RouterList_Screen} />
@@ -375,6 +379,7 @@ export function LoggedInStack() {
 			<Stack.Screen name="TroubleShootFirmware" component={TroubleShootFirmware} />
 			<Stack.Screen name="filter" component={FilterScreen} />
 			<Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} />
+			<Stack.Screen name="GlobalTimezone" component={GlobalTimeZoneScreen} />
 
 			{/* <Stack.Screen name="Verification" component={Verification_Screen} /> */}
 

@@ -18,6 +18,8 @@ import { ThemeProvider } from "@innomate/theme";
 import { notifyServerSetupPending } from "./helper/serverSetupBridge";
 
 const RootApp = () => {
+	const isCodePush = APP_CONFIG.CONSOLE == false;
+	const App = require("./App").default;
 	const [isBootstrapped, setIsBootstrapped] = useState(false);
 
 	useEffect(() => {
@@ -54,8 +56,7 @@ const RootApp = () => {
 		};
 	}, []);
 
-	const isCodePush = APP_CONFIG.CONSOLE == false;
-	const App = require("./App").default;
+	
 
 	return (
 		<ErrorBoundary>

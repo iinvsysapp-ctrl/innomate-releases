@@ -558,7 +558,7 @@ export const routerConnectionFailAlert = async (serialNumber, communicationStatu
 	let RouterName = "";
 	let frame = await connectivityPriority((wifi_ap_mode = 1), (wifi_AP_STA_mode = 0));
 	log.sys("Router connection response from the device", communicationStatusData);
-	sendMessage(frame, serialNumber);
+	sendMessage(frame, serialNumber, undefined, undefined, undefined, 5, "", "");
 	// let associative_devices = await getAsyncStorage("associativeDevices");
 	let associative_devices = await getAllDeviceList();
 	associative_devices = associative_devices ? associative_devices : [];
@@ -659,7 +659,7 @@ export const routerDetailsDelete = async (serialNumber) => {
 	let frame = await connectivityPriority((wifi_ap_mode = 1), (wifi_AP_STA_mode = 0));
 	log.sys("frame in routerDetailsDelete", frame);
 
-	sendMessage(frame, serialNumber);
+	sendMessage(frame, serialNumber, undefined, undefined, undefined, 5, "", "");
 	var associative_devices = getAllDeviceList();
 	associative_devices = associative_devices ? associative_devices : [];
 	var index = associative_devices?.findIndex(function (element) {
@@ -736,7 +736,7 @@ const routerConnectionSuccess = async (serialNumber, communicationStatusUpdate) 
 
 export const panel_initial_query = async (serial_no) => {
 	var { frame, trancact } = await panel_info_query();
-	sendMessage(frame, serial_no, SERVER, undefined, undefined, [72], trancact, "");
+	sendMessage(frame, serial_no, SERVER, undefined, undefined, 72, trancact, "");
 };
 
 /**
@@ -821,7 +821,7 @@ export const initial_ServerConnection_Data1 = async (
 export const update_AddRouter_messages = async (serialNumber, associative_devices) => {
 	let frame = await connectivityPriority((wifi_ap_mode = 0), (wifi_AP_STA_mode = 1));
 	log.sys("frame in routerConnection success Alert", frame);
-	sendMessage(frame, serialNumber)
+	sendMessage(frame, serialNumber, undefined, undefined, undefined, 5, "", "")
 		.then((res) => {
 			// saveConsole(":136 update_AddRouter_messages msg_id 5 sent => ", res);
 			updateCommuniation(associative_devices);
@@ -838,7 +838,7 @@ export const sendTestMessage = async (data, serialNumber) => {
 		let { frame } = await test_Message(data.num_pkt_req);
 		log.sys("PING Message frame to be sent to device", { frame, serialNumber });
 
-		sendMessage(frame, serialNumber)
+		sendMessage(frame, serialNumber, undefined, undefined, undefined, 42, "", "")
 			.then((res) => {
 				log.sys("PING Message sent to device", res);
 			})

@@ -641,7 +641,7 @@ export const sendTestMessage1 = async (data, serialNumber) => {
 		if (isReactNative) {
 			appEventEmitter.emit("SendBLEMessage", frame, serialNumber);
 		} else {
-			sendSocketIOMessage(frame, serialNumber);
+			sendSocketIOMessage(frame, serialNumber, undefined, undefined, undefined, 42, "", "");
 		}
 	} else {
 		log.sys("Test message is not sent, invalid msg type received", data.msg_type);

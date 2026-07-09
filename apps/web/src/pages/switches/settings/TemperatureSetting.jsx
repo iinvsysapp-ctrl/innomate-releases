@@ -1,6 +1,14 @@
 import { useState, useRef, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { updateDeviceSettings, thermoStatSettings, addPendingSetting, clearPendingSettings, SETTINGS_KEY, log, elementProps } from "@packages/shared";
+import {
+	updateDeviceSettings,
+	thermoStatSettings,
+	addPendingSetting,
+	clearPendingSettings,
+	SETTINGS_KEY,
+	log,
+	elementProps,
+} from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { FONT } from "../../../config/fontConfig";
 
@@ -41,8 +49,7 @@ function TemperatureSlider({ value, onChange, colors }) {
 	}, [dragging]);
 
 	return (
-		<div
-          {...elementProps("TemperatureSetting_Container")}>
+		<div {...elementProps("TemperatureSetting_Container")}>
 			<div
 				style={{
 					display: "flex",
@@ -123,12 +130,12 @@ export default function TemperatureSetting({ serial_no, colors, onBack }) {
 		dispatch(updateDeviceSettings({ serial_no, settings: { room_temp_setpoint: temp } }));
 		dispatch(clearPendingSettings());
 		try {
-			const { frame } = await thermoStatSettings({
+			const { frame, trancact } = await thermoStatSettings({
 				room_temp_setpoint: temp,
 				paramId: 2,
 				setorquery: 1,
 			});
-			await sendSocketIOMessage(frame, serial_no);
+			await sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
 			dispatch(addPendingSetting({ paramId: 2, key: SETTINGS_KEY.SET_TEMP, value: temp }));
 		} catch (e) {
 			log.err("TemperatureSetting Update", e);
@@ -150,7 +157,12 @@ export default function TemperatureSetting({ serial_no, colors, onBack }) {
 				</div>
 			</div>
 
-			<button {...elementProps("TemperatureSetting_Save_Button")} onClick={handleSave} disabled={loading} style={saveBtn(colors, loading)}>
+			<button
+				{...elementProps("TemperatureSetting_Save_Button")}
+				onClick={handleSave}
+				disabled={loading}
+				style={saveBtn(colors, loading)}
+			>
 				{loading ? "Saving…" : "Save"}
 			</button>
 		</div>

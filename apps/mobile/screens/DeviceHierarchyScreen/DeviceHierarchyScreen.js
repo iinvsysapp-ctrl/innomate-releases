@@ -20,13 +20,33 @@ import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
 import Firmware_Svg from "../../assets/Svg/Firmware_Svg";
 import ReLocateSVG from "../../assets/Svg/ReLocateSVG";
 import CloseIconSVG from "../../assets/Svg/CloseIconSVG";
-import { APP_CONFIG, apiService, KebabMenuIcon, SearchIcon, setPanelInfo, updateMultipleDeviceSettings, elementProps, setAllDevicesList, setSwitchesDetails_Temp, setShareScreen, storage, resetPeriodic, DialogService, getDeviceDataAPI, getListOfDeviceCommonAPI, NetworkErrorScreen, Globalstrings, appEventEmitter } from "@packages/shared";
+import {
+	APP_CONFIG,
+	apiService,
+	KebabMenuIcon,
+	SearchIcon,
+	setPanelInfo,
+	updateMultipleDeviceSettings,
+	elementProps,
+	setAllDevicesList,
+	setSwitchesDetails_Temp,
+	setShareScreen,
+	storage,
+	resetPeriodic,
+	DialogService,
+	getDeviceDataAPI,
+	getListOfDeviceCommonAPI,
+	NetworkErrorScreen,
+	Globalstrings,
+	appEventEmitter,
+	getHierarchyFilterData,
+	setHierarchyFilterData,
+} from "@packages/shared";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import DeviceSVG from "../../assets/Svg/DeviceSVG";
 import StartPairDeviceComp from "../../components/StartPairDeviceComp";
 import NoFloorDataComponent from "../../components/no_floor_data_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
-
 import { MARGIN, useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
 import { toPascalCase } from "../../UserControl_Management/helper";
@@ -133,11 +153,11 @@ const DeviceHierarchyScreen = (props) => {
 	};
 
 	// Call this whenever location changes or you need a fresh fetch
-	const refreshDeviceList = (location_id = null) => {
+	const refreshDeviceList = (location_id = null, page = 1) => {
 		setIsRefreshing(true);
 		setHasMore(true);
-		setPage(1);
-		getListOfDeviceAPI(location_id, 1);
+		setPage(page);
+		getListOfDeviceAPI(location_id, page);
 		setIsRefreshing(false);
 	};
 
@@ -226,6 +246,12 @@ const DeviceHierarchyScreen = (props) => {
 							...(ele?.fan_speed_sts !== undefined ? { fan_speed_sts: ele?.fan_speed_sts } : {}),
 							...(ele?.button_lock_sts !== undefined ? { lock_on: ele?.button_lock_sts } : {}),
 							...(ele?.setpoint_sts !== undefined ? { setpoint_sts: ele?.setpoint_sts } : {}),
+							...(ele?.low_temp_protect_sts !== undefined
+								? { low_temp_protect_sts: ele?.low_temp_protect_sts }
+								: {}),
+							...(ele?.low_temp_protect_setpoint_sts !== undefined
+								? { low_temp_protect_setpoint_sts: ele?.low_temp_protect_setpoint_sts }
+								: {}),
 							...(ele?.cooling_valve_sts !== undefined
 								? { cooling_valve_sts: ele?.cooling_valve_sts }
 								: {}),
@@ -258,19 +284,28 @@ const DeviceHierarchyScreen = (props) => {
 	};
 
 	// useEffect(() => {
-	// 	getHierarchyLevel();
-	// }, []);
+	// 	if (FetchFreshData) {
+	// 		getHierarchyLevel();
+	// 		dispatch(resetPeriodic());
+	// 	}
+	// 	return () => {
+	// 		console.log("return called=========>");
+	// 	};
+	// }, [userState?.shareScreen, FetchFreshData]);
+	const init = () => {
+		const FetchFreshData = getHierarchyFilterData();
+		if (!FetchFreshData) {
+			getHierarchyLevel();
+			dispatch(resetPeriodic());
+		} else {
+			setSkeleton(false);
+		}
+	};
 
 	useFocusEffect(
 		useCallback(() => {
-			getHierarchyLevel();
-			dispatch(resetPeriodic());
-			// return () => {
-			// 	console.log("return called - device screen");
-			// 	setChildHierarchyList([]);
-			// 	setHierarchyLevel([]);
-			// 	setHierarchyStage(0);
-			// };
+			setSkeleton(true);
+			init();
 		}, [userState?.shareScreen]),
 	);
 
@@ -382,11 +417,15 @@ const DeviceHierarchyScreen = (props) => {
 	const handleChildNode = (item, index, onClose) => {
 		if (hierarchyLevel.length - 1 >= hierarchyStage) {
 			hierarchyLevel.length - 1 > hierarchyStage && setHierarchyStage(hierarchyStage + 1);
+			setHierarchyFilterData(item?._id);
 			setChildHierarchyList((prev) => [...prev, item]);
 			setSkeleton(true);
 			refreshDeviceList(item?._id);
 			onClose();
 		}
+	};
+	const handleRefreshData = () => {
+		refreshDeviceList(locationId);
 	};
 
 	const handleNavigateMenu = async (index) => {
@@ -396,10 +435,12 @@ const DeviceHierarchyScreen = (props) => {
 				: null;
 			const device = await getListOfDeviceCommonAPI(locationId, user_id);
 			if (index === 2) {
-				device && navigation.navigate("EditDevice", { allDevices: device });
+				device &&
+					navigation.navigate("EditDevice", { allDevices: device, refreshData: handleRefreshData });
 			} else if (!index) {
 				navigation.navigate("UnlinkedDevice", {
 					allDevices: device,
+					refreshData: handleRefreshData,
 				});
 			} else {
 				device &&
@@ -421,6 +462,7 @@ const DeviceHierarchyScreen = (props) => {
 		refreshDeviceList(_id);
 		setHierarchyStage(index);
 		setChildHierarchyList(spliceChildData);
+		setHierarchyFilterData(spliceChildData);
 	};
 
 	const searchPanel = async (value) => {
@@ -944,7 +986,10 @@ const DeviceHierarchyScreen = (props) => {
 										) : null
 									}
 									refreshControl={
-										<RefreshControl refreshing={isRefreshing} onRefresh={refreshDeviceList} />
+										<RefreshControl
+											refreshing={isRefreshing}
+											onRefresh={() => refreshDeviceList(locationId)}
+										/>
 									}
 									onEndReached={handleLoadMore}
 									onEndReachedThreshold={0.4}

@@ -359,6 +359,44 @@ const productTypeDataMap = {
 			message: "Wificonfig",
 		},
 	],
+	8: [
+		{
+			setorquery: 0,
+			message: "current_devicestatus",
+			relay_status: 0,
+			flow_status: 0,
+			schedule_status: 3,
+			compressor_status: 0,
+			smoke_status: 0,
+			panel_status: 6,
+			no_load_status: 7,
+			three_phase_panel_status: 8,
+			thermo_stat_status: 0,
+			multisensor_status: 11,
+		},
+		{
+			setorquery: 0,
+			message: "periodic_status_parameter",
+			energy_ic: 0,
+			Temperature_sensor: 0,
+			Flow_sensor: 0,
+			thermo_stat_sensor: 0,
+			multi_sensor_status: 14,
+		},
+		{
+			setorquery: 1,
+			message: "Periodic_notify_set_msg",
+			parameterID: 10,
+			co_sensor: 3,
+			air_quality: 3,
+			humidity: 3,
+			noise_sensor: 3,
+		},
+		{
+			setorquery: 0,
+			message: "lock_mode",
+		},
+	],
 	9: [
 		{
 			setorquery: 0,
@@ -417,10 +455,10 @@ export async function thermoStatSettings(data) {
 
 		message: "thermostat_settings",
 	};
-	let { frame } = await body([data0]);
+	let { frame, trancact } = await body([data0]);
 	//  saveConsole(infoLog, "factory default ", frame, "");
 	log.sys("FACTORY DEFAULT FRAME", frame);
-	return frame;
+	return { frame, trancact };
 }
 export async function panelSetMsg(data) {
 	// let ackReqSts = 1;

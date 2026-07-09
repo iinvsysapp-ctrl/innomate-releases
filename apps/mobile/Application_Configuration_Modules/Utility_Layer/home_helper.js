@@ -670,7 +670,7 @@ const dynamic_cert_sts_handler1 = async (data, userDetails) => {
 				delete inProgressStatus[data.serial_no];
 				log.sys(certLog + ":9.1 inProgressStatus", inProgressStatus);
 				setDynamicCertInProgress(inProgressStatus);
-				sendMessage(frame, data.serial_no)
+				sendMessage(frame, data.serial_no, undefined, undefined, undefined, 11)
 					.then((res) => {
 						log.sys(certLog + ":2 server_Cert_Resp_Handler 11 query sent success", res);
 					})
@@ -685,7 +685,7 @@ const dynamic_cert_sts_handler1 = async (data, userDetails) => {
 				delete inProgressStatus[data.serial_no];
 				log.sys(certLog + ":9.2 inProgressStatus", inProgressStatus);
 				setDynamicCertInProgress(inProgressStatus);
-				sendMessage(frame, data.serial_no)
+				sendMessage(frame, data.serial_no, undefined, undefined, undefined, 11)
 					.then((res) => {
 						log.sys(certLog + ":2 server_Cert_Resp_Handler 11 query sent success", res);
 					})
@@ -2984,7 +2984,7 @@ const update_AutoONOFF = async (associative_devices, index, deviceStateUpdate) =
 	};
 	data.setorquery = 1;
 	var { frame } = await auto_OnOff_Temperature(data);
-	sendMessage(frame, associative_devices[index].serial_no);
+	sendMessage(frame, associative_devices[index].serial_no, undefined, undefined, undefined, 48);
 };
 
 /**
@@ -3212,7 +3212,7 @@ const MaxUsersCheck = async (getLatestState, selectedDevice) => {
 			?.connection || false;
 	if (connectivity) {
 		var { frame } = await appid_status_query(assosciate_devices[Selected_device].app_id);
-		sendMessage(frame, assosciate_devices[Selected_device].serial_no)
+		sendMessage(frame, assosciate_devices[Selected_device].serial_no, undefined, undefined, undefined, 13)
 			.then(() => {})
 			.catch(() => {
 				toastShow(Globalstrings.MakesureDevice);

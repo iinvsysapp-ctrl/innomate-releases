@@ -163,7 +163,7 @@ export const frimwareUpdateFunc = async (
 		};
 		let { frame } = await frimware_Update_Info(data);
 		log.sys("frimwareUpdateFunc 33 frame", { frame, data2: { deviceID, data } });
-		sendMessage(frame, deviceID)
+		sendMessage(frame, deviceID, undefined, undefined, undefined, 33)
 			.then((res) => {
 				log.sys("frimwareUpdateFunc 33 frame sent");
 			})
@@ -599,7 +599,7 @@ const reqResponse_Func = (deviceID, segmentNumber) => {
 		query_Recovery = setTimeout(async () => {
 			noResp_from_device_alert(deviceID);
 			let { frame } = await binary_download_data_msg_query();
-			sendMessage(frame, deviceID)
+			sendMessage(frame, deviceID, undefined, undefined, undefined, 37)
 				.then((res) => {
 					isQueryInitiated = true;
 					log.sys("reqResponse_Func: querry sent", { deviceID, res });
@@ -711,7 +711,7 @@ export const Bin_Download_Msg_Handler = async (data) => {
 							"Bin_Download_Msg_Handler msg_id 37 case 3: query request sent for msg_id 37 frame",
 							{ frame, deviceID },
 						);
-						sendMessage(frame, deviceID)
+						sendMessage(frame, deviceID, undefined, undefined, undefined, 37)
 							.then((res) => {
 								isQueryInitiated = true;
 								log.sys("Bin_Download_Msg_Handler msg_id 37 case 3: querry sent", { deviceID, res });
@@ -1143,7 +1143,7 @@ const querryOTA_Status = async (serial_no, isAutoRetry) => {
 		await retryDelay(5000);
 		log.sys("after querry delay", new Date().getTime());
 
-		sendMessage(frame, serial_no)
+		sendMessage(frame, serial_no, undefined, undefined, undefined, 37)
 			.then((res) => {
 				isQueryInitiated = true;
 				log.sys("querryOTA_Status querry sent success", res);

@@ -116,7 +116,7 @@ export const certUpdateRequest = async (device_Id, selectedDevice) => {
 		log.sys("certUpdateRequest data before frame", data);
 		let { frame } = await server_cert_file_encode(data);
 		log.sys(":2 certUpdateRequest frame", { frame });
-		sendMessage(frame, device_Id)
+		sendMessage(frame, device_Id, undefined, undefined, undefined, 34, "", "")
 			.then((res) => {
 				log.sys(":3 certUpdateRequest msg_id 34 sent", { data, frame });
 			})

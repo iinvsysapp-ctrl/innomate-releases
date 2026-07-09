@@ -1,6 +1,5 @@
 import React, { memo } from "react";
 import Svg, { G, Path, Defs, ClipPath, Rect } from "react-native-svg";
-import { responsiveWidth, responsiveHeight } from "react-native-responsive-dimensions";
 import { useResponsive } from "../../config/responsiveConvert";
 import { useSelector } from "react-redux";
 const AutoModeSvg = ({ selected, app_theme }) => {

@@ -13,6 +13,7 @@ import {
 	TrendUpIcon,
 	TrendDownIcon,
 	InfoIcon,
+	TotalDeviceIcon,
 } from "@packages/shared";
 import LinearGradient from "react-native-linear-gradient";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
@@ -27,7 +28,8 @@ import {
 import useTooltipState from "../../hooks/useTooltipState";
 import RefreshIndicator from "./RefreshIndicator";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
-
+import { hpFromPx, rfFromPx } from "../../config/responsiveConvert";
+import { IS_SMALL_SCREEN } from "../../Application_Configuration_Modules/common_constants";
 const { width: SCREEN_W } = Dimensions.get("window");
 
 // ─── Color tokens ─────────────────────────────────────────────────────────────
@@ -299,6 +301,25 @@ const TotalDevicesCard = ({ overview, isDark }) => {
 				<Text style={[styles.heroLabel, { color: isDark ? "rgba(201,163,95,0.75)" : "#7C5A1E" }]}>
 					Total Devices
 				</Text>
+				<View
+					style={{
+						alignItems: "center",
+						justifyContent: "center",
+						backgroundColor: isDark ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.75)",
+						borderRadius: 8,
+						paddingHorizontal: 4,
+						paddingVertical: 4,
+						borderWidth: 1,
+						borderColor: isDark ? "rgba(201,163,95,0.15)" : "rgba(201,163,95,0.3)",
+						shadowColor: isDark ? "#000000" : "#A06E1E",
+						shadowOffset: { width: 0, height: 2 },
+						shadowOpacity: isDark ? 0.25 : 0.1,
+						shadowRadius: 8,
+						elevation: isDark ? 4 : 2,
+					}}
+				>
+					<TotalDeviceIcon height={20} width={20} />
+				</View>
 			</View>
 			<View style={styles.heroNumberRow}>
 				<Text style={[styles.heroNumber, { color: isDark ? "#F0D898" : "#3D2A00" }]}>
@@ -590,16 +611,9 @@ const StatChip = ({ chip, theme, isDark, chipW }) => {
 							ref={tooltip.ref}
 							onPress={tooltip.toggle}
 							hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-							style={[
-								styles.infoBtn,
-								{ backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)" },
-							]}
+							style={[styles.infoBtn, { backgroundColor: theme.colors.card2 }]}
 						>
-							<InfoIcon
-								width={13}
-								height={13}
-								color={isDark ? "rgba(255,255,255,0.55)" : "#9CA3AF"}
-							/>
+							<InfoIcon width={13} height={13} color={theme.colors.textSecondary} />
 						</TouchableOpacity>
 					</View>
 
@@ -671,7 +685,7 @@ const DashboardOverview = ({ data, loading, refreshing, onRefresh, lastUpdated }
 	const costSavings = data?.costSavings;
 	const chips = buildChips(overview, energy, costSavings);
 
-	const PARENT_H_PAD = 32;
+	const PARENT_H_PAD = SCREEN_W * 0.09;
 	const CHIP_GAP = 10;
 	const chipW = (SCREEN_W - PARENT_H_PAD - CHIP_GAP) / 2;
 
@@ -713,12 +727,12 @@ const DashboardOverview = ({ data, loading, refreshing, onRefresh, lastUpdated }
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-	container: { marginTop: 12, marginBottom: 8 },
+	container: { marginBottom: hpFromPx(16) },
 	header: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "space-between",
-		marginBottom: 12,
+		marginBottom: hpFromPx(12),
 	},
 	sectionTitle: { fontSize: 16, fontWeight: "700", letterSpacing: -0.3 },
 
@@ -727,7 +741,7 @@ const styles = StyleSheet.create({
 		borderRadius: BORDER_RADIUS.sm,
 		padding: 18,
 		borderWidth: 1,
-		marginBottom: 10,
+		marginBottom: hpFromPx(16),
 		shadowColor: "#C8922A",
 		shadowOffset: { width: 0, height: 4 },
 		shadowOpacity: 0.14,
@@ -762,8 +776,13 @@ const styles = StyleSheet.create({
 	},
 	heroLabel: { fontSize: 13, fontWeight: "600", letterSpacing: 0.1 },
 	heroNumberRow: { flexDirection: "row", alignItems: "flex-end", gap: 6, marginBottom: 2 },
-	heroNumber: { fontSize: 54, fontWeight: "800", letterSpacing: -2.5, lineHeight: 60 },
-	heroNumberUnit: { fontSize: 13, fontWeight: "500", marginBottom: 6 },
+	heroNumber: {
+		fontSize: IS_SMALL_SCREEN ? rfFromPx(42) : rfFromPx(54),
+		fontWeight: "800",
+		letterSpacing: -2.5,
+		lineHeight: IS_SMALL_SCREEN ? rfFromPx(52) : rfFromPx(60),
+	},
+	heroNumberUnit: { fontSize: 13, fontWeight: "500", marginBottom: hpFromPx(12) },
 	heroDivider: { height: 1, marginVertical: 12 },
 	heroBottomRow: {
 		flexDirection: "row",
@@ -776,8 +795,8 @@ const styles = StyleSheet.create({
 		flexShrink: 1,
 		flexWrap: "wrap",
 	},
-	heroApplianceCount: { fontSize: 20, fontWeight: "700", letterSpacing: -0.5 },
-	heroApplianceSub: { fontSize: 11, fontWeight: "500" },
+	heroApplianceCount: { fontSize: rfFromPx(20), fontWeight: "700", letterSpacing: -0.5 },
+	heroApplianceSub: { fontSize: rfFromPx(11), fontWeight: "500" },
 
 	// ── Live badge
 	liveBadge: {
@@ -799,8 +818,13 @@ const styles = StyleSheet.create({
 	miniBar: { width: 5, borderRadius: 3 },
 
 	// ── Chip grid — stretch so all cards in a row are same height
-	chipGrid: { gap: 10 },
-	chipRow: { flexDirection: "row", gap: 10, alignItems: "stretch" },
+	chipGrid: { gap: hpFromPx(16) },
+	chipRow: {
+		flexDirection: "row",
+		gap: 10,
+		alignItems: "stretch",
+		justifyContent: "space-between",
+	},
 
 	// ── Stat chip — fixed height so ALL cards are identical
 	statChip: {
@@ -824,8 +848,13 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 		marginBottom: 10,
 	},
-	statValue: { fontSize: 22, fontWeight: "700", letterSpacing: -0.5, marginBottom: 2 },
-	statLabel: { fontSize: 11, fontWeight: "600", marginBottom: 8 },
+	statValue: {
+		fontSize: IS_SMALL_SCREEN ? rfFromPx(18) : rfFromPx(22),
+		fontWeight: "700",
+		letterSpacing: -0.5,
+		marginBottom: 2,
+	},
+	statLabel: { fontSize: rfFromPx(11), fontWeight: "600", marginBottom: 8 },
 	statFooter: { flexDirection: "row", alignItems: "center", gap: 5, flexWrap: "wrap" },
 
 	// ── Change badge

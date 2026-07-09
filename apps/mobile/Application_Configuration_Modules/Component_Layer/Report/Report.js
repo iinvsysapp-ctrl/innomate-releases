@@ -15,12 +15,7 @@ import BackIcon from "../../screenComponents/BackIcon";
 import SelectDropdown from "react-native-select-dropdown";
 import Entypo from "react-native-vector-icons/Entypo";
 import AntDesign from "react-native-vector-icons/AntDesign";
-import {
-	APP_NAME,
-	Button_Text_Font,
-	FONT_FAMILY_REGULAR,
-	PRIMARY,
-} from "../../../config/theme";
+import { APP_NAME, FONT_FAMILY_REGULAR, PRIMARY } from "../../../config/theme";
 import { AuthContext } from "../../../Store/context";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import ImagePicker from "react-native-image-crop-picker";
@@ -456,7 +451,7 @@ const Report = ({ navigation }) => {
 					style={{
 						color: "#fff",
 						fontSize: rfFromPx(isTablet ? 18 : 16),
-						fontFamily: Button_Text_Font,
+						fontFamily: FONT_FAMILY_REGULAR,
 					}}
 				>
 					{`Uploading ${UploadPercentage}%`}

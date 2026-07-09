@@ -30,7 +30,7 @@ import Feather from "react-native-vector-icons/Feather";
 import Octicons from "react-native-vector-icons/Octicons";
 import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 
-const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
+const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme, refreshData }) => {
 	console.log(JSON.stringify(item), "DeviceRow=========>");
 	const [draftName, setDraftName] = useState(item.name || "");
 	const [saving, setSaving] = useState(false);
@@ -69,6 +69,7 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 			};
 			const response = await apiService(payload);
 			if (response?.status >= 200 && response?.status <= 299) {
+				if (refreshData) refreshData();
 				toastShow("Device name updated successfully!");
 				onSave(item.device_id, draftName.trim());
 			} else {
@@ -185,6 +186,7 @@ const EditDevice = (props) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 
 	const initialDevices = props?.route?.params?.allDevices || [];
+	const refreshData = props?.route?.params?.refreshData || false;
 	const [devices, setDevices] = useState(initialDevices);
 	const [editingId, setEditingId] = useState(null);
 
@@ -258,6 +260,7 @@ const EditDevice = (props) => {
 									onSave={handleSave}
 									theme={theme}
 									isTablet={isTablet}
+									refreshData={refreshData}
 								/>
 							)}
 						/>

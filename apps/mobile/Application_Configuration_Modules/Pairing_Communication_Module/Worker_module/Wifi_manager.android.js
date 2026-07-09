@@ -13,7 +13,11 @@ import {
 	WIFI_GET_SSID_CONFIG,
 } from "../config/pairingConfig";
 import { getMDNS_SCANconfig, MDNS_Scan_TIMEOUT } from "../config/communicationConfig";
-import ExitApp from "../../Component_Layer/exitApp";
+import {
+	CONSOLE_MODE,
+	HARDWARE_TYPE,
+	LOG_TYPE,
+} from "../../commonConfiguration/commonConstants";
 import { NetworkInfo } from "react-native-network-info";
 import { PermissionsAndroid } from "react-native";
 export var wifi_Pairing_Abort;

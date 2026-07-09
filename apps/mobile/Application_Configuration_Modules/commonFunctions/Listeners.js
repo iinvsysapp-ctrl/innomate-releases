@@ -120,7 +120,7 @@ export const Device_power_on = async (data) => {
 
 	if (data.time_resync_req) {
 		var { frame } = await time_sync_request(0, data, 0);
-		sendMessage(frame, data.serial_no, data?.interFace, "", "", 17);
+		sendMessage(frame, data.serial_no, data?.interFace, undefined, undefined, 17, "", "");
 	}
 };
 

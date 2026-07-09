@@ -12,14 +12,13 @@ import {
 	UIManager,
 } from "react-native";
 import TextInputComponent from "../../components/textinput_component";
-import { useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useResponsive } from "../../config/responsiveConvert";
 import BackIconSvg from "../../Analytics/SvgIcon/BackIcon";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
 import { toPascalCase } from "../../UserControl_Management/helper";
 import {
-	apiService,
 	mapSceneData,
 	removeScene,
 	useTheme,
@@ -35,17 +34,10 @@ import DotIcon from "react-native-vector-icons/Entypo";
 import Alert from "../../AccountsManagement/Components/Alert";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import ButtonComponent from "../../components/btn_Component";
-import { AuthContext } from "../../Store/context";
-import {
-	DEFAULT_LIGHT_DIMMER,
-	FAN_CONTROL_CONFIG,
-	LIGHT_DIMMER,
-	SCENE_LIMIT,
-} from "../../constants";
-import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
+import { DEFAULT_LIGHT_DIMMER, SCENE_LIMIT, THERMOSTAT } from "../../constants";
 import { DimmerControl } from "../components/dimmer_control_component";
 
-import { get } from "react-native/Libraries/TurboModule/TurboModuleRegistry";
+import ThermostatControls from "../components/ThermostatControls";
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -350,6 +342,7 @@ const Scene_Screen = ({ route, navigation }) => {
 											{location.switches.map((sw, index) => {
 												const key = `${location.location_id}_${sw.device_id}_${sw.switch_id}`;
 												const selected = sw?.desired_state;
+												const isThermostat = sw?.switch_type == THERMOSTAT;
 												return (
 													<>
 														<View
@@ -377,41 +370,64 @@ const Scene_Screen = ({ route, navigation }) => {
 																	{toPascalCase(sw.device_name)}
 																</Text>
 															</View>
-
-															<View
-																{...elementProps(`Scene_SwitchActions_${sw.switch_id}`)}
-																style={{ flexDirection: "row", gap: 10, opacity: 0.5 }}
-															>
-																{["On", "Off"].map((label, idx) => {
-																	const value = idx === 0;
-																	return (
-																		<View
-																			key={label}
-																			{...elementProps(`Scene_Switch_${sw.switch_id}_${label}`)}
-																			style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
-																		>
+															{!isThermostat ? (
+																<View
+																	{...elementProps(`Scene_SwitchActions_${sw.switch_id}`)}
+																	style={{ flexDirection: "row", gap: 10, opacity: 0.5 }}
+																>
+																	{["On", "Off"].map((label, idx) => {
+																		const value = idx === 0;
+																		return (
 																			<View
-																				{...elementProps(`Scene_RadioOuter_${sw.switch_id}_${label}`)}
-																				style={[styles.radioOuter, selected === value && styles.radioOuterActive]}
+																				key={label}
+																				{...elementProps(`Scene_Switch_${sw.switch_id}_${label}`)}
+																				style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
 																			>
-																				{selected === value && (
-																					<View
-																						{...elementProps(`Scene_RadioInner_${sw.switch_id}_${label}`)}
-																						style={styles.radioInner}
-																					/>
-																				)}
+																				<View
+																					{...elementProps(`Scene_RadioOuter_${sw.switch_id}_${label}`)}
+																					style={[styles.radioOuter, selected === value && styles.radioOuterActive]}
+																				>
+																					{selected === value && (
+																						<View
+																							{...elementProps(`Scene_RadioInner_${sw.switch_id}_${label}`)}
+																							style={styles.radioInner}
+																						/>
+																					)}
+																				</View>
+																				<Text
+																					{...elementProps(`Scene_RadioLabel_${sw.switch_id}_${label}`)}
+																					style={styles.itemText}
+																				>
+																					{label}
+																				</Text>
 																			</View>
-																			<Text
-																				{...elementProps(`Scene_RadioLabel_${sw.switch_id}_${label}`)}
-																				style={styles.itemText}
-																			>
-																				{label}
-																			</Text>
-																		</View>
-																	);
-																})}
-															</View>
+																		);
+																	})}
+																</View>
+															) : (
+																<></>
+															)}
 														</View>
+														{isThermostat ? (
+															<ThermostatControls
+																switch_data={sw}
+																selectionKey={key}
+																selection={sw}
+																locationId={location.location_id}
+																sceneMapId={sw.scene_map_id}
+																theme={theme}
+																styles={styles}
+																rfFromPx={rfFromPx}
+																hpFromPx={hpFromPx}
+																wpFromPx={wpFromPx}
+																isTablet={isTablet}
+																toPascalCase={toPascalCase}
+																disabled={true}
+																handleSelectionUpdate={() => {}}
+															/>
+														) : (
+															<></>
+														)}
 														{(sw?.is_dimmer_supported == 1 || sw?.is_dimmer_supported == true) && (
 															<View style={{}}>
 																<DimmerControl
@@ -419,7 +435,7 @@ const Scene_Screen = ({ route, navigation }) => {
 																	deviceId={sw.device_id}
 																	switchId={sw.switch_id}
 																	selected={false}
-																	scene_map_id={""}
+																	scene_map_id={sw.scene_map_id}
 																	initialLevel={sw?.current_level || DEFAULT_LIGHT_DIMMER}
 																	handleSliderUpdate={() => {}}
 																	styles={styles}

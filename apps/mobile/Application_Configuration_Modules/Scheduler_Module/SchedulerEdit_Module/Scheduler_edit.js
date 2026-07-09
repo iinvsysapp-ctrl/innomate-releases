@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, BackHandler, FlatList, ScrollView } from "react-native";
 
 import Globalstrings from "../../Localisation/Localisation";
-import { width, PRIMARY, height } from "../../../config/theme";
+import { width, PRIMARY, height, FONT_FAMILY_SEMIBOLD } from "../../../config/theme";
 
 import { toastShow } from "../../screenComponents/All_toast";
 import {
@@ -101,7 +101,7 @@ const Edit = (props) => {
 					{...elementProps("Edit_Schedule_WeekDays" + index)}
 					style={[
 						{
-							fontFamily: "ApercuPro-Medium",
+							fontFamily: FONT_FAMILY_SEMIBOLD,
 							fontSize: 18,
 						},
 						weekdays.includes(value) ? { color: "#000000" } : { color: "#fff" },
@@ -142,7 +142,7 @@ const Edit = (props) => {
 					{...elementProps("Edit_Schedule_Hours" + index)}
 					style={[
 						{
-							fontFamily: "ApercuPro-Medium",
+							fontFamily: FONT_FAMILY_SEMIBOLD,
 							fontSize: 17,
 						},
 						value == HoursSelection ? { color: "#000000" } : { color: "#fff" },
@@ -189,7 +189,7 @@ const Edit = (props) => {
 					{...elementProps("Edit_Schedule_Minutes" + index)}
 					style={[
 						{
-							fontFamily: "ApercuPro-Medium",
+							fontFamily: FONT_FAMILY_SEMIBOLD,
 							fontSize: 17,
 						},
 						value == MinutesSelection
@@ -577,7 +577,7 @@ const Edit = (props) => {
 						{...elementProps("Edit_Schedule_ZeroDurationNotAllowed")}
 						style={{
 							color: "#801336",
-							fontFamily: "ApercuPro-Medium",
+							fontFamily: FONT_FAMILY_SEMIBOLD,
 							fontSize: 12,
 							opacity: 1,
 							height: height / 30,

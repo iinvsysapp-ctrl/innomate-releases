@@ -123,7 +123,10 @@ const _socketIO_send = async (
 			store.getState().deviceStatus_state?.connection?.[serial_no]?.connection;
 
 		if (currentConnection == true && (interFace === undefined || interFace === SERVER)) {
-			socketioEmit_Events({ frame, Json: Data, serial_no, readOnly: false }, "8")
+			socketioEmit_Events(
+				{ frame, data: { ...Data, msg_id: Msg_Id }, serial_no, readOnly: false },
+				"8",
+			)
 				.then(resolve)
 				.catch(reject);
 		} else {

@@ -287,7 +287,7 @@ const FirmwareIndex = (props) => {
 												color: theme.colors.textSecondary,
 												lineHeight: 20,
 												fontSize: 14,
-												fontFamily: "Lato",
+												fontFamily: FONT_FAMILY_REGULAR,
 												marginVertical: hpFromPx(isTablet ? 20 : 10),
 											}}
 										>

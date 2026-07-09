@@ -41,22 +41,22 @@ const OnBoarding_Screen = ({ navigation }) => {
 		() => [
 			{
 				image: isTablet
-					? require("../assets/images/onboarding_screen1_new_tab.jpg")
-					: require("../assets/images/onboarding_screen1_new.jpg"),
+					? require("../assets/images/onboarding_screen1_new_tab.webp")
+					: require("../assets/images/onboarding_screen1_new.webp"),
 				title: `Welcome to The\n${Globalstrings.Home} App`,
 				descrp: "Connect your smart devices in seconds. Scan, tap, and manage lights and plugs.",
 			},
 			{
 				image: isTablet
-					? require("../assets/images/onboarding_screen2_new_tab.png")
-					: require("../assets/images/onboarding_screen2_new.png"),
+					? require("../assets/images/onboarding_screen2_new_tab.webp")
+					: require("../assets/images/onboarding_screen2_new.webp"),
 				title: "Secure Setup\nMade Easy",
 				descrp: "Secure pairing made simple, connect devices safely and stay in control.",
 			},
 			{
 				image: isTablet
-					? require("../assets/images/onborading_screen3_tab.png")
-					: require("../assets/images/onboarding_screen3_new_tab.png"),
+					? require("../assets/images/onborading_screen3_tab.webp")
+					: require("../assets/images/onboarding_screen3_new_tab.webp"),
 				title: "Tailored to Your\nNeeds",
 				descrp: "Choose what matters most: energy, convenience, or security-from the start.",
 			},

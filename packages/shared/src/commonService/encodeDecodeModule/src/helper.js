@@ -1,5 +1,5 @@
 import { log } from "@packages/shared";
-import moment from "moment";
+import moment from "moment-timezone";
 import { getDeviceTimeZone } from "../../commonPojo";
 
 export const splitBit = async (a, b) => {
@@ -125,6 +125,7 @@ export const convertEpochTimeToEpochDays = (date) => {
 export const M2UTCZone = async (hh, mm, week, dateConvert, repeat = true) => {
 	try {
 		const ZONE = getDeviceTimeZone()?.timezone || "Asia/Kolkata";
+		console.error("M2UTCZone ZONE", ZONE);
 		const now = moment.tz(ZONE);
 
 		const targetMomentDay = week;
@@ -358,3 +359,32 @@ export const getSignedSignalValue = async (sign, value) => {
 	}
 	return value;
 };
+
+// /**
+//  * @param {number|number[]|null|undefined|string} msgId
+//  * @returns {boolean}
+//  */
+// export const isMsgIdEmpty = (msgId) =>
+// 	msgId === null ||
+// 	msgId === undefined ||
+// 	msgId === "" ||
+// 	(Array.isArray(msgId) && msgId.length === 0);
+
+// /**
+//  * @param {number[]} frame
+//  * @returns {number|number[]|null}
+//  */
+// export const extractMsgIdFromFrame = (frame) => {
+// 	if (!Array.isArray(frame) || frame.length < 5 || frame[0] !== 170) {
+// 		return null;
+// 	}
+// 	const messageCount = frame[2] & 0x0f;
+// 	const ids = [];
+// 	for (let i = 0; i < messageCount; i++) {
+// 		const metaByte = frame[4 + i * 2];
+// 		if (metaByte === undefined) break;
+// 		ids.push(metaByte & 0x7f);
+// 	}
+// 	if (ids.length === 0) return null;
+// 	return ids.length === 1 ? ids[0] : ids;
+// };

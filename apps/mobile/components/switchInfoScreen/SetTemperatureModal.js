@@ -82,9 +82,9 @@ export default function SetTemperatureModal({
 	const handleSetTempConfirm = async (tempValue) => {
 		try {
 			const frameData = { room_temp_setpoint: tempValue, paramId: 2 };
-			const frame = await thermoStatSettings(frameData);
+			const { frame, trancact } = await thermoStatSettings(frameData);
 
-			sendSocketIOMessage(frame, serial_no, SERVER, undefined, undefined, [84], "", "");
+			sendSocketIOMessage(frame, serial_no, SERVER, undefined, undefined, 84, trancact);
 			setSettingsInfo({
 				deviceId: deviceId,
 				paramId: 2,
@@ -181,7 +181,7 @@ export default function SetTemperatureModal({
 									{ color: theme.colors.primaryBrand, fontSize: rfFromPx(13) },
 								]}
 							>
-								16°C
+								{SET_TEMP_RANGE.MIN}°C
 							</Text>
 							<Text
 								style={[
@@ -199,7 +199,7 @@ export default function SetTemperatureModal({
 									{ color: theme.colors.primaryBrand, fontSize: rfFromPx(13) },
 								]}
 							>
-								40°C
+								{SET_TEMP_RANGE.MAX}°C
 							</Text>
 							<Text
 								style={[

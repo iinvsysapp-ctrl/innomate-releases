@@ -179,7 +179,7 @@ const DetailContent = ({
 	return (
 		<KeyboardAvoidingView
 			style={{ flex: 1 }}
-			behavior={Platform.OS === "ios" ? "padding" : "height"}
+			behavior={Platform.OS === "ios" ? "padding" : undefined}
 			keyboardVerticalOffset={Platform.OS === "ios" ? 20 : 0}
 		>
 			<View
@@ -289,7 +289,7 @@ const DetailContent = ({
 										style={[
 											styles.dropdown,
 											{
-												backgroundColor: theme.colors.background,
+												backgroundColor: theme.colors.card2,
 												borderColor: catOpen ? theme.colors.primaryBrand : "transparent",
 												opacity: roomTypes.length === 0 ? 0.6 : 1,
 											},
@@ -370,7 +370,7 @@ const DetailContent = ({
 													imageId={node._id}
 													size={100}
 													placeholderTextColor={theme.colors.textSecondary}
-													style={{ backgroundColor: theme.colors.background, borderRadius: 16 }}
+													style={{ backgroundColor: theme.colors.card2, borderRadius: 16 }}
 												/>
 												<View>
 													<Text
@@ -388,7 +388,7 @@ const DetailContent = ({
 											<View
 												style={[
 													styles.dropdown,
-													{ backgroundColor: theme.colors.background, borderColor: "transparent" },
+													{ backgroundColor: theme.colors.card2, borderColor: "transparent" },
 												]}
 											>
 												<Text style={{ fontSize: rfFromPx(14), color: theme.colors.textSecondary }}>
@@ -405,8 +405,8 @@ const DetailContent = ({
 					<View style={styles.spacer} />
 
 					{/* Footer inside scroll */}
-					<View style={[styles.footer, { borderTopColor: theme.colors.divider1 }]}>
-						{!isLastLevel && (
+					{!isLastLevel && (
+						<View style={[styles.footer, { borderTopColor: theme.colors.divider1 }]}>
 							<TouchableOpacity
 								{...elementProps("DetailContent_Button5")}
 								onPress={() => openAddPopup?.(node?._id, nodeDepth)}
@@ -415,17 +415,8 @@ const DetailContent = ({
 								<PlusIcon />
 								<Text style={styles.addBtnText}>Add {childLabel}</Text>
 							</TouchableOpacity>
-						)}
-						<TouchableOpacity
-							{...elementProps("DetailContent_Close_Button")}
-							onPress={onClose}
-							style={[styles.cancelBtn, { borderColor: theme.colors.textSecondary }]}
-						>
-							<Text style={[styles.cancelBtnText, { color: theme.colors.textSecondary }]}>
-								Cancel
-							</Text>
-						</TouchableOpacity>
-					</View>
+						</View>
+					)}
 				</ScrollView>
 			</View>
 		</KeyboardAvoidingView>

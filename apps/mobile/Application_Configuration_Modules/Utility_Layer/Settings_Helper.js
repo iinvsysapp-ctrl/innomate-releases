@@ -84,7 +84,7 @@ const RedirectButtonFunc = async (
 			data.setorquery = 1;
 			var { frame, trancact } = await auto_OnOff_Temperature(data);
 
-			sendMessage(frame, associative_devices[selectedDeviceIndex].serial_no);
+			sendMessage(frame, associative_devices[selectedDeviceIndex].serial_no, undefined, undefined, undefined, 48);
 			updatedValue?.toggleValue
 				? toastShow(Globalstrings.autoOnTemperatureUpdateSuccessfully)
 				: toastShow(Globalstrings.autoPowerOnfeatureDisabled);
@@ -150,7 +150,7 @@ const RedirectButtonFunc = async (
 				undefined,
 				undefined,
 				undefined,
-				69,
+				61,
 				trancact,
 				data,
 			);
@@ -177,7 +177,7 @@ const RedirectButtonFunc = async (
 				enable_high_volt: Number(updatedValue?.toggleValue),
 			};
 			var { frame, trancact, datas } = await Energy_driver_Config_Data(data);
-			sendMessage(frame, pairedDeviceId_Array[selectedDeviceIndex]);
+			sendMessage(frame, pairedDeviceId_Array[selectedDeviceIndex], undefined, undefined, undefined, 61);
 			updatedValue?.toggleValue
 				? toastShow(Globalstrings.highVoltageEnableToast)
 				: toastShow(Globalstrings.highVoltageDisableToast);
@@ -211,7 +211,7 @@ const RedirectButtonFunc = async (
 
 			var { frame } = await Energy_Configuration_Feature(data);
 
-			sendMessage(frame, associative_devices[selectedDeviceIndex].serial_no);
+			sendMessage(frame, associative_devices[selectedDeviceIndex].serial_no, undefined, undefined, undefined, 69);
 			toastShow(Globalstrings.Energysaving_toast);
 			break;
 		default:

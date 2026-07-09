@@ -9,7 +9,7 @@ import {
 	ActivityIndicator,
 	Animated,
 } from "react-native";
-import moment from "moment";
+import moment from "moment-timezone";
 import { useSelector } from "react-redux";
 import HighVoltageSVG from "../assets/Svg/highVoltageSVG";
 import LowVoltageSVG from "../assets/Svg/lowVoltageSVG";
@@ -413,6 +413,7 @@ const Notification = ({ navigation, route }) => {
 	const { theme } = useTheme();
 
 	const initialTab = route?.params?.tab === "Devices" ? "Devices" : "Users";
+	console.error("Notification initialTab", initialTab, route?.params?.tab);
 
 	const isDark = app_theme?.mode === "dark";
 	const iconSize = wpFromPx(isTablet ? 40 : 32);
@@ -472,6 +473,7 @@ const Notification = ({ navigation, route }) => {
 	const groupNotifications = useCallback((data = []) => {
 		const sections = { Today: [], Yesterday: [], "Last 7 Days": [], "Last 30 Days": [] };
 		const today = moment().startOf("day");
+		console.error("groupNotifications data", JSON.stringify(today));
 		data.forEach((item) => {
 			const daysAgo = today.diff(moment(item.created_at).startOf("day"), "days");
 			if (daysAgo === 0) sections.Today.push(item);
@@ -479,6 +481,7 @@ const Notification = ({ navigation, route }) => {
 			else if (daysAgo >= 2 && daysAgo <= 7) sections["Last 7 Days"].push(item);
 			else if (daysAgo >= 8 && daysAgo <= 30) sections["Last 30 Days"].push(item);
 		});
+		console.error("groupNotifications sections", JSON.stringify(sections));
 		return sections;
 	}, []);
 

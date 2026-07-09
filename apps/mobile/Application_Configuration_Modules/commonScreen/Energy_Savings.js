@@ -18,17 +18,7 @@ import EventEmitter from "react-native-eventemitter";
 import { Formik } from "formik";
 import * as Yup from "yup";
 import AntDesign from "react-native-vector-icons/AntDesign";
-import {
-	ASHCOLOR,
-	BUTTON_BACKGROUND_COLOR,
-	BUTTON_TEXT_COLOR,
-	COLOR_1,
-	COLOR_2,
-	PRIMARY,
-	SECONDARY,
-	SECONDARY_COLOR,
-	text_color,
-} from "../../config/theme";
+import { ASHCOLOR, BUTTON_BACKGROUND_COLOR, BUTTON_TEXT_COLOR, COLOR_1, COLOR_2, PRIMARY, SECONDARY, SECONDARY_COLOR, text_color, FONT_FAMILY_SEMIBOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import LocalStrings from "../../config/localization";
 import Globalstrings from "../Localisation/Localisation";
 import { elementProps, auto_OnOff_Temperature , DialogService } from "@packages/shared";
@@ -122,7 +112,7 @@ const Energy_Savings = ({ navigation, route }) => {
 									data.setorquery = 1;
 									var { frame, trancact } = await auto_OnOff_Temperature(data);
 
-									sendMessage(frame, allDevices[deviceIndex].serial_no);
+									sendMessage(frame, allDevices[deviceIndex].serial_no, undefined, undefined, undefined, 48);
 
 									var configData = {
 										Key: pageDataKey,
@@ -203,7 +193,7 @@ const Energy_Savings = ({ navigation, route }) => {
 												<Text
 													{...elementProps("energy_saving")}
 													style={{
-														fontFamily: "ApercuPro-Regular",
+														fontFamily: FONT_FAMILY_REGULAR,
 														fontSize: 14,
 														color: "#fff",
 													}}
@@ -393,13 +383,13 @@ const styles = StyleSheet.create({
 		marginLeft: "5%",
 	},
 	energy_saving_Text: {
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontWeight: "bold",
 		fontSize: 14,
 		color: "#fff",
 	},
 	selection_mode_Text: {
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 13,
 		color: "#fff",
 		opacity: 0.6,
@@ -410,26 +400,26 @@ const styles = StyleSheet.create({
 		borderWidth: 1,
 		borderColor: "rgba(255,255, 255, 0.3)",
 		borderRadius: 10,
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 15,
 		paddingVertical: "4.5%",
 		paddingHorizontal: 15,
 		backgroundColor: "#202020",
 	},
 	formErrorText: {
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 13,
 		color: "#d64045",
 		textAlign: "left",
 	},
 	PriviousDataText: {
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 17,
 		color: "#ffffff",
 		textAlign: "center",
 	},
 	discriptionTextStyle: {
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 13,
 		color: "#fff",
 		opacity: 0.6,
@@ -448,7 +438,7 @@ const styles = StyleSheet.create({
 		width: "50%",
 	},
 	buttonTextStyle: {
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 15,
 		color: "black",
 	},
@@ -459,7 +449,7 @@ const styles = StyleSheet.create({
 		borderWidth: 1,
 		borderColor: "rgba(255,255, 255, 0.3)",
 		borderRadius: 10,
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 15,
 		backgroundColor: SECONDARY_COLOR,
 		justifyContent: "center",
@@ -477,7 +467,7 @@ const styles = StyleSheet.create({
 		paddingVertical: 10,
 	},
 	PriviousDataText_dur: {
-		fontFamily: "ApercuPro-Medium",
+		fontFamily: FONT_FAMILY_SEMIBOLD,
 		fontSize: 17,
 		color: "#ffffff",
 		// textAlign: "left",

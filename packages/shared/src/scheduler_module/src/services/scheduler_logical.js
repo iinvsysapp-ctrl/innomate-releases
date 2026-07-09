@@ -8,17 +8,15 @@ import {
 	getlastSchedule_Synced,
 	setlastSchedule_Synced,
 } from "../../../commonService/commonPojo/common_pojo";
-import moment from "moment";
+import moment from "moment-timezone";
 import {
 	getDateInTimezone,
 	getHoursInTimezone,
 	getMinutesInTimezone,
 } from "../utils/schedulerUtils";
-import {
-	PRODUCT_TYPE,
-} from "../../../commonService/commonConfiguration/commonConstants";
+import { PRODUCT_TYPE } from "../../../commonService/commonConfiguration/commonConstants";
 import { storage } from "../../../commonService/storage";
-import { appEventEmitter, log, queryAlaram } from "../../../commonService";
+import { appEventEmitter, body, queryAlaram, log } from "../../../commonService";
 import { sendSocketIOMessage } from "../../../commonService/messageTransfer/sendSocketIOMessage";
 
 export const get_existing_all_index = async (data) => {
@@ -222,7 +220,12 @@ export const settime = (currentDate) => {
 		tomorrow.setDate(tomorrow.getDate() + 1);
 		tomorrow = tomorrow.getDate();
 		currentDate.setDate(tomorrow);
-		log.sys("SETTIME TOMORROW", { tomorrow, currentDate, date: currentDate.getDate(), time: currentDate.getTime() });
+		log.sys("SETTIME TOMORROW", {
+			tomorrow,
+			currentDate,
+			date: currentDate.getDate(),
+			time: currentDate.getTime(),
+		});
 		// saveConsole(
 		//   "tomorow",
 		//   tomorrow + " " + currentDate + " " + currentDate.getDate() + " " + currentDate.getTime()
@@ -518,7 +521,10 @@ export const last_schedule_updated_check = async (data) => {
 	if (data?.last_sched_updt_time) {
 		let get_last_synced = await storage.getItem("Scheduler_last_synced");
 		get_last_synced = get_last_synced ? get_last_synced : {};
-		log.sys("RETRIEVE THE LAST TIMESTAMP", { local: JSON.stringify(get_last_synced), device: JSON.stringify(data) });
+		log.sys("RETRIEVE THE LAST TIMESTAMP", {
+			local: JSON.stringify(get_last_synced),
+			device: JSON.stringify(data),
+		});
 		if (get_last_synced && get_last_synced[data.serial_no]) {
 			get_last_synced[data.serial_no] != data.last_sched_updt_time
 				? (queryschedule(data),

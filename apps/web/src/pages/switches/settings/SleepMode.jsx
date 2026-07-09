@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { updateDeviceSettings, thermoStatSettings, addPendingSetting, clearPendingSettings, SETTINGS_KEY, log, elementProps } from "@packages/shared";
+import {
+	updateDeviceSettings,
+	thermoStatSettings,
+	addPendingSetting,
+	clearPendingSettings,
+	SETTINGS_KEY,
+	log,
+	elementProps,
+} from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import Toggle from "../../../utils/Toggle";
 import { FONT } from "../../../config/fontConfig";
@@ -21,12 +29,12 @@ export default function SleepMode({ serial_no, colors, onBack }) {
 		dispatch(updateDeviceSettings({ serial_no, settings: { sleep_mode: isOn } }));
 		dispatch(clearPendingSettings());
 		try {
-			const { frame } = await thermoStatSettings({
+			const { frame, trancact } = await thermoStatSettings({
 				sleep_mode: !!isOn,
 				paramId: 6,
 				setorquery: 1,
 			});
-			await sendSocketIOMessage(frame, serial_no);
+			await sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
 			dispatch(addPendingSetting({ paramId: 6, key: SETTINGS_KEY.SLEEP_MODE, toggle: isOn }));
 		} catch (e) {
 			log.err("SleepMode Setting Update", e);
@@ -36,8 +44,7 @@ export default function SleepMode({ serial_no, colors, onBack }) {
 	};
 
 	return (
-		<div
-          {...elementProps("SleepMode_Container")} style={container}>
+		<div {...elementProps("SleepMode_Container")} style={container}>
 			<div style={card(colors)}>
 				<div style={row}>
 					<span style={lbl(colors)}>{isOn ? "Sleep Mode Enabled" : "Sleep Mode Disabled"}</span>
@@ -46,7 +53,12 @@ export default function SleepMode({ serial_no, colors, onBack }) {
 				<p style={desc(colors)}>{isOn ? DESCRIPTIONS.on : DESCRIPTIONS.off}</p>
 			</div>
 
-			<button {...elementProps("SleepMode_Save_Button")} onClick={handleSave} disabled={loading} style={saveBtn(colors, loading)}>
+			<button
+				{...elementProps("SleepMode_Save_Button")}
+				onClick={handleSave}
+				disabled={loading}
+				style={saveBtn(colors, loading)}
+			>
 				{loading ? "Saving…" : "Save"}
 			</button>
 		</div>

@@ -122,7 +122,7 @@ export const device_buffer = async (serial_no) => {
 				var ack = getTransaction();
 				buffer[serial_no][0].ack = ack;
 				log.sys("offline buffer send", { frame, ack });
-				sendMessage(frame, serial_no);
+				sendMessage(frame, serial_no, undefined, undefined, undefined, 48, "", "");
 			} else {
 				log.sys("device_buffer", {
 					connectivity: connectivity,

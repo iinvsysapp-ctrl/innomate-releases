@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, Platform } from "react-native";
-import { width, MARGIN, PADDING } from "../../config/theme";
+import { width, MARGIN, PADDING, FONT_FAMILY_SEMIBOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import Globalstrings from "../Localisation/Localisation";
 
 import { paringLocation_enable } from "../Pairing_Communication_Module/helper/permission";
@@ -299,7 +299,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 						<View>
 							<Text
 								style={{
-									fontFamily: "ApercuPro-Medium",
+									fontFamily: FONT_FAMILY_SEMIBOLD,
 									fontSize: 15,
 									color: "white",
 									marginLeft: 15,
@@ -310,7 +310,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 							</Text>
 							<Text
 								style={{
-									fontFamily: "ApercuPro-Medium",
+									fontFamily: FONT_FAMILY_SEMIBOLD,
 									fontSize: 13,
 									color: "#9A9A9B",
 									marginLeft: 15,
@@ -352,7 +352,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 							>
 								<Text
 									style={{
-										fontFamily: "ApercuPro-Medium",
+										fontFamily: FONT_FAMILY_SEMIBOLD,
 										fontSize: 15,
 										color: "white",
 										marginLeft: 15,
@@ -363,7 +363,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 								</Text>
 								<Text
 									style={{
-										fontFamily: "ApercuPro-Medium",
+										fontFamily: FONT_FAMILY_SEMIBOLD,
 										fontSize: 13,
 										// color: "white",
 										color: "#9A9A9B",
@@ -420,7 +420,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 							>
 								<Text
 									style={{
-										fontFamily: "ApercuPro-Medium",
+										fontFamily: FONT_FAMILY_SEMIBOLD,
 										fontSize: 15,
 										color: "white",
 										marginLeft: 15,
@@ -432,7 +432,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 
 								<Text
 									style={{
-										fontFamily: "ApercuPro-Medium",
+										fontFamily: FONT_FAMILY_SEMIBOLD,
 										fontSize: 13,
 										color: "#9A9A9B",
 										marginLeft: 15,
@@ -470,7 +470,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 							<View>
 								<Text
 									style={{
-										fontFamily: "ApercuPro-Medium",
+										fontFamily: FONT_FAMILY_SEMIBOLD,
 										fontSize: 15,
 										color: "white",
 										marginLeft: 15,
@@ -482,7 +482,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 								{/* <Text style>{""}</Text> */}
 								<Text
 									style={{
-										fontFamily: "ApercuPro-Medium",
+										fontFamily: FONT_FAMILY_SEMIBOLD,
 										fontSize: 13,
 										color: "#9A9A9B",
 										marginLeft: 15,
@@ -513,7 +513,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
          //  color: "#000",
          color: textColor,
          fontSize: 20,
-         fontFamily: "ApercuPro-Medium",
+         fontFamily: FONT_FAMILY_SEMIBOLD,
          fontWeight: "bold",
          // fontWeight:'800'
         }}
@@ -526,7 +526,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
           fontSize: 16,
           // color: "rgba(0, 0, 0, 0.8)",
           color: descriptionColor,
-          fontFamily: "ApercuPro-Regular",
+          fontFamily: FONT_FAMILY_REGULAR,
          }}
         >
         
@@ -537,12 +537,12 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
         </Text>
        </Dialog.Description>
        <Dialog.Button
-        style={{ fontFamily: "ApercuPro-Medium" }}
+        style={{ fontFamily: FONT_FAMILY_SEMIBOLD }}
         label={Globalstrings.cancel}
         onPress={() => setRemoverouter(false)}
        />
        <Dialog.Button
-        style={{ fontFamily: "ApercuPro-Medium" }}
+        style={{ fontFamily: FONT_FAMILY_SEMIBOLD }}
         label={Globalstrings.Remove}
         onPress={() => remove_router()}
        />

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, Pressable } from "react-native";
 import { secondUserPinGeneration } from "../Application_Configuration_Modules/api/auth/http_api";
-import { PRIMARY, SECONDARY, width } from "../config/theme";
+import { PRIMARY, SECONDARY, width, FONT_FAMILY_SEMIBOLD } from "../config/theme";
 import { interval } from "@react-native-community/rxjs";
 import { startWith, takeWhile, scan } from "@react-native-community/rxjs/operators";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
@@ -79,7 +79,7 @@ const TokenCreation = (props) => {
 					<Text
 						style={{
 							textAlign: "center",
-							fontFamily: "ApercuPro-Medium",
+							fontFamily: FONT_FAMILY_SEMIBOLD,
 							fontSize: 15,
 							color: "#ffffff",
 							// paddingVertical: height * 0.3,
@@ -113,7 +113,7 @@ const TokenCreation = (props) => {
 									<Text
 										style={{
 											textAlign: "center",
-											fontFamily: "ApercuPro-Medium",
+											fontFamily: FONT_FAMILY_SEMIBOLD,
 											fontSize: 45,
 											color: PRIMARY,
 											paddingHorizontal: width * 0.02,
@@ -150,7 +150,7 @@ const TokenCreation = (props) => {
 					<Text
 						style={{
 							textAlign: "center",
-							fontFamily: "ApercuPro-Medium",
+							fontFamily: FONT_FAMILY_SEMIBOLD,
 							color: "rgba(255,255,255,0.75)",
 							marginHorizontal: "6%",
 						}}
@@ -171,7 +171,7 @@ const TokenCreation = (props) => {
 							/>
 							<Text
 								style={{
-									fontFamily: "ApercuPro-Medium",
+									fontFamily: FONT_FAMILY_SEMIBOLD,
 									color: PRIMARY,
 									fontWeight: "bold",
 									marginLeft: "2%",
@@ -211,7 +211,7 @@ const TokenCreation = (props) => {
 						>
 							<Text
 								style={{
-									fontFamily: "ApercuPro-Medium",
+									fontFamily: FONT_FAMILY_SEMIBOLD,
 									fontSize: 15,
 									color: "black",
 									// opacity: buttonDisable ? 0.6 : 1,

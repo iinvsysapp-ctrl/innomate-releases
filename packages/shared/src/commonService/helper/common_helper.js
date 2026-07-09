@@ -1,5 +1,6 @@
 import { last_schedule_updated_check } from "../../scheduler_module";
 import { last_sync_timeStamp_cal } from "../../statistics_module";
+import { buildThermPayload } from "../../switch_setting";
 import { apiService } from "../apiService";
 import appEventEmitter from "../appEventEmitter";
 import { log } from "../applicationLog";
@@ -19,10 +20,13 @@ import {
 	getScreenInitalize,
 	getSettingsInfo,
 	getSwitchesDetails_Temp,
+	getThermFeature,
 	setAllDevicesList,
 	setDimmerUpdateFromMe,
+	setSettingsInfo,
 	setSwitchesDetails_Temp,
 	setTempPanel_Info,
+	setThermFeature,
 	setThermoSettingsPayload,
 } from "../commonPojo";
 import { socketioEmit_Events } from "../communicationModule";
@@ -316,6 +320,21 @@ const getEnrgId = (panelInfo, item, index) => {
 	return (no_pwr_src_support[len === 1 ? 0 : index] ?? 0) + "";
 };
 
+const addThermoFeature = async (serial_no, switch_id, supported_feature) => {
+	const payload = Object.values(getThermFeature()).length
+		? getThermFeature()
+		: buildThermPayload(serial_no, switch_id, supported_feature);
+	console.warn("payloooooooooo", JSON.stringify(payload));
+	const response = await apiService({
+		url: "v3/devices/register-features",
+		data: payload,
+	});
+	console.error("reposnssssssssss", JSON.stringify(response));
+	if (response?.status >= 200 && response?.status <= 299) {
+		console.warn("reposne fromm feature", JSON.stringify(response.data));
+	}
+};
+
 const PanelInfoUpdate = async (panelDetails) => {
 	log.sys("PANEL INFO UPDATE", panelDetails);
 	let pairedSerialNo = getFactoryDefault();
@@ -324,6 +343,11 @@ const PanelInfoUpdate = async (panelDetails) => {
 		setTempPanel_Info(panelDetails);
 
 		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, pairedSerialNo?.hardware_type);
+		if (pairedSerialNo?.hardware_type == "9") {
+			const payload = buildThermPayload(panelDetails?.serialNo, 1, panelDetails?.therm_feature);
+
+			setThermFeature(payload);
+		}
 	}
 
 	if (!getScreenInitalize()) {
@@ -340,7 +364,11 @@ const PanelInfoUpdate = async (panelDetails) => {
 			let sourceLength = [...(panelInfo?.src1 ?? []), ...(panelInfo?.src2 ?? [])].sort(
 				(a, b) => a - b,
 			);
-
+			if (associative_devices[index]?.product_id == "9") {
+				// if (!associative_devices[index]?.switches[0]?.therm_feature_registered) {
+				addThermoFeature(panelDetails?.serialNo, 1, panelDetails?.therm_feature);
+				// }
+			}
 			if (sourceLength?.length > 0) {
 				if (sourceLength?.length != switchesState?.switches?.length) {
 					let Switchdata = [];
@@ -921,7 +949,10 @@ export const sendFirmwareScheduledTimeToDevice = async (
 	// 	true
 	// );
 
-	socketioEmit_Events({ frame, data: {}, serial_no, readOnly: false }, "8");
+	socketioEmit_Events(
+		{ frame, data: { ...data, msg_id: 33 }, serial_no, readOnly: false },
+		"8",
+	);
 };
 
 const Device_power_on1 = async (data) => {
@@ -971,13 +1002,25 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 							? settingsInfo.value
 							: settingsInfo.toggle;
 
+				let settingValue;
+
+				if (settingsInfo.paramId == 8) {
+					settingValue = setting_value ? 1 : 0;
+				} else if (settingsInfo.paramId == 7) {
+					settingValue = {
+						value: settingsInfo.value,
+						status: settingsInfo?.toggle,
+					};
+				} else {
+					settingValue = setting_value;
+				}
+
 				let payload = {
 					device_id: settingsInfo?.deviceId,
 					setting_key: settingsInfo.key,
 					switch_id: 1,
-					setting_value: setting_value,
+					setting_value: settingValue,
 				};
-
 				const response = await apiService({
 					url: "devices/update-thermo-info",
 					data: payload,
@@ -990,11 +1033,38 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 							[settingsInfo.key]: setting_value,
 						},
 					};
+					if (
+						settingsInfo.paramId == 5 ||
+						settingsInfo.paramId == 6 ||
+						settingsInfo.paramId == 9 ||
+						settingsInfo.paramId == 8 ||
+						settingsInfo.paramId == 4 ||
+						settingsInfo.paramId == 7
+					) {
+						appEventEmitter.emit("LOADER_STATUS", false);
+					}
+
 					store.dispatch(updateDeviceSettings(updateData));
 					if (settingsInfo.paramId == 2) {
 						toastShow("Temperature updated successfully", "success");
+					} else if (settingsInfo.paramId == 5) {
+						toastShow("Eco Mode updated successfully", "success");
+					} else if (settingsInfo.paramId == 9) {
+						toastShow("Auto Fan feature updated successfully", "success");
+					} else if (settingsInfo.paramId == 8) {
+						toastShow("Updated Succesfully", "success");
+					} else if (settingsInfo.paramId == 4) {
+						toastShow("Cooling Valve updated Succesfully", "success");
+					} else if (settingsInfo.paramId == 6) {
+						toastShow("Sleep Mode updated Succesfully", "success");
+					} else if (settingsInfo.paramId == 7) {
+						toastShow(
+							`Low Temperature Protection settings ${settingsInfo?.toggle ? "saved successfully" : "disabled successfully"}`,
+							"success",
+						);
 					}
 				}
+				setSettingsInfo({});
 			}
 		} catch (err) {
 			console.error("Update failed:", JSON.stringify(err));
@@ -1295,6 +1365,7 @@ const queryMetricsData = async (enrg_id, serial_no, node_type = 1, productId) =>
 	}
 };
 export {
+	addThermoFeature,
 	PanelInfoUpdate,
 	deviceLoadingControl_Panel,
 	findIndexConfig,

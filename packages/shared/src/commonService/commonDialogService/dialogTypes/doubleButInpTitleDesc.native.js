@@ -1,7 +1,7 @@
 import { View, Text, TextInput, StyleSheet } from "react-native";
 import SingleButton from "../dialogueBox_Wrapper/singleButton.native";
 import { elementProps } from "../../helper";
-import { useTheme } from "@packages/shared";
+import { useTheme, FONT_FAMILY_REGULAR, FONT_FAMILY_SEMIBOLD, FONT_FAMILY_BOLD } from "@packages/shared";
 
 const DoubleButInpTitleDesc = (props) => {
 	const { theme } = useTheme();
@@ -13,7 +13,7 @@ const DoubleButInpTitleDesc = (props) => {
 		title: {
 			color: theme.colors.textPrimary,
 			fontSize: 19,
-			fontFamily: "OpenSans-Bold",
+			fontFamily: FONT_FAMILY_BOLD,
 			marginBottom: "4%",
 			textAlign: "left",
 			paddingHorizontal: 22,
@@ -33,13 +33,13 @@ const DoubleButInpTitleDesc = (props) => {
 			paddingHorizontal: 22,
 			fontSize: 16,
 			color: theme.colors.textSecondary,
-			fontFamily: "ApercuPro-Regular",
+			fontFamily: FONT_FAMILY_REGULAR,
 			marginBottom: "4%",
 		},
 		fieldLabel: {
 			fontSize: 12,
 			fontWeight: "500",
-			fontFamily: "OpenSans-Medium",
+			fontFamily: FONT_FAMILY_SEMIBOLD,
 			marginBottom: 7,
 		},
 
@@ -50,7 +50,7 @@ const DoubleButInpTitleDesc = (props) => {
 			paddingVertical: 13,
 			paddingHorizontal: 14,
 			fontSize: 14,
-			fontFamily: "OpenSans-Regular",
+			fontFamily: FONT_FAMILY_REGULAR,
 			height: 50,
 		},
 
@@ -58,7 +58,7 @@ const DoubleButInpTitleDesc = (props) => {
 			fontSize: 11,
 			marginTop: 6,
 			lineHeight: 16,
-			fontFamily: "OpenSans-Regular",
+			fontFamily: FONT_FAMILY_REGULAR,
 		},
 
 		buttonGroup: {
@@ -121,7 +121,7 @@ const DoubleButInpTitleDesc = (props) => {
 						<SingleButton
 							text={props.but1Text}
 							onClick={props.cancel_dismissModal}
-							variant={props.variant === "danger" ? "outline" : "brand"}
+							variant="outline"
 						/>
 					</View>
 				) : null}

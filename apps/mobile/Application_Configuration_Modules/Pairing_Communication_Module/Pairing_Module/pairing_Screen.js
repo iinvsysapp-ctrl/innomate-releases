@@ -631,7 +631,6 @@ class AddNewDevice extends React.Component {
 										input2Plac: Globalstrings.enterPassword,
 										input2Value: this.state.Password,
 										Image: Platform.OS === "ios" ? this.renderImage() : null,
-										but1Text: "Cancel",
 										but2Text: "Submit",
 										checkBoxText: "Show Password",
 										icon: this.renderIcon(),
@@ -1090,7 +1089,7 @@ class AddNewDevice extends React.Component {
 	 * Step 5 in proceed pairing switch
 	 */
 	sendBLEMessages = () => {
-		this.changeAnimation(4);
+		this.changeAnimation(2);
 		sendBLEPairingMessages(
 			this.state.deviceid,
 			this.state.ssid,
@@ -1692,8 +1691,6 @@ class AddNewDevice extends React.Component {
 					log.err("trySmartConfig CAN'T FETCH IP ADDRESS WHILE SMART CONFIG", error);
 					this.proceedWIFIPairing(PAIRING_FAILURE);
 				});
-		} else {
-			this.changeAnimation(3);
 		}
 	};
 
@@ -1853,7 +1850,7 @@ class AddNewDevice extends React.Component {
 							this.state.Password,
 							this.state.ssid != "",
 						);
-						this.changeAnimation(4);
+						this.changeAnimation(2);
 					} catch (e) {
 						log.err("FETCHING GATEWAY OF IP ADDRESS", e);
 						this.proceedWIFIPairing(PAIRING_FAILURE);

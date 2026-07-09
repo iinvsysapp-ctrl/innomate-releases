@@ -2,7 +2,63 @@ import { useState, useEffect, useRef, useCallback, useMemo, useLayoutEffect } fr
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import CryptoJS from "crypto-js";
-import { APP_CONFIG, useTheme, appEventEmitter, getDeviceTimeZone, refreshAnalytics, displayValue, getCurrentEpoch, getDayStartEpoch, getSwitchDurationAPI, getUserBasedPayload, setAnalyticsCard, updatePanelInfo, apiService, setDimmerLevel, setONPanel, toastError, getDeviceDataAPI, setPanelInfo, setSwitchesDetails_Temp, isSpecificScheduleRunning, get_existing_all_index, get_new_index, setAlram, calculateEndTimeFromDuration, convertToTimezone, getDateInTimezone, storage, log, setlastSchedule_Synced, getlastSchedule_Synced, createNotify, toastSuccess, setAllDevicesList, ENERGY, updateDeviceSettings, updateMultipleDeviceSettings, hasEmoji, toastShow, RemoteControlSvg, ArrowIcon, ir_command_control, IR_CMD, DESCRIPTION_MAP, removePendingSetting, toastWarning, queryTemperature, elementProps, getMenuConfig, DialogService, socketio_room_Join, queryMetricsData, setDimmerUpdateFromMe } from "@packages/shared";
+import {
+	APP_CONFIG,
+	useTheme,
+	appEventEmitter,
+	getDeviceTimeZone,
+	refreshAnalytics,
+	displayValue,
+	getCurrentEpoch,
+	getDayStartEpoch,
+	getSwitchDurationAPI,
+	getUserBasedPayload,
+	setAnalyticsCard,
+	updatePanelInfo,
+	apiService,
+	setDimmerLevel,
+	setONPanel,
+	toastError,
+	getDeviceDataAPI,
+	setPanelInfo,
+	setSwitchesDetails_Temp,
+	isSpecificScheduleRunning,
+	get_existing_all_index,
+	get_new_index,
+	setAlram,
+	calculateEndTimeFromDuration,
+	convertToTimezone,
+	getDateInTimezone,
+	storage,
+	saveConsole,
+	setlastSchedule_Synced,
+	getlastSchedule_Synced,
+	createNotify,
+	toastSuccess,
+	setAllDevicesList,
+	ENERGY,
+	updateDeviceSettings,
+	updateMultipleDeviceSettings,
+	hasEmoji,
+	toastShow,
+	RemoteControlSvg,
+	ArrowIcon,
+	ir_command_control,
+	IR_CMD,
+	DESCRIPTION_MAP,
+	removePendingSetting,
+	toastWarning,
+	queryTemperature,
+	elementProps,
+	getMenuConfig,
+	DialogService,
+	socketio_room_Join,
+	queryMetricsData,
+	setDimmerUpdateFromMe,
+	auto_OnOff_Temperature,
+	isScheduleRunningNow,
+	disableCurrentRunningSchedule,
+} from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import {
 	DEFAULT_LIGHT_DIMMER,
@@ -102,6 +158,7 @@ const SETTINGS_SCREEN_MAP = {
 	"Temperature Setting": TemperatureSetting,
 	"Low Temperature": LowTemperature,
 	"Eco Mode": EcoMode,
+	"Sleep Mode": SleepMode,
 	"Sleep Mode": SleepMode,
 };
 
@@ -246,6 +303,7 @@ export default function SwitchInfoScreen() {
 		(i) => i.switch_id === selectedSwitch?.switch_id,
 	);
 	const energy_id = panelInfo?.switches?.[switch_index]?.enrg_id;
+	const autoOnoffEnableLive = settingsDetails?.auto_onoff_enable;
 
 	const hasValidEnergyId =
 		energy_id != null &&
@@ -497,7 +555,7 @@ export default function SwitchInfoScreen() {
 			undefined,
 			undefined,
 			undefined,
-			"19",
+			19,
 			trancact,
 			msgData,
 		);
@@ -625,7 +683,7 @@ export default function SwitchInfoScreen() {
 	}, []);
 
 	// ── ON/OFF ────────────────────────────────────────────────────────────────
-	const handleOnOff = useCallback(() => {
+	const handleOnOff = useCallback(async () => {
 		if (appLockOn) {
 			toastError("App switch is locked.");
 			return;
@@ -639,8 +697,71 @@ export default function SwitchInfoScreen() {
 			toastError("You don't have permission.");
 			return;
 		}
-		setONPanel(switch_id, !onOffStatus, deviceData);
-	}, [appLockOn, connectivity, isLoading, devRole, onOffStatus, switch_id, deviceData]);
+		// setONPanel(switch_id, !onOffStatus, deviceData);
+
+		const toggleValue = !onOffStatus;
+		const turningOff = toggleValue === false;
+
+		const doToggle = (val) => setONPanel(switch_id, val, deviceData);
+		if (autoOnoffEnable) {
+			DialogService.show({
+				model: 3,
+				title: "Temperature Based ON/OFF",
+				desc:
+					"Temperature-based Auto ON/OFF is currently enabled. Turning the switch manually will disable it. Do you want to continue?",
+				but1Text: "No",
+				but2Text: "Yes",
+				but1Func: () => {},
+				but2Func: async () => {
+					const data = {
+						high_temp_thrs: Number(settingsDetails?.high_temp_thrs),
+						auto_onoff_enable: false,
+						sch_ovr_auto_onoff: settingsDetails?.sch_ovr_auto_onoff,
+						low_temp_thrs: Number(settingsDetails?.low_temp_thrs),
+						setorquery: 1,
+					};
+					const { frame } = await auto_OnOff_Temperature(data);
+					sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, "48");
+					doToggle(toggleValue);
+				},
+			});
+			return;
+		}
+
+		// Schedule: check live at press time, popup only when turning OFF
+		if (turningOff) {
+			const isRunning = await isScheduleRunningNow(serial_no);
+			if (isRunning) {
+				DialogService.show({
+					model: 3,
+					title: "Schedule In Progress",
+					desc: "A schedule is currently active. Turning off the device will disable it.",
+					but1Text: "Cancel",
+					but2Text: "Turn Off",
+					but1Func: () => {},
+					but2Func: async () => {
+						const frame = await disableCurrentRunningSchedule(serial_no);
+						if (frame) sendSocketIOMessage(frame, serial_no);
+						doToggle(false);
+					},
+				});
+				return;
+			}
+		}
+
+		doToggle(toggleValue);
+	}, [
+		appLockOn,
+		connectivity,
+		isLoading,
+		devRole,
+		onOffStatus,
+		switch_id,
+		deviceData,
+		autoOnoffEnable,
+		settingsDetails,
+		serial_no,
+	]);
 
 	// ── Slider ────────────────────────────────────────────────────────────────
 	const onSliderChange = useCallback(
@@ -835,9 +956,9 @@ export default function SwitchInfoScreen() {
 		[scheduledata, onOffStatus, handleOnOff, scheduleEdit],
 	);
 
-	const checkAuto_tempONOFF = useCallback(() => {
+	const checkAuto_tempONOFF = () => {
 		return new Promise((resolve) => {
-			if (deviceData?.auto_onoff_enable) {
+			if (autoOnoffEnableLive) {
 				DialogService.show({
 					model: 3,
 					title: "Scheduler",
@@ -845,13 +966,32 @@ export default function SwitchInfoScreen() {
 					but1Text: "No",
 					but2Text: "Yes",
 					but1Func: () => resolve(false),
-					but2Func: () => resolve(true),
+					// but2Func: () => resolve(true),
+					but2Func: async () => {
+						if (connectivity) {
+							const data = {
+								high_temp_thrs: Number(settingsDetails?.high_temp_thrs),
+								// auto_onoff_enable: !allDevices?.auto_onoff_enable,
+								auto_onoff_enable: !autoOnoffEnableLive,
+								sch_ovr_auto_onoff: settingsDetails?.sch_ovr_auto_onoff || 0,
+								low_temp_thrs: Number(settingsDetails?.low_temp_thrs),
+								setorquery: 1,
+							};
+
+							const { frame } = await auto_OnOff_Temperature(data);
+							sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, "48");
+
+							resolve(true);
+						} else {
+							resolve(false);
+						}
+					},
 				});
 			} else {
 				resolve(true);
 			}
 		});
-	}, [deviceData]);
+	};
 
 	const SchedulerCreation = useCallback(
 		async (typeofSchedule) => {
@@ -910,12 +1050,33 @@ export default function SwitchInfoScreen() {
 		[scheduledata, max_alaram, userid, switch_id, scheduleEdit, onCreate],
 	);
 
-	const normal_Schedule = useCallback(async () => {
+	// const normal_Schedule = useCallback(async () => {
+	// 	if (productId == "9") {
+	// 		return toastWarning("This feature is currently not supported");
+	// 	}
+	// 	const isProceed = await checkAuto_tempONOFF();
+	// 	if (!isProceed) return false;
+	// 	if (scheduledata.length >= max_alaram) {
+	// 		DialogService.show({
+	// 			model: 3,
+	// 			title: "Maximum schedule exceeded",
+	// 			desc: "Maximum schedule limit reached. Please delete an existing schedule.",
+	// 			but2Text: "OK",
+	// 		});
+	// 		return true;
+	// 	}
+	// 	setScheduleType("ON");
+	// 	setOnCreate(true);
+	// 	await SchedulerCreation(0);
+	// 	return false;
+	// }, [scheduledata, max_alaram, SchedulerCreation, checkAuto_tempONOFF]);
+
+	const normal_Schedule = async () => {
 		if (productId == "9") {
 			return toastWarning("This feature is currently not supported");
 		}
 		const isProceed = await checkAuto_tempONOFF();
-		if (!isProceed) return false;
+		if (!isProceed) return true;
 		if (scheduledata.length >= max_alaram) {
 			DialogService.show({
 				model: 3,
@@ -929,7 +1090,7 @@ export default function SwitchInfoScreen() {
 		setOnCreate(true);
 		await SchedulerCreation(0);
 		return false;
-	}, [scheduledata, max_alaram, SchedulerCreation, checkAuto_tempONOFF]);
+	};
 
 	const Otherschedulesclick = useCallback(async () => {
 		setTab("others");
