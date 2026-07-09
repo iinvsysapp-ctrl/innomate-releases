@@ -18,10 +18,8 @@ import {
 	APP_CONFIG_STORAGE_KEY,
 	log,
 	useUserSetting,
-	apiService,
 } from "@packages/shared";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { SUB_URL } from "../constants";
 
 // The server host embedded in the built URLs identifies the organisation:
 // same host ⇒ same organisation.
@@ -123,30 +121,18 @@ const ServerSetupModal = () => {
 	const handleOrganisationServer = async () => {
 		try {
 			setPhase("processing");
-			const SessionId = await storage.getItem("session_id");
-
-			var payload = {
-				url: SUB_URL.LOGOUT_SESSION(SessionId),
-				method: "get",
-			};
-			const response = await apiService(payload);
-
-			if (response?.status >= 200 && response?.status <= 299) {
-				const built = buildOnPremiseConfig(payload);
-				await storage.setItem(APP_CONFIG_STORAGE_KEY, built);
-				applyAppConfigData(built);
-				handleLogoutConfirm();
-				setPhase("done");
-				setTimeout(() => {
-					try {
-						hotUpdate.resetApp();
-					} catch (e) {
-						log?.err?.("ServerSetupModal resetApp", e);
-					}
-				}, 2000);
-			} else {
-				setPhase("ask");
-			}
+			const built = buildOnPremiseConfig(payload);
+			await storage.setItem(APP_CONFIG_STORAGE_KEY, built);
+			applyAppConfigData(built);
+			handleLogoutConfirm();
+			setPhase("done");
+			setTimeout(() => {
+				try {
+					hotUpdate.resetApp();
+				} catch (e) {
+					log?.err?.("ServerSetupModal resetApp", e);
+				}
+			}, 2000);
 		} catch (e) {
 			log?.err?.("ServerSetupModal apply", e);
 			setPhase("ask");

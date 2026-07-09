@@ -5,7 +5,7 @@ const ANDROID_PACKAGE = "com.iinvsys.caazasmart";
 const ANDROID_SCHEME = "caazasmart";
 const IOS_SCHEME = "innomate";
 const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`;
-const APP_STORE_URL = "https://apps.apple.com/app/433S65WBLS7";
+const APP_STORE_URL = "https://apps.apple.com/app/id6748644192";
 
 const getPlatform = () => {
 	const ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
