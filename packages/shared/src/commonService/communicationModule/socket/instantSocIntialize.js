@@ -523,6 +523,17 @@ const socketioIntialize_Func = async () => {
 
 	socketioListener(socketInformation);
 };
+const socketioReconnect_Func = async () => {
+	try {
+		if (socketInformation) {
+			socketInformation.removeAllListeners();
+			socketInformation.disconnect();
+		}
+	} catch (e) {
+		log.err("socketioReconnect_Func disconnect", e);
+	}
+	await socketioIntialize_Func();
+};
 
 const socketioListener = (socket) => {
 	// socketRetry(soc, serial_no);
@@ -842,6 +853,7 @@ export {
 	socketio_room_Join,
 	socketioEmit_Events,
 	socketioIntialize_Func,
+	socketioReconnect_Func,
 	socketio_allowToListenFunc,
 	socketInformation,
 };

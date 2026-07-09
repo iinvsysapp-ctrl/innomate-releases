@@ -5,10 +5,10 @@ import {
 	Text,
 	TouchableOpacity,
 	ActivityIndicator,
+	Animated,
 	StyleSheet,
 } from "react-native";
 import Svg, { Path, Rect, Circle } from "react-native-svg";
-import hotUpdate from "react-native-ota-hot-update";
 import { setServerSetupListener } from "../helper/serverSetupBridge";
 import {
 	useTheme,
@@ -16,6 +16,7 @@ import {
 	applyAppConfigData,
 	buildOnPremiseConfig,
 	resolveStoredOnPremiseConfig,
+	socketioReconnect_Func,
 	APP_CONFIG_STORAGE_KEY,
 	log,
 	useUserSetting,
@@ -43,12 +44,34 @@ const ServerIcon = ({ color }) => (
 	</Svg>
 );
 
-/**
- * In-app confirmation popup shown when a setup link delivers an organisation
- * server payload. Two choices:
- *   • Continue with app default server  → discard, no env change
- *   • Continue with organisation server → build URLs, persist, restart the app
- */
+// Green tick that springs in when the setup succeeds.
+const SuccessCheck = () => {
+	const scale = React.useRef(new Animated.Value(0)).current;
+	React.useEffect(() => {
+		Animated.spring(scale, {
+			toValue: 1,
+			friction: 5,
+			tension: 140,
+			useNativeDriver: true,
+		}).start();
+	}, [scale]);
+	return (
+		<Animated.View style={{ transform: [{ scale }] }}>
+			<Svg width={40} height={40} viewBox="0 0 24 24" fill="none">
+				<Circle cx="12" cy="12" r="11" fill="#22c55e" />
+				<Path
+					d="M7 12.5 l3.3 3.3 L17 9"
+					stroke="#ffffff"
+					strokeWidth="2.2"
+					strokeLinecap="round"
+					strokeLinejoin="round"
+					fill="none"
+				/>
+			</Svg>
+		</Animated.View>
+	);
+};
+
 const ServerSetupModal = () => {
 	const { theme } = useTheme();
 	const c = theme?.colors || {};
@@ -63,11 +86,6 @@ const ServerSetupModal = () => {
 	useEffect(() => {
 		let mounted = true;
 
-		// Decide what to do when a setup link arrives, by comparing it against the
-		// server config already saved on this device:
-		//   • same organisation + identical config → do nothing (no popup, no toast)
-		//   • same organisation + changed values   → update silently + toast, restart
-		//   • different organisation (or none yet)  → ask via the popup
 		const open = async (data) => {
 			if (!data || !mounted) return;
 			try {
@@ -84,18 +102,10 @@ const ServerSetupModal = () => {
 				}
 
 				if (sameOrg) {
-					// Same organisation, some values differ → apply directly + toast.
 					await storage.setItem(APP_CONFIG_STORAGE_KEY, data);
 					applyAppConfigData(built);
+					await socketioReconnect_Func();
 					toastShow("Server configuration updated");
-					// Restart so the socket / services pick up the new URLs.
-					setTimeout(() => {
-						try {
-							hotUpdate.resetApp();
-						} catch (e) {
-							log?.err?.("ServerSetupModal resetApp", e);
-						}
-					}, 1500);
 					return;
 				}
 
@@ -128,17 +138,14 @@ const ServerSetupModal = () => {
 	const handleOrganisationServer = async () => {
 		try {
 			setPhase("processing");
-			// Persist the compact raw payload; apply the URLs rebuilt from it in memory.
 			await storage.setItem(APP_CONFIG_STORAGE_KEY, payload);
 			applyAppConfigData(buildOnPremiseConfig(payload));
-			handleLogoutConfirm();
+			await socketioReconnect_Func();
 			setPhase("done");
 			setTimeout(() => {
-				try {
-					hotUpdate.resetApp();
-				} catch (e) {
-					log?.err?.("ServerSetupModal resetApp", e);
-				}
+				setVisible(false);
+				setPayload(null);
+				setPhase("ask");
 			}, 2000);
 		} catch (e) {
 			log?.err?.("ServerSetupModal apply", e);
@@ -152,19 +159,23 @@ const ServerSetupModal = () => {
 		<Modal visible transparent animationType="fade" onRequestClose={() => {}}>
 			<View style={styles.backdrop}>
 				<View style={[styles.card, { backgroundColor: c.card1 || "#fff" }]}>
-					<View style={[styles.iconWrap, { backgroundColor: primary + "1A" }]}>
-						<ServerIcon color={primary} />
+					<View
+						style={[
+							styles.iconWrap,
+							{ backgroundColor: (phase === "done" ? "#22c55e" : primary) + "1A" },
+						]}
+					>
+						{phase === "done" ? <SuccessCheck /> : <ServerIcon color={primary} />}
 					</View>
 
 					{phase === "ask" && (
 						<>
 							<Text style={[styles.title, { color: c.textPrimary || "#0f172a" }]}>
-								Server setup required
+								Connect to a new server
 							</Text>
 							<Text style={[styles.org, { color: primary }]}>{orgName}</Text>
 							<Text style={[styles.body, { color: c.textSecondary || "#475569" }]}>
-								This link configures Innomate to use {orgName}’s server. Choose how you’d like to
-								continue.
+								This invitation connects Innomate to {orgName}’s private (on-premise) server.
 							</Text>
 
 							<TouchableOpacity
@@ -173,7 +184,7 @@ const ServerSetupModal = () => {
 								style={[styles.primaryBtn, { backgroundColor: primary }]}
 							>
 								<Text style={[styles.primaryBtnText, { color: c.textButton || "#fff" }]}>
-									Continue with organisation server
+									Continue with {orgName} server
 								</Text>
 							</TouchableOpacity>
 
@@ -193,22 +204,21 @@ const ServerSetupModal = () => {
 						<>
 							<ActivityIndicator size="large" color={primary} style={{ marginVertical: 12 }} />
 							<Text style={[styles.title, { color: c.textPrimary || "#0f172a" }]}>
-								Setting up {orgName}’s server…
+								Connecting to {orgName}…
 							</Text>
 							<Text style={[styles.body, { color: c.textSecondary || "#475569" }]}>
-								Please wait while we apply the configuration.
+								Applying the server configuration and reconnecting.
 							</Text>
 						</>
 					)}
 
 					{phase === "done" && (
 						<>
-							<ActivityIndicator size="large" color={primary} style={{ marginVertical: 12 }} />
 							<Text style={[styles.title, { color: c.textPrimary || "#0f172a" }]}>
-								Setup complete
+								You’re all set!
 							</Text>
 							<Text style={[styles.body, { color: c.textSecondary || "#475569" }]}>
-								Restarting the app to apply {orgName}’s server…
+								{orgName}’s on-premise server is ready. You can now sign in and start using the app.
 							</Text>
 						</>
 					)}
