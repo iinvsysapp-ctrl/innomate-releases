@@ -1,4 +1,11 @@
-import { setShareScreen, storage, store, tabForNotifyType } from "@packages/shared";
+import messaging from "@react-native-firebase/messaging";
+import {
+	saveConsole,
+	setShareScreen,
+	storage,
+	store,
+	tabForNotifyType,
+} from "@packages/shared";
 import { navigate } from "../components/navigationService";
 
 const shareRemoveViaNotify = async () => {
@@ -38,4 +45,22 @@ export const handleNotificationTap = async (remoteMessage) => {
 	} else {
 		navigate("initalScreen", { screen: "DashBoard" });
 	}
+};
+
+export const getNotificationToken = async () => {
+	try {
+		const token =
+			(await Promise.race([
+				messaging()
+					.getToken()
+					.catch(() => ""),
+				new Promise((r) => setTimeout(() => r(""), 4000)),
+			])) || "";
+		if (token) {
+			return token;
+		}
+	} catch (e) {
+		saveConsole("getNotificationToken", e);
+	}
+	return "";
 };
