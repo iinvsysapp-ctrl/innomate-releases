@@ -8,6 +8,7 @@ import {
 	getNotificationCountAPI,
 	useTheme,
 	elementProps,
+	leaveRoom,
 } from "@packages/shared";
 import { useEffect, useState, useRef } from "react";
 import NotificationSidebar from "../common/notification/NotificationSidebar";
@@ -137,7 +138,9 @@ const Header = ({ onMenuClick }) => {
 					>
 						<button
 							{...elementProps("Header_Button2")}
-							onClick={() => setOpen(true)}
+							onClick={() => {
+								setOpen(true);
+							}}
 							className="cursor-pointer"
 						>
 							<Bell size={20} />
@@ -181,7 +184,10 @@ const Header = ({ onMenuClick }) => {
 					<div className="relative group">
 						<button
 							{...elementProps("Header_Button4")}
-							onClick={() => navigate(ROUTE_PATHS.LINK_DEVICE)}
+							onClick={() => {
+								navigate(ROUTE_PATHS.LINK_DEVICE);
+								leaveRoom();
+							}}
 							className="cursor-pointer flex items-center justify-center transition-all duration-200 hover:brightness-75"
 						>
 							<svg
@@ -267,7 +273,9 @@ const Header = ({ onMenuClick }) => {
 					<button
 						{...elementProps("Header_Button5")}
 						ref={profileButtonRef}
-						onClick={() => setProfileOpen((prev) => !prev)}
+						onClick={() => {
+							setProfileOpen((prev) => !prev);
+						}}
 						className="cursor-pointer flex items-center justify-center transition-all duration-200 hover:brightness-75"
 					>
 						<div

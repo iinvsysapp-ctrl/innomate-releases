@@ -1,16 +1,12 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import React, { useCallback, useState } from "react";
+import { View, Text, StyleSheet, TouchableOpacity, Image, Dimensions } from "react-native";
 import NotificationComponent from "../homeScreen/NotificationComponent";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 
 import {
 	apiService,
-	ManageDeviceIcon,
-	SettingsIcon,
 	useTheme,
-	getUserInfo,
-	setProfileInfo,
 	getNotificationCountAPI,
 	APP_CONFIG,
 	elementProps,
@@ -20,6 +16,7 @@ import UnlinkedSVG from "../../assets/Svg/unlinked_svg";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import PushNotification from "react-native-push-notification";
 import { isTablet } from "react-native-device-info";
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 export default function Header() {
 	const { theme } = useTheme();
@@ -83,8 +80,12 @@ export default function Header() {
 
 	return (
 		<View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-			<View>
-				<Text style={[styles.name, { color: theme.colors.text }]}>
+			<View style={styles.userInfo}>
+				<Text
+					style={[styles.name, { color: theme.colors.text }]}
+					numberOfLines={1}
+					ellipsizeMode="tail"
+				>
 					{capitalizeFirstLetter(userDetails?.username) || "User"}
 				</Text>
 
@@ -133,45 +134,53 @@ export default function Header() {
 				{/* </View> */}
 
 				{/* Settings */}
-				<View
-					style={[
-						styles.iconWrapper,
-						{
-							backgroundColor: theme.colors.card1,
-						},
-					]}
+				<TouchableOpacity
+					{...elementProps("Header_Settings_Button")}
+					onPress={() => navigation.navigate("profileScreen")}
 				>
-					{userDetails?.profile_img != null ? (
-						<Image
-							{...elementProps("ProfileImage")}
-							style={{ objectFit: "cover", height: "100%", width: "100%", borderRadius: 100 }}
-							source={{
-								uri: APP_CONFIG.BASEURL + `users/download-image?file_name=` + userDetails?.profile_img,
-							}}
-						/>
-					) : (
-						<View
-							style={{
-								height: "100%",
-								width: "100%",
-								borderRadius: 10,
-								alignItems: "center",
-								justifyContent: "center",
-							}}
-						>
-							<Text
+					<View
+						style={[
+							styles.iconWrapper,
+							{
+								backgroundColor: theme.colors.card1,
+							},
+						]}
+					>
+						{userDetails?.profile_img != null ? (
+							<Image
+								{...elementProps("ProfileImage")}
+								style={{ objectFit: "cover", height: "100%", width: "100%", borderRadius: 100 }}
+								source={{
+									uri:
+										APP_CONFIG.BASEURL + `users/download-image?file_name=` + userDetails?.profile_img,
+								}}
+							/>
+						) : (
+							<View
 								style={{
-									textTransform: "uppercase",
-									fontWeight: "bold",
-									fontSize: rfFromPx(isTablet ? 29 : 20),
-									color: theme.colors.textPrimary,
+									height: "100%",
+									width: "100%",
+									borderRadius: 10,
+									alignItems: "center",
+									justifyContent: "center",
 								}}
 							>
-								{userDetails?.username ? capitalizeFirstLetter(userDetails.username.slice(0, 1)) : "U"}
-							</Text>
-						</View>
-					)}
-				</View>
+								<Text
+									style={{
+										textTransform: "uppercase",
+										fontWeight: "bold",
+										fontSize: rfFromPx(isTablet ? 29 : 20),
+										color: theme.colors.textPrimary,
+									}}
+								>
+									{userDetails?.username
+										? capitalizeFirstLetter(userDetails.username.slice(0, 1))
+										: "U"}
+								</Text>
+							</View>
+						)}
+					</View>
+				</TouchableOpacity>
 			</View>
 		</View>
 	);
@@ -183,9 +192,14 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		paddingVertical: hpFromPx(16),
 	},
+	userInfo: {
+		flex: 1,
+		marginRight: wpFromPx(12),
+		minWidth: 0,
+	},
 
 	name: {
-		fontSize: rfFromPx(28),
+		fontSize: Math.max(20, Math.min(28, SCREEN_WIDTH * 0.07)),
 		fontWeight: "700",
 		letterSpacing: -0.3,
 	},

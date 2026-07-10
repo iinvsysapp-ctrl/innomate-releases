@@ -6,10 +6,16 @@ import { Animated, Easing, StyleSheet, Text, TouchableOpacity, View } from "reac
 import Svg, { Path, Polyline } from "react-native-svg";
 import { elementProps, useTheme } from "@packages/shared";
 import { rfFromPx, wpFromPx } from "../../config/responsiveConvert";
+import { IS_SMALL_SCREEN } from "../../Application_Configuration_Modules/common_constants";
 
 const INTERVAL_MS = 300_000; // 5 minutes
 
-export default function RefreshIndicator({ onRefresh, refreshing = false, lastUpdated, intervalMs = INTERVAL_MS }) {
+export default function RefreshIndicator({
+	onRefresh,
+	refreshing = false,
+	lastUpdated,
+	intervalMs = INTERVAL_MS,
+}) {
 	const { theme } = useTheme();
 	const isDark = theme.mode === "dark";
 	const brand = theme.colors.primaryBrand ?? "#C8922A";
@@ -42,8 +48,18 @@ export default function RefreshIndicator({ onRefresh, refreshing = false, lastUp
 	useEffect(() => {
 		const anim = Animated.loop(
 			Animated.sequence([
-				Animated.timing(pulseVal, { toValue: 0.45, duration: 1000, easing: Easing.ease, useNativeDriver: true }),
-				Animated.timing(pulseVal, { toValue: 1, duration: 1000, easing: Easing.ease, useNativeDriver: true }),
+				Animated.timing(pulseVal, {
+					toValue: 0.45,
+					duration: 1000,
+					easing: Easing.ease,
+					useNativeDriver: true,
+				}),
+				Animated.timing(pulseVal, {
+					toValue: 1,
+					duration: 1000,
+					easing: Easing.ease,
+					useNativeDriver: true,
+				}),
 			]),
 		);
 		anim.start();
@@ -67,8 +83,8 @@ export default function RefreshIndicator({ onRefresh, refreshing = false, lastUp
 			lastUpdated instanceof Date
 				? lastUpdated.getTime()
 				: typeof lastUpdated === "number"
-					? lastUpdated
-					: Date.now();
+				? lastUpdated
+				: Date.now();
 
 		const id = setInterval(() => {
 			tick((n) => n + 1);
@@ -88,8 +104,8 @@ export default function RefreshIndicator({ onRefresh, refreshing = false, lastUp
 		lastUpdated instanceof Date
 			? lastUpdated.getTime()
 			: typeof lastUpdated === "number"
-				? lastUpdated
-				: Date.now();
+			? lastUpdated
+			: Date.now();
 	const elapsedMs = Math.max(Date.now() - lastTs, 0);
 	const remaining = Math.max(intervalMs - elapsedMs, 0);
 	const remSecs = Math.ceil(remaining / 1000);
@@ -98,9 +114,17 @@ export default function RefreshIndicator({ onRefresh, refreshing = false, lastUp
 	const countdown = `${mins}:${String(secs).padStart(2, "0")}`;
 
 	const bgColor = refreshing
-		? isDark ? "rgba(201,146,42,0.12)" : "#FAEEDA"
-		: isDark ? "rgba(255,255,255,0.04)" : theme.colors.card1;
-	const borderColor = refreshing ? brand : (theme.colors.divider1 ?? "rgba(0,0,0,0.1)");
+		? isDark
+			? "rgba(201,146,42,0.12)"
+			: "#FAEEDA"
+		: isDark
+		? "rgba(255,255,255,0.04)"
+		: theme.colors.card1;
+	const borderColor = refreshing ? brand : theme.colors.divider1 ?? "rgba(0,0,0,0.1)";
+
+	const countdownLabel = IS_SMALL_SCREEN
+		? `Refresh ${countdown}`
+		: `Auto refresh in ${countdown}`;
 
 	return (
 		<TouchableOpacity
@@ -113,7 +137,8 @@ export default function RefreshIndicator({ onRefresh, refreshing = false, lastUp
 			{refreshing ? (
 				<Animated.View style={{ transform: [{ rotate: spin }] }}>
 					<Svg
-						width={14} height={14}
+						width={IS_SMALL_SCREEN ? 12 : 14}
+						height={IS_SMALL_SCREEN ? 12 : 14}
 						viewBox="0 0 24 24"
 						fill="none"
 						stroke={brand}
@@ -131,7 +156,11 @@ export default function RefreshIndicator({ onRefresh, refreshing = false, lastUp
 			)}
 
 			{/* Label */}
-			<Text style={[s.liveText, { color: refreshing ? brand : theme.colors.textPrimary }]}>
+			<Text
+				style={[s.liveText, { color: refreshing ? brand : theme.colors.textPrimary }]}
+				numberOfLines={1}
+				maxFontSizeMultiplier={1.2}
+			>
 				{refreshing ? "Refreshing…" : "Live"}
 			</Text>
 
@@ -139,8 +168,13 @@ export default function RefreshIndicator({ onRefresh, refreshing = false, lastUp
 			{!refreshing && (
 				<>
 					<View style={[s.dot, { backgroundColor: theme.colors.divider1 }]} />
-					<Text style={[s.countdownText, { color: theme.colors.textSecondary }]}>
-						Auto refresh in {countdown}
+					<Text
+						style={[s.countdownText, { color: theme.colors.textSecondary }]}
+						numberOfLines={1}
+						ellipsizeMode="clip"
+						maxFontSizeMultiplier={1.2}
+					>
+						{countdownLabel}
 					</Text>
 				</>
 			)}
@@ -152,10 +186,13 @@ const s = StyleSheet.create({
 	pill: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: wpFromPx(6),
-		paddingLeft: wpFromPx(10),
-		paddingRight: wpFromPx(12),
-		paddingVertical: wpFromPx(5),
+		alignSelf: "flex-start",
+		flexShrink: 1,
+		maxWidth: "100%",
+		gap: wpFromPx(IS_SMALL_SCREEN ? 4 : 6),
+		paddingLeft: wpFromPx(IS_SMALL_SCREEN ? 8 : 10),
+		paddingRight: wpFromPx(IS_SMALL_SCREEN ? 9 : 12),
+		paddingVertical: wpFromPx(IS_SMALL_SCREEN ? 4 : 5),
 		borderRadius: 999,
 		borderWidth: 1,
 	},
@@ -166,18 +203,21 @@ const s = StyleSheet.create({
 		backgroundColor: "#22C55E",
 	},
 	liveText: {
-		fontSize: rfFromPx(11),
+		fontSize: rfFromPx(IS_SMALL_SCREEN ? 10 : 11),
 		fontWeight: "600",
 		letterSpacing: 0.1,
+		flexShrink: 0,
 	},
 	dot: {
 		width: 3,
 		height: 3,
 		borderRadius: 99,
+		flexShrink: 0,
 	},
 	countdownText: {
-		fontSize: rfFromPx(11),
+		fontSize: rfFromPx(IS_SMALL_SCREEN ? 10 : 11),
 		fontWeight: "500",
 		fontVariant: ["tabular-nums"],
+		flexShrink: 1,
 	},
 });

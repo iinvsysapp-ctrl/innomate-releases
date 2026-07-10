@@ -19,9 +19,11 @@ import {
 	getDeviceDataAPI,
 	getLocation_Id,
 	pingInternet,
+	setAllDevicesList,
 	setFactoryParams,
 	setPanelInfo,
 	setSwitchesDetails_Temp,
+	socketio_room_Join,
 	toastShow,
 	updateMultipleDeviceSettings,
 	useTheme,
@@ -273,7 +275,7 @@ const DeviceSettings = () => {
 		const getDeviceData = async () => {
 			const queryParams = new URLSearchParams(location.search);
 			const encryptedData = queryParams.get("id");
-
+			let allData = {};
 			if (encryptedData) {
 				try {
 					const bytes = CryptoJS.AES.decrypt(
@@ -283,10 +285,9 @@ const DeviceSettings = () => {
 
 					const decrypted = bytes.toString(CryptoJS.enc.Utf8);
 					const data = JSON.parse(decrypted);
-
-					const deviceData = await getDeviceDataAPI(data);
-
+					const deviceData = await getDeviceDataAPI(data?.serial_no);
 					if (deviceData) {
+						allData = deviceData;
 						let settingsList = {};
 						let panelInfoList = {};
 						let dataArray = {};
@@ -341,6 +342,7 @@ const DeviceSettings = () => {
 								periodic_on_off: deviceData?.periodic_on_off || false,
 							};
 						}
+
 						dispatch(updateMultipleDeviceSettings(settingsList));
 						setSwitchesDetails_Temp(dataArray);
 						dispatch(setPanelInfo(panelInfoList));
@@ -353,13 +355,15 @@ const DeviceSettings = () => {
 				} finally {
 					setIsLoading(false);
 				}
-				return;
 			}
 
 			// fallback
 			if (serial_no) {
 				const allDeviceList = getAllDeviceList();
 				const idx = allDeviceList?.findIndex((d) => d.serial_no?.trim() === serial_no?.trim());
+				if (idx === -1 || allDeviceList == null) {
+					setAllDevicesList([allData]);
+				}
 				const selected = allDeviceList?.[idx];
 
 				if (selected) {
@@ -367,7 +371,7 @@ const DeviceSettings = () => {
 					setDeviceIndex(idx);
 				}
 			}
-
+			await socketio_room_Join([serial_no]);
 			setIsLoading(false);
 		};
 

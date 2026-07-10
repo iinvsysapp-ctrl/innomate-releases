@@ -289,7 +289,7 @@ const DetailContent = ({
 										style={[
 											styles.dropdown,
 											{
-												backgroundColor: theme.colors.background,
+												backgroundColor: theme.colors.card2,
 												borderColor: catOpen ? theme.colors.primaryBrand : "transparent",
 												opacity: roomTypes.length === 0 ? 0.6 : 1,
 											},
@@ -370,7 +370,7 @@ const DetailContent = ({
 													imageId={node._id}
 													size={100}
 													placeholderTextColor={theme.colors.textSecondary}
-													style={{ backgroundColor: theme.colors.background, borderRadius: 16 }}
+													style={{ backgroundColor: theme.colors.card2, borderRadius: 16 }}
 												/>
 												<View>
 													<Text
@@ -388,7 +388,7 @@ const DetailContent = ({
 											<View
 												style={[
 													styles.dropdown,
-													{ backgroundColor: theme.colors.background, borderColor: "transparent" },
+													{ backgroundColor: theme.colors.card2, borderColor: "transparent" },
 												]}
 											>
 												<Text style={{ fontSize: rfFromPx(14), color: theme.colors.textSecondary }}>

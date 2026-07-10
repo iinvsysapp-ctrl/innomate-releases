@@ -218,7 +218,12 @@ const TariffCard = ({ item, expanded, onToggle, onEdit, theme }) => {
 		: location_path ?? location_name ?? "All locations";
 
 	return (
-		<View style={[s.card, { backgroundColor: "red", borderColor: theme.colors.divider1 }]}>
+		<View
+			style={[
+				s.card,
+				{ backgroundColor: theme.colors.card2, borderColor: theme.colors.divider1 },
+			]}
+		>
 			<View style={s.cardRow}>
 				<View style={[s.iconBox, { backgroundColor: "rgba(201,146,42,0.12)" }]}>
 					<Text style={{ fontSize: rfFromPx(14), color: theme.colors.primaryBrand }}>⚡</Text>

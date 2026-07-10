@@ -112,7 +112,7 @@ const Energy_Savings = ({ navigation, route }) => {
 									data.setorquery = 1;
 									var { frame, trancact } = await auto_OnOff_Temperature(data);
 
-									sendMessage(frame, allDevices[deviceIndex].serial_no);
+									sendMessage(frame, allDevices[deviceIndex].serial_no, undefined, undefined, undefined, 48);
 
 									var configData = {
 										Key: pageDataKey,

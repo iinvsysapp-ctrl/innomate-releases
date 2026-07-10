@@ -211,7 +211,7 @@ export const frimwareUpdateFunc = async (
 				data,
 			})}`,
 		);
-		sendMessage(frame, deviceID)
+		sendMessage(frame, deviceID, undefined, undefined, undefined, 33)
 			.then((res) => {
 				saveConsole(
 					LOG_TYPE[0],
@@ -815,7 +815,7 @@ const reqResponse_Func = (deviceID, segmentNumber) => {
 		query_Recovery = setTimeout(async () => {
 			noResp_from_device_alert(deviceID);
 			let { frame } = await binary_download_data_msg_query();
-			sendMessage(frame, deviceID)
+			sendMessage(frame, deviceID, undefined, undefined, undefined, 37)
 				.then((res) => {
 					isQueryInitiated = true;
 					saveConsole(
@@ -995,7 +995,7 @@ export const Bin_Download_Msg_Handler = async (data) => {
 								deviceID,
 							)}`,
 						);
-						sendMessage(frame, deviceID)
+						sendMessage(frame, deviceID, undefined, undefined, undefined, 37)
 							.then((res) => {
 								isQueryInitiated = true;
 								saveConsole(
@@ -1636,7 +1636,7 @@ const querryOTA_Status = async (serial_no, isAutoRetry) => {
 			` after querry delay   ${new Date().getTime()}`,
 		);
 
-		sendMessage(frame, serial_no)
+		sendMessage(frame, serial_no, undefined, undefined, undefined, 37)
 			.then((res) => {
 				isQueryInitiated = true;
 				saveConsole(

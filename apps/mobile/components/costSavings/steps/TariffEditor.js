@@ -3,6 +3,8 @@
 import React from "react";
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../../config/responsiveConvert";
+import { LocationIcon } from "@packages/shared";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const CURRENCIES = [
 	{ code: "INR", symbol: "₹" },
@@ -194,7 +196,7 @@ export default function TariffEditor({
 				]}
 			>
 				<View style={[styles.locationIcon, { backgroundColor: "rgba(201,146,42,0.18)" }]}>
-					<Text style={{ color: theme.colors.primaryBrand, fontSize: rfFromPx(14) }}>🏠</Text>
+					<LocationIcon color={theme.colors.primaryBrand} size={10} />
 				</View>
 				<View style={{ flex: 1 }}>
 					<Text
@@ -312,7 +314,7 @@ const styles = StyleSheet.create({
 	currencyBtn: {
 		flex: 1,
 		paddingVertical: hpFromPx(8),
-		borderRadius: wpFromPx(6),
+		borderRadius: BORDER_RADIUS.sm,
 		alignItems: "center",
 	},
 
@@ -334,7 +336,7 @@ const styles = StyleSheet.create({
 	slabInput: {
 		flex: 1,
 		minWidth: 0,
-		height: hpFromPx(32),
+		height: hpFromPx(40),
 		paddingHorizontal: wpFromPx(8),
 		borderWidth: 1,
 		borderRadius: wpFromPx(7),

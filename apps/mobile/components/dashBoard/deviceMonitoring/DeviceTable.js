@@ -3,10 +3,10 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useTheme, WaveIcon } from "@packages/shared";
-import StatusBadge from "./StatusBadge";
+import { useSelector } from "react-redux";
 
-const COL_FLEX = [2, 2, 1, 1.4, 1.4];
-const TABLE_HEADERS = ["Appliance", "Location", "Status", "Energy", "Runtime"];
+const COL_FLEX = [2, 2, 1.4, 1.4];
+const TABLE_HEADERS = ["Appliance", "Location", "Energy", "Runtime"];
 
 // ✅ Row height constants for predictable sizing
 const HEADER_HEIGHT = 38; // paddingVertical(10*2) + fontSize(11) + margin(8)
@@ -33,13 +33,12 @@ function HeaderRow({ theme }) {
 }
 
 function DeviceRow({ device, isLast, theme }) {
-	const { name, device_name, status, alert, energy, runtime, location } = device;
+	const { name, device_name, alert, energy, runtime, location } = device;
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 
 	const locStr = Array.isArray(location)
 		? location.join(" > ")
 		: [location?.apt, location?.floor, location?.home].filter(Boolean).join(" > ");
-
-	const badgeStatus = status === "OFF" ? "OFF" : alert ? "WARN" : "ON";
 
 	return (
 		<View
@@ -52,9 +51,11 @@ function DeviceRow({ device, isLast, theme }) {
 		>
 			{/* Appliance */}
 			<View style={[styles.cell, styles.applianceCell, { flex: COL_FLEX[0] }]}>
-				<View style={[styles.iconWrap, { backgroundColor: theme.colors.greenHierarchy1 }]}>
-					<WaveIcon color={theme.colors.green} />
-				</View>
+				{isTablet && (
+					<View style={[styles.iconWrap, { backgroundColor: theme.colors.greenHierarchy1 }]}>
+						<WaveIcon color={theme.colors.green} />
+					</View>
+				)}
 				<View style={styles.applianceText}>
 					<Text numberOfLines={1} style={[styles.applianceName, { color: theme.colors.text }]}>
 						{name}
@@ -80,15 +81,14 @@ function DeviceRow({ device, isLast, theme }) {
 				{locStr}
 			</Text>
 
-			{/* Status */}
-			<View style={[styles.cell, { flex: COL_FLEX[2] }]}>
-				<StatusBadge status={badgeStatus} label={status} />
-			</View>
-
 			{/* Energy */}
 			<Text
 				numberOfLines={1}
-				style={[styles.cell, styles.valueText, { flex: COL_FLEX[3], color: theme.colors.text }]}
+				style={[
+					styles.cell,
+					styles.valueText,
+					{ flex: COL_FLEX[2], color: theme.colors.text, textAlign: "center" },
+				]}
 			>
 				{energy !== null && energy !== undefined ? `${energy} kWh` : "—"}
 			</Text>
@@ -96,7 +96,7 @@ function DeviceRow({ device, isLast, theme }) {
 			{/* Runtime */}
 			<Text
 				numberOfLines={1}
-				style={[styles.cell, styles.valueText, { flex: COL_FLEX[4], color: theme.colors.text }]}
+				style={[styles.cell, styles.valueText, { flex: COL_FLEX[3], color: theme.colors.text }]}
 			>
 				{runtime}
 			</Text>

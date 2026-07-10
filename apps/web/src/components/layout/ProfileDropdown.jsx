@@ -9,6 +9,7 @@ import {
 	storage,
 	elementProps,
 	SettingsIcon,
+	leaveRoom,
 } from "@packages/shared";
 import { AUTH_SUB_URL } from "@repo/auth";
 import { LogoutGlyph } from "../../pages/settings/Settings";
@@ -153,6 +154,7 @@ const ProfileDropdown = ({ isOpen, onClose, profileInfo, triggerRef }) => {
 						className="pd-row"
 						onClick={() => {
 							navigate(`${ROUTE_PATHS.SETTINGS}?tab=profile`);
+							leaveRoom();
 							onClose();
 						}}
 					>

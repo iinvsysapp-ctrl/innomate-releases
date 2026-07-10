@@ -31,7 +31,10 @@ export const sendFirmwareScheduledTimeToDevice = async (
 	// 	true
 	// );
 
-	socketioEmit_Events({ frame, data: {}, serial_no, readOnly: false }, "8");
+	socketioEmit_Events(
+		{ frame, data: { ...data, msg_id: 33 }, serial_no, readOnly: false },
+		"8",
+	);
 };
 
 export const FirmwareUpdateStatusHandler = async (data) => {

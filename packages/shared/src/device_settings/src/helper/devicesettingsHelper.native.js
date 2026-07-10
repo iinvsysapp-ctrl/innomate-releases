@@ -167,7 +167,7 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 
 			const { frame } = await auto_OnOff_Temperature(data);
 
-			sendSocketIOMessage(frame, deviceIDLocal);
+			sendSocketIOMessage(frame, deviceIDLocal, undefined, undefined, undefined, 48, "", "");
 
 			updatedValue?.toggleValue
 				? toastShowONOFF(Globalstrings.autoOnTemperatureUpdateSuccessfully)
@@ -241,7 +241,7 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 				undefined,
 				undefined,
 				undefined,
-				69,
+				61,
 				trancact,
 				payload,
 			);
@@ -276,7 +276,7 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 
 			const { frame } = await Energy_driver_Config_Data(data);
 
-			sendSocketIOMessage(frame, deviceIDLocal);
+			sendSocketIOMessage(frame, deviceIDLocal, undefined, undefined, undefined, 61);
 
 			updatedValue?.toggleValue
 				? toastShowONOFF(Globalstrings.highVoltageEnableToast)
@@ -312,7 +312,7 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 
 			const { frame } = await Energy_Configuration_Feature(data);
 
-			sendSocketIOMessage(frame, deviceIDLocal);
+			sendSocketIOMessage(frame, deviceIDLocal, undefined, undefined, undefined, 69);
 
 			toastShowONOFF(Globalstrings.Energysaving_toast);
 
@@ -803,7 +803,7 @@ const SwitchButtonFunc1 = async (updatedData, viewId, elementId) => {
 
 					const { frame } = await auto_OnOff_Temperature(data);
 
-					sendSocketIOMessage(frame, deviceIDLocal);
+					sendSocketIOMessage(frame, deviceIDLocal, undefined, undefined, undefined, 48, "", "");
 
 					ToggleData
 						? toastShowONOFF(Globalstrings.scheduleOverrideForAutoOffUpdatedSuccessfully)
@@ -826,7 +826,16 @@ const SwitchButtonFunc1 = async (updatedData, viewId, elementId) => {
 
 					const { frame, trancact, datas } = await let_quiet_mode(modifyData);
 
-					sendSocketIOMessage(frame, associative_devices[selectedDeviceIndex].serial_no);
+					sendSocketIOMessage(
+						frame,
+						associative_devices[selectedDeviceIndex].serial_no,
+						undefined,
+						undefined,
+						undefined,
+						48,
+						"",
+						"",
+					);
 
 					ToggleData
 						? toastShowONOFF(Globalstrings.QuietModeEnabled)
@@ -1188,7 +1197,7 @@ const sendFactoryResetData = async (
 			// removeDeviceData: removeDeviceData,
 			// navigation: navigation,
 		};
-		await sendSocketIOMessage(frame, deviceIDLocal, undefined, 11, undefined, true, callback);
+		await sendSocketIOMessage(frame, deviceIDLocal, undefined, 11, undefined, 11, callback);
 	} else {
 		// toastShow(Globalstrings.ConnectWithYourDeviceAndTryAgain);
 	}
