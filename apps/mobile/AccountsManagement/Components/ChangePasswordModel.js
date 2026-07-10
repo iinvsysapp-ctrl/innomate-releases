@@ -38,10 +38,10 @@ import {
 	storage,
 	useTheme,
 } from "@packages/shared";
-import messaging from "@react-native-firebase/messaging";
 
 import { AUTH_SUB_URL, passwordValidationSchema } from "@repo/auth";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { getNotificationToken } from "../../helper/notificationHandler";
 
 const SCREEN_HEIGHT = Dimensions.get("window").height;
 const DISMISS_THRESHOLD = 120;
@@ -190,7 +190,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 		if (loader || actionLocked) return;
 		setLoader(true);
 		try {
-			let notification_token = await messaging().getToken();
+			let notification_token = await getNotificationToken();
 
 			const payload = {
 				url: SUB_URL.RESET_PASSWORD,

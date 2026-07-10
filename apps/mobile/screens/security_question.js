@@ -35,6 +35,7 @@ import {
 import Entypo from "react-native-vector-icons/Entypo";
 import Fontisto from "react-native-vector-icons/Fontisto";
 import { useTheme } from "@innomate/theme";
+import { getNotificationToken } from "../helper/notificationHandler";
 
 const Security_Question = ({ navigation, route }) => {
 	const dispatch = useDispatch();
@@ -65,7 +66,7 @@ const Security_Question = ({ navigation, route }) => {
 		try {
 			Keyboard.dismiss();
 			setLoader(true);
-			let notification_token = await messaging().getToken();
+			let notification_token = await getNotificationToken();
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.REGISTER,
 				data: {
