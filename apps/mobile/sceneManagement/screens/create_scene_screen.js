@@ -31,6 +31,8 @@ import {
 	SCENE_APIS,
 	useTheme,
 	getSceneNameError,
+	getColorFromUsername,
+	LocationIcon,
 	elementProps,
 	MARGIN,
 	NetworkErrorScreen,
@@ -217,7 +219,8 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 							} else {
 								const key = `${loc.location_id}_${sw.device_id}_${sw.switch_id}`;
 								if (!updatedSelections[key]) {
-									if (sw.switch_type === THERMOSTAT) {
+									// Only pre-tick thermostats already mapped to the scene
+									if (sw.switch_type === THERMOSTAT && sw.scene_map_id) {
 										updatedSelections[key] = {
 											hvac_mode_sts: sw.hvac_mode_sts,
 											fan_post_run_sts: sw.fan_post_run_sts,
@@ -270,6 +273,46 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 					scene_map_id,
 				},
 			};
+		});
+	};
+
+	/** Include-checkbox: ticked → added to the scene with defaults, unticked → removed */
+	const handleToggleInclude = (location, sw) => {
+		const key = `${location.location_id}_${sw.device_id}_${sw.switch_id}`;
+		setSelections((prev) => {
+			if (prev[key]) {
+				const updated = { ...prev };
+				delete updated[key];
+				return updated;
+			}
+			const isTherm = sw.switch_type === THERMOSTAT;
+			const base = isTherm
+				? {
+						hvac_mode_sts: sw.hvac_mode_sts,
+						fan_post_run_sts: sw.fan_post_run_sts,
+						setpoint_sts: sw.setpoint_sts,
+						eco_mode_sts: sw.eco_mode_sts,
+						hvac_mode_options: sw.hvac_mode_options,
+						fan_speed_options: sw.fan_speed_options,
+						scene_map_id: sw.scene_map_id || null,
+					}
+				: {
+						desired_state: sw.desired_state ?? true,
+						scene_map_id: sw.scene_map_id || null,
+					};
+			if (!isTherm && (sw.is_dimmer_supported == 1 || sw.is_dimmer_supported == true)) {
+				base.current_level = sw.current_level ?? DEFAULT_LIGHT_DIMMER;
+			}
+			return { ...prev, [key]: base };
+		});
+	};
+
+	/** Dimmer / fan slider committed a new level for an included switch */
+	const handleSliderUpdate = (locationId, deviceId, switchId, value, scene_map_id) => {
+		const key = `${locationId}_${deviceId}_${switchId}`;
+		setSelections((prev) => {
+			if (!prev[key]) return prev;
+			return { ...prev, [key]: { ...prev[key], current_level: value, scene_map_id } };
 		});
 	};
 
@@ -389,7 +432,12 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 							}}
 						>
 							<View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-								<View style={[styles.avatarContainer, { backgroundColor: theme.colors.primaryBrand }]}>
+								<View
+									style={[
+										styles.avatarContainer,
+										{ backgroundColor: getColorFromUsername(item?.username) },
+									]}
+								>
 									<Text style={[styles.avatarText]}>{item?.username.charAt(0).toUpperCase()}</Text>
 								</View>
 								<Text
@@ -427,12 +475,15 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 												{...elementProps(`Scene_RoomContainer_${location.location_id}`)}
 												style={{ marginBottom: hpFromPx(15) }}
 											>
-												<Text
-													{...elementProps(`Scene_RoomBreadcrumb_${location.location_id}`)}
-													style={[styles.breadcrumbs, { color: theme.colors.text }]}
-												>
-													{toPascalCase(location.location_path?.join(" > "))}
-												</Text>
+												<View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+													<LocationIcon color={theme.colors.primaryBrand} size={rfFromPx(isTablet ? 20 : 16)} />
+													<Text
+														{...elementProps(`Scene_RoomBreadcrumb_${location.location_id}`)}
+														style={[styles.breadcrumbs, { color: theme.colors.text, fontWeight: "700" }]}
+													>
+														{toPascalCase(location.location_path?.join(" > "))}
+													</Text>
+												</View>
 												<View
 													style={{
 														height: 1,
@@ -451,6 +502,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 														const currentLevel =
 															selections[key]?.current_level ?? sw?.current_level ?? DEFAULT_LIGHT_DIMMER;
 														const isThermostat = sw.switch_type === THERMOSTAT;
+														const isIncluded = !!selections[key];
 
 														return (
 															<View
@@ -458,12 +510,28 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 																style={[
 																	styles.itemContainer,
 																	index === location.switches.length - 1 && { borderBottomWidth: 0 },
+																	isIncluded && {
+																		backgroundColor: theme.colors.primaryBrand + "14",
+																		borderRadius: 10,
+																		paddingHorizontal: wpFromPx(10),
+																	},
 																]}
 															>
-																<View style={{ flexDirection: "row", width: "100%", opacity: 1 }}>
+																<View style={{ flexDirection: "row", alignItems: "center", width: "100%", opacity: 1 }}>
+																	<TouchableOpacity
+																		{...elementProps(`Scene_Include_${sw.switch_id}`)}
+																		onPress={() => handleToggleInclude(location, sw)}
+																		style={[
+																			isIncluded ? styles.checkbox : styles.uncheckbox,
+																			{ marginRight: wpFromPx(10) },
+																			!isIncluded && { borderColor: theme.colors.primaryBrand },
+																		]}
+																	>
+																		{isIncluded && <Icon name="check" size={16} color="#FFFFFF" />}
+																	</TouchableOpacity>
 																	<View
 																		{...elementProps(`Scene_SwitchInfo_${sw.switch_id}`)}
-																		style={{ width: "60%" }}
+																		style={{ flex: 1, opacity: isIncluded ? 1 : 0.55 }}
 																	>
 																		<Text
 																			{...elementProps(`Scene_SwitchName_${sw.switch_id}`)}
@@ -482,7 +550,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 																	{!isThermostat && (
 																		<View
 																			{...elementProps(`Scene_SwitchActions_${sw.switch_id}`)}
-																			style={{ flexDirection: "row", gap: 10 }}
+																			style={{ flexDirection: "row", gap: 10, opacity: isIncluded ? 1 : 0.4 }}
 																		>
 																			{["On", "Off"].map((label, idx) => {
 																				const value = idx === 0;
@@ -491,6 +559,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 																						key={label}
 																						{...elementProps(`Scene_Switch_${sw.switch_id}_${label}`)}
 																						style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
+																						disabled={!isIncluded}
 																						onPress={() =>
 																							handleSelectionUpdate(
 																								location.location_id,
@@ -499,6 +568,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 																								"desired_state",
 																								value,
 																								scene_map_id,
+																								false,
 																							)
 																						}
 																					>
@@ -543,6 +613,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 																		wpFromPx={wpFromPx}
 																		isTablet={isTablet}
 																		toPascalCase={toPascalCase}
+																		disabled={!isIncluded}
 																		handleSelectionUpdate={handleSelectionUpdate}
 																	/>
 																)}

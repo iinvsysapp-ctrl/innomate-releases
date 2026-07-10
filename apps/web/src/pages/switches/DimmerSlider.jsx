@@ -105,6 +105,8 @@ export default function DimmerSlider({
 	showToolTip = true,
 	dimmerData,
 	disabled,
+	hideHeader = false,
+	showDisabledState = false,
 }) {
 	const isEnabled = disabled !== undefined ? !disabled : connectivity;
 	const accent = primaryColor || "#C9A050";
@@ -356,7 +358,7 @@ export default function DimmerSlider({
 				position: "relative",
 				borderRadius: 12,
 				overflow: "visible",
-				opacity: isEnabled ? 1 : 0.55,
+				opacity: isEnabled ? 1 : showDisabledState ? 0.8 : 0.55,
 				transition: "opacity 0.2s",
 				boxSizing: "border-box",
 			}}
@@ -377,6 +379,7 @@ export default function DimmerSlider({
 			{/* Content */}
 			<div style={{ position: "relative", padding: "18px 20px 22px", boxSizing: "border-box" }}>
 				{/* Header */}
+				{!hideHeader && (
 				<div
 					style={{
 						display: "flex",
@@ -418,7 +421,7 @@ export default function DimmerSlider({
 					</div>
 
 					<div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-						{isEnabled ? (
+						{isEnabled || showDisabledState ? (
 							<>
 								<span
 									style={{
@@ -437,6 +440,7 @@ export default function DimmerSlider({
 						) : null}
 					</div>
 				</div>
+				)}
 
 				{/* Slider wrapper */}
 				<div
@@ -474,7 +478,7 @@ export default function DimmerSlider({
 						>
 							{/* Tick marks — skip first + last */}
 							{showTicks &&
-								isEnabled &&
+								(isEnabled || showDisabledState) &&
 								stepValues.map((_, i) =>
 									i === 0 || i === lastIdx ? null : (
 										<div
@@ -569,7 +573,7 @@ export default function DimmerSlider({
 						</div>
 
 						{/* Tick labels */}
-						{showTicks && isEnabled && (
+						{showTicks && (isEnabled || showDisabledState) && (
 							<div
 								style={{
 									position: "absolute",

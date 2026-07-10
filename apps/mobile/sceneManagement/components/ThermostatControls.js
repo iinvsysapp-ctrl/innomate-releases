@@ -52,7 +52,7 @@ export default function ThermostatControls({
 			{...elementProps(`Scene_ThermostatControls_${switch_data.switch_id}`)}
 			style={{ marginTop: hpFromPx(10), gap: 16, width: "100%", opacity: disabled ? 0.5 : 1 }}
 		>
-			{/* MODE — filled pill chips */}
+			{/* Mode — filled pill chips */}
 			{hasHvacModes && (
 				<View>
 					<Text
@@ -66,7 +66,7 @@ export default function ThermostatControls({
 							},
 						]}
 					>
-						MODE
+						Mode
 					</Text>
 					<View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
 						{switch_data.hvac_mode_options.map((option) => {
@@ -252,7 +252,7 @@ export default function ThermostatControls({
 				</View>
 			)}
 
-			{/* FAN SPEED */}
+			{/* Fan Speed */}
 			{hasFanSpeed && (
 				<View>
 					<Text
@@ -266,7 +266,7 @@ export default function ThermostatControls({
 							},
 						]}
 					>
-						FAN SPEED
+						Fan Speed
 					</Text>
 					<DimmerSlider
 						connectivity={true}

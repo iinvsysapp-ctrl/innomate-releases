@@ -25,6 +25,8 @@ import {
 	elementProps,
 	sceneListCreation,
 	groupDataByUsername,
+	getColorFromUsername,
+	LocationIcon,
 	NetworkErrorScreen,
 	saveConsole,
 } from "@packages/shared";
@@ -293,7 +295,7 @@ const Scene_Screen = ({ route, navigation }) => {
 							}}
 						>
 							<View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-								<View style={styles.avatarContainer}>
+								<View style={[styles.avatarContainer, { backgroundColor: getColorFromUsername(item.username) }]}>
 									<Text style={styles.avatarText}>{item.username.charAt(0).toUpperCase()}</Text>
 								</View>
 								<Text
@@ -326,12 +328,22 @@ const Scene_Screen = ({ route, navigation }) => {
 											{...elementProps(`Scene_RoomContainer_${location.location_id}`)}
 											style={{ marginBottom: hpFromPx(15) }}
 										>
-											<Text
-												{...elementProps(`Scene_RoomBreadcrumb_${location.location_id}`)}
-												style={styles.breadcrumbs}
+											<View
+												style={{
+													flexDirection: "row",
+													alignItems: "center",
+													gap: 6,
+													marginBottom: 8,
+												}}
 											>
-												{toPascalCase(location.location_path?.join(" > "))}
-											</Text>
+												<LocationIcon color={PRIMARY_COLOR} size={rfFromPx(isTablet ? 20 : 16)} />
+												<Text
+													{...elementProps(`Scene_RoomBreadcrumb_${location.location_id}`)}
+													style={[styles.breadcrumbs, { fontWeight: "700", marginBottom: 0 }]}
+												>
+													{toPascalCase(location.location_path?.join(" > "))}
+												</Text>
+											</View>
 											<View
 												style={{
 													height: 1,
