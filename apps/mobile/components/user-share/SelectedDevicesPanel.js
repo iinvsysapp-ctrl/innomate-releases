@@ -17,7 +17,7 @@ import { useTheme } from "@innomate/theme";
 import { SearchIcon, toBadge, elementProps } from "@packages/shared";
 import QRCodeModal_Component from "./QRCodeModal_Component";
 import { useSelector } from "react-redux";
-import Octicons from "react-native-vector-icons/Octicons";
+import Feather from "react-native-vector-icons/Feather";
 import { RootSiblingParent } from "react-native-root-siblings";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -433,7 +433,7 @@ export default function SelectedDevicesPanel({
 							onPress={onCancel}
 							hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
 						>
-							<Octicons name="x" color={theme.colors.textPrimary} size={24} />
+							<Feather name="x" color={theme.colors.textPrimary} size={24} />
 						</TouchableOpacity>
 					</View>
 					<View style={styles.badgePillWrap}>
