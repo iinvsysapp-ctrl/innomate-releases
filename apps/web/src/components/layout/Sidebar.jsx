@@ -80,7 +80,12 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 				<nav className="flex-1 px-2 py-4 flex flex-col gap-1">
 					{navItems.map((item) => {
 						const Icon = item.icon;
-						const isActive = item.matchPaths?.some((p) => location.pathname === p) ?? false;
+						const isActive =
+							item.matchPaths?.some((p) =>
+								p.includes("/:")
+									? location.pathname.startsWith(p.split("/:")[0])
+									: location.pathname === p,
+							) ?? false;
 						return (
 							<NavLink
 								key={item.label}

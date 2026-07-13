@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
 	updateDeviceSettings,
@@ -8,53 +8,73 @@ import {
 	SETTINGS_KEY,
 	saveConsole,
 	elementProps,
+	setSettingsInfo,
+	TemperatureIcon,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import Toggle from "../../../utils/Toggle";
 import { FONT } from "../../../config/fontConfig";
 
 const DESCRIPTIONS = {
-	on: "Auto Fan is currently active. The fan speed adjusts automatically based on the room temperature and thermostat mode. Manual fan speed control is disabled while this feature is enabled. For best results, ensure the temperature setpoint is configured correctly.",
-	off: "When enabled, the thermostat will automatically regulate fan speed based on real-time temperature readings. Manual fan control will be overridden. This helps maintain consistent comfort levels without requiring manual adjustments throughout the day.",
+	on: "The thermostat's display is currently showing the live room (ambient) temperature instead of the configured setpoint temperature. Turn this on to display the configured setpoint temperature.",
+	off: "By default, the thermostat's display shows the configured setpoint temperature. Turn this off to have the display show the live room (ambient) temperature instead.",
 };
 
-export default function AutoFan({ serial_no, colors, onBack }) {
+export default function DisplayTemp({ serial_no, device_Id, switchData, colors, onBack }) {
 	const dispatch = useDispatch();
-	const settingsDetails = useSelector((s) => s.settings_state?.settings_data?.[serial_no]);
-	const [isOn, setIsOn] = useState(!!settingsDetails?.auto_fan);
+	const displaySetpoint = useSelector(
+		(s) => s.settings_state?.settings_data?.[serial_no]?.[switchData]?.display_temp_sel_sts,
+	);
+	const [isOn, setIsOn] = useState(!!displaySetpoint);
 	const [loading, setLoading] = useState(false);
+
+	useEffect(() => {
+		setIsOn(!!displaySetpoint);
+	}, [displaySetpoint]);
 
 	const handleSave = async () => {
 		setLoading(true);
-		dispatch(updateDeviceSettings({ serial_no, settings: { auto_fan: isOn } }));
-		dispatch(clearPendingSettings());
+		dispatch(
+			updateDeviceSettings({
+				serial_no,
+				relayId: switchData,
+				settings: { display_temp_sel_sts: isOn },
+			}),
+		);
 		try {
 			const { frame, trancact } = await thermoStatSettings({
-				auto_fan: !!isOn,
-				paramId: 9,
+				display_temp_sel: !!isOn,
+				paramId: 8,
 				setorquery: 1,
 			});
+			setSettingsInfo({
+				deviceId: device_Id,
+				paramId: 8,
+				key: SETTINGS_KEY.DISPLAY_TEMP,
+				toggle: isOn,
+			});
 			await sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
-			dispatch(addPendingSetting({ paramId: 9, key: SETTINGS_KEY.AUTO_FAN, toggle: isOn }));
 		} catch (e) {
-			saveConsole("error", "AutoFan Setting Update", e);
+			saveConsole("error", "DisplayTemp Setting Update", e);
 		}
 		setLoading(false);
 		onBack?.();
 	};
 
 	return (
-		<div {...elementProps("AutoFan_Container")} style={container}>
+		<div {...elementProps("DisplayTemp_Container")} style={container}>
 			<div style={card(colors)}>
 				<div style={row}>
-					<span style={lbl(colors)}>{isOn ? "Auto Fan Enabled" : "Auto Fan Disabled"}</span>
+					<span style={lbl(colors)}>
+						{isOn ? "Showing Room Temperature" : "Showing Setpoint Temperature"}
+					</span>
 					<Toggle isOn={isOn} onToggle={setIsOn} />
 				</div>
 				<p style={desc(colors)}>{isOn ? DESCRIPTIONS.on : DESCRIPTIONS.off}</p>
 			</div>
 
 			<button
-				{...elementProps("AutoFan_SaveButton")}
+				{...elementProps("DisplayTemp_Save_Button")}
 				onClick={handleSave}
 				disabled={loading}
 				style={saveBtn(colors, loading)}

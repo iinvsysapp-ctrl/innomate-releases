@@ -20,7 +20,8 @@ const SingleButton = ({ text, onClick, variant = "primary" }) => {
 			border: "none",
 		},
 		outline: {
-			background: isHover ? theme.colors.hoverBg || "#f5f5f5" : "transparent",
+			// Use a theme card tone on hover so the label stays legible in dark theme
+			background: isHover ? theme.colors.card2 : "transparent",
 			color: theme.colors.text,
 			border: `1px solid ${theme.colors.border}`,
 		},

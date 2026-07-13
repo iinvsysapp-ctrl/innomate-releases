@@ -342,8 +342,9 @@ const CreateHierarchy = ({
 
 		if (roomTypeRequired) {
 			const leafsMissingType = nodes.filter((n) => {
-				const isLeaf = !nodes.some((other) => other.parentId === n.id);
-				return isLeaf && !n.category;
+				const isDataLeaf = !nodes.some((other) => other.parentId === n.id);
+				const isSchemaLeaf = isLastDepthNode(n.id); // no deeper level in hierarchy
+				return isDataLeaf && isSchemaLeaf && !n.category;
 			});
 			if (leafsMissingType.length > 0) {
 				setError("Please select a room type for all rooms.");
@@ -380,6 +381,8 @@ const CreateHierarchy = ({
 		onSuccess,
 		triggerShake,
 		showFieldError,
+		roomTypeRequired,
+		isLastDepthNode,
 	]);
 
 	const Icon = () => <PlusIcon color={theme.colors.primaryBrand} />;

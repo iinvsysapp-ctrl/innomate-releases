@@ -1,4 +1,5 @@
 import { useTheme } from "@innomate/theme";
+import { THERMO_LABEL_MAP, THERMO_ORDER_MAP, THERMO_VALUE_MAP } from "@packages/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -14,15 +15,6 @@ const SNAP_HYSTERESIS = 6;
 const LABEL_HEIGHT = 22;
 const TRACK_HEIGHT = 18;
 const THUMB_RADIUS = 15;
-
-const THERMO_LABEL_MAP = {
-	LOW: "Low",
-	MEDIUM: "Medium",
-	HIGH: "High",
-	AUTO: "Auto",
-	OFF: "Off",
-	ON: "On",
-};
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function normaliseType(t = "") {
@@ -41,22 +33,17 @@ function mapStepIndex(v, arr) {
 	});
 	return best;
 }
-
-/**
- * Mirrors the RN useMemo that builds thermostatLabels / thermostatValues.
- * Handles:
- *   - undefined / empty  → default ["Off","On","Auto"] / [0,1,2]
- *   - string array       → ["OFF","ON","AUTO"] → normalised labels, values = indices
- *   - object array       → [{label,value}, ...]
- */
 function normaliseThermoDimmerData(dimmerData) {
 	if (!dimmerData || dimmerData.length === 0) {
 		return { thermostatLabels: ["Off", "On", "Auto"], thermostatValues: [0, 1, 2] };
 	}
 	if (typeof dimmerData[0] === "string") {
+		const sorted = [...dimmerData].sort(
+			(a, b) => (THERMO_ORDER_MAP[a] ?? 99) - (THERMO_ORDER_MAP[b] ?? 99),
+		);
 		return {
-			thermostatLabels: dimmerData.map((s) => THERMO_LABEL_MAP[s] ?? s),
-			thermostatValues: dimmerData.map((_, i) => i),
+			thermostatLabels: sorted.map((s) => THERMO_LABEL_MAP[s] ?? s),
+			thermostatValues: sorted.map((s) => THERMO_VALUE_MAP[s] ?? 0),
 		};
 	}
 	return {
@@ -118,6 +105,8 @@ export default function DimmerSlider({
 	showToolTip = true,
 	dimmerData,
 	disabled,
+	hideHeader = false,
+	showDisabledState = false,
 }) {
 	const isEnabled = disabled !== undefined ? !disabled : connectivity;
 	const accent = primaryColor || "#C9A050";
@@ -369,7 +358,7 @@ export default function DimmerSlider({
 				position: "relative",
 				borderRadius: 12,
 				overflow: "visible",
-				opacity: isEnabled ? 1 : 0.55,
+				opacity: isEnabled ? 1 : showDisabledState ? 0.8 : 0.55,
 				transition: "opacity 0.2s",
 				boxSizing: "border-box",
 			}}
@@ -390,6 +379,7 @@ export default function DimmerSlider({
 			{/* Content */}
 			<div style={{ position: "relative", padding: "18px 20px 22px", boxSizing: "border-box" }}>
 				{/* Header */}
+				{!hideHeader && (
 				<div
 					style={{
 						display: "flex",
@@ -431,7 +421,7 @@ export default function DimmerSlider({
 					</div>
 
 					<div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-						{isEnabled ? (
+						{isEnabled || showDisabledState ? (
 							<>
 								<span
 									style={{
@@ -450,6 +440,7 @@ export default function DimmerSlider({
 						) : null}
 					</div>
 				</div>
+				)}
 
 				{/* Slider wrapper */}
 				<div
@@ -487,7 +478,7 @@ export default function DimmerSlider({
 						>
 							{/* Tick marks — skip first + last */}
 							{showTicks &&
-								isEnabled &&
+								(isEnabled || showDisabledState) &&
 								stepValues.map((_, i) =>
 									i === 0 || i === lastIdx ? null : (
 										<div
@@ -582,7 +573,7 @@ export default function DimmerSlider({
 						</div>
 
 						{/* Tick labels */}
-						{showTicks && isEnabled && (
+						{showTicks && (isEnabled || showDisabledState) && (
 							<div
 								style={{
 									position: "absolute",

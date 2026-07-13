@@ -1,6 +1,12 @@
 import * as React from "react";
-const LockIcon = ({ width = 18, height = 19, color = "#C9A35F", strokeWidth = 1.8 }) => (
-	<svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} fill="none">
+const LockIcon = ({ width = 18, height = 19, color = "#C9A35F", strokeWidth = 1.5 }) => (
+	<svg
+		xmlns="http://www.w3.org/2000/svg"
+		width={width}
+		height={height}
+		viewBox="0 0 18 19"
+		fill="none"
+	>
 		<path
 			stroke={color}
 			strokeLinecap="round"
