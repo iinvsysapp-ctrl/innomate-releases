@@ -46,7 +46,8 @@ const EnableScreenSharing = ({ usersShared }) => {
 			paddingVertical: hpFromPx(10),
 			paddingLeft: wpFromPx(10),
 			paddingRight: wpFromPx(20),
-			marginTop: hpFromPx(isTablet ? 31 : 20),
+			marginTop: hpFromPx(12),
+			marginBottom: hpFromPx(16),
 		},
 		image: {
 			aspectRatio: 1,
@@ -81,11 +82,10 @@ const EnableScreenSharing = ({ usersShared }) => {
 					{...elementProps("EnableScreenSharing_Title")}
 					style={[
 						{
-							fontSize: rfFromPx(isTablet ? 22 : 18),
-							fontWeight: "600",
-							fontFamily: FONT_FAMILY_BOLD,
-							color: theme.colors.text,
-							marginTop: hpFromPx(isTablet ? 20 : 15),
+							fontSize: rfFromPx(16),
+							fontWeight: "700",
+							letterSpacing: -0.3,
+							color: theme.colors.textPrimary,
 						},
 					]}
 				>

@@ -1114,12 +1114,7 @@ export default function CostSavings({ navigation }) {
 			</BottomPopup>
 
 			{/* Cost config bottom sheet */}
-			<BottomPopup
-				open={configOpen}
-				onClose={() => setConfigOpen(false)}
-				showHandle={false}
-				showClose={false}
-			>
+			<BottomPopup open={configOpen} onClose={() => setConfigOpen(false)} showClose={false}>
 				<CostConfigSheet
 					selectedMonth={selectedMonth}
 					onClose={() => setConfigOpen(false)}

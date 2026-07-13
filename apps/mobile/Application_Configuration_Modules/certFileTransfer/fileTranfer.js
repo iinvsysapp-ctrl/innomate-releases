@@ -2,7 +2,16 @@ import {
 	encryptFrameData,
 	sendMessage,
 } from "../Pairing_Communication_Module/messageSender/messageSender";
-import { saveConsole, server_cert_file_encode, getAllDeviceList, getConnection_SecurityStatus, getSerialNoMacAdd, getUserDetails, APP_CONFIG, store } from "@packages/shared";
+import {
+	saveConsole,
+	server_cert_file_encode,
+	getAllDeviceList,
+	getConnection_SecurityStatus,
+	getSerialNoMacAdd,
+	getUserDetails,
+	APP_CONFIG,
+	store,
+} from "@packages/shared";
 import ConnectionHandler from "../Pairing_Communication_Module/Communication_Module/establish_Communication";
 import {
 	BLE,
@@ -117,7 +126,7 @@ export const certUpdateRequest = async (device_Id, selectedDevice) => {
 		saveConsole("certUpdateRequest data before frame", data);
 		let { frame } = await server_cert_file_encode(data);
 		saveConsole(certLog + ":2 certUpdateRequest frame ==> ", { frame });
-		sendMessage(frame, device_Id)
+		sendMessage(frame, device_Id, undefined, undefined, undefined, 34, "", "")
 			.then((res) => {
 				saveConsole(certLog + ":3 certUpdateRequest msg_id 34 sent => ", data, frame);
 			})

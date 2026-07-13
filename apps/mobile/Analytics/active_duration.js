@@ -1,7 +1,21 @@
 import { useCallback, useContext, useMemo, useReducer, useState } from "react";
 import { SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
-import { elementProps, analyticsReducer, filterAPIPayload, getMonthStartEpoch, groupDataByWeek, getCummulationAPI, getMonthlySessionAPI, setAnalyticsCard, getCurrentEpoch, getDeviceTimeZone, useTheme, ENERGY, DURATION } from "@packages/shared";
+import {
+	elementProps,
+	analyticsReducer,
+	filterAPIPayload,
+	getMonthStartEpoch,
+	groupDataByWeek,
+	getCummulationAPI,
+	getMonthlySessionAPI,
+	setAnalyticsCard,
+	getCurrentEpoch,
+	getDeviceTimeZone,
+	useTheme,
+	ENERGY,
+	DURATION,
+} from "@packages/shared";
 import ExportStatistics_Screen from "./export_statistics";
 import Header from "./Components/Header";
 import BreadcrumbWithFilter from "./Components/BreadcrumbWithFilter";
@@ -35,7 +49,7 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 	const user_id = useSelector((state) => state.user_state.user_id);
 
 	const deviceInstall = route.params?.deviceInstallation || {};
-	const [deviceRegion, setDeviceRegion] = useState("");
+	// const [deviceRegion, setDeviceRegion] = useState("");
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const [analyticsState, dispatchAnalytics] = useReducer(analyticsReducer, {
 		summaryCards: summaryCardsStaticData,
@@ -80,9 +94,9 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 
 		const responseData = await getMonthlySessionAPI(sessionData);
 		if (!responseData) return;
-		const getLocalDevZone = getDeviceTimeZone();
-		setDeviceRegion(getLocalDevZone || "UTC");
-		const result = groupDataByWeek(responseData, type, getLocalDevZone?.timezone);
+		// const getLocalDevZone = getDeviceTimeZone();
+		// setDeviceRegion(getLocalDevZone || "UTC");
+		const result = groupDataByWeek(responseData, type, deviceInstall?.timezone);
 		const tabKeys = Object.keys(result);
 		updateAnalytics({
 			chartData: result,
@@ -255,7 +269,7 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 												onMonthChange={setSelectedMonthEpoch}
 												selectedMonthEpoch={selectedMonthEpoch}
 												cardData={analytics_card_update?.cardData}
-												deviceRegion={deviceRegion}
+												deviceRegion={deviceInstall}
 												onTabChange={(e) => {
 													dispatch(setAnalyticsCard({ cardData: e }));
 												}}

@@ -29,7 +29,6 @@ const styles = StyleSheet.create({
 		flexDirection: "row",
 		alignItems: "flex-start",
 		justifyContent: "space-between",
-		marginBottom: hpFromPx(4),
 	},
 	title: {
 		fontSize: rfFromPx(16),

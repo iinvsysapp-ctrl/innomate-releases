@@ -45,6 +45,7 @@ import DeviceLimitModal from "../components/model/DeviceLimitModal";
 import { useTheme } from "@innomate/theme";
 import Entypo from "react-native-vector-icons/Entypo";
 import Fontisto from "react-native-vector-icons/Fontisto";
+import { getNotificationToken } from "../helper/notificationHandler";
 
 const SignIn = ({ navigation }) => {
 	// ✅ All hooks called at the top level of a functional component
@@ -84,7 +85,8 @@ const SignIn = ({ navigation }) => {
 		keyBoardDismiss();
 		try {
 			const username = e?.UserName?.toLowerCase();
-			const notification_token = await messaging().getToken();
+			const notification_token = await getNotificationToken();
+			console.error(notification_token);
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.LOGIN,
 				data: {

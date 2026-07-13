@@ -7,10 +7,14 @@ import {
 	updateDeviceSettings,
 	useTheme,
 	elementProps,
+	disableAllSchedules,
+	Energy_Configuration_Feature,
+	DialogService,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { settings_API_update_func1 } from "@packages/shared/src/device_settings/src/helper/devicesettingsHelper";
 import { FONT } from "../../../config/fontConfig";
+import { Energy_Saving_Config } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 
 const TemperaturePanel = ({
 	serial_no,
@@ -29,7 +33,9 @@ const TemperaturePanel = ({
 	const deviceSettings = useSelector(
 		(state) => state.settings_state.settings_data?.[serial_no],
 	);
-
+	// const connectivity = useSelector(
+	// 	(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
+	// );
 	console.log("Redux deviceSettings:", deviceSettings);
 
 	const auto_onoff_enable = deviceSettings?.auto_onoff_enable ?? false;
@@ -105,29 +111,98 @@ const TemperaturePanel = ({
 		return Object.keys(newErrors).length === 0;
 	};
 
-	const checkConditions = async () => {
-		console.log("Checking conditions...");
+	// const checkConditions = async () => {
+	// 	console.log("Checking conditions...");
 
+	// 	if (!enabled) return true;
+
+	// 	const scheduleEnabled = await isAnyScheduleEnabled(serial_no);
+	// 	console.log("Schedule enabled:", scheduleEnabled);
+
+	// 	if (scheduleEnabled) {
+	// 		toastShow(
+	// 			"Auto ON/OFF configuration failed: Disable any active schedule before enabling temperature-based ON/OFF.",
+	// 			"error",
+	// 		);
+	// 		return false;
+	// 	}
+
+	// 	if (energy_config_mode && energyId?.length) {
+	// 		console.log("Energy mode conflict:", energy_config_mode);
+	// 		toastShow(
+	// 			"Disable Energy Saving Mode before enabling temperature-based Auto ON/OFF.",
+	// 			"error",
+	// 		);
+	// 		return false;
+	// 	}
+
+	// 	return true;
+	// };
+
+	const checkConditions = async () => {
 		if (!enabled) return true;
 
+		// ── 1. Active schedule check ──────────────────────────────────
 		const scheduleEnabled = await isAnyScheduleEnabled(serial_no);
-		console.log("Schedule enabled:", scheduleEnabled);
 
 		if (scheduleEnabled) {
-			toastShow(
-				"Auto ON/OFF configuration failed: Disable any active schedule before enabling temperature-based ON/OFF.",
-				"error",
-			);
-			return false;
+			const proceed = await new Promise((resolve) => {
+				DialogService.show({
+					model: 3,
+					title: "Disable Schedule?",
+					desc:
+						"An active schedule is currently running on this device. To enable temperature-based Auto ON/OFF, the schedule must be disabled first. Do you want to continue?",
+					but1Text: "No",
+					but2Text: "Yes",
+					but1Func: () => resolve(false),
+					but2Func: async () => {
+						const frame = await disableAllSchedules(serial_no);
+
+						sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, "19");
+						resolve(true);
+					},
+				});
+			});
+			if (!proceed) return false;
 		}
 
-		if (energy_config_mode && energyId?.length) {
-			console.log("Energy mode conflict:", energy_config_mode);
-			toastShow(
-				"Disable Energy Saving Mode before enabling temperature-based Auto ON/OFF.",
-				"error",
-			);
-			return false;
+		// ── 2. Energy Saving Mode check ───────────────────────────────
+		if (energy_config_mode) {
+			const proceed = await new Promise((resolve) => {
+				DialogService.show({
+					model: 3,
+					title: "Disable Energy Saving Mode?",
+					desc:
+						"Energy Saving Mode is currently active. To enable temperature-based Auto ON/OFF, Energy Saving Mode must be disabled first. Do you want to continue?",
+					but1Text: "No",
+					but2Text: "Yes",
+					but1Func: () => resolve(false),
+					but2Func: async () => {
+						if (!connectivity) {
+							toastShow(
+								"Device lost connectivity. Please try again once the device is reconnected.",
+								"error",
+							);
+							resolve(false);
+							return;
+						}
+						const data = {
+							serial_no,
+							...Energy_Saving_Config.E_Default,
+						};
+						const { frame } = await Energy_Configuration_Feature(data);
+						sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, "69");
+						dispatch(
+							updateDeviceSettings({
+								serial_no,
+								settings: { energy_config_mode: Energy_Saving_Config.E_Default?.energy_config_mode },
+							}),
+						);
+						resolve(true);
+					},
+				});
+			});
+			if (!proceed) return false;
 		}
 
 		return true;
@@ -197,7 +272,7 @@ const TemperaturePanel = ({
 
 			console.log("Socket frame:", frame, trancact, datas);
 
-			sendSocketIOMessage(frame, serial_no);
+			sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 48, "", "");
 
 			setTransaction_info?.({ trancact, datas });
 
@@ -237,7 +312,6 @@ const TemperaturePanel = ({
 				Number(autoOff) < 16 ||
 				Number(autoOff) > 27 ||
 				Math.abs(Number(autoOn) - Number(autoOff)) < 3));
-
 	return (
 		<div {...elementProps("TemperaturePanel_Container")} className="space-y-6">
 			{!isMobile && (

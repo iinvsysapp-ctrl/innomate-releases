@@ -41,6 +41,11 @@ import {
 	WaterTank_SVG,
 	elementProps,
 	getAllDeviceList,
+	DialogService,
+	auto_OnOff_Temperature,
+	isScheduleRunningNow,
+	disableCurrentRunningSchedule,
+	leaveRoom,
 } from "@packages/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -50,6 +55,7 @@ import { ROLE_TYPE } from "@packages/shared/src/commonService/commonConfiguratio
 import ScreenHeader from "../../components/common/ScreenHeader";
 import useBreakpoint from "../../hooks/useBreakpoint";
 import ContextMenu from "../../components/common/ContextMenu";
+import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 
 // ── SWITCH CARD ──────────────────────────────────────────────────────────────
 const SwitchCard = ({ switchItem, deviceItem, theme }) => {
@@ -77,11 +83,78 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
 	console.log(settingsDetails, "settingsDetails=>");
 
-	const handleToggle = () => {
-		dev_role
-			? setONPanel(switchItem?.switch_id, !isOn, deviceItem)
-			: toastWarning("You don't have enough access for this");
+	const handleToggleAction = async (toggleValue) => {
+		function doToggle(val) {
+			setONPanel(switchItem?.switch_id, val, deviceItem);
+		}
+
+		const turningOff = toggleValue === false;
+		const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
+
+		if (autoOnoffEnable) {
+			DialogService.show({
+				model: 3,
+				title: "Temperature Based ON/OFF",
+				desc:
+					"Temperature-based Auto ON/OFF is currently enabled. Turning the switch manually will disable it. Do you want to continue?",
+				but1Text: "No",
+				but2Text: "Yes",
+				but1Func: () => {},
+				but2Func: async () => {
+					const data = {
+						high_temp_thrs: Number(settingsDetails?.high_temp_thrs),
+						auto_onoff_enable: false,
+						sch_ovr_auto_onoff: settingsDetails?.sch_ovr_auto_onoff,
+						low_temp_thrs: Number(settingsDetails?.low_temp_thrs),
+						setorquery: 1,
+					};
+
+					const { frame } = await auto_OnOff_Temperature(data);
+					sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, "48");
+					doToggle(toggleValue);
+				},
+			});
+			return;
+		}
+
+		if (turningOff) {
+			const isRunning = await isScheduleRunningNow(serial_no);
+
+			if (isRunning) {
+				DialogService.show({
+					model: 3,
+					title: "Schedule In Progress",
+					desc: "A schedule is currently active. Turning off the device will disable it.",
+					but1Text: "Cancel",
+					but2Text: "Turn Off",
+					but1Func: () => {},
+					but2Func: async () => {
+						const frame = await disableCurrentRunningSchedule(serial_no);
+						if (frame) sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, "19");
+
+						doToggle(false);
+					},
+				});
+				return;
+			}
+		}
+
+		doToggle(toggleValue);
 	};
+
+	const handleToggle = () => {
+		if (!dev_role) {
+			toastWarning("You don't have enough access for this");
+			return;
+		}
+		handleToggleAction(!isOn);
+	};
+
+	// const handleToggle = () => {
+	// 	dev_role
+	// 		? setONPanel(switchItem?.switch_id, !isOn, deviceItem)
+	// 		: toastWarning("You don't have enough access for this");
+	// };
 	const handleClick = async () => {
 		const alldevice = getAllDeviceList();
 		const selectedDeviceIndex = alldevice?.findIndex((dev) => dev.serial_no === serial_no);
@@ -269,7 +342,7 @@ const Switches = () => {
 	const [switches, setSwitches] = useState([]);
 	const [switchData, setSwitchData] = useState(null);
 	const [networkError, setNetworkError] = useState(null);
-	const switchDataRef = useRef(null);
+	// const switchDataRef = useRef(null);
 	const { theme } = useTheme();
 
 	// const [deviceInstallation, setDeviceInstallation] = useState(null);
@@ -335,33 +408,36 @@ const Switches = () => {
 	// 		appEventEmitter.off("periodic_data_reset", periodic_data_reset);
 	// 	};
 	// }, [periodic_data_update, periodic_data_reset]);
-	useEffect(() => {
-		switchDataRef.current = switchData;
-	}, [switchData]);
-
-	const clearRedux = async () => {
-		if (switches?.length > 0) {
-			dispatch(removeOnOff(switchDataRef.current?.serial_no));
-		}
-		dispatch(removeDeviceLoader(switchDataRef.current?.serial_no));
-		dispatch(resetConnection());
-		socketioEmit_Events(switchDataRef.current?.serial_no, "9");
-	};
-	const handleBack = () => {
-		if (window.location?.pathname == ROUTE_PATHS.DEVICES) {
-			clearRedux();
-		}
-	};
+	// useEffect(() => {
+	// 	switchDataRef.current = switchData;
+	// }, [switchData]);
+	// const leaveRoom = useCallback(() => {
+	// 	clearRedux();
+	// 	socketioEmit_Events(switchDataRef.current?.serial_no, "9");
+	// }, []);
+	// const clearRedux = async () => {
+	// 	if (switchDataRef.current?.switches?.length > 0) {
+	// 		dispatch(removeOnOff(switchDataRef.current?.serial_no));
+	// 	}
+	// 	dispatch(removeDeviceLoader(switchDataRef.current?.serial_no));
+	// 	dispatch(resetConnection());
+	// };
 
 	useEffect(() => {
 		runInitialFetch();
-		window.addEventListener("popstate", handleBack);
-		// return () => {
-		// 	window.removeEventListener("popstate", handleBack);
-		// };
+	}, [location.search]);
+
+	// React Router (v6) handles POP navigation (browser back/forward) with
+	// flushSync, which unmounts this component — and removes any popstate
+	// listener registered here — before that listener ever gets invoked.
+	// window.location.pathname is already updated to the destination by the
+	// time this cleanup runs (for both PUSH and POP navigations), so check it
+	// here instead of relying on a popstate listener.
+	useEffect(() => {
 		return () => {
-			clearRedux();
-			socketioEmit_Events(switchDataRef.current?.serial_no, "9");
+			if (window.location?.pathname === ROUTE_PATHS.DEVICES) {
+				leaveRoom();
+			}
 		};
 	}, []);
 
@@ -388,22 +464,29 @@ const Switches = () => {
 				title={switchData?.name || "Hall Devices"}
 				subtitle={isDesktop ? "Manage and control all smart devices in this room." : null}
 				onBack={() => {
-					clearRedux();
 					window.history.back();
 				}}
 				rightSlot={
 					isDesktop ? (
 						<button
 							{...elementProps("Switches_DeviceSettingsButton")}
-							onClick={() =>
-								navigate(ROUTE_PATHS.DEVICE_SETTINGS, {
+							onClick={() => {
+								const encrypted = CryptoJS.AES.encrypt(
+									JSON.stringify({
+										switchId: switchData?.switch_id,
+										serial_no: switchData?.serial_no,
+										product_id: switchData?.product_id,
+									}),
+									DEVICEID_SECRET_KEY,
+								).toString();
+								navigate(`${ROUTE_PATHS.DEVICE_SETTINGS}?id=${encodeURIComponent(encrypted)}`, {
 									state: {
 										serial_no: switchData?.serial_no,
 										product_id: switchData?.product_id,
 										access: switchData?.dev_role || null,
 									},
-								})
-							}
+								});
+							}}
 							className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
 						>
 							Device Settings
@@ -413,14 +496,23 @@ const Switches = () => {
 							items={[
 								{
 									label: "Device Settings",
-									onClick: () =>
-										navigate(ROUTE_PATHS.DEVICE_SETTINGS, {
+									onClick: () => {
+										const encrypted = CryptoJS.AES.encrypt(
+											JSON.stringify({
+												switchId: switchData?.switch_id,
+												serial_no: switchData?.serial_no,
+												product_id: switchData?.product_id,
+											}),
+											DEVICEID_SECRET_KEY,
+										).toString();
+										navigate(`${ROUTE_PATHS.DEVICE_SETTINGS}?id=${encodeURIComponent(encrypted)}`, {
 											state: {
 												serial_no: switchData?.serial_no,
 												product_id: switchData?.product_id,
 												access: switchData?.dev_role || null,
 											},
-										}),
+										});
+									},
 								},
 							]}
 						/>

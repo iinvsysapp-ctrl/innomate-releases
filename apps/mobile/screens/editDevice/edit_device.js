@@ -28,7 +28,6 @@ import EditIconSVG from "../../assets/Svg/edit_svg";
 import DeviceSVG from "../../assets/Svg/DeviceSVG";
 import HeaderComponent from "../../components/header_component";
 import Feather from "react-native-vector-icons/Feather";
-import Octicons from "react-native-vector-icons/Octicons";
 import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 
 const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme, refreshData }) => {
@@ -153,7 +152,7 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme, refreshDa
 								style={styles.actionBtn}
 								hitSlop={{ top: 10, bottom: 10, left: 10, right: 8 }}
 							>
-								<Octicons name="x" color={theme.colors.red} size={24} />
+								<Feather name="x" color={theme.colors.red} size={24} />
 							</TouchableOpacity>
 
 							<TouchableOpacity

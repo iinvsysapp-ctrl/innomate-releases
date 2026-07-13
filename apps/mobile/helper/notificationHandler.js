@@ -1,4 +1,11 @@
-import { setShareScreen, storage, store } from "@packages/shared";
+import messaging from "@react-native-firebase/messaging";
+import {
+	saveConsole,
+	setShareScreen,
+	storage,
+	store,
+	tabForNotifyType,
+} from "@packages/shared";
 import { navigate } from "../components/navigationService";
 
 const shareRemoveViaNotify = async () => {
@@ -30,12 +37,30 @@ export const handleNotifyAction = async (remoteMessage) => {
 
 export const handleNotificationTap = async (remoteMessage) => {
 	if (!remoteMessage?.data) return;
+	const { notifyType } = remoteMessage.data;
 
-	const { content, notifyType, user, ...params } = remoteMessage.data;
-	if (
-		content == "Firmware update is available for your device." ||
-		notifyType == 10 ||
-		"Firmware Update Available"
-	)
-		navigate("Notification", { ...params, tab: "Devices" });
+	const tab = tabForNotifyType(notifyType);
+	if (tab) {
+		navigate("Notification", { ...remoteMessage.data, tab });
+	} else {
+		navigate("initalScreen", { screen: "DashBoard" });
+	}
+};
+
+export const getNotificationToken = async () => {
+	try {
+		const token =
+			(await Promise.race([
+				messaging()
+					.getToken()
+					.catch(() => ""),
+				new Promise((r) => setTimeout(() => r(""), 4000)),
+			])) || "";
+		if (token) {
+			return token;
+		}
+	} catch (e) {
+		saveConsole("getNotificationToken", e);
+	}
+	return "";
 };
