@@ -88,7 +88,8 @@ const GlobalCustomDialog = ({ dialogs = [], onHide }) => {
 	};
 
 	const cancel_dismissModal = (dialogParams) => {
-		dialogParams?.but1Func?.();
+		const but1Func = dialogParams?.but1Func || dialogParams?.data?.but1Func;
+		but1Func?.();
 		onHide?.();
 	};
 
@@ -287,7 +288,7 @@ const GlobalCustomDialog = ({ dialogs = [], onHide }) => {
 						<BottomPopup
 							notClose={dialogParams.notClosePopup}
 							Component={() => renderPopUp(dialogParams)}
-							onClose={onHide}
+							onClose={() => cancel_dismissModal(dialogParams)}
 						/>
 					</View>
 				),

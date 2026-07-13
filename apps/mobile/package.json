@@ -56,7 +56,7 @@
 		"react-native-ble-plx": "2.0.3",
 		"react-native-blob-util": "0.19.11",
 		"react-native-chart-kit": "^6.12.0",
-		"react-native-compressor": "^1.12.0",
+		"react-native-compressor": "1.18.1",
 		"react-native-device-info": "^11.1.0",
 		"react-native-dialog": "^8.0.1",
 		"react-native-eventemitter": "0.0.1",
@@ -68,6 +68,7 @@
 		"react-native-image-picker": "^8.2.1",
 		"react-native-keep-awake": "4.0.0",
 		"react-native-linear-gradient": "2.8.3",
+		"react-native-local-network-permission": "1.0.1",
 		"react-native-localization": "2.3.2",
 		"react-native-modal": "^14.0.0-rc.1",
 		"react-native-modal-datetime-picker": "17.1.0",
@@ -113,8 +114,8 @@
 		"sp-react-native-in-app-updates": "1.4.0",
 		"text-encoding": "^0.7.0",
 		"toggle-switch-react-native": "3.3.0",
-		"yup": "^1.4.0",
-		"react-native-local-network-permission": "1.0.1"
+		"underscore": "^1.13.8",
+		"yup": "^1.4.0"
 	},
 	"devDependencies": {
 		"@babel/core": "7.24.9",
