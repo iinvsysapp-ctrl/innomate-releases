@@ -1,5 +1,5 @@
 import { DEFAULT_LIGHT_DIMMER, SCENE_APIS } from "@packages/shared";
-import { THERMOSTAT } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
+import { SWITCH_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 
 export const SCENE_PAGE_LIMIT = 10;
 
@@ -103,7 +103,7 @@ export const buildScenePayload = ({ mode, sceneId, sceneName, allData, selection
 
 /** Default selection entry created when a switch checkbox is ticked */
 export const buildDefaultSelection = (sw) => {
-	if (sw.switch_type === THERMOSTAT) {
+	if (sw.switch_type === SWITCH_TYPE.THERMOSTAT) {
 		return {
 			hvac_mode_sts: sw.hvac_mode_sts,
 			fan_post_run_sts: sw.fan_post_run_sts,

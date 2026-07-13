@@ -1,4 +1,5 @@
 import {
+	DialogService,
 	NetworkErrorScreen,
 	apiService,
 	elementProps,
@@ -7,10 +8,11 @@ import {
 	mapSceneData,
 	toastError,
 	toastSuccess,
+	useMinimumLoading,
 	useNetworkFetch,
 	useTheme,
 } from "@packages/shared";
-import { THERMOSTAT } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
+import { SWITCH_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 import { useCallback, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ROUTE_PATHS } from "../../../routes/routePaths";
@@ -21,9 +23,10 @@ import {
 	groupDataByUsername,
 	normalizeLocations,
 } from "../utils/sceneUtils";
-import SceneScreenHeader from "../components/SceneScreenHeader";
+import SceneScreenHeader, { MOBILE_BREAKPOINT } from "../components/SceneScreenHeader";
+import useBreakpoint from "../../../hooks/useBreakpoint";
 import UserAccordion from "../components/UserAccordion";
-import InfoModal from "../components/InfoModal";
+import SceneInfoPopup from "../components/SceneInfoPopup";
 import { AccordionSkeleton } from "../components/Skeletons";
 import LoadMoreSentinel from "../components/LoadMoreSentinel";
 
@@ -37,6 +40,9 @@ import LoadMoreSentinel from "../components/LoadMoreSentinel";
  * (`selections` holds exactly the checked switches); the payload builder
  * ignores everything else.
  */
+const openSceneInfo = () =>
+	DialogService.show({ model: 7, title: "Scene Info", component: SceneInfoPopup });
+
 export default function SceneAddEdit_Screen() {
 	const { sceneId } = useParams();
 	const mode = sceneId ? "update" : "create";
@@ -51,7 +57,6 @@ export default function SceneAddEdit_Screen() {
 	const [totalPages, setTotalPages] = useState(1);
 	const [loadingMore, setLoadingMore] = useState(false);
 	const [saving, setSaving] = useState(false);
-	const [showInfo, setShowInfo] = useState(false);
 	const [expandedAccordions, setExpandedAccordions] = useState({});
 
 	const expandGroups = (sceneData) => {
@@ -75,7 +80,7 @@ export default function SceneAddEdit_Screen() {
 					if (updatedSelections[key]) return;
 					if (sw.desired_state !== undefined) {
 						updatedSelections[key] = buildDefaultSelection(sw);
-					} else if (sw.switch_type === THERMOSTAT && sw.scene_map_id) {
+					} else if (sw.switch_type === SWITCH_TYPE.THERMOSTAT && sw.scene_map_id) {
 						updatedSelections[key] = buildDefaultSelection(sw);
 					}
 				});
@@ -108,6 +113,8 @@ export default function SceneAddEdit_Screen() {
 	}, [mode, sceneId]);
 
 	const { loading, error, retry } = useNetworkFetch(fetchInitialData, [mode, sceneId]);
+	// Hold the skeleton briefly so fast responses don't flash it
+	const showSkeleton = useMinimumLoading(loading);
 
 	const handleLoadMore = async () => {
 		if (page >= totalPages || loadingMore || loading) return;
@@ -208,6 +215,28 @@ export default function SceneAddEdit_Screen() {
 	const isDisabled = saving || !!sceneNameError || Object.keys(selections).length === 0;
 	const groups = groupDataByUsername(allData);
 	const selectedCount = Object.keys(selections).length;
+	const isMobile = useBreakpoint() < MOBILE_BREAKPOINT;
+
+	const submitButton = (fullWidth) => (
+		<button
+			{...elementProps(mode === "create" ? "Scene_CreateButton" : "Scene_UpdateButton")}
+			onClick={handleSubmitScene}
+			disabled={isDisabled}
+			className={`${fullWidth ? "w-full py-3" : "px-6 py-2"} rounded-full text-sm font-semibold text-white transition-opacity disabled:opacity-40`}
+			style={{
+				background: theme.colors.primaryBrand,
+				cursor: isDisabled ? "not-allowed" : "pointer",
+			}}
+		>
+			{saving
+				? mode === "create"
+					? "Creating..."
+					: "Saving..."
+				: mode === "create"
+					? "Create Scene"
+					: "Update Scene"}
+		</button>
+	);
 
 	return (
 		<div
@@ -220,32 +249,18 @@ export default function SceneAddEdit_Screen() {
 				onBack={() =>
 					navigate(mode === "create" ? ROUTE_PATHS.SCENELIST : `/scene/view/${sceneId}`)
 				}
-				onInfo={() => setShowInfo(true)}
+				onInfo={openSceneInfo}
 				theme={theme}
-				actions={
-					<button
-						{...elementProps(mode === "create" ? "Scene_CreateButton" : "Scene_UpdateButton")}
-						onClick={handleSubmitScene}
-						disabled={isDisabled}
-						className="px-6 py-2 rounded-full text-sm font-semibold text-white transition-opacity disabled:opacity-40"
-						style={{
-							background: theme.colors.primaryBrand,
-							cursor: isDisabled ? "not-allowed" : "pointer",
-						}}
-					>
-						{saving
-							? mode === "create"
-								? "Creating..."
-								: "Saving..."
-							: mode === "create"
-								? "Create Scene"
-								: "Update Scene"}
-					</button>
-				}
+				menuItems={[]}
+				actions={submitButton(false)}
 			/>
 
 			{/* Scrollable body */}
-			<div className="flex-1 overflow-y-auto pt-4 pb-6">
+			<div
+				className={`flex-1 pt-4 ${showSkeleton ? "overflow-hidden" : "overflow-y-auto"} ${
+					isMobile ? "pb-0" : "pb-6"
+				}`}
+			>
 				<NetworkErrorScreen loading={false} error={error} onRetry={retry} theme={theme}>
 					{/* Scene Name */}
 					<div className="mb-6 pt-2">
@@ -292,9 +307,9 @@ export default function SceneAddEdit_Screen() {
 						)}
 					</p>
 
-					{loading ? (
+					{showSkeleton ? (
 						<div className="max-w-3xl">
-							{Array.from({ length: 2 }).map((_, i) => (
+							{Array.from({ length: 5 }).map((_, i) => (
 								<AccordionSkeleton key={i} theme={theme} />
 							))}
 						</div>
@@ -331,7 +346,11 @@ export default function SceneAddEdit_Screen() {
 				</NetworkErrorScreen>
 			</div>
 
-			<InfoModal visible={showInfo} onClose={() => setShowInfo(false)} />
+			{/* Mobile: pinned, always-visible primary action */}
+			{isMobile && error == null && !showSkeleton && (
+				<div className="flex-shrink-0 px-4 pb-3">{submitButton(true)}</div>
+			)}
+
 		</div>
 	);
 }

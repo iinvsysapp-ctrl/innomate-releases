@@ -21,12 +21,13 @@ export default function UserAccordion({
 			className="rounded-2xl mb-4 overflow-hidden"
 			style={{ background: theme.colors.card1, boxShadow: "0 1px 10px rgba(0,0,0,0.06)" }}
 		>
-			{/* Accordion header */}
+			{/* Accordion header — distinct background like the mobile user name box */}
 			<button
 				{...elementProps(`Scene_AccordionHeader_${group.username}`)}
 				type="button"
 				onClick={() => onToggle(group.username)}
-				className="w-full flex items-center justify-between p-4 bg-transparent border-0 cursor-pointer"
+				className="w-full flex items-center justify-between p-4 border-0 cursor-pointer"
+				style={{ background: theme.colors.card2 }}
 			>
 				<div className="flex items-center gap-2.5">
 					<div

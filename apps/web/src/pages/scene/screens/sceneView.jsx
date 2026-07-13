@@ -1,10 +1,13 @@
 import {
+	DeleteIcon,
+	DialogService,
 	NetworkErrorScreen,
 	elementProps,
 	mapSceneData,
 	removeScene,
 	sceneListCreation,
 	toastSuccess,
+	useMinimumLoading,
 	useNetworkFetch,
 	useTheme,
 } from "@packages/shared";
@@ -16,10 +19,10 @@ import {
 	groupDataByUsername,
 	normalizeLocations,
 } from "../utils/sceneUtils";
-import SceneScreenHeader from "../components/SceneScreenHeader";
+import SceneScreenHeader, { MOBILE_BREAKPOINT } from "../components/SceneScreenHeader";
+import useBreakpoint from "../../../hooks/useBreakpoint";
 import UserAccordion from "../components/UserAccordion";
-import InfoModal from "../components/InfoModal";
-import ConfirmModal from "../components/ConfirmModal";
+import SceneBadge from "../components/SceneBadge";
 import { AccordionSkeleton } from "../components/Skeletons";
 import LoadMoreSentinel from "../components/LoadMoreSentinel";
 
@@ -39,8 +42,6 @@ export default function SceneView_Screen() {
 	const [loadingMore, setLoadingMore] = useState(false);
 	const [allData, setAllData] = useState({ sceneMapping: [], scene: null });
 	const [expandedAccordions, setExpandedAccordions] = useState({});
-	const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
-	const [showInfo, setShowInfo] = useState(false);
 	const [triggering, setTriggering] = useState(false);
 
 	const routeSceneName = location.state?.scene_name || "";
@@ -72,6 +73,8 @@ export default function SceneView_Screen() {
 	}, [sceneId]);
 
 	const { loading, error, retry } = useNetworkFetch(fetchInitialData, [sceneId]);
+	// Hold the skeleton briefly so fast responses don't flash it
+	const showSkeleton = useMinimumLoading(loading);
 
 	const handleLoadMore = async () => {
 		if (page >= totalPages || loadingMore || loading) return;
@@ -99,15 +102,25 @@ export default function SceneView_Screen() {
 		try {
 			const result = await removeScene(sceneId);
 			if (result?.status >= 200 && result?.status <= 299) {
-				toastSuccess("Scene removed successfully");
+				toastSuccess("Scene deleted successfully");
 				navigate(ROUTE_PATHS.SCENELIST);
 			}
 		} catch (e) {
 			console.error(e);
-		} finally {
-			setShowRemoveConfirm(false);
 		}
 	};
+
+	const openDeleteConfirm = () =>
+		DialogService.show({
+			model: 3,
+			title: "Delete Scene",
+			desc: "Are you sure you want to delete this scene? This action cannot be undone.",
+			but1Text: "Cancel",
+			but2Text: "Delete",
+			but2Variant: "danger",
+			icon: () => <DeleteIcon color={theme.colors.red} width={20} height={24} />,
+			but2Func: async () => handleRemoveScene(),
+		});
 
 	const handleSceneTrigger = async () => {
 		if (triggering) return;
@@ -121,6 +134,37 @@ export default function SceneView_Screen() {
 
 	const sceneName = allData?.scene?.scene_name || routeSceneName;
 	const groups = groupDataByUsername(allData.sceneMapping || []);
+	const isMobile = useBreakpoint() < MOBILE_BREAKPOINT;
+
+	const startButton = (fullWidth) => (
+		<button
+			{...elementProps("SceneView_Start_Button")}
+			onClick={handleSceneTrigger}
+			disabled={triggering}
+			className={`${fullWidth ? "w-full py-3" : "px-6 py-2"} rounded-full text-sm font-semibold text-white transition-opacity disabled:opacity-70`}
+			style={{
+				background: theme.colors.primaryBrand,
+				cursor: triggering ? "not-allowed" : "pointer",
+			}}
+		>
+			{triggering ? (
+				<span className="inline-flex items-center gap-2">
+					<svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none">
+						<circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" opacity="0.35" />
+						<path
+							d="M22 12a10 10 0 0 1-10 10"
+							stroke="currentColor"
+							strokeWidth="3"
+							strokeLinecap="round"
+						/>
+					</svg>
+					Starting...
+				</span>
+			) : (
+				"Let's Start"
+			)}
+		</button>
+	);
 
 	return (
 		<div
@@ -131,8 +175,16 @@ export default function SceneView_Screen() {
 			<SceneScreenHeader
 				title="Smart Scene"
 				onBack={() => navigate(ROUTE_PATHS.SCENELIST)}
-				onInfo={() => setShowInfo(true)}
+				showDescription={false}
 				theme={theme}
+				menuItems={
+					error == null
+						? [
+								{ label: "Edit", onClick: () => navigate(`/scene/edit/${sceneId}`) },
+								{ label: "Delete", onClick: openDeleteConfirm },
+							]
+						: []
+				}
 				actions={
 					error == null && (
 						<>
@@ -149,75 +201,49 @@ export default function SceneView_Screen() {
 								Edit
 							</button>
 							<button
-								{...elementProps("SceneView_Remove_Button")}
-								onClick={() => setShowRemoveConfirm(true)}
+								{...elementProps("SceneView_Delete_Button")}
+								onClick={openDeleteConfirm}
 								className="px-5 py-2 rounded-full text-sm font-semibold border transition-colors"
 								style={{ borderColor: theme.colors.red, color: theme.colors.red, cursor: "pointer" }}
 							>
-								Remove
+								Delete
 							</button>
-							<button
-								{...elementProps("SceneView_Start_Button")}
-								onClick={handleSceneTrigger}
-								disabled={triggering}
-								className="px-6 py-2 rounded-full text-sm font-semibold text-white transition-opacity disabled:opacity-70"
-								style={{
-									background: theme.colors.primaryBrand,
-									cursor: triggering ? "not-allowed" : "pointer",
-								}}
-							>
-								{triggering ? (
-									<span className="inline-flex items-center gap-2">
-										<svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none">
-											<circle
-												cx="12"
-												cy="12"
-												r="10"
-												stroke="currentColor"
-												strokeWidth="3"
-												opacity="0.35"
-											/>
-											<path
-												d="M22 12a10 10 0 0 1-10 10"
-												stroke="currentColor"
-												strokeWidth="3"
-												strokeLinecap="round"
-											/>
-										</svg>
-										Starting...
-									</span>
-								) : (
-									"Let's Start"
-								)}
-							</button>
+							{startButton(false)}
 						</>
 					)
 				}
 			/>
 
 			{/* Scrollable body */}
-			<div className="flex-1 overflow-y-auto pt-4 pb-6">
+			<div
+				className={`flex-1 pt-4 ${showSkeleton ? "overflow-hidden" : "overflow-y-auto"} ${
+					isMobile ? "pb-0" : "pb-6"
+				}`}
+			>
 				<NetworkErrorScreen loading={false} error={error} onRetry={retry} theme={theme}>
-					{/* Scene Name — read-only */}
-					<div className="mb-6 pt-2">
-						<label
-							className="block text-sm font-semibold mb-2"
-							style={{ color: theme.colors.textPrimary }}
-						>
-							Scene Name
-						</label>
-						<div
-							{...elementProps("SceneView_SceneName")}
-							className="w-full max-w-lg px-4 py-3 rounded-xl text-sm"
-							style={{ background: theme.colors.card1, color: theme.colors.textPrimary }}
-						>
-							{sceneName || "—"}
+					{/* Scene Name — badge card, clearly read-only */}
+					<div
+						{...elementProps("SceneView_SceneName")}
+						className="mb-6 mt-2 flex items-center gap-3 rounded-2xl p-4 w-full max-w-3xl"
+						style={{ background: theme.colors.card1 }}
+					>
+						<SceneBadge name={sceneName || "?"} size="lg" theme={theme} />
+						<div className="min-w-0">
+							<div className="text-xs font-semibold" style={{ color: theme.colors.textSecondary }}>
+								Scene Name
+							</div>
+							<div
+								className="text-lg font-bold truncate"
+								style={{ color: theme.colors.textPrimary }}
+							>
+								{sceneName || "—"}
+							</div>
 						</div>
 					</div>
 
-					{loading ? (
+					{showSkeleton ? (
 						<div className="max-w-3xl">
-							{Array.from({ length: 2 }).map((_, i) => (
+							{Array.from({ length: 5 }).map((_, i) => (
 								<AccordionSkeleton key={i} theme={theme} />
 							))}
 						</div>
@@ -254,17 +280,11 @@ export default function SceneView_Screen() {
 				</NetworkErrorScreen>
 			</div>
 
-			{showRemoveConfirm && (
-				<ConfirmModal
-					title="Remove Scene"
-					message="Are you sure you want to remove this Scene?"
-					confirmLabel="Remove"
-					onConfirm={handleRemoveScene}
-					onCancel={() => setShowRemoveConfirm(false)}
-					theme={theme}
-				/>
+			{/* Mobile: pinned, always-visible primary action */}
+			{isMobile && error == null && !showSkeleton && (
+				<div className="flex-shrink-0 px-4 pb-3">{startButton(true)}</div>
 			)}
-			<InfoModal visible={showInfo} onClose={() => setShowInfo(false)} />
+
 		</div>
 	);
 }

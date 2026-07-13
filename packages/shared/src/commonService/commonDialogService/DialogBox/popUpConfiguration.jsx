@@ -105,14 +105,15 @@ const GlobalCustomDialog = () => {
 			// 			submit_dismissModal={() => submit_dismissModal(dialogParams)}
 			// 		/>
 			// 	);
-			// case 7:
-			// 	return (
-			// 		<dialogParams.component
-			// 			title={dialogParams?.title}
-			// 			onSubmit={() => submit_dismissModal(dialogParams)}
-			// 			onClose={hideDialog}
-			// 		/>
-			// 	);
+			case 7:
+				return (
+					<dialogParams.component
+						data={dialogParams?.data}
+						title={dialogParams?.title}
+						onSubmit={() => submit_dismissModal(dialogParams)}
+						onClose={hideDialog}
+					/>
+				);
 			default:
 				return null;
 		}

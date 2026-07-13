@@ -19,12 +19,10 @@ import ButtonComponent from "../../components/btn_Component";
 import { Formik } from "formik";
 import { useState, useRef, useCallback } from "react";
 import { toPascalCase } from "../../UserControl_Management/helper";
-import { DEFAULT_LIGHT_DIMMER, SCENE_LIMIT } from "../../constants";
+import { DEFAULT_LIGHT_DIMMER } from "../../constants";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import { sceneCreationSchema } from "../../config/validator";
-import Alert from "../../AccountsManagement/Components/Alert";
 import Icon from "react-native-vector-icons/Feather";
-import DotIcon from "react-native-vector-icons/Entypo";
 import { DimmerControl } from "../components/dimmer_control_component";
 import {
 	apiService,
@@ -32,6 +30,7 @@ import {
 	useTheme,
 	getSceneNameError,
 	getColorFromUsername,
+	DialogService,
 	LocationIcon,
 	elementProps,
 	MARGIN,
@@ -40,8 +39,10 @@ import {
 } from "@packages/shared";
 import HeaderComponent from "../../components/header_component";
 import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
-import { THERMOSTAT } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { SWITCH_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 import ThermostatControls from "../components/ThermostatControls";
+import SceneInfoPopup from "../components/scene_info_popup";
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -63,7 +64,6 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 	const [page, setPage] = useState(1);
 	const [totalPages, setTotalPages] = useState(1);
 	const [loadingMore, setLoadingMore] = useState(false);
-	const [showInfo, setShowInfo] = useState(false);
 	const [expandedAccordions, setExpandedAccordions] = useState({}); // Track expanded accordions
 	// const [filteredData, setFilteredData] = useState([]);
 	// const [showFilterModal, setShowFilterModal] = useState(false);
@@ -208,19 +208,11 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 					const updatedSelections = { ...prevSelections };
 					sceneData.forEach((loc) => {
 						(loc.switches || []).forEach((sw) => {
-							if (sw.desired_state !== undefined) {
-								const key = `${loc.location_id}_${sw.device_id}_${sw.switch_id}`;
-								if (!updatedSelections[key]) {
-									updatedSelections[key] = {
-										desired_state: sw.desired_state,
-										scene_map_id: sw.scene_map_id || null,
-									};
-								}
-							} else {
+							if (sw.switch_type === SWITCH_TYPE.THERMOSTAT) {
 								const key = `${loc.location_id}_${sw.device_id}_${sw.switch_id}`;
 								if (!updatedSelections[key]) {
 									// Only pre-tick thermostats already mapped to the scene
-									if (sw.switch_type === THERMOSTAT && sw.scene_map_id) {
+									if (sw.switch_type === SWITCH_TYPE.THERMOSTAT && sw.scene_map_id) {
 										updatedSelections[key] = {
 											hvac_mode_sts: sw.hvac_mode_sts,
 											fan_post_run_sts: sw.fan_post_run_sts,
@@ -231,6 +223,14 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 											scene_map_id: sw.scene_map_id || null,
 										};
 									}
+								}
+							} else {
+								const key = `${loc.location_id}_${sw.device_id}_${sw.switch_id}`;
+								if (!updatedSelections[key]) {
+									updatedSelections[key] = {
+										desired_state: sw.desired_state,
+										scene_map_id: sw.scene_map_id || null,
+									};
 								}
 							}
 						});
@@ -285,7 +285,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 				delete updated[key];
 				return updated;
 			}
-			const isTherm = sw.switch_type === THERMOSTAT;
+			const isTherm = sw.switch_type === SWITCH_TYPE.THERMOSTAT;
 			const base = isTherm
 				? {
 						hvac_mode_sts: sw.hvac_mode_sts,
@@ -295,11 +295,11 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 						hvac_mode_options: sw.hvac_mode_options,
 						fan_speed_options: sw.fan_speed_options,
 						scene_map_id: sw.scene_map_id || null,
-					}
+				  }
 				: {
 						desired_state: sw.desired_state ?? true,
 						scene_map_id: sw.scene_map_id || null,
-					};
+				  };
 			if (!isTherm && (sw.is_dimmer_supported == 1 || sw.is_dimmer_supported == true)) {
 				base.current_level = sw.current_level ?? DEFAULT_LIGHT_DIMMER;
 			}
@@ -399,7 +399,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 			<View
 				style={{
 					marginTop: hpFromPx(10),
-					borderRadius: 15,
+					borderRadius: BORDER_RADIUS.sm,
 					shadowColor: "#0000003a",
 					shadowOffset: { width: 0, height: 1 },
 					shadowOpacity: 0.5,
@@ -476,7 +476,10 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 												style={{ marginBottom: hpFromPx(15) }}
 											>
 												<View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-													<LocationIcon color={theme.colors.primaryBrand} size={rfFromPx(isTablet ? 20 : 16)} />
+													<LocationIcon
+														color={theme.colors.primaryBrand}
+														size={rfFromPx(isTablet ? 20 : 16)}
+													/>
 													<Text
 														{...elementProps(`Scene_RoomBreadcrumb_${location.location_id}`)}
 														style={[styles.breadcrumbs, { color: theme.colors.text, fontWeight: "700" }]}
@@ -501,7 +504,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 														const scene_map_id = selections[key]?.scene_map_id;
 														const currentLevel =
 															selections[key]?.current_level ?? sw?.current_level ?? DEFAULT_LIGHT_DIMMER;
-														const isThermostat = sw.switch_type === THERMOSTAT;
+														const isThermostat = sw.switch_type === SWITCH_TYPE.THERMOSTAT;
 														const isIncluded = !!selections[key];
 
 														return (
@@ -512,12 +515,18 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 																	index === location.switches.length - 1 && { borderBottomWidth: 0 },
 																	isIncluded && {
 																		backgroundColor: theme.colors.primaryBrand + "14",
-																		borderRadius: 10,
-																		paddingHorizontal: wpFromPx(10),
+																		borderBottomWidth: 0,
 																	},
 																]}
 															>
-																<View style={{ flexDirection: "row", alignItems: "center", width: "100%", opacity: 1 }}>
+																<View
+																	style={{
+																		flexDirection: "row",
+																		alignItems: "center",
+																		width: "100%",
+																		opacity: 1,
+																	}}
+																>
 																	<TouchableOpacity
 																		{...elementProps(`Scene_Include_${sw.switch_id}`)}
 																		onPress={() => handleToggleInclude(location, sw)}
@@ -701,7 +710,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 	const styles = StyleSheet.create({
 		body: { alignSelf: "center", flex: 1 },
 		accordionHeader: {
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.sm,
 			marginBottom: hpFromPx(5),
 		},
 		avatarContainer: {
@@ -733,9 +742,11 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 		itemContainer: {
 			flexDirection: "column",
 			paddingVertical: 12,
+			// Constant horizontal padding so ticking a switch doesn't shift the row
+			paddingHorizontal: wpFromPx(10),
 			alignItems: "center",
 			justifyContent: "space-between",
-			// borderRadius: 10,
+			borderRadius: BORDER_RADIUS.sm,
 			borderBottomColor: theme.colors.divider1,
 			borderBottomWidth: 1,
 			marginVertical: 2,
@@ -782,7 +793,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 		},
 		messageText: {
 			color: theme.colors.textSecondary,
-			textAlign: "start",
+			textAlign: "left",
 			fontFamily: FONT_FAMILY_REGULAR,
 			fontSize: rfFromPx(isTablet ? 18 : 14),
 		},
@@ -884,20 +895,21 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 				]}
 			>
 				<Text {...elementProps("create_Scene_Description")} style={styles.description}>
-					Easily control multiple devices at once using a single ON/OFF action.
+					Easily control multiple devices at once using a single ON/OFF action.{" "}
 					<Text
 						{...elementProps("create_Scene_InfoText")}
 						suppressHighlighting={true}
-						onPress={() => setShowInfo(true)}
-						style={{ color: theme.colors.textPrimary }}
+						onPress={() =>
+							DialogService.show({
+								model: 7,
+								ispopup: false,
+								title: "Scene Info",
+								component: SceneInfoPopup,
+							})
+						}
+						style={{ color: theme.colors.primaryBrand, textDecorationLine: "underline" }}
 					>
 						Click here for more info
-						<Icon
-							{...elementProps("create_Scene_InfoIcon")}
-							name="info"
-							size={wpFromPx(20)}
-							color={PRIMARY_COLOR}
-						/>
 					</Text>
 				</Text>
 				<NetworkErrorScreen
@@ -926,6 +938,17 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 								const isDisabled = !!nameError || Object.keys(selections).length === 0;
 								return (
 									<>
+										<Text
+											{...elementProps("Scene_NameLabel")}
+											style={{
+												color: theme.colors.textPrimary,
+												fontSize: rfFromPx(isTablet ? 18 : 14),
+												fontFamily: FONT_FAMILY_BOLD,
+												marginBottom: hpFromPx(6),
+											}}
+										>
+											Scene Name
+										</Text>
 										<TextInputComponent
 											{...elementProps("Scene_NameInput")}
 											inputField={inputField}
@@ -935,6 +958,26 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 											errors={errors}
 											touched={touched}
 										/>
+										<Text
+											{...elementProps("Scene_SelectHint")}
+											style={{
+												color: theme.colors.textSecondary,
+												fontSize: rfFromPx(isTablet ? 16 : 12),
+												fontFamily: FONT_FAMILY_REGULAR,
+												marginTop: hpFromPx(6),
+												marginBottom: hpFromPx(4),
+											}}
+										>
+											Tick the checkbox of every switch you want in this scene — only checked switches are
+											added.
+											{Object.keys(selections).length > 0 && (
+												<Text style={{ color: theme.colors.primaryBrand, fontWeight: "600" }}>
+													{` ${Object.keys(selections).length} switch${
+														Object.keys(selections).length > 1 ? "es" : ""
+													} selected`}
+												</Text>
+											)}
+										</Text>
 										{/* <TouchableOpacity
 										{...elementProps("CreateSceneScreen_FilterHandle_Button")}
 										onPress={filterHandle}
@@ -1008,101 +1051,6 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 					)}
 				</NetworkErrorScreen>
 			</View>
-			<Alert
-				{...elementProps("Scene_InfoAlert")}
-				visible={showInfo}
-				onClose={() => setShowInfo(false)}
-				title={"Scene Info"}
-				message={
-					<View
-						{...elementProps("create_Scene_InfoAlertMessage")}
-						style={{
-							marginBottom: hpFromPx(isTablet ? 46 : 36),
-							paddingHorizontal: wpFromPx(isTablet ? 60 : 20),
-							alignItems: "flex-start",
-						}}
-					>
-						<View
-							{...elementProps("create_Scene_InfoPoint1")}
-							style={{
-								flexDirection: "row",
-								alignItems: "flex-start",
-							}}
-						>
-							<DotIcon
-								{...elementProps("create_Scene_InfoIcon1")}
-								name="dot-single"
-								size={wpFromPx(30)}
-								color={"#797979"}
-								style={{ marginTop: -5 }}
-							/>
-							<Text {...elementProps("create_Scene_InfoText1")} style={[styles.messageText, {}]}>
-								{`Users can create up to ${SCENE_LIMIT} scenes per account.`}
-							</Text>
-						</View>
-
-						<View
-							{...elementProps("create_Scene_InfoPoint2")}
-							style={{
-								flexDirection: "row",
-								alignItems: "flex-start",
-								paddingBottom: hpFromPx(5),
-							}}
-						>
-							<DotIcon
-								{...elementProps("create_Scene_InfoIcon2")}
-								name="dot-single"
-								size={wpFromPx(30)}
-								color={"#797979"}
-								style={{ marginTop: -5 }}
-							/>
-							<Text {...elementProps("create_Scene_InfoText2")} style={[styles.messageText, {}]}>
-								Scenes are one-time triggers (not continuous modes) and do not maintain an end state.
-							</Text>
-						</View>
-
-						<View
-							{...elementProps("create_Scene_InfoPoint3")}
-							style={{ flexDirection: "row", alignItems: "flex-start", paddingBottom: hpFromPx(5) }}
-						>
-							<DotIcon
-								{...elementProps("create_Scene_InfoIcon3")}
-								name="dot-single"
-								size={wpFromPx(30)}
-								color={"#797979"}
-								style={{ marginTop: -5 }}
-							/>
-							<Text {...elementProps("create_Scene_InfoText3")} style={[styles.messageText, {}]}>
-								While triggering a scene, if some devices are not connected, offline, or powered off,
-								those devices will be skipped for that scene action.
-							</Text>
-						</View>
-
-						<View
-							{...elementProps("create_Scene_InfoPoint4")}
-							style={{ flexDirection: "row", alignItems: "flex-start" }}
-						>
-							<DotIcon
-								{...elementProps("create_Scene_InfoIcon4")}
-								name="dot-single"
-								size={wpFromPx(30)}
-								color={"#797979"}
-								style={{ marginTop: -5 }}
-							/>
-							<Text {...elementProps("create_Scene_InfoText4")} style={[styles.messageText, {}]}>
-								While triggering a scene, it will override the running schedule and existing ON/OFF
-								state.
-							</Text>
-						</View>
-					</View>
-				}
-				description={""}
-				primaryButtonTitle={"Ok"}
-				primaryButtonIcon={null}
-				onPrimaryPress={() => setShowInfo(false)}
-				secondaryButtonTitle={""}
-				buttonType="active"
-			/>
 
 			{/* Filter Bottom Popup */}
 			{/* {showFilterModal && (

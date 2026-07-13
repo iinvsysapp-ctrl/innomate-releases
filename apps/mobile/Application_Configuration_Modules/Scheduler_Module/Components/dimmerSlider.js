@@ -1,13 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo, memo } from "react";
 import { View, Text, StyleSheet, PanResponder, Animated, Dimensions } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
-import {
-	DEFAULT_LIGHT_DIMMER,
-	FAN_CONTROL,
-	FAN_CONTROL_CONFIG,
-	LIGHT_DIMMER,
-	THERMOSTAT,
-} from "../../../constants";
+import { DEFAULT_LIGHT_DIMMER, FAN_CONTROL_CONFIG } from "../../../constants";
 import { FONT_FAMILY_REGULAR } from "../../common_constants";
 import { useSelector } from "react-redux";
 import {
@@ -16,6 +10,7 @@ import {
 	THERMO_ORDER_MAP,
 	THERMO_VALUE_MAP,
 } from "@packages/shared";
+import { SWITCH_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 
 const { width } = Dimensions.get("window");
 const SLIDER_WIDTH = width - 80;
@@ -32,7 +27,7 @@ const INACTIVE_COLOR = "#999";
 
 const DimmerSlider = ({
 	connectivity = false,
-	conrtolType = FAN_CONTROL,
+	conrtolType = SWITCH_TYPE.FAN_CONTROL,
 	minValue = 1,
 	maxValue = 100,
 	initialValue = DEFAULT_LIGHT_DIMMER,
@@ -44,9 +39,9 @@ const DimmerSlider = ({
 	primaryColor = "#C9A050",
 	disabled = false,
 }) => {
-	const isThermostatStepped = conrtolType === THERMOSTAT;
-	const isFanControl = conrtolType === FAN_CONTROL;
-	const isLightDimmer = conrtolType === LIGHT_DIMMER;
+	const isThermostatStepped = conrtolType === SWITCH_TYPE.THERMOSTAT;
+	const isFanControl = conrtolType === SWITCH_TYPE.FAN_CONTROL;
+	const isLightDimmer = conrtolType === SWITCH_TYPE.LIGHT_DIMMER;
 	const isSwitch = isFanControl || isLightDimmer;
 
 	// ── Thermostat step data ──────────────────────────────────────────────────

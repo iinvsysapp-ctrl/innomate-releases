@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { DEFAULT_LIGHT_DIMMER, FAN_CONTROL, LIGHT_DIMMER, elementProps } from "@packages/shared";
+import { DEFAULT_LIGHT_DIMMER, elementProps } from "@packages/shared";
+import { SWITCH_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 import DimmerSlider from "../../switches/DimmerSlider";
 
 const FAN_LABELS = ["Low", "Medium", "High", "Maximum"];
@@ -29,7 +30,7 @@ export default function DimmerControl({
 	conrtolType,
 	theme,
 }) {
-	const isSliderType = conrtolType === LIGHT_DIMMER || conrtolType === FAN_CONTROL;
+	const isSliderType = conrtolType === SWITCH_TYPE.LIGHT_DIMMER || conrtolType === SWITCH_TYPE.FAN_CONTROL;
 	const [displayValue, setDisplayValue] = useState(initialLevel);
 
 	useEffect(() => {
@@ -37,7 +38,7 @@ export default function DimmerControl({
 	}, [initialLevel]);
 
 	const intensityLabel =
-		conrtolType !== FAN_CONTROL
+		conrtolType !== SWITCH_TYPE.FAN_CONTROL
 			? `${displayValue ?? DEFAULT_LIGHT_DIMMER}%`
 			: displayValue == null
 				? ""
@@ -47,7 +48,7 @@ export default function DimmerControl({
 		<div {...elementProps(`Scene_DimmerControl_${switchId}`)} className="mt-2 w-full">
 			<div className="flex items-center justify-between mb-1.5">
 				<span className="text-xs font-bold" style={{ color: theme.colors.textPrimary }}>
-					{conrtolType === FAN_CONTROL ? "Speed" : "Intensity"}
+					{conrtolType === SWITCH_TYPE.FAN_CONTROL ? "Speed" : "Intensity"}
 				</span>
 				<span className="text-sm font-bold" style={{ color: theme.colors.primaryBrand }}>
 					{intensityLabel}

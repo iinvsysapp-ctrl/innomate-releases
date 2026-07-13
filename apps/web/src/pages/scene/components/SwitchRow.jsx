@@ -1,5 +1,5 @@
 import { DEFAULT_LIGHT_DIMMER, elementProps } from "@packages/shared";
-import { THERMOSTAT } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
+import { SWITCH_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 import Checkbox from "./Checkbox";
 import ThermostatControls from "./ThermostatControls";
 import DimmerControl from "./DimmerControl";
@@ -50,7 +50,7 @@ export default function SwitchRow({
 	handleSliderUpdate,
 	theme,
 }) {
-	const isThermostat = sw.switch_type === THERMOSTAT;
+	const isThermostat = sw.switch_type === SWITCH_TYPE.THERMOSTAT;
 	const isDimmer = sw?.is_dimmer_supported == 1 || sw?.is_dimmer_supported == true;
 	const checked = readOnly ? true : !!selection;
 	const selected = readOnly ? sw?.desired_state : selection?.desired_state;
@@ -70,21 +70,18 @@ export default function SwitchRow({
 		);
 	};
 
-	// Included rows get a tinted background so the selection is obvious at a glance
+	// Included rows get a tinted background so the selection is obvious at a glance.
+	// Padding/margins stay constant so ticking a switch doesn't shift the content.
 	const isHighlighted = !readOnly && checked;
 
 	return (
 		<div
 			{...elementProps(`Scene_SwitchContainer_${sw.switch_id}`)}
-			className="py-3 transition-colors"
+			className="py-3 px-2.5 my-1 transition-colors"
 			style={{
 				borderBottom: isLast ? "none" : `1px solid ${theme.colors.divider1}`,
 				background: isHighlighted ? theme.colors.primaryBrand + "14" : "transparent",
-				borderRadius: isHighlighted ? 10 : 0,
-				paddingLeft: isHighlighted ? 10 : 0,
-				paddingRight: isHighlighted ? 10 : 0,
-				marginTop: isHighlighted ? 4 : 0,
-				marginBottom: isHighlighted ? 4 : 0,
+				borderRadius: 10,
 			}}
 		>
 			<div className="flex items-center justify-between gap-3">
