@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
 	updateDeviceSettings,
@@ -8,6 +8,7 @@ import {
 	SETTINGS_KEY,
 	saveConsole,
 	elementProps,
+	setSettingsInfo,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import Toggle from "../../../utils/Toggle";
@@ -18,21 +19,38 @@ const DESCRIPTIONS = {
 	off: "When enabled, Sleep Mode automatically adjusts the temperature gradually during sleep to improve comfort and reduce energy consumption. The system will slowly raise or lower the setpoint over the course of the night, helping you fall asleep comfortably and wake up refreshed without wasting energy.",
 };
 
-export default function SleepMode({ serial_no, colors, onBack }) {
+export default function SleepMode({ serial_no, device_Id, switchData, colors, onBack }) {
 	const dispatch = useDispatch();
-	const settingsDetails = useSelector((s) => s.settings_state?.settings_data?.[serial_no]);
-	const [isOn, setIsOn] = useState(!!settingsDetails?.sleep_mode_enable);
+	const sleepMode = useSelector(
+		(s) => s.settings_state?.settings_data?.[serial_no]?.[switchData]?.sleep_mode_sts,
+	);
+	const [isOn, setIsOn] = useState(!!sleepMode);
 	const [loading, setLoading] = useState(false);
+
+	useEffect(() => {
+		setIsOn(!!sleepMode);
+	}, [sleepMode]);
 
 	const handleSave = async () => {
 		setLoading(true);
-		dispatch(updateDeviceSettings({ serial_no, settings: { sleep_mode: isOn } }));
-		dispatch(clearPendingSettings());
+		dispatch(
+			updateDeviceSettings({
+				serial_no,
+				relayId: switchData,
+				settings: { sleep_mode_sts: isOn },
+			}),
+		);
 		try {
 			const { frame, trancact } = await thermoStatSettings({
 				sleep_mode: !!isOn,
 				paramId: 6,
 				setorquery: 1,
+			});
+			setSettingsInfo({
+				deviceId: device_Id,
+				paramId: 6,
+				key: SETTINGS_KEY.SLEEP_MODE,
+				toggle: isOn,
 			});
 			await sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
 			dispatch(addPendingSetting({ paramId: 6, key: SETTINGS_KEY.SLEEP_MODE, toggle: isOn }));

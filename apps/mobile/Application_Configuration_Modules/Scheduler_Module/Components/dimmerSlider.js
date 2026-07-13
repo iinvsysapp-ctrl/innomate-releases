@@ -1,16 +1,16 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo, memo } from "react";
 import { View, Text, StyleSheet, PanResponder, Animated, Dimensions } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
-import {
-	DEFAULT_LIGHT_DIMMER,
-	FAN_CONTROL,
-	FAN_CONTROL_CONFIG,
-	LIGHT_DIMMER,
-	THERMOSTAT,
-} from "../../../constants";
+import { DEFAULT_LIGHT_DIMMER, FAN_CONTROL_CONFIG } from "../../../constants";
 import { FONT_FAMILY_REGULAR } from "../../common_constants";
 import { useSelector } from "react-redux";
-import { elementProps } from "@packages/shared";
+import {
+	elementProps,
+	THERMO_LABEL_MAP,
+	THERMO_ORDER_MAP,
+	THERMO_VALUE_MAP,
+} from "@packages/shared";
+import { SWITCH_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 
 const { width } = Dimensions.get("window");
 const SLIDER_WIDTH = width - 80;
@@ -21,11 +21,13 @@ const LABEL_HEIGHT = 18;
 const DIMMER_STEP_VALUES = [25, 50, 75, 100];
 const DIMMER_STEP_LABELS = ["25%", "50%", "75%", "100%"];
 
+const FAN_STEPS = FAN_CONTROL_CONFIG.length;
+
 const INACTIVE_COLOR = "#999";
 
 const DimmerSlider = ({
 	connectivity = false,
-	conrtolType = FAN_CONTROL,
+	conrtolType = SWITCH_TYPE.FAN_CONTROL,
 	minValue = 1,
 	maxValue = 100,
 	initialValue = DEFAULT_LIGHT_DIMMER,
@@ -37,12 +39,9 @@ const DimmerSlider = ({
 	primaryColor = "#C9A050",
 	disabled = false,
 }) => {
-	console.warn("dimmerData.........", JSON.stringify(dimmerData));
-	const FAN_STEPS = FAN_CONTROL_CONFIG.length;
-
-	const isThermostatStepped = conrtolType === THERMOSTAT;
-	const isFanControl = conrtolType === FAN_CONTROL;
-	const isLightDimmer = conrtolType === LIGHT_DIMMER;
+	const isThermostatStepped = conrtolType === SWITCH_TYPE.THERMOSTAT;
+	const isFanControl = conrtolType === SWITCH_TYPE.FAN_CONTROL;
+	const isLightDimmer = conrtolType === SWITCH_TYPE.LIGHT_DIMMER;
 	const isSwitch = isFanControl || isLightDimmer;
 
 	// ── Thermostat step data ──────────────────────────────────────────────────
@@ -51,38 +50,12 @@ const DimmerSlider = ({
 			return { thermostatLabels: ["Off", "On", "Auto"], thermostatValues: [0, 1, 2] };
 		}
 		if (typeof dimmerData[0] === "string") {
-			const labelMap = {
-				OFF: "Off",
-				ON: "On",
-				AUTO: "Auto",
-				HIGH: "High",
-				MEDIUM: "Medium",
-				LOW: "Low",
-			};
-			// Fixed value for each state — this is what gets sent via
-			// onValueChange / onValueChangeComplete, regardless of the
-			// order the backend sends dimmerData in.
-			const VALUE_MAP = {
-				OFF: 0,
-				ON: 1,
-				AUTO: 2,
-				HIGH: 3,
-				MEDIUM: 4,
-				LOW: 5,
-			};
-			// Left-to-right display order in the UI (independent of VALUE_MAP).
-			const ORDER_MAP = {
-				OFF: 0,
-				ON: 1,
-				AUTO: 2,
-				LOW: 3,
-				MEDIUM: 4,
-				HIGH: 5,
-			};
-			const sorted = [...dimmerData].sort((a, b) => (ORDER_MAP[a] ?? 99) - (ORDER_MAP[b] ?? 99));
+			const sorted = [...dimmerData].sort(
+				(a, b) => (THERMO_ORDER_MAP[a] ?? 99) - (THERMO_ORDER_MAP[b] ?? 99),
+			);
 			return {
-				thermostatLabels: sorted.map((s) => labelMap[s] ?? s),
-				thermostatValues: sorted.map((s) => VALUE_MAP[s] ?? 0),
+				thermostatLabels: sorted.map((s) => THERMO_LABEL_MAP[s] ?? s),
+				thermostatValues: sorted.map((s) => THERMO_VALUE_MAP[s] ?? 0),
 			};
 		}
 		return {

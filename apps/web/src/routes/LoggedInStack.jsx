@@ -62,6 +62,7 @@ import SwitchInfo from "../pages/switches/SwitchesInfo";
 import SwitchInfoScreen from "../pages/switches/SwitchesInfo";
 import Firmware_Screen from "../pages/firmware/firmware";
 import SceneList_Screen from "../pages/scene/screens/sceneList";
+import SceneView_Screen from "../pages/scene/screens/sceneView";
 import SceneAddEdit_Screen from "../pages/scene/screens/sceneAddEdit";
 import IBMS_DashboardScreen from "../pages/ibms_dashboard/ibms_dashboard_screen";
 import CostSavings from "../pages/home/Costsavings";
@@ -123,7 +124,9 @@ const LoggedInStack = () => {
 
 				{/*Scene */}
 				<Route path={ROUTE_PATHS.SCENELIST} element={<SceneList_Screen />} />
-				<Route path={ROUTE_PATHS.SCENE_ADD_EDIT} element={<SceneAddEdit_Screen />} />
+				<Route path={ROUTE_PATHS.SCENE_CREATE} element={<SceneAddEdit_Screen />} />
+				<Route path={ROUTE_PATHS.SCENE_VIEW} element={<SceneView_Screen />} />
+				<Route path={ROUTE_PATHS.SCENE_EDIT} element={<SceneAddEdit_Screen />} />
 
 				{/* Settings & Profile */}
 				<Route path={ROUTE_PATHS.SETTINGS} element={<Settings />} />

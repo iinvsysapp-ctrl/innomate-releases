@@ -389,7 +389,6 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						rly_dmr_fan_spt: payload[i]?.data?.rly_dmr_fan_spt,
 						...payload[i]?.data,
 					};
-					console.error("Panel indffffffffff",JSON.stringify(panel_info))
 					PanelInfoUpdate(panel_info);
 					break;
 				case 80:
@@ -476,7 +475,6 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					if (payload[i].set_query == 1) {
 						datas.serial_no = serialNO;
 						datas.hvac_mode_sts = payload[i].data.hvac_mode_sts;
-						datas.fan_speed_sts = payload[i].data.fan_speed_sts;
 						datas.setpoint_sts = payload[i].data.setpoint_sts;
 						datas.cooling_valve_sts = payload[i].data.cooling_valve_sts;
 						datas.eco_mode_sts = payload[i].data.eco_mode_sts;
@@ -489,7 +487,6 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					} else {
 						datas.serial_no = serialNO;
 						datas.hvac_mode_sts = payload[i].data.hvac_mode_sts;
-						datas.fan_speed_sts = payload[i].data.fan_speed_sts;
 						datas.setpoint_sts = payload[i].data.setpoint_sts;
 						datas.cooling_valve_sts = payload[i].data.cooling_valve_sts;
 						datas.eco_mode_sts = payload[i].data.eco_mode_sts;
