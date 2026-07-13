@@ -369,7 +369,6 @@ const DeviceHierarchyScreen = (props) => {
 	const handleNavigate = async (item) => {
 		try {
 			const deviceData = await getDeviceDataAPI(item?.serial_no);
-			console.log(JSON.stringify(deviceData), "handleNavigate");
 			if (deviceData) {
 				await switchenablerFunc([deviceData]);
 				setAllDevicesList([deviceData]);
@@ -380,7 +379,7 @@ const DeviceHierarchyScreen = (props) => {
 					item: RoomData,
 					room_id: item?.location_id,
 					setlistOfDevices,
-					Access: item?.role,
+					Access: deviceData?.dev_role || null,
 				});
 			}
 		} catch (e) {
