@@ -14,6 +14,12 @@ import {
 	deviceLogCropSize,
 } from "../commonConfiguration/commonConstants";
 import DeviceInfo from "react-native-device-info";
+import { APP_CONFIG } from "../config";
+
+// Derived once at module load — these never change, so there's no reason to
+// rebuild them on every saveConsole() call (matches the web console.js variant).
+const logTypeValues = new Set(Object.values(LOG_TYPE));
+const consoleModeValues = new Set(Object.values(CONSOLE_MODE));
 // var logHit = false
 // let logSync=false
 // let isWriting = false;
@@ -57,9 +63,6 @@ const log_crop = async () => {
 };
 
 export const saveConsole = async (...args) => {
-	const logTypeValues = new Set(Object.values(LOG_TYPE));
-	const consoleModeValues = new Set(Object.values(CONSOLE_MODE));
-
 	let logType = "";
 	let consoleMode = "";
 	let moduleNumber = "";
@@ -134,7 +137,9 @@ export const saveConsole = async (...args) => {
 			" " +
 			utcMerid +
 			" ] ";
-		console.log(logDateTime, logDateTimeUTC, ...args);
+		if (APP_CONFIG?.CONSOLE === true) {
+			console.log(logDateTime, logDateTimeUTC, ...args);
+		}
 		let newLogEntry =
 			logDateTime +
 			logDateTimeUTC +

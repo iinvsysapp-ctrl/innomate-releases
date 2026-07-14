@@ -14,6 +14,10 @@ import { setDimensions, getDimensions } from "../base/responsive";
 const ThemeContext = createContext(null);
 const THEME_MODE_STORAGE_KEY = "themeMode";
 
+// Stable empty-overrides reference so the `theme` useMemo below isn't
+// invalidated every render when no overrides are passed.
+const EMPTY_OVERRIDES = {};
+
 const isBrowser = typeof window !== "undefined";
 
 const readStoredMode = () => {
@@ -30,7 +34,7 @@ export const ThemeProvider = ({
 	children,
 	platform = "web",
 	initialMode = "system",
-	overrides = {},
+	overrides = EMPTY_OVERRIDES,
 }) => {
 	// ── colour mode ────────────────────────────────────────
 	const getSystemTheme = useCallback(
@@ -94,9 +98,11 @@ export const ThemeProvider = ({
 		};
 	}, [mode, platform, overrides]);
 
-	return (
-		<ThemeContext.Provider value={{ theme, mode, setMode }}>{children}</ThemeContext.Provider>
-	);
+	// Memoize the context value so consumers of useTheme() only re-render when
+	// theme/mode/setMode actually change, not on every ThemeProvider render.
+	const value = useMemo(() => ({ theme, mode, setMode }), [theme, mode, setMode]);
+
+	return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
 
 export const useTheme = () => {

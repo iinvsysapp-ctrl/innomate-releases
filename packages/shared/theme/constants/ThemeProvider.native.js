@@ -13,6 +13,10 @@ import { setDimensions } from "../base/responsive";
 
 const ThemeContext = createContext(null);
 
+// Stable empty-overrides reference so the `theme` useMemo below isn't
+// invalidated every render when no overrides are passed.
+const EMPTY_OVERRIDES = {};
+
 /**
  * ThemeProvider for React Native (mobile).
  *
@@ -26,13 +30,10 @@ const ThemeContext = createContext(null);
  * @param {"light"|"dark"|"system"} props.initialMode – defaults to "system"
  * @param {Object}  props.overrides – custom tokens merged on top
  */
-export const ThemeProvider = ({ children, initialMode = "system", overrides = {} }) => {
+export const ThemeProvider = ({ children, initialMode = "system", overrides = EMPTY_OVERRIDES }) => {
 	const getSystemTheme = () => (Appearance.getColorScheme() === "dark" ? "dark" : "light");
 
-	const resolveMode = (m) => {
-		console.log("Resolving mode for", m);
-		return m === "system" ? getSystemTheme() : m;
-	};
+	const resolveMode = (m) => (m === "system" ? getSystemTheme() : m);
 
 	const [mode, setModeRaw] = useState(() => resolveMode(initialMode));
 
@@ -72,9 +73,11 @@ export const ThemeProvider = ({ children, initialMode = "system", overrides = {}
 		};
 	}, [mode, overrides]);
 
-	return (
-		<ThemeContext.Provider value={{ theme, mode, setMode }}>{children}</ThemeContext.Provider>
-	);
+	// Memoize the context value so consumers of useTheme() only re-render when
+	// theme/mode/setMode actually change, not on every ThemeProvider render.
+	const value = useMemo(() => ({ theme, mode, setMode }), [theme, mode, setMode]);
+
+	return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
 
 export const useTheme = () => {

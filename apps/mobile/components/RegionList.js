@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
 	FlatList,
 	Keyboard,
@@ -34,20 +34,76 @@ import { useTheme } from "@packages/shared/theme";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 import { MOBILE_SCREEN_PADDING } from "../utils/Utils";
 
+// Static styles hoisted out of render — StyleSheet.create was being called on
+// every render (all values are constants; the isTablet branch resolved to 50
+// either way).
+const styles = StyleSheet.create({
+	container: {
+		flex: 1,
+	},
+	listouter: {
+		height: height * 0.065,
+		paddingHorizontal: hpFromPx(25),
+		marginBottom: hpFromPx(3),
+		alignItems: "flex-start",
+		justifyContent: "center",
+	},
+	input: {
+		flex: 1,
+		paddingVertical: 0,
+		fontSize: 15,
+		marginLeft: wpFromPx(10),
+	},
+	inputContainer: {
+		flexDirection: "row",
+		alignItems: "center",
+		borderRadius: BORDER_RADIUS.sm,
+		marginVertical: hpFromPx(15),
+		paddingHorizontal: hpFromPx(width * 0.05),
+		height: hpFromPx(50),
+	},
+});
+
+// Memoized row so that typing in the search box (which re-renders the screen)
+// doesn't re-render every already-rendered region row. Only rows whose props
+// (item / isFirst / isLast / theme / handler) actually change re-render.
+const RegionRow = React.memo(({ item, isFirst, isLast, appTheme, onSelect }) => (
+	<TouchableOpacity
+		{...elementProps("RegionList_Button2")}
+		style={[
+			styles.listouter,
+			{
+				backgroundColor: appTheme.alertButtonTextColor,
+				borderTopEndRadius: isFirst ? BORDER_RADIUS.sm : 3,
+				borderTopStartRadius: isFirst ? BORDER_RADIUS.sm : 3,
+				borderBottomEndRadius: isLast ? BORDER_RADIUS.sm : 3,
+				borderBottomStartRadius: isLast ? BORDER_RADIUS.sm : 3,
+			},
+		]}
+		onPress={() => onSelect(item)}
+	>
+		<Text style={[styles.item, { color: appTheme.text }]}>{item.countryName}</Text>
+	</TouchableOpacity>
+));
+
+const EmptyRegions = () => (
+	<View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+		<Text style={{ color: "#888", fontSize: 16 }}>No regions found</Text>
+	</View>
+);
+
 const RegionList = ({ route, navigation }) => {
 	const { timeZoneData, access } = route?.params || {};
 
 	const deviceIndex = timeZoneData?.index ?? -1;
 	const serial_no = timeZoneData?.serial_no;
 	const region = timeZoneData?.region;
-	const associative_devices = getAllDeviceList();
 
 	const dispatch = useDispatch();
 	const [search, setSearch] = useState("");
 	const [data, setData] = useState([]);
 	const [filteredData, setFilteredData] = useState([]);
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
-	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { theme } = useTheme();
 
 	const getTimeZoneList = async () => {
@@ -74,32 +130,101 @@ const RegionList = ({ route, navigation }) => {
 		return filteredData.filter((item) => item.countryName?.toLowerCase().includes(lowerSearch));
 	}, [search, filteredData]);
 
-	const styles = StyleSheet.create({
-		container: {
-			flex: 1,
+	// Heavy selection logic kept in one stable handler (was recreated per row,
+	// per render, inside the inline renderItem).
+	const handleSelect = useCallback(
+		(item) => {
+			Keyboard.dismiss();
+			const params_data = data.filter((z) => z.countryName === item.countryName);
+
+			if (region != item.countryName) {
+				if (params_data.length > 1) {
+					navigation.navigate("TimeZoneList", {
+						data: params_data.filter((z) => z.countryName === item.countryName),
+						region: item.countryName,
+						deviceIndex,
+						serial_no,
+						access,
+						initialTimeZone: item.zoneName,
+					});
+				} else {
+					DialogService.show({
+						model: 7,
+						ispopup: false,
+						notClosePopup: true,
+						but2Func: async () => {
+							try {
+								if (region != item.countryName) {
+									let data = {
+										offset: item.gmtOffset,
+										time_zone: 0,
+										serial_no: serial_no,
+									};
+
+									await TimeSyncStatus(data, 1);
+									let payload = {
+										url: "devices/deviceDetials",
+										data: {
+											serial_no: data.serial_no,
+											name: getAllDeviceList()[deviceIndex]?.name,
+											region: item.countryName,
+											timezone: item.zoneName,
+										},
+									};
+
+									const response = await apiService(payload);
+									if (response?.status >= 200 && response?.status <= 299) {
+										let updateData = {
+											serial_no: serial_no,
+											settings: {
+												region: item.countryName,
+												timezone: item.zoneName,
+											},
+										};
+										dispatch(updateDeviceSettings(updateData));
+										toastShow("Timezone updated successfully");
+										let deviceTimeZone = getDeviceTimeZone();
+										setDeviceTimeZone({
+											installationEpoch: deviceTimeZone?.installationEpoch,
+											timezone: item?.zoneName,
+										});
+										navigation.navigate("SettingConfiguration", {
+											voltageType: "Time Zone Configuration",
+											selectedDeviceIndex: deviceIndex,
+											serial_no: serial_no,
+											access: access,
+										});
+									}
+								}
+							} catch (error) {
+								//console.error("Errrrrrrrrrrrrrrrrr", error);
+							}
+						},
+						component: TimeZonePopUp,
+					});
+				}
+			} else {
+				toastShow("You cannot select the same Region.");
+			}
 		},
-		listouter: {
-			height: height * 0.065,
-			paddingHorizontal: hpFromPx(25),
-			marginBottom: hpFromPx(3),
-			alignItems: "flex-start",
-			justifyContent: "center",
-		},
-		input: {
-			flex: 1,
-			paddingVertical: 0,
-			fontSize: 15,
-			marginLeft: wpFromPx(10),
-		},
-		inputContainer: {
-			flexDirection: "row",
-			alignItems: "center",
-			borderRadius: BORDER_RADIUS.sm,
-			marginVertical: hpFromPx(15),
-			paddingHorizontal: hpFromPx(width * 0.05),
-			height: hpFromPx(isTablet ? 50 : 50),
-		},
-	});
+		[data, region, deviceIndex, serial_no, access, navigation, dispatch],
+	);
+
+	const renderRegionItem = useCallback(
+		({ item, index }) => (
+			<RegionRow
+				item={item}
+				isFirst={index === 0}
+				isLast={index === filteredList.length - 1}
+				appTheme={app_theme}
+				onSelect={handleSelect}
+			/>
+		),
+		[filteredList.length, app_theme, handleSelect],
+	);
+
+	const keyExtractor = useCallback((item, index) => item.zoneName || index.toString(), []);
+
 	return (
 		<SafeAreaView
 			{...elementProps("RegionList_Container")}
@@ -155,123 +280,17 @@ const RegionList = ({ route, navigation }) => {
 					<FlatList
 						style={{ flex: 1 }}
 						data={filteredList}
-						keyExtractor={(item, index) => item.zoneName || index.toString()}
+						keyExtractor={keyExtractor}
 						keyboardShouldPersistTaps="handled"
 						keyboardDismissMode="on-drag"
 						showsVerticalScrollIndicator={false}
 						removeClippedSubviews={false}
-						ListEmptyComponent={() => (
-							<View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-								<Text style={{ color: "#888", fontSize: 16 }}>No regions found</Text>
-							</View>
-						)}
+						initialNumToRender={12}
+						maxToRenderPerBatch={12}
+						windowSize={11}
+						ListEmptyComponent={EmptyRegions}
 						contentContainerStyle={{ paddingBottom: 20, flexGrow: 1 }}
-						renderItem={({ item, index }) => (
-							<TouchableOpacity
-								{...elementProps("RegionList_Button2")}
-								style={[
-									styles.listouter,
-									{
-										backgroundColor: app_theme.alertButtonTextColor,
-										borderTopEndRadius: index === 0 ? BORDER_RADIUS.sm : 3,
-										borderTopStartRadius: index === 0 ? BORDER_RADIUS.sm : 3,
-										borderBottomEndRadius: index === filteredList.length - 1 ? BORDER_RADIUS.sm : 3,
-										borderBottomStartRadius: index === filteredList.length - 1 ? BORDER_RADIUS.sm : 3,
-									},
-								]}
-								onPress={() => {
-									Keyboard.dismiss();
-									let params_data = data.filter((z) => z.countryName === item.countryName);
-
-									if (region != item.countryName) {
-										if (params_data.length > 1) {
-											navigation.navigate("TimeZoneList", {
-												data: params_data.filter((z) => z.countryName === item.countryName),
-												region: item.countryName,
-												deviceIndex,
-												serial_no,
-												access,
-												initialTimeZone: item.zoneName,
-											});
-										} else {
-											DialogService.show({
-												model: 7,
-												ispopup: false,
-												notClosePopup: true,
-												but2Func: async () => {
-													try {
-														if (region != item.countryName) {
-															let data = {
-																offset: item.gmtOffset,
-																time_zone: 0,
-																serial_no: serial_no,
-															};
-
-															await TimeSyncStatus(data, 1);
-															let payload = {
-																url: "devices/deviceDetials",
-																data: {
-																	serial_no: data.serial_no,
-																	name: associative_devices[deviceIndex]?.name,
-																	region: item.countryName,
-																	timezone: item.zoneName,
-																},
-															};
-
-															const response = await apiService(payload);
-															if (response?.status >= 200 && response?.status <= 299) {
-																// const updateData = {
-																// 	...settingsDetails,
-																// 	settings_Switches: {
-																// 		...settingsDetails?.settings_Switches,
-																// 		[serial_no]: {
-																// 			...settingsDetails?.settings_Switches?.[serial_no],
-																// 			region: item.countryName,
-																// 			timezone: item.zoneName,
-																// 		},
-																// 	},
-																// };
-																let updateData = {
-																	serial_no: serial_no,
-																	settings: {
-																		region: item.countryName,
-																		timezone: item.zoneName,
-																	},
-																};
-																dispatch(updateDeviceSettings(updateData));
-																// dispatch(settingInfoUpdate(updateData));
-																toastShow("Timezone updated successfully");
-																let deviceTimeZone = getDeviceTimeZone();
-																setDeviceTimeZone({
-																	installationEpoch: deviceTimeZone?.installationEpoch,
-																	timezone: item?.zoneName,
-																});
-																navigation.navigate("SettingConfiguration", {
-																	voltageType: "Time Zone Configuration",
-																	selectedDeviceIndex: deviceIndex,
-																	serial_no: serial_no,
-																	access: access,
-																});
-															}
-														}
-													} catch (error) {
-														//console.error("Errrrrrrrrrrrrrrrrr", error);
-													}
-												},
-												component: TimeZonePopUp,
-											});
-										}
-									} else {
-										toastShow("You cannot select the same Region.");
-									}
-								}}
-							>
-								<Text style={[styles.item, { color: app_theme.text }]}>
-									{item.countryName}
-									{/* {item.zoneName} (UTC {gmtSecondsToHHMM(item.gmtOffset)}) */}
-								</Text>
-							</TouchableOpacity>
-						)}
+						renderItem={renderRegionItem}
 					/>
 				</View>
 			</KeyboardAvoidingView>

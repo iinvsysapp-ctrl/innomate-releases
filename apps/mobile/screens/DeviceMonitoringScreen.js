@@ -591,6 +591,9 @@ const DeviceTable = ({ devices, onSelect, selected, theme }) => {
 				renderItem={renderRow}
 				ListEmptyComponent={EmptyView}
 				showsVerticalScrollIndicator={false}
+				initialNumToRender={12}
+				maxToRenderPerBatch={12}
+				windowSize={11}
 				contentContainerStyle={dtStyles.listContent}
 				style={dtStyles.list}
 			/>

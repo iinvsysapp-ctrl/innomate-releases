@@ -16,6 +16,18 @@ import { ThemeProvider } from "@innomate/theme";
 
 const isCodePush = APP_CONFIG.CONSOLE == true;
 
+// Silence noisy console output app-wide unless logging is explicitly enabled via
+// APP_CONFIG.CONSOLE. This removes the JS-bridge serialization cost of the ~190
+// stray console.* debug calls scattered across the app in builds where CONSOLE
+// is off (CLOUD today; set PRODUCTION.CONSOLE = false to gain it in prod).
+// console.warn / console.error are preserved.
+if (!APP_CONFIG?.CONSOLE) {
+	const noop = () => {};
+	console.log = noop;
+	console.info = noop;
+	console.debug = noop;
+}
+
 const RootApp = () => {
 	const App = require("./App").default;
 

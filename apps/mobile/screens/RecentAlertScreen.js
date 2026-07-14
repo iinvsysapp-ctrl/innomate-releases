@@ -9,6 +9,7 @@ import {
 	Text,
 	StyleSheet,
 	ScrollView,
+	SectionList,
 	TouchableOpacity,
 	TextInput,
 	SafeAreaView,
@@ -40,7 +41,7 @@ const GROUP_ORDER = ["Today", "Yesterday", "Earlier"];
 // normalizeAlerts is imported from @packages/shared — it handles label → type/subtype,
 // timestamp formatting, dateGroup, why/actions, device name, voltage/current info.
 
-const getTokens = (type, isDark) => {
+const _computeTokens = (type, isDark) => {
 	switch (type) {
 		case "critical":
 			return {
@@ -73,6 +74,14 @@ const getTokens = (type, isDark) => {
 				titleBadgeBg: isDark ? "rgba(234,179,8,0.12)" : "#FEF3C7",
 			};
 	}
+};
+
+// There are only 3 types × 2 modes = 6 possible token sets. Cache them so each
+// AlertCard doesn't rebuild a ~7-field object on every render.
+const _tokenCache = {};
+const getTokens = (type, isDark) => {
+	const key = `${type}|${isDark}`;
+	return _tokenCache[key] || (_tokenCache[key] = _computeTokens(type, isDark));
 };
 
 // ─── SVG Icons ────────────────────────────────────────────────────────────────
@@ -124,7 +133,7 @@ const DotIcon = ({ color, size = 8 }) => (
 
 // ─── Alert Card ───────────────────────────────────────────────────────────────
 
-const AlertCard = ({ alert, onAcknowledge, acknowledging, onOpen, isDark, theme }) => {
+const AlertCard = React.memo(({ alert, onAcknowledge, acknowledging, onOpen, isDark, theme }) => {
 	const tk = getTokens(alert.type, isDark);
 	const isAcknowledging = acknowledging === alert.id;
 
@@ -222,7 +231,7 @@ const AlertCard = ({ alert, onAcknowledge, acknowledging, onOpen, isDark, theme 
 			</View>
 		</TouchableOpacity>
 	);
-};
+});
 
 // ─── Detail Section Label ─────────────────────────────────────────────────────
 
@@ -558,7 +567,7 @@ const AlertDetailSheet = ({
 
 // ─── Group Header ─────────────────────────────────────────────────────────────
 
-const GroupHeader = ({ label, count, theme }) => (
+const GroupHeader = React.memo(({ label, count, theme }) => (
 	<View style={styles.groupHeader}>
 		<Text style={[styles.groupLabel, { color: theme.textSecondary }]}>{label}</Text>
 		<View style={[styles.groupCount, { backgroundColor: `${theme.primaryBrand}18` }]}>
@@ -566,11 +575,11 @@ const GroupHeader = ({ label, count, theme }) => (
 		</View>
 		<View style={[styles.groupLine, { backgroundColor: theme.divider1 ?? theme.border }]} />
 	</View>
-);
+));
 
 // ─── Filter Chip ──────────────────────────────────────────────────────────────
 
-const FilterChip = ({ label, active, onPress, theme }) => (
+const FilterChip = React.memo(({ label, active, onPress, theme }) => (
 	<TouchableOpacity
 		{...elementProps("AlertsScreen_FilterChip")}
 		onPress={onPress}
@@ -591,7 +600,7 @@ const FilterChip = ({ label, active, onPress, theme }) => (
 			{label}
 		</Text>
 	</TouchableOpacity>
-);
+));
 
 // ─── Loading Skeleton ─────────────────────────────────────────────────────────
 
@@ -713,17 +722,6 @@ const RecentAlertScreen = ({ navigation }) => {
 		[userId],
 	);
 
-	const handleScrollEnd = useCallback(
-		({ nativeEvent }) => {
-			const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
-			const nearBottom = contentOffset.y + layoutMeasurement.height >= contentSize.height - 120;
-			if (nearBottom && page < totalPages && !loadingMore && !loading) {
-				fetchAlerts(page + 1);
-			}
-		},
-		[page, totalPages, loadingMore, loading, fetchAlerts],
-	);
-
 	// ── Acknowledge ──────────────────────────────────────────────────────────
 	const handleAcknowledge = useCallback(
 		async (alertId) => {
@@ -808,6 +806,39 @@ const RecentAlertScreen = ({ navigation }) => {
 		setDetailAlert(null);
 	}, []);
 
+	// ── SectionList data + stable renderers (virtualized alert list) ───────────
+	const sections = useMemo(
+		() => groups.map((g) => ({ title: g.label, data: g.items })),
+		[groups],
+	);
+
+	const renderAlertItem = useCallback(
+		({ item }) => (
+			<AlertCard
+				alert={item}
+				onAcknowledge={handleAcknowledge}
+				acknowledging={acknowledging}
+				onOpen={handleOpenDetail}
+				isDark={isDark}
+				theme={t}
+			/>
+		),
+		[handleAcknowledge, acknowledging, handleOpenDetail, isDark, t],
+	);
+
+	const renderSectionHeader = useCallback(
+		({ section }) => (
+			<GroupHeader label={section.title} count={section.data.length} theme={t} />
+		),
+		[t],
+	);
+
+	const handleEndReached = useCallback(() => {
+		if (page < totalPages && !loadingMore && !loading) {
+			fetchAlerts(page + 1);
+		}
+	}, [page, totalPages, loadingMore, loading, fetchAlerts]);
+
 	// ── Render ────────────────────────────────────────────────────────────────
 	return (
 		<SafeAreaView
@@ -876,52 +907,41 @@ const RecentAlertScreen = ({ navigation }) => {
 			) : error ? (
 				<ErrorBanner message={error} onRetry={() => fetchAlerts(page)} />
 			) : (
-				<ScrollView
+				<SectionList
 					{...elementProps("AlertsScreen_ScrollView")}
+					sections={sections}
+					keyExtractor={(item) => item.id}
+					renderItem={renderAlertItem}
+					renderSectionHeader={renderSectionHeader}
+					stickySectionHeadersEnabled={false}
 					style={styles.scroll}
 					contentContainerStyle={styles.scrollContent}
 					showsVerticalScrollIndicator={false}
 					keyboardShouldPersistTaps="handled"
-					onScroll={handleScrollEnd}
-					scrollEventThrottle={200}
-				>
-					{groups.length === 0 ? (
-						<EmptyState filter={activeFilter} theme={t} />
-					) : (
-						groups.map((group) => (
-							<View key={group.label}>
-								<GroupHeader label={group.label} count={group.items.length} theme={t} />
-								{group.items.map((alert) => (
-									<AlertCard
-										key={alert.id}
-										alert={alert}
-										onAcknowledge={handleAcknowledge}
-										acknowledging={acknowledging}
-										onOpen={handleOpenDetail}
-										isDark={isDark}
-										theme={t}
-									/>
-								))}
-							</View>
-						))
-					)}
-
-					{/* Scroll-to-load footer */}
-					{loadingMore ? (
-						<View style={styles.loadMoreFooter}>
-							<ActivityIndicator size="small" color={t.primaryBrand} />
-							<Text style={[styles.loadMoreFooterText, { color: t.textSecondary }]}>
-								Loading more…
-							</Text>
+					onEndReached={handleEndReached}
+					onEndReachedThreshold={0.4}
+					initialNumToRender={12}
+					maxToRenderPerBatch={12}
+					windowSize={11}
+					ListEmptyComponent={<EmptyState filter={activeFilter} theme={t} />}
+					ListFooterComponent={
+						<View>
+							{loadingMore ? (
+								<View style={styles.loadMoreFooter}>
+									<ActivityIndicator size="small" color={t.primaryBrand} />
+									<Text style={[styles.loadMoreFooterText, { color: t.textSecondary }]}>
+										Loading more…
+									</Text>
+								</View>
+							) : page < totalPages ? (
+								<Text style={[styles.loadMoreHint, { color: t.textSecondary }]}>
+									Scroll down for more
+								</Text>
+							) : null}
+							<View style={{ height: 32 }} />
 						</View>
-					) : page < totalPages ? (
-						<Text style={[styles.loadMoreHint, { color: t.textSecondary }]}>
-							Scroll down for more
-						</Text>
-					) : null}
-
-					<View style={{ height: 32 }} />
-				</ScrollView>
+					}
+				/>
 			)}
 
 			{/* ── Alert detail bottom sheet ── */}

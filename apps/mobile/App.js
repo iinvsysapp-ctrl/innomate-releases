@@ -914,6 +914,14 @@ const App = () => {
 	// if (loginState.isLoading) {
 	//  return <LoadingScreen width={width} height={height}></LoadingScreen>;
 	// }
+	// Memoize the auth context value so every AuthContext consumer doesn't
+	// re-render whenever App re-renders. Declared before the early returns
+	// below so the hook order stays stable.
+	const authValue = React.useMemo(
+		() => ({ ...context, loginState }),
+		[context, loginState],
+	);
+
 	if (showUpdateScreen) {
 		return <UpdateScreen />;
 	}
@@ -956,7 +964,7 @@ const App = () => {
 					/>
 					{/* app update alert */}
 					<MenuProvider>
-						<AuthContext.Provider value={{ ...context, loginState }}>
+						<AuthContext.Provider value={authValue}>
 							{/* <GlobalCustomDialog /> */}
 							<AppContainer
 								userToken={user_token}
