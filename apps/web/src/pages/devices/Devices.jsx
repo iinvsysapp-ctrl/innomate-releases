@@ -5,12 +5,14 @@
 import {
 	apiService,
 	ArrowIcon,
+	BackArrowIcon,
 	BASEURL,
 	CircleCancelIcon,
 	DotVerticalIcon,
 	elementProps,
 	FirmwareIcon,
 	InfoRoundIcon,
+	LocationIcon,
 	NetworkErrorScreen,
 	RelocateIcon,
 	ResetIcon,
@@ -54,6 +56,11 @@ const Devices = () => {
 	const [relocateHierarchy, setRelocateHierarchy] = useState([]); // [{level, options, selected}]
 	const [showUnlinkConfirm, setShowUnlinkConfirm] = useState(false);
 
+	const [selectedItem, setSelectedItem] = useState(childHierarchyList); // indexed by Stage
+	const [Stage, setStage] = useState(hierarchyStage);
+	const [loading, setLoading] = useState(false);
+	const breadcrumb = selectedItem.filter(Boolean);
+
 	// ─────────────────────────────────────────────────────────────────────────
 	// API calls (untouched)
 	// ─────────────────────────────────────────────────────────────────────────
@@ -63,7 +70,7 @@ const Devices = () => {
 					method: "get",
 					url: `v3/shared/location?assignedFrom=${userState?.shareScreen?.user_id}`,
 					data: "",
-				}
+			  }
 			: { method: "get", url: "users/get-hierarchy-level", data: "" };
 		const response = await apiService(payload);
 		if (!response) throw new Error("Network error");
@@ -157,6 +164,8 @@ const Devices = () => {
 			const hierarchyList = response.data.data;
 			console.log(hierarchyList, "hierarchyList");
 			setCardData(hierarchyList);
+			setSelectedItem(childHierarchyList);
+			setStage(hierarchyStage);
 			hierarchyList.length > 0 ? setCardOpen(true) : toastShow("No hierarchy");
 		}
 	};
@@ -399,6 +408,110 @@ const Devices = () => {
 			<div className="h-9 rounded-full w-full" style={{ backgroundColor: "rgba(0,0,0,0.08)" }} />
 		</div>
 	);
+
+	const fetchChildLocations = async (parentId) => {
+		const payload = {
+			method: "get",
+			url: `v3/locations/child-locations?parent_location_id=${parentId ?? null}${
+				userState?.shareScreen?.isSharedScreen
+					? `&shared_user_id=${userState?.shareScreen?.user_id}`
+					: ""
+			}`,
+			data: "",
+		};
+		try {
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				return { success: true, list: response.data.data || [] };
+			}
+			return { success: false, list: [] };
+		} catch (err) {
+			return { success: false, list: [] };
+		}
+	};
+
+	const handleSelectLocation = async (item) => {
+		const isFinalStage = hierarchyLevel.length - 1 === Stage;
+
+		if (isFinalStage) {
+			setSelectedItem((prev) => {
+				const updated = [...prev];
+				updated[Stage] = item;
+				updated.length = Stage + 1;
+				return updated;
+			});
+			return;
+		}
+
+		setLoading(true);
+		const { success, list } = await fetchChildLocations(item?._id);
+		setLoading(false);
+
+		if (!success) {
+			toastShow("Something went wrong. Please try again.");
+			return;
+		}
+
+		setSelectedItem((prev) => {
+			const updated = [...prev];
+			updated[Stage] = item;
+			updated.length = Stage + 1;
+			return updated;
+		});
+
+		if (list.length > 0) {
+			setStage(Stage + 1);
+			setCardData(list);
+		} else {
+			setCardData([]);
+			toastShow("No hierarchy");
+		}
+	};
+	const goToStage = async (targetStage) => {
+		console.log(targetStage, "goToStage");
+		if (targetStage < 0 || targetStage === Stage) return;
+
+		const parentId = targetStage === 0 ? null : selectedItem[targetStage - 1]?._id;
+
+		setLoading(true);
+		const { success, list } = await fetchChildLocations(parentId);
+		setLoading(false);
+
+		if (!success) {
+			toastShow("Something went wrong. Please try again.");
+			return;
+		}
+
+		setCardData(list);
+		setStage(targetStage);
+		setSelectedItem((prev) => {
+			const updated = [...prev];
+			updated.length = targetStage;
+			return updated;
+		});
+	};
+	const handleBack = () => goToStage(Stage - 1);
+	const handleBreadcrumbPress = (index) => goToStage(index);
+
+	const handleConfirmPopUp = () => {
+		const finalItem = selectedItem[selectedItem.length - 1];
+		if (!finalItem) return;
+
+		setHierarchyStage(Stage);
+		setSelectedValue(selectedItem);
+		setChildHierarchyList(selectedItem);
+		getListOfDeviceAPI(finalItem?._id);
+		setCardOpen(false);
+		setSelectedItem([]);
+		setStage(0);
+	};
+
+	const handleClosePanel = () => {
+		setCardOpen(false);
+		setSelectedItem([]);
+		setSelectedValue("");
+		setStage(0);
+	};
 
 	// ─────────────────────────────────────────────────────────────────────────
 	// Render
@@ -724,7 +837,7 @@ const Devices = () => {
 			{/* ── MANAGE MODE BOTTOM BAR ── */}
 			{manageMode && selectedCount > 0 && !actionSidebar && (
 				<div
-					className="absolute bottom-0 left-1/2 -translate-x-1/2 z-20 w-[97%] flex items-center justify-between px-6 py-4 shadow-[0_-4px_24px_rgba(0,0,0,0.07)] rounded-[20px]"
+					className="absolute bottom-0 left-[45%] -translate-x-[35%] z-20 w-[80%] flex items-center justify-between px-6 py-4 shadow-[0_-4px_24px_rgba(0,0,0,0.07)] rounded-[20px]"
 					style={{
 						backgroundColor: theme.mode === "dark" ? "#2C2416" : theme.colors.primaryActive,
 					}}
@@ -782,10 +895,7 @@ const Devices = () => {
 					cardOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
 				}`}
 				style={{ background: "rgba(0,0,0,0.22)" }}
-				onClick={() => {
-					setCardOpen(false);
-					setSelectedValue("");
-				}}
+				onClick={handleClosePanel}
 			>
 				<div
 					className={`flex flex-col h-full w-[420px] max-w-[95vw] justify-between py-0 shadow-[-8px_0_32px_rgba(0,0,0,0.1)] ml-auto rounded-l-[20px] transform transition-transform duration-[380ms] ease-[cubic-bezier(.4,0,.2,1)] ${
@@ -795,34 +905,72 @@ const Devices = () => {
 					onClick={(e) => e.stopPropagation()}
 				>
 					{/* Header */}
-					<div
-						className="flex justify-between items-start px-6 pt-6 pb-4 border-b"
-						style={{ borderColor: theme.colors.divider1 }}
-					>
-						<div>
-							<p className="text-[16px] font-semibold" style={{ color: theme.colors.textPrimary }}>
-								Choose {hierarchyLevel?.[hierarchyStage] || "location"}
-							</p>
-							<p
-								className="text-[13px] font-light mt-1"
-								style={{ color: theme.colors.textSecondary }}
+					<div className="flex flex-col px-6 pt-6">
+						<div className="flex justify-between items-start">
+							<div
+								className={`flex w-[3vw] ${Stage === 0 ? "" : "cursor-pointer"}`}
+								onClick={() => Stage !== 0 && handleBack()}
 							>
-								Select a location to filter devices
-							</p>
+								{Stage > 0 && <BackArrowIcon color={theme.colors.textPrimary} />}
+							</div>
+							<div className="flex flex-col items-center">
+								<p className="text-[16px] font-semibold" style={{ color: theme.colors.textPrimary }}>
+									Select {hierarchyLevel?.[Stage] || "location"}
+								</p>
+								<p
+									className="text-[13px] font-light mt-1"
+									style={{ color: theme.colors.textSecondary }}
+								>
+									Select a location to filter devices
+								</p>
+							</div>
+							<div
+								className="flex w-[3vw] items-start cursor-pointer hover:opacity-70 transition-opacity"
+								// style={{ backgroundColor: theme.colors.secondary }}
+								onClick={handleClosePanel}
+								{...elementProps("Devices_Button5")}
+							>
+								<CircleCancelIcon size={50} bgColor="None" iconColor={theme.colors.textSecondary} />
+							</div>
 						</div>
-						<button
-							className="w-8 h-8 flex items-center justify-center cursor-pointer flex-shrink-0 hover:opacity-70 transition-opacity"
-							style={{
-								backgroundColor: theme.colors.secondary,
-							}}
-							onClick={() => {
-								setCardOpen(false);
-								setSelectedValue("");
-							}}
-							{...elementProps("Devices_Button5")}
+						{/* Breadcrumb chip */}
+						<div
+							className="flex items-start justify-center pb-4 border-b"
+							style={{ borderColor: theme.colors.divider1 }}
 						>
-							<CircleCancelIcon size={50} bgColor="None" iconColor={theme.colors.textSecondary} />
-						</button>
+							<div
+								className="max-w-full overflow-x-auto rounded-lg"
+								// style={{ backgroundColor: theme.colors.primaryLight }}
+							>
+								<div className="flex items-center gap-2 px-3 py-1.5 whitespace-nowrap w-max">
+									<LocationIcon color={theme.colors.primaryBrand} size={16} />
+
+									{breadcrumb.map((it, idx) => (
+										<span key={it?._id ?? idx} className="flex items-center gap-1.5">
+											<span
+												className="text-[13px] cursor-pointer"
+												style={{ color: theme.colors.textPrimary }}
+												onClick={() => handleBreadcrumbPress(idx)}
+											>
+												{it?.name}
+											</span>
+
+											{(idx < breadcrumb.length - 1 || !selectedItem[Stage]) && (
+												<span className="text-[13px]" style={{ color: theme.colors.textPrimary }}>
+													&gt;
+												</span>
+											)}
+										</span>
+									))}
+
+									{!selectedItem[Stage] && (
+										<span className="text-[13px]" style={{ color: theme.colors.primaryBrand }}>
+											{`Select ${hierarchyLevel[Stage]}`}
+										</span>
+									)}
+								</div>
+							</div>
+						</div>
 					</div>
 
 					{/* List */}
@@ -830,7 +978,7 @@ const Devices = () => {
 						{cardData.map((item) => {
 							const label = item?.name;
 							const text = `${label[0]}${label[label.length - 1]}`.toUpperCase();
-							const isSelected = selectedValue._id === item._id;
+							const isSelected = selectedItem[Stage]?._id === item._id;
 							return (
 								<div
 									key={item._id}
@@ -839,7 +987,7 @@ const Devices = () => {
 										borderColor: isSelected ? theme.colors.primaryBrand : "transparent",
 										backgroundColor: isSelected ? "rgba(201,163,95,0.08)" : theme.colors.card2,
 									}}
-									onClick={() => setSelectedValue(item)}
+									onClick={() => handleSelectLocation(item)}
 								>
 									{item?.catagory_image ? (
 										<img
@@ -854,10 +1002,7 @@ const Devices = () => {
 									) : (
 										<div
 											className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-[13px] font-bold transition-colors"
-											style={{
-												backgroundColor: theme.colors.primaryBrand,
-												color: "#ffffff",
-											}}
+											style={{ backgroundColor: theme.colors.primaryBrand, color: "#ffffff" }}
 										>
 											{text}
 										</div>
@@ -875,27 +1020,24 @@ const Devices = () => {
 						className="flex items-center justify-center gap-3 px-6 py-4 border-t"
 						style={{ borderColor: theme.colors.divider1 }}
 					>
-						<button
+						{/* <button
 							className="flex-1 h-11 flex items-center justify-center rounded-full text-[14px] font-medium cursor-pointer hover:opacity-70 transition-opacity"
 							style={{
 								border: `1px solid ${theme.colors.textSecondary}`,
 								backgroundColor: theme.colors.secondary,
 								color: theme.colors.textSecondary,
 							}}
-							onClick={() => {
-								setCardOpen(false);
-								setSelectedValue("");
-							}}
+							onClick={handleClosePanel}
 							{...elementProps("Devices_Button6")}
 						>
 							Close
-						</button>
+						</button> */}
 						<button
 							{...elementProps("Devices_ChildNode_Button")}
-							disabled={selectedValue === ""}
-							onClick={handleChildNode}
+							disabled={!selectedItem.length}
+							onClick={handleConfirmPopUp}
 							className={`flex-1 h-11 flex items-center justify-center rounded-full text-white text-[14px] font-semibold border-none transition-opacity ${
-								selectedValue === ""
+								!selectedItem.length
 									? "opacity-45 cursor-not-allowed"
 									: "cursor-pointer hover:opacity-85"
 							}`}
