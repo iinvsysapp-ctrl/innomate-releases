@@ -311,6 +311,27 @@ const DeviceSettings = () => {
 									set_timer: ele?.set_timer ?? false,
 									lock_on: false,
 									...(ele?.is_dimmer_supported ? { current_level: ele?.current_level } : {}),
+									...(ele?.hvac_mode_sts !== undefined ? { hvac_mode_sts: ele?.hvac_mode_sts } : {}),
+									...(ele?.button_lock_sts !== undefined ? { lock_on: ele?.button_lock_sts } : {}),
+									...(ele?.setpoint_sts !== undefined ? { setpoint_sts: ele?.setpoint_sts } : {}),
+									...(ele?.low_temp_protect_sts !== undefined
+										? { low_temp_protect_sts: ele?.low_temp_protect_sts }
+										: {}),
+									...(ele?.low_temp_protect_setpoint_sts !== undefined
+										? { low_temp_protect_setpoint_sts: ele?.low_temp_protect_setpoint_sts }
+										: {}),
+									...(ele?.cooling_valve_sts !== undefined
+										? { cooling_valve_sts: ele?.cooling_valve_sts }
+										: {}),
+									...(ele?.eco_mode_sts !== undefined ? { eco_mode_sts: ele?.eco_mode_sts } : {}),
+									...(ele?.sleep_mode_sts !== undefined ? { sleep_mode_sts: ele?.sleep_mode_sts } : {}),
+									...(ele?.fan_post_run_sts !== undefined
+										? { fan_post_run_sts: ele?.fan_post_run_sts }
+										: {}),
+									...(ele?.auto_fan_sts !== undefined ? { auto_fan_sts: ele?.auto_fan_sts } : {}),
+									...(ele?.display_temp_sel_sts !== undefined
+										? { display_temp_sel_sts: ele?.display_temp_sel_sts }
+										: {}),
 								};
 							});
 							settingsList[deviceData.serial_no] = settings_Switches; // preserved as-is from original

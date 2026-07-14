@@ -1,7 +1,6 @@
 import {
 	apiService,
 	APP_CONFIG,
-	AutoFanIcon,
 	EcoModeIcon,
 	EditIcon,
 	LockIcon,
@@ -76,19 +75,12 @@ const DESCRIPTION_MAP = {
 	// "LED Quiet Mode": "Turn off panel LEDs to avoid light disturbance in dark environments.",
 	// "Energy Saving": "Reduce energy consumption using intelligent scheduling and mode control.",
 
-	"Auto Fan": {
-		title: "Automatically regulate fan speed based on real-time temperature readings.",
-		Icon: AutoFanIcon,
-	},
 	"Cooling Valve": {
 		title: "Control the cooling valve to manage refrigerant flow and room cooling.",
 		Icon: ValveIcon,
 	},
-	"Temperature Setting": {
-		title: "Set the target temperature setpoint for the thermostat.",
-		Icon: TemperatureIcon,
-	},
-	"Low Temperature": {
+
+	"Low Temperature Setting": {
 		title: "Define a minimum temperature threshold to protect from cold damage.",
 		Icon: WarningIcon,
 	},
@@ -99,6 +91,14 @@ const DESCRIPTION_MAP = {
 	"Sleep Mode": {
 		title: "Gradually adjust temperature overnight for quiet, efficient sleep comfort.",
 		Icon: SleepIcon,
+	},
+	"Display Temperature": {
+		title: "Choose whether the thermostat display shows the room temperature or the setpoint.",
+		Icon: TemperatureIcon,
+	},
+	"Button Lock": {
+		title: "Lock the physical buttons on the thermostat to prevent accidental changes.",
+		Icon: LockIcon,
 	},
 };
 

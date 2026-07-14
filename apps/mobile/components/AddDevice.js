@@ -657,7 +657,7 @@ const AddDevices = ({ route, navigation }) => {
 					switch_type: values.switch_type,
 					switch_image: values.switch_image,
 					src_name: true,
-					// thermostat_id: Number(values.thermostat_id),
+					...(panelInfo?.mode_selection?{thermostat_id: 2}:{}),
 					timer_dur: 0,
 					set_timer: false,
 					app_switch_lock: false,

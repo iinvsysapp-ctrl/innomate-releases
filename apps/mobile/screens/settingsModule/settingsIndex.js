@@ -263,7 +263,6 @@ const SettingsIndex = (props) => {
 										DialogService.show({
 											model: 7,
 											ispopup: false,
-											notClosePopup: true,
 											title: Globalstrings.toProvideInternet,
 											data: {
 												desc: routerDetails[0].ssid,

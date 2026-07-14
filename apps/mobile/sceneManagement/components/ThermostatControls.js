@@ -5,6 +5,7 @@ import SwitchToggle from "react-native-switch-toggle";
 import { elementProps, SET_TEMP_RANGE, THERMO_MODE_KEY, toTitleCase } from "@packages/shared";
 import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
 import { FONT_FAMILY_REGULAR } from "../../config/theme";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 /**
  * Renders MODE / Temperature / Fan Speed / Eco Mode controls for a
@@ -52,7 +53,7 @@ export default function ThermostatControls({
 			{...elementProps(`Scene_ThermostatControls_${switch_data.switch_id}`)}
 			style={{ marginTop: hpFromPx(10), gap: 16, width: "100%", opacity: disabled ? 0.5 : 1 }}
 		>
-			{/* MODE — filled pill chips */}
+			{/* Mode — filled pill chips */}
 			{hasHvacModes && (
 				<View>
 					<Text
@@ -66,7 +67,7 @@ export default function ThermostatControls({
 							},
 						]}
 					>
-						MODE
+						Mode
 					</Text>
 					<View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
 						{switch_data.hvac_mode_options.map((option) => {
@@ -252,7 +253,7 @@ export default function ThermostatControls({
 				</View>
 			)}
 
-			{/* FAN SPEED */}
+			{/* Fan Speed */}
 			{hasFanSpeed && (
 				<View>
 					<Text
@@ -266,7 +267,7 @@ export default function ThermostatControls({
 							},
 						]}
 					>
-						FAN SPEED
+						Fan Speed
 					</Text>
 					<DimmerSlider
 						connectivity={true}
@@ -300,7 +301,7 @@ export default function ThermostatControls({
 						justifyContent: "space-between",
 						alignItems: "center",
 						backgroundColor: theme.colors.primaryBrand + "14",
-						borderRadius: 16,
+						borderRadius: BORDER_RADIUS.sm,
 						paddingVertical: hpFromPx(12),
 						paddingHorizontal: wpFromPx(16),
 					}}
