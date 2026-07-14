@@ -10,6 +10,7 @@ export { default as CheckIcon } from "./icons/CheckIcon";
 export { default as SpinnerIcon } from "./icons/SpinnerIcon";
 export { default as PlusIcon } from "./icons/PlusIcon";
 export { default as BackArrow } from "./icons/NavigationArrow";
+export { default as BackArrowIcon } from "./icons/BackArrow";
 export { default as KebabMenuIcon } from "./icons/KebabMenuIcon";
 export { default as DeleteIcon } from "./icons/DeleteIcon";
 export { default as HierarchyIcon } from "./icons/HierarchyIcon";
