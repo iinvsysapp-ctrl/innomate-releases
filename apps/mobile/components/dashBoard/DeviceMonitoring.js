@@ -3,11 +3,12 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import Svg, { Defs, RadialGradient, Stop, Ellipse, Circle, Line, G } from "react-native-svg";
-import { colors, spacing, radius, shadow } from "./Theme";
-import { ArrowIcon, useTheme, DeviceIcon, WaveIcon, elementProps } from "@packages/shared";
+import { spacing } from "./Theme";
+import { ArrowIcon, useTheme, DeviceIcon, elementProps } from "@packages/shared";
 import { useNavigation } from "@react-navigation/native";
 import DeviceTable from "./deviceMonitoring/DeviceTable";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { hpFromPx } from "../../config/responsiveConvert";
 
 // ---------------------------------------------------------------------------
 // Empty State
@@ -170,10 +171,9 @@ export default function DeviceMonitoring({ data = [] }) {
 // ---------------------------------------------------------------------------
 const styles = StyleSheet.create({
 	section: {
-		marginBottom: spacing.md,
+		marginBottom: hpFromPx(16),
 		borderRadius: BORDER_RADIUS.sm,
 		padding: spacing.md,
-		...shadow.card,
 	},
 
 	// Header

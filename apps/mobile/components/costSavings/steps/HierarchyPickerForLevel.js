@@ -1,6 +1,6 @@
 // components/dashBoard/CostSavings/steps/HierarchyPickerForLevel.jsx
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
 	View,
 	Text,
@@ -9,46 +9,105 @@ import {
 	ScrollView,
 	ActivityIndicator,
 } from "react-native";
-import Svg, { Path, Polyline, Rect } from "react-native-svg";
+import Svg, { Polyline, Rect } from "react-native-svg";
 import { useHierarchy } from "@packages/shared";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../../config/responsiveConvert";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 // ─── Small SVG icons ──────────────────────────────────────────────────────────
 const ChevronDown = ({ color, size = 12 }) => (
 	<Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-		<Polyline points="6 9 12 15 18 9" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+		<Polyline
+			points="6 9 12 15 18 9"
+			stroke={color}
+			strokeWidth="2.5"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		/>
 	</Svg>
 );
 const ChevronRight = ({ color, size = 12 }) => (
 	<Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-		<Polyline points="9 18 15 12 9 6" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+		<Polyline
+			points="9 18 15 12 9 6"
+			stroke={color}
+			strokeWidth="2.5"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		/>
 	</Svg>
 );
 const GridIcon = ({ color, size = 16 }) => (
 	<Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-		<Rect x="3" y="3" width="7" height="7" stroke={color} strokeWidth="2" strokeLinecap="round" />
-		<Rect x="14" y="3" width="7" height="7" stroke={color} strokeWidth="2" strokeLinecap="round" />
-		<Rect x="3" y="14" width="7" height="7" stroke={color} strokeWidth="2" strokeLinecap="round" />
-		<Rect x="14" y="14" width="7" height="7" stroke={color} strokeWidth="2" strokeLinecap="round" />
+		<Rect
+			x="3"
+			y="3"
+			width="7"
+			height="7"
+			stroke={color}
+			strokeWidth="2"
+			strokeLinecap="round"
+		/>
+		<Rect
+			x="14"
+			y="3"
+			width="7"
+			height="7"
+			stroke={color}
+			strokeWidth="2"
+			strokeLinecap="round"
+		/>
+		<Rect
+			x="3"
+			y="14"
+			width="7"
+			height="7"
+			stroke={color}
+			strokeWidth="2"
+			strokeLinecap="round"
+		/>
+		<Rect
+			x="14"
+			y="14"
+			width="7"
+			height="7"
+			stroke={color}
+			strokeWidth="2"
+			strokeLinecap="round"
+		/>
 	</Svg>
 );
 
 // ─── A single node row (recursive) ────────────────────────────────────────────
 
-const NodeRow = ({ node, depth, nodeMap, childMap, selectedId, onSelect, onToggle, disabled, theme }) => {
+const NodeRow = ({
+	node,
+	depth,
+	nodeMap,
+	childMap,
+	selectedId,
+	onSelect,
+	onToggle,
+	disabled,
+	theme,
+}) => {
 	const hasChildren = (node.children_count ?? 0) > 0;
-	const isSelected  = !disabled && selectedId === node._id;
-	const isExpanded  = node.expanded === true;
-	const children    = childMap[node._id] ?? [];
-	const initials    = (node.name ?? "?").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+	const isSelected = !disabled && selectedId === node._id;
+	const isExpanded = node.expanded === true;
+	const children = childMap[node._id] ?? [];
+	const initials = (node.name ?? "?")
+		.split(" ")
+		.map((w) => w[0])
+		.join("")
+		.slice(0, 2)
+		.toUpperCase();
 
 	// Avatar colour — matches web: primaryBrand when selected or expanded, primaryActive otherwise
-	const avatarBg    = isSelected || isExpanded
-		? theme.colors.primaryBrand
-		: theme.colors.primaryActive ?? "rgba(201,163,95,0.2)";
-	const avatarColor = isSelected || isExpanded
-		? "#fff"
-		: theme.colors.textSecondary;
+	const avatarBg =
+		isSelected || isExpanded
+			? theme.colors.primaryBrand
+			: theme.colors.primaryActive ?? "rgba(201,163,95,0.2)";
+	const avatarColor = isSelected || isExpanded ? "#fff" : theme.colors.textSecondary;
 
 	return (
 		<View>
@@ -57,26 +116,35 @@ const NodeRow = ({ node, depth, nodeMap, childMap, selectedId, onSelect, onToggl
 				onPress={() => !disabled && onSelect(node)}
 				disabled={disabled}
 				activeOpacity={0.7}
-				style={[styles.row, {
-					backgroundColor: isSelected
-						? theme.colors.primaryActive ?? "rgba(201,163,95,0.18)"
-						: "transparent",
-					opacity: disabled ? 0.45 : 1,
-				}]}
+				style={[
+					styles.row,
+					{
+						backgroundColor: isSelected
+							? theme.colors.primaryActive ?? "rgba(201,163,95,0.18)"
+							: "transparent",
+						opacity: disabled ? 0.45 : 1,
+					},
+				]}
 			>
 				{/* Expand arrow — matches web's small ArrowIcon */}
 				<TouchableOpacity
-					onPress={hasChildren ? (e) => { onToggle(node._id); } : undefined}
+					onPress={
+						hasChildren
+							? (e) => {
+									onToggle(node._id);
+							  }
+							: undefined
+					}
 					hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
 					style={[styles.chevBtn, { opacity: hasChildren ? 1 : 0 }]}
 					activeOpacity={0.6}
 				>
 					{node.loading ? (
 						<ActivityIndicator size="small" color={theme.colors.primaryBrand} />
+					) : isExpanded ? (
+						<ChevronDown color={theme.colors.textSecondary} size={10} />
 					) : (
-						isExpanded
-							? <ChevronDown  color={theme.colors.textSecondary} size={10} />
-							: <ChevronRight color={theme.colors.textSecondary} size={10} />
+						<ChevronRight color={theme.colors.textSecondary} size={10} />
 					)}
 				</TouchableOpacity>
 
@@ -88,17 +156,18 @@ const NodeRow = ({ node, depth, nodeMap, childMap, selectedId, onSelect, onToggl
 				{/* Name + type */}
 				<View style={{ flex: 1, minWidth: 0 }}>
 					<Text
-						style={[styles.nodeName, {
-							color: isSelected ? theme.colors.primaryBrand : theme.colors.text,
-						}]}
+						style={[
+							styles.nodeName,
+							{
+								color: isSelected ? theme.colors.primaryBrand : theme.colors.text,
+							},
+						]}
 						numberOfLines={1}
 					>
 						{node.name}
 					</Text>
 					{!!node.type && (
-						<Text style={[styles.nodeType, { color: theme.colors.textSecondary }]}>
-							{node.type}
-						</Text>
+						<Text style={[styles.nodeType, { color: theme.colors.textSecondary }]}>{node.type}</Text>
 					)}
 				</View>
 			</TouchableOpacity>
@@ -400,7 +469,7 @@ const styles = StyleSheet.create({
 		gap: wpFromPx(8),
 		padding: wpFromPx(10),
 		borderWidth: 1,
-		borderRadius: wpFromPx(9),
+		borderRadius: BORDER_RADIUS.md,
 		marginBottom: hpFromPx(10),
 	},
 	infoIcon: {
@@ -481,7 +550,7 @@ const styles = StyleSheet.create({
 	avatar: {
 		width: wpFromPx(32),
 		height: wpFromPx(32),
-		borderRadius: wpFromPx(16),   // perfect circle
+		borderRadius: wpFromPx(16), // perfect circle
 		alignItems: "center",
 		justifyContent: "center",
 		flexShrink: 0,

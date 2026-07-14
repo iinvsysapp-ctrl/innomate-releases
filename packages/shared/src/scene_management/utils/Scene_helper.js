@@ -2,14 +2,11 @@ import {
 	saveConsole,
 	instantOnOFF_Scene,
 	DEFAULT_LIGHT_DIMMER,
-	LIGHT_DIMMER,
 	socketioEmit_Events,
 	getSceneSerialNumbers,
-	updateDimmerData,
 	toastShow,
-	FAN_CONTROL,
 } from "@packages/shared";
-import { THERMOSTAT } from "../../commonService/commonConfiguration/commonConstants";
+import { SWITCH_TYPE } from "../../commonService/commonConfiguration/commonConstants";
 
 const sceneTriggering = async (sceneArray) => {
 	try {
@@ -50,7 +47,7 @@ const sceneListCreation = async (sceneId, userDetails) => {
 		for (const device of data.devices) {
 			if (!device?.switches?.length) continue;
 			const switchesFrame = device.switches.flatMap((sw) => {
-				const isThermostat = sw.switch_type === THERMOSTAT;
+				const isThermostat = sw.switch_type === SWITCH_TYPE.THERMOSTAT;
 
 				const frames = [
 					...(!isThermostat
@@ -63,7 +60,7 @@ const sceneListCreation = async (sceneId, userDetails) => {
 									relay_id: sw.switch_id ?? 0,
 									app_id: device.app_id ?? 0,
 									current_level: sw?.current_level ?? DEFAULT_LIGHT_DIMMER,
-									percent_type: sw?.switch_type === LIGHT_DIMMER ? 0 : 1,
+									percent_type: sw?.switch_type === SWITCH_TYPE.LIGHT_DIMMER ? 0 : 1,
 								},
 							]
 						: [
@@ -79,7 +76,8 @@ const sceneListCreation = async (sceneId, userDetails) => {
 							]),
 
 					// dimmer/fan control frame
-					...(sw.switch_type === LIGHT_DIMMER || sw.switch_type === FAN_CONTROL
+					...(sw.switch_type === SWITCH_TYPE.LIGHT_DIMMER ||
+					sw.switch_type === SWITCH_TYPE.FAN_CONTROL
 						? [
 								{
 									setorquery: 1,
@@ -87,7 +85,7 @@ const sceneListCreation = async (sceneId, userDetails) => {
 									rly_id: sw.switch_id,
 									current_level: sw.current_level ?? DEFAULT_LIGHT_DIMMER,
 									app_id: device.app_id ?? 0,
-									percent_type: sw.switch_type === LIGHT_DIMMER ? 0 : 1,
+									percent_type: sw.switch_type === SWITCH_TYPE.LIGHT_DIMMER ? 0 : 1,
 								},
 							]
 						: []),

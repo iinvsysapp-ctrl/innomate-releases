@@ -26,7 +26,6 @@ import {
 	setAllDevicesList,
 	setDeviceTimeZone,
 	setONPanel,
-	setPanelInfo,
 	setSwitchesDetails_Temp,
 	settingsUpdateFromDevice,
 	socketio_allowToListenFunc,
@@ -45,6 +44,7 @@ import {
 	auto_OnOff_Temperature,
 	isScheduleRunningNow,
 	disableCurrentRunningSchedule,
+	leaveRoom,
 } from "@packages/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -341,7 +341,7 @@ const Switches = () => {
 	const [switches, setSwitches] = useState([]);
 	const [switchData, setSwitchData] = useState(null);
 	const [networkError, setNetworkError] = useState(null);
-	const switchDataRef = useRef(null);
+	// const switchDataRef = useRef(null);
 	const { theme } = useTheme();
 
 	// const [deviceInstallation, setDeviceInstallation] = useState(null);
@@ -407,32 +407,36 @@ const Switches = () => {
 	// 		appEventEmitter.off("periodic_data_reset", periodic_data_reset);
 	// 	};
 	// }, [periodic_data_update, periodic_data_reset]);
-	useEffect(() => {
-		switchDataRef.current = switchData;
-	}, [switchData]);
-
-	const clearRedux = async () => {
-		if (switches?.length > 0) {
-			dispatch(removeOnOff(switchDataRef.current?.serial_no));
-		}
-		dispatch(removeDeviceLoader(switchDataRef.current?.serial_no));
-		dispatch(resetConnection());
-	};
-	const handleBack = () => {
-		if (window.location?.pathname == ROUTE_PATHS.DEVICES) {
-			clearRedux();
-		}
-	};
+	// useEffect(() => {
+	// 	switchDataRef.current = switchData;
+	// }, [switchData]);
+	// const leaveRoom = useCallback(() => {
+	// 	clearRedux();
+	// 	socketioEmit_Events(switchDataRef.current?.serial_no, "9");
+	// }, []);
+	// const clearRedux = async () => {
+	// 	if (switchDataRef.current?.switches?.length > 0) {
+	// 		dispatch(removeOnOff(switchDataRef.current?.serial_no));
+	// 	}
+	// 	dispatch(removeDeviceLoader(switchDataRef.current?.serial_no));
+	// 	dispatch(resetConnection());
+	// };
 
 	useEffect(() => {
 		runInitialFetch();
-		window.addEventListener("popstate", handleBack);
-		// return () => {
-		// 	window.removeEventListener("popstate", handleBack);
-		// };
+	}, [location.search]);
+
+	// React Router (v6) handles POP navigation (browser back/forward) with
+	// flushSync, which unmounts this component — and removes any popstate
+	// listener registered here — before that listener ever gets invoked.
+	// window.location.pathname is already updated to the destination by the
+	// time this cleanup runs (for both PUSH and POP navigations), so check it
+	// here instead of relying on a popstate listener.
+	useEffect(() => {
 		return () => {
-			clearRedux();
-			socketioEmit_Events(switchDataRef.current?.serial_no, "9");
+			if (window.location?.pathname === ROUTE_PATHS.DEVICES) {
+				leaveRoom();
+			}
 		};
 	}, []);
 
@@ -459,22 +463,29 @@ const Switches = () => {
 				title={switchData?.name || "Hall Devices"}
 				subtitle={isDesktop ? "Manage and control all smart devices in this room." : null}
 				onBack={() => {
-					clearRedux();
 					window.history.back();
 				}}
 				rightSlot={
 					isDesktop ? (
 						<button
 							{...elementProps("Switches_DeviceSettingsButton")}
-							onClick={() =>
-								navigate(ROUTE_PATHS.DEVICE_SETTINGS, {
+							onClick={() => {
+								const encrypted = CryptoJS.AES.encrypt(
+									JSON.stringify({
+										switchId: switchData?.switch_id,
+										serial_no: switchData?.serial_no,
+										product_id: switchData?.product_id,
+									}),
+									DEVICEID_SECRET_KEY,
+								).toString();
+								navigate(`${ROUTE_PATHS.DEVICE_SETTINGS}?id=${encodeURIComponent(encrypted)}`, {
 									state: {
 										serial_no: switchData?.serial_no,
 										product_id: switchData?.product_id,
 										access: switchData?.dev_role || null,
 									},
-								})
-							}
+								});
+							}}
 							className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
 						>
 							Device Settings
@@ -484,14 +495,23 @@ const Switches = () => {
 							items={[
 								{
 									label: "Device Settings",
-									onClick: () =>
-										navigate(ROUTE_PATHS.DEVICE_SETTINGS, {
+									onClick: () => {
+										const encrypted = CryptoJS.AES.encrypt(
+											JSON.stringify({
+												switchId: switchData?.switch_id,
+												serial_no: switchData?.serial_no,
+												product_id: switchData?.product_id,
+											}),
+											DEVICEID_SECRET_KEY,
+										).toString();
+										navigate(`${ROUTE_PATHS.DEVICE_SETTINGS}?id=${encodeURIComponent(encrypted)}`, {
 											state: {
 												serial_no: switchData?.serial_no,
 												product_id: switchData?.product_id,
 												access: switchData?.dev_role || null,
 											},
-										}),
+										});
+									},
 								},
 							]}
 						/>

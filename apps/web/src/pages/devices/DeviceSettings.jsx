@@ -19,9 +19,11 @@ import {
 	getDeviceDataAPI,
 	getLocation_Id,
 	pingInternet,
+	setAllDevicesList,
 	setFactoryParams,
 	setPanelInfo,
 	setSwitchesDetails_Temp,
+	socketio_room_Join,
 	toastShow,
 	updateMultipleDeviceSettings,
 	useTheme,
@@ -273,7 +275,7 @@ const DeviceSettings = () => {
 		const getDeviceData = async () => {
 			const queryParams = new URLSearchParams(location.search);
 			const encryptedData = queryParams.get("id");
-
+			let allData = {};
 			if (encryptedData) {
 				try {
 					const bytes = CryptoJS.AES.decrypt(
@@ -283,10 +285,9 @@ const DeviceSettings = () => {
 
 					const decrypted = bytes.toString(CryptoJS.enc.Utf8);
 					const data = JSON.parse(decrypted);
-
-					const deviceData = await getDeviceDataAPI(data);
-
+					const deviceData = await getDeviceDataAPI(data?.serial_no);
 					if (deviceData) {
+						allData = deviceData;
 						let settingsList = {};
 						let panelInfoList = {};
 						let dataArray = {};
@@ -310,6 +311,27 @@ const DeviceSettings = () => {
 									set_timer: ele?.set_timer ?? false,
 									lock_on: false,
 									...(ele?.is_dimmer_supported ? { current_level: ele?.current_level } : {}),
+									...(ele?.hvac_mode_sts !== undefined ? { hvac_mode_sts: ele?.hvac_mode_sts } : {}),
+									...(ele?.button_lock_sts !== undefined ? { lock_on: ele?.button_lock_sts } : {}),
+									...(ele?.setpoint_sts !== undefined ? { setpoint_sts: ele?.setpoint_sts } : {}),
+									...(ele?.low_temp_protect_sts !== undefined
+										? { low_temp_protect_sts: ele?.low_temp_protect_sts }
+										: {}),
+									...(ele?.low_temp_protect_setpoint_sts !== undefined
+										? { low_temp_protect_setpoint_sts: ele?.low_temp_protect_setpoint_sts }
+										: {}),
+									...(ele?.cooling_valve_sts !== undefined
+										? { cooling_valve_sts: ele?.cooling_valve_sts }
+										: {}),
+									...(ele?.eco_mode_sts !== undefined ? { eco_mode_sts: ele?.eco_mode_sts } : {}),
+									...(ele?.sleep_mode_sts !== undefined ? { sleep_mode_sts: ele?.sleep_mode_sts } : {}),
+									...(ele?.fan_post_run_sts !== undefined
+										? { fan_post_run_sts: ele?.fan_post_run_sts }
+										: {}),
+									...(ele?.auto_fan_sts !== undefined ? { auto_fan_sts: ele?.auto_fan_sts } : {}),
+									...(ele?.display_temp_sel_sts !== undefined
+										? { display_temp_sel_sts: ele?.display_temp_sel_sts }
+										: {}),
 								};
 							});
 							settingsList[deviceData.serial_no] = settings_Switches; // preserved as-is from original
@@ -320,6 +342,7 @@ const DeviceSettings = () => {
 								periodic_on_off: deviceData?.periodic_on_off || false,
 							};
 						}
+
 						dispatch(updateMultipleDeviceSettings(settingsList));
 						setSwitchesDetails_Temp(dataArray);
 						dispatch(setPanelInfo(panelInfoList));
@@ -332,13 +355,15 @@ const DeviceSettings = () => {
 				} finally {
 					setIsLoading(false);
 				}
-				return;
 			}
 
 			// fallback
 			if (serial_no) {
 				const allDeviceList = getAllDeviceList();
 				const idx = allDeviceList?.findIndex((d) => d.serial_no?.trim() === serial_no?.trim());
+				if (idx === -1 || allDeviceList == null) {
+					setAllDevicesList([allData]);
+				}
 				const selected = allDeviceList?.[idx];
 
 				if (selected) {
@@ -346,7 +371,7 @@ const DeviceSettings = () => {
 					setDeviceIndex(idx);
 				}
 			}
-
+			await socketio_room_Join([serial_no]);
 			setIsLoading(false);
 		};
 

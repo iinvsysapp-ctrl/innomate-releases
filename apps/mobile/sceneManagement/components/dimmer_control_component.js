@@ -3,10 +3,9 @@ import { Text, View } from "react-native";
 import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
 import {
 	DEFAULT_LIGHT_DIMMER,
-	FAN_CONTROL,
-	LIGHT_DIMMER,
 	elementProps,
 } from "@packages/shared";
+import { SWITCH_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 
 export const DimmerControl = React.memo(
 	({
@@ -56,7 +55,7 @@ export const DimmerControl = React.memo(
 		const FAN_LABELS = ["Low", "Medium", "High", "Maximum"];
 
 		const intensityLabel = useMemo(() => {
-			if (conrtolType !== FAN_CONTROL) {
+			if (conrtolType !== SWITCH_TYPE.FAN_CONTROL) {
 				return `${displayValue ?? DEFAULT_LIGHT_DIMMER}%`;
 			}
 
@@ -70,7 +69,7 @@ export const DimmerControl = React.memo(
 			<View {...elementProps("dimmer_control_component_Container")}>
 				<View style={headerStyle}>
 					<Text style={[styles.itemText, { color: app_theme.colors.textPrimary }]}>
-						{conrtolType == FAN_CONTROL ? "Speed" : "Intensity"}
+						{conrtolType == SWITCH_TYPE.FAN_CONTROL ? "Speed" : "Intensity"}
 					</Text>
 					<Text style={[styles.itemText, { color: app_theme.colors.primaryBrand }]}>
 						{intensityLabel}
@@ -78,7 +77,7 @@ export const DimmerControl = React.memo(
 				</View>
 
 				<DimmerSlider
-					connectivity={selected && (conrtolType === LIGHT_DIMMER || conrtolType === FAN_CONTROL)}
+					connectivity={selected && (conrtolType === SWITCH_TYPE.LIGHT_DIMMER || conrtolType === SWITCH_TYPE.FAN_CONTROL)}
 					showToolTip={false}
 					conrtolType={conrtolType}
 					initialValue={initialLevel || DEFAULT_LIGHT_DIMMER}

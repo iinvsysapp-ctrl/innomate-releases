@@ -3,6 +3,7 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../../config/responsiveConvert";
+import { IS_SMALL_SCREEN } from "../../../Application_Configuration_Modules/common_constants";
 
 const SERIES = [
 	{
@@ -103,7 +104,7 @@ const styles = StyleSheet.create({
 		gap: wpFromPx(6),
 	},
 	itemLabel: {
-		fontSize: rfFromPx(11),
+		fontSize: IS_SMALL_SCREEN ? rfFromPx(10) : rfFromPx(11),
 	},
 
 	solidSwatch: {

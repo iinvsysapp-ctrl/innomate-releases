@@ -241,7 +241,6 @@ const DeviceHierarchyScreen = (props) => {
 							lock_on: false,
 							...(ele?.is_dimmer_supported ? { current_level: ele?.current_level } : {}),
 							...(ele?.hvac_mode_sts !== undefined ? { hvac_mode_sts: ele?.hvac_mode_sts } : {}),
-							...(ele?.fan_speed_sts !== undefined ? { fan_speed_sts: ele?.fan_speed_sts } : {}),
 							...(ele?.button_lock_sts !== undefined ? { lock_on: ele?.button_lock_sts } : {}),
 							...(ele?.setpoint_sts !== undefined ? { setpoint_sts: ele?.setpoint_sts } : {}),
 							...(ele?.low_temp_protect_sts !== undefined
@@ -370,7 +369,6 @@ const DeviceHierarchyScreen = (props) => {
 	const handleNavigate = async (item) => {
 		try {
 			const deviceData = await getDeviceDataAPI(item?.serial_no);
-			console.log(JSON.stringify(deviceData), "handleNavigate");
 			if (deviceData) {
 				await switchenablerFunc([deviceData]);
 				setAllDevicesList([deviceData]);
@@ -381,7 +379,7 @@ const DeviceHierarchyScreen = (props) => {
 					item: RoomData,
 					room_id: item?.location_id,
 					setlistOfDevices,
-					Access: item?.role,
+					Access: deviceData?.dev_role || null,
 				});
 			}
 		} catch (e) {

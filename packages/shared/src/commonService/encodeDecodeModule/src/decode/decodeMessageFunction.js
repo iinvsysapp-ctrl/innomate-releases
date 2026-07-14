@@ -1176,7 +1176,6 @@ export const Panel_Compatibility_Info = async (data) => {
 			8,
 		);
 	}
-	console.error("temeeeeeeeee", JSON.stringify(tempIndex));
 	tempIndex = tempIndex + 1;
 	let Energy_Length =
 		store["no_pwr_src_support"].length + store["no_inv_pwr_src_support"].length;
@@ -1640,7 +1639,7 @@ export const thermostat_settings_decode = async (data, set_query) => {
 	if (set_query == 1) {
 		let settings_status = await mergeBit(data[1], data[0], 8);
 		store["hvac_mode_sts"] = await splitSingleBit(settings_status, 0);
-		store["fan_speed_sts"] = await splitSingleBit(settings_status, 1);
+		store["fan_post_run_sts"] = await splitSingleBit(settings_status, 1);
 		store["setpoint_sts"] = await splitSingleBit(settings_status, 2);
 		store["cooling_valve_sts"] = await splitSingleBit(settings_status, 3);
 		store["eco_mode_sts"] = await splitSingleBit(settings_status, 4);
@@ -1651,7 +1650,7 @@ export const thermostat_settings_decode = async (data, set_query) => {
 		store["hvac_on_off_sts"] = await splitSingleBit(settings_status, 9);
 	} else {
 		store["hvac_mode_sts"] = data[0];
-		store["fan_speed_sts"] = data[1];
+		store["fan_post_run_sts"] = data[1];
 		store["setpoint_sts"] = await mergeBit(data[3], data[2], 8);
 		store["low_temp_protect_sts"] = await mergeBit(data[5], data[4], 8);
 		store["cooling_valve_sts"] = await splitSingleBit(data[6], 0);

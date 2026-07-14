@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
 	updateDeviceSettings,
@@ -8,6 +8,7 @@ import {
 	SETTINGS_KEY,
 	saveConsole,
 	elementProps,
+	setSettingsInfo,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import Toggle from "../../../utils/Toggle";
@@ -18,24 +19,36 @@ const DESCRIPTIONS = {
 	off: "Eco Mode reduces energy consumption automatically by optimizing device performance and schedules. When enabled, the thermostat intelligently manages temperature cycles to lower your energy footprint without significantly impacting comfort. Ideal for off-peak hours and unoccupied rooms.",
 };
 
-export default function EcoMode({ serial_no, colors, onBack }) {
+export default function EcoMode({ serial_no, device_Id, switchData, colors, onBack }) {
 	const dispatch = useDispatch();
-	const settingsDetails = useSelector((s) => s.settings_state?.settings_data?.[serial_no]);
-	const [isOn, setIsOn] = useState(!!settingsDetails?.eco_mode_enable);
+	const ecomode = useSelector(
+		(s) => s.settings_state?.settings_data?.[serial_no]?.[switchData]?.eco_mode_sts,
+	);
+	const [isOn, setIsOn] = useState(!!ecomode);
 	const [loading, setLoading] = useState(false);
+
+	useEffect(() => {
+		setIsOn(!!ecomode);
+	}, [ecomode]);
 
 	const handleSave = async () => {
 		setLoading(true);
-		dispatch(updateDeviceSettings({ serial_no, settings: { eco_mode: isOn } }));
-		dispatch(clearPendingSettings());
+		dispatch(
+			updateDeviceSettings({ serial_no, relayId: switchData, settings: { eco_mode_sts: isOn } }),
+		);
 		try {
 			const { frame, trancact } = await thermoStatSettings({
 				eco_mode: !!isOn,
 				paramId: 5,
 				setorquery: 1,
 			});
+			setSettingsInfo({
+				deviceId: device_Id,
+				paramId: 5,
+				key: SETTINGS_KEY.ECO_MODE,
+				toggle: isOn,
+			});
 			await sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 84, trancact);
-			dispatch(addPendingSetting({ paramId: 5, key: SETTINGS_KEY.ECO_MODE, toggle: isOn }));
 		} catch (e) {
 			saveConsole("error", "EcoMode Setting Update", e);
 		}

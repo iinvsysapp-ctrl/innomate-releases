@@ -123,8 +123,9 @@ export default function CreateHierarchy({
 	}, [nodes]);
 	const hasMissingRoomType = nodes.some((n) => {
 		const nodeDepth = getNodeDepth(nodes, n) + addAtDepth;
-		const isLast = !levelHierarchy[nodeDepth + 1];
-		return isLast && roomTypes.length > 0 && !n.catagory?.trim();
+		const isDataLeaf = !nodes.some((other) => other.parentId === n.id);
+		const isSchemaLeaf = !levelHierarchy[nodeDepth + 1]; // no deeper level in hierarchy
+		return isDataLeaf && isSchemaLeaf && roomTypes.length > 0 && !n.catagory?.trim();
 	});
 	const titleLevel = addAtLevel?.value ?? "Node";
 
@@ -256,8 +257,9 @@ export default function CreateHierarchy({
 		if (roomTypes.length > 0) {
 			const missingCategory = currentNodes.filter((n) => {
 				const nodeActualDepth = getNodeDepth(currentNodes, n) + addAtDepth;
-				const isLast = !levelHierarchy[nodeActualDepth + 1];
-				return isLast && !n.catagory?.trim();
+				const isDataLeaf = !currentNodes.some((other) => other.parentId === n.id);
+				const isSchemaLeaf = !levelHierarchy[nodeActualDepth + 1]; // no deeper level in hierarchy
+				return isDataLeaf && isSchemaLeaf && !n.catagory?.trim();
 			});
 			if (missingCategory.length > 0) {
 				setError(
