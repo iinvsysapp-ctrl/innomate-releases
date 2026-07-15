@@ -96,7 +96,7 @@ import {
 	updated_firm_status_handler,
 } from "../../Application_Configuration_Modules/OTA/binFileDownload";
 import { getImage } from "../../helper/imageStorage";
-import SwitchToggleButton from "../../components/switchInfoScreen/On_Off_Toggle";
+import SwitchToggleButton from "../../components/switchInfoScreen/On_off_toggle";
 import { IS_SMALL_SCREEN } from "../../Application_Configuration_Modules/common_constants";
 
 const Switches_Screen = (props) => {

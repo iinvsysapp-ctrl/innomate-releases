@@ -41,7 +41,7 @@ import WaterTankLowLevelSVG from "../../assets/Svg/WaterTankLowLevelSVG";
 import WaterTankHighLevelSVG from "../../assets/Svg/WaterTankHighLevelSVG";
 import DefaultWaterTankSVG from "../../assets/Svg/DefaultWaterTankSVG";
 import { getThermostatBadges } from "@packages/shared/src/switchInfo_module";
-import SwitchToggleButton from "../../components/switchInfoScreen/On_Off_Toggle";
+import SwitchToggleButton from "../../components/switchInfoScreen/On_off_toggle";
 
 const mapThermostatFanLabel = (value) => {
 	if (value <= 0) return "Off";
