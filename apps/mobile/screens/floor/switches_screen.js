@@ -694,6 +694,14 @@ const Switches_Screen = (props) => {
 					: 0;
 			const onOffState =
 				onOffStatus?.[index + 1] != undefined ? onOffStatus?.[index + 1] : undefined;
+			// Thermostat shows the on/off toggle only when it exposes the on/off
+			// feature (server maps on_off_sts -> "onOff"); other products show it directly.
+			const thermoOnOff =
+				panelInfo?.switches?.[index]?.onOff ?? panelInfo?.switches?.[index]?.on_off_sts;
+			const thermoHasOnOff =
+				product_id == "9" &&
+				(panelInfo?.switches?.[index]?.onOff !== undefined ||
+					panelInfo?.switches?.[index]?.on_off_sts !== undefined);
 			const energySavingMode = settingsDetails?.energy_config_mode;
 			const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
 
@@ -936,11 +944,12 @@ const Switches_Screen = (props) => {
 							</Text>
 						</View>
 						<View style={styles.verticalSwitchContainer}>
-							{isConnected && onOffState !== undefined && product_id != "9" ? (
+							{isConnected &&
+							(product_id != "9" ? onOffState !== undefined : thermoHasOnOff) ? (
 								<Animated.View style={{ opacity: app_switch_lock ? 0.5 : 1 }}>
 									<SwitchToggle
 										{...elementProps(`SwitchToggle_${item.switch_id}`)}
-										switchOn={onOffState}
+										switchOn={thermoHasOnOff ? !!thermoOnOff : onOffState}
 										duration={400}
 										containerStyle={{
 											width: wpFromPx(isTablet ? 80 : 60),

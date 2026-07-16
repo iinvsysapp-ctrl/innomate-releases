@@ -332,6 +332,14 @@ export const numberToTwoBytes = (num) => {
 	return [byte2, byte1];
 };
 
+// Build a paramId bitmask from a single bit position or a list of them.
+// Each position sets its bit, so multiple parameters can be flagged at once
+// (e.g. a scene applying hvac + fan + setpoint + eco together).
+export const paramIdToBitmask = (paramId) => {
+	const bitPositions = Array.isArray(paramId) ? paramId : [paramId];
+	return bitPositions.reduce((mask, pos) => mask | (1 << pos), 0);
+};
+
 export const splitUint64 = async (value) => {
 	let bytes = [];
 	let temp = Number(value);

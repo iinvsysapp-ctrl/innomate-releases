@@ -152,6 +152,7 @@ const THERM_FEATURE_ID = {
 	18: "modbus_communication",
 	19: "low_temp_protect_setpoint_sts",
 	20: "button_lock_sts",
+	21: "on_off_sts",
 };
 
 const CONSUMED_IDS = new Set([
@@ -166,7 +167,7 @@ const CONSUMED_IDS = new Set([
 ]);
 
 function buildThermPayload(serial_no, switch_id, thermFeature = []) {
-	// thermFeature = [...thermFeature, 17, 18, 19, 20];
+	// thermFeature = [...thermFeature, 17, 18, 19, 20, 21];
 	const has = (id) => thermFeature.includes(id);
 
 	// ---- metrics ----
@@ -203,6 +204,8 @@ function buildThermPayload(serial_no, switch_id, thermFeature = []) {
 		hvac_mode_options,
 		fan_speed_options,
 	};
+	if (hvac_mode_options.length) result.hvac_mode_sts = null;
+	if (fan_speed_options.length) result.fan_post_run_sts = null;
 
 	for (const [idStr, key] of Object.entries(THERM_FEATURE_ID)) {
 		const id = Number(idStr);

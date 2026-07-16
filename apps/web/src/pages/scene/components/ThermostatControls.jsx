@@ -74,6 +74,9 @@ export default function ThermostatControls({
 			className="mt-3 w-full flex flex-col gap-4"
 			style={{ opacity: disabled ? 0.7 : 1, pointerEvents: disabled ? "none" : "auto" }}
 		>
+
+			{/* Mode / Temperature / Fan / Eco */}
+			<div className="flex flex-col gap-4">
 			{/* Mode — filled pill chips */}
 			{hasHvacModes && (
 				<div>
@@ -194,6 +197,7 @@ export default function ThermostatControls({
 					/>
 				</div>
 			)}
+			</div>
 		</div>
 	);
 }

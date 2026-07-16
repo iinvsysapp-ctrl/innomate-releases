@@ -130,6 +130,17 @@ const DeviceDetailCard = ({
 	const desktopFieldOpacity = isDesktop && !connectivity ? 0.3 : 1;
 
 	const isThermostat = product_id == "9";
+	// A thermostat exposes a power On/Off toggle only when the on/off feature is
+	// present in its data (server maps on_off_sts -> "onOff"); normal switches
+	// keep their existing on/off toggle. Gate on presence, not truthiness, so an
+	// off thermostat still shows the toggle.
+	const thermoOnOff = currentSwitch?.onOff ?? currentSwitch?.on_off_sts;
+	const thermoHasOnOff =
+		isThermostat &&
+		(currentSwitch?.onOff !== undefined || currentSwitch?.on_off_sts !== undefined);
+	const showOnOffToggle =
+		connectivity && (thermoHasOnOff || (!isThermostat && onOffStatus !== undefined));
+	const onOffToggleActive = thermoHasOnOff ? !!thermoOnOff : onOffStatus;
 
 	// ── Badge flags — mirrors mobile DeviceDetailCard exactly ─────────────────
 	const valveOpen = switchSetting?.cooling_valve_sts;
@@ -431,9 +442,9 @@ const DeviceDetailCard = ({
 
 							{/* Toggle — desktop */}
 							<div className="hidden md:flex flex-col items-center gap-1.5 shrink-0">
-								{connectivity && !isThermostat && onOffStatus !== undefined && (
+								{showOnOffToggle && (
 									<Toggle
-										active={onOffStatus}
+										active={onOffToggleActive}
 										onChange={handleOnOff}
 										disabled={appLockOn || !canControl}
 									/>
@@ -466,9 +477,9 @@ const DeviceDetailCard = ({
 
 						{/* Toggle — mobile */}
 						<div className="md:hidden flex flex-col items-start gap-1.5 shrink-0 mt-3">
-							{connectivity && !isThermostat && onOffStatus !== undefined && (
+							{showOnOffToggle && (
 								<Toggle
-									active={onOffStatus}
+									active={onOffToggleActive}
 									onChange={handleOnOff}
 									disabled={appLockOn || !canControl}
 								/>

@@ -71,6 +71,10 @@ const DimmerSlider = ({
 	const [sliderValue, setSliderValue] = useState(initialValue);
 	const [tooltipVisible, setTooltipVisible] = useState(false);
 	const isInteractive = connectivity && !disabled;
+	// Visually inactive: offline (no connectivity) OR explicitly disabled (e.g.
+	// a scene row that isn't included). Shown as a flat, constant grey track —
+	// never the glassy active gradient at reduced opacity.
+	const isInactive = !connectivity || disabled;
 
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 
@@ -526,7 +530,7 @@ const DimmerSlider = ({
 				{/* Track */}
 				<LinearGradient
 					colors={
-						!connectivity ? ["#D3D3D3", "#A8A8A8", "#808080"] : ["#E8E0D5", "#D4B896", "#C9A876"]
+						isInactive ? ["#C4C4C4", "#C4C4C4", "#C4C4C4"] : ["#E8E0D5", "#D4B896", "#C9A876"]
 					}
 					start={{ x: 0, y: 0 }}
 					end={{ x: 1, y: 0 }}
@@ -560,7 +564,7 @@ const DimmerSlider = ({
 					style={[
 						styles.thumb,
 						{ transform: [{ translateX: pan }], top: 0 },
-						!connectivity && styles.disabledThumb,
+						isInactive && styles.disabledThumb,
 					]}
 				>
 					{showToolTip && tooltipVisible && (

@@ -39,6 +39,7 @@ import ButtonComponent from "../../components/btn_Component";
 import { DEFAULT_LIGHT_DIMMER } from "../../constants";
 import { SWITCH_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 import { DimmerControl } from "../components/dimmer_control_component";
+import OnOffRadioGroup from "../components/OnOffRadioGroup";
 
 import ThermostatControls from "../components/ThermostatControls";
 
@@ -396,39 +397,21 @@ const Scene_Screen = ({ route, navigation }) => {
 																</Text>
 															</View>
 															{!isThermostat ? (
-																<View
-																	{...elementProps(`Scene_SwitchActions_${sw.switch_id}`)}
-																	style={{ flexDirection: "row", gap: 10, opacity: 0.5 }}
-																>
-																	{["On", "Off"].map((label, idx) => {
-																		const value = idx === 0;
-																		return (
-																			<View
-																				key={label}
-																				{...elementProps(`Scene_Switch_${sw.switch_id}_${label}`)}
-																				style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
-																			>
-																				<View
-																					{...elementProps(`Scene_RadioOuter_${sw.switch_id}_${label}`)}
-																					style={[styles.radioOuter, selected === value && styles.radioOuterActive]}
-																				>
-																					{selected === value && (
-																						<View
-																							{...elementProps(`Scene_RadioInner_${sw.switch_id}_${label}`)}
-																							style={styles.radioInner}
-																						/>
-																					)}
-																				</View>
-																				<Text
-																					{...elementProps(`Scene_RadioLabel_${sw.switch_id}_${label}`)}
-																					style={styles.itemText}
-																				>
-																					{label}
-																				</Text>
-																			</View>
-																		);
-																	})}
-																</View>
+																<OnOffRadioGroup
+																	value={selected}
+																	readOnly
+																	styles={styles}
+																	switchId={sw.switch_id}
+																	idPrefix="Scene_Switch"
+																/>
+															) : sw.on_off_sts !== undefined || sw.onOff !== undefined ? (
+																<OnOffRadioGroup
+																	value={sw.on_off_sts ?? sw.onOff}
+																	readOnly
+																	styles={styles}
+																	switchId={sw.switch_id}
+																	idPrefix="Scene_OnOff"
+																/>
 															) : (
 																<></>
 															)}

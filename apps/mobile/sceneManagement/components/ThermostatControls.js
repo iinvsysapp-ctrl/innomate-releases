@@ -51,11 +51,14 @@ export default function ThermostatControls({
 	return (
 		<View
 			{...elementProps(`Scene_ThermostatControls_${switch_data.switch_id}`)}
-			style={{ marginTop: hpFromPx(10), gap: 16, width: "100%", opacity: disabled ? 0.5 : 1 }}
+			style={{ marginTop: hpFromPx(10), gap: 16, width: "100%" }}
 		>
+
+			{/* Mode / Temperature / Fan / Eco */}
+			<View style={{ gap: 16, width: "100%" }}>
 			{/* Mode — filled pill chips */}
 			{hasHvacModes && (
-				<View>
+				<View style={{ opacity: disabled ? 0.5 : 1 }}>
 					<Text
 						style={[
 							styles.itemText,
@@ -115,7 +118,7 @@ export default function ThermostatControls({
 
 			{/* Temperature */}
 			{hasTemperature && (
-				<View>
+				<View style={{ opacity: disabled ? 0.5 : 1 }}>
 					<View
 						style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
 					>
@@ -186,7 +189,7 @@ export default function ThermostatControls({
 
 						<Slider
 							{...elementProps(`Scene_SetpointSlider_${switch_data.switch_id}`)}
-							style={{ flex: 1, height: 40 }}
+							style={{ flex: 1, height: 44, transform: [{ scale: 1.2 }] }}
 							minimumValue={SET_TEMP_RANGE.MIN}
 							maximumValue={SET_TEMP_RANGE.MAX}
 							step={1}
@@ -255,7 +258,7 @@ export default function ThermostatControls({
 
 			{/* Fan Speed */}
 			{hasFanSpeed && (
-				<View>
+				<View style={{ opacity: disabled ? 0.5 : 1 }}>
 					<Text
 						style={[
 							styles.itemText,
@@ -304,6 +307,7 @@ export default function ThermostatControls({
 						borderRadius: BORDER_RADIUS.sm,
 						paddingVertical: hpFromPx(12),
 						paddingHorizontal: wpFromPx(16),
+						opacity: disabled ? 0.5 : 1,
 					}}
 				>
 					<Text
@@ -346,6 +350,7 @@ export default function ThermostatControls({
 					/>
 				</View>
 			)}
+			</View>
 		</View>
 	);
 }

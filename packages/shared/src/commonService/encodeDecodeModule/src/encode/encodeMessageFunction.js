@@ -5,6 +5,7 @@ import {
 	mergeBit,
 	mergeBit8,
 	numberToTwoBytes,
+	paramIdToBitmask,
 	splitBit,
 } from "../helper";
 
@@ -1216,10 +1217,10 @@ export const thermostat_settings_encode = async (data) => {
 			let room_temp_setpoint = await splitBit(data.room_temp_setpoint, 8);
 			let low_temp_setpoint = await splitBit(data.low_temp_setpoint, 8);
 
-			const bitPosition = data.paramId;
-			const bitFlag = 1;
-
-			const paramIdValue = await mergeBit(bitFlag, 0, bitPosition);
+			// paramId may be a single bit position (number) or several of them
+			// (array) — paramIdToBitmask ORs each into one mask so a single
+			// thermostat_settings message can carry multiple parameters at once.
+			const paramIdValue = paramIdToBitmask(data.paramId);
 
 			const paramId = numberToTwoBytes(paramIdValue); // [highByte, lowByte]
 

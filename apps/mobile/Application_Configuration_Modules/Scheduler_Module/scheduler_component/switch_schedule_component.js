@@ -219,9 +219,11 @@ const SwitchScheduleComponent = (props) => {
 	].includes(currentSwitch?.switch_type);
 
 	const isValidRole = [1, 2].includes(Number(props?.devRole)) || props?.devRole == null;
-	let showOnoff = !isThermostat ? onOffStatus : true;
+	// Thermostat has its own 5-step slider, so keep its controls active regardless
+	// of on/off state; other products follow their actual on/off status.
+	const controlsActive = isThermostat || onOffStatus;
 	const sliderConnectivity =
-		connectivity && !loadingStatus && showOnoff && isValidSwitchType && isValidRole;
+		connectivity && !loadingStatus && controlsActive && isValidSwitchType && isValidRole;
 
 	const RegistrationvalidationSchema = Yup.object().shape({
 		switch_name: Yup.string()

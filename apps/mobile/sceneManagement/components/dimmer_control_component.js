@@ -65,8 +65,18 @@ export const DimmerControl = React.memo(
 			return FAN_LABELS[index] ?? "";
 		}, [displayValue, conrtolType]);
 
+		// A dimmer-capable switch may carry any switch_type (e.g. a socket/cooker
+		// type) — only fans are truly "Fan Control". Normalise everything else to
+		// LIGHT_DIMMER so the slider renders the stepped 25/50/75/100 labels
+		// instead of falling back to a label-less continuous track.
+		const sliderType =
+			conrtolType === SWITCH_TYPE.FAN_CONTROL ? SWITCH_TYPE.FAN_CONTROL : SWITCH_TYPE.LIGHT_DIMMER;
+
 		return (
-			<View {...elementProps("dimmer_control_component_Container")}>
+			<View
+				{...elementProps("dimmer_control_component_Container")}
+				style={{ opacity: selected ? 1 : 0.5 }}
+			>
 				<View style={headerStyle}>
 					<Text style={[styles.itemText, { color: app_theme.colors.textPrimary }]}>
 						{conrtolType == SWITCH_TYPE.FAN_CONTROL ? "Speed" : "Intensity"}
@@ -77,9 +87,12 @@ export const DimmerControl = React.memo(
 				</View>
 
 				<DimmerSlider
-					connectivity={selected && (conrtolType === SWITCH_TYPE.LIGHT_DIMMER || conrtolType === SWITCH_TYPE.FAN_CONTROL)}
+					connectivity={
+						sliderType === SWITCH_TYPE.LIGHT_DIMMER || sliderType === SWITCH_TYPE.FAN_CONTROL
+					}
+					disabled={!selected}
 					showToolTip={false}
-					conrtolType={conrtolType}
+					conrtolType={sliderType}
 					initialValue={initialLevel || DEFAULT_LIGHT_DIMMER}
 					onValueChange={setDisplayValue}
 					onValueChangeComplete={handleValueChangeComplete}

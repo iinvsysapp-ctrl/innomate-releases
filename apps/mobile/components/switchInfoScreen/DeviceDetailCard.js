@@ -188,7 +188,10 @@ const DeviceDetailCard = ({
 	const thermoFanStatus = Number(settingsDetails?.[relayId]?.fan_post_run_sts ?? 0);
 
 	const displayTemp = useSetTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
-	const showOnOff = productId == "9" ? selectedSwitch?.onOff : true;
+	// Thermostat shows the power On/Off toggle when the on/off feature is present
+	// in its data (server maps on_off_sts -> "onOff"). Gate on presence, not
+	// truthiness, so an off thermostat still shows the toggle.
+	const showOnOff = productId == "9" ? selectedSwitch?.on_off_sts !== undefined : true;
 
 	const badges = getThermostatBadges({
 		energySavingMode,

@@ -947,6 +947,12 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 		try {
 			if (activeKeys.length > 0) {
 				const settingsInfo = getSettingsInfo();
+				// paramId may be a single value or a list (a combined bitmask sent
+				// as multiple bit positions). Normalise to an array so every check
+				// below works whether one or many parameters were applied.
+				const paramIds = Array.isArray(settingsInfo.paramId)
+					? settingsInfo.paramId
+					: [settingsInfo.paramId];
 				const hasValue = settingsInfo.value !== undefined;
 				const hasToggle = settingsInfo?.toggle !== undefined;
 				const setting_value =
@@ -958,9 +964,9 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 
 				let settingValue;
 
-				if (settingsInfo.paramId == 8) {
+				if (paramIds.includes(8)) {
 					settingValue = setting_value ? 1 : 0;
-				} else if (settingsInfo.paramId == 7) {
+				} else if (paramIds.includes(7)) {
 					settingValue = {
 						value: settingsInfo.value,
 						status: settingsInfo?.toggle,
@@ -989,28 +995,22 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 								[settingsInfo.key]: setting_value,
 							},
 						};
-						if (
-							settingsInfo.paramId == 5 ||
-							settingsInfo.paramId == 6 ||
-							settingsInfo.paramId == 8 ||
-							settingsInfo.paramId == 4 ||
-							settingsInfo.paramId == 7
-						) {
+						if (paramIds.some((p) => [5, 6, 8, 4, 7].includes(p))) {
 							appEventEmitter.emit("LOADER_STATUS", false);
 						}
 
 						store.dispatch(updateDeviceSettings(updateData));
-						if (settingsInfo.paramId == 2) {
+						if (paramIds.includes(2)) {
 							toastShow("Temperature updated successfully", "success");
-						} else if (settingsInfo.paramId == 5) {
+						} else if (paramIds.includes(5)) {
 							toastShow("Eco Mode updated successfully", "success");
-						} else if (settingsInfo.paramId == 8) {
+						} else if (paramIds.includes(8)) {
 							toastShow("Updated Succesfully", "success");
-						} else if (settingsInfo.paramId == 4) {
+						} else if (paramIds.includes(4)) {
 							toastShow("Cooling Valve updated Succesfully", "success");
-						} else if (settingsInfo.paramId == 6) {
+						} else if (paramIds.includes(6)) {
 							toastShow("Sleep Mode updated Succesfully", "success");
-						} else if (settingsInfo.paramId == 7) {
+						} else if (paramIds.includes(7)) {
 							toastShow(
 								`Low Temperature Protection settings ${settingsInfo?.toggle ? "saved successfully" : "disabled successfully"}`,
 								"success",
