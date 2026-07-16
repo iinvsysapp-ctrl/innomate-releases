@@ -5,7 +5,9 @@ module.exports = {
 			"module:react-native-dotenv",
 			{
 				moduleName: "@env",
-				path: ".env",
+				// Select the env file via ENVFILE (set by the dev:mobile:<env> scripts).
+				// Falls back to the base .env when unset.
+				path: process.env.ENVFILE || ".env",
 			},
 		],
 		[

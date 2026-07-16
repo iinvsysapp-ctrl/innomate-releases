@@ -17,6 +17,20 @@ import { FONT } from "../../../config/fontConfig";
 const TIMEZONEDB_URL =
 	"https://api.timezonedb.com/v2.1/list-time-zone?key=U82VVOG7KO06&format=json";
 
+const gmtSecondsToHHMM = (seconds) => {
+	const sign = seconds >= 0 ? "+" : "-";
+	const abs = Math.abs(seconds);
+	const h = Math.floor(abs / 3600);
+	const m = Math.floor((abs % 3600) / 60);
+	return `${sign}${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+};
+
+const getZoneLabel = (zone) => {
+	const parts = (zone.zoneName || "").split("/");
+	const name = parts[parts.length - 1].replace(/_/g, " ");
+	return `(UTC${gmtSecondsToHHMM(zone.gmtOffset)}) ${name}`;
+};
+
 const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 	const dispatch = useDispatch();
 	const { theme } = useTheme();
@@ -149,20 +163,6 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 			(z) => z.zoneName?.toLowerCase().includes(q) || getZoneLabel(z).toLowerCase().includes(q),
 		);
 	}, [timezoneSearch, zonesForRegion]);
-
-	const gmtSecondsToHHMM = (seconds) => {
-		const sign = seconds >= 0 ? "+" : "-";
-		const abs = Math.abs(seconds);
-		const h = Math.floor(abs / 3600);
-		const m = Math.floor((abs % 3600) / 60);
-		return `${sign}${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-	};
-
-	const getZoneLabel = (zone) => {
-		const parts = (zone.zoneName || "").split("/");
-		const name = parts[parts.length - 1].replace(/_/g, " ");
-		return `(UTC${gmtSecondsToHHMM(zone.gmtOffset)}) ${name}`;
-	};
 
 	const closeAllDropdowns = () => {
 		setOpenDropdown(null);
