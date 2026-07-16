@@ -22,7 +22,7 @@ import {
 import { openSettings } from "react-native-permissions";
 import ProvideInternetPopUp from "../../../components/ProvideInternetPopUp";
 
-import { SafeAreaView, View, Text, Platform, AppState, Image } from "react-native";
+import { SafeAreaView, View, Text, Platform, AppState, Image, Dimensions } from "react-native";
 import {
 	ios_localNetworkPermission,
 	prePermissionCheck,
@@ -98,7 +98,7 @@ import {
 	useTheme,
 	store,
 } from "@packages/shared";
-import { APP_NAME, height, width } from "../../../config/theme";
+import { APP_NAME } from "../../../config/theme";
 import LocalStrings from "../../../config/localization";
 import LottiComponent from "../components/lottiComponent";
 import { ADDDEVICE_ANIMATION_FILTERS, ADDDEVICE_ANIMATION_PATH } from "../config/lottiConfig";
@@ -139,7 +139,9 @@ import { connect } from "react-redux";
 import { FONT_FAMILY_REGULAR } from "../../common_constants";
 import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";
 import { hasEmoji } from "../../Utility_Layer/helperFunction";
-import { setNewDeviceData } from "../../Utility_Layer/home_helper";
+
+const SCREEN_HEIGHT = Dimensions.get("window").height;
+const SCREEN_WIDTH = Dimensions.get("window").width;
 
 class AddNewDevice extends React.Component {
 	// cosole.
@@ -785,7 +787,7 @@ class AddNewDevice extends React.Component {
 		return (
 			<Image
 				source={require("../../../Application_Configuration_Modules/commonAssets/images/ios_wifiRouter_image.png")}
-				style={{ width: width * 0.8, height: height * 0.2, objectFit: "contain" }}
+				style={{ width: SCREEN_WIDTH * 0.8, height: SCREEN_HEIGHT * 0.2, objectFit: "contain" }}
 			/>
 		);
 	};
@@ -2534,7 +2536,8 @@ class AddNewDevice extends React.Component {
 				>
 					<View
 						style={{
-							flex: 1,
+							height: SCREEN_HEIGHT,
+							width: "100%",
 							alignItems: "center",
 							justifyContent: "center",
 						}}

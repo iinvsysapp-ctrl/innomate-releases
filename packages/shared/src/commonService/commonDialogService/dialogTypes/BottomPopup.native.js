@@ -21,6 +21,7 @@ const BottomPopup = ({ onClose, Component, notClose = false }) => {
 	const closeRef = useRef(null);
 	const isKeyboardVisible = useRef(false);
 	const { theme } = useTheme();
+	const KEYBOARD_OVERLAP = 30;
 
 	const handleClose = () => {
 		Keyboard.dismiss();
@@ -100,7 +101,7 @@ const BottomPopup = ({ onClose, Component, notClose = false }) => {
 		const showSub = Keyboard.addListener(showEvt, (e) => {
 			isKeyboardVisible.current = true;
 			Animated.timing(keyboardOffset, {
-				toValue: -e.endCoordinates.height,
+				toValue: -(e.endCoordinates.height - KEYBOARD_OVERLAP),
 				duration: Platform.OS === "ios" ? e.duration || 250 : 200,
 				useNativeDriver: true,
 			}).start();

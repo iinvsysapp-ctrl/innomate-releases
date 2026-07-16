@@ -8,7 +8,6 @@ import {
 	ScrollView,
 	BackHandler,
 	ActivityIndicator,
-	ImageBackground,
 	Modal,
 	Animated,
 } from "react-native";
@@ -35,7 +34,6 @@ import {
 	setTempDevice_Id,
 	getoffline_buffer_api,
 	getAddDevicePayload,
-	getUser,
 	getAppIdConfig,
 	getDeviceTimeZone,
 	setDeviceTimeZone,
@@ -44,8 +42,6 @@ import {
 	hasSpecialChar,
 	elementProps,
 	deviceConfig,
-	getDatacentre_info,
-	getNavigation_info,
 	apiService,
 	updateAllRelaysSettings,
 	updateDeviceSettings,
@@ -67,17 +63,22 @@ import {
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
-import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY, PRIMARY_COLOR, SECONDARY, SECONDARY_COLOR, FONT_FAMILY_SEMIBOLD } from "../config/theme";
+import {
+	FONT_FAMILY_BOLD,
+	FONT_FAMILY_REGULAR,
+	PRIMARY,
+	PRIMARY_COLOR,
+	SECONDARY,
+	SECONDARY_COLOR,
+	FONT_FAMILY_SEMIBOLD,
+} from "../config/theme";
 import {
 	Default_Duration_OFF,
 	Default_Duration_ON,
 	Default_HighTemperature,
 	Default_Infinity_Toggle,
-	DEFAULT_LIGHT_DIMMER,
 	Default_LowTemperature,
-	FAN_CONTROL,
 	FAN_CONTROL_CONFIG,
-	LIGHT_DIMMER,
 } from "../constants";
 import EventEmitter from "react-native-eventemitter";
 import { offline_buffer_storage } from "../Application_Configuration_Modules/commonFunctions/offlineBuffer.js";
@@ -144,7 +145,6 @@ const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
 const AddDevices = ({ route, navigation }) => {
 	const { theme } = useTheme();
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
 	const paneldetails = getTempPanel_Info();
 
@@ -648,7 +648,7 @@ const AddDevices = ({ route, navigation }) => {
 					switch_type: values.switch_type,
 					switch_image: values.switch_image,
 					src_name: true,
-					...(panelInfo?.mode_selection?{thermostat_id: 2}:{}),
+					...(panelInfo?.mode_selection ? { thermostat_id: 2 } : {}),
 					timer_dur: 0,
 					set_timer: false,
 					app_switch_lock: false,
@@ -1486,9 +1486,7 @@ const AddDevices = ({ route, navigation }) => {
 												flex: 1,
 												backgroundColor:
 													serial?.hardware_type == 5 || serial?.hardware_type == THREE_PHASE
-														? app_theme.mode === "dark"
-															? SECONDARY_COLOR
-															: "#rgba(242, 242, 242, 1)"
+														? theme.colors.background
 														: null,
 											}}
 											contentContainerStyle={{ paddingBottom: 80 }}
