@@ -55,6 +55,7 @@ import ScreenHeader from "../../components/common/ScreenHeader";
 import useBreakpoint from "../../hooks/useBreakpoint";
 import ContextMenu from "../../components/common/ContextMenu";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
+import DisconnectedSVG from "@packages/shared/src/commonAssets/icons/DisconnectedSvg";
 
 // ── SWITCH CARD ──────────────────────────────────────────────────────────────
 const SwitchCard = ({ switchItem, deviceItem, theme }) => {
@@ -315,13 +316,18 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 					}}
 				>
 					{productId != "9" ? (
-						<ToggleSwitch
-							isOn={isOn}
-							loading={isLoader}
-							onToggle={handleToggle}
-							connectivity={connectivity}
-							appSwitchLock={switchItem?.app_switch_lock}
-						/>
+						!connectivity ? (
+							<DisconnectedSVG />
+						) : (
+							<ToggleSwitch
+								theme={theme}
+								isOn={isOn}
+								loading={isLoader}
+								onToggle={handleToggle}
+								connectivity={connectivity}
+								appSwitchLock={switchItem?.app_switch_lock}
+							/>
+						)
 					) : null}
 				</div>
 			</div>
