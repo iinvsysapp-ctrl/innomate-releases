@@ -55,6 +55,7 @@ import ScreenHeader from "../../components/common/ScreenHeader";
 import useBreakpoint from "../../hooks/useBreakpoint";
 import ContextMenu from "../../components/common/ContextMenu";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
+import DisconnectedSVG from "@packages/shared/src/commonAssets/icons/DisconnectedSvg";
 
 // ── SWITCH CARD ──────────────────────────────────────────────────────────────
 const SwitchCard = ({ switchItem, deviceItem, theme }) => {
@@ -321,9 +322,12 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 						e.stopPropagation();
 					}}
 				>
-					{showOnOffToggle ? (
+					{!connectivity ? (
+						<DisconnectedSVG />
+					) : showOnOffToggle ? (
 						<ToggleSwitch
-							isOn={thermoHasOnOff ? !!thermoOnOff : isOn}
+							theme={theme}
+							isOn={isOn}
 							loading={isLoader}
 							onToggle={handleToggle}
 							connectivity={connectivity}

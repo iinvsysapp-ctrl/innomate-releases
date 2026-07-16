@@ -16,7 +16,6 @@ import {
 	WarningIcon,
 	AutoFanIcon,
 } from "@packages/shared";
-import Toggle from "../../components/common/Toggle";
 import useBreakpoint from "../../hooks/useBreakpoint";
 import Loader from "../../utils/Loader";
 import { FONT } from "../../config/fontConfig";
@@ -27,6 +26,7 @@ import HighWaterLevelSVG from "@packages/shared/src/commonAssets/sensor_type/Hig
 import LowWaterLevelSVG from "@packages/shared/src/commonAssets/sensor_type/LowWaterLevelSVG";
 import DefaultWaterLevelSVG from "@packages/shared/src/commonAssets/sensor_type/DefaultWaterLevelSVG";
 import { getThermostatBadges } from "@packages/shared/src/switchInfo_module";
+import ToggleSwitch from "../../components/common/on_off/on_off_toggle";
 
 // ── Badge pill — web port of mobile's BadgePill ────────────────────────────
 const BadgePill = ({ badge }) => (
@@ -443,10 +443,13 @@ const DeviceDetailCard = ({
 							{/* Toggle — desktop */}
 							<div className="hidden md:flex flex-col items-center gap-1.5 shrink-0">
 								{showOnOffToggle && (
-									<Toggle
-										active={onOffToggleActive}
-										onChange={handleOnOff}
-										disabled={appLockOn || !canControl}
+									<ToggleSwitch
+										theme={theme}
+										isOn={onOffStatus}
+										onToggle={handleOnOff}
+										loading={isLoading}
+										connectivity={connectivity}
+										appSwitchLock={appLockOn || !canControl}
 									/>
 								)}
 								{appLockOn && (
@@ -478,10 +481,13 @@ const DeviceDetailCard = ({
 						{/* Toggle — mobile */}
 						<div className="md:hidden flex flex-col items-start gap-1.5 shrink-0 mt-3">
 							{showOnOffToggle && (
-								<Toggle
-									active={onOffToggleActive}
-									onChange={handleOnOff}
-									disabled={appLockOn || !canControl}
+								<ToggleSwitch
+									theme={theme}
+									isOn={onOffStatus}
+									onToggle={handleOnOff}
+									loading={isLoading}
+									connectivity={connectivity}
+									appSwitchLock={appLockOn || !canControl}
 								/>
 							)}
 							{appLockOn && (

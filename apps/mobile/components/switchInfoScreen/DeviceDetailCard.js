@@ -29,7 +29,6 @@ import {
 } from "react-native";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import { fanControlConfig } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
-import SwitchToggle from "react-native-switch-toggle";
 import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
 import ThermostatGauge from "./ThermostatGauge";
 import React, { useState } from "react";
@@ -42,6 +41,7 @@ import WaterTankLowLevelSVG from "../../assets/Svg/WaterTankLowLevelSVG";
 import WaterTankHighLevelSVG from "../../assets/Svg/WaterTankHighLevelSVG";
 import DefaultWaterTankSVG from "../../assets/Svg/DefaultWaterTankSVG";
 import { getThermostatBadges } from "@packages/shared/src/switchInfo_module";
+import SwitchToggleButton from "../../components/switchInfoScreen/On_off_toggle";
 
 const mapThermostatFanLabel = (value) => {
 	if (value <= 0) return "Off";
@@ -559,32 +559,22 @@ const DeviceDetailCard = ({
 						{/* ON/OFF toggle */}
 						<View style={{ marginTop: hpFromPx(15) }}>
 							{onOffStatus !== undefined && showOnOff ? (
-								<Animated.View style={{ opacity: toggleFadeAnim }}>
-									<SwitchToggle
-										{...elementProps(`Switch_Toggle`)}
-										switchOn={onOffStatus || false}
-										duration={connectivity ? 400 : 0}
-										onPress={() => {
-											if (!connectivity) return;
-											const toggleValue = !onOffStatus;
-											handleTogglePress(toggleValue);
-											// if (!AppswitchLockStaus) debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
-											// else toastShow("App switch is locked. Please unlock to operate.");
-										}}
-										containerStyle={{
-											width: 64,
-											height: 32,
-											borderRadius: 16,
-											padding: 3,
-											opacity: AppswitchLockStaus ? 0.5 : 1,
-										}}
-										circleStyle={{ width: 24, height: 24, borderRadius: 12 }}
-										circleColorOff={theme.colors.primaryBrand}
-										circleColorOn="white"
-										backgroundColorOn={theme.colors.primaryBrand}
-										backgroundColorOff="#E6EBEC"
-									/>
-								</Animated.View>
+								<SwitchToggleButton
+									switchOn={onOffStatus || false}
+									isConnected={connectivity}
+									isLocked={AppswitchLockStaus}
+									wrapperOpacity={toggleFadeAnim}
+									theme={theme}
+									wpFromPx={wpFromPx}
+									hpFromPx={hpFromPx}
+									rfFromPx={rfFromPx}
+									isTablet={isTablet}
+									elementProps={elementProps}
+									testId="Switch_Toggle"
+									onPress={(toggleValue) => {
+										handleTogglePress(toggleValue);
+									}}
+								/>
 							) : null}
 						</View>
 					</View>

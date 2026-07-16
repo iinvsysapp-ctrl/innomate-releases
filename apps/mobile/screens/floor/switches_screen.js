@@ -11,24 +11,21 @@ import {
 	View,
 	Vibration,
 	ActivityIndicator,
-	Animated,
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { AuthContext } from "../../Store/context";
 import NetworkErrorScreen from "../../Application_Configuration_Modules/Component_Layer/NoInternet/no_internet_component";
 import EditIconSVG from "../../assets/Svg/edit_svg";
-import { FONT_FAMILY_REGULAR, height, PRIMARY, PRIMARY_COLOR } from "../../config/theme";
+import { FONT_FAMILY_REGULAR, height, PRIMARY_COLOR } from "../../config/theme";
 import HeaderComponent from "../../components/header_component";
 import LinearGradient from "react-native-linear-gradient";
 import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
 import SettingIconSVG from "../../assets/Svg/SettingsIconSVG";
-import SwitchToggle from "react-native-switch-toggle";
 
 import {
 	appEventEmitter,
 	CircleEnergyIcon,
 	getAllDeviceList,
-	getDeviceDataAPI,
 	getDeviceInstallation,
 	getRouterdetails,
 	IR_ControlSvg,
@@ -44,7 +41,6 @@ import {
 	TemperatureIcon,
 	WaterTank_SVG,
 	elementProps,
-	queryPeriodic,
 	store,
 	removeDeviceLoader,
 	removeOnOff,
@@ -83,7 +79,7 @@ import {
 } from "../../Application_Configuration_Modules/commonConfiguration/commonConstants";
 import { router_credentials_update1 } from "../../Application_Configuration_Modules/Utility_Layer/Settings_Helper";
 import EventEmitter from "react-native-eventemitter";
-import { energy_id_Param, threePhase_energy_id_Param, LIGHT_DIMMER } from "../../constants";
+import { LIGHT_DIMMER } from "../../constants";
 import ControlIcon_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/controlSvg";
 import FanControl_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/fan_ControlSvg";
 import { useTheme } from "@packages/shared/theme";
@@ -100,6 +96,8 @@ import {
 	updated_firm_status_handler,
 } from "../../Application_Configuration_Modules/OTA/binFileDownload";
 import { getImage } from "../../helper/imageStorage";
+import SwitchToggleButton from "../../components/switchInfoScreen/On_off_toggle";
+import { IS_SMALL_SCREEN } from "../../Application_Configuration_Modules/common_constants";
 
 const Switches_Screen = (props) => {
 	const navigation = useNavigation();
@@ -571,13 +569,13 @@ const Switches_Screen = (props) => {
 		},
 		cardText: {
 			fontFamily: FONT_FAMILY_REGULAR,
-			fontSize: rfFromPx(isTablet ? 22 : 16),
+			fontSize: rfFromPx(isTablet ? 22 : IS_SMALL_SCREEN ? 14 : 16),
 			fontWeight: "500",
 			overflow: "hidden",
 		},
 		_cardText1: {
 			fontFamily: FONT_FAMILY_REGULAR,
-			fontSize: rfFromPx(isTablet ? 16 : 14),
+			fontSize: rfFromPx(isTablet ? 16 : IS_SMALL_SCREEN ? 12 : 14),
 			fontWeight: "400",
 			paddingTop: 4,
 			width: wpFromPx(isTablet ? 150 : 100),
@@ -596,10 +594,10 @@ const Switches_Screen = (props) => {
 			marginLeft: wpFromPx(25),
 			bottom: 7.5,
 		},
-		verticalSwitchContainer: {
-			transform: [{ rotate: "-90deg" }],
-			bottom: 10,
+		horizontalSwitchContainer: {
+			right: 10,
 		},
+
 		fadeGradient: {
 			position: "absolute",
 			// top: "40%",
@@ -702,6 +700,10 @@ const Switches_Screen = (props) => {
 				product_id == "9" &&
 				(panelInfo?.switches?.[index]?.onOff !== undefined ||
 					panelInfo?.switches?.[index]?.on_off_sts !== undefined);
+			// Show the On/Off toggle for non-thermostats that report a state, and
+			// for thermostats only when they expose the on/off feature — mirrors the
+			// web showOnOffToggle (product_id != "9" || thermoHasOnOff).
+			const showOnOff = product_id != "9" ? onOffState !== undefined : thermoHasOnOff;
 			const energySavingMode = settingsDetails?.energy_config_mode;
 			const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
 
@@ -911,7 +913,7 @@ const Switches_Screen = (props) => {
 								flex: 1,
 								flexDirection: "column",
 								justifyContent: "space-evenly",
-								marginLeft: wpFromPx(30),
+								marginLeft: wpFromPx(12),
 							}}
 						>
 							{lock_on && <Lock_SVG {...elementProps(`LockIcon_${item?.switch_id}`)} />}
@@ -920,7 +922,7 @@ const Switches_Screen = (props) => {
 								{...elementProps(`SwitchName_${item.switch_id}`)}
 								style={{
 									...styles.cardText,
-									color: app_theme.mode == "dark" ? "#F2F2F2" : "#323232",
+									color: theme.colors.textPrimary,
 								}}
 								numberOfLines={1}
 								ellipsizeMode="tail"
@@ -933,7 +935,7 @@ const Switches_Screen = (props) => {
 								{...elementProps(`PanelName_${item.serial_no}`)}
 								style={{
 									...styles.cardText1,
-									color: app_theme.mode == "dark" ? "#868686" : "#868686",
+									color: theme.colors.textSecondary,
 								}}
 								numberOfLines={1}
 								ellipsizeMode="tail"
@@ -943,49 +945,35 @@ const Switches_Screen = (props) => {
 									: item?.switch_type}
 							</Text>
 						</View>
-						<View style={styles.verticalSwitchContainer}>
-							{isConnected &&
-							(product_id != "9" ? onOffState !== undefined : thermoHasOnOff) ? (
-								<Animated.View style={{ opacity: app_switch_lock ? 0.5 : 1 }}>
-									<SwitchToggle
-										{...elementProps(`SwitchToggle_${item.switch_id}`)}
-										switchOn={thermoHasOnOff ? !!thermoOnOff : onOffState}
-										duration={400}
-										containerStyle={{
-											width: wpFromPx(isTablet ? 80 : 60),
-											height: hpFromPx(isTablet ? 40 : 32),
-											borderRadius: wpFromPx(isTablet ? 20 : 16),
-											padding: 4,
-										}}
-										circleStyle={{
-											width: wpFromPx(isTablet ? 32 : 24),
-											height: hpFromPx(isTablet ? 32 : 24),
-											borderRadius: wpFromPx(isTablet ? 16 : 12),
-										}}
-										onPress={() => {
-											if (app_switch_lock) {
-												toastShow("App Switch Lock is enabled for this switch");
-												return;
-											}
-
-											const toggleValue = !onOffState;
-
-											Access != 3
-												? handleOnOff(
-														toggleValue,
-														item,
-														devIndex,
-														isConnected,
-														loadingStatus?.switchId == item.switch_id && loadingStatus.loading == true,
-												  )
-												: toastShow("You don't have permission to perform this action");
-										}}
-										circleColorOff={PRIMARY}
-										circleColorOn="white"
-										backgroundColorOn={app_theme.mode == "dark" ? "#CBAF87" : "#CBAF87"}
-										backgroundColorOff={app_theme.mode == "dark" ? "#000000" : "#E6EBEC"}
-									/>
-								</Animated.View>
+						<View style={styles.horizontalSwitchContainer}>
+							{isConnected && showOnOff ? (
+								<SwitchToggleButton
+									switchOn={thermoHasOnOff ? !!thermoOnOff : onOffState}
+									isConnected={isConnected}
+									isLocked={app_switch_lock}
+									theme={theme}
+									wpFromPx={wpFromPx}
+									hpFromPx={hpFromPx}
+									rfFromPx={rfFromPx}
+									isTablet={isTablet}
+									elementProps={elementProps}
+									testId={`SwitchToggle_${item.switch_id}`}
+									onPress={(toggleValue) => {
+										if (app_switch_lock) {
+											toastShow("App Switch Lock is enabled for this switch");
+											return;
+										}
+										Access != 3
+											? handleOnOff(
+													toggleValue,
+													item,
+													devIndex,
+													isConnected,
+													loadingStatus?.switchId == item.switch_id && loadingStatus.loading == true,
+											  )
+											: toastShow("You don't have permission to perform this action");
+									}}
+								/>
 							) : (
 								<></>
 							)}

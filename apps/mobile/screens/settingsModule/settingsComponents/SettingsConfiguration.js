@@ -176,9 +176,9 @@ const SettingConfiguration = () => {
 		(state) => state.settings_state?.settings_data?.[serial_no],
 	);
 
-	const panel_details = useSelector((state) => state.deviceDetails_state.panel_info[serial_no]);
+	const panel_details = useSelector((state) => state.deviceDetails_state?.panel_info[serial_no]);
 	const switchSetting = settingsDetails?.[relay_id];
-	const switchData = panel_details.switches.find((item) => item.switch_id == relay_id);
+	const switchData = panel_details?.switches?.find((item) => item.switch_id == relay_id);
 	const region = settingsDetails?.region || "";
 	const timezone = settingsDetails?.timezone || "";
 
