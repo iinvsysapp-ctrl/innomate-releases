@@ -756,7 +756,7 @@ const AddDevices = ({ route, navigation }) => {
 			};
 		}
 
-		if (serial?.hardware_type == 0 || serial?.hardware_type == 1) {
+		if (serial?.hardware_type == 1) {
 			const devLedQuiteMode = {
 				dev_led_quiet_mode: values.ledQuiteMode,
 			};
