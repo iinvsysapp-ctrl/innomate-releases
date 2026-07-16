@@ -115,7 +115,7 @@ const DeviceTable = ({ devices = [] }) => {
 			<HeaderRow theme={theme} />
 			{visibleDevices.map((device, i) => (
 				<DeviceRow
-					key={device.id ?? i}
+					key={device.switch_id ?? `${device.id}-${i}`}
 					device={device}
 					isLast={i === visibleDevices.length - 1}
 					theme={theme}

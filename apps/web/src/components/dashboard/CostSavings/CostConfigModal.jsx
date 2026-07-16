@@ -1,12 +1,14 @@
 // components/dashboard/CostSavings/CostConfigModal.jsx
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { motion } from "framer-motion";
 import {
 	useTheme,
 	elementProps,
 	useHierarchy,
 	getEnergyCost,
 	LocationIcon,
+	storage,
 } from "@packages/shared";
 import SectionLabel from "../../hierarchy/SectionLabel";
 import TreeNode from "../../hierarchy/TreeNode";
@@ -696,7 +698,7 @@ const LevelPicker = ({ theme, levels, selected, onSelect }) => (
 );
 
 // ─── HierarchyPickerForLevel ──────────────────────────────────────────────────
-const HierarchyPickerForLevel = ({ theme, targetLevel, selected, onSelect }) => {
+const HierarchyPickerForLevel = ({ theme, targetLevel, selected, onSelect, onChangeLevel }) => {
 	const { hierarchy, getDescendantHierarchy } = useHierarchy();
 	const [nodeMap, setNodeMap] = useState(new Map());
 	const [childMap, setChildMap] = useState({});
@@ -868,9 +870,28 @@ const HierarchyPickerForLevel = ({ theme, targetLevel, selected, onSelect }) => 
 				}}
 			>
 				<span style={{ color: theme.colors.primaryBrand, fontWeight: 600 }}>i</span>
-				<span>
+				<span style={{ flex: 1 }}>
 					Pick one <strong>{targetLevel.value}</strong>, or apply to all of them.
 				</span>
+				{onChangeLevel && (
+					<button
+						type="button"
+						onClick={onChangeLevel}
+						style={{
+							flexShrink: 0,
+							background: "none",
+							border: "none",
+							padding: 0,
+							color: theme.colors.primaryBrand,
+							fontSize: 11,
+							fontWeight: 700,
+							textDecoration: "underline",
+							cursor: "pointer",
+						}}
+					>
+						Change level
+					</button>
+				)}
 			</div>
 
 			<button
@@ -981,6 +1002,7 @@ const HierarchyPickerForLevel = ({ theme, targetLevel, selected, onSelect }) => 
 							deviceListeners={deviceListeners}
 							selectedDevice={null}
 							hideDevices={true}
+							selectableType={targetLevel.value}
 						/>
 					</div>
 				))}
@@ -1301,6 +1323,16 @@ const TariffEditor = ({
  *   saving      {boolean}
  *   saveError   {string|null}
  */
+// ─── Remembered tariff level (per user) ────────────────────────────────────
+// Once the user picks a level (e.g. "Apartment"), future setups default to it
+// and skip straight to the location step — Back still lets them change it.
+// Uses the cross-platform `storage` helper from @packages/shared (localStorage
+// on web, AsyncStorage on mobile) so both apps share one persistence path.
+const rememberedLevelKey = (userId) => `tariffLastSelectedLevel_${userId}`;
+const getRememberedLevel = (userId) => storage.getItem(rememberedLevelKey(userId));
+const setRememberedLevel = (userId, level) =>
+	level ? storage.setItem(rememberedLevelKey(userId), level) : storage.removeItem(rememberedLevelKey(userId));
+
 const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = null }) => {
 	const userId = useSelector((s) => s.user_state.user_id);
 
@@ -1332,14 +1364,24 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 	]);
 
 	const [isEditMode, setIsEditMode] = useState(false);
+	// True while the level step was auto-skipped via the remembered level —
+	// tells Back to return to the review list rather than to a step the user
+	// never actually saw this time around.
+	const [levelWasSkipped, setLevelWasSkipped] = useState(false);
+	// Level the user is about to switch to, pending confirmation that it's ok
+	// to discard the location already picked for the old level.
+	const [pendingLevelChange, setPendingLevelChange] = useState(null);
 
 	useEffect(() => {
 		if (!open) return;
 
 		// Always reset to review screen when modal opens
 		setIsEditMode(false);
+		setLevelWasSkipped(false);
+		setPendingLevelChange(null);
 		setStep(0);
 		setSelectedLevel(null);
+		getRememberedLevel(userId).then((level) => level && setSelectedLevel(level));
 		setSelectedNode(null);
 		setSlabs([
 			{ id: 1, from: 1, to: 100, rate: "" },
@@ -1389,10 +1431,17 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 
 	const handlePrimary = () => {
 		if (step === 0) {
-			setStep(1);
+			// Level already remembered from a previous setup — skip straight to location
+			const skipping = !!selectedLevel;
+			setLevelWasSkipped(skipping);
+			setStep(skipping ? 2 : 1);
 			return;
 		}
 		if (step < 3) {
+			if (step === 1) {
+				setLevelWasSkipped(false);
+				setRememberedLevel(userId, selectedLevel);
+			}
 			setStep(step + 1);
 			return;
 		}
@@ -1413,13 +1462,40 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 	};
 
 	const handleBack = () => {
-		if (step === 1 || step === 3) {
+		if (step === 1 || (step === 3 && isEditMode) || (step === 2 && levelWasSkipped)) {
 			setStep(0);
 			setIsEditMode(false);
+			setLevelWasSkipped(false);
 			return;
 		}
 		setStep(step - 1);
 	};
+
+	// "Change" link on the location step — always reachable even when the
+	// level step was auto-skipped, so the user can pick a different level.
+	const handleChangeLevel = () => {
+		setLevelWasSkipped(false);
+		setStep(1);
+	};
+
+	// Intercept level selection: switching levels invalidates any location
+	// already picked for the old one, so confirm before discarding it.
+	const handleSelectLevel = (level) => {
+		const isSameLevel = level?.value && level.value === selectedLevel?.value;
+		if (!isSameLevel && selectedNode) {
+			setPendingLevelChange(level);
+			return;
+		}
+		setSelectedLevel(level);
+	};
+
+	const confirmLevelChange = () => {
+		setSelectedNode(null);
+		setSelectedLevel(pendingLevelChange);
+		setPendingLevelChange(null);
+	};
+
+	const cancelLevelChange = () => setPendingLevelChange(null);
 
 	// Called from TariffReviewStep when user clicks the edit icon on a card
 	const handleEditTariff = (item) => {
@@ -1480,7 +1556,9 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 			{...elementProps("CostConfigModal")}
 		>
 			<style>{`@keyframes ccmSlideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }`}</style>
-			<div
+			<motion.div
+				layout
+				transition={{ layout: { duration: 0.28, ease: [0.22, 1, 0.36, 1] } }}
 				onClick={(e) => e.stopPropagation()}
 				style={{
 					width: "100%",
@@ -1621,7 +1699,7 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 								theme={theme}
 								levels={levels}
 								selected={selectedLevel}
-								onSelect={setSelectedLevel}
+								onSelect={handleSelectLevel}
 							/>
 						) : step === 2 ? (
 							<HierarchyPickerForLevel
@@ -1629,6 +1707,7 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 								targetLevel={selectedLevel}
 								selected={selectedNode}
 								onSelect={setSelectedNode}
+								onChangeLevel={handleChangeLevel}
 							/>
 						) : (
 							<TariffEditor
@@ -1763,7 +1842,80 @@ const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = nu
 						</button>
 					</div>
 				</div>
-			</div>
+			</motion.div>
+
+			{/* ── Confirm level change (discards the already-picked location) ── */}
+			{pendingLevelChange && (
+				<div
+					onClick={(e) => e.stopPropagation()}
+					style={{
+						position: "fixed",
+						inset: 0,
+						background: "rgba(0,0,0,0.5)",
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "center",
+						zIndex: 1100,
+						padding: 16,
+					}}
+				>
+					<div
+						style={{
+							width: "100%",
+							maxWidth: 340,
+							background: theme.colors.card1,
+							borderRadius: 14,
+							padding: 18,
+							boxShadow: "0 8px 40px rgba(0,0,0,0.25)",
+						}}
+					>
+						<h3 style={{ fontSize: 14.5, fontWeight: 700, color: theme.colors.textPrimary, margin: 0 }}>
+							Change level?
+						</h3>
+						<p style={{ fontSize: 12.5, color: theme.colors.textSecondary, marginTop: 8, lineHeight: 1.5 }}>
+							Switching to <strong>{pendingLevelChange.value}</strong> will clear the location you
+							already picked for <strong>{selectedLevel?.value}</strong>. You'll need to select it
+							again.
+						</p>
+						<div style={{ display: "flex", gap: 10, marginTop: 16 }}>
+							<button
+								type="button"
+								onClick={cancelLevelChange}
+								style={{
+									flex: 1,
+									height: 38,
+									borderRadius: 9,
+									border: `1px solid ${theme.colors.divider1}`,
+									background: theme.colors.card1,
+									color: theme.colors.textPrimary,
+									fontSize: 12.5,
+									fontWeight: 600,
+									cursor: "pointer",
+								}}
+							>
+								Cancel
+							</button>
+							<button
+								type="button"
+								onClick={confirmLevelChange}
+								style={{
+									flex: 1,
+									height: 38,
+									borderRadius: 9,
+									border: "none",
+									background: theme.colors.primaryBrand,
+									color: "#fff",
+									fontSize: 12.5,
+									fontWeight: 600,
+									cursor: "pointer",
+								}}
+							>
+								Change level
+							</button>
+						</div>
+					</div>
+				</div>
+			)}
 		</div>
 	);
 

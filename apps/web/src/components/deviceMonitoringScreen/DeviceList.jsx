@@ -415,7 +415,7 @@ const DeviceList = ({ devices, selected, onSelect, loading = false }) => {
 					) : pageDevices.length > 0 ? (
 						pageDevices.map((device, localIdx) => (
 							<DeviceRow
-								key={`${device.id}`}
+								key={device.switch_id ?? `${device.id}-${localIdx}`}
 								device={device}
 								selected={selected === globalIndex(localIdx)}
 								onClick={() => onSelect(globalIndex(localIdx))}

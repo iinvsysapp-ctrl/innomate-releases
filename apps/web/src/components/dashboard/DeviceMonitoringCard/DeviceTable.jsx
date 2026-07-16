@@ -36,14 +36,14 @@ const DeviceTable = ({ devices }) => {
 			</div>
 			{/* Rows */}
 			{devices.map((device, i) => {
-				const { id, name, device_name, status, alert, energy, runtime, location } = device;
+				const { id, switch_id, name, device_name, status, alert, energy, runtime, location } = device;
 				const locStr = location.join(" > ");
 
 				const badgeStatus = status === "OFF" ? "OFF" : alert ? "WARN" : "ON";
 
 				return (
 					<div
-						key={id ?? i}
+						key={switch_id ?? `${id}-${i}`}
 						className={`grid items-center px-4 py-3 rounded-[10px] ${
 							i < devices.length - 1 ? "mb-1" : ""
 						}`}

@@ -11,9 +11,16 @@ import {
 	Platform,
 	ActivityIndicator,
 	Keyboard,
+	LayoutAnimation,
+	UIManager,
 } from "react-native";
+
+// Enable LayoutAnimation on Android
+if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
+	UIManager.setLayoutAnimationEnabledExperimental(true);
+}
 import { useSelector } from "react-redux";
-import { useTheme, useHierarchy, elementProps, ArrowIcon } from "@packages/shared";
+import { useTheme, useHierarchy, elementProps, ArrowIcon, storage, DialogService } from "@packages/shared";
 import { useCostConfig } from "@packages/shared/src/dashboard/src/hooks/useCostConfig";
 
 import TariffReviewStep from "./steps/TariffReviewStep";
@@ -22,6 +29,16 @@ import HierarchyPickerForLevel from "./steps/HierarchyPickerForLevel";
 import TariffEditor from "./steps/TariffEditor";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+
+// ─── Remembered tariff level (per user) ────────────────────────────────────
+// Once the user picks a level (e.g. "Apartment"), future setups default to it
+// and skip straight to the location step — Back still lets them change it.
+// Uses the cross-platform `storage` helper from @packages/shared (AsyncStorage
+// on mobile, localStorage on web) so both apps share one persistence path.
+const rememberedLevelKey = (userId) => `tariffLastSelectedLevel_${userId}`;
+const getRememberedLevel = (userId) => storage.getItem(rememberedLevelKey(userId));
+const setRememberedLevel = (userId, level) =>
+	level ? storage.setItem(rememberedLevelKey(userId), level) : storage.removeItem(rememberedLevelKey(userId));
 
 const STEP_LABELS = [
 	{ n: 1, label: "Level" },
@@ -106,6 +123,11 @@ export default function CostConfigSheet({ onClose, onSaved }) {
 		{ id: 1, from: 1, to: 100, rate: "" },
 		{ id: 2, from: 101, to: 200, rate: "" },
 	]);
+	const [isEditMode, setIsEditMode] = useState(false);
+	// True while the level step was auto-skipped via the remembered level —
+	// tells Back to return to the review list rather than to a step the user
+	// never actually saw this time around.
+	const [levelWasSkipped, setLevelWasSkipped] = useState(false);
 
 	// ── Load hierarchy levels once ────────────────────────────────────────────
 	useEffect(() => {
@@ -118,6 +140,14 @@ export default function CostConfigSheet({ onClose, onSaved }) {
 			);
 		});
 	}, []);
+
+	// ── Load remembered level once ────────────────────────────────────────────
+	useEffect(() => {
+		if (!userId) return;
+		getRememberedLevel(userId).then((level) => {
+			if (level) setSelectedLevel(level);
+		});
+	}, [userId]);
 
 	// ── Derived ──────────────────────────────────────────────────────────────
 	const canContinue =
@@ -145,6 +175,7 @@ export default function CostConfigSheet({ onClose, onSaved }) {
 
 	// ── Edit existing tariff — jump to step 3 pre-filled ─────────────────────
 	const handleEditTariff = useCallback((item) => {
+		setIsEditMode(true);
 		const yr = item.year ?? new Date().getFullYear();
 		const mon = item.month ?? new Date().getMonth() + 1;
 		setBillMonth(`${yr}-${String(mon).padStart(2, "0")}`);
@@ -169,6 +200,7 @@ export default function CostConfigSheet({ onClose, onSaved }) {
 			applyToAll: false,
 		});
 		setSelectedLevel(null);
+		LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
 		setStep(3);
 	}, []);
 
@@ -180,20 +212,65 @@ export default function CostConfigSheet({ onClose, onSaved }) {
 	}, [saving, onClose]);
 
 	const handleBack = () => {
-		// Step 3 always returns to review list (covers both add and edit flows)
-		if (step === 1 || step === 3) {
+		LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+		// Step 3 only jumps straight back to the review list when we got there
+		// via the edit shortcut; the normal add flow steps back to step 2.
+		// Step 2 jumps straight back to the review list only when the level
+		// step was auto-skipped (so Back doesn't reveal a step never shown).
+		if (step === 1 || (step === 3 && isEditMode) || (step === 2 && levelWasSkipped)) {
 			setStep(0);
+			setIsEditMode(false);
+			setLevelWasSkipped(false);
 			return;
 		}
 		setStep((s) => Math.max(0, s - 1));
 	};
 
+	// "Change" link on the location step — always reachable even when the
+	// level step was auto-skipped, so the user can pick a different level.
+	const handleChangeLevel = () => {
+		LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+		setLevelWasSkipped(false);
+		setStep(1);
+	};
+
+	// Switching levels invalidates any location already picked for the old
+	// one, so confirm before discarding it.
+	const handleSelectLevel = (level) => {
+		const isSameLevel = level?.value && level.value === selectedLevel?.value;
+		if (!isSameLevel && selectedNode) {
+			DialogService.show({
+				model: 3,
+				title: "Change level?",
+				desc: `Switching to ${level?.value} will clear the location you already picked for ${selectedLevel?.value}. You'll need to select it again.`,
+				but1Text: "Cancel",
+				but2Text: "Change level",
+				variant: "danger",
+				but2Func: () => {
+					setSelectedNode(null);
+					setSelectedLevel(level);
+				},
+			});
+			return;
+		}
+		setSelectedLevel(level);
+	};
+
 	const handlePrimary = async () => {
 		if (step === 0) {
-			setStep(1);
+			LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+			// Level already remembered from a previous setup — skip straight to location
+			const skipping = !!selectedLevel;
+			setLevelWasSkipped(skipping);
+			setStep(skipping ? 2 : 1);
 			return;
 		}
 		if (step < 3) {
+			if (step === 1) {
+				setLevelWasSkipped(false);
+				setRememberedLevel(userId, selectedLevel);
+			}
+			LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
 			setStep((s) => s + 1);
 			return;
 		}
@@ -257,7 +334,7 @@ export default function CostConfigSheet({ onClose, onSaved }) {
 							theme={theme}
 							levels={levels}
 							selected={selectedLevel}
-							onSelect={setSelectedLevel}
+							onSelect={handleSelectLevel}
 						/>
 					)}
 					{step === 2 && (
@@ -266,6 +343,7 @@ export default function CostConfigSheet({ onClose, onSaved }) {
 							targetLevel={selectedLevel}
 							selected={selectedNode}
 							onSelect={setSelectedNode}
+							onChangeLevel={handleChangeLevel}
 						/>
 					)}
 					{step === 3 && (

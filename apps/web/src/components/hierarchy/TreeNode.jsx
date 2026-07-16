@@ -40,6 +40,7 @@ const TreeNode = ({
 	onStoreDevices,
 	deviceListeners,
 	hideDevices = false, // ← only new prop needed
+	selectableType = null, // ← when set, only nodes of this type can be selected; others are navigate-only
 }) => {
 	const [isHover, setIsHover] = useState(false);
 	const [deviceList, setDeviceList] = useState(null);
@@ -72,6 +73,7 @@ const TreeNode = ({
 	const childIds = childMap[nodeId] ?? [];
 	const firstChildType = childIds.length > 0 ? nodeMap.get(childIds[0])?.type : null;
 
+	const isSelectable = !selectableType || node.type === selectableType;
 	const isChecked = checkedIds ? checkedIds.has(nodeId) : false;
 	const allDescendants = checkedIds
 		? [
@@ -156,7 +158,7 @@ const TreeNode = ({
 				)}
 				<div
 					onClick={() => {
-						onSelect(node);
+						if (isSelectable) onSelect(node);
 						handleToggle();
 					}}
 					onMouseEnter={() => setIsHover(true)}
@@ -231,6 +233,7 @@ const TreeNode = ({
 							style={{
 								color: isSelected ? theme.colors.primaryBrand : theme.colors.text,
 								fontSize: FONT.BASE,
+								opacity: isSelectable ? 1 : 0.55,
 							}}
 						>
 							{node.name}
@@ -313,6 +316,7 @@ const TreeNode = ({
 										deviceListeners={deviceListeners}
 										selectedDevice={selectedDevice}
 										hideDevices={hideDevices}
+										selectableType={selectableType}
 									/>
 								</div>
 							))}

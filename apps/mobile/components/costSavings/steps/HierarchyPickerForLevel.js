@@ -90,9 +90,11 @@ const NodeRow = ({
 	onToggle,
 	disabled,
 	theme,
+	selectableType,
 }) => {
 	const hasChildren = (node.children_count ?? 0) > 0;
 	const isSelected = !disabled && selectedId === node._id;
+	const isSelectable = !selectableType || node.type === selectableType;
 	const isExpanded = node.expanded === true;
 	const children = childMap[node._id] ?? [];
 	const initials = (node.name ?? "?")
@@ -113,7 +115,7 @@ const NodeRow = ({
 		<View>
 			{/* Pill row — no border, transparent bg unless selected */}
 			<TouchableOpacity
-				onPress={() => !disabled && onSelect(node)}
+				onPress={() => !disabled && isSelectable && onSelect(node)}
 				disabled={disabled}
 				activeOpacity={0.7}
 				style={[
@@ -122,7 +124,7 @@ const NodeRow = ({
 						backgroundColor: isSelected
 							? theme.colors.primaryActive ?? "rgba(201,163,95,0.18)"
 							: "transparent",
-						opacity: disabled ? 0.45 : 1,
+						opacity: disabled ? 0.45 : isSelectable ? 1 : 0.55,
 					},
 				]}
 			>
@@ -193,6 +195,7 @@ const NodeRow = ({
 									onToggle={onToggle}
 									disabled={disabled}
 									theme={theme}
+									selectableType={selectableType}
 								/>
 							);
 						})}
@@ -205,7 +208,13 @@ const NodeRow = ({
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
-export default function HierarchyPickerForLevel({ theme, targetLevel, selected, onSelect }) {
+export default function HierarchyPickerForLevel({
+	theme,
+	targetLevel,
+	selected,
+	onSelect,
+	onChangeLevel,
+}) {
 	const { hierarchy, getDescendantHierarchy } = useHierarchy();
 	const [nodeMap, setNodeMap] = useState(new Map());
 	const [childMap, setChildMap] = useState({});
@@ -373,6 +382,21 @@ export default function HierarchyPickerForLevel({ theme, targetLevel, selected, 
 					Pick one <Text style={{ fontWeight: "700" }}>{targetLevel?.value}</Text>, or apply to all
 					of them.
 				</Text>
+				{onChangeLevel && (
+					<TouchableOpacity onPress={onChangeLevel} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+						<Text
+							style={{
+								fontSize: rfFromPx(11),
+								flexShrink: 0,
+								color: theme.colors.primaryBrand,
+								fontWeight: "700",
+								textDecorationLine: "underline",
+							}}
+						>
+							Change level
+						</Text>
+					</TouchableOpacity>
+				)}
 			</View>
 
 			{/* Apply to all card */}
@@ -447,6 +471,7 @@ export default function HierarchyPickerForLevel({ theme, targetLevel, selected, 
 								onToggle={handleToggle}
 								disabled={isAllSelected}
 								theme={theme}
+								selectableType={targetLevel?.value}
 							/>
 						);
 					})}
