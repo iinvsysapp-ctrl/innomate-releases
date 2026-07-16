@@ -70,14 +70,6 @@ import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 import { MOBILE_SCREEN_PADDING } from "../../../utils/Utils";
 import RetrySocketMsg_Timer from "@packages/shared/src/commonService/communicationModule/helper/communicationRetryHelper";
 import TemperatureSlider from "./TemperatureSlider";
-// ── Extracted component ───────────────────────────────────────────────────────
-
-// ─── Inline icon components for new thermostat settings ──────────────────────
-// Using Text-based emoji fallbacks; replace with your SVG icon assets as needed.
-
-const AutoFanIcon = ({ size = 20, color = "#C9A876" }) => (
-	<Text style={{ fontSize: size, lineHeight: size + 4 }}>✳️</Text>
-);
 
 // ─── ToggleCard ─────────────────────────────────────────────────────
 // Reusable card used by all new thermostat settings that follow the same
@@ -218,7 +210,7 @@ const SettingConfiguration = () => {
 	);
 	const [ledQuietMode, setLedQuietMode] = useState(!!settingsDetails?.dev_led_quiet_mode);
 	const [displaySetpointToggle, setDisplaySetpointToggle] = useState(
-		!!settingsDetails?.display_temp_sel_sts,
+		!!switchSetting?.display_temp_sel_sts,
 	);
 	const hours = String(Math.floor((switchSetting?.timer_dur ?? 0) / 60));
 	const minutes = String((switchSetting?.timer_dur ?? 0) % 60);
@@ -241,18 +233,17 @@ const SettingConfiguration = () => {
 	const [loading, setLoading] = useState(false);
 
 	// ─── NEW: Thermostat-specific states ──────────────────────────────────────
-	const [autoFanToggle, setAutoFanToggle] = useState(!!settingsDetails?.auto_fan);
 	const [coolingValveToggle, setCoolingValveToggle] = useState(
-		!!settingsDetails?.cooling_valve_sts,
+		!!switchSetting?.cooling_valve_sts,
 	);
-	const [buttonLockToggle, setButtonLockToggle] = useState(!!settingsDetails?.button_lock_sts);
+	const [buttonLockToggle, setButtonLockToggle] = useState(!!switchSetting?.button_lock_sts);
 
-	const [lowTempToggle, setLowTempToggle] = useState(!!settingsDetails?.low_temp_protect_sts);
+	const [lowTempToggle, setLowTempToggle] = useState(!!switchSetting?.low_temp_protect_sts);
 	const [lowTempValue, setLowTempValue] = useState(
-		settingsDetails?.low_temp_protect_setpoint_sts ?? 16,
+		switchSetting?.low_temp_protect_setpoint_sts ?? 16,
 	);
-	const [ecoModeToggle, setEcoModeToggle] = useState(!!settingsDetails?.eco_mode_sts);
-	const [sleepModeToggle, setSleepModeToggle] = useState(!!settingsDetails?.sleep_mode_sts);
+	const [ecoModeToggle, setEcoModeToggle] = useState(!!switchSetting?.eco_mode_sts);
+	const [sleepModeToggle, setSleepModeToggle] = useState(!!switchSetting?.sleep_mode_sts);
 
 	const loaderStatusUpdate = (data) => {
 		setLoading(data);

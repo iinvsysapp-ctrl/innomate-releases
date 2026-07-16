@@ -692,6 +692,18 @@ const Switches_Screen = (props) => {
 					: 0;
 			const onOffState =
 				onOffStatus?.[index + 1] != undefined ? onOffStatus?.[index + 1] : undefined;
+			// Thermostat shows the on/off toggle only when it exposes the on/off
+			// feature (server maps on_off_sts -> "onOff"); other products show it directly.
+			const thermoOnOff =
+				panelInfo?.switches?.[index]?.onOff ?? panelInfo?.switches?.[index]?.on_off_sts;
+			const thermoHasOnOff =
+				product_id == "9" &&
+				(panelInfo?.switches?.[index]?.onOff !== undefined ||
+					panelInfo?.switches?.[index]?.on_off_sts !== undefined);
+			// Show the On/Off toggle for non-thermostats that report a state, and
+			// for thermostats only when they expose the on/off feature — mirrors the
+			// web showOnOffToggle (product_id != "9" || thermoHasOnOff).
+			const showOnOff = product_id != "9" ? onOffState !== undefined : thermoHasOnOff;
 			const energySavingMode = settingsDetails?.energy_config_mode;
 			const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
 
@@ -934,9 +946,9 @@ const Switches_Screen = (props) => {
 							</Text>
 						</View>
 						<View style={styles.horizontalSwitchContainer}>
-							{isConnected && onOffState !== undefined && product_id != "9" ? (
+							{isConnected && showOnOff ? (
 								<SwitchToggleButton
-									switchOn={onOffState}
+									switchOn={thermoHasOnOff ? !!thermoOnOff : onOffState}
 									isConnected={isConnected}
 									isLocked={app_switch_lock}
 									theme={theme}

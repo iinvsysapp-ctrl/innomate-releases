@@ -315,11 +315,13 @@ export default function SwitchInfoScreen() {
 	);
 	const isValidRole =
 		[1, 2].includes(Number(deviceItem?.dev_role)) || deviceItem?.dev_role == null;
-	let showOnoff = !isThermostat ? onOffStatus : true;
+	// Thermostat keeps its own 5-step slider active regardless of on/off state;
+	// other products follow their actual on/off status.
+	const controlsActive = isThermostat || onOffStatus;
 	const isLoading = loading_status || false;
 
 	const sliderConnectivity =
-		connectivity && !isLoading && showOnoff && isValidSwitchType && isValidRole;
+		connectivity && !isLoading && controlsActive && isValidSwitchType && isValidRole;
 	const switch_index = panelInfo?.switches?.findIndex(
 		(i) => i.switch_id === selectedSwitch?.switch_id,
 	);
@@ -1706,16 +1708,18 @@ export default function SwitchInfoScreen() {
 										onBack={() => setActiveSettings(null)}
 										backIcon={X}
 									/>
-									<ActiveScreen
-										switchData={switch_id}
-										serial_no={serial_no}
-										colors={colors}
-										filterList={filterList}
-										device_Id={deviceItem?.device_Id}
-										onSave={switchInfoSave}
-										onBack={() => setActiveSettings(null)}
-										deviceData={deviceItem}
-									/>
+									<div className="flex-1 min-h-0 flex flex-col">
+										<ActiveScreen
+											switchData={switch_id}
+											serial_no={serial_no}
+											colors={colors}
+											filterList={filterList}
+											device_Id={deviceItem?.device_Id}
+											onSave={switchInfoSave}
+											onBack={() => setActiveSettings(null)}
+											deviceData={deviceItem}
+										/>
+									</div>
 								</motion.div>
 							</>
 						);

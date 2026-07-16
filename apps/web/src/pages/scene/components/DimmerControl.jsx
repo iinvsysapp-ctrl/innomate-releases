@@ -30,8 +30,15 @@ export default function DimmerControl({
 	conrtolType,
 	theme,
 }) {
-	const isSliderType = conrtolType === SWITCH_TYPE.LIGHT_DIMMER || conrtolType === SWITCH_TYPE.FAN_CONTROL;
 	const [displayValue, setDisplayValue] = useState(initialLevel);
+
+	// A dimmer-capable switch may carry any switch_type — only fans are truly
+	// "Fan Control". Normalise everything else to LIGHT_DIMMER so the slider
+	// renders the stepped 25/50/75/100 labels instead of Off/On/Auto.
+	const sliderType =
+		conrtolType === SWITCH_TYPE.FAN_CONTROL ? SWITCH_TYPE.FAN_CONTROL : SWITCH_TYPE.LIGHT_DIMMER;
+	const isSliderType =
+		sliderType === SWITCH_TYPE.LIGHT_DIMMER || sliderType === SWITCH_TYPE.FAN_CONTROL;
 
 	useEffect(() => {
 		setDisplayValue(initialLevel);
@@ -59,7 +66,7 @@ export default function DimmerControl({
 				showToolTip={false}
 				hideHeader
 				showDisabledState
-				conrtolType={conrtolType}
+				conrtolType={sliderType}
 				initialValue={initialLevel || DEFAULT_LIGHT_DIMMER}
 				onValueChange={setDisplayValue}
 				onValueChangeComplete={(value) =>

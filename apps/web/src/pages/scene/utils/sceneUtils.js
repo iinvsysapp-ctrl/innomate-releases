@@ -60,23 +60,26 @@ export const buildScenePayload = ({ mode, sceneId, sceneName, allData, selection
 						switches: [],
 					};
 				}
+				const isTherm = sw.switch_type === SWITCH_TYPE.THERMOSTAT || sw.product_id == "9";
 				const swObj = {
 					switch_id: sw.switch_id,
-					...(sw.product_id == "9"
+					...(isTherm
 						? {
 								hvac_mode_sts: selections[key].hvac_mode_sts ?? sw?.hvac_mode_sts,
 								setpoint_sts: selections[key].setpoint_sts ?? sw?.setpoint_sts,
 								fan_post_run_sts: selections[key].fan_post_run_sts ?? sw?.fan_post_run_sts,
 								eco_mode_sts: selections[key].eco_mode_sts ?? sw?.eco_mode_sts,
+								on_off_sts: selections[key].on_off_sts ?? sw?.on_off_sts,
 							}
 						: sw?.is_dimmer_supported
 							? {
-									desired_state: selections[key].desired_state,
+									desired_state: selections[key].desired_state ?? sw?.desired_state ?? true,
 									is_dimmer_supported: sw?.is_dimmer_supported,
-									current_level: selections[key].current_level,
+									current_level:
+										selections[key].current_level ?? sw?.current_level ?? DEFAULT_LIGHT_DIMMER,
 								}
 							: {
-									desired_state: selections[key].desired_state,
+									desired_state: selections[key].desired_state ?? sw?.desired_state ?? true,
 								}),
 				};
 
@@ -109,6 +112,7 @@ export const buildDefaultSelection = (sw) => {
 			fan_post_run_sts: sw.fan_post_run_sts,
 			setpoint_sts: sw.setpoint_sts,
 			eco_mode_sts: sw.eco_mode_sts,
+			on_off_sts: sw.on_off_sts ?? sw.onOff,
 			hvac_mode_options: sw.hvac_mode_options,
 			fan_speed_options: sw.fan_speed_options,
 			scene_map_id: sw.scene_map_id || null,

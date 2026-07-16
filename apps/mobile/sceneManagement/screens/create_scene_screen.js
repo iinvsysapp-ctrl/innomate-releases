@@ -24,6 +24,7 @@ import { toastShow } from "../../Application_Configuration_Modules/screenCompone
 import { sceneCreationSchema } from "../../config/validator";
 import Icon from "react-native-vector-icons/Feather";
 import { DimmerControl } from "../components/dimmer_control_component";
+import OnOffRadioGroup from "../components/OnOffRadioGroup";
 import {
 	apiService,
 	SCENE_APIS,
@@ -218,6 +219,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 											fan_post_run_sts: sw.fan_post_run_sts,
 											setpoint_sts: sw.setpoint_sts,
 											eco_mode_sts: sw.eco_mode_sts,
+											on_off_sts: sw.on_off_sts,
 											hvac_mode_options: sw.hvac_mode_options,
 											fan_speed_options: sw.fan_speed_options,
 											scene_map_id: sw.scene_map_id || null,
@@ -226,11 +228,18 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 								}
 							} else {
 								const key = `${loc.location_id}_${sw.device_id}_${sw.switch_id}`;
-								if (!updatedSelections[key]) {
-									updatedSelections[key] = {
+								// Only pre-tick non-thermostat switches actually mapped to the
+								// scene. Unmapped switches carry no desired_state, and sending
+								// them would trigger a 422 (desired_state is required).
+								if (!updatedSelections[key] && sw.desired_state !== undefined) {
+									const base = {
 										desired_state: sw.desired_state,
 										scene_map_id: sw.scene_map_id || null,
 									};
+									if (sw.is_dimmer_supported == 1 || sw.is_dimmer_supported == true) {
+										base.current_level = sw.current_level ?? DEFAULT_LIGHT_DIMMER;
+									}
+									updatedSelections[key] = base;
 								}
 							}
 						});
@@ -292,6 +301,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 						fan_post_run_sts: sw.fan_post_run_sts,
 						setpoint_sts: sw.setpoint_sts,
 						eco_mode_sts: sw.eco_mode_sts,
+						on_off_sts: sw.on_off_sts,
 						hvac_mode_options: sw.hvac_mode_options,
 						fan_speed_options: sw.fan_speed_options,
 						scene_map_id: sw.scene_map_id || null,
@@ -332,23 +342,26 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 							switches: [],
 						};
 					}
+					const isTherm = sw.switch_type === SWITCH_TYPE.THERMOSTAT || sw.product_id == "9";
 					const swObj = {
 						switch_id: sw.switch_id,
-						...(sw.product_id == "9"
+						...(isTherm
 							? {
 									hvac_mode_sts: selections[key].hvac_mode_sts ?? sw?.hvac_mode_sts,
 									setpoint_sts: selections[key].setpoint_sts ?? sw?.setpoint_sts,
 									fan_post_run_sts: selections[key].fan_post_run_sts ?? sw?.fan_post_run_sts,
 									eco_mode_sts: selections[key].eco_mode_sts ?? sw?.eco_mode_sts,
+									on_off_sts: selections[key].on_off_sts ?? sw?.on_off_sts,
 							  }
 							: sw?.is_dimmer_supported
 							? {
-									desired_state: selections[key].desired_state,
+									desired_state: selections[key].desired_state ?? sw?.desired_state ?? true,
 									is_dimmer_supported: sw?.is_dimmer_supported,
-									current_level: selections[key].current_level,
+									current_level:
+										selections[key].current_level ?? sw?.current_level ?? DEFAULT_LIGHT_DIMMER,
 							  }
 							: {
-									desired_state: selections[key].desired_state,
+									desired_state: selections[key].desired_state ?? sw?.desired_state ?? true,
 							  }),
 					};
 
@@ -557,54 +570,44 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 																	</View>
 
 																	{!isThermostat && (
-																		<View
-																			{...elementProps(`Scene_SwitchActions_${sw.switch_id}`)}
-																			style={{ flexDirection: "row", gap: 10, opacity: isIncluded ? 1 : 0.4 }}
-																		>
-																			{["On", "Off"].map((label, idx) => {
-																				const value = idx === 0;
-																				return (
-																					<TouchableOpacity
-																						key={label}
-																						{...elementProps(`Scene_Switch_${sw.switch_id}_${label}`)}
-																						style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
-																						disabled={!isIncluded}
-																						onPress={() =>
-																							handleSelectionUpdate(
-																								location.location_id,
-																								sw.device_id,
-																								sw.switch_id,
-																								"desired_state",
-																								value,
-																								scene_map_id,
-																								false,
-																							)
-																						}
-																					>
-																						<View
-																							{...elementProps(`Scene_RadioOuter_${sw.switch_id}_${label}`)}
-																							style={[
-																								styles.radioOuter,
-																								selected === value && styles.radioOuterActive,
-																							]}
-																						>
-																							{selected === value && (
-																								<View
-																									{...elementProps(`Scene_RadioInner_${sw.switch_id}_${label}`)}
-																									style={styles.radioInner}
-																								/>
-																							)}
-																						</View>
-																						<Text
-																							{...elementProps(`Scene_RadioLabel_${sw.switch_id}_${label}`)}
-																							style={styles.itemText}
-																						>
-																							{label}
-																						</Text>
-																					</TouchableOpacity>
-																				);
-																			})}
-																		</View>
+																		<OnOffRadioGroup
+																			value={selected}
+																			onChange={(v) =>
+																				handleSelectionUpdate(
+																					location.location_id,
+																					sw.device_id,
+																					sw.switch_id,
+																					"desired_state",
+																					v,
+																					scene_map_id,
+																					false,
+																				)
+																			}
+																			disabled={!isIncluded}
+																			styles={styles}
+																			switchId={sw.switch_id}
+																			idPrefix="Scene_Switch"
+																		/>
+																	)}
+																	{isThermostat && (sw.on_off_sts !== undefined || sw.onOff !== undefined) && (
+																		<OnOffRadioGroup
+																			value={selections[key]?.on_off_sts ?? sw.on_off_sts ?? sw.onOff}
+																			onChange={(v) =>
+																				handleSelectionUpdate(
+																					location.location_id,
+																					sw.device_id,
+																					sw.switch_id,
+																					"on_off_sts",
+																					v,
+																					scene_map_id,
+																					false,
+																				)
+																			}
+																			disabled={!isIncluded}
+																			styles={styles}
+																			switchId={sw.switch_id}
+																			idPrefix="Scene_OnOff"
+																		/>
 																	)}
 																</View>
 

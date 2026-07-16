@@ -1,7 +1,5 @@
 import {
-	addPendingSetting,
 	AutoModeIcon,
-	clearPendingSettings,
 	CoolModeIcon,
 	HeatModeIcon,
 	saveConsole,

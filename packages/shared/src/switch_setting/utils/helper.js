@@ -37,7 +37,7 @@ const filterMenuByDeviceData = (menu, data) => {
 				return data?.button_lock_sts !== undefined;
 
 			default:
-				return false;
+				return true;
 		}
 	});
 };

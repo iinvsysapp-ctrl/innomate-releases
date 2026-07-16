@@ -1,7 +1,6 @@
 import { elementProps } from "@packages/shared";
 
 const ToggleSwitch = ({ isOn, onToggle, loading, connectivity, appSwitchLock, theme }) => {
-	console.error(connectivity, "connectivity");
 	const onColor = theme.colors.primaryBrand ?? "rgba(201,163,95,1)";
 	const offColor = theme.colors.card3 ?? "rgba(210,210,210,1)";
 	const trackColor = isOn ? onColor : offColor;

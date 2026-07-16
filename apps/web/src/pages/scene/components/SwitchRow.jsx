@@ -3,34 +3,7 @@ import { SWITCH_TYPE } from "@packages/shared/src/commonService/commonConfigurat
 import Checkbox from "./Checkbox";
 import ThermostatControls from "./ThermostatControls";
 import DimmerControl from "./DimmerControl";
-
-function Radio({ label, active, disabled, onClick, theme, elementId }) {
-	return (
-		<button
-			{...elementProps(elementId)}
-			type="button"
-			onClick={onClick}
-			disabled={disabled}
-			className="flex items-center gap-1.5 bg-transparent border-0 p-0"
-			style={{ cursor: disabled ? "default" : "pointer" }}
-		>
-			<span
-				className="w-5 h-5 rounded-full border flex items-center justify-center flex-shrink-0"
-				style={{ borderColor: theme.colors.primaryBrand }}
-			>
-				{active && (
-					<span
-						className="w-3 h-3 rounded-full"
-						style={{ background: theme.colors.primaryBrand }}
-					/>
-				)}
-			</span>
-			<span className="text-sm" style={{ color: theme.colors.textSecondary }}>
-				{label}
-			</span>
-		</button>
-	);
-}
+import OnOffRadioGroup from "./OnOffRadioGroup";
 
 /**
  * One switch inside a location group.
@@ -64,6 +37,25 @@ export default function SwitchRow({
 			sw.device_id,
 			sw.switch_id,
 			"desired_state",
+			value,
+			sceneMapId,
+			false,
+		);
+	};
+
+	// Thermostat on/off (server maps on_off_sts -> "onOff") — shown as On/Off
+	// radios beside the name, same as other switches.
+	const hasOnOff = sw.on_off_sts !== undefined || sw.onOff !== undefined;
+	const onOffOn = readOnly
+		? (sw.on_off_sts ?? sw.onOff)
+		: (selection?.on_off_sts ?? sw.on_off_sts ?? sw.onOff);
+	const setOnOff = (value) => {
+		if (readOnly || !checked) return;
+		handleSelectionUpdate(
+			location.location_id,
+			sw.device_id,
+			sw.switch_id,
+			"on_off_sts",
 			value,
 			sceneMapId,
 			false,
@@ -107,30 +99,27 @@ export default function SwitchRow({
 					</div>
 				</div>
 
-				{!isThermostat && (
-					<div
-						{...elementProps(`Scene_SwitchActions_${sw.switch_id}`)}
-						className="flex items-center gap-3 flex-shrink-0"
-						style={{ opacity: readOnly ? 0.5 : checked ? 1 : 0.4 }}
-					>
-						<Radio
-							label="On"
-							active={selected === true}
-							disabled={readOnly || !checked}
-							onClick={() => setDesiredState(true)}
-							theme={theme}
-							elementId={`Scene_Switch_${sw.switch_id}_On`}
-						/>
-						<Radio
-							label="Off"
-							active={selected === false}
-							disabled={readOnly || !checked}
-							onClick={() => setDesiredState(false)}
-							theme={theme}
-							elementId={`Scene_Switch_${sw.switch_id}_Off`}
-						/>
-					</div>
-				)}
+				{!isThermostat ? (
+					<OnOffRadioGroup
+						value={selected}
+						onChange={setDesiredState}
+						disabled={!checked}
+						readOnly={readOnly}
+						theme={theme}
+						switchId={sw.switch_id}
+						idPrefix="Scene_Switch"
+					/>
+				) : hasOnOff ? (
+					<OnOffRadioGroup
+						value={onOffOn}
+						onChange={setOnOff}
+						disabled={!checked}
+						readOnly={readOnly}
+						theme={theme}
+						switchId={sw.switch_id}
+						idPrefix="Scene_OnOff"
+					/>
+				) : null}
 			</div>
 
 			{isThermostat && (
