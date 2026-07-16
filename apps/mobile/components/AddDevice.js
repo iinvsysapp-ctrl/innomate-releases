@@ -67,7 +67,15 @@ import {
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
-import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY, PRIMARY_COLOR, SECONDARY, SECONDARY_COLOR, FONT_FAMILY_SEMIBOLD } from "../config/theme";
+import {
+	FONT_FAMILY_BOLD,
+	FONT_FAMILY_REGULAR,
+	PRIMARY,
+	PRIMARY_COLOR,
+	SECONDARY,
+	SECONDARY_COLOR,
+	FONT_FAMILY_SEMIBOLD,
+} from "../config/theme";
 import {
 	Default_Duration_OFF,
 	Default_Duration_ON,
@@ -648,7 +656,7 @@ const AddDevices = ({ route, navigation }) => {
 					switch_type: values.switch_type,
 					switch_image: values.switch_image,
 					src_name: true,
-					...(panelInfo?.mode_selection?{thermostat_id: 2}:{}),
+					...(panelInfo?.mode_selection ? { thermostat_id: 2 } : {}),
 					timer_dur: 0,
 					set_timer: false,
 					app_switch_lock: false,
@@ -756,7 +764,7 @@ const AddDevices = ({ route, navigation }) => {
 			};
 		}
 
-		if (serial?.hardware_type == 0 || serial?.hardware_type == 1) {
+		if (serial?.hardware_type == 1) {
 			const devLedQuiteMode = {
 				dev_led_quiet_mode: values.ledQuiteMode,
 			};
