@@ -158,6 +158,16 @@ const Devices_Screen = (props) => {
 						periodic_on_off: item?.periodic_on_off || false,
 						region: item?.region,
 						timezone: item?.timezone,
+						// Three-phase (product 8) config is stored server-side under
+						// settings_params — hydrate it so the settings pages show saved values.
+						...(item?.settings_params && typeof item.settings_params === "object"
+							? {
+									...item.settings_params,
+									load_thrs_enable:
+										item.settings_params.min_load_thrs != null &&
+										item.settings_params.max_load_thrs != null,
+							  }
+							: {}),
 					};
 
 					panelInfoList[item.serial_no] = {

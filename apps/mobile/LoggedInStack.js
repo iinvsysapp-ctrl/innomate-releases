@@ -44,6 +44,7 @@ import ShareControl_Screen from "./UserControl_Management/screens/share_control"
 import EditUserControl_Screen from "./UserControl_Management/screens/edit_user_control";
 import SettingsIndex from "./screens/settingsModule/settingsIndex.js";
 import SettingConfiguration from "./screens/settingsModule/settingsComponents/SettingsConfiguration.js";
+import DeviceConfigurationScreen from "./screens/DeviceConfigurationScreen.js";
 import Notification from "./components/Notification.js";
 import { useDispatch, useSelector } from "react-redux";
 import { useResponsive } from "./config/responsiveConvert.js";
@@ -324,6 +325,11 @@ export function LoggedInStack() {
 			{/* <Stack.Screen name="Settings" component={Settings} /> */}
 			<Stack.Screen name="Scheduler" component={Scheduler} />
 			<Stack.Screen name="AddDevice" component={AddDevice} options={{ gestureEnabled: false }} />
+			<Stack.Screen
+				name="DeviceConfigurationScreen"
+				component={DeviceConfigurationScreen}
+				options={{ gestureEnabled: false }}
+			/>
 			<Stack.Screen name="ProductSelection" component={Product_Selection} />
 			<Stack.Screen name="UnlinkedDevice" component={Unlinked_Device} />
 			<Stack.Screen name="EditDevice" component={EditDevice} />

@@ -275,6 +275,9 @@ const AddDevices = ({ route, navigation }) => {
 	const [panelName, setPanelName] = useState("");
 	const [isClose, setIsClose] = useState(false);
 	const [loader, setLoader] = useState(false);
+	// Three-phase SIM authentication (product type 8)
+	const [simAuthLoading, setSimAuthLoading] = useState(false);
+	const simListenerRef = useRef(null);
 	const DeviceInfoDetails = {
 		modelPicker: "",
 		capacity: "",
@@ -561,15 +564,23 @@ const AddDevices = ({ route, navigation }) => {
 		};
 		const response = await apiService(payload);
 		if (response?.status === 200) {
-			DialogService.show({
-				model: 3,
-				title: "Device added successfully",
-				desc: "You can change the device-related settings in the Device Settings section.",
-				but2Text: Globalstrings.ok,
-				but2Func: () => {
-					FinalSuccessFunc(receiveddata);
-				},
-			});
+			// Three-phase (product type 8): do NOT show the "added" popup here.
+			// Go straight to SIM verification → DeviceConfigurationScreen. The
+			// "Device added successfully" popup is shown at the very end, after the
+			// user saves the configuration (see navigateToDeviceConfiguration).
+			if (String(serial?.hardware_type) === String(THREE_PHASE)) {
+				handleSIMAuthentication(receiveddata);
+			} else {
+				DialogService.show({
+					model: 3,
+					title: "Device added successfully",
+					desc: "You can change the device-related settings in the Device Settings section.",
+					but2Text: Globalstrings.ok,
+					but2Func: () => {
+						FinalSuccessFunc(receiveddata);
+					},
+				});
+			}
 		}
 		setIsapicall(false);
 	};
@@ -624,6 +635,106 @@ const AddDevices = ({ route, navigation }) => {
 		SuccessNavigation();
 		setFactoryDefault({});
 		setTempPanel_Info({});
+	};
+
+	// ─── Three-phase (product type 8): SIM authentication ─────────────────────
+	// After the device is registered, the device sends msg-id 82 (SIM config).
+	// messageDistributor rebroadcasts it as "SIM_Status_Update". We wait for that
+	// event (with a 10s safety timeout) and then move on to the configuration
+	// screen. The BLE/socket connection is intentionally kept alive here so the
+	// configuration messages (msg-id 49) can still reach the device — the
+	// connection is torn down later in FinalSuccessFunc, via onConfigurationComplete.
+	const handleSIMAuthentication = (receiveddata) => {
+		return new Promise((resolve) => {
+			let mainTimeout = null;
+			let resolved = false;
+
+			const detachListener = () => {
+				appEventEmitter.off("SIM_Status_Update", SimStatusHandler);
+				simListenerRef.current = null;
+			};
+
+			const SimStatusHandler = (simStatus) => {
+				// Ignore SIM events belonging to other devices
+				if (simStatus?.serial_no && simStatus.serial_no !== receiveddata?.serial_no) return;
+				if (resolved) return;
+				resolved = true;
+				if (mainTimeout) clearTimeout(mainTimeout);
+				detachListener();
+				setSimAuthLoading(false);
+
+				if (simStatus?.sim_exists) {
+					DialogService.show({
+						model: 3,
+						title: "SIM Detected",
+						desc: "Your device SIM has been detected and verified. Proceeding with configuration.",
+						but2Text: "OK",
+						but2Func: () => {
+							navigateToDeviceConfiguration(receiveddata);
+							resolve(true);
+						},
+					});
+				} else {
+					DialogService.show({
+						model: 3,
+						title: "SIM Not Detected",
+						desc: "No SIM was found in your device. You can configure it later from device settings.",
+						but2Text: "Continue",
+						but2Func: () => {
+							navigateToDeviceConfiguration(receiveddata);
+							resolve(true);
+						},
+					});
+				}
+			};
+
+			// Keep a ref so screen-unmount cleanup can detach a still-pending listener
+			simListenerRef.current = SimStatusHandler;
+			appEventEmitter.on("SIM_Status_Update", SimStatusHandler);
+			setSimAuthLoading(true);
+
+			mainTimeout = setTimeout(() => {
+				if (resolved) return;
+				resolved = true;
+				detachListener();
+				setSimAuthLoading(false);
+				DialogService.show({
+					model: 3,
+					title: "SIM Verification Timeout",
+					desc: "Device did not respond in time. Proceeding to configuration — you can verify SIM status later.",
+					but2Text: "Continue",
+					but2Func: () => {
+						navigateToDeviceConfiguration(receiveddata);
+						resolve(true);
+					},
+				});
+			}, 10000);
+		});
+	};
+
+	const navigateToDeviceConfiguration = (receiveddata) => {
+		navigation.navigate("DeviceConfigurationScreen", {
+			device_id: receiveddata?.device_id ?? device_Id,
+			serial_no: receiveddata?.serial_no ?? serial?.serial_no,
+			user_id: user_id,
+			motor_id: 0,
+			product_id: productTypeinString,
+			switchData: receiveddata,
+			// Runs after the user saves the configuration on DeviceConfigurationScreen.
+			// Show the "Device added successfully" confirmation at the very end of the
+			// three-phase flow, then finish → Unlinked Devices.
+			onConfigurationComplete: async () => {
+				DialogService.show({
+					model: 3,
+					title: "Device added successfully",
+					desc: "You can change the device-related settings in the Device Settings section.",
+					but2Text: Globalstrings.ok,
+					but2Func: () => {
+						FinalSuccessFunc(receiveddata);
+					},
+				});
+			},
+		});
 	};
 
 	const onSubmit = async (values) => {
@@ -1265,6 +1376,10 @@ const AddDevices = ({ route, navigation }) => {
 			BackHandler.removeEventListener("hardwareBackPress", forceBackOff);
 			EventEmitter.off("Un_registered_serial_number", Un_registered_serial_number_fun);
 			appEventEmitter.off("panel_info", updateSwitches);
+			if (simListenerRef.current) {
+				appEventEmitter.off("SIM_Status_Update", simListenerRef.current);
+				simListenerRef.current = null;
+			}
 		};
 	}, []);
 
@@ -1887,6 +2002,33 @@ const AddDevices = ({ route, navigation }) => {
 							/>
 						</View>
 					))}
+				{simAuthLoading && (
+					<View
+						{...elementProps("SimAuth_LoaderContainer")}
+						pointerEvents="auto"
+						style={{
+							height: "100%",
+							width: "100%",
+							position: "absolute",
+							justifyContent: "center",
+							alignItems: "center",
+							backgroundColor: "rgba(0,0,0,0.35)",
+							zIndex: 9999,
+						}}
+					>
+						<ActivityIndicator size="large" color={PRIMARY} />
+						<Text
+							style={{
+								marginTop: 16,
+								color: "#ffffff",
+								fontFamily: FONT_FAMILY_REGULAR,
+								fontSize: 15,
+							}}
+						>
+							Authenticating SIM…
+						</Text>
+					</View>
+				)}
 				{/* </ImageBackground> */}
 			</LinearGradient>
 		</SafeAreaView>

@@ -81,8 +81,11 @@ const SZEPHYR_EXTRA_SETTINGS = [
 ];
 
 const THREE_PHASE_SETTINGS = [
-	{ id: "10", title: "Time Zone Configuration", type: "arrowIcon" },
-	// { id: "11", title: "Real-time Monitor", type: "arrowIcon" },
+	{ id: "10", title: "Phase No Load & Phase Reverse Detection", type: "arrowIcon" },
+	{ id: "11", title: "Phase Load Threshold", type: "arrowIcon" },
+	{ id: "12", title: "Dry Run Protection", type: "arrowIcon" },
+	{ id: "13", title: "Time Zone Configuration", type: "arrowIcon" },
+	// { id: "14", title: "Real-time Monitor", type: "arrowIcon" },
 ];
 
 const getSettingsList = (product_id, hasEnergySwitch) => {
@@ -439,6 +442,37 @@ const SettingsIndex = (props) => {
 					voltageType: "Time Zone Configuration",
 					selectedDeviceIndex,
 					serial_no: selectedSwitchboard?.serial_no,
+					access: Access,
+				});
+				break;
+
+			// ── Three-phase device (product type 8) ──────────────────────────
+			case "Phase No Load & Phase Reverse Detection":
+				navigation.navigate("SettingConfiguration", {
+					voltageType: "PhaseNoLoadReverse",
+					selectedDeviceIndex,
+					serial_no: selectedSwitchboard?.serial_no,
+					motor_id: 0,
+					access: Access,
+				});
+				break;
+
+			case "Phase Load Threshold":
+				navigation.navigate("SettingConfiguration", {
+					voltageType: "PhaseLoadThreshold",
+					selectedDeviceIndex,
+					serial_no: selectedSwitchboard?.serial_no,
+					motor_id: 0,
+					access: Access,
+				});
+				break;
+
+			case "Dry Run Protection":
+				navigation.navigate("SettingConfiguration", {
+					voltageType: "DryRunProtection",
+					selectedDeviceIndex,
+					serial_no: selectedSwitchboard?.serial_no,
+					motor_id: 0,
 					access: Access,
 				});
 				break;

@@ -21,6 +21,7 @@ import {
 	auto_OnOff_Temperature,
 	lock_mode,
 	panel_energy_id,
+	PeriodicSetMsg,
 	useTheme,
 	Energy_Configuration_Feature,
 	getAllSwitchDetails_Temp,
@@ -167,7 +168,7 @@ const SettingConfiguration = () => {
 	const { loginState } = React.useContext(AuthContext);
 	const { associative_devices } = loginState;
 
-	const { voltageType, serial_no, relay_id, access } = route.params;
+	const { voltageType, serial_no, relay_id, access, motor_id = 0 } = route.params;
 
 	const index = React.useMemo(() => {
 		if (!serial_no) return -1;
@@ -253,6 +254,26 @@ const SettingConfiguration = () => {
 	);
 	const [ecoModeToggle, setEcoModeToggle] = useState(!!settingsDetails?.eco_mode_sts);
 	const [sleepModeToggle, setSleepModeToggle] = useState(!!settingsDetails?.sleep_mode_sts);
+
+	// ─── NEW: Three-phase device (product type 8) states ──────────────────────
+	const [phaseDetectionToggle, setPhaseDetectionToggle] = useState(
+		!!(settingsDetails?.noload_and_rev_det ?? settingsDetails?.phase_no_load_det),
+	);
+	const [dryRunToggle, setDryRunToggle] = useState(!!settingsDetails?.dry_run_prot);
+	const [phaseLoadToggle, setPhaseLoadToggle] = useState(
+		settingsDetails?.load_thrs_enable != null
+			? !!settingsDetails.load_thrs_enable
+			: settingsDetails?.min_load_thrs != null && settingsDetails?.max_load_thrs != null,
+	);
+	const [minLoadCurrent, setMinLoadCurrent] = useState(
+		settingsDetails?.min_load_thrs != null ? String(settingsDetails.min_load_thrs) : "",
+	);
+	const [maxLoadCurrent, setMaxLoadCurrent] = useState(
+		settingsDetails?.max_load_thrs != null ? String(settingsDetails.max_load_thrs) : "",
+	);
+	const [minLoadError, setMinLoadError] = useState("");
+	const [maxLoadError, setMaxLoadError] = useState("");
+	const MAX_LOAD_CURRENT = 30;
 
 	const loaderStatusUpdate = (data) => {
 		setLoading(data);
@@ -520,6 +541,26 @@ const SettingConfiguration = () => {
 
 		return true;
 	};
+
+	// ─── Three-phase (product type 8) server persistence ─────────────────────
+	const buildThreePhaseSettings = (overrides = {}) => ({
+		low_vol_thrs: settingsDetails?.low_vol_thrs ?? 200,
+		high_vol_thrs: settingsDetails?.high_vol_thrs ?? 260,
+		min_load_thrs: settingsDetails?.min_load_thrs ?? null,
+		max_load_thrs: settingsDetails?.max_load_thrs ?? null,
+		dry_run_prot: settingsDetails?.dry_run_prot ?? false,
+		noload_and_rev_det:
+			settingsDetails?.noload_and_rev_det ?? settingsDetails?.phase_no_load_det ?? false,
+		adv_energy_pow_mode: settingsDetails?.adv_energy_pow_mode ?? false,
+		phase_loss: false,
+		...overrides,
+	});
+	const postThreePhaseSettings = (overrides) =>
+		apiService({
+			method: "post",
+			url: "v3/devices/update-device-info",
+			data: { device_id: device_Id, settings: buildThreePhaseSettings(overrides) },
+		});
 
 	// ─── handleSave ───────────────────────────────────────────────────────────
 	const handleSave = async () => {
@@ -1117,6 +1158,97 @@ const SettingConfiguration = () => {
 			} catch (e) {
 				saveConsole("error", "DisplayTemp Setting Update", e);
 			}
+
+			// ── Three-phase device (product type 8) ──────────────────────────
+		} else if (voltageType === "PhaseNoLoadReverse") {
+			const res = await postThreePhaseSettings({
+				noload_and_rev_det: phaseDetectionToggle,
+			});
+			if (res?.status !== 200 && !res?.data?.success) {
+				toastShow("Couldn't save settings on the server. Please try again.");
+				return;
+			}
+			dispatch(
+				updateDeviceSettings({
+					serial_no,
+					settings: { noload_and_rev_det: phaseDetectionToggle },
+				}),
+			);
+			const { frame, trancact, data } = await PeriodicSetMsg(8, {
+				enable_disable_bit: phaseDetectionToggle ? 1 : 0,
+				motor_id,
+			});
+			await sendMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
+			toastShow("Phase no-load / reverse detection updated");
+			navigation.goBack();
+		} else if (voltageType === "PhaseLoadThreshold") {
+			let overrides;
+			if (phaseLoadToggle) {
+				const minVal = parseFloat(minLoadCurrent);
+				const maxVal = parseFloat(maxLoadCurrent);
+				let valid = true;
+				if (!minLoadCurrent || isNaN(minVal) || minVal <= 0 || minVal > MAX_LOAD_CURRENT) {
+					setMinLoadError(`Enter a value between 0 and ${MAX_LOAD_CURRENT} A`);
+					valid = false;
+				}
+				if (!maxLoadCurrent || isNaN(maxVal) || maxVal <= 0 || maxVal > MAX_LOAD_CURRENT) {
+					setMaxLoadError(`Enter a value between 0 and ${MAX_LOAD_CURRENT} A`);
+					valid = false;
+				}
+				if (valid && minVal >= maxVal) {
+					setMaxLoadError("Full load must be greater than min load");
+					valid = false;
+				}
+				if (!valid) return;
+
+				overrides = {
+					min_load_thrs: parseFloat(minVal.toFixed(2)),
+					max_load_thrs: parseFloat(maxVal.toFixed(2)),
+				};
+			} else {
+				overrides = { min_load_thrs: null, max_load_thrs: null };
+			}
+
+			const res = await postThreePhaseSettings(overrides);
+			if (res?.status !== 200 && !res?.data?.success) {
+				toastShow("Couldn't save settings on the server. Please try again.");
+				return;
+			}
+			dispatch(
+				updateDeviceSettings({
+					serial_no,
+					settings: { ...overrides, load_thrs_enable: phaseLoadToggle },
+				}),
+			);
+			const { frame, trancact, data } = await PeriodicSetMsg(6, {
+				threshold_set_bit: phaseLoadToggle ? 1 : 0,
+				minimum_current_threshold: phaseLoadToggle
+					? overrides.min_load_thrs
+					: parseFloat(minLoadCurrent) || 0,
+				max_current_threshold: phaseLoadToggle
+					? overrides.max_load_thrs
+					: parseFloat(maxLoadCurrent) || 0,
+				motor_id,
+			});
+			await sendMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
+			toastShow("Phase load threshold updated");
+			navigation.goBack();
+		} else if (voltageType === "DryRunProtection") {
+			const res = await postThreePhaseSettings({ dry_run_prot: dryRunToggle });
+			if (res?.status !== 200 && !res?.data?.success) {
+				toastShow("Couldn't save settings on the server. Please try again.");
+				return;
+			}
+			dispatch(
+				updateDeviceSettings({ serial_no, settings: { dry_run_prot: dryRunToggle } }),
+			);
+			const { frame, trancact, data } = await PeriodicSetMsg(7, {
+				enable_disable_bit: dryRunToggle ? 1 : 0,
+				motor_id,
+			});
+			await sendMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
+			toastShow("Dry run protection updated");
+			navigation.goBack();
 		}
 	};
 
@@ -2249,6 +2381,144 @@ const SettingConfiguration = () => {
 		/>
 	);
 
+	// ─── Three-phase device (product type 8) render helpers ──────────────────
+	const validLoadInput = (val) => /^\d{0,3}(\.\d{0,2})?$/.test(val);
+	const handleMinLoadChange = (text) => {
+		if (text === "" || validLoadInput(text)) {
+			setMinLoadCurrent(text);
+			setMinLoadError("");
+		}
+	};
+	const handleMaxLoadChange = (text) => {
+		if (text === "" || validLoadInput(text)) {
+			setMaxLoadCurrent(text);
+			setMaxLoadError("");
+		}
+	};
+
+	const renderPhaseNoLoadReverseContent = () => (
+		<View style={styles.content}>
+			<View style={[styles.toggleContainer, cardBg]}>
+				<View style={styles.toggleRow}>
+					<Text style={[styles.toggleLabel, textColor]}>Enable Detection</Text>
+					<ToggleSwitch
+						onColor={"#cbaf87"}
+						offColor={"#E6EBEC"}
+						thumbOnStyle={{ backgroundColor: "white" }}
+						thumbOffStyle={{ backgroundColor: "#cbaf87" }}
+						size="medium"
+						isOn={phaseDetectionToggle}
+						onToggle={(val) => {
+							if (access == null || access == "1") setPhaseDetectionToggle(val);
+							else toastShow("You don't have permission to modify these settings.");
+						}}
+						{...elementProps("PhaseDetection_Toggle")}
+					/>
+				</View>
+				<Text style={[styles.toggleDescription, { marginVertical: hpFromPx(isTablet ? 20 : 10) }]}>
+					When enabled, the device shuts off on a no-load condition or when the R-Y-B phase sequence
+					is reversed, protecting the connected motor.
+				</Text>
+			</View>
+		</View>
+	);
+
+	const renderPhaseLoadThresholdContent = () => (
+		<View style={styles.content}>
+			<View style={[styles.toggleContainer, cardBg]}>
+				<View style={styles.toggleRow}>
+					<Text style={[styles.toggleLabel, textColor]}>Enable Load Threshold</Text>
+					<ToggleSwitch
+						onColor={"#cbaf87"}
+						offColor={"#E6EBEC"}
+						thumbOnStyle={{ backgroundColor: "white" }}
+						thumbOffStyle={{ backgroundColor: "#cbaf87" }}
+						size="medium"
+						isOn={phaseLoadToggle}
+						onToggle={(val) => {
+							if (access == null || access == "1") setPhaseLoadToggle(val);
+							else toastShow("You don't have permission to modify these settings.");
+						}}
+						{...elementProps("PhaseLoad_Toggle")}
+					/>
+				</View>
+				<Text style={[styles.toggleDescription, { marginVertical: hpFromPx(isTablet ? 20 : 10) }]}>
+					Protects the motor when the current drops below the minimum or rises above the full load
+					threshold.
+				</Text>
+			</View>
+			{phaseLoadToggle && (
+				<>
+					<View style={[styles.inputContainer, cardBg]}>
+						<Text style={[styles.inputLabel, textColor]}>Minimum Load Current (A)</Text>
+						<View style={[styles.inputWrapper, { backgroundColor: app_theme?.background }]}>
+							<TextInput
+								{...elementProps("MinLoad_Input")}
+								style={[styles.textInput, textColor]}
+								value={minLoadCurrent}
+								onChangeText={handleMinLoadChange}
+								keyboardType="decimal-pad"
+								placeholder={`0 - ${MAX_LOAD_CURRENT}`}
+								placeholderTextColor="#797979"
+								maxLength={6}
+							/>
+							<Text style={styles.unitText}>A</Text>
+						</View>
+						{!!minLoadError && (
+							<Text style={[styles.errorText, { paddingLeft: "2%" }]}>{minLoadError}</Text>
+						)}
+					</View>
+					<View style={[styles.inputContainer, cardBg]}>
+						<Text style={[styles.inputLabel, textColor]}>Full Load Current (A)</Text>
+						<View style={[styles.inputWrapper, { backgroundColor: app_theme?.background }]}>
+							<TextInput
+								{...elementProps("MaxLoad_Input")}
+								style={[styles.textInput, textColor]}
+								value={maxLoadCurrent}
+								onChangeText={handleMaxLoadChange}
+								keyboardType="decimal-pad"
+								placeholder={`0 - ${MAX_LOAD_CURRENT}`}
+								placeholderTextColor="#797979"
+								maxLength={6}
+							/>
+							<Text style={styles.unitText}>A</Text>
+						</View>
+						{!!maxLoadError && (
+							<Text style={[styles.errorText, { paddingLeft: "2%" }]}>{maxLoadError}</Text>
+						)}
+					</View>
+				</>
+			)}
+		</View>
+	);
+
+	const renderDryRunProtectionContent = () => (
+		<View style={styles.content}>
+			<View style={[styles.toggleContainer, cardBg]}>
+				<View style={styles.toggleRow}>
+					<Text style={[styles.toggleLabel, textColor]}>Enable Dry Run Protection</Text>
+					<ToggleSwitch
+						onColor={"#cbaf87"}
+						offColor={"#E6EBEC"}
+						thumbOnStyle={{ backgroundColor: "white" }}
+						thumbOffStyle={{ backgroundColor: "#cbaf87" }}
+						size="medium"
+						isOn={dryRunToggle}
+						onToggle={(val) => {
+							if (access == null || access == "1") setDryRunToggle(val);
+							else toastShow("You don't have permission to modify these settings.");
+						}}
+						{...elementProps("DryRun_Toggle")}
+					/>
+				</View>
+				<Text style={[styles.toggleDescription, { marginVertical: hpFromPx(isTablet ? 20 : 10) }]}>
+					When enabled, the device detects a dry-run (no water/flow) condition and automatically
+					shuts off the motor to prevent damage.
+				</Text>
+			</View>
+		</View>
+	);
+
 	// ─── Screen title ──────────────────────────────────────────────────────────
 	const getTitle = () => {
 		switch (voltageType) {
@@ -2281,6 +2551,12 @@ const SettingConfiguration = () => {
 				return "Sleep Mode";
 			case "DisplayTemp":
 				return "Display Temperature";
+			case "PhaseNoLoadReverse":
+				return "Phase No Load & Phase Reverse";
+			case "PhaseLoadThreshold":
+				return "Phase Load Threshold";
+			case "DryRunProtection":
+				return "Dry Run Protection";
 			default:
 				return "Timer Configuration";
 		}
@@ -2319,6 +2595,12 @@ const SettingConfiguration = () => {
 				return renderDisplayTempContent();
 			case "ButtonLock":
 				return renderButtonLockContent();
+			case "PhaseNoLoadReverse":
+				return renderPhaseNoLoadReverseContent();
+			case "PhaseLoadThreshold":
+				return renderPhaseLoadThresholdContent();
+			case "DryRunProtection":
+				return renderDryRunProtectionContent();
 			default:
 				return renderDurationForOnContent();
 		}

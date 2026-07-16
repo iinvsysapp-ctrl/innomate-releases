@@ -233,6 +233,16 @@ const DeviceHierarchyScreen = (props) => {
 						periodic_on_off: item?.periodic_on_off || false,
 						timezone: item?.timezone || "",
 						region: item?.region || "",
+						// Three-phase (product 8) config is stored server-side under
+						// settings_params — hydrate it so the settings pages show saved values.
+						...(item?.settings_params && typeof item.settings_params === "object"
+							? {
+									...item.settings_params,
+									load_thrs_enable:
+										item.settings_params.min_load_thrs != null &&
+										item.settings_params.max_load_thrs != null,
+							  }
+							: {}),
 					};
 					item.switches.forEach((ele, index) => {
 						settings_Switches[ele.switch_id] = {

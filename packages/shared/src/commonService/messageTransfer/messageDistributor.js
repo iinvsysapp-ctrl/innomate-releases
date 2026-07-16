@@ -10,7 +10,6 @@ import {
 	periodic_data_update2_ProuctType_five,
 	Schedule_update_from_device,
 	setRouterConnectionStatus,
-	SimStatusHandler,
 } from "@packages/shared";
 import appEventEmitter from "../appEventEmitter";
 import { saveConsole, deviceLogStorage } from "../applicationLog";
@@ -455,16 +454,18 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					simdatas.call_sms_enable = decodedData.call_sms_enable;
 					simdatas.qry_not = decodedData.qry_not;
 
-					// EventEmitter.emit("SIM_Status_Update", {
-					// 	sim_exists: simdatas.sim_status === 1,
-					// 	sim_status: simdatas.sim_status,
-					// 	reason: simdatas.reason,
-					// 	app_id: simdatas.app_id,
-					// 	call_sms_enable: simdatas.call_sms_enable,
-					// 	qry_not: simdatas.qry_not,
-					// });
-
-					SimStatusHandler(simdatas);
+					// Broadcast SIM status so the AddDevice flow (handleSIMAuthentication)
+					// can react and drive navigation. sim_status === 1 => SIM verified.
+					appEventEmitter.emit("SIM_Status_Update", {
+						serial_no: serialNO,
+						setorQuery: simdatas.setorQuery,
+						sim_exists: simdatas.sim_status === 1,
+						sim_status: simdatas.sim_status,
+						reason: simdatas.reason,
+						app_id: simdatas.app_id,
+						call_sms_enable: simdatas.call_sms_enable,
+						qry_not: simdatas.qry_not,
+					});
 
 					console.log("SIM authentication message received", simdatas);
 					break;
