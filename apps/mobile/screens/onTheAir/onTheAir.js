@@ -226,6 +226,7 @@ const OnTheAir = () => {
 		};
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
+			getCountListAPI();
 			setStarting(false);
 			console.log(JSON.stringify(response.data));
 		} else {

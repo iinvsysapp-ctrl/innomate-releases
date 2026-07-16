@@ -19,7 +19,6 @@ import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
 import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
 import Firmware_Svg from "../../assets/Svg/Firmware_Svg";
 import ReLocateSVG from "../../assets/Svg/ReLocateSVG";
-import CloseIconSVG from "../../assets/Svg/CloseIconSVG";
 import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import DeviceSVG from "../../assets/Svg/DeviceSVG";
@@ -46,6 +45,8 @@ import {
 	appEventEmitter,
 	getHierarchyFilterData,
 	setHierarchyFilterData,
+	LocationIcon,
+	BackArrowIcon,
 } from "@packages/shared";
 import { MARGIN, useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
@@ -183,35 +184,39 @@ const DeviceHierarchyScreen = (props) => {
 	};
 
 	const getListOfDeviceAPI = async (location_id = null, pageNum = 1) => {
-		if (pageNum === 1) setSkeleton(true);
-		else setIsFetchingMore(true);
+		try {
+			if (pageNum === 1) setSkeleton(true);
+			else setIsFetchingMore(true);
 
-		const payload = {
-			method: "get",
-			url: `v3/devices/list-of-device-v2?location_id=${location_id}&shared_user_id=${
-				userState?.shareScreen?.isSharedScreen ? userState?.shareScreen?.user_id : null
-			}&is_recursive=${true}&page=${pageNum}&limit=${LIMIT}`,
-			data: "",
-		};
+			const payload = {
+				method: "get",
+				url: `v3/devices/list-of-device-v2?location_id=${location_id}&shared_user_id=${
+					userState?.shareScreen?.isSharedScreen ? userState?.shareScreen?.user_id : null
+				}&is_recursive=${true}&page=${pageNum}&limit=${LIMIT}`,
+				data: "",
+			};
 
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			const deviceList = response.data.data; // array of { hierarchy_path, devices }
-			const TotalPage = response.data.totalPages;
-			const CurrentPage = response.data.page;
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				const deviceList = response.data.data; // array of { hierarchy_path, devices }
+				const TotalPage = response.data.totalPages;
+				const CurrentPage = response.data.page;
 
-			if (pageNum === 1) {
-				setlistOfDevices(deviceList);
-			} else {
-				setlistOfDevices((prev) => mergeDeviceGroups(prev, deviceList));
+				if (pageNum === 1) {
+					setlistOfDevices(deviceList);
+				} else {
+					setlistOfDevices((prev) => mergeDeviceGroups(prev, deviceList));
+				}
+
+				setHasMore(CurrentPage < TotalPage);
+				setPage(pageNum);
 			}
-
-			setHasMore(CurrentPage < TotalPage);
-			setPage(pageNum);
+			setLocationId(location_id);
+			setSkeleton(false);
+			setIsFetchingMore(false);
+		} catch (e) {
+			setSkeleton(false);
 		}
-		setLocationId(location_id);
-		setSkeleton(false);
-		setIsFetchingMore(false);
 	};
 
 	const switchenablerFunc = async (listOfSwitches) => {
@@ -378,6 +383,7 @@ const DeviceHierarchyScreen = (props) => {
 
 	const handleNavigate = async (item) => {
 		try {
+			setHierarchyFilterData(item?.serial_no);
 			const deviceData = await getDeviceDataAPI(item?.serial_no);
 			if (deviceData) {
 				await switchenablerFunc([deviceData]);
@@ -420,16 +426,6 @@ const DeviceHierarchyScreen = (props) => {
 		);
 	};
 
-	const handleChildNode = (item, index, onClose) => {
-		if (hierarchyLevel.length - 1 >= hierarchyStage) {
-			hierarchyLevel.length - 1 > hierarchyStage && setHierarchyStage(hierarchyStage + 1);
-			setHierarchyFilterData(item?._id);
-			setChildHierarchyList((prev) => [...prev, item]);
-			setSkeleton(true);
-			refreshDeviceList(item?._id);
-			onClose();
-		}
-	};
 	const handleRefreshData = () => {
 		refreshDeviceList(locationId);
 	};
@@ -468,7 +464,6 @@ const DeviceHierarchyScreen = (props) => {
 		refreshDeviceList(_id);
 		setHierarchyStage(index);
 		setChildHierarchyList(spliceChildData);
-		setHierarchyFilterData(spliceChildData);
 	};
 
 	const searchPanel = async (value) => {
@@ -494,7 +489,18 @@ const DeviceHierarchyScreen = (props) => {
 		}
 	};
 
-	const HierarchyItemCard = ({ item, onPress }) => {
+	// const handleChildNode = (item, index, onClose) => {
+	// 	if (hierarchyLevel.length - 1 >= hierarchyStage) {
+	// 		hierarchyLevel.length - 1 > hierarchyStage && setHierarchyStage(hierarchyStage + 1);
+	// 		setHierarchyFilterData(item?._id);
+	// 		setChildHierarchyList((prev) => [...prev, item]);
+	// 		setSkeleton(true);
+	// 		refreshDeviceList(item?._id);
+	// 		onClose();
+	// 	}
+	// };
+
+	const HierarchyItemCard = ({ item, selectedItem, onPress }) => {
 		const [localUri, setLocalUri] = useState(null);
 
 		useEffect(() => {
@@ -523,6 +529,11 @@ const DeviceHierarchyScreen = (props) => {
 					imageUri
 						? { padding: 10, borderRadius: 20 }
 						: { borderRadius: 50, height: hpFromPx(isTablet ? 90 : 70) },
+					selectedItem[selectedItem.length - 1] == item && {
+						backgroundColor: theme.colors.primaryLight,
+						borderWidth: 1,
+						borderColor: theme.colors.primaryBrand,
+					},
 				]}
 			>
 				{imageUri && (
@@ -542,99 +553,237 @@ const DeviceHierarchyScreen = (props) => {
 		);
 	};
 
-	const PopUpComponent = ({ data, title, onSubmit, onClose }) => {
-		return (
-			<View style={styles.popUpView}>
-				<ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
-					<View style={styles.popUpTitleView}>
-						<Text style={[styles.popUpTitle, { fontSize: 24 }]}>
-							Select {hierarchyLevel[hierarchyStage]}
-						</Text>
-						<TouchableOpacity
-							{...elementProps("DeviceHierarchyScreen_Button1")}
-							onPress={() => onClose()}
-						>
-							<CloseIconSVG />
-						</TouchableOpacity>
-					</View>
-					<Text style={styles.popUpSubTitle}>
-						Select a {hierarchyLevel[hierarchyStage]} to move selected devices
-					</Text>
-					{/* {data.map((item, index) => (
-      <TouchableOpacity
-       {...elementProps("DeviceHierarchyScreen_Button2")}
-       onPress={() => handleChildNode(item, index, () => onClose())}
-       key={index}
-       style={[
-        styles.hierarchyView,
-        item?.catagory_image
-         ? {
-            padding: 10,
-            width: "100%",
-           }
-         : { borderRadius: 24, height: 50 },
-       ]}
-      >
-       {item?.catagory_image && (
-        <ImageBackground
-         source={{
-          uri: `${BASEURL}users/v2/download-room-images?user_id=${
-           userState?.shareScreen?.isSharedScreen
-            ? userState?.shareScreen?.user_id
-            : userState?.user_id
-          }&file_name=${encodeURIComponent(item?.catagory_image)}`,
-         }}
-         style={styles.card}
-         resizeMode="cover"
-        />
-       )}
-       <View style={{ alignSelf: "center" }}>
-        <Text style={{ fontSize: 16, padding: 10, color: theme.colors.textSecondary }}>
-         {item?.name}
-        </Text>
-       </View>
-      </TouchableOpacity>
-     ))} */}
-					{data.map((item, index) => (
-						<HierarchyItemCard
-							key={index}
-							item={item}
-							onPress={() => handleChildNode(item, index, () => onClose())}
-						/>
-					))}
-				</ScrollView>
-			</View>
-		);
-	};
-
-	const handleShowPopup = async () => {
+	const fetchChildLocations = async (parentId) => {
 		const payload = {
 			method: "get",
-			url: `v3/locations/child-locations?parent_location_id=${
-				childHierarchyList.length == 0 ? null : childHierarchyList[hierarchyStage - 1]?._id
-			}${
+			url: `v3/locations/child-locations?parent_location_id=${parentId ?? null}${
 				userState?.shareScreen?.isSharedScreen
 					? `&shared_user_id=${userState?.shareScreen?.user_id}`
 					: ""
 			}`,
 			data: "",
 		};
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			const hierarchyList = response.data.data;
-			console.log("childList", hierarchyList);
-			hierarchyList.length > 0
-				? DialogService.show({
-						model: 7,
-						ispopup: false,
-						notClosePopup: true,
-						but2Func: async () => {
-							console.log("button");
-						},
-						data: hierarchyList,
-						component: PopUpComponent,
-				  })
-				: toastShow("No hierarchy");
+		try {
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				return { success: true, list: response.data.data || [] };
+			}
+			return { success: false, list: [] };
+		} catch (err) {
+			return { success: false, list: [] };
+		}
+	};
+
+	const PopUpComponent = ({ data: initialData, onClose }) => {
+		const [data, setData] = useState(initialData);
+		const [selectedItem, setSelectedItem] = useState(childHierarchyList);
+		const [Stage, setStage] = useState(hierarchyStage);
+		const [loading, setLoading] = useState(false);
+
+		const handleConfirmPopUp = (item) => {
+			setHierarchyStage(Stage);
+			setChildHierarchyList(selectedItem);
+			setSkeleton(true);
+			refreshDeviceList(item?._id);
+			onClose();
+		};
+
+		const goToStage = async (targetStage) => {
+			if (targetStage < 0 || targetStage === Stage) return;
+
+			const parentId = targetStage === 0 ? null : selectedItem[targetStage - 1]?._id;
+
+			setLoading(true);
+			const { success, list } = await fetchChildLocations(parentId);
+			setLoading(false);
+
+			if (!success) {
+				toastShow("Something went wrong. Please try again.");
+				return;
+			}
+
+			setData(list);
+			setStage(targetStage);
+			setSelectedItem((prev) => {
+				const updated = [...prev];
+				updated.length = targetStage;
+				return updated;
+			});
+		};
+
+		const handleBack = () => goToStage(Stage - 1);
+		const handleBreadcrumbPress = (index) => goToStage(index);
+
+		const handleItemPress = async (item) => {
+			const isFinalStage = hierarchyLevel.length - 1 === Stage;
+
+			if (isFinalStage) {
+				setSelectedItem((prev) => {
+					const updated = [...prev];
+					updated[Stage] = item;
+					updated.length = Stage + 1;
+					return updated;
+				});
+				return;
+			}
+
+			setLoading(true);
+			const { success, list } = await fetchChildLocations(item?._id);
+			setLoading(false);
+
+			if (!success) {
+				toastShow("Something went wrong. Please try again.");
+				return;
+			}
+
+			if (list.length > 0) {
+				// only NOW do we commit the selection and advance
+				setSelectedItem((prev) => {
+					const updated = [...prev];
+					updated[Stage] = item;
+					updated.length = Stage + 1;
+					return updated;
+				});
+				setStage(Stage + 1);
+				setData(list);
+			} else {
+				setSelectedItem((prev) => {
+					const updated = [...prev];
+					updated[Stage] = item;
+					updated.length = Stage + 1;
+					return updated;
+				});
+				setData([]);
+				toastShow("No hierarchy");
+			}
+		};
+		const breadcrumb = selectedItem.filter(Boolean);
+		return (
+			<View style={styles.popUpView}>
+				<View style={styles.popUpTitleView}>
+					<TouchableOpacity style={{ width: "20%" }} disabled={Stage === 0} onPress={handleBack}>
+						{Stage > 0 && <BackArrowIcon color={theme.colors.textPrimary} />}
+					</TouchableOpacity>
+					<Text style={[styles.popUpTitle, { fontSize: 24 }]}>Select {hierarchyLevel[Stage]}</Text>
+					<View style={{ width: "20%" }}></View>
+				</View>
+				<Text style={styles.popUpSubTitle}>
+					Select a {hierarchyLevel[Stage]} to move selected devices
+				</Text>
+				<View
+					style={{
+						flexDirection: "row",
+						alignItems: "center",
+						alignSelf: "flex-start",
+						gap: 10,
+						// backgroundColor: theme.colors.primaryLight,
+						paddingHorizontal: 10,
+						paddingVertical: 6,
+						borderRadius: 8,
+						marginBottom: 10,
+					}}
+				>
+					<ScrollView
+						horizontal
+						showsHorizontalScrollIndicator={false}
+						contentContainerStyle={{
+							flexDirection: "row",
+							alignItems: "center",
+							gap: 10,
+						}}
+						style={{ flexGrow: 0 }}
+					>
+						<LocationIcon color={theme.colors.primaryBrand} size={16} />
+						{breadcrumb.map((it, idx) => (
+							<View
+								key={it?._id ?? idx}
+								style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+							>
+								<TouchableOpacity onPress={() => handleBreadcrumbPress(idx)}>
+									<Text style={{ color: theme.colors.textPrimary }} numberOfLines={1}>
+										{it?.name}
+									</Text>
+								</TouchableOpacity>
+
+								{(idx < breadcrumb.length - 1 || !selectedItem[Stage]) && (
+									<Text style={{ color: theme.colors.textPrimary }}>{">"}</Text>
+								)}
+							</View>
+						))}
+						{!selectedItem[Stage] && (
+							<Text
+								style={{ color: theme.colors.primaryBrand, flexShrink: 1 }}
+								numberOfLines={1}
+							>{`Select ${hierarchyLevel[Stage]}`}</Text>
+						)}
+					</ScrollView>
+				</View>
+				<ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+					{data.map((item, index) => (
+						<HierarchyItemCard
+							key={item?._id ?? index}
+							item={item}
+							selectedItem={selectedItem}
+							onPress={() => handleItemPress(item)}
+						/>
+					))}
+				</ScrollView>
+
+				{data.length > 0 && (
+					<View
+						style={{
+							width: "100%",
+							height: "10%",
+							alignItems: "center",
+							justifyContent: "space-around",
+							flexDirection: "column",
+						}}
+					>
+						<TouchableOpacity
+							disabled={Stage === 0}
+							onPress={() => handleConfirmPopUp(selectedItem[selectedItem.length - 1])}
+							style={{
+								opacity: Stage === 0 ? 0.5 : 1,
+								backgroundColor: theme.colors.primaryBrand,
+								width: "100%",
+								height: "80%",
+								alignItems: "center",
+								justifyContent: "center",
+								borderRadius: 30,
+							}}
+						>
+							<Text style={{ color: theme.colors.secondary }}>Confirm</Text>
+						</TouchableOpacity>
+					</View>
+				)}
+			</View>
+		);
+	};
+
+	const handleShowPopup = async () => {
+		const parentId =
+			childHierarchyList.length === 0 ? null : childHierarchyList[hierarchyStage - 1]?._id;
+
+		const { success, list } = await fetchChildLocations(parentId);
+
+		if (!success) {
+			toastShow("Something went wrong. Please try again.");
+			return;
+		}
+
+		if (list.length > 0) {
+			DialogService.show({
+				model: 7,
+				ispopup: false,
+				notClosePopup: true,
+				but2Func: async () => {
+					console.log("button");
+				},
+				data: list,
+				component: PopUpComponent,
+			});
+		} else {
+			toastShow("No hierarchy");
 		}
 	};
 
@@ -816,13 +965,14 @@ const DeviceHierarchyScreen = (props) => {
 			width: "100%",
 			alignSelf: "center",
 			marginTop: 5,
-			height: hpFromPx(isTablet ? 500 : 500),
+			height: hpFromPx(isTablet ? 600 : 700),
 			paddingHorizontal: 20,
 		},
 		popUpTitleView: {
 			marginTop: 10,
 			height: hpFromPx(isTablet ? 50 : 50),
-			justifyContent: "space-between",
+			alignItems: "center",
+			justifyContent: "space-around",
 			flexDirection: "row",
 			// backgroundColor: "red",
 		},
