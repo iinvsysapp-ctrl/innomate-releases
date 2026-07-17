@@ -231,6 +231,9 @@ const OTADevicesCard = ({ route }) => {
 			) : devices.length > 0 ? (
 				<>
 					<FlatList
+						initialNumToRender={10}
+						maxToRenderPerBatch={10}
+						windowSize={11}
 						data={devices}
 						keyExtractor={keyExtractor}
 						renderItem={renderItem}

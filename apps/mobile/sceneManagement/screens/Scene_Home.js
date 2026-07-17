@@ -568,6 +568,9 @@ const Scene_Home = () => {
 							)}
 
 							<FlatList
+								initialNumToRender={10}
+								maxToRenderPerBatch={10}
+								windowSize={11}
 								data={scenes}
 								keyExtractor={(item) => item._id}
 								contentContainerStyle={styles.listContainer}

@@ -249,6 +249,9 @@ const EditDevice = (props) => {
 						</View>
 					) : (
 						<FlatList
+							initialNumToRender={10}
+							maxToRenderPerBatch={10}
+							windowSize={11}
 							data={devices}
 							keyExtractor={(item, idx) => item.device_id || idx.toString()}
 							contentContainerStyle={styles.listContent}

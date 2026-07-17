@@ -241,6 +241,9 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 				</View>
 
 				<FlatList
+					initialNumToRender={10}
+					maxToRenderPerBatch={10}
+					windowSize={11}
 					{...elementProps("Device_List_By_Router")}
 					data={allDeviceList}
 					renderItem={renderRoomItem}

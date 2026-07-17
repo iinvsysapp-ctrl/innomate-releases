@@ -509,6 +509,9 @@ const Devices_Screen = (props) => {
 				) : (
 					<View style={{ flex: 1, paddingVertical: 20 }}>
 						<FlatList
+							initialNumToRender={10}
+							maxToRenderPerBatch={10}
+							windowSize={11}
 							data={listOfDevices}
 							keyExtractor={(item) => String(item.device_Id)}
 							renderItem={({ item, index }) => (

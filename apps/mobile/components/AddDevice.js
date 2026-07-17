@@ -1496,6 +1496,9 @@ const AddDevices = ({ route, navigation }) => {
 											// showsVerticalScrollIndicator={false}
 										>
 											<FlatList
+												initialNumToRender={10}
+												maxToRenderPerBatch={10}
+												windowSize={11}
 												{...elementProps("AddSwitch_FlatList")}
 												data={values.switches || []}
 												keyExtractor={(_, idx) => idx.toString()}

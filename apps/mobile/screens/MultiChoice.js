@@ -61,6 +61,9 @@ const MultiChoice = ({ route, navigation }) => {
 
 				<View {...elementProps("MultiChoice_ListContainer")} style={styles.listContainer}>
 					<FlatList
+						initialNumToRender={10}
+						maxToRenderPerBatch={10}
+						windowSize={11}
 						{...elementProps("MultiChoice_FlatList")}
 						data={data}
 						renderItem={renderItem}

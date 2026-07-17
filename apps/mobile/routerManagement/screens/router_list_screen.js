@@ -358,6 +358,9 @@ const RouterList_Screen = ({ navigation, route }) => {
 							)
 						)}
 						<FlatList
+							initialNumToRender={10}
+							maxToRenderPerBatch={10}
+							windowSize={11}
 							{...elementProps("Router_List")}
 							data={routerList}
 							renderItem={renderRoomItem}

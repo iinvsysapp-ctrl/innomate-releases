@@ -550,6 +550,9 @@ const Unlinked_Device = (props) => {
 										)}
 									</View>
 									<FlatList
+										initialNumToRender={10}
+										maxToRenderPerBatch={10}
+										windowSize={11}
 										data={deviceList}
 										keyExtractor={(item, index) => index.toString()}
 										renderItem={({ item }) => {

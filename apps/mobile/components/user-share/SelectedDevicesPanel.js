@@ -308,6 +308,9 @@ export function ViewAllDrawer({
 
 					{/* List */}
 					<FlatList
+						initialNumToRender={10}
+						maxToRenderPerBatch={10}
+						windowSize={11}
 						data={filteredAll}
 						keyExtractor={(item) => `all-${item._id}`}
 						contentContainerStyle={styles.drawerListContent}

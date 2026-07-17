@@ -181,6 +181,9 @@ const DurationEdit = (props) => {
        }}
       >
        <FlatList
+        initialNumToRender={10}
+        maxToRenderPerBatch={10}
+        windowSize={11}
         data={SCHEDULE_DURATION_MINUTES}
         horizontal
         scrollEnabled={true}

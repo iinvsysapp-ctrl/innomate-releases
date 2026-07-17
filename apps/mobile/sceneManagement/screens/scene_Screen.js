@@ -603,6 +603,9 @@ const Scene_Screen = ({ route, navigation }) => {
 									/>
 
 									<FlatList
+										initialNumToRender={10}
+										maxToRenderPerBatch={10}
+										windowSize={11}
 										{...elementProps("Scene_SwitchList")}
 										data={groupDataByUsername(allData.sceneMapping || [])}
 										renderItem={renderRoomItem}

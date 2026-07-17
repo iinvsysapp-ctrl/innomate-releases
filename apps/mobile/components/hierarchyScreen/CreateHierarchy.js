@@ -390,10 +390,16 @@ const CreateHierarchy = ({
 	// enough bottom padding to clear the keyboard itself.
 	const scrollBottomPadding = keyboardVisible ? keyboardHeight + 32 : FOOTER_HEIGHT + 32;
 
+	// Memoized so ScrollContext consumers don't re-render on every CreateHierarchy
+	// render. All four members are already stable (useRef / useCallback with []),
+	// so this value's identity never changes.
+	const scrollCtx = useMemo(
+		() => ({ scrollToY, currentScrollY, scrollCardIntoView, activeCardRef }),
+		[scrollToY, currentScrollY, scrollCardIntoView, activeCardRef],
+	);
+
 	return (
-		<ScrollContext.Provider
-			value={{ scrollToY, currentScrollY, scrollCardIntoView, activeCardRef }}
-		>
+		<ScrollContext.Provider value={scrollCtx}>
 			{/* No KeyboardAvoidingView — footer hides on keyboard open instead */}
 			<View
 				{...elementProps("CreateHierarchy_Container")}

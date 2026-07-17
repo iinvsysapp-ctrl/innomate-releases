@@ -461,6 +461,9 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 				</Text>
 
 				<FlatList
+					initialNumToRender={10}
+					maxToRenderPerBatch={10}
+					windowSize={11}
 					{...elementProps("Selected_Router_List")}
 					data={selectedRouterList}
 					renderItem={renderRoomItem}

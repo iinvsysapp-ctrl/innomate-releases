@@ -963,6 +963,9 @@ const DeviceHierarchyScreen = (props) => {
 								</View>
 								{childHierarchyList[hierarchyStage]?.catagory_image && <RenderRoomCard />}
 								<FlatList
+									initialNumToRender={10}
+									maxToRenderPerBatch={10}
+									windowSize={11}
 									data={listOfDevices}
 									keyExtractor={(item, index) => index.toString()}
 									renderItem={({ item, index }) => (

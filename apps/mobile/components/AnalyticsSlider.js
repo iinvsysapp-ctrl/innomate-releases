@@ -7,6 +7,9 @@ import { elementProps } from "@packages/shared";
 export default function AnalyticsSlider() {
     return (
         <FlatList
+            initialNumToRender={10}
+            maxToRenderPerBatch={10}
+            windowSize={11}
             data={SLIDER_DATA}
             keyExtractor={(item) => item.color}
             horizontal

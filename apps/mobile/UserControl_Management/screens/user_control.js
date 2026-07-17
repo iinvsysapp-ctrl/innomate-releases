@@ -313,6 +313,9 @@ const UserControl_Screen = ({ navigation }) => {
 					</View>
 				) : (
 					<FlatList
+						initialNumToRender={10}
+						maxToRenderPerBatch={10}
+						windowSize={11}
 						{...elementProps("UserControl_FlatList")}
 						data={sharedUser}
 						renderItem={renderRoomItem}

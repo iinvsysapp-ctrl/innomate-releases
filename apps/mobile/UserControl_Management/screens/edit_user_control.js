@@ -745,6 +745,9 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 
 					<View {...elementProps("ListView_EditUserControl")} style={styles.listView}>
 						<FlatList
+							initialNumToRender={10}
+							maxToRenderPerBatch={10}
+							windowSize={11}
 							{...elementProps("FlatList_Rooms")}
 							data={allData}
 							renderItem={renderRoomItem}

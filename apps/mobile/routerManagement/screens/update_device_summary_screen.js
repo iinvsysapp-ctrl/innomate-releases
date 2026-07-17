@@ -116,6 +116,9 @@ const RouterUpdateSummary_Screen = ({ navigation, route }) => {
 				</View>
 
 				<FlatList
+					initialNumToRender={10}
+					maxToRenderPerBatch={10}
+					windowSize={11}
 					data={data}
 					keyExtractor={(_, idx) => idx.toString()}
 					renderItem={({ item, index }) =>
@@ -152,6 +155,9 @@ const RouterUpdateSummary_Screen = ({ navigation, route }) => {
 				</Text>
 
 				<FlatList
+					initialNumToRender={10}
+					maxToRenderPerBatch={10}
+					windowSize={11}
 					data={[1]} // wrapper list for scroll
 					keyExtractor={() => "wrapper"}
 					showsVerticalScrollIndicator={false}

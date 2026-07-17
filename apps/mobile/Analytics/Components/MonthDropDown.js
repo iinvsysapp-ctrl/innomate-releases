@@ -180,6 +180,9 @@ const MonthDropdown = ({
 						{...elementProps("MonthDropdown_ModalContent")}
 					>
 						<FlatList
+							initialNumToRender={10}
+							maxToRenderPerBatch={10}
+							windowSize={11}
 							data={months}
 							keyExtractor={(item) => item?.end_epoch?.toString()}
 							showsVerticalScrollIndicator={false}

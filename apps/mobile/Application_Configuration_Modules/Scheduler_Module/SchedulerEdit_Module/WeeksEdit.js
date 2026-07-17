@@ -19,6 +19,9 @@ const WeeksEdit = ({ Item, width }) => {
 			}}
 		>
 			<FlatList
+				initialNumToRender={10}
+				maxToRenderPerBatch={10}
+				windowSize={11}
 				data={DAYS}
 				horizontal
 				scrollEnabled={false}
