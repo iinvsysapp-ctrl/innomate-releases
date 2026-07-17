@@ -1,4 +1,5 @@
 import { getMenuConfig, useTheme, elementProps } from "@packages/shared";
+import { createHoverHandlers } from "../../../utils/hoverEffect";
 
 function Switchmenu({ deviceName, onSelect, onClose }) {
 	const menuItems = getMenuConfig(deviceName);
@@ -6,23 +7,32 @@ function Switchmenu({ deviceName, onSelect, onClose }) {
 
 	return (
 		<div
-          {...elementProps("Switchmenu_Container")}
+			{...elementProps("Switchmenu_Container")}
 			className="fixed inset-0 z-50 bg-black/20 flex justify-end items-start "
 			onClick={onClose}
 		>
 			<div
 				className="flex flex-col mt-12 mr-4  rounded-2xl shadow-lg w-48 p-3"
-				style={{ background: theme.colors.card2 }}
+				style={{ background: theme.colors.card1 }}
 				onClick={(e) => e.stopPropagation()}
 			>
 				{menuItems.map((item, idx) => {
 					const Icon = item.icon;
+					const hoverHandlers = createHoverHandlers(false, {
+						hoverBg: theme.colors.primaryHover,
+						restBg: "transparent",
+						hoverShadow: "none",
+						restShadow: "none",
+					});
+
 					return (
 						<button
 							{...elementProps("Switchmenu_Button")}
 							key={idx}
 							onClick={() => onSelect(idx)}
-							className={`menu-item text-sm  rounded-2xl flex items-center p-2 hover:bg-amber-50/10  w-full  gap-3`}
+							{...hoverHandlers}
+							style={{ backgroundColor: "transparent" }}
+							className="menu-item text-sm cursor-pointer rounded-2xl flex items-center p-2 w-full gap-3 transition-colors duration-150"
 						>
 							<span className="icon">
 								<Icon
@@ -31,7 +41,6 @@ function Switchmenu({ deviceName, onSelect, onClose }) {
 									size={14}
 									height={14}
 								/>
-								{/* ← always JSX, never the raw object */}
 							</span>
 							<span
 								style={{ color: theme.colors.textPrimary }}

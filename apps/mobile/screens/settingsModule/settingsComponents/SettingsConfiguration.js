@@ -70,14 +70,6 @@ import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 import { MOBILE_SCREEN_PADDING } from "../../../utils/Utils";
 import RetrySocketMsg_Timer from "@packages/shared/src/commonService/communicationModule/helper/communicationRetryHelper";
 import TemperatureSlider from "./TemperatureSlider";
-// ── Extracted component ───────────────────────────────────────────────────────
-
-// ─── Inline icon components for new thermostat settings ──────────────────────
-// Using Text-based emoji fallbacks; replace with your SVG icon assets as needed.
-
-const AutoFanIcon = ({ size = 20, color = "#C9A876" }) => (
-	<Text style={{ fontSize: size, lineHeight: size + 4 }}>✳️</Text>
-);
 
 // ─── ToggleCard ─────────────────────────────────────────────────────
 // Reusable card used by all new thermostat settings that follow the same
@@ -184,9 +176,9 @@ const SettingConfiguration = () => {
 		(state) => state.settings_state?.settings_data?.[serial_no],
 	);
 
-	const panel_details = useSelector((state) => state.deviceDetails_state.panel_info[serial_no]);
+	const panel_details = useSelector((state) => state.deviceDetails_state?.panel_info[serial_no]);
 	const switchSetting = settingsDetails?.[relay_id];
-	const switchData = panel_details.switches.find((item) => item.switch_id == relay_id);
+	const switchData = panel_details?.switches?.find((item) => item.switch_id == relay_id);
 	const region = settingsDetails?.region || "";
 	const timezone = settingsDetails?.timezone || "";
 
@@ -218,7 +210,7 @@ const SettingConfiguration = () => {
 	);
 	const [ledQuietMode, setLedQuietMode] = useState(!!settingsDetails?.dev_led_quiet_mode);
 	const [displaySetpointToggle, setDisplaySetpointToggle] = useState(
-		!!settingsDetails?.display_temp_sel_sts,
+		!!switchSetting?.display_temp_sel_sts,
 	);
 	const hours = String(Math.floor((switchSetting?.timer_dur ?? 0) / 60));
 	const minutes = String((switchSetting?.timer_dur ?? 0) % 60);
@@ -241,18 +233,17 @@ const SettingConfiguration = () => {
 	const [loading, setLoading] = useState(false);
 
 	// ─── NEW: Thermostat-specific states ──────────────────────────────────────
-	const [autoFanToggle, setAutoFanToggle] = useState(!!settingsDetails?.auto_fan);
 	const [coolingValveToggle, setCoolingValveToggle] = useState(
-		!!settingsDetails?.cooling_valve_sts,
+		!!switchSetting?.cooling_valve_sts,
 	);
-	const [buttonLockToggle, setButtonLockToggle] = useState(!!settingsDetails?.button_lock_sts);
+	const [buttonLockToggle, setButtonLockToggle] = useState(!!switchSetting?.button_lock_sts);
 
-	const [lowTempToggle, setLowTempToggle] = useState(!!settingsDetails?.low_temp_protect_sts);
+	const [lowTempToggle, setLowTempToggle] = useState(!!switchSetting?.low_temp_protect_sts);
 	const [lowTempValue, setLowTempValue] = useState(
-		settingsDetails?.low_temp_protect_setpoint_sts ?? 16,
+		switchSetting?.low_temp_protect_setpoint_sts ?? 16,
 	);
-	const [ecoModeToggle, setEcoModeToggle] = useState(!!settingsDetails?.eco_mode_sts);
-	const [sleepModeToggle, setSleepModeToggle] = useState(!!settingsDetails?.sleep_mode_sts);
+	const [ecoModeToggle, setEcoModeToggle] = useState(!!switchSetting?.eco_mode_sts);
+	const [sleepModeToggle, setSleepModeToggle] = useState(!!switchSetting?.sleep_mode_sts);
 
 	const loaderStatusUpdate = (data) => {
 		setLoading(data);
@@ -1976,33 +1967,6 @@ const SettingConfiguration = () => {
 		</View>
 	);
 
-	// ─── Thermostat render helpers ─────────────────────────────────────────────
-
-	const renderAutoFanContent = () => (
-		<ToggleCard
-			icon={<AutoFanIcon size={20} color={"#C9A876"} />}
-			titleEnabled="Auto Fan Enabled"
-			titleDisabled="Auto Fan Disabled"
-			isOn={autoFanToggle}
-			onToggle={(val) => {
-				if (access == null || access == "1") setAutoFanToggle(val);
-				else toastShow("You don't have permission to modify these settings.");
-			}}
-			description={
-				autoFanToggle
-					? "Auto Fan is currently active. The fan speed adjusts automatically based on the room temperature and thermostat mode. Manual fan speed control is disabled while this feature is enabled. For best results, ensure the temperature setpoint is configured correctly."
-					: "When enabled, the thermostat will automatically regulate fan speed based on real-time temperature readings. Manual fan control will be overridden. This helps maintain consistent comfort levels without requiring manual adjustments throughout the day."
-			}
-			cardBg={cardBgColor}
-			textColor={textColorValue}
-			secondaryTextColor={secondaryTextColor}
-			rfFromPx={rfFromPx}
-			hpFromPx={hpFromPx}
-			wpFromPx={wpFromPx}
-			isTablet={isTablet}
-		/>
-	);
-
 	const renderCoolingValveContent = () => (
 		<ToggleCard
 			icon={<ValveIcon size={25} color={theme.colors.darkBlue} />}
@@ -2295,8 +2259,7 @@ const SettingConfiguration = () => {
 				return "Energy Saving";
 			case "LEDQuietMode":
 				return "LED Quiet Mode";
-			case "AutoFan":
-				return "Auto Fan";
+
 			case "CoolingValve":
 				return "Cooling Valve";
 			case "TemperatureSetting":

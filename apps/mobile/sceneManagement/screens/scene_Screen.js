@@ -11,11 +11,11 @@ import {
 	Platform,
 	UIManager,
 } from "react-native";
-import TextInputComponent from "../../components/textinput_component";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useResponsive } from "../../config/responsiveConvert";
-import BackIconSvg from "../../Analytics/SvgIcon/BackIcon";
+import HeaderComponent from "../../components/header_component";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
 import { toPascalCase } from "../../UserControl_Management/helper";
 import {
@@ -25,17 +25,21 @@ import {
 	elementProps,
 	sceneListCreation,
 	groupDataByUsername,
+	getColorFromUsername,
+	KebabMenuIcon,
+	LocationIcon,
 	NetworkErrorScreen,
 	saveConsole,
+	DialogService,
+	DeleteIcon,
 } from "@packages/shared";
-import { Menu, MenuOptions, MenuOption, MenuTrigger } from "react-native-popup-menu";
 import Icon from "react-native-vector-icons/Feather";
-import DotIcon from "react-native-vector-icons/Entypo";
-import Alert from "../../AccountsManagement/Components/Alert";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import ButtonComponent from "../../components/btn_Component";
-import { DEFAULT_LIGHT_DIMMER, SCENE_LIMIT, THERMOSTAT } from "../../constants";
+import { DEFAULT_LIGHT_DIMMER } from "../../constants";
+import { SWITCH_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 import { DimmerControl } from "../components/dimmer_control_component";
+import OnOffRadioGroup from "../components/OnOffRadioGroup";
 
 import ThermostatControls from "../components/ThermostatControls";
 
@@ -55,7 +59,6 @@ const Scene_Screen = ({ route, navigation }) => {
 	const [allData, setAllData] = useState([]);
 	const [expandedAccordions, setExpandedAccordions] = useState({});
 	const [showAlert, setShowAlert] = useState(false);
-	const [showInfo, setShowInfo] = useState(false);
 	const [error, setError] = useState(null);
 	const { theme } = useTheme();
 
@@ -139,7 +142,17 @@ const Scene_Screen = ({ route, navigation }) => {
 	};
 
 	const handleRemoveItem = () => {
-		setShowAlert(true);
+		DialogService.show({
+			model: 3,
+			title: "Delete Scene",
+			desc: "Are you sure you want to delete this scene? This action cannot be undone.",
+			but1Text: "Cancel",
+			but2Text: "Delete",
+			variant: "danger",
+			icon: () => <DeleteIcon color={theme.colors.redLight} height={24} width={20} />,
+			iconBgColor: theme.colors.redVeryLight,
+			but2Func: async () => handleRemoveScene(),
+		});
 	};
 
 	const handleRemoveScene = async () => {
@@ -147,12 +160,10 @@ const Scene_Screen = ({ route, navigation }) => {
 			const result = await removeScene(scene_id);
 			if (result?.status >= 200 && result?.status <= 299) {
 				navigation.goBack();
-				toastShow("Scene remove successfully");
+				toastShow("Scene deleted successfully");
 			}
 		} catch (error) {
 			saveConsole("Error removing scene:", error);
-		} finally {
-			setShowAlert(false);
 		}
 	};
 
@@ -166,7 +177,7 @@ const Scene_Screen = ({ route, navigation }) => {
 	const styles = StyleSheet.create({
 		body: { alignSelf: "center", flex: 1 },
 		accordionHeader: {
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.sm,
 			marginBottom: hpFromPx(5),
 		},
 		avatarContainer: {
@@ -260,7 +271,7 @@ const Scene_Screen = ({ route, navigation }) => {
 		},
 		messageText: {
 			color: "#797979",
-			textAlign: "start",
+			textAlign: "left",
 			fontFamily: FONT_FAMILY_REGULAR,
 			fontSize: rfFromPx(isTablet ? 18 : 14),
 		},
@@ -293,7 +304,12 @@ const Scene_Screen = ({ route, navigation }) => {
 							}}
 						>
 							<View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-								<View style={styles.avatarContainer}>
+								<View
+									style={[
+										styles.avatarContainer,
+										{ backgroundColor: getColorFromUsername(item.username) },
+									]}
+								>
 									<Text style={styles.avatarText}>{item.username.charAt(0).toUpperCase()}</Text>
 								</View>
 								<Text
@@ -326,12 +342,22 @@ const Scene_Screen = ({ route, navigation }) => {
 											{...elementProps(`Scene_RoomContainer_${location.location_id}`)}
 											style={{ marginBottom: hpFromPx(15) }}
 										>
-											<Text
-												{...elementProps(`Scene_RoomBreadcrumb_${location.location_id}`)}
-												style={styles.breadcrumbs}
+											<View
+												style={{
+													flexDirection: "row",
+													alignItems: "center",
+													gap: 6,
+													marginBottom: 8,
+												}}
 											>
-												{toPascalCase(location.location_path?.join(" > "))}
-											</Text>
+												<LocationIcon color={PRIMARY_COLOR} size={rfFromPx(isTablet ? 20 : 16)} />
+												<Text
+													{...elementProps(`Scene_RoomBreadcrumb_${location.location_id}`)}
+													style={[styles.breadcrumbs, { fontWeight: "700", marginBottom: 0 }]}
+												>
+													{toPascalCase(location.location_path?.join(" > "))}
+												</Text>
+											</View>
 											<View
 												style={{
 													height: 1,
@@ -343,11 +369,10 @@ const Scene_Screen = ({ route, navigation }) => {
 											{location.switches.map((sw, index) => {
 												const key = `${location.location_id}_${sw.device_id}_${sw.switch_id}`;
 												const selected = sw?.desired_state;
-												const isThermostat = sw?.switch_type == THERMOSTAT;
+												const isThermostat = sw?.switch_type == SWITCH_TYPE.THERMOSTAT;
 												return (
-													<>
+													<Fragment key={key}>
 														<View
-															key={key}
 															{...elementProps(`Scene_SwitchContainer_${sw.switch_id}`)}
 															style={[
 																styles.itemContainer,
@@ -372,39 +397,21 @@ const Scene_Screen = ({ route, navigation }) => {
 																</Text>
 															</View>
 															{!isThermostat ? (
-																<View
-																	{...elementProps(`Scene_SwitchActions_${sw.switch_id}`)}
-																	style={{ flexDirection: "row", gap: 10, opacity: 0.5 }}
-																>
-																	{["On", "Off"].map((label, idx) => {
-																		const value = idx === 0;
-																		return (
-																			<View
-																				key={label}
-																				{...elementProps(`Scene_Switch_${sw.switch_id}_${label}`)}
-																				style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
-																			>
-																				<View
-																					{...elementProps(`Scene_RadioOuter_${sw.switch_id}_${label}`)}
-																					style={[styles.radioOuter, selected === value && styles.radioOuterActive]}
-																				>
-																					{selected === value && (
-																						<View
-																							{...elementProps(`Scene_RadioInner_${sw.switch_id}_${label}`)}
-																							style={styles.radioInner}
-																						/>
-																					)}
-																				</View>
-																				<Text
-																					{...elementProps(`Scene_RadioLabel_${sw.switch_id}_${label}`)}
-																					style={styles.itemText}
-																				>
-																					{label}
-																				</Text>
-																			</View>
-																		);
-																	})}
-																</View>
+																<OnOffRadioGroup
+																	value={selected}
+																	readOnly
+																	styles={styles}
+																	switchId={sw.switch_id}
+																	idPrefix="Scene_Switch"
+																/>
+															) : sw.on_off_sts !== undefined || sw.onOff !== undefined ? (
+																<OnOffRadioGroup
+																	value={sw.on_off_sts ?? sw.onOff}
+																	readOnly
+																	styles={styles}
+																	switchId={sw.switch_id}
+																	idPrefix="Scene_OnOff"
+																/>
 															) : (
 																<></>
 															)}
@@ -447,7 +454,7 @@ const Scene_Screen = ({ route, navigation }) => {
 																/>
 															</View>
 														)}
-													</>
+													</Fragment>
 												);
 											})}
 										</View>
@@ -461,87 +468,30 @@ const Scene_Screen = ({ route, navigation }) => {
 		);
 	};
 
-	const inputField = [
-		{ name: "scene_name", placeholder: "Enter your Scene Name", icon: "", password: false },
-	];
-
 	return (
 		<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
 			{/* Header */}
-			<View
-				{...elementProps("Scene_HeaderContainer")}
-				style={{
-					flexDirection: "row",
-					alignItems: "center",
-					height: "10%",
-				}}
-			>
-				<View {...elementProps("Scene_Header")} style={styles.header}>
-					<TouchableOpacity
-						{...elementProps("Scene_BackButton")}
-						style={{ padding: wpFromPx(22), position: "absolute", zIndex: 10 }}
-						onPress={() => navigation.goBack()}
-					>
-						<BackIconSvg
-							color={theme.colors.textPrimary}
-							{...elementProps("viewScene_BackInconsvg")}
-						/>
-					</TouchableOpacity>
-					<Text
-						{...elementProps("Scene_HeaderTitle")}
-						style={[styles.title, { color: app_theme.text }]}
-					>
-						{"Smart Scene"}
-					</Text>
-				</View>
-				<View {...elementProps("Scene_MenuContainer")} style={{ position: "absolute", right: 10 }}>
-					{error == null && (
-						<Menu>
-							<MenuTrigger {...elementProps("Scene_Menu_Trigger")}>
-								<View style={styles.iconBox}>
-									<Icon
-										{...elementProps("Scene_Menu_Icon")}
-										name="more-vertical"
-										size={wpFromPx(22)}
-										color={app_theme.text}
-									/>
-								</View>
-							</MenuTrigger>
-							<MenuOptions
-								{...elementProps("Scene_MenuOptions")}
-								customStyles={{
-									optionsContainer: [
-										styles.popupMenu,
-										{ backgroundColor: app_theme?.mode == "dark" ? "#08100C" : "#F2F2F2" },
-									],
-								}}
-							>
-								<MenuOption
-									{...elementProps("Scene_EditOption")}
-									onSelect={() =>
+			<HeaderComponent
+				navigation={navigation}
+				title={"Smart Scene"}
+				menuIcon={KebabMenuIcon}
+				menuItems={
+					error == null
+						? [
+								{
+									label: "Edit",
+									onPress: () =>
 										navigation.navigate("createScene", {
 											mode: "update",
 											scene_id: allData?.scene?._id,
-										})
-									}
-								>
-									<Text {...elementProps("Scene_EditText")} style={styles.optionText}>
-										Edit
-									</Text>
-								</MenuOption>
-								<MenuOption
-									{...elementProps("Scene_RemoveOption")}
-									onSelect={() => handleRemoveItem()}
-								>
-									<Text {...elementProps("Scene_RemoveText")} style={styles.optionText}>
-										Remove
-									</Text>
-								</MenuOption>
-							</MenuOptions>
-						</Menu>
-					)}
-				</View>
-			</View>
+										}),
+								},
+								{ label: "Delete", onPress: () => handleRemoveItem() },
+						  ]
+						: []
+				}
+				theme={theme}
+			/>
 
 			<View
 				{...elementProps("Scene_Body")}
@@ -556,25 +506,6 @@ const Scene_Screen = ({ route, navigation }) => {
 					onRetry={() => fetchData(1, false)}
 					theme={theme}
 				>
-					<Text {...elementProps("Scene_Description")} style={styles.description}>
-						The Scene Creation feature lets users group multiple switches and control them with a
-						single ON/OFF action, while clearly indicating offline status or schedule overrides.
-						<Text
-							{...elementProps("Scene_InfoLink")}
-							suppressHighlighting={true}
-							onPress={() => setShowInfo(true)}
-							style={{ color: PRIMARY_COLOR }}
-						>
-							Click here for more info
-							<Icon
-								{...elementProps("Scene_InfoIcon")}
-								name="info"
-								size={wpFromPx(20)}
-								color={PRIMARY_COLOR}
-							/>
-						</Text>
-					</Text>
-
 					{loading ? (
 						<ActivityIndicator
 							{...elementProps("Scene_Loader")}
@@ -591,16 +522,62 @@ const Scene_Screen = ({ route, navigation }) => {
 						>
 							{({ handleChange, handleBlur, values, errors, touched }) => (
 								<>
-									<TextInputComponent
-										{...elementProps("Scene_NameInput")}
-										inputField={inputField}
-										handleChange={handleChange}
-										handleBlur={handleBlur}
-										values={values}
-										errors={errors}
-										touched={touched}
-										isEditable={false}
-									/>
+									<View
+										{...elementProps("Scene_NameDisplay")}
+										style={{
+											flexDirection: "row",
+											alignItems: "center",
+											gap: 12,
+											backgroundColor: theme.colors.card1,
+											borderRadius: BORDER_RADIUS.sm,
+											paddingVertical: hpFromPx(12),
+											paddingHorizontal: wpFromPx(14),
+											marginBottom: hpFromPx(14),
+										}}
+									>
+										<View
+											style={{
+												width: wpFromPx(40),
+												height: wpFromPx(40),
+												borderRadius: 10,
+												backgroundColor: theme.colors.primaryBrand + "22",
+												alignItems: "center",
+												justifyContent: "center",
+											}}
+										>
+											<Text
+												style={{
+													color: theme.colors.primaryBrand,
+													fontSize: rfFromPx(isTablet ? 20 : 16),
+													fontFamily: FONT_FAMILY_BOLD,
+												}}
+											>
+												{(values.scene_name || "?").trim().charAt(0).toUpperCase()}
+											</Text>
+										</View>
+										<View style={{ flex: 1 }}>
+											<Text
+												style={{
+													color: "#797979",
+													fontSize: rfFromPx(isTablet ? 15 : 11),
+													fontFamily: FONT_FAMILY_REGULAR,
+												}}
+											>
+												Scene Name
+											</Text>
+											<Text
+												numberOfLines={1}
+												style={{
+													color: app_theme.text,
+													fontSize: rfFromPx(isTablet ? 22 : 17),
+													fontFamily: FONT_FAMILY_BOLD,
+													marginTop: hpFromPx(2),
+												}}
+											>
+												{values.scene_name}
+											</Text>
+										</View>
+									</View>
 
 									<FlatList
 										initialNumToRender={10}
@@ -662,114 +639,6 @@ const Scene_Screen = ({ route, navigation }) => {
 					)}
 				</NetworkErrorScreen>
 			</View>
-			<Alert
-				{...elementProps("Scene_RemoveAlert")}
-				visible={showAlert}
-				onClose={() => setShowAlert(false)}
-				title={"Remove Scene"}
-				message={"Are you sure you want to remove this Scene?"}
-				description={""}
-				primaryButtonTitle={"Remove"}
-				primaryButtonIcon={null}
-				onPrimaryPress={handleRemoveScene}
-				secondaryButtonTitle={"Cancel"}
-				buttonType="active"
-			/>
-			<Alert
-				{...elementProps("Scene_InfoAlert")}
-				visible={showInfo}
-				onClose={() => setShowInfo(false)}
-				title={"Scene Info"}
-				message={
-					<View
-						{...elementProps("Scene_InfoMessageContainer")}
-						style={{
-							marginBottom: hpFromPx(isTablet ? 46 : 36),
-							paddingHorizontal: wpFromPx(isTablet ? 100 : 20),
-						}}
-					>
-						<View
-							{...elementProps("Scene_InfoPoint1")}
-							style={{
-								flexDirection: "row",
-								alignItems: "flex-start",
-								// backgroundColor: "red",
-							}}
-						>
-							<DotIcon
-								{...elementProps("Scene_InfoIcon1")}
-								name="dot-single"
-								size={wpFromPx(30)}
-								color={"#797979"}
-								style={{ marginTop: -5 }}
-							/>
-							<Text {...elementProps("Scene_InfoText1")} style={[styles.messageText, {}]}>
-								{`Users can create up to ${SCENE_LIMIT} scenes per account.`}
-							</Text>
-						</View>
-
-						<View
-							{...elementProps("Scene_InfoPoint2")}
-							style={{
-								flexDirection: "row",
-								alignItems: "flex-start",
-								// backgroundColor: "red",
-							}}
-						>
-							<DotIcon
-								{...elementProps("Scene_InfoIcon2")}
-								name="dot-single"
-								size={wpFromPx(30)}
-								color={"#797979"}
-								style={{ marginTop: -5 }}
-							/>
-							<Text {...elementProps("Scene_InfoText2")} style={[styles.messageText, {}]}>
-								Scenes are one-time triggers (not continuous modes) and do not maintain an end state.
-							</Text>
-						</View>
-
-						<View
-							{...elementProps("Scene_InfoPoint3")}
-							style={{ flexDirection: "row", alignItems: "flex-start" }}
-						>
-							<DotIcon
-								{...elementProps("Scene_InfoIcon3")}
-								name="dot-single"
-								size={wpFromPx(30)}
-								color={"#797979"}
-								style={{ marginTop: -5 }}
-							/>
-							<Text {...elementProps("Scene_InfoText3")} style={[styles.messageText, {}]}>
-								While triggering a scene, if some devices are not connected, offline, or powered off,
-								those devices will be skipped for that scene action.
-							</Text>
-						</View>
-
-						<View
-							{...elementProps("Scene_InfoPoint4")}
-							style={{ flexDirection: "row", alignItems: "flex-start" }}
-						>
-							<DotIcon
-								{...elementProps("Scene_InfoIcon4")}
-								name="dot-single"
-								size={wpFromPx(30)}
-								color={"#797979"}
-								style={{ marginTop: -5 }}
-							/>
-							<Text {...elementProps("Scene_InfoText4")} style={[styles.messageText, {}]}>
-								While triggering a scene, it will override the running schedule and existing ON/OFF
-								state.
-							</Text>
-						</View>
-					</View>
-				}
-				description={""}
-				primaryButtonTitle={"Ok"}
-				primaryButtonIcon={null}
-				onPrimaryPress={() => setShowInfo(false)}
-				secondaryButtonTitle={""}
-				buttonType="active"
-			/>
 		</SafeAreaView>
 	);
 };

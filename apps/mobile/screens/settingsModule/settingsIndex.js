@@ -133,6 +133,9 @@ const SettingsIndex = (props) => {
 	const panelInfo = useSelector(
 		(s) => s.deviceDetails_state?.panel_info[props?.route?.params?.serial_no],
 	);
+	const connectivity = useSelector(
+		(s) => s.deviceStatus_state?.connection[serial_no]?.connection,
+	);
 	// const product_id = 6;
 
 	const hasEnergySwitch =
@@ -262,7 +265,6 @@ const SettingsIndex = (props) => {
 										DialogService.show({
 											model: 7,
 											ispopup: false,
-											notClosePopup: true,
 											title: Globalstrings.toProvideInternet,
 											data: {
 												desc: routerDetails[0].ssid,
@@ -341,6 +343,12 @@ const SettingsIndex = (props) => {
 			(dev) => dev.serial_no === serial_no,
 		);
 		const selectedDevice = associative_devices[selectedDeviceIndex];
+
+		const NO_CONNECTIVITY_REQUIRED = ["Remove Device", "Modify Router", "Configured Router"];
+		if (!NO_CONNECTIVITY_REQUIRED.includes(item.title) && !connectivity) {
+			toastShow("Connect with your device and try again");
+			return;
+		}
 
 		switch (item.title) {
 			case "High Voltage Cutoff":

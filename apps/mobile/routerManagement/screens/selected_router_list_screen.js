@@ -288,7 +288,6 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 										DialogService.show({
 											model: 7,
 											ispopup: false,
-											notClosePopup: true,
 											title: Globalstrings.toProvideInternet,
 											data: {
 												desc: temp[0].ssid,

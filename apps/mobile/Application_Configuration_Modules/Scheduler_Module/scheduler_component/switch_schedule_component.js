@@ -3,7 +3,6 @@ import {
 	View,
 	Text,
 	TouchableOpacity,
-	ImageBackground,
 	KeyboardAvoidingView,
 	ScrollView,
 	BackHandler,
@@ -23,10 +22,7 @@ import ButtonComponent from "../../Component_Layer/Button/button_component";
 import {
 	DEFAULT_LIGHT_DIMMER,
 	energy_id_Param,
-	FAN_CONTROL,
 	INSTANT_DIMMER_FLAG,
-	LIGHT_DIMMER,
-	THERMOSTAT,
 	threePhase_energy_id_Param,
 } from "../../../constants";
 import { useResponsive } from "./config";
@@ -37,7 +33,6 @@ import SwitchName from "../Components/SwitchName";
 // import BACKGROUND_IMAGE from "../Components/addDeviceBg.png";
 import { toastShow } from "../../screenComponents/All_toast";
 import Timer from "../../commonAssets/svg/Timer_svg";
-import BackIcon_Component from "../Components/backIcon_Component";
 import LoaderComponent from "../../Component_Layer/LoaderPage/loader_component";
 import Lock_SVG from "../../commonAssets/svg/lock_svg";
 import { withPreventDoubleClickFunc } from "../../Service_Layer/NavigationService";
@@ -48,13 +43,11 @@ import {
 	getDeviceTimeZone,
 	getMenuConfig,
 	hasEmoji,
-	ir_command_control,
 	isSpecificScheduleRunning,
 	KebabMenuIcon,
 	NoConnection,
 	queryTemperature,
 	refreshAnalytics,
-	removePendingSetting,
 	setONPanel,
 	thermoStatSettings,
 	updateDeviceSettings,
@@ -79,6 +72,8 @@ import {
 	setDimmerUpdateFromMe,
 	queryPeriodic,
 	saveConsole,
+	SET_TEMP_RANGE,
+	updateThermoSettings,
 } from "@packages/shared";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
 import ActiveTodayCard from "../../../components/switchInfoScreen/ActiveTodayCard.js";
@@ -91,8 +86,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 // ─── Variant helper ───────────────────────────────────────────────────────────
 const getSwitchVariant = (switchData) => {
 	const t = switchData?.switch_type;
-	if (t === FAN_CONTROL) return "fan";
-	if (t === LIGHT_DIMMER) return "dimmer";
+	if (t === SWITCH_TYPE.FAN_CONTROL) return "fan";
+	if (t === SWITCH_TYPE.LIGHT_DIMMER) return "dimmer";
 	return "switch";
 };
 
@@ -104,7 +99,10 @@ import MotionSensorCard from "../../../components/switchInfoScreen/motionSensorC
 import MultiSensorCard from "../../../components/switchInfoScreen/multiSensorCard.js";
 import { MOBILE_SCREEN_PADDING } from "../../../utils/Utils.js";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing.js";
-import { DEVICE_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants.js";
+import {
+	DEVICE_TYPE,
+	SWITCH_TYPE,
+} from "@packages/shared/src/commonService/commonConfiguration/commonConstants.js";
 
 // ═════════════════════════════════════════════════════════════════════════════
 //  MAIN COMPONENT
@@ -214,14 +212,18 @@ const SwitchScheduleComponent = (props) => {
 	const isThermostat = productId == "9";
 
 	// Slider connectivity — thermostat has its own 5-step slider; keep same logic otherwise
-	const isValidSwitchType = [LIGHT_DIMMER, FAN_CONTROL, THERMOSTAT].includes(
-		currentSwitch?.switch_type,
-	);
+	const isValidSwitchType = [
+		SWITCH_TYPE.LIGHT_DIMMER,
+		SWITCH_TYPE.FAN_CONTROL,
+		SWITCH_TYPE.THERMOSTAT,
+	].includes(currentSwitch?.switch_type);
 
 	const isValidRole = [1, 2].includes(Number(props?.devRole)) || props?.devRole == null;
-	let showOnoff = !isThermostat ? onOffStatus : true;
+	// Thermostat has its own 5-step slider, so keep its controls active regardless
+	// of on/off state; other products follow their actual on/off status.
+	const controlsActive = isThermostat || onOffStatus;
 	const sliderConnectivity =
-		connectivity && !loadingStatus && showOnoff && isValidSwitchType && isValidRole;
+		connectivity && !loadingStatus && controlsActive && isValidSwitchType && isValidRole;
 
 	const RegistrationvalidationSchema = Yup.object().shape({
 		switch_name: Yup.string()
@@ -412,7 +414,7 @@ const SwitchScheduleComponent = (props) => {
 			rly_id: currentSwitch?.switch_id,
 			current_level: value,
 			app_id: props?.appid,
-			percent_type: selectedSwitch?.switch_type == LIGHT_DIMMER ? 0 : 1,
+			percent_type: selectedSwitch?.switch_type == SWITCH_TYPE.LIGHT_DIMMER ? 0 : 1,
 		};
 		if (productId != "9") {
 			const { frame, trancact } = await setDimmerLevel(data);
@@ -431,13 +433,13 @@ const SwitchScheduleComponent = (props) => {
 
 	const onSliderValueChangeComplete = async (value) => {
 		try {
-			if (!INSTANT_DIMMER_FLAG) {
+			if (INSTANT_DIMMER_FLAG) {
 				if (productId != "9") {
 					const data = {
 						rly_id: relayId,
 						current_level: value,
 						app_id: props?.appid,
-						percent_type: selectedSwitch?.switch_type == LIGHT_DIMMER ? 0 : 1,
+						percent_type: selectedSwitch?.switch_type == SWITCH_TYPE.LIGHT_DIMMER ? 0 : 1,
 					};
 					const { frame, trancact } = await setDimmerLevel(data);
 					setDimmerUpdateFromMe(true);
@@ -451,33 +453,43 @@ const SwitchScheduleComponent = (props) => {
 					const { frame, trancact } = await thermoStatSettings(frameData);
 					sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 84, trancact);
 				}
-			}
-			const relayIdLocal = props?.switchData?.switch_id;
 
-			if (productId != 9) {
-				Dispatch(
-					updateDeviceSettings({
-						serial_no: props?.serial_no,
-						relayId: relayIdLocal,
-						settings: { current_level: value },
-					}),
-				);
+				const relayIdLocal = props?.switchData?.switch_id;
 
-				dimmerControlUpdate({ rly_id: selectedSwitch?.switch_id, current_level: value });
-			} else {
-				setSettingsInfo({
-					deviceId: props.associativeDevice?.device_Id,
-					paramId: 1,
-					key: SETTINGS_KEY.FAN_SPEED,
-					value: value,
-				});
-				Dispatch(
-					updateDeviceSettings({
-						serial_no: props?.serial_no,
-						relayId: relayIdLocal,
-						settings: { fan_speed_sts: value },
-					}),
-				);
+				if (productId != 9) {
+					Dispatch(
+						updateDeviceSettings({
+							serial_no: props?.serial_no,
+							relayId: relayIdLocal,
+							settings: { current_level: value },
+						}),
+					);
+
+					dimmerControlUpdate({ rly_id: selectedSwitch?.switch_id, current_level: value });
+				} else {
+					setSettingsInfo({
+						deviceId: props.associativeDevice?.device_Id,
+						paramId: 1,
+						key: SETTINGS_KEY.FAN_SPEED,
+						value: value,
+					});
+
+					let payload = {
+						device_id: props.associativeDevice?.device_Id,
+						setting_key: SETTINGS_KEY.FAN_SPEED,
+						switch_id: 1,
+						setting_value: value,
+					};
+					await updateThermoSettings(payload);
+
+					Dispatch(
+						updateDeviceSettings({
+							serial_no: props?.serial_no,
+							relayId: relayIdLocal,
+							settings: { fan_post_run_sts: value },
+						}),
+					);
+				}
 			}
 		} catch (e) {
 			console.error("Error in dimmer value update", {
@@ -607,21 +619,7 @@ const SwitchScheduleComponent = (props) => {
 					},
 				};
 			}
-			if (item.label === "Display Temperature") {
-				return {
-					label: item.label,
-					icon: item.icon,
-					onPress: () => {
-						navigation.navigate("SettingConfiguration", {
-							voltageType: "DisplayTemp",
-							serial_no: props.serial_no,
-							relay_id: props?.switchData?.switch_id,
-							access: props?.devRole,
-						});
-						setShowMenu(false);
-					},
-				};
-			}
+
 			if (item.label === "Display Temperature") {
 				return {
 					label: item.label,
@@ -776,12 +774,6 @@ const SwitchScheduleComponent = (props) => {
 					style={{ flex: 1 }}
 					behavior={Platform.OS === "ios" ? "padding" : "height"}
 				>
-					{/* <ImageBackground source={BACKGROUND_IMAGE} style={{ flex: 1 }} resizeMode="cover">
-						<BackIcon_Component
-							navigation={navigation}
-							title="Edit Switch"
-							onPress={() => setDeviceNameEditView(false)}
-						/> */}
 					<HeaderComponent
 						{...elementProps("EditSwitch_Header")}
 						navigation={{
@@ -1183,7 +1175,9 @@ const SwitchScheduleComponent = (props) => {
 			<SetTemperatureModal
 				visible={setTempModalVisible}
 				onClose={() => setSetTempModalVisible(false)}
-				currentTemp={switchSetting?.setpoint_sts ?? 24}
+				currentTemp={
+					switchSetting?.setpoint_sts ? switchSetting?.setpoint_sts : SET_TEMP_RANGE?.MIN
+				}
 				theme={theme}
 				rfFromPx={rfFromPx}
 				hpFromPx={hpFromPx}

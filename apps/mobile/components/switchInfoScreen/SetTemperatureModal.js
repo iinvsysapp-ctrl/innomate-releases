@@ -32,17 +32,18 @@ export default function SetTemperatureModal({
 	const Dispatch = useDispatch();
 	const [pendingTemp, setPendingTemp] = useState(currentTemp);
 	const sheetHeight = useRef(0);
-	const slideAnim = useRef(new Animated.Value(800)).current; // start far off-screen
+	const slideAnim = useRef(new Animated.Value(800)).current;
+
 	useEffect(() => {
 		if (visible) {
 			setPendingTemp(currentTemp);
 		}
 	}, [visible, currentTemp]);
+
 	const handleLayout = (e) => {
 		const h = e.nativeEvent.layout.height;
 		if (h && sheetHeight.current === 0) {
 			sheetHeight.current = h;
-			// If modal just became visible, snap to correct off-screen position first
 			if (visible) {
 				triggerSlideIn();
 			}
@@ -50,7 +51,7 @@ export default function SetTemperatureModal({
 	};
 
 	const triggerSlideIn = () => {
-		slideAnim.setValue(sheetHeight.current || 800); // start exactly at sheet height
+		slideAnim.setValue(sheetHeight.current || 800);
 		Animated.spring(slideAnim, {
 			toValue: 0,
 			useNativeDriver: true,
@@ -100,9 +101,17 @@ export default function SetTemperatureModal({
 		onClose();
 	};
 
+	// ── +/- handlers, clamped to SET_TEMP_RANGE ─────────────────────────────
+	const decrement = () =>
+		setPendingTemp((prev) => Math.max(SET_TEMP_RANGE.MIN, Math.round(prev) - 1));
+	const increment = () =>
+		setPendingTemp((prev) => Math.min(SET_TEMP_RANGE.MAX, Math.round(prev) + 1));
+	const canDecrement = pendingTemp > SET_TEMP_RANGE.MIN;
+	const canIncrement = pendingTemp < SET_TEMP_RANGE.MAX;
+	const BUTTON_SIZE = wpFromPx ? wpFromPx(36) : 36;
+
 	return (
 		<Modal transparent visible={visible} animationType="none" onRequestClose={onClose}>
-			{/* Backdrop — static, never animates */}
 			<TouchableOpacity
 				{...elementProps("SetTemperatureModal_Close_Button")}
 				style={styles.backdrop}
@@ -110,7 +119,6 @@ export default function SetTemperatureModal({
 				onPress={onClose}
 			/>
 
-			{/* Sheet — slides up independently */}
 			<Animated.View
 				onLayout={handleLayout}
 				style={[
@@ -119,7 +127,6 @@ export default function SetTemperatureModal({
 					{ transform: [{ translateY: slideAnim }] },
 				]}
 			>
-				{/* Handle bar */}
 				<View {...elementProps("SetTemperatureModal_Container")} style={styles.handle} />
 
 				{/* Header row */}
@@ -138,8 +145,8 @@ export default function SetTemperatureModal({
 							]}
 						>
 							System controls power automatically. Based on the temperature setpoint below, the device
-							turns ON/OFF as needed to maintain your desired comfort level. Drag the slider to adjust
-							the target temperature.
+							turns ON/OFF as needed to maintain your desired comfort level. Drag the slider or use
+							the buttons to adjust the target temperature.
 						</Text>
 					</View>
 				</View>
@@ -147,21 +154,79 @@ export default function SetTemperatureModal({
 				{/* Divider */}
 				<View style={[styles.divider, { backgroundColor: theme.colors.divider1 }]} />
 
-				{/* Big temp display */}
-				<View style={styles.tempDisplay}>
-					<Text
-						style={[styles.tempValue, { color: theme.colors.primaryBrand, fontSize: rfFromPx(56) }]}
+				{/* Big temp display with +/- buttons flanking it */}
+				<View style={styles.tempRow}>
+					<TouchableOpacity
+						{...elementProps("SetTemperatureModal_Decrease_Button")}
+						activeOpacity={0.7}
+						disabled={!canDecrement}
+						onPress={decrement}
+						style={[
+							styles.roundButton,
+							{
+								width: BUTTON_SIZE,
+								height: BUTTON_SIZE,
+								borderRadius: BUTTON_SIZE / 2,
+								backgroundColor: theme.colors.card2,
+								opacity: canDecrement ? 1 : 0.4,
+							},
+						]}
 					>
-						{Math.round(pendingTemp)}°
-					</Text>
-					<Text
-						style={[styles.tempUnit, { color: theme.colors.textSecondary, fontSize: rfFromPx(16) }]}
+						<Text
+							style={{
+								fontSize: rfFromPx(20),
+								fontWeight: "700",
+								color: theme.colors.text,
+								lineHeight: rfFromPx(22),
+							}}
+						>
+							−
+						</Text>
+					</TouchableOpacity>
+
+					<View style={styles.tempDisplay}>
+						<Text
+							style={[styles.tempValue, { color: theme.colors.primaryBrand, fontSize: rfFromPx(56) }]}
+						>
+							{Math.round(pendingTemp)}°
+						</Text>
+						<Text
+							style={[styles.tempUnit, { color: theme.colors.textSecondary, fontSize: rfFromPx(16) }]}
+						>
+							Celsius
+						</Text>
+					</View>
+
+					<TouchableOpacity
+						{...elementProps("SetTemperatureModal_Increase_Button")}
+						activeOpacity={0.7}
+						disabled={!canIncrement}
+						onPress={increment}
+						style={[
+							styles.roundButton,
+							{
+								width: BUTTON_SIZE,
+								height: BUTTON_SIZE,
+								borderRadius: BUTTON_SIZE / 2,
+								backgroundColor: theme.colors.card2,
+								opacity: canIncrement ? 1 : 0.4,
+							},
+						]}
 					>
-						Celsius
-					</Text>
+						<Text
+							style={{
+								fontSize: rfFromPx(20),
+								fontWeight: "700",
+								color: theme.colors.text,
+								lineHeight: rfFromPx(22),
+							}}
+						>
+							+
+						</Text>
+					</TouchableOpacity>
 				</View>
 
-				{/* Slider section */}
+				{/* Slider section — unchanged */}
 				<View
 					style={[
 						styles.sliderCard,
@@ -171,7 +236,6 @@ export default function SetTemperatureModal({
 						},
 					]}
 				>
-					{/* Min / Max labels */}
 					<View style={styles.sliderLabels}>
 						<View style={styles.sliderLabelItem}>
 							<Text
@@ -211,7 +275,6 @@ export default function SetTemperatureModal({
 						</View>
 					</View>
 
-					{/* Slider */}
 					<Slider
 						style={styles.slider}
 						minimumValue={SET_TEMP_RANGE.MIN}
@@ -224,7 +287,6 @@ export default function SetTemperatureModal({
 						thumbTintColor={theme.colors.primaryBrand}
 					/>
 
-					{/* Hint */}
 					<Text
 						style={[
 							styles.sliderHint,
@@ -293,12 +355,23 @@ const styles = StyleSheet.create({
 		height: 0.5,
 		marginBottom: 20,
 	},
+	tempRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "center",
+		gap: 20,
+		marginBottom: 20,
+	},
+	roundButton: {
+		alignItems: "center",
+		justifyContent: "center",
+		flexShrink: 0,
+	},
 	tempDisplay: {
 		flexDirection: "row",
 		alignItems: "flex-start",
 		justifyContent: "center",
 		gap: 4,
-		marginBottom: 20,
 	},
 	tempValue: {
 		fontWeight: "700",

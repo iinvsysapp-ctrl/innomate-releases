@@ -3,10 +3,9 @@ import { Text, View } from "react-native";
 import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
 import {
 	DEFAULT_LIGHT_DIMMER,
-	FAN_CONTROL,
-	LIGHT_DIMMER,
 	elementProps,
 } from "@packages/shared";
+import { SWITCH_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 
 export const DimmerControl = React.memo(
 	({
@@ -56,7 +55,7 @@ export const DimmerControl = React.memo(
 		const FAN_LABELS = ["Low", "Medium", "High", "Maximum"];
 
 		const intensityLabel = useMemo(() => {
-			if (conrtolType !== FAN_CONTROL) {
+			if (conrtolType !== SWITCH_TYPE.FAN_CONTROL) {
 				return `${displayValue ?? DEFAULT_LIGHT_DIMMER}%`;
 			}
 
@@ -66,11 +65,21 @@ export const DimmerControl = React.memo(
 			return FAN_LABELS[index] ?? "";
 		}, [displayValue, conrtolType]);
 
+		// A dimmer-capable switch may carry any switch_type (e.g. a socket/cooker
+		// type) — only fans are truly "Fan Control". Normalise everything else to
+		// LIGHT_DIMMER so the slider renders the stepped 25/50/75/100 labels
+		// instead of falling back to a label-less continuous track.
+		const sliderType =
+			conrtolType === SWITCH_TYPE.FAN_CONTROL ? SWITCH_TYPE.FAN_CONTROL : SWITCH_TYPE.LIGHT_DIMMER;
+
 		return (
-			<View {...elementProps("dimmer_control_component_Container")}>
+			<View
+				{...elementProps("dimmer_control_component_Container")}
+				style={{ opacity: selected ? 1 : 0.5 }}
+			>
 				<View style={headerStyle}>
 					<Text style={[styles.itemText, { color: app_theme.colors.textPrimary }]}>
-						{conrtolType == FAN_CONTROL ? "Speed" : "Intensity"}
+						{conrtolType == SWITCH_TYPE.FAN_CONTROL ? "Speed" : "Intensity"}
 					</Text>
 					<Text style={[styles.itemText, { color: app_theme.colors.primaryBrand }]}>
 						{intensityLabel}
@@ -78,9 +87,12 @@ export const DimmerControl = React.memo(
 				</View>
 
 				<DimmerSlider
-					connectivity={selected && (conrtolType === LIGHT_DIMMER || conrtolType === FAN_CONTROL)}
+					connectivity={
+						sliderType === SWITCH_TYPE.LIGHT_DIMMER || sliderType === SWITCH_TYPE.FAN_CONTROL
+					}
+					disabled={!selected}
 					showToolTip={false}
-					conrtolType={conrtolType}
+					conrtolType={sliderType}
 					initialValue={initialLevel || DEFAULT_LIGHT_DIMMER}
 					onValueChange={setDisplayValue}
 					onValueChangeComplete={handleValueChangeComplete}

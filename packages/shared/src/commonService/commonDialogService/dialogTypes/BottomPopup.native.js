@@ -14,12 +14,14 @@ import { useTheme } from "@innomate/theme";
 const SCREEN_HEIGHT = Dimensions.get("window").height;
 const DISMISS_THRESHOLD = 120;
 
-const BottomPopup = ({ onClose, Component }) => {
+const BottomPopup = ({ onClose, Component, notClose = false }) => {
 	const translateY = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
 	const backdropOpacity = useRef(new Animated.Value(0)).current;
 	const keyboardOffset = useRef(new Animated.Value(0)).current;
 	const closeRef = useRef(null);
+	const isKeyboardVisible = useRef(false);
 	const { theme } = useTheme();
+	const KEYBOARD_OVERLAP = 30;
 
 	const handleClose = () => {
 		Keyboard.dismiss();
@@ -38,7 +40,17 @@ const BottomPopup = ({ onClose, Component }) => {
 	};
 	closeRef.current = handleClose;
 
-	// ── Pan responder for drag-to-dismiss (mirrors BottomSheet) ────────────────
+	const handleBackdropPress = () => {
+		if (isKeyboardVisible.current) {
+			Keyboard.dismiss();
+			return;
+		}
+		if (notClose) {
+			return;
+		}
+		handleClose();
+	};
+
 	const panResponderRef = useRef(null);
 	if (!panResponderRef.current) {
 		panResponderRef.current = PanResponder.create({
@@ -63,10 +75,10 @@ const BottomPopup = ({ onClose, Component }) => {
 	}
 
 	useEffect(() => {
-		// catch keyboard that's already open, or opens before listener attaches
 		const metrics = Keyboard.metrics?.();
 		if (metrics?.height) {
 			keyboardOffset.setValue(-metrics.height);
+			isKeyboardVisible.current = true;
 		}
 
 		Animated.parallel([
@@ -87,14 +99,16 @@ const BottomPopup = ({ onClose, Component }) => {
 		const hideEvt = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
 
 		const showSub = Keyboard.addListener(showEvt, (e) => {
+			isKeyboardVisible.current = true;
 			Animated.timing(keyboardOffset, {
-				toValue: -e.endCoordinates.height,
+				toValue: -(e.endCoordinates.height - KEYBOARD_OVERLAP),
 				duration: Platform.OS === "ios" ? e.duration || 250 : 200,
 				useNativeDriver: true,
 			}).start();
 		});
 
 		const hideSub = Keyboard.addListener(hideEvt, (e) => {
+			isKeyboardVisible.current = false;
 			Animated.timing(keyboardOffset, {
 				toValue: 0,
 				duration: Platform.OS === "ios" ? e?.duration || 250 : 200,
@@ -140,7 +154,7 @@ const BottomPopup = ({ onClose, Component }) => {
 			statusBarTranslucent
 		>
 			<Animated.View style={{ flex: 1, justifyContent: "flex-end" }}>
-				<TouchableWithoutFeedback onPress={handleClose}>
+				<TouchableWithoutFeedback onPress={handleBackdropPress}>
 					<Animated.View style={[styles.backdrop, { opacity: backdropOpacity }]} />
 				</TouchableWithoutFeedback>
 

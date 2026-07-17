@@ -169,6 +169,10 @@ export const DropdownField = ({
 											<Text
 												testID={`drop_down_comp_Text_${index}`}
 												accessibilityLabel={`drop_down_comp_Text_${index}`}
+												style={{
+													fontSize: 14,
+													color: theme.colors.textPrimary,
+												}}
 											>
 												{item.name ?? item.label}
 											</Text>

@@ -50,7 +50,9 @@ export const ROUTE_PATHS = {
 
 	//Scene
 	SCENELIST: "/sceneList",
-	SCENE_ADD_EDIT: "/scene/add-edit",
+	SCENE_CREATE: "/scene/create",
+	SCENE_VIEW: "/scene/view/:sceneId",
+	SCENE_EDIT: "/scene/edit/:sceneId",
 
 	// Settings & Profile
 	SETTINGS: "/settings",

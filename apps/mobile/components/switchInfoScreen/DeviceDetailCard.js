@@ -1,19 +1,13 @@
 import {
 	ArrowIcon,
-	AutoFanIcon,
 	BASEURL,
 	DEFAULT_LIGHT_DIMMER,
-	EcoModeIcon,
 	FAN_CONTROL,
 	ir_command_control,
 	IR_ControlSvg,
-	LockIcon,
 	MotionSensor_SVG,
 	MultiSensor_SVG,
-	SleepIcon,
 	TemperatureIcon,
-	ValveIcon,
-	WarningIcon,
 	WaterTank_SVG,
 	elementProps,
 	NoConnection,
@@ -35,7 +29,6 @@ import {
 } from "react-native";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import { fanControlConfig } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
-import SwitchToggle from "react-native-switch-toggle";
 import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
 import ThermostatGauge from "./ThermostatGauge";
 import React, { useState } from "react";
@@ -47,6 +40,8 @@ import RemoteControlSvg from "../../Application_Configuration_Modules/Scheduler_
 import WaterTankLowLevelSVG from "../../assets/Svg/WaterTankLowLevelSVG";
 import WaterTankHighLevelSVG from "../../assets/Svg/WaterTankHighLevelSVG";
 import DefaultWaterTankSVG from "../../assets/Svg/DefaultWaterTankSVG";
+import { getThermostatBadges } from "@packages/shared/src/switchInfo_module";
+import SwitchToggleButton from "../../components/switchInfoScreen/On_off_toggle";
 
 const mapThermostatFanLabel = (value) => {
 	if (value <= 0) return "Off";
@@ -85,85 +80,6 @@ const BadgePill = ({ badge, rfFromPx, wpFromPx }) => (
 		</Text>
 	</View>
 );
-
-const getThermostatBadges = ({
-	energySavingMode,
-	sleepMode,
-	autoOnoffEnable,
-	valveOpen,
-	lockOn,
-	lowTemp,
-	autoFan,
-	ecomode,
-	buttonLock,
-	theme,
-}) => {
-	const badges = [];
-	if (energySavingMode || ecomode) {
-		badges.push({
-			key: "eco",
-			label: "ECO",
-			color: theme.colors.green,
-			bg: "#DCFCE766",
-			Icon: EcoModeIcon,
-		});
-	}
-	if (sleepMode) {
-		badges.push({
-			key: "sleep",
-			label: "SLEEP",
-			color: theme.colors.purple ?? "#7C3AED",
-			bg: "#F3E8FF66",
-			Icon: SleepIcon,
-		});
-	}
-	if (autoOnoffEnable) {
-		badges.push({
-			key: "Temp Auto On/Off",
-			label: "AUTO ON/OFF",
-			color: theme.colors.blue ?? "#7C3AED",
-			bg: "#E5EEF8",
-			Icon: TemperatureIcon,
-		});
-	}
-	if (valveOpen) {
-		badges.push({
-			key: "valve",
-			label: "VALVE",
-			color: theme.colors.darkBlue ?? "#2563EB",
-			bg: "#DBEAFE66",
-			Icon: ValveIcon,
-		});
-	}
-	if (lockOn || buttonLock) {
-		badges.push({
-			key: "lock",
-			label: "LOCK",
-			color: theme.colors.red,
-			bg: "#F8858533",
-			Icon: LockIcon,
-		});
-	}
-	if (lowTemp) {
-		badges.push({
-			key: "lowtemp",
-			label: "LOW TEMP",
-			color: theme.colors.darkRed,
-			bg: "#FFEDD566",
-			Icon: WarningIcon,
-		});
-	}
-	if (autoFan) {
-		badges.push({
-			key: "autofan",
-			label: "AUTO FAN",
-			color: theme.colors.brown,
-			bg: "#FFDEA64D",
-			Icon: AutoFanIcon,
-		});
-	}
-	return badges;
-};
 
 const OfflineOverlay = ({ theme, wpFromPx, hpFromPx, rfFromPx }) => (
 	<View
@@ -269,10 +185,13 @@ const DeviceDetailCard = ({
 	const setpoint = switchSetting?.setpoint_sts ?? 0;
 
 	const thermoTemp = useSetTemp ? setpoint : room_temp;
-	const thermoFanStatus = Number(settingsDetails?.[relayId]?.fan_speed_sts ?? 0);
+	const thermoFanStatus = Number(settingsDetails?.[relayId]?.fan_post_run_sts ?? 0);
 
 	const displayTemp = useSetTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
-	const showOnOff = productId == "9" ? selectedSwitch?.onOff : true;
+	// Thermostat shows the power On/Off toggle when the on/off feature is present
+	// in its data (server maps on_off_sts -> "onOff"). Gate on presence, not
+	// truthiness, so an off thermostat still shows the toggle.
+	const showOnOff = productId == "9" ? selectedSwitch?.on_off_sts !== undefined : true;
 
 	const badges = getThermostatBadges({
 		energySavingMode,
@@ -640,32 +559,22 @@ const DeviceDetailCard = ({
 						{/* ON/OFF toggle */}
 						<View style={{ marginTop: hpFromPx(15) }}>
 							{onOffStatus !== undefined && showOnOff ? (
-								<Animated.View style={{ opacity: toggleFadeAnim }}>
-									<SwitchToggle
-										{...elementProps(`Switch_Toggle`)}
-										switchOn={onOffStatus || false}
-										duration={connectivity ? 400 : 0}
-										onPress={() => {
-											if (!connectivity) return;
-											const toggleValue = !onOffStatus;
-											handleTogglePress(toggleValue);
-											// if (!AppswitchLockStaus) debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
-											// else toastShow("App switch is locked. Please unlock to operate.");
-										}}
-										containerStyle={{
-											width: 64,
-											height: 32,
-											borderRadius: 16,
-											padding: 3,
-											opacity: AppswitchLockStaus ? 0.5 : 1,
-										}}
-										circleStyle={{ width: 24, height: 24, borderRadius: 12 }}
-										circleColorOff={theme.colors.primaryBrand}
-										circleColorOn="white"
-										backgroundColorOn={theme.colors.primaryBrand}
-										backgroundColorOff="#E6EBEC"
-									/>
-								</Animated.View>
+								<SwitchToggleButton
+									switchOn={onOffStatus || false}
+									isConnected={connectivity}
+									isLocked={AppswitchLockStaus}
+									wrapperOpacity={toggleFadeAnim}
+									theme={theme}
+									wpFromPx={wpFromPx}
+									hpFromPx={hpFromPx}
+									rfFromPx={rfFromPx}
+									isTablet={isTablet}
+									elementProps={elementProps}
+									testId="Switch_Toggle"
+									onPress={(toggleValue) => {
+										handleTogglePress(toggleValue);
+									}}
+								/>
 							) : null}
 						</View>
 					</View>

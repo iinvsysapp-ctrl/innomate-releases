@@ -660,7 +660,7 @@ const Unlinked_Device = (props) => {
 
 						{noDevice && (
 							<View style={{ height: hpFromPx(isTablet ? 800 : 700) }}>
-								<StartPairDeviceComp />
+								<StartPairDeviceComp unlinkedDevice={!linkedDevices} />
 							</View>
 						)}
 					</>

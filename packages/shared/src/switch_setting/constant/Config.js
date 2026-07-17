@@ -1,7 +1,6 @@
 import { Clock, Lock, Pen } from "lucide-react";
 
 import {
-	AutoFanIcon,
 	EcoModeIcon,
 	LockIcon,
 	SleepIcon,
@@ -16,7 +15,6 @@ const MENU_ITEMS = {
 	switchLock: { key: "switchLock", icon: Lock, label: "Lock Mode" },
 	ecoMode: { key: "ecoMode", icon: EcoModeIcon, label: "Eco Mode" },
 	sleepMode: { key: "sleepMode", icon: SleepIcon, label: "Sleep Mode" },
-	autoFan: { key: "autoFan", icon: AutoFanIcon, label: "Auto Fan" },
 	display_temp: { key: "displayTemp", icon: TemperatureIcon, label: "Display Temperature" },
 	button_lock: { key: "buttonLock", icon: LockIcon, label: "Button Lock" },
 	coolingValve: {
@@ -58,7 +56,6 @@ const deviceConfigure = {
 			MENU_ITEMS.edit,
 			MENU_ITEMS.ecoMode,
 			MENU_ITEMS.sleepMode,
-			MENU_ITEMS.autoFan,
 			MENU_ITEMS.coolingValve,
 			MENU_ITEMS.lowTempSetting,
 			MENU_ITEMS.display_temp,
@@ -72,7 +69,23 @@ const LOW_TEMP_MAX = 32;
 const API_URL = {
 	GET_SWITCH_TYPES: "/admin/get-switch-types",
 };
+const THERMO_VALUE_MAP = {
+	OFF: 0,
+	ON: 1,
+	AUTO: 2,
+	HIGH: 3,
+	MEDIUM: 4,
+	LOW: 5,
+};
 
+const THERMO_ORDER_MAP = {
+	OFF: 0,
+	ON: 1,
+	AUTO: 2,
+	LOW: 3,
+	MEDIUM: 4,
+	HIGH: 5,
+};
 const THERMO_FAN_STATUS = {
 	0: "Off",
 	1: "On",
@@ -89,6 +102,15 @@ const THERMO_MODE_STATUS = {
 	3: "vent",
 };
 
+const THERMO_LABEL_MAP = {
+	LOW: "Low",
+	MEDIUM: "Medium",
+	HIGH: "High",
+	AUTO: "Auto",
+	OFF: "Off",
+	ON: "On",
+};
+
 const THERMO_MODE_KEY = {
 	auto: 0,
 	heat: 1,
@@ -98,7 +120,7 @@ const THERMO_MODE_KEY = {
 const SETTINGS_KEY = {
 	AUTO_FAN: "auto_fan_sts",
 	HVAC_MODE: "hvac_mode_sts",
-	FAN_SPEED: "fan_speed_sts",
+	FAN_SPEED: "fan_post_run_sts",
 	SET_TEMP: "setpoint_sts",
 	ECO_MODE: "eco_mode_sts",
 	SLEEP_MODE: "sleep_mode_sts",
@@ -130,6 +152,7 @@ const THERM_FEATURE_ID = {
 	18: "modbus_communication",
 	19: "low_temp_protect_setpoint_sts",
 	20: "button_lock_sts",
+	21: "on_off_sts",
 };
 
 const CONSUMED_IDS = new Set([
@@ -137,14 +160,14 @@ const CONSUMED_IDS = new Set([
 	3, // heat_mode      -> hvac_mode_options
 	4, // cool_mode      -> hvac_mode_options
 	5, // auto_mode      -> hvac_mode_options
-	6, // fan_speed_control -> fan_speed_sts
+	6, // fan_speed_control -> fan_post_run_sts
 	11, // humidity_sensor   -> metrics
-	16, // fan_mode_control  -> fan_speed_sts
+	16, // fan_mode_control  -> fan_post_run_sts
 	17, // coil_temp_sensor  -> metrics
 ]);
 
 function buildThermPayload(serial_no, switch_id, thermFeature = []) {
-	// thermFeature = [...thermFeature, 17, 18, 19, 20];
+	// thermFeature = [...thermFeature, 17, 18, 19, 20, 21];
 	const has = (id) => thermFeature.includes(id);
 
 	// ---- metrics ----
@@ -161,7 +184,7 @@ function buildThermPayload(serial_no, switch_id, thermFeature = []) {
 	if (has(5)) hvac_mode_options.push("AUTO"); // auto_mode
 	// no feature id maps to VENT in THERM_FEATURE_ID; add one if/when it exists
 
-	// ---- fan_speed_sts ----
+	// ---- fan_post_run_sts ----
 	const hasSpeedControl = has(6); // fan_speed_control -> LOW/MEDIUM/HIGH/AUTO
 	const hasModeControl = has(16); // fan_mode_control  -> ON/OFF/AUTO
 
@@ -181,6 +204,8 @@ function buildThermPayload(serial_no, switch_id, thermFeature = []) {
 		hvac_mode_options,
 		fan_speed_options,
 	};
+	if (hvac_mode_options.length) result.hvac_mode_sts = null;
+	if (fan_speed_options.length) result.fan_post_run_sts = null;
 
 	for (const [idStr, key] of Object.entries(THERM_FEATURE_ID)) {
 		const id = Number(idStr);
@@ -216,4 +241,7 @@ export {
 	LOW_TEMP_MIN,
 	LOW_TEMP_MAX,
 	LOW_TEMP_RANGE,
+	THERMO_VALUE_MAP,
+	THERMO_ORDER_MAP,
+	THERMO_LABEL_MAP,
 };

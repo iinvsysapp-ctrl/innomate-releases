@@ -26,7 +26,6 @@ import {
 	setAllDevicesList,
 	setDeviceTimeZone,
 	setONPanel,
-	setPanelInfo,
 	setSwitchesDetails_Temp,
 	settingsUpdateFromDevice,
 	socketio_allowToListenFunc,
@@ -56,6 +55,7 @@ import ScreenHeader from "../../components/common/ScreenHeader";
 import useBreakpoint from "../../hooks/useBreakpoint";
 import ContextMenu from "../../components/common/ContextMenu";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
+import DisconnectedSVG from "@packages/shared/src/commonAssets/icons/DisconnectedSvg";
 
 // ── SWITCH CARD ──────────────────────────────────────────────────────────────
 const SwitchCard = ({ switchItem, deviceItem, theme }) => {
@@ -78,6 +78,13 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 
 	const isOn = onOffStatus?.[switchId] || false;
 	const isLoader = loading_status?.[switchId] || false;
+	// Thermostat shows the on/off toggle only when it exposes the on/off feature
+	// (server maps on_off_sts -> "onOff"); other products show it directly.
+	const thermoOnOff = switchItem?.onOff ?? switchItem?.on_off_sts;
+	const thermoHasOnOff =
+		productId == "9" &&
+		(switchItem?.onOff !== undefined || switchItem?.on_off_sts !== undefined);
+	const showOnOffToggle = productId != "9" || thermoHasOnOff;
 	const settingsDetails = useSelector((s) => s.settings_state?.settings_data[serial_no]);
 	const energySavingMode = settingsDetails?.energy_config_mode;
 	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
@@ -315,8 +322,11 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 						e.stopPropagation();
 					}}
 				>
-					{productId != "9" ? (
+					{!connectivity ? (
+						<DisconnectedSVG />
+					) : showOnOffToggle ? (
 						<ToggleSwitch
+							theme={theme}
 							isOn={isOn}
 							loading={isLoader}
 							onToggle={handleToggle}

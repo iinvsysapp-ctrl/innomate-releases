@@ -1,5 +1,13 @@
-import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet } from "react-native";
+import React, { useState, useEffect } from "react";
+import {
+	View,
+	Text,
+	TextInput,
+	TouchableOpacity,
+	ScrollView,
+	StyleSheet,
+	Keyboard,
+} from "react-native";
 import FeatherIcon from "react-native-vector-icons/Feather";
 import Entypo from "react-native-vector-icons/Entypo";
 import { useTheme } from "@packages/shared/theme";
@@ -8,12 +16,32 @@ import { useResponsive } from "../config/responsiveConvert";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../config/theme";
 
+const KEYBOARD_OVERLAP = 30;
+
 const ProvideInternetPopUp = ({ data, title, onSubmit, onClose }) => {
 	const [pwd, setPwd] = useState(data?.input2Value ?? "");
 	const [showPassword, setShowPassword] = useState(false);
+	const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
+
+	useEffect(() => {
+		const showEvt = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+		const hideEvt = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+
+		const showSub = Keyboard.addListener(showEvt, () => setIsKeyboardVisible(true));
+		const hideSub = Keyboard.addListener(hideEvt, () => setIsKeyboardVisible(false));
+
+		// handle case where keyboard is already up on mount (e.g. autofocus)
+		const metrics = Keyboard.metrics?.();
+		if (metrics?.height) setIsKeyboardVisible(true);
+
+		return () => {
+			showSub.remove();
+			hideSub.remove();
+		};
+	}, []);
 
 	const handleSubmit = () => {
 		onClose?.();
@@ -80,6 +108,7 @@ const ProvideInternetPopUp = ({ data, title, onSubmit, onClose }) => {
 			alignItems: "center",
 			justifyContent: "center",
 			backgroundColor: theme.colors.primaryBrand,
+			marginBottom: isKeyboardVisible ? KEYBOARD_OVERLAP : 0,
 		},
 		submitText: {
 			fontWeight: "700",

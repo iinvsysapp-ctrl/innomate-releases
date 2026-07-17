@@ -867,6 +867,7 @@ const Firmware_Screen_New = ({ onBack }) => {
 				data: {},
 			});
 			if (response?.status >= 200 && response?.status <= 299) {
+				getCountListAPI(false);
 				console.log("OTA started:", JSON.stringify(response.data));
 			}
 		} catch {}

@@ -1,6 +1,6 @@
 import { last_schedule_updated_check } from "../../scheduler_module";
 import { last_sync_timeStamp_cal } from "../../statistics_module";
-import { buildThermPayload } from "../../switch_setting";
+import { buildThermPayload, SETTINGS_KEY } from "../../switch_setting";
 import { apiService } from "../apiService";
 import appEventEmitter from "../appEventEmitter";
 import { saveConsole } from "../applicationLog";
@@ -375,9 +375,9 @@ const PanelInfoUpdate = async (panelDetails) => {
 				(a, b) => a - b,
 			);
 			if (associative_devices[index]?.product_id == "9") {
-				// if (!associative_devices[index]?.switches[0]?.therm_feature_registered) {
-				addThermoFeature(panelDetails?.serialNo, 1, panelDetails?.therm_feature);
-				// }
+				if (!associative_devices[index]?.switches[0]?.therm_feature_registered) {
+					addThermoFeature(panelDetails?.serialNo, 1, panelDetails?.therm_feature);
+				}
 			}
 			if (sourceLength?.length > 0) {
 				if (sourceLength?.length != switchesState?.switches?.length) {
@@ -921,7 +921,7 @@ const Device_power_on1 = async (data) => {
 
 const PARAM_ID_MAP = {
 	hvac_mode_sts: 0,
-	fan_speed_sts: 1,
+	fan_post_run_sts: 1,
 	setpoint_sts: 2,
 	low_temp_protect_setpoint_sts: 3,
 	cooling_valve_sts: 4,
@@ -947,6 +947,12 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 		try {
 			if (activeKeys.length > 0) {
 				const settingsInfo = getSettingsInfo();
+				// paramId may be a single value or a list (a combined bitmask sent
+				// as multiple bit positions). Normalise to an array so every check
+				// below works whether one or many parameters were applied.
+				const paramIds = Array.isArray(settingsInfo.paramId)
+					? settingsInfo.paramId
+					: [settingsInfo.paramId];
 				const hasValue = settingsInfo.value !== undefined;
 				const hasToggle = settingsInfo?.toggle !== undefined;
 				const setting_value =
@@ -958,9 +964,9 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 
 				let settingValue;
 
-				if (settingsInfo.paramId == 8) {
+				if (paramIds.includes(8)) {
 					settingValue = setting_value ? 1 : 0;
-				} else if (settingsInfo.paramId == 7) {
+				} else if (paramIds.includes(7)) {
 					settingValue = {
 						value: settingsInfo.value,
 						status: settingsInfo?.toggle,
@@ -975,49 +981,44 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 					switch_id: 1,
 					setting_value: settingValue,
 				};
-				const response = await apiService({
-					url: "devices/update-thermo-info",
-					data: payload,
-				});
-				if (response?.status >= 200 && response?.status <= 299) {
-					let updateData = {
-						serial_no: incommingData?.serial_no,
-						relayId: 1,
-						settings: {
-							[settingsInfo.key]: setting_value,
-						},
-					};
-					if (
-						settingsInfo.paramId == 5 ||
-						settingsInfo.paramId == 6 ||
-						settingsInfo.paramId == 9 ||
-						settingsInfo.paramId == 8 ||
-						settingsInfo.paramId == 4 ||
-						settingsInfo.paramId == 7
-					) {
-						appEventEmitter.emit("LOADER_STATUS", false);
-					}
 
-					store.dispatch(updateDeviceSettings(updateData));
-					if (settingsInfo.paramId == 2) {
-						toastShow("Temperature updated successfully", "success");
-					} else if (settingsInfo.paramId == 5) {
-						toastShow("Eco Mode updated successfully", "success");
-					} else if (settingsInfo.paramId == 9) {
-						toastShow("Auto Fan feature updated successfully", "success");
-					} else if (settingsInfo.paramId == 8) {
-						toastShow("Updated Succesfully", "success");
-					} else if (settingsInfo.paramId == 4) {
-						toastShow("Cooling Valve updated Succesfully", "success");
-					} else if (settingsInfo.paramId == 6) {
-						toastShow("Sleep Mode updated Succesfully", "success");
-					} else if (settingsInfo.paramId == 7) {
-						toastShow(
-							`Low Temperature Protection settings ${settingsInfo?.toggle ? "saved successfully" : "disabled successfully"}`,
-							"success",
-						);
+				if (!activeKeys.includes(SETTINGS_KEY.FAN_SPEED)) {
+					const response = await apiService({
+						url: "devices/update-thermo-info",
+						data: payload,
+					});
+					if (response?.status >= 200 && response?.status <= 299) {
+						let updateData = {
+							serial_no: incommingData?.serial_no,
+							relayId: 1,
+							settings: {
+								[settingsInfo.key]: setting_value,
+							},
+						};
+						if (paramIds.some((p) => [5, 6, 8, 4, 7].includes(p))) {
+							appEventEmitter.emit("LOADER_STATUS", false);
+						}
+
+						store.dispatch(updateDeviceSettings(updateData));
+						if (paramIds.includes(2)) {
+							toastShow("Temperature updated successfully", "success");
+						} else if (paramIds.includes(5)) {
+							toastShow("Eco Mode updated successfully", "success");
+						} else if (paramIds.includes(8)) {
+							toastShow("Updated Succesfully", "success");
+						} else if (paramIds.includes(4)) {
+							toastShow("Cooling Valve updated Succesfully", "success");
+						} else if (paramIds.includes(6)) {
+							toastShow("Sleep Mode updated Succesfully", "success");
+						} else if (paramIds.includes(7)) {
+							toastShow(
+								`Low Temperature Protection settings ${settingsInfo?.toggle ? "saved successfully" : "disabled successfully"}`,
+								"success",
+							);
+						}
 					}
 				}
+
 				setSettingsInfo({});
 			}
 		} catch (err) {
@@ -1046,7 +1047,7 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 
 			const normalMappings = {
 				hvac_mode_sts: "hvac_mode_sts",
-				fan_speed_sts: "fan_speed_sts",
+				fan_post_run_sts: "fan_post_run_sts",
 				button_lock_sts: "button_lock_sts",
 				setpoint_sts: "setpoint_sts",
 				cooling_valve_sts: "cooling_valve_sts",
@@ -1123,7 +1124,6 @@ const settingsUpdateFromDevice = (deviceData, dispatch) => {
 							lock_on: false,
 							...(ele?.is_dimmer_supported ? { current_level: ele?.current_level } : {}),
 							...(ele?.hvac_mode_sts !== undefined ? { hvac_mode_sts: ele?.hvac_mode_sts } : {}),
-							...(ele?.fan_speed_sts !== undefined ? { fan_speed_sts: ele?.fan_speed_sts } : {}),
 							...(ele?.button_lock_sts !== undefined ? { lock_on: ele?.button_lock_sts } : {}),
 							...(ele?.setpoint_sts !== undefined ? { setpoint_sts: ele?.setpoint_sts } : {}),
 							...(ele?.cooling_valve_sts !== undefined

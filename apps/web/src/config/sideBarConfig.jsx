@@ -54,7 +54,12 @@ export const navItems = [
 		label: "Scene",
 		icon: <SceneIcon />,
 		path: ROUTE_PATHS.SCENELIST,
-		matchPaths: [ROUTE_PATHS.SCENELIST],
+		matchPaths: [
+			ROUTE_PATHS.SCENELIST,
+			ROUTE_PATHS.SCENE_CREATE,
+			ROUTE_PATHS.SCENE_VIEW,
+			ROUTE_PATHS.SCENE_EDIT,
+		],
 	},
 	{
 		label: "Settings",

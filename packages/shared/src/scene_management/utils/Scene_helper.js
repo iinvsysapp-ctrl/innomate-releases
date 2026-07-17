@@ -2,14 +2,11 @@ import {
 	saveConsole,
 	instantOnOFF_Scene,
 	DEFAULT_LIGHT_DIMMER,
-	LIGHT_DIMMER,
 	socketioEmit_Events,
 	getSceneSerialNumbers,
-	updateDimmerData,
 	toastShow,
-	FAN_CONTROL,
 } from "@packages/shared";
-import { THERMOSTAT } from "../../commonService/commonConfiguration/commonConstants";
+import { SWITCH_TYPE } from "../../commonService/commonConfiguration/commonConstants";
 
 const sceneTriggering = async (sceneArray) => {
 	try {
@@ -50,7 +47,7 @@ const sceneListCreation = async (sceneId, userDetails) => {
 		for (const device of data.devices) {
 			if (!device?.switches?.length) continue;
 			const switchesFrame = device.switches.flatMap((sw) => {
-				const isThermostat = sw.switch_type === THERMOSTAT;
+				const isThermostat = sw.switch_type === SWITCH_TYPE.THERMOSTAT;
 
 				const frames = [
 					...(!isThermostat
@@ -63,23 +60,51 @@ const sceneListCreation = async (sceneId, userDetails) => {
 									relay_id: sw.switch_id ?? 0,
 									app_id: device.app_id ?? 0,
 									current_level: sw?.current_level ?? DEFAULT_LIGHT_DIMMER,
-									percent_type: sw?.switch_type === LIGHT_DIMMER ? 0 : 1,
+									percent_type: sw?.switch_type === SWITCH_TYPE.LIGHT_DIMMER ? 0 : 1,
 								},
 							]
 						: [
+								// Power on/off — only when the thermostat exposes the on/off feature
+								...((sw.on_off_sts ?? sw.onOff) != null
+									? [
+											{
+												setorquery: 1,
+												message: "instantOnOff",
+												onoff: sw.on_off_sts ? 1 : 0,
+												duration: 0,
+												relay_id: sw.switch_id ?? 0,
+												app_id: device.app_id ?? 0,
+												// Thermostats have no dimmer level — send defaults so the
+												// encoder doesn't emit null bytes for these two fields.
+												current_level: DEFAULT_LIGHT_DIMMER,
+												percent_type: 1,
+											},
+										]
+									: []),
 								{
 									setorquery: 1,
 									message: "thermostat_settings",
-									fan_speed: sw.fan_post_run_sts,
-									hvac_mode: sw.hvac_mode_sts,
-									room_temp_setpoint: sw.setpoint_sts,
-									eco_mode: sw.eco_mode_sts,
-									paramId: 39,
+									// send each value only if that feature is available
+									...(sw.fan_post_run_sts != null && { fan_speed: sw.fan_post_run_sts }),
+									...(sw.hvac_mode_sts != null && { hvac_mode: sw.hvac_mode_sts }),
+									...(sw.setpoint_sts != null && { room_temp_setpoint: sw.setpoint_sts }),
+									...(sw.eco_mode_sts != null && { eco_mode: sw.eco_mode_sts }),
+									// paramId is a list of bit positions for the available
+									// features — the encoder ORs them into a single bitmask so
+									// all of them apply in one message. Positions match the app:
+									// hvac=0, fan=1, setpoint=2, eco=5.
+									paramId: [
+										...(sw.hvac_mode_sts != null ? [0] : []),
+										...(sw.fan_post_run_sts != null ? [1] : []),
+										...(sw.setpoint_sts != null ? [2] : []),
+										...(sw.eco_mode_sts != null ? [5] : []),
+									],
 								},
 							]),
 
 					// dimmer/fan control frame
-					...(sw.switch_type === LIGHT_DIMMER || sw.switch_type === FAN_CONTROL
+					...(sw.switch_type === SWITCH_TYPE.LIGHT_DIMMER ||
+					sw.switch_type === SWITCH_TYPE.FAN_CONTROL
 						? [
 								{
 									setorquery: 1,
@@ -87,7 +112,7 @@ const sceneListCreation = async (sceneId, userDetails) => {
 									rly_id: sw.switch_id,
 									current_level: sw.current_level ?? DEFAULT_LIGHT_DIMMER,
 									app_id: device.app_id ?? 0,
-									percent_type: sw.switch_type === LIGHT_DIMMER ? 0 : 1,
+									percent_type: sw.switch_type === SWITCH_TYPE.LIGHT_DIMMER ? 0 : 1,
 								},
 							]
 						: []),
@@ -95,7 +120,7 @@ const sceneListCreation = async (sceneId, userDetails) => {
 
 				return frames;
 			});
-			console.log("switchesFrame", switchesFrame);
+			console.log("switchesFrame............", JSON.stringify(switchesFrame));
 			const triggered = await sceneTriggering(switchesFrame);
 
 			objectPreparation.device_info.push({
