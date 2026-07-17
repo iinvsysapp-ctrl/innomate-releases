@@ -13,6 +13,8 @@ import MainLayout from "../layouts/MainLayout";
 import Home from "../pages/home/Home";
 import Dashboard from "../pages/dashboard/Dashboard";
 import BMSDashboard from "../pages/bmsdashboard/BmsDashboard";
+import RecentAlertsScreen from "../pages/home/RecentAlerts";
+import DeviceMonitoringScreen from "../pages/home/DeviceMonitoring";
 
 // Hierarchy Management
 
@@ -84,8 +86,10 @@ const LoggedInStack = () => {
 				<Route path={ROUTE_PATHS.OTP_VERIFICATION} element={<OTPVerification />} />
 				{/* Dashboard & Home */}
 				<Route path={ROUTE_PATHS.HOME} element={<Home />} />
-				<Route path={ROUTE_PATHS.DASHBOARD} element={<Dashboard />} />
+				{/* <Route path={ROUTE_PATHS.DASHBOARD} element={<Dashboard />} /> */}
 				<Route path={ROUTE_PATHS.COST_SAVINGS} element={<CostSavings />} />
+				<Route path={ROUTE_PATHS.RECENT_ALERTS} element={<RecentAlertsScreen />} />
+				<Route path={ROUTE_PATHS.DEVICE_MONITORING} element={<DeviceMonitoringScreen />} />
 				<Route path={ROUTE_PATHS.BMS_Dashboard} element={<BMSDashboard />} />
 				<Route path={ROUTE_PATHS.IBMS_Dashboard} element={<IBMS_DashboardScreen />} />
 
