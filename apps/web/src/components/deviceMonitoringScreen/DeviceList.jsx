@@ -11,7 +11,6 @@ const PAGE_SIZE = 6;
 const COLUMNS = [
 	{ label: "Appliance", sortKey: null },
 	{ label: "Location", sortKey: null },
-	{ label: "Status", sortKey: null },
 	{ label: "Energy", sortKey: "energy" },
 	{ label: "Runtime", sortKey: "runtime" },
 ];
@@ -244,7 +243,7 @@ const DeviceListSkeleton = ({ theme, rows = PAGE_SIZE }) => {
 					key={i}
 					style={{
 						display: "grid",
-						gridTemplateColumns: "2fr 2.5fr 1fr 1.3fr 1.3fr",
+						gridTemplateColumns: "2fr 2.5fr 1.3fr 1.3fr",
 						alignItems: "center",
 						padding: "10px 12px",
 						borderRadius: 10,
@@ -262,8 +261,6 @@ const DeviceListSkeleton = ({ theme, rows = PAGE_SIZE }) => {
 					</div>
 					{/* Location */}
 					{bar("70%", 10)}
-					{/* Status */}
-					{bar(46, 18, 9)}
 					{/* Energy */}
 					{bar(50, 11)}
 					{/* Runtime */}
@@ -415,7 +412,7 @@ const DeviceList = ({ devices, selected, onSelect, loading = false }) => {
 					) : pageDevices.length > 0 ? (
 						pageDevices.map((device, localIdx) => (
 							<DeviceRow
-								key={device.switch_id ?? `${device.id}-${localIdx}`}
+								key={device.switch_id != null ? `${device.id}-${device.switch_id}` : `${device.id}-${localIdx}`}
 								device={device}
 								selected={selected === globalIndex(localIdx)}
 								onClick={() => onSelect(globalIndex(localIdx))}

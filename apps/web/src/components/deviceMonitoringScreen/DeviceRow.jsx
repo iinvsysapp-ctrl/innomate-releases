@@ -1,20 +1,18 @@
 import React from "react";
-import StatusBadge from "./StatusBadge";
 import { useTheme, WaveIcon } from "@packages/shared";
 
 const DeviceRow = ({ device, selected, onClick }) => {
-	const { id, name, device_name, type, status, alert, energy, runtime, location } = device;
+	const { id, name, device_name, type, energy, runtime, location } = device;
 	const locStr = location.join(" > ");
 
 	const isHighEnergy = energy !== null && energy >= 100;
-	const badgeStatus = status === "OFF" ? "OFF" : alert ? "WARN" : "ON";
 	const { theme } = useTheme();
 	return (
 		<div
 			onClick={onClick}
 			style={{
 				display: "grid",
-				gridTemplateColumns: "2fr 2.5fr 1fr 1.3fr 1.3fr",
+				gridTemplateColumns: "2fr 2.5fr 1.3fr 1.3fr",
 				alignItems: "center",
 				padding: "10px 12px",
 				borderRadius: 10,
@@ -49,11 +47,6 @@ const DeviceRow = ({ device, selected, onClick }) => {
 
 			{/* Location */}
 			<div style={{ fontSize: 11, color: theme.colors.textSecondary }}>{locStr}</div>
-
-			{/* Status */}
-			<div>
-				<StatusBadge status={badgeStatus} label={status} />
-			</div>
 
 			{/* Energy */}
 			<div

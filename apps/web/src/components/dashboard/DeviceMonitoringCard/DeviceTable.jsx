@@ -3,11 +3,10 @@
 import React from "react";
 import { useTheme, WaveIcon } from "@packages/shared";
 import { FONT } from "../../../config/fontConfig";
-import StatusBadge from "../../deviceMonitoringScreen/StatusBadge";
 
-const GRID_COLS = "2fr 2.5fr 1fr 1.3fr 1.3fr";
+const GRID_COLS = "2fr 2.5fr 1.3fr 1.3fr";
 
-const TABLE_HEADERS = ["Appliance", "Location", "Status", "Energy", "Runtime"];
+const TABLE_HEADERS = ["Appliance", "Location", "Energy", "Runtime"];
 
 const DeviceTable = ({ devices }) => {
 	const { theme } = useTheme();
@@ -36,14 +35,12 @@ const DeviceTable = ({ devices }) => {
 			</div>
 			{/* Rows */}
 			{devices.map((device, i) => {
-				const { id, switch_id, name, device_name, status, alert, energy, runtime, location } = device;
+				const { id, switch_id, name, device_name, energy, runtime, location } = device;
 				const locStr = location.join(" > ");
-
-				const badgeStatus = status === "OFF" ? "OFF" : alert ? "WARN" : "ON";
 
 				return (
 					<div
-						key={switch_id ?? `${id}-${i}`}
+						key={switch_id != null ? `${id}-${switch_id}` : `${id}-${i}`}
 						className={`grid items-center px-4 py-3 rounded-[10px] ${
 							i < devices.length - 1 ? "mb-1" : ""
 						}`}
@@ -94,11 +91,6 @@ const DeviceTable = ({ devices }) => {
 						>
 							{locStr}
 						</span>
-
-						{/* Status */}
-						<div>
-							<StatusBadge status={badgeStatus} label={status} />
-						</div>
 
 						{/* Energy */}
 						<span
